@@ -1,0 +1,111 @@
+# Install / Test Report
+
+<!--
+TEMPLATE NOTES (delete this comment block in the authored file):
+- Fill in each placeholder before publishing this report.
+- Author under the repository authoring workflow (e.g. docs/ or release-notes/); installer copies release artifacts.
+-->
+
+**Tested by:** <name or role>
+**Date:** <YYYY-MM-DD>
+**Scripts under test:** <e.g. `install.sh`, `install.ps1`>
+**Version under test:** `v<X.Y.Z>` (tag `<git-tag>`)
+
+---
+
+## Summary Table
+
+<!--
+Mark each cell ✅ Pass, ❌ Fail, or ⏭ Skip (not tested).
+Add a row for each platform you tested. Add a column for each script under test.
+-->
+
+| Platform | `<script-1>` | `<script-2>` | Notes |
+|----------|-------------|-------------|-------|
+| macOS arm64 | ⬜ | ⬜ | |
+| macOS amd64 | ⬜ | ⬜ | |
+| Linux amd64 | ⬜ | ⬜ | |
+| Linux arm64 | ⬜ | ⬜ | |
+| Windows amd64 | ⬜ | ⬜ | |
+
+---
+
+## Test Details
+
+<!-- Add one sub-section per platform tested. Copy the block below for each platform. -->
+
+### macOS arm64
+
+<!-- Platform detection -->
+
+**Platform detection**
+
+```
+<paste output of `uname -s` and `uname -m` or equivalent>
+```
+
+Expected: `Darwin arm64`
+Result: ✅ / ❌
+
+<!-- Checksum verification -->
+
+**Checksum verification**
+
+```
+<paste checksum command and output, e.g. `sha256sum -c checksums.txt`>
+```
+
+Expected: All files OK
+Result: ✅ / ❌
+
+<!-- Binary / script smoke test -->
+
+**Smoke test**
+
+```bash
+# Command run:
+<command>
+
+# Output:
+<paste stdout/stderr>
+
+# Exit code:
+<exit code>
+```
+
+Expected exit: 0
+Expected output: <description of expected output>
+Result: ✅ Pass / ❌ Fail
+
+**Overall platform result:** ✅ Pass / ❌ Fail — <one-line summary>
+
+---
+
+<!--
+Repeat the above block for each additional platform:
+
+### Linux amd64
+
+**Platform detection**
+...
+
+**Checksum verification**
+...
+
+**Smoke test**
+...
+
+**Overall platform result:** ✅ / ❌
+
+---
+-->
+
+## Known Gaps
+
+<!-- List platforms that were not live-tested and why. -->
+
+- **macOS amd64** — Not tested; no hardware available. Assumed equivalent to arm64 given universal binaries.
+- **Windows amd64** — Not tested; PowerShell script (`install.ps1`) requires a Windows environment.
+- **Linux arm64** — Not tested; no CI runner available for this architecture.
+
+<!-- Add or remove entries as appropriate. -->
