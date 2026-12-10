@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Create an agent persona for a senior security analyst",
+    "should_trigger": true
+  },
+  {
+    "query": "Design an agent that acts like a strict code reviewer",
+    "should_trigger": true
+  },
+  {
+    "query": "Build a sub-agent that searches the web for product competitors",
+    "should_trigger": true
+  },
+  {
+    "query": "I want to make a specialist agent that writes IBM support responses",
+    "should_trigger": true
+  },
+  {
+    "query": "Write an agent YAML file for a documentation assistant",
+    "should_trigger": true
+  },
+  {
+    "query": "Create a new agent",
+    "should_trigger": true
+  },
+  {
+    "query": "Design a persona for a data science sub-agent",
+    "should_trigger": true
+  },
+  {
+    "query": "I need an agent that researches public web sources only",
+    "should_trigger": true
+  },
+  {
+    "query": "Help me define how an AI agent should behave when triaging support tickets",
+    "should_trigger": true
+  },
+  {
+    "query": "Create an agent role for summarising meeting transcripts",
+    "should_trigger": true
+  },
+  {
+    "query": "Make a specialist agent that only reads files and never calls external APIs",
+    "should_trigger": true
+  },
+  {
+    "query": "I want to scaffold a new agent file",
+    "should_trigger": true
+  },
+  {
+    "query": "Build an orchestrator that spawns parallel sub-agents for research",
+    "should_trigger": true
+  },
+  {
+    "query": "Define a focused AI agent identity for a QRadar codebase explorer",
+    "should_trigger": true
+  },
+  {
+    "query": "Create a skill for analyzing customer feedback",
+    "should_trigger": false
+  },
+  {
+    "query": "Help me build a skill that automates report generation",
+    "should_trigger": false
+  },
+  {
+    "query": "Fix the bug in my authentication module",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a Python script to parse CSV files",
+    "should_trigger": false
+  },
+  {
+    "query": "What is the difference between a mode and a skill in Bob?",
+    "should_trigger": false
+  },
+  {
+    "query": "Summarize this meeting transcript for me",
+    "should_trigger": false
+  },
+  {
+    "query": "Create a Jira ticket for this bug",
+    "should_trigger": false
+  },
+  {
+    "query": "Review my pull request and suggest improvements",
+    "should_trigger": false
+  },
+  {
+    "query": "Generate a PowerPoint presentation from these bullet points",
+    "should_trigger": false
+  },
+  {
+    "query": "Search IBM documentation for QRadar upgrade procedures",
+    "should_trigger": false
+  }
+]

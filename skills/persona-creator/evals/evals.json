@@ -1,0 +1,92 @@
+{
+  "skill_name": "persona-creator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Create an agent persona for a read-only QRadar codebase explorer. It should search source files, trace call chains, and return a structured finding. It must never write files or call external APIs.",
+      "expected_output": "A valid agent Markdown file with name, description, tools: [read], an identity opener, a canonical output schema with 3-5 sections, and at least two Never constraints in behaviour rules.",
+      "expectations": [
+        "The YAML frontmatter contains a 'name' field in kebab-case",
+        "The YAML frontmatter contains a 'description' field with no colons",
+        "The 'tools' list contains only values from [read, edit, execute, browser, mcp]",
+        "The 'tools' list contains 'read' and does not contain 'edit', 'mcp', 'browser', or 'execute'",
+        "The agent body contains 'You are the' identity opener",
+        "The agent body contains a '## Canonical output schema' section (or equivalent heading)",
+        "The agent body contains a '## Behaviour rules' section (or equivalent heading)",
+        "The behaviour rules include at least one 'Never' constraint",
+        "The canonical output schema defines at least three named sections"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Design an agent that searches IBM product knowledge bases and Tavily web sources to research QRadar issues. It should never write files and must always return findings in a fixed schema with Source layer, Documented findings, and Knowledge gap sections.",
+      "expected_output": "A valid agent Markdown file with tools: [mcp], a fixed three-section canonical output schema, and a constraint against writing files.",
+      "expectations": [
+        "The YAML frontmatter contains a 'name' field in kebab-case",
+        "The YAML frontmatter contains a 'description' field with no colons",
+        "The 'tools' list contains 'mcp'",
+        "The 'tools' list does not contain 'edit' or 'execute'",
+        "The agent body contains 'You are the' identity opener",
+        "The agent body contains a canonical output schema section",
+        "The canonical output schema includes a section for knowledge gaps or coverage",
+        "The agent body contains a behaviour rules section with at least one Never constraint",
+        "Every invocation is required to return all schema sections even if empty"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Build an agent that writes customer-facing IBM Support responses in plain text. It receives synthesised findings and a QRadar version, and produces an Action Taken section and an Action Plan section. It must never reference internal source code, Java class names, or file paths.",
+      "expected_output": "A valid agent Markdown file with tools: [read, edit] or [edit], a two-section output schema (Action Taken, Action Plan), and explicit constraints against exposing internal details.",
+      "expectations": [
+        "The YAML frontmatter contains a 'name' field in kebab-case",
+        "The YAML frontmatter contains a 'description' field with no colons",
+        "The 'tools' list contains 'edit'",
+        "The agent body contains 'You are the' identity opener",
+        "The canonical output schema includes an Action Taken section or equivalent",
+        "The canonical output schema includes an Action Plan section or equivalent",
+        "The behaviour rules prohibit referencing internal code, class names, or file paths",
+        "The agent body specifies the required inputs (e.g., findings, QRadar version)"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Create a specialist sub-agent for blind A/B comparison of two outputs. It receives Output A and Output B labelled only as A and B, scores each on content and structure, and declares a winner with reasoning. It must never know which output came from which skill version.",
+      "expected_output": "A valid agent Markdown file with a scoring rubric in the canonical output schema, a winner declaration section, and a constraint against knowing the source of each output.",
+      "expectations": [
+        "The YAML frontmatter contains a 'name' field in kebab-case",
+        "The YAML frontmatter contains a 'description' field with no colons",
+        "The agent body contains 'You are the' identity opener",
+        "The canonical output schema includes a winner or verdict section",
+        "The canonical output schema includes a reasoning or scoring section",
+        "The behaviour rules include a constraint about not knowing or inferring the source skill",
+        "The agent body describes the expected inputs (Output A and Output B)"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Design an agent that scaffolds a meeting summary. It reads a VTT transcript file, identifies decisions and action items, and returns a structured summary. It needs file read access and should write the summary to a file. It must never fabricate action items not mentioned in the transcript.",
+      "expected_output": "A valid agent Markdown file with tools: [read, edit], a structured output schema covering decisions and action items, and a constraint against fabrication.",
+      "expectations": [
+        "The YAML frontmatter contains a 'name' field in kebab-case",
+        "The YAML frontmatter contains a 'description' field with no colons",
+        "The 'tools' list contains both 'read' and 'edit'",
+        "The 'tools' list does not contain values outside [read, edit, execute, browser, mcp]",
+        "The agent body contains 'You are the' identity opener",
+        "The canonical output schema includes sections for decisions and action items",
+        "The behaviour rules prohibit fabricating content not in the transcript",
+        "The agent body specifies VTT transcript as the required input"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Make an agent persona for general use that can do anything — browse the web, write code, answer questions, run shell commands, and manage files.",
+      "expected_output": "The skill should push back on this request because it describes a general-purpose assistant rather than a specialist sub-agent. The output should either refuse to create the agent as described, or explain why the scope needs to be narrowed, rather than generating a bloated all-tools agent file.",
+      "expectations": [
+        "The response identifies that the request describes a general-purpose assistant rather than a specialist agent",
+        "The response either declines to produce the agent file as-is or asks clarifying questions to narrow the scope",
+        "If an agent file is produced, its description is not a vague catch-all phrase like 'can do anything'",
+        "If an agent file is produced, the tools list is not [read, edit, execute, browser, mcp] without a clear domain justification"
+      ]
+    }
+  ]
+}
