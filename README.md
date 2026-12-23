@@ -6,7 +6,7 @@ The **sdd-workflower agent for Bob** is a coherent bundle of a custom mode, a sk
 
 | Metric | Value |
 |--------|-------|
-| **Current Version** | 1.23.0 |
+| **Current Version** | 1.24.0 |
 | **Status** | Stable |
 | **Skills** | 20 |
 | **Agent Personas** | 13 |
@@ -156,6 +156,7 @@ The sdd-workflower agent enforces a canonical project layout. See `specs/` for f
 │   ├── ci-test.sh
 │   ├── ci-validate.sh
 │   ├── ci-validate-openers.sh
+│   ├── ci-validate-personas.sh
 │   ├── cleanup.sh
 │   ├── sync-skill-versions.sh
 │   ├── test-sync-skill-versions.sh
@@ -166,7 +167,13 @@ The sdd-workflower agent enforces a canonical project layout. See `specs/` for f
 │   ├── eval-viewer/
 │   └── tests/
 ├── install.sh               # End-user installer (macOS/Linux)
-└── install.ps1              # End-user installer (Windows)
+├── install.ps1              # End-user installer (Windows)
+└── .github/
+    └── workflows/           # GitHub Actions CI/CD workflows
+        ├── agent-persona-lint.yml
+        ├── release.yml
+        ├── skill-eval.yml
+        └── skill-lint.yml
 ```
 
 ## Specifications

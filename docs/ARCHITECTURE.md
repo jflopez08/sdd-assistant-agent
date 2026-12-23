@@ -44,7 +44,7 @@ QA checks concurrently, snapshotting phase artifacts).
 sdd-workflower-agent/
 ├── README.md                        # Human overview and quick-reference skill table
 ├── CONTRIBUTING.md                  # Version policy and release checklist
-├── VERSION                          # Single source of truth for the current version (e.g. "1.23.0")
+├── VERSION                          # Single source of truth for the current version (e.g. "1.24.0")
 ├── CHANGELOG.md                     # Keep a Changelog format; updated on every release
 │
 ├── modes/                           # Custom Bob mode definitions
@@ -119,19 +119,25 @@ sdd-workflower-agent/
 │   ├── ci-test.sh
 │   ├── ci-validate.sh
 │   ├── ci-validate-openers.sh       # Canonical subagent opener validation (T28-09)
+│   ├── ci-validate-personas.sh      # Agent persona parity, Bob schema & skill-group validation (T30-10)
 │   ├── cleanup.sh
 │   ├── sync-skill-versions.sh
 │   ├── test-sync-skill-versions.sh
 │   ├── validate-changelog.sh
 │   ├── validate-skill.sh
 │   ├── grade-skill-evals.py
-│   ├── validate_agent.py
+│   ├── validate_agent.py            # Official Bob custom-agent schema validator (parity with subagent-creator)
 │   ├── eval-viewer/                 # Shared eval result viewer
-│   └── tests/                       # Script unit tests and fixtures
+│   └── tests/                       # Script unit tests (incl. test_validate_agent.py) and fixtures
 │
 ├── install.sh                       # End-user installer (macOS / Linux)
 ├── install.ps1                      # End-user installer (Windows)
-└── .github/workflows/               # CI/CD pipelines (lint, validate, release)
+└── .github/
+    └── workflows/                   # CI/CD pipelines (lint, validate, release)
+        ├── agent-persona-lint.yml   # Agent persona parity, Bob schema & unit test CI (T30-11)
+        ├── release.yml
+        ├── skill-eval.yml
+        └── skill-lint.yml
 ```
 
 ### Installer Destinations
@@ -217,9 +223,29 @@ Each skill lives under `skills/<dir-name>/SKILL.md`.
 
 ## Agent Persona Inventory
 
-Agent personas are headless subagent Markdown files located in `agent_personas/`. Each is spawned
-via `spawn_subagent` by its owning skill. Personas are contract-bound: they either read or
-write, never both, and always return a structured JSON result.
+Agent personas are headless custom-agent Markdown files (`.md`) located in `agent_personas/`.
+Each is spawned via `spawn_subagent` by its owning skill. Personas are contract-bound: they
+either read or write, never both, and always return a structured JSON result.
+
+Each persona conforms to the official IBM Bob custom-agent Markdown schema (replacing legacy
+`tools:` frontmatter):
+
+- **Frontmatter fields (all optional):** `name`, `description`, `groups`, `modelTier`,
+  `maxTurns`, `allowTools`, and `denyTools`.
+- **`groups:` (10 valid tool groups):** `read`, `edit`, `execute`, `mcp`, `skill`, `workflow`,
+  `todo`, `subtask`, `subagent`, and `mode`.
+- **List formatting:** `groups`, `allowTools`, and `denyTools` must use multi-line YAML block
+  lists (one `- item` per line); inline YAML arrays (e.g. `groups: [read]`) are rejected because
+  Bob ignores them at runtime.
+- **Skill access contract:** Personas that invoke skills must declare `skill` in `groups:` and
+  include explicit `use_skill(...)` guidance in the prompt body.
+- **Prompt ending (`DEC-P30-01`):** Each persona ends with `## Output Constraints` as its final
+  section heading (preserving the structured output contract in Bob's `Settings → Agents` editor).
+
+Schema compliance, `scripts/validate_agent.py` ↔ `skills/subagent-creator/scripts/validate_agent.py`
+parity, and `use_skill()` ↔ `skill` group consistency are enforced by
+`scripts/ci-validate-personas.sh` (unit-tested in `scripts/tests/test_validate_agent.py`) and
+`.github/workflows/agent-persona-lint.yml`.
 
 | Persona File (without extension) | Display Name | Owning Skill | Delegation Role |
 |---|---|---|---|
