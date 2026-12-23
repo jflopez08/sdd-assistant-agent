@@ -18,8 +18,7 @@ by a freeform Markdown body:
 ```yaml
 ---
 name: <kebab-case-identifier>
-description: >-
-  <multi-line description of what this persona does and when it is invoked>
+description: <single-line description of what this persona does and when it is invoked>
 groups:
   - read          # Bob tool group: read_file, glob, grep, etc.
   - edit          # Bob tool group: write_file, apply_diff, etc.

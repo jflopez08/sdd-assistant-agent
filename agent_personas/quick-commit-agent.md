@@ -1,9 +1,6 @@
 ---
 name: quick-commit-agent
-description: >
-  Headless commit-and-push delegate. Accepts branch, staged file list, and change summary;
-  generates a conventional commit message; validates it with validate_commit.py; runs git commit
-  and git push; returns a structured JSON result. Uses execute and skill tools only.
+description: Headless commit-and-push delegate. Accepts branch, staged file list, and change summary; generates a conventional commit message; validates it with validate_commit.py; runs git commit and git push; returns a structured JSON result. Uses execute and skill tools only.
 groups:
   - execute
   - skill

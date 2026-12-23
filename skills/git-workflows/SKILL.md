@@ -1,11 +1,6 @@
 ---
 name: git-workflows
-description: >-
-  Manage Git workflows including branching, commits, pull requests, and repository maintenance.
-  Use when the user asks for Git operations, workflow guidance, branch management, pull request
-  help, commit conventions, or version control best practices. Also trigger for phrases like
-  "create a branch", "write a commit message", "rebase", "resolve merge conflict", "cherry-pick",
-  "stash changes", "clean up branches", or "squash commits".
+description: Manage Git workflows including branching, commits, pull requests, and repository maintenance. Use when the user asks for Git operations, workflow guidance, branch management, pull request help, commit conventions, or version control best practices. Also trigger for phrases like "create a branch", "write a commit message", "rebase", "resolve merge conflict", "cherry-pick", "stash changes", "clean up branches", or "squash commits".
 metadata:
   author: "Product Excellence Office"
   version: "1.24.0"

@@ -1,10 +1,6 @@
 ---
 name: task-verify
-description: >
-  Use when the user wants to verify, test, or validate that a completed task from tasks.md is
-  working correctly (e.g. "verify T3A-01", "run tests for this task", "validate the task", "check
-  my implementation"). Runs the task's Verification block, then runs the broader test suite to
-  ensure nothing regressed.
+description: Use when the user wants to verify, test, or validate that a completed task from tasks.md is working correctly (e.g. "verify T3A-01", "run tests for this task", "validate the task", "check my implementation"). Runs the task's Verification block, then runs the broader test suite to ensure nothing regressed.
 metadata:
   author: "Product Excellence Office"
   version: "1.24.0"

@@ -1,10 +1,6 @@
 ---
 name: gh-workflows-runner
-description: >-
-  Headless GitHub remote workflows runner. Accepts repository (owner/repo) and scope (pr-status /
-  issue-audit / workflow-run / release-check / all); delegates all operations to the github-cli
-  skill; returns a structured report covering open PRs, failing workflows, issue backlog health,
-  release readiness, blocking issues, and recommendations.
+description: Headless GitHub remote workflows runner. Accepts repository (owner/repo) and scope (pr-status / issue-audit / workflow-run / release-check / all); delegates all operations to the github-cli skill; returns a structured report covering open PRs, failing workflows, issue backlog health, release readiness, blocking issues, and recommendations.
 groups:
   - read
   - execute

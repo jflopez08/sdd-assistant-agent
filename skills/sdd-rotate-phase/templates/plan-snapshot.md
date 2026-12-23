@@ -220,8 +220,7 @@ Prints confirmation + list of installed skills
 ```yaml
 ---
 name: <kebab-case>               # Unique skill identifier
-description: >-                  # One+ sentence; trigger phrases included
-  ...
+description: <inline string>     # One+ sentence on a single line; trigger phrases included
 metadata:
   author: <string>               # e.g. "Product Excellence Office"
   version: "<semver>"            # e.g. "1.0.0" — synced by release script

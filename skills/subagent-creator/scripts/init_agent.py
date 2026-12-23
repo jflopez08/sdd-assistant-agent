@@ -29,13 +29,11 @@ AGENT_TEMPLATE = """\
 name: {name}
 
 # One sentence describing what this agent does and what tool groups it uses.
-# Colons are allowed when quoted or inside a block scalar ('>-' or '|').
-# Avoid colons on an unquoted single-line description.
+# Keep it a single-line inline string (no '>-' / '>' / '|' block scalars).
+# Colons are allowed only when the whole string is wrapped in double quotes.
 # Pattern:  [Role] for [domain]. [What it does]. [Key constraint].
-# Example:  "Static code analysis specialist for QRadar source trees: locates throw
-#            sites and traces call chains. Read-only; never runs application code."
-description: >-
-  TODO role for domain. TODO what it does. TODO key constraint.
+# Example:  "Static code analysis specialist for QRadar source trees: locates throw sites and traces call chains. Read-only; never runs application code."
+description: TODO role for domain. TODO what it does. TODO key constraint.
 
 # List only the tool groups this agent actually needs (multi-line YAML list ONLY).
 # Inline syntax such as groups: [read, edit] is ignored by Bob at runtime.
@@ -194,7 +192,7 @@ Examples:
     print()
     print("Next steps:")
     print("  1. Open the file and replace every TODO with real content.")
-    print("  2. Keep 'description' concise (quote or use '>-' if it contains colons).")
+    print("  2. Keep 'description' a concise single-line inline string (double-quote it if it contains colons).")
     print("  3. Adjust 'groups' (multi-line YAML list) to only the tool groups needed.")
     print("     Uncomment 'modelTier', 'maxTurns', 'allowTools', or 'denyTools' if needed.")
     print("  4. Define 3–6 sections under '## Output Constraints'.")

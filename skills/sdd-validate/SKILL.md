@@ -1,15 +1,6 @@
 ---
 name: sdd-validate
-description: >-
-  Validate all SDD documents in a specs/ folder against the structural rules in
-  specs/constitution.md. Reports gaps, missing required sections, and policy violations
-  in a structured checklist. Use whenever you want to check your SDD project for
-  compliance, validate document structure, or detect drift after manual edits. Trigger
-  phrases include "sdd-validate", "validate my SDD docs", "check specs/ folder structure",
-  "lint my spec files", "is my specs/ folder correct",
-  "check for missing sections in requirements.md", "validate against constitution",
-  "spec compliance check", "are my SDD documents correct", "check my specs folder",
-  "validate specs/", or any request to confirm that SDD documents are structurally sound.
+description: Validate all SDD documents in a specs/ folder against the structural rules in specs/constitution.md. Reports gaps, missing required sections, and policy violations in a structured checklist. Use whenever you want to check your SDD project for compliance, validate document structure, or detect drift after manual edits. Trigger phrases include "sdd-validate", "validate my SDD docs", "check specs/ folder structure", "lint my spec files", "is my specs/ folder correct", "check for missing sections in requirements.md", "validate against constitution", "spec compliance check", "are my SDD documents correct", "check my specs folder", "validate specs/", or any request to confirm that SDD documents are structurally sound.
 metadata:
   author: "Product Excellence Office"
   version: "1.24.0"

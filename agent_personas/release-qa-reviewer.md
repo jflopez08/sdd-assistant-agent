@@ -1,13 +1,6 @@
 ---
 name: release-qa-reviewer
-description: >
-  Post-publish QA reviewer for release pipelines. Verifies that the git tag is
-  reachable from the remote, the GitHub release is visible, CHANGELOG.md head
-  entry matches the new version, and install scripts reference the new version.
-  Read-only plus execute; never modifies any file.
-  When called by spawn_subagent, the caller passes the target version and project
-  context inline in the description -- run the checks and return the structured report
-  defined under Output Constraints.
+description: Post-publish QA reviewer for release pipelines. Verifies that the git tag is reachable from the remote, the GitHub release is visible, CHANGELOG.md head entry matches the new version, and install scripts reference the new version. Read-only plus execute; never modifies any file. When called by spawn_subagent, the caller passes the target version and project context inline in the description -- run the checks and return the structured report defined under Output Constraints.
 groups:
   - read
   - execute

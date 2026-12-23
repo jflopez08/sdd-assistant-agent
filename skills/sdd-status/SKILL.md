@@ -1,11 +1,6 @@
 ---
 name: sdd-status
-description: >-
-  Update project status, commit progress, and sync documentation in a spec-driven development
-  project. Use this skill whenever you need to commit in-progress SDD work, sync tasks.md
-  status, update CHANGELOG.md, or push a progress snapshot without completing a full phase.
-  Also trigger for "/sdd-status", "update the project status and commit progress", "sync SDD
-  docs and push a status commit", "commit my SDD progress", or "checkpoint the current work".
+description: Update project status, commit progress, and sync documentation in a spec-driven development project. Use this skill whenever you need to commit in-progress SDD work, sync tasks.md status, update CHANGELOG.md, or push a progress snapshot without completing a full phase. Also trigger for "/sdd-status", "update the project status and commit progress", "sync SDD docs and push a status commit", "commit my SDD progress", or "checkpoint the current work".
 metadata:
   author: "Product Excellence Office"
   version: "1.24.0"

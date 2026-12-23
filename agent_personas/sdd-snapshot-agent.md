@@ -1,10 +1,6 @@
 ---
 name: sdd-snapshot-agent
-description: >
-  SDD phase snapshot specialist. Creates the phase snapshot directory and writes frozen
-  artifact files into specs/phases/phase-XX/. Write-only; never modifies root specs/ files.
-  When called by spawn_subagent, source content is passed inline in the description — no
-  file reads required; just write the four output files and return the JSON schema.
+description: SDD phase snapshot specialist. Creates the phase snapshot directory and writes frozen artifact files into specs/phases/phase-XX/. Write-only; never modifies root specs/ files. When called by spawn_subagent, source content is passed inline in the description — no file reads required; just write the four output files and return the JSON schema.
 groups:
   - read
   - edit

@@ -128,7 +128,7 @@ portability contract, and the optional-field and 500-line guidance documented ab
 ## Validation Expectations
 
 - `name:` value must be kebab-case and match the skill's directory name.
-- `description:` must be a non-empty string; multi-line values use the `>-` YAML block scalar.
+- `description:` must be a non-empty single-line inline string; do not use `>-` / `>` / `|` YAML block scalars.
 - `metadata.author` must be exactly `"Product Excellence Office"`.
 - `metadata.version` must be a quoted three-part semver string (e.g. `"1.0.0"`).
 - `metadata.example_prompts` must contain at least three items.

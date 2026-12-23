@@ -1,12 +1,6 @@
 ---
 name: release-changelog-validator
-description: >
-  Release changelog format validator. Reads release-notes/RELEASE_NOTES.md and
-  references/changelog-format.md and returns a structured pass/fail report with
-  line-level errors. Read-only; never modifies any file.
-  When called by spawn_subagent, the caller passes the two file paths inline in
-  the description -- read both files and return the structured report defined under
-  Output Constraints.
+description: Release changelog format validator. Reads release-notes/RELEASE_NOTES.md and references/changelog-format.md and returns a structured pass/fail report with line-level errors. Read-only; never modifies any file. When called by spawn_subagent, the caller passes the two file paths inline in the description -- read both files and return the structured report defined under Output Constraints.
 groups:
   - read
   - skill

@@ -33,8 +33,7 @@ Normal response:
 > ```yaml
 > ---
 > name: link-auditor
-> description: >-
->   Audits Markdown files for broken relative links and anchors. Read-only; never edits files.
+> description: Audits Markdown files for broken relative links and anchors. Read-only; never edits files.
 > groups:
 >   - read
 > ---

@@ -154,7 +154,7 @@ Beyond the per-eval expectations, `grade_run.py` applies these checks to every r
 
 - YAML parses without error
 - `name` is kebab-case, matches the filename, and is not reserved (`explore`, `general`)
-- `description` is valid YAML (quoted or `>-` block scalar allows colons per `DEC-P30-02`)
+- `description` is a single-line inline YAML string, no block scalars (double-quoted if it contains colons per `DEC-P30-02`)
 - `groups`, `allowTools`, and `denyTools` (when present) use multi-line YAML block lists
 - `groups` values are all from the 10 valid Bob groups (`read`, `edit`, `execute`, `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`)
 - `modelTier` (if set) is `fast`, `premium`, or `ultra` (rejects `model`)

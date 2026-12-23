@@ -1,9 +1,6 @@
 ---
 name: qa-runner-rust
-description: >
-  Headless Rust QA runner. Accepts a workspace_root path and a scope (unit / clippy / all);
-  runs run_checks.sh; returns a structured QA report with test_results, clippy_findings,
-  format_issues, coverage, unsafe_usage, and blocking_issues. Never modifies source files.
+description: Headless Rust QA runner. Accepts a workspace_root path and a scope (unit / clippy / all); runs run_checks.sh; returns a structured QA report with test_results, clippy_findings, format_issues, coverage, unsafe_usage, and blocking_issues. Never modifies source files.
 groups:
   - read
   - execute

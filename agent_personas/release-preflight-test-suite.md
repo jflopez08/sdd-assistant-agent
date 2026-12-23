@@ -1,9 +1,6 @@
 ---
 name: release-preflight-test-suite
-description: >
-  Release preflight specialist that runs the project test suite before tagging.
-  Executes scripts/ci-test.sh if present, otherwise falls back to go test ./...
-  Read-only plus execute; never modifies any file.
+description: Release preflight specialist that runs the project test suite before tagging. Executes scripts/ci-test.sh if present, otherwise falls back to go test ./... Read-only plus execute; never modifies any file.
 groups:
   - read
   - execute

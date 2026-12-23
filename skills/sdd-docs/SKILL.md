@@ -1,14 +1,6 @@
 ---
 name: sdd-docs
-description: >-
-  Create, maintain, and rotate spec-driven development (SDD) documents using a multi-phase roadmap
-  with phase snapshots for auditability. Use this skill whenever setting up SDD documentation for a
-  new project; initializing a specs/ folder; creating requirements.md, plan.md, tasks.md,
-  validation.md, or constitution.md; adding optional documents like decisions.md, risk-register.md,
-  or spec-index.md; or rotating tasks.md and validation.md at phase boundaries. Also trigger for
-  phrases like "set up SDD docs", "create plan.md", "initialize spec-driven workspace", "help me
-  set up requirements", "create SDD documentation", "add a decision register", "add a risk register",
-  or "create spec-index".
+description: Create, maintain, and rotate spec-driven development (SDD) documents using a multi-phase roadmap with phase snapshots for auditability. Use this skill whenever setting up SDD documentation for a new project; initializing a specs/ folder; creating requirements.md, plan.md, tasks.md, validation.md, or constitution.md; adding optional documents like decisions.md, risk-register.md, or spec-index.md; or rotating tasks.md and validation.md at phase boundaries. Also trigger for phrases like "set up SDD docs", "create plan.md", "initialize spec-driven workspace", "help me set up requirements", "create SDD documentation", "add a decision register", "add a risk register", or "create spec-index".
 metadata:
   author: "Product Excellence Office"
   version: "1.24.0"

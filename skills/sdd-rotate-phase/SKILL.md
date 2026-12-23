@@ -1,12 +1,6 @@
 ---
 name: sdd-rotate-phase
-description: >-
-  Complete current phase, snapshot documentation, and prepare for next phase in a spec-driven
-  development project. Use this skill whenever a SDD phase is finishing and you need to snapshot
-  the executed tasks and validation, clear the root specs/ files for the next phase, and update
-  the plan, changelog, and phase history. Also trigger for "/sdd-rotate-phase", "complete the
-  current phase", "snapshot phase and start next phase", "rotate phase", or "finish phase and
-  prepare phase N+1".
+description: Complete current phase, snapshot documentation, and prepare for next phase in a spec-driven development project. Use this skill whenever a SDD phase is finishing and you need to snapshot the executed tasks and validation, clear the root specs/ files for the next phase, and update the plan, changelog, and phase history. Also trigger for "/sdd-rotate-phase", "complete the current phase", "snapshot phase and start next phase", "rotate phase", or "finish phase and prepare phase N+1".
 metadata:
   author: "Product Excellence Office"
   version: "1.24.0"

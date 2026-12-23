@@ -3595,3 +3595,63 @@ Keep both `release-qa-reviewer.md` and `sdd-snapshot-agent.md` **standalone** wi
 
 - [x] Audited release-qa-reviewer.md, sdd-snapshot-agent.md, and calling skills; decision recorded (T30-06)
 - [x] release-qa-reviewer.md and sdd-snapshot-agent.md migrated to standalone multi-line groups per DEC-P30-03 (T30-08)
+
+---
+
+## DEC-047: Use single-line inline strings for frontmatter `description` (no `>-` block scalars)
+
+- **Date:** Post-Phase 30
+- **Status:** Accepted
+- **Scope:** SKILL.md frontmatter, Custom-Agent Personas (`agent_personas/*.md`), skill templates, `skill-creator`, `subagent-creator`
+- **Related Docs:** [`constitution.md`](constitution.md) §1.1, §2.3, §7.6, §9.2 (v1.14); [`DEC-P30-02`](#dec-p30-02-relax-description-colon-rule-in-validate_agentpy-to-valid-yaml-parsing); [`../CONTRIBUTING.md`](../CONTRIBUTING.md)
+
+### Context
+
+`constitution.md` §1.1 and `CONTRIBUTING.md` required SKILL.md `description` values to use the
+YAML folded block scalar `>-`, and §2.3 / `DEC-P30-02` recommended `>-` for persona descriptions
+containing colons. As a result, every SKILL.md, agent persona, skill template, and the
+`skill-creator` / `subagent-creator` guidance and scaffolding used `>-` (or `>`) multi-line
+descriptions.
+
+The official IBM Bob documentation for
+[agent personas](https://bob.ibm.com/docs/ide/configuration/agent-personas) and
+[skills](https://bob.ibm.com/docs/ide/features/skills) shows `description` as a single-line
+inline string in all examples. Folded block scalars also add a trailing newline when `>` is used,
+and are harder for naive line-based parsers to read.
+
+### Decision
+
+All frontmatter `description` values (and other frontmatter string values such as
+`metadata.short_description`) in SKILL.md files, agent personas, and authoring templates are
+written as **single-line inline strings**. YAML block scalars (`>-`, `>`, `|`, `|-`) are no longer
+used. When a value contains a colon followed by a space, the inline string is wrapped in double
+quotes (consistent with `DEC-P30-02`).
+
+`DEC-P30-02` remains in force for validation behaviour: `validate_agent.py` still parses block
+scalars for backward compatibility, but its guidance now recommends double-quoted inline strings
+instead of `>-`.
+
+### Alternatives Considered
+
+- **Keep `>-` block scalars** -- Rejected. Diverges from the IBM Bob documentation examples and
+  keeps the repository inconsistent with the platform's reference format.
+- **Reject block scalars in validators (hard error)** -- Deferred. Existing third-party agents and
+  skills may still use block scalars; parsing remains supported so validation does not break them.
+
+### Consequences
+
+- All 20 SKILL.md files and 13 agent personas converted to inline `description` values
+  (semantically identical after YAML parsing, apart from the dropped trailing newline from `>`).
+- `templates/skills/SKILL*.md`, `templates/skills/SKILL.md.doc.md`, and
+  `skills/sdd-rotate-phase/templates/plan-snapshot.md` updated to inline placeholders.
+  `templates/modes/mode-template.yaml` is intentionally left unchanged for now.
+- `skill-creator` and `subagent-creator` guidance, examples, `init_agent.py` scaffold, and the
+  `validate_agent.py` warning text (both parity copies) updated to the inline rule.
+- `constitution.md` bumped to v1.14; `CONTRIBUTING.md` Code Style updated.
+
+### Verification & Exit Gates
+
+- [x] No `>-` / `>` / `|` block scalars remain in `agent_personas/*.md` or `skills/*/SKILL.md` frontmatter
+- [x] `scripts/ci-validate.sh` passes (20/20 skills)
+- [x] `scripts/ci-validate-personas.sh` passes (13/13 personas, validator parity)
+- [x] `scripts/tests/test_validate_agent.py` passes

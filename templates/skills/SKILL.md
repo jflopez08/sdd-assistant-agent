@@ -11,10 +11,7 @@
 # - Total SKILL.md length must not exceed 500 lines (frontmatter + body).
 #   If prose grows beyond that limit, move it to references/ and link here.
 name: <skill-name>
-description: >-
-  <One-to-three sentence description of what this skill does and when to invoke it.
-  Include the primary trigger phrases so the skill activator can match them.
-  Use >- for multi-line descriptions in YAML.>
+description: <One-to-three sentence description of what this skill does and when to invoke it. Include the primary trigger phrases so the skill activator can match them. Keep it on a single inline line (no >- block scalar).>
 metadata:
   author: "Product Excellence Office"
   version: "1.0.0"

@@ -1,11 +1,6 @@
 ---
 name: python-qa
-description: >-
-  Comprehensive Python quality assurance guidance covering testing (pytest), linting (ruff),
-  type checking (mypy/pyright), formatting, and code quality. Use when the user asks for test
-  creation, type annotations, linting setup, code quality improvements, or CI/CD quality checks
-  for Python projects. Also trigger for phrases like "write a pytest test", "set up ruff",
-  "add type hints", "configure mypy", "parametrize a test", "add fixtures", or "Python coverage".
+description: Comprehensive Python quality assurance guidance covering testing (pytest), linting (ruff), type checking (mypy/pyright), formatting, and code quality. Use when the user asks for test creation, type annotations, linting setup, code quality improvements, or CI/CD quality checks for Python projects. Also trigger for phrases like "write a pytest test", "set up ruff", "add type hints", "configure mypy", "parametrize a test", "add fixtures", or "Python coverage".
 metadata:
   author: "Product Excellence Office"
   version: "1.24.0"
