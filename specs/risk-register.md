@@ -1,7 +1,7 @@
 # SDD Workflow Skills — Risk Register
 
-**Version:** 1.0 (Phase 1 baseline)
-**Scope:** Phase 1 — Skill Metadata Audit & Version Automation
+**Version:** 1.5 (Phase 29 baseline)
+**Scope:** Phases 1–29 — Skill Metadata, Tooling, Mode Orchestration & Skill Template Alignment
 **Review cycle:** At each phase boundary, or after any release incident.
 
 > Cross-reference: [`plan.md` — Risks & Tradeoffs](plan.md#risks--tradeoffs) contains
@@ -54,7 +54,11 @@
 | [R-16](#r-16-ruff-target-version-incompatibility) | `ruff.toml` template rules incompatible with legacy Python 2-era code | L | L | 🔵 Accepted | Template documents `target-version` field; `references/linting-config.md` covers per-file ignore patterns; T12-07, T12-03 delivered | [V-R16](#validation-gate-v-r16) |
 | [R-17](#r-17-setup_hookssh-overwrites-existing-hooks) | `setup_hooks.sh` silently overwrites user-authored git hooks | M | M | 🟡 Monitored | Script checks for existing hook, warns before overwriting, backs up to `<hook>.bak`; T13-07 delivered | [V-R17](#validation-gate-v-r17) |
 | [R-18](#r-18-validate_commitsh-rejects-legitimate-commits) | `validate_commit.sh` rejects locally valid commit formats as non-conforming | M | L | 🟡 Monitored | Configurable scope allowlist; `--advisory` flag available; T13-08 delivered | [V-R18](#validation-gate-v-r18) |
-| [R-19](#r-19-validate_commitsh-format-drift) | `validate_commit.sh` rules drift from `validate_commit.py` over time | M | M | 🟡 Monitored | T13-15 aligns both validators; shared `commits.md` reference is the authoritative source of truth | [V-R19](#validation-gate-v-r19) |
+| [R-19](#r-19-validate_commitsh-format-drift-from-validate_commitpy) | `validate_commit.sh` rules drift from `validate_commit.py` over time | M | M | 🟡 Monitored | T13-15 aligns both validators; shared `commits.md` reference is the authoritative source of truth | [V-R19](#validation-gate-v-r19) |
+| [R-20](#r-20-template-mandatory-sections-push-near-limit-skillmd-files-over-500-lines) | Adding `## ⚠️ Mandatory Rules` and `## Subagent Delegation` pushes near-limit `SKILL.md` files over 500 lines | H | H | 🔴 Open | T29-01 audits line headroom; T29-07 extracts excess prose into `references/` | [V-R20](#validation-gate-v-r20) |
+| [R-21](#r-21-blind-template-restructuring-degrades-external-origin-skills) | Blind template restructuring degrades workflows in external-origin skills (`persona-creator`, `skill-creator`, `github-cli`) | M | M | 🔴 Open | T29-02 confirmation gate (`DEC-P29-02`) selects full vs. targeted alignment per skill | [V-R21](#validation-gate-v-r21) |
+| [R-22](#r-22-upstream-template-placeholders-or-tiered-paths-leak-into-skills) | Upstream `support-troubleshooter-agent` personas or tiered `skills/<tier>/` paths leak from `templates/skills/` into `skills/` | H | M | 🔴 Open | T29-06 portability grep checks and T29-08 / T29-12 `ci-validate-openers.sh` enforcement | [V-R22](#validation-gate-v-r22) |
+| [R-23](#r-23-subagent-guide-opener-or-references-toc-anchor-regressions) | Bulk edits to `references/subagent-guide.md` and `references/*.md` `## Contents` TOCs introduce opener failures or broken anchors | M | M | 🔴 Open | T29-08 runs `ci-validate-openers.sh` per batch; T29-09 verifies `#anchor` targets mechanically | [V-R23](#validation-gate-v-r23) |
 
 ---
 
@@ -498,6 +502,73 @@
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
 | `validate_commit.sh` and `validate_commit.py` both reference `commits.md` | Cross-reference present in each file | ✅ PASS | Delivered in T13-15 |
+
+---
+
+### R-20: Template mandatory sections push near-limit `SKILL.md` files over 500 lines
+
+- **Severity:** H | **Probability:** H | **Status:** 🔴 Open
+- **Description:** Several skills in `skills/` are already close to the 500-line `SKILL.md` cap (`persona-creator` at 498 lines, `skill-creator` at 483, `rust-qa` at 475, `python-qa` at 434, `go-qa` at 416, `github-cli` at 401). Adding `## ⚠️ Mandatory Rules`, `## Subagent Delegation`, and `## Companion Skills and Agent Personas` without refactoring prose will violate the 500-line ceiling enforced by `constitution.md` §1.1 and `scripts/validate-skill.sh`.
+- **Mitigation:** `T29-01` measures exact line-budget headroom for all 20 skills before edits begin, and `T29-07` extracts verbose examples, tables, and reference prose into `references/*.md` so every `SKILL.md` stays ≤ 500 lines.
+- **Residual risk:** Low once enforced by `validate-skill.sh` and `ci-lint.sh` (`T29-11`–`T29-12`).
+- **Introduced:** Phase 29 (maps to `R-P29-01` in `specs/plan.md`)
+
+#### Validation Gate V-R20
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| Every `skills/*/SKILL.md` file is ≤ 500 lines | `wc -l` ≤ 500 for all 20 `SKILL.md` files | ⬜ PENDING | Scheduled in T29-07 / T29-12 |
+
+---
+
+### R-21: Blind template restructuring degrades external-origin skills
+
+- **Severity:** M | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Newly added skills `persona-creator`, `skill-creator`, and `github-cli` carry specialized step workflows and bundled tooling (`scripts/`, `eval-viewer/`, `agents/`). Forcing rigid section renames without reviewing each skill's workflow could break internal script/eval references or degrade usability.
+- **Mitigation:** `T29-01` evaluates each skill individually and `T29-02` (`DEC-P29-02`) serves as a mandatory confirmation gate to decide full vs. targeted template adoption before `T29-05`–`T29-11` execute. `T29-11` aligns any `validate-skill.sh` extensions with confirmed exemptions.
+- **Residual risk:** Low after `DEC-P29-02` confirmation and `T29-12` validation sweep.
+- **Introduced:** Phase 29 (maps to `R-P29-02` and `R-P29-06` in `specs/plan.md`)
+
+#### Validation Gate V-R21
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `DEC-P29-02` recorded in `specs/decisions.md` before skill edits | Decision entry exists and confirmed scope table present in `specs/t29-01-skill-template-audit.md` | ⬜ PENDING | Scheduled in T29-02 |
+| `scripts/validate-skill.sh` passes for all 20 skills | Exit 0 across `skills/*/` | ⬜ PENDING | Scheduled in T29-11 / T29-12 |
+
+---
+
+### R-22: Upstream template placeholders or tiered paths leak into `skills/`
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** `templates/skills/` contains provenance notes and examples referencing `support-troubleshooter-agent` personas and tiered `skills/<tier>/<name>/` paths (`core/`, `specialized/`), whereas `sdd-workflower-agent` uses a flat `skills/<name>/` layout and `agent_personas/*.md` personas. Copying template blocks without replacing all placeholders or stripping tier paths would break skill portability and CI opener checks.
+- **Mitigation:** `T29-06` runs explicit portability checks rejecting `skills/core/`, `skills/specialized/`, and cross-skill paths; `T29-08` and `T29-12` run `scripts/ci-validate-openers.sh` verifying every named persona exists in `agent_personas/`.
+- **Residual risk:** Low; automated checks deterministically catch both path and persona-name leaks.
+- **Introduced:** Phase 29 (maps to `R-P29-03` in `specs/plan.md`)
+
+#### Validation Gate V-R22
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| Zero `skills/core/` or `skills/specialized/` paths in `skills/` | `grep -rn "skills/core/\|skills/specialized/" skills/` returns empty | ⬜ PENDING | Scheduled in T29-06 |
+| `scripts/ci-validate-openers.sh` passes against `agent_personas/` | Exit 0 | ⬜ PENDING | Scheduled in T29-08 / T29-12 |
+
+---
+
+### R-23: `subagent-guide.md` opener or `references/*.md` TOC anchor regressions
+
+- **Severity:** M | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Updating 13 `references/subagent-guide.md` files and inserting `## Contents` TOCs across ~90+ `references/*.md` files could inadvertently alter canonical opener lines or introduce broken `#anchor` links.
+- **Mitigation:** `T29-08` executes `scripts/ci-validate-openers.sh --self-test` and `scripts/ci-validate-openers.sh` immediately after each batch of `subagent-guide.md` updates; `T29-09` derives TOC anchors mechanically from actual `##` headings and runs an automated anchor check.
+- **Residual risk:** Low once verified in `T29-08`, `T29-09`, and `T29-12`.
+- **Introduced:** Phase 29 (maps to `R-P29-04` and `R-P29-05` in `specs/plan.md`)
+
+#### Validation Gate V-R23
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `scripts/ci-validate-openers.sh` exits 0 after `subagent-guide.md` alignment | Exit 0 | ⬜ PENDING | Scheduled in T29-08 |
+| All `## Contents` links in `skills/*/references/*.md` resolve to valid headings | Zero broken anchors reported | ⬜ PENDING | Scheduled in T29-09 |
 | Both validators accept the same set of well-formed Conventional Commits | Manual spot-check: same 10 inputs produce the same pass/fail result | ✅ PASS | Delivered in T13-15 |
 
 ---

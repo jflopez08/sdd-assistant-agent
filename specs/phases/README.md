@@ -71,10 +71,58 @@ At the close of each phase:
 | Phase 20 | `sdd-plan-next-phase` Skill Enhancement | ✅ Complete | v1.18.1 → v1.18.2 | `specs/phases/phase-20/` |
 | Phase 21 | `sdd-populate-tasks` Skill Enhancement | ✅ Complete | v1.18.2 → v1.18.3 | `specs/phases/phase-21/` |
 | Phase 22 | `sdd-validate` Skill Enhancement | ✅ Complete | v1.18.3 → v1.18.4 | `specs/phases/phase-22/` |
+| Phase 23 | `status-sdd` → `sdd-status` Rename & Enhancement | ✅ Complete | v1.18.4 → v1.18.5 | `specs/phases/phase-23/` |
+| Phase 24 | `rotate-phase-sdd` → `sdd-rotate-phase` Rename & Enhancement | ✅ Complete | v1.18.5 → v1.18.6 | `specs/phases/phase-24/` |
+| Phase 25 | Repository Restructure, Architecture Documentation & `sdd-workflower` Mode | ✅ Complete | v1.18.6 → v1.19.0 | `specs/phases/phase-25/` |
+| Phase 26 | `sdd-workflower` Agent Alignment, Mode Enhancement & Rule Extraction | ✅ Complete | v1.19.0 → v1.20.0 | `specs/phases/phase-26/` |
+| Phase 27 | Agent Persona Markdown Migration and Skill Subagent Guidance Standardization | ✅ Complete | v1.20.0 → v1.21.0 | `specs/phases/phase-27/` |
+| Phase 28 | Rule File Ordering, Skill Metadata & Companion Skills Normalization, CI Enforcement, Installer Redesign, and AGENT.md Scaffolding | ✅ Complete | v1.21.0 → v1.22.0 | `specs/phases/phase-28/` |
 
 ---
 
 ## Frozen Snapshots
+
+### Phase 28 — Rule File Ordering, Skill Metadata & Companion Skills Normalization, CI Enforcement, Installer Redesign, and AGENT.md Scaffolding
+
+- **Snapshot:** `specs/phases/phase-28/`
+- **Closed:** 2026-10-06
+- **Version:** v1.22.0 (patch releases v1.22.1, v1.22.2)
+- **Files:** `tasks.md`, `validation.md`, `plan.md`, `notes.md`
+
+### Phase 27 — Agent Persona Markdown Migration and Skill Subagent Guidance Standardization
+
+- **Snapshot:** `specs/phases/phase-27/`
+- **Closed:** 2026-10-05
+- **Version:** v1.21.0
+- **Files:** `tasks.md`, `validation.md`, `plan.md`, `notes.md`
+
+### Phase 26 — `sdd-workflower` Agent Alignment, Mode Enhancement & Rule Extraction
+
+- **Snapshot:** `specs/phases/phase-26/`
+- **Closed:** 2026-09-29
+- **Version:** v1.20.0
+- **Files:** `tasks.md`, `validation.md`, `plan.md`, `notes.md`
+
+### Phase 25 — Repository Restructure, Architecture Documentation & `sdd-workflower` Mode
+
+- **Snapshot:** `specs/phases/phase-25/`
+- **Closed:** 2026-09-24
+- **Version:** v1.19.0
+- **Files:** `tasks.md`, `validation.md`, `plan.md`, `notes.md`
+
+### Phase 24 — `rotate-phase-sdd` → `sdd-rotate-phase` Rename & Enhancement
+
+- **Snapshot:** `specs/phases/phase-24/`
+- **Closed:** 2026-09-18
+- **Version:** v1.18.6
+- **Files:** `tasks.md`, `validation.md`, `plan.md`, `notes.md`
+
+### Phase 23 — `status-sdd` → `sdd-status` Rename & Enhancement
+
+- **Snapshot:** `specs/phases/phase-23/`
+- **Closed:** 2026-09-16
+- **Version:** v1.18.5
+- **Files:** `tasks.md`, `validation.md`, `plan.md`, `notes.md`
 
 ### Phase 22 — `sdd-validate` Skill Enhancement
 
