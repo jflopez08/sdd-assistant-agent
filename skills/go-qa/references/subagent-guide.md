@@ -1,22 +1,71 @@
 # Subagent Guide — `go-qa`
 
-Full call pattern, scope table, output schema, and failure modes for the `go-qa-runner` persona. Orchestrating skills (such as `task-verify`) spawn this persona to run Go quality checks headlessly in parallel with other toolchain runners.
+Full call pattern, scope table, output schema, and failure modes for the `go-qa-runner` persona. Orchestrating skills (such as `task-verify`) and `go-qa` spawn this persona to run Go quality checks headlessly in parallel with other toolchain runners.
 
 ---
 
-## When to Spawn
+## Contents
 
-Spawn `go-qa-runner` at **Step 4 (test suite)** of `task-verify` (or any orchestrating skill's QA step) when:
-
-- The project root contains a `go.mod` file.
-- Independent test targets are running in parallel — `go-qa-runner` is the Go lane.
-- The main context is large and offloading QA output reduces noise.
-
-Do not spawn for ≤ 2 simple commands in an otherwise small context; run them inline instead.
+- [Persona inventory](#persona-inventory)
+- [Required opener format](#required-opener-format)
+- [Validation](#validation)
+- [`go-qa-runner`](#go-qa-runner)
 
 ---
 
-## Call Pattern
+## Persona inventory
+
+Personas are referenced **by name only**.
+
+| Persona | Role | Access | Typical use |
+|---------|------|--------|-------------|
+| `go-qa-runner` | Headless Go QA runner | Execute-only (read-only on source) | Run `go test`, `go vet`, and `golangci-lint` checks and return a structured JSON report |
+
+---
+
+## Required opener format
+
+The first non-blank line of every `spawn_subagent` `description` block must be exactly one of:
+
+```text
+**Act as the <persona-name> agent persona.**
+Act as the <persona-name> agent persona.
+```
+
+- `<persona-name>` is lowercase letters, digits, and hyphens, starting with a letter
+  (regex fragment: `[a-z][a-z0-9-]+`).
+- The sentence ends with a period; nothing else may share the line.
+- The named persona must exist as a persona definition file in the `agent_personas` directory.
+
+---
+
+## Validation
+
+Two scripts enforce the opener rules. Run both before committing changes to this guide.
+
+| Script | What it checks |
+|--------|----------------|
+| `scripts/validate-skill.sh` (check 10) | Every `description` block in the skill's `references/subagent-guide.md` starts with the canonical opener and names an existing persona |
+| `scripts/ci-validate-openers.sh` | The same opener rule, swept across every `subagent-guide.md` under `skills/` (used in CI) |
+
+A guide whose body is only the line `Not applicable` is skipped by both scripts.
+
+```bash
+./scripts/validate-skill.sh skills/go-qa
+./scripts/ci-validate-openers.sh
+```
+
+---
+
+## `go-qa-runner`
+
+Runs Go unit tests, `go vet`, and optional `golangci-lint` checks headlessly against a Go module and returns a structured JSON QA report without modifying source files.
+
+### When to Spawn
+
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when running Go test, vet, lint, or format checks for a repository containing `go.mod` (including Step 4 of `task-verify` or any orchestrating skill's QA step). Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
+
+### Call Pattern
 
 ```javascript
 spawn_subagent({
@@ -57,18 +106,14 @@ spawn_subagent({
 })
 ```
 
----
-
-## Variables to Populate Before Calling
+### Variables to Populate Before Calling
 
 | Variable | Source |
 |----------|--------|
 | `repositoryPath` | Workspace root (e.g. `.` or absolute path) |
 | `scope` | One of: `"unit"`, `"lint"`, `"all"` |
 
----
-
-## Expected Output Schema
+### Expected Output Schema
 
 | Field | Meaning |
 |-------|---------|
@@ -80,9 +125,7 @@ spawn_subagent({
 | `blocking_issues` | Array of strings describing anything that prevented a check from running |
 | `summary` | Human-readable one-line outcome (e.g. `"All packages passed; golangci-lint not installed"`) |
 
----
-
-## Failure Modes
+### Failure Modes
 
 | Failure | Recovery |
 |---------|----------|

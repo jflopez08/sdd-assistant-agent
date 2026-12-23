@@ -40,7 +40,7 @@
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| All 13 `uses_subagents: true` `references/subagent-guide.md` files align with `templates/skills/references/subagent-guide.md` and pass canonical opener checks | T29-08 | ✅ Yes | [ ] | `bash scripts/ci-validate-openers.sh --self-test && bash scripts/ci-validate-openers.sh` |
+| All 13 `uses_subagents: true` `references/subagent-guide.md` files align with `templates/skills/references/subagent-guide.md` and pass canonical opener checks | T29-08 | ✅ Yes | [x] | `bash scripts/ci-validate-openers.sh --self-test && bash scripts/ci-validate-openers.sh` — pass (6/6 self-test, 14/14 guides, 0 leaks) |
 | Confirmed `skills/*/references/*.md` files include a valid `## Contents` TOC with intact heading anchors | T29-09 | ✅ Yes | [ ] | `for f in skills/*/references/*.md; do grep -q "^## Contents" "$f" || echo "CHECK: $f"; done` (zero unexpected outputs) |
 | All 20 skill directories contain a `README.md` (including `persona-creator` and `skill-creator`) | T29-10 | ✅ Yes | [ ] | `for d in skills/*/; do [ -f "${d}README.md" ] || exit 1; done && echo pass` |
 | Confirmed missing `references/troubleshooting.md`, `references/companion-skills.md`, and `references/file-output.md` files exist and contain no unreplaced `<placeholder>` tokens | T29-10 | ✅ Yes | [ ] | `for d in skills/*/; do bash scripts/validate-skill.sh "$d" || exit 1; done && echo pass` |

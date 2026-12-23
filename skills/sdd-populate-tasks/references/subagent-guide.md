@@ -1,12 +1,74 @@
 # Subagent Guide — `sdd-populate-tasks`
 
-Detailed call patterns and failure modes for the `git-workflows-runner` and `gh-workflows-runner` personas used in `sdd-populate-tasks` Step 5.
+Detailed call patterns, delegation rules, and failure modes for the `git-workflows-runner` and `gh-workflows-runner` personas used in `sdd-populate-tasks` Step 5.
 
 ---
 
-## `git-workflows-runner` — Pre-commit Validation
+## Contents
 
-Spawn `git-workflows-runner` to run `commit-lint` and check branch hygiene before committing `specs/tasks.md`.
+- [Persona inventory](#persona-inventory)
+- [Required opener format](#required-opener-format)
+- [Validation](#validation)
+- [`git-workflows-runner`](#git-workflows-runner)
+- [`gh-workflows-runner`](#gh-workflows-runner)
+- [Failure modes](#failure-modes)
+
+---
+
+## Persona inventory
+
+Personas are referenced **by name only**.
+
+| Persona | Role | Access | Typical use |
+|---------|------|--------|-------------|
+| `git-workflows-runner` | Local Git workflows runner | Execute and read | Run pre-commit `commit-lint` and branch hygiene checks before committing `specs/tasks.md` |
+| `gh-workflows-runner` | GitHub remote workflows runner | Execute and read | Monitor PR existence and CI status via `gh` CLI after pushing `specs/tasks.md` |
+
+---
+
+## Required opener format
+
+The first non-blank line of every `spawn_subagent` `description` block must be exactly one of:
+
+```text
+**Act as the <persona-name> agent persona.**
+Act as the <persona-name> agent persona.
+```
+
+- `<persona-name>` is lowercase letters, digits, and hyphens, starting with a letter
+  (regex fragment: `[a-z][a-z0-9-]+`).
+- The sentence ends with a period; nothing else may share the line.
+- The named persona must exist as a persona definition file in the `agent_personas` directory.
+
+---
+
+## Validation
+
+Two scripts enforce the opener rules. Run both before committing changes to this guide.
+
+| Script | What it checks |
+|--------|----------------|
+| `scripts/validate-skill.sh` (check 10) | Every `description` block in the skill's `references/subagent-guide.md` starts with the canonical opener and names an existing persona |
+| `scripts/ci-validate-openers.sh` | The same opener rule, swept across every `subagent-guide.md` under `skills/` (used in CI) |
+
+A guide whose body is only the line `Not applicable` is skipped by both scripts.
+
+```bash
+./scripts/validate-skill.sh skills/sdd-populate-tasks
+./scripts/ci-validate-openers.sh
+```
+
+---
+
+## `git-workflows-runner`
+
+Runs `commit-lint` and checks branch hygiene before committing `specs/tasks.md`.
+
+### When to Spawn
+
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when running pre-commit Git validation (`git diff --stat`, branch-naming check, and Conventional Commits check) at Step 5 of `sdd-populate-tasks`. Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
+
+### Call Pattern
 
 ```javascript
 spawn_subagent({
@@ -27,11 +89,23 @@ spawn_subagent({
 })
 ```
 
+### Variables to Populate Before Calling
+
+| Variable | Source |
+|----------|--------|
+| `commitMessage` | Proposed Conventional Commits message for committing `specs/tasks.md` |
+
 ---
 
-## `gh-workflows-runner` — Post-push PR and CI Monitoring
+## `gh-workflows-runner`
 
-Spawn `gh-workflows-runner` after pushing `specs/tasks.md` to monitor PR creation and CI health.
+Monitors PR existence and CI health after pushing `specs/tasks.md`.
+
+### When to Spawn
+
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when checking PR existence and remote CI status after pushing `specs/tasks.md` at Step 5 of `sdd-populate-tasks`. Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
+
+### Call Pattern
 
 ```javascript
 spawn_subagent({
@@ -50,9 +124,16 @@ spawn_subagent({
 })
 ```
 
+### Variables to Populate Before Calling
+
+| Variable | Source |
+|----------|--------|
+| `branchName` | Feature branch name being checked against `main` |
+| `repoName` | GitHub repository in `owner/repo` format |
+
 ---
 
-## Failure Modes
+## Failure modes
 
 | Failure | Recovery |
 |---------|----------|

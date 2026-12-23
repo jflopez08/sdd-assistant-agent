@@ -47,7 +47,7 @@ Tasks are ordered strictly to align with the alphabetical workstream order defin
 | T29-05 | Add `## ⚠️ Mandatory Rules` and verify main-context subagent posture across `uses_subagents: false` skills | B | T29-02 | [x] |
 | T29-06 | Align frontmatter order, body sections, bottom `Companion Skills`, and portability across confirmed `SKILL.md` files | C | T29-03, T29-04, T29-05 | [x] |
 | T29-07 | Extract excess prose to `references/` for near-cap `SKILL.md` files to enforce ≤ 500-line budget | C | T29-06 | [ ] |
-| T29-08 | Align all 13 `references/subagent-guide.md` files with `templates/skills/references/subagent-guide.md` | D | T29-03, T29-04 | [ ] |
+| T29-08 | Align all 13 `references/subagent-guide.md` files with `templates/skills/references/subagent-guide.md` | D | T29-03, T29-04 | [x] |
 | T29-09 | Add `## Contents` tables of contents across `skills/*/references/*.md` and verify anchor integrity | D | T29-07, T29-08 | [ ] |
 | T29-10 | Author missing `references/` docs (`troubleshooting.md`, `companion-skills.md`, `file-output.md`) and skill `README.md` files | D | T29-02, T29-07 | [ ] |
 | T29-11 | Extend `scripts/validate-skill.sh` / `scripts/ci-lint.sh` for Phase 29 template invariants | E | T29-09, T29-10 | [ ] |

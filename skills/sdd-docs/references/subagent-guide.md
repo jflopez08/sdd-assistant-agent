@@ -4,13 +4,72 @@ Full call patterns, variable tables, output schemas, verification scripts, and f
 
 ---
 
+## Contents
+
+- [Persona inventory](#persona-inventory)
+- [Required opener format](#required-opener-format)
+- [Validation](#validation)
+- [`sdd-snapshot-agent`](#sdd-snapshot-agent)
+- [`sdd-status-analyzer`](#sdd-status-analyzer)
+- [`git-workflows-runner`](#git-workflows-runner)
+- [`gh-workflows-runner`](#gh-workflows-runner)
+
+---
+
+## Persona inventory
+
+Personas are referenced **by name only**.
+
+| Persona | Role | Access | Typical use |
+|---------|------|--------|-------------|
+| `sdd-snapshot-agent` | SDD phase snapshot specialist | Read and edit (`specs/phases/phase-XX/` only) | Write frozen `plan.md`, `tasks.md`, `validation.md`, and `notes.md` snapshot files during phase rotation |
+| `sdd-status-analyzer` | SDD progress analyst | Read-only | Summarize large `tasks.md` files (> 30 tasks) into counts, JSON array, and blockers |
+| `git-workflows-runner` | Local Git workflows runner | Execute and read | Run local staging, committing, tagging, and pushing in an isolated context |
+| `gh-workflows-runner` | GitHub remote workflows runner | Execute and read | Create PRs and poll CI workflow status via `gh` CLI after push |
+
+---
+
+## Required opener format
+
+The first non-blank line of every `spawn_subagent` `description` block must be exactly one of:
+
+```text
+**Act as the <persona-name> agent persona.**
+Act as the <persona-name> agent persona.
+```
+
+- `<persona-name>` is lowercase letters, digits, and hyphens, starting with a letter
+  (regex fragment: `[a-z][a-z0-9-]+`).
+- The sentence ends with a period; nothing else may share the line.
+- The named persona must exist as a persona definition file in the `agent_personas` directory.
+
+---
+
+## Validation
+
+Two scripts enforce the opener rules. Run both before committing changes to this guide.
+
+| Script | What it checks |
+|--------|----------------|
+| `scripts/validate-skill.sh` (check 10) | Every `description` block in the skill's `references/subagent-guide.md` starts with the canonical opener and names an existing persona |
+| `scripts/ci-validate-openers.sh` | The same opener rule, swept across every `subagent-guide.md` under `skills/` (used in CI) |
+
+A guide whose body is only the line `Not applicable` is skipped by both scripts.
+
+```bash
+./scripts/validate-skill.sh skills/sdd-docs
+./scripts/ci-validate-openers.sh
+```
+
+---
+
 ## `sdd-snapshot-agent`
 
 Delegates writing frozen artifact files (`plan.md`, `tasks.md`, `validation.md`, `notes.md`) inside `specs/phases/phase-XX/` during phase snapshots. Invoked during `sdd-rotate-phase` Step 3 so the main context stays free for CHANGELOG updates, root file clearing, and git operations.
 
 ### When to Spawn
 
-Spawn when all four snapshot files need to be written at once. If only one or two files are missing, write them inline — subagent overhead is not worth it.
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when all four snapshot files need to be written into `specs/phases/phase-XX/`. Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
 
 ### Call Pattern
 
@@ -101,7 +160,7 @@ Analyzes large `tasks.md` files (> 30 tasks) to calculate completion counts and 
 
 ### When to Spawn
 
-Spawn when `specs/tasks.md` has **> 30 tasks**. For ≤ 30 tasks, read inline — the overhead is not worth it.
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when `specs/tasks.md` has **> 30 tasks**. Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
 
 ### Call Pattern
 
@@ -152,7 +211,7 @@ Executes local Git operations (staging, committing, tagging, pushing) in an isol
 
 ### When to Spawn
 
-Spawn when the parent context is already large and the local git sequence (stage → commit → tag → push) should be delegated to a focused runner.
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when executing the local git sequence (stage → commit → tag → push) in `sdd-docs` workflows. Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
 
 ### Call Pattern
 
@@ -179,7 +238,7 @@ spawn_subagent({
 
 | Variable | Source |
 |----------|--------|
-| `filesToStage` | Space-separated list of paths to stage (e.g. `specs/phases/phase-04/ specs/plan.md specs/tasks.md`) |
+| `filesToStage` | Space-separated list of paths (e.g. `specs/phases/phase-04/ specs/plan.md specs/tasks.md`) |
 | `commitSubject` | Conventional commit subject line (e.g. `chore(sdd): rotate to phase 5`) |
 | `commitBody` | Multi-line body describing what was done |
 | `tagCommand` | Tag command if applicable (e.g. `git tag -a phase-04-snapshot -m "Phase 4 snapshot"`), or omit line if no tag |
@@ -197,7 +256,7 @@ Executes remote GitHub operations (PR creation, CI polling, merge) using the `gh
 
 ### When to Spawn
 
-Spawn immediately after a successful push when a PR needs to be opened and/or CI status needs to be polled.
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when opening a PR or polling CI status via `gh` after a successful push. Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
 
 ### Call Pattern
 
