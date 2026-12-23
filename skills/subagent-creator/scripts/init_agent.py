@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scaffold a new Bob agent Markdown file with all required sections stubbed.
+"""Scaffold a new Bob custom-agent Markdown file with all required sections stubbed.
 
 Creates a valid starter agent at ~/.bob/agents/<name>.md (global, default)
 or at .bob/agents/<name>.md (workspace-local if --workspace is set).
@@ -18,31 +18,57 @@ import re
 import sys
 from pathlib import Path
 
+RESERVED_NAMES = {"explore", "general"}
+
 # Rules printed inline in the generated file so the author sees them while editing.
 AGENT_TEMPLATE = """\
 ---
-# Agent name: kebab-case, must match this filename exactly (<name>.md).
+# Agent name: optional; kebab-case, must match this filename (<name>.md).
 # No uppercase, no underscores, no consecutive hyphens.
+# Reserved names (cannot be used): explore, general.
 name: {name}
 
-# One sentence describing what this agent does and what tools it uses.
-# IMPORTANT: No colons in the description - they cause YAML parse errors.
-# Use semicolons or dashes instead.
+# One sentence describing what this agent does and what tool groups it uses.
+# Colons are allowed when quoted or inside a block scalar ('>-' or '|').
+# Avoid colons on an unquoted single-line description.
 # Pattern:  [Role] for [domain]. [What it does]. [Key constraint].
-# Example:  "Static code analysis specialist for QRadar source trees; locates throw
+# Example:  "Static code analysis specialist for QRadar source trees: locates throw
 #            sites and traces call chains. Read-only; never runs application code."
 description: >-
-  TODO role for domain. TODO what it does. TODO key constraint - no colons allowed here.
+  TODO role for domain. TODO what it does. TODO key constraint.
 
-# List only the groups this agent actually needs. Unknown values are silently ignored at runtime.
-# Allowed values: read, edit, execute, browser, mcp
-# read    = read files, grep, symbol lookup
-# edit    = edit, create, or modify files
-# execute = run shell commands
-# browser = web browsing and page interaction
-# mcp     = MCP server tools (Jira, Tavily, product-knowledge, etc.)
-tools:
+# List only the tool groups this agent actually needs (multi-line YAML list ONLY).
+# Inline syntax such as groups: [read, edit] is ignored by Bob at runtime.
+# Allowed values: read, edit, execute, mcp, skill, workflow, todo, subtask, subagent, mode
+# If omitted, Bob defaults to read, edit, and execute.
+# read     = read files, glob, grep, symbol lookup
+# edit     = edit, create, or modify files
+# execute  = run shell commands
+# mcp      = MCP server tools (Jira, Tavily, product-knowledge, etc.)
+# skill    = invoke Bob skills via use_skill
+# workflow = launch workflows via start_workflow
+# todo     = manage task lists via update_todo_list
+# subtask  = start isolated subtasks via start_subtask
+# subagent = spawn child subagents via spawn_subagent
+# mode     = switch Bob modes via switch_mode
+groups:
   - read
+
+# Optional model tier: fast | premium | ultra
+# modelTier: fast
+
+# Optional maximum number of agent turns (positive integer)
+# maxTurns: 20
+
+# Optional per-tool allowlist (multi-line YAML list).
+# Custom MCP tool names are permitted only when 'mcp' is included in 'groups'.
+# allowTools:
+#   - read_file
+#   - grep
+
+# Optional per-tool denylist (multi-line YAML list).
+# denyTools:
+#   - execute_command
 ---
 
 You are the {title} — TODO one-sentence identity. State any exclusive tool constraint here
@@ -54,9 +80,9 @@ Given [TODO — list required inputs], you must:
 
 1. [TODO — step 1]
 2. [TODO — step 2]
-3. Return your findings in the canonical output schema below.
+3. Return your findings within the output constraints below.
 
-## Canonical output schema
+## Output Constraints
 
 Every invocation MUST return all [N] sections, even if some are empty. When a section has no
 data, write "No findings" and briefly explain what was queried — do not omit the section.
@@ -69,10 +95,10 @@ data, write "No findings" and briefly explain what was queried — do not omit t
 
 ## Behaviour rules
 
-- Never [TODO — hard constraint 1; e.g., "never use Tavily"].
-- Never [TODO — hard constraint 2; e.g., "never omit a schema section"].
+- Never [TODO — hard constraint 1; e.g., "never write files"].
+- Never [TODO — hard constraint 2; e.g., "never omit a required section"].
 - If [TODO — fallback condition], [TODO — fallback action].
-- Always complete all schema sections even if results are sparse.
+- Always complete all required sections even if results are sparse.
 """
 
 
@@ -90,6 +116,11 @@ def validate_name(name: str) -> list[str]:
         errors.append("Name cannot start or end with a hyphen.")
     if "--" in name:
         errors.append("Name cannot contain consecutive hyphens.")
+    if name in RESERVED_NAMES:
+        errors.append(
+            f"Name '{name}' is reserved by Bob ({', '.join(sorted(RESERVED_NAMES))}). "
+            "Choose a different name."
+        )
     if len(name) > 64:
         errors.append(f"Name is too long ({len(name)} chars); maximum is 64.")
     return errors
@@ -121,7 +152,7 @@ def init_agent(name: str, output_dir: Path) -> Path | None:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Scaffold a new Bob agent Markdown file with all required sections stubbed.",
+        description="Scaffold a new Bob custom-agent Markdown file with all required sections stubbed.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
@@ -163,9 +194,10 @@ Examples:
     print()
     print("Next steps:")
     print("  1. Open the file and replace every TODO with real content.")
-    print("  2. Set 'description' to one sentence with no colons.")
-    print("  3. Adjust 'tools' to only the groups the agent actually needs.")
-    print("  4. Define 3–6 canonical output schema sections.")
+    print("  2. Keep 'description' concise (quote or use '>-' if it contains colons).")
+    print("  3. Adjust 'groups' (multi-line YAML list) to only the tool groups needed.")
+    print("     Uncomment 'modelTier', 'maxTurns', 'allowTools', or 'denyTools' if needed.")
+    print("  4. Define 3–6 sections under '## Output Constraints'.")
     print("  5. Validate: python validate_agent.py <path>")
     print()
     print("The file takes effect immediately — no restart required.")

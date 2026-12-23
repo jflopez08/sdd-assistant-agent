@@ -11,9 +11,9 @@ Usage:
     python grade_run.py <run-dir> --dry-run     # print grading, don't write
 
 The run directory must contain an outputs/ subdirectory.  The grader looks
-for any *.yaml file there (the generated agent).  If none is found it tries
-output.md or output.txt.  A grading.json is written to <run-dir>/grading.json
-in the format expected by eval-viewer/viewer.html.
+for any *.md file there (the generated agent).  If none is found it falls back
+to *.yaml / *.yml or output.txt.  A grading.json is written to
+<run-dir>/grading.json in the format expected by eval-viewer/viewer.html.
 
 Exit codes:
     0 — grading written (or dry-run completed)
@@ -32,18 +32,17 @@ sys.path.insert(0, str(_SCRIPTS_DIR))
 from validate_agent import validate_agent  # noqa: E402
 
 
-def _find_agent_yaml(outputs_dir: Path) -> Path | None:
-    """Return the first *.md in outputs_dir, or None."""
+def _find_agent_file(outputs_dir: Path) -> Path | None:
+    """Return the first *.md in outputs_dir, falling back to *.yaml/*.yml or None."""
     mds = sorted(outputs_dir.glob("*.md"))
     if mds:
         return mds[0]
-    # Fallback to yaml if present
     yamls = sorted(outputs_dir.glob("*.yaml")) + sorted(outputs_dir.glob("*.yml"))
     return yamls[0] if yamls else None
 
 
 def _find_output_text(outputs_dir: Path) -> str:
-    """Return the text content of the most interesting non-YAML output file."""
+    """Return the text content of the most interesting output file."""
     for ext in ("*.md", "*.txt"):
         files = sorted(outputs_dir.glob(ext))
         if files:
@@ -55,7 +54,7 @@ def _find_output_text(outputs_dir: Path) -> str:
 
 
 def _check_output_text(text: str) -> list[dict]:
-    """Heuristic checks on free-text output (used when no YAML was produced)."""
+    """Heuristic checks on free-text output (used when no agent file was produced)."""
     expectations = []
 
     def _check(description: str, condition: bool, evidence: str) -> None:
@@ -86,11 +85,18 @@ def _check_output_text(text: str) -> list[dict]:
         else "No 'description:' field found",
     )
 
-    has_tools = bool(re.search(r"\btools:", text))
+    has_groups = bool(re.search(r"\bgroups:", text))
+    has_inline_groups = bool(re.search(r"\bgroups:\s*\[", text))
     _check(
-        "Output contains a 'tools:' field",
-        has_tools,
-        "Found 'tools:' in output" if has_tools else "No 'tools:' field found",
+        "Output contains a multi-line 'groups:' field",
+        has_groups and not has_inline_groups,
+        "Found multi-line 'groups:' in output"
+        if (has_groups and not has_inline_groups)
+        else (
+            "Found inline 'groups: [...]' — Bob ignores inline YAML lists; use multi-line list format"
+            if has_inline_groups
+            else "No 'groups:' field found"
+        ),
     )
 
     has_identity = bool(re.search(r"you are the ", text, re.IGNORECASE))
@@ -118,7 +124,7 @@ def grade_run(run_dir: Path, eval_id: int | None = None) -> dict:
             "summary": {"passed": 0, "failed": 1, "total": 1, "pass_rate": 0.0},
         }
 
-    agent_path = _find_agent_yaml(outputs_dir)
+    agent_path = _find_agent_file(outputs_dir)
     expectations: list[dict] = []
 
     if agent_path:
@@ -150,7 +156,7 @@ def grade_run(run_dir: Path, eval_id: int | None = None) -> dict:
             # File is structurally valid — confirm it clearly
             expectations.append(
                 {
-                    "text": "Agent YAML passes all structural validation checks",
+                    "text": "Agent Markdown file passes all structural validation checks",
                     "passed": True,
                     "evidence": f"validate_agent.py exited 0 for {agent_path.name}",
                 }
@@ -163,16 +169,25 @@ def grade_run(run_dir: Path, eval_id: int | None = None) -> dict:
         def _heuristic(desc: str, cond: bool, ev: str) -> None:
             expectations.append({"text": desc, "passed": cond, "evidence": ev})
 
-        has_schema = bool(
-            re.search(r"##\s*(canonical output schema|output schema)", body_lower)
+        has_output_constraints = bool(
+            re.search(r"^##\s+output constraints\b", body_lower, re.MULTILINE)
+        )
+        has_legacy_schema = bool(
+            re.search(r"^##\s+(canonical output schema|output schema)\b", body_lower, re.MULTILINE)
         )
         _heuristic(
-            "Body contains a '## Canonical output schema' section",
-            has_schema,
-            "Found '## Canonical output schema'" if has_schema else "Section heading not found",
+            "Body contains a '## Output Constraints' section",
+            has_output_constraints or has_legacy_schema,
+            "Found '## Output Constraints'"
+            if has_output_constraints
+            else (
+                "Found legacy '## Canonical output schema' (consider migrating to '## Output Constraints')"
+                if has_legacy_schema
+                else "Section heading not found"
+            ),
         )
 
-        has_rules = bool(re.search(r"##\s*behaviour rules", body_lower))
+        has_rules = bool(re.search(r"##\s*behaviou?r rules", body_lower))
         _heuristic(
             "Body contains a '## Behaviour rules' section",
             has_rules,
@@ -188,13 +203,13 @@ def grade_run(run_dir: Path, eval_id: int | None = None) -> dict:
 
         section_count = len(re.findall(r"^\*\*[^*\n]+\*\*", raw, re.MULTILINE))
         _heuristic(
-            "Canonical output schema defines at least three named sections (bold headings)",
+            "Output Constraints defines at least three named sections (bold headings)",
             section_count >= 3,
             f"Found {section_count} bold section heading(s) in body",
         )
 
     else:
-        # No YAML found — check free-text output for partial compliance
+        # No agent file found — check free-text output for partial compliance
         expectations.append(
             {
                 "text": "A *.md agent file was produced in outputs/",
