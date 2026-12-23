@@ -38,7 +38,7 @@ For detailed examples and full config blocks, read these files as needed:
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| **YOU MUST ALWAYS OFFLOAD AND DELEGATE running Go test, vet, lint, and format checks TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `go-qa-runner` agent persona, as a NON-NEGOTIABLE requirement.** | **NEVER run full Go QA suites inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
+| **YOU MUST ALWAYS OFFLOAD AND DELEGATE running Go test, vet, lint, and format checks TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `qa-runner-go` agent persona, as a NON-NEGOTIABLE requirement.** | **NEVER run full Go QA suites inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
 | Never weaken, skip, or delete existing tests or disable linters without explicit user approval. | Do not remove assertions, add `t.Skip()` to mask failures, or silence errors with `_ =`. |
 | Never modify source files or run git commands during read-only QA verification runs. | Do not mutate production code or stage/commit files while running checks. |
 
@@ -233,7 +233,7 @@ on equal footing with the mandatory use of `ask_followup_question`.
 
 **This skill MUST ALWAYS OFFLOAD AND DELEGATE running Go test, vet, lint, and format checks TO
 SUBAGENTS THROUGH THE `spawn_subagent` TOOL.** Run one persona run per Go QA scope using the
-`go-qa-runner` agent persona. The call pattern, variables, and failure handling are in
+`qa-runner-go` agent persona. The call pattern, variables, and failure handling are in
 [`references/subagent-guide.md`](references/subagent-guide.md).
 
 Running full Go QA suites inline on the parent thread is strictly prohibited when the input is
@@ -243,12 +243,12 @@ results, and reports findings.
 
 ```text
 spawn_subagent(name: "general", description:
-  Act as the go-qa-runner agent persona.
+  Act as the qa-runner-go agent persona.
   repositoryPath: "."
   scope: "all")
 ```
 
-Check that `go-qa-runner.md` exists in `~/.bob/agents/` before the spawn. Verify each returned
+Check that `qa-runner-go.md` exists in `~/.bob/agents/` before the spawn. Verify each returned
 result against the output contract in [`references/subagent-guide.md`](references/subagent-guide.md)
 before using it. On a failed check or malformed output, re-delegate once with the specific
 corrections. The only permitted inline execution is the failure fallback: when the persona is
@@ -272,13 +272,13 @@ Use these skills and agent personas alongside `go-qa` for comprehensive Go quali
 
 ### Delegatable Agent Personas
 
-When the project has independent test targets, the `go-qa-runner` subagent persona can be spawned via `spawn_subagent` by `task-verify` (and similar orchestrating skills) to run Go quality checks headlessly: `go test ./...`, `go vet ./...`, and `golangci-lint run` in parallel subagents.
+When the project has independent test targets, the `qa-runner-go` subagent persona can be spawned via `spawn_subagent` by `task-verify` (and similar orchestrating skills) to run Go quality checks headlessly: `go test ./...`, `go vet ./...`, and `golangci-lint run` in parallel subagents.
 
 For the full call pattern, output schema, and failure modes, see [`references/subagent-guide.md`](references/subagent-guide.md).
 
 ### Subagent Usage Patterns
 
-Delegates Go test, `go vet`, `golangci-lint`, and formatting checks to `go-qa-runner` via
+Delegates Go test, `go vet`, `golangci-lint`, and formatting checks to `qa-runner-go` via
 `spawn_subagent` (name: `"general"`, read-only, no context fork required). The parent thread
 validates the returned JSON summary before reporting results. See `## Subagent Delegation` above
 and [`references/subagent-guide.md`](references/subagent-guide.md) for scopes, schema, and

@@ -135,7 +135,7 @@ Use these skills and agent personas alongside `task-implement`. Activate them wh
 
 ### Delegatable Agent Personas
 
-`task-implement` does not spawn dedicated subagents. It implements tasks inline in the main context. QA subagents (e.g., `go-qa-runner`, `rust-qa-runner`, `python-qa-runner`) are spawned by `task-verify` during Step 5 when independent test targets exist.
+`task-implement` does not spawn dedicated subagents. It implements tasks inline in the main context. QA subagents (e.g., `qa-runner-go`, `qa-runner-rust`, `qa-runner-python`) are spawned by `task-verify` during Step 5 when independent test targets exist.
 
 ### Subagent Usage Patterns
 

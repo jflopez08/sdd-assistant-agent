@@ -73,7 +73,7 @@ Normal response:
 ## Subagent usage
 
 `task-implement` runs entirely in the main context. No subagent delegation is performed.
-QA subagents (e.g., `go-qa-runner`, `rust-qa-runner`, `python-qa-runner`) are spawned by
+QA subagents (e.g., `qa-runner-go`, `qa-runner-rust`, `qa-runner-python`) are spawned by
 `task-verify` at Step 4 when independent test targets exist — not by this skill.
 
 ## See also

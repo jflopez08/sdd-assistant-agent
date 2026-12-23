@@ -1,6 +1,6 @@
 # Subagent Guide — `go-qa`
 
-Full call pattern, scope table, output schema, and failure modes for the `go-qa-runner` persona. Orchestrating skills (such as `task-verify`) and `go-qa` spawn this persona to run Go quality checks headlessly in parallel with other toolchain runners.
+Full call pattern, scope table, output schema, and failure modes for the `qa-runner-go` persona. Orchestrating skills (such as `task-verify`) and `go-qa` spawn this persona to run Go quality checks headlessly in parallel with other toolchain runners.
 
 ---
 
@@ -9,7 +9,7 @@ Full call pattern, scope table, output schema, and failure modes for the `go-qa-
 - [Persona inventory](#persona-inventory)
 - [Required opener format](#required-opener-format)
 - [Validation](#validation)
-- [`go-qa-runner`](#go-qa-runner)
+- [`qa-runner-go`](#qa-runner-go)
 
 ---
 
@@ -19,7 +19,7 @@ Personas are referenced **by name only**.
 
 | Persona | Role | Access | Typical use |
 |---------|------|--------|-------------|
-| `go-qa-runner` | Headless Go QA runner | Execute-only (read-only on source) | Run `go test`, `go vet`, and `golangci-lint` checks and return a structured JSON report |
+| `qa-runner-go` | Headless Go QA runner | Execute-only (read-only on source) | Run `go test`, `go vet`, and `golangci-lint` checks and return a structured JSON report |
 
 ---
 
@@ -57,7 +57,7 @@ A guide whose body is only the line `Not applicable` is skipped by both scripts.
 
 ---
 
-## `go-qa-runner`
+## `qa-runner-go`
 
 Runs Go unit tests, `go vet`, and optional `golangci-lint` checks headlessly against a Go module and returns a structured JSON QA report without modifying source files.
 
@@ -71,7 +71,7 @@ Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when
 spawn_subagent({
   name: "general",
   description: `
-    **Act as the go-qa-runner agent persona.**
+    **Act as the qa-runner-go agent persona.**
 
     Run Go quality checks in the repository at: ${repositoryPath}
     Scope: ${scope}
@@ -89,7 +89,7 @@ spawn_subagent({
 
     Return a JSON object exactly matching this schema:
     {
-      "persona":         "go-qa-runner",
+      "persona":         "qa-runner-go",
       "scope":           "${scope}",
       "test_result":     "PASS | FAIL | NOT_RUN",
       "lint_result":     "PASS | FAIL | NOT_RUN",
@@ -117,7 +117,7 @@ spawn_subagent({
 
 | Field | Meaning |
 |-------|---------|
-| `persona` | Always `"go-qa-runner"` |
+| `persona` | Always `"qa-runner-go"` |
 | `scope` | The scope value passed in |
 | `test_result` | `"PASS"`, `"FAIL"`, or `"NOT_RUN"` |
 | `lint_result` | `"PASS"`, `"FAIL"`, or `"NOT_RUN"` |

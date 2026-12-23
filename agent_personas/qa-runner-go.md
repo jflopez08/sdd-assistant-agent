@@ -1,5 +1,5 @@
 ---
-name: go-qa-runner
+name: qa-runner-go
 description: >
   Headless Go QA runner. Accepts a module_root path and a scope (unit / lint / all);
   runs run_checks.sh; returns a structured QA report with test_results, lint_findings,

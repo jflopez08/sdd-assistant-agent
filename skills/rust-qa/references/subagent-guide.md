@@ -1,6 +1,6 @@
 # Subagent Guide — `rust-qa`
 
-Full call pattern, scope table, output schema, and failure modes for the `rust-qa-runner` persona. Orchestrating skills (such as `task-verify`) and `rust-qa` spawn this persona to run Rust quality checks headlessly in parallel with other toolchain runners.
+Full call pattern, scope table, output schema, and failure modes for the `qa-runner-rust` persona. Orchestrating skills (such as `task-verify`) and `rust-qa` spawn this persona to run Rust quality checks headlessly in parallel with other toolchain runners.
 
 ---
 
@@ -9,7 +9,7 @@ Full call pattern, scope table, output schema, and failure modes for the `rust-q
 - [Persona inventory](#persona-inventory)
 - [Required opener format](#required-opener-format)
 - [Validation](#validation)
-- [`rust-qa-runner`](#rust-qa-runner)
+- [`qa-runner-rust`](#qa-runner-rust)
 
 ---
 
@@ -19,7 +19,7 @@ Personas are referenced **by name only**.
 
 | Persona | Role | Access | Typical use |
 |---------|------|--------|-------------|
-| `rust-qa-runner` | Headless Rust QA runner | Execute-only (read-only on source) | Run `cargo test`, `cargo clippy`, and `cargo fmt --check` and return a structured JSON report |
+| `qa-runner-rust` | Headless Rust QA runner | Execute-only (read-only on source) | Run `cargo test`, `cargo clippy`, and `cargo fmt --check` and return a structured JSON report |
 
 ---
 
@@ -57,7 +57,7 @@ A guide whose body is only the line `Not applicable` is skipped by both scripts.
 
 ---
 
-## `rust-qa-runner`
+## `qa-runner-rust`
 
 Runs Rust unit tests, Clippy lints, and formatting checks headlessly against a Cargo workspace and returns a structured JSON QA report without modifying source files.
 
@@ -71,7 +71,7 @@ Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when
 spawn_subagent({
   name: "general",
   description: `
-    **Act as the rust-qa-runner agent persona.**
+    **Act as the qa-runner-rust agent persona.**
 
     Run Rust quality checks in the repository at: ${repositoryPath}
     Scope: ${scope}
@@ -90,7 +90,7 @@ spawn_subagent({
 
     Return a JSON object exactly matching this schema:
     {
-      "persona":         "rust-qa-runner",
+      "persona":         "qa-runner-rust",
       "scope":           "${scope}",
       "test_result":     "PASS | FAIL | NOT_RUN",
       "clippy_result":   "PASS | FAIL | NOT_RUN",
@@ -120,7 +120,7 @@ spawn_subagent({
 
 | Field | Meaning |
 |-------|---------|
-| `persona` | Always `"rust-qa-runner"` |
+| `persona` | Always `"qa-runner-rust"` |
 | `scope` | The scope value passed in |
 | `test_result` | `"PASS"`, `"FAIL"`, or `"NOT_RUN"` |
 | `clippy_result` | `"PASS"`, `"FAIL"`, or `"NOT_RUN"` |

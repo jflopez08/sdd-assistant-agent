@@ -7,7 +7,7 @@ formatting checks through the `python-qa` skill, with diagnostic steps and remed
 
 ## Contents
 
-- [Failure Mode 1 — `python-qa-runner` Persona Missing or Subagent Output Malformed](#failure-mode-1--python-qa-runner-persona-missing-or-subagent-output-malformed)
+- [Failure Mode 1 — `qa-runner-python` Persona Missing or Subagent Output Malformed](#failure-mode-1--qa-runner-python-persona-missing-or-subagent-output-malformed)
 - [Failure Mode 2 — Wrong Virtual Environment or Missing QA Tools](#failure-mode-2--wrong-virtual-environment-or-missing-qa-tools)
 - [Failure Mode 3 — `pytest` Import Errors or `ModuleNotFoundError`](#failure-mode-3--pytest-import-errors-or-modulenotfounderror)
 - [Failure Mode 4 — `ruff` Config Conflicts or Formatting Drift](#failure-mode-4--ruff-config-conflicts-or-formatting-drift)
@@ -16,11 +16,11 @@ formatting checks through the `python-qa` skill, with diagnostic steps and remed
 
 ---
 
-## Failure Mode 1 — `python-qa-runner` Persona Missing or Subagent Output Malformed
+## Failure Mode 1 — `qa-runner-python` Persona Missing or Subagent Output Malformed
 
 **Symptom**
 
-Delegation fails because `python-qa-runner.md` is absent from `~/.bob/agents/`, or the spawned
+Delegation fails because `qa-runner-python.md` is absent from `~/.bob/agents/`, or the spawned
 subagent returns prose instead of the JSON contract documented in
 [`subagent-guide.md`](subagent-guide.md).
 
@@ -28,7 +28,7 @@ subagent returns prose instead of the JSON contract documented in
 
 1. Verify the persona file exists:
    ```bash
-   ls -la "$HOME/.bob/agents/python-qa-runner.md"
+   ls -la "$HOME/.bob/agents/qa-runner-python.md"
    ```
 2. Validate that the returned message parses as JSON and includes the required status and per-check fields.
 
@@ -149,7 +149,7 @@ or `pyright` reports dozens of errors on untyped third-party dependencies.
 ## See Also
 
 - [`companion-skills.md`](companion-skills.md) — skills to invoke alongside `python-qa`
-- [`subagent-guide.md`](subagent-guide.md) — `python-qa-runner` call pattern, schema, and fallback rules
+- [`subagent-guide.md`](subagent-guide.md) — `qa-runner-python` call pattern, schema, and fallback rules
 - [`testing-patterns.md`](testing-patterns.md) — parametrize, fixtures, async, and snapshot patterns
 - [`linting-config.md`](linting-config.md) — full `ruff.toml` and `mypy.ini` guidance
 - [`type-annotation-guide.md`](type-annotation-guide.md) — `Protocol`, `TypeVar`, and typing patterns

@@ -1,5 +1,5 @@
 ---
-name: rust-qa-runner
+name: qa-runner-rust
 description: >
   Headless Rust QA runner. Accepts a workspace_root path and a scope (unit / clippy / all);
   runs run_checks.sh; returns a structured QA report with test_results, clippy_findings,

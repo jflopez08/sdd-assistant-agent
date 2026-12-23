@@ -1,6 +1,6 @@
 # Subagent Guide — `python-qa`
 
-Full call pattern, scope table, output schema, and failure modes for the `python-qa-runner` persona. Orchestrating skills (such as `task-verify`) and `python-qa` spawn this persona to run Python quality checks headlessly in parallel with other toolchain runners.
+Full call pattern, scope table, output schema, and failure modes for the `qa-runner-python` persona. Orchestrating skills (such as `task-verify`) and `python-qa` spawn this persona to run Python quality checks headlessly in parallel with other toolchain runners.
 
 ---
 
@@ -9,7 +9,7 @@ Full call pattern, scope table, output schema, and failure modes for the `python
 - [Persona inventory](#persona-inventory)
 - [Required opener format](#required-opener-format)
 - [Validation](#validation)
-- [`python-qa-runner`](#python-qa-runner)
+- [`qa-runner-python`](#qa-runner-python)
 
 ---
 
@@ -19,7 +19,7 @@ Personas are referenced **by name only**.
 
 | Persona | Role | Access | Typical use |
 |---------|------|--------|-------------|
-| `python-qa-runner` | Headless Python QA runner | Execute-only (read-only on source) | Run `pytest`, `ruff`/`flake8`, and `mypy` checks and return a structured JSON report |
+| `qa-runner-python` | Headless Python QA runner | Execute-only (read-only on source) | Run `pytest`, `ruff`/`flake8`, and `mypy` checks and return a structured JSON report |
 
 ---
 
@@ -57,7 +57,7 @@ A guide whose body is only the line `Not applicable` is skipped by both scripts.
 
 ---
 
-## `python-qa-runner`
+## `qa-runner-python`
 
 Runs Python unit tests, linting, and type checks headlessly against a Python project and returns a structured JSON QA report without modifying source files.
 
@@ -71,7 +71,7 @@ Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when
 spawn_subagent({
   name: "general",
   description: `
-    **Act as the python-qa-runner agent persona.**
+    **Act as the qa-runner-python agent persona.**
 
     Run Python quality checks in the repository at: ${repositoryPath}
     Scope: ${scope}
@@ -90,7 +90,7 @@ spawn_subagent({
 
     Return a JSON object exactly matching this schema:
     {
-      "persona":         "python-qa-runner",
+      "persona":         "qa-runner-python",
       "scope":           "${scope}",
       "test_result":     "PASS | FAIL | NOT_RUN",
       "lint_result":     "PASS | FAIL | NOT_RUN",
@@ -121,7 +121,7 @@ spawn_subagent({
 
 | Field | Meaning |
 |-------|---------|
-| `persona` | Always `"python-qa-runner"` |
+| `persona` | Always `"qa-runner-python"` |
 | `scope` | The scope value passed in |
 | `test_result` | `"PASS"`, `"FAIL"`, or `"NOT_RUN"` |
 | `lint_result` | `"PASS"`, `"FAIL"`, or `"NOT_RUN"` |
