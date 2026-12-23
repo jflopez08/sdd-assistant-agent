@@ -114,9 +114,9 @@ assertion panel. **The field names must match exactly** — the viewer uses `tex
       "evidence": "name field found: 'qradar-codebase-detective' — passes kebab-case check"
     },
     {
-      "text": "The agent body contains a '## Canonical output schema' section",
+      "text": "The agent body contains a '## Output Constraints' section",
       "passed": false,
-      "evidence": "No heading matching 'Canonical output schema' found in agent body"
+      "evidence": "No heading matching 'Output Constraints' found in agent body"
     }
   ],
   "summary": {

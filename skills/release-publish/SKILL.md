@@ -48,13 +48,14 @@ If it does not exist, stop and tell the user to run `/release-prepare` first.
 - Commands run at the repository root with Git remote access (and `gh` for GitHub Releases).
 - `release-notes/RELEASE_NOTES.md` already exists and passed validation.
 - Manual preflight checks are delegated to the three `release-preflight-*` personas.
+- Post-publish QA verification is delegated to the `release-qa-reviewer` persona.
 
 ## ⚠️ Mandatory Rules
 
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| **YOU MUST ALWAYS OFFLOAD AND DELEGATE MANUAL PREFLIGHT CHECKS (CLEAN TREE, TAG ABSENCE, AND TEST SUITE) TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `release-preflight-clean-tree`, `release-preflight-tag-check`, and `release-preflight-test-suite` agent personas, as a NON-NEGOTIABLE requirement.** | **NEVER do the manual preflight checks inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
+| **YOU MUST ALWAYS OFFLOAD AND DELEGATE MANUAL PREFLIGHT CHECKS AND POST-PUBLISH QA VERIFICATION TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `release-preflight-clean-tree`, `release-preflight-tag-check`, `release-preflight-test-suite`, and `release-qa-reviewer` agent personas, as a NON-NEGOTIABLE requirement.** | **NEVER do the manual preflight checks or post-publish QA verification inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
 | Never tag, push, or publish a release without explicit user confirmation at the confirmation gate. | Do not skip Step A2 or Step B3 confirmation prompts. |
 | Never force-push or overwrite an existing release tag. | Do not run `git push --force` or `git tag -f` on a release tag. |
 
@@ -136,7 +137,24 @@ release is confirmed:
 This prepends `release-notes/RELEASE_NOTES.md` into `CHANGELOG.md` (see CHANGELOG format below)
 and removes any generated build artifacts. The `release-notes/RELEASE_NOTES.md` file is preserved.
 
-### Step A5 — Report Completion
+### Step A5 — Post-Publish QA Check
+
+After cleanup completes, spawn the `release-qa-reviewer` subagent via `spawn_subagent` to
+verify the published release:
+
+1. Git tag `<VERSION>` is reachable on `origin`
+2. GitHub release `<VERSION>` is visible via `gh`
+3. `CHANGELOG.md` head entry matches `[<VERSION>]`
+4. Present install scripts (`install.sh`, `install.ps1`) reference `<VERSION>`
+
+Pass `<VERSION>` and project context (project type, install script presence) inline in the
+subagent `description`. For the full call pattern, expected output, and failure handling, see
+[`references/subagent-guide.md`](references/subagent-guide.md#release-qa-reviewer).
+
+If any check returns `[FAIL]`, report the full QA output and remediation steps before closing
+the release.
+
+### Step A6 — Report Completion
 
 ```text
 ✅ Release <VERSION> published via build-release.sh
@@ -146,6 +164,7 @@ and removes any generated build artifacts. The `release-notes/RELEASE_NOTES.md` 
   Archives:  release/ (removed by cleanup)
   Notes:     release-notes/RELEASE_NOTES.md (preserved)
   Changelog: CHANGELOG.md updated
+  QA Check:  <Summary from release-qa-reviewer>
 ```
 
 ---
@@ -218,6 +237,17 @@ If `gh` is not available, print the manual steps and stop.
 
 **Fallback (no cleanup.sh):** Manually prepend release notes into `CHANGELOG.md` and
 remove any generated build artifact directories created in the previous steps.
+
+### Step B9 — Post-Publish QA Check
+
+Same as Step A5 — spawn the `release-qa-reviewer` subagent via `spawn_subagent` to verify
+git tag reachability, GitHub release visibility, `CHANGELOG.md` head entry, and install
+script version references. See
+[`references/subagent-guide.md`](references/subagent-guide.md#release-qa-reviewer) for the
+call pattern, expected output, and failure handling.
+
+If any check returns `[FAIL]`, surface the failures and remediation steps before closing the
+release. Otherwise, report completion.
 
 ---
 
@@ -344,25 +374,27 @@ Add an `## Installation` heading that includes the release download URL or
 
 | Aspect | Description |
 |--------|-------------|
-| Produces | Annotated git tag, published GitHub Release, and updated `CHANGELOG.md` |
+| Produces | Annotated git tag, published GitHub Release, updated `CHANGELOG.md`, and post-publish QA report |
 | Next skill | sdd-rotate-phase (at phase boundary) or none — end of flow |
-| Hand-off condition | Tag pushed, release created, and post-release cleanup completed |
+| Hand-off condition | Tag pushed, release created, post-release cleanup completed, and post-publish QA check passed |
 
 ## Subagent Delegation
 
 `uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**,
 on equal footing with the mandatory use of `ask_followup_question`.
 
-**This skill MUST ALWAYS OFFLOAD AND DELEGATE MANUAL PREFLIGHT CHECKS TO SUBAGENTS THROUGH
-THE `spawn_subagent` TOOL.** Run one persona run per preflight check in parallel using the
-`release-preflight-clean-tree`, `release-preflight-tag-check`, and
-`release-preflight-test-suite` agent personas. The call pattern, variables, and failure
-handling are in [`references/subagent-guide.md`](references/subagent-guide.md).
+**This skill MUST ALWAYS OFFLOAD AND DELEGATE MANUAL PREFLIGHT CHECKS AND POST-PUBLISH QA
+VERIFICATION TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL.** Run one persona per preflight
+check in parallel using `release-preflight-clean-tree`, `release-preflight-tag-check`, and
+`release-preflight-test-suite` (Path B, Step B2), and run `release-qa-reviewer` after
+post-release cleanup (Step A5 and Step B9). The call patterns, variables, and failure handling
+are in [`references/subagent-guide.md`](references/subagent-guide.md).
 
-Doing the manual preflight checks inline on the parent thread is strictly prohibited when the
-input is valid and the persona is available. The parent thread only detects release scripts,
-resolves the version, asks confirmation questions with `ask_followup_question`, spawns the
-preflight subagents, verifies their results, runs the release pipeline, and reports completion.
+Doing the manual preflight checks or post-publish QA verification inline on the parent thread
+is strictly prohibited when the input is valid and the persona is available. The parent thread
+only detects release scripts, resolves the version, asks confirmation questions with
+`ask_followup_question`, spawns the preflight and post-publish QA subagents, verifies their
+results, runs the release pipeline, and reports completion.
 
 ```text
 spawn_subagent(name: "general", description:
@@ -371,14 +403,14 @@ spawn_subagent(name: "general", description:
   Report the exit code and exact output. Do not modify any files.)
 ```
 
-Check that `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and
-`release-preflight-test-suite.md` exist in `~/.bob/agents/` before the spawn. Verify each
-returned result against the output contract in `references/subagent-guide.md` before using
-it. On a failed check, re-delegate once with the specific corrections. The only permitted
-inline execution is the failure fallback. It applies when the persona is not installed, or
-when a subagent failed or returned a malformed result twice. In that case, do the delegated
-preflight check inline with the same rules and checks, and tell the user that delegation did
-not complete, with the reason. Never make a third attempt.
+Check that `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`,
+`release-preflight-test-suite.md`, and `release-qa-reviewer.md` exist in `~/.bob/agents/`
+before spawning. Verify each returned result against the output contract in
+`references/subagent-guide.md` before using it. On a failed check, re-delegate once with the
+specific corrections. The only permitted inline execution is the failure fallback. It applies
+when the persona is not installed, or when a subagent failed or returned a malformed result
+twice. In that case, do the delegated check inline with the same rules and checks, and tell
+the user that delegation did not complete, with the reason. Never make a third attempt.
 
 ---
 
@@ -397,10 +429,10 @@ Use these skills and agent personas alongside `release-publish` throughout the r
 
 ### Delegatable Agent Personas
 
-Three subagent personas can be spawned via `spawn_subagent` for the manual Path B preflight checks: one each for clean-tree check, tag-existence check, and test-suite pass. These run in parallel to save time.
+Four subagent personas are spawned via `spawn_subagent`: three in parallel for the manual Path B preflight checks (clean-tree check, tag-existence check, and test-suite pass), and `release-qa-reviewer` for post-publish QA verification in both Path A (Step A5) and Path B (Step B9).
 
 For detailed call patterns, expected outputs, and failure handling, see [`references/subagent-guide.md`](references/subagent-guide.md).
 
 ### Subagent Usage Patterns
 
-For invocation examples covering parallel preflight checks (clean tree, tag absent, tests pass), see [`references/subagent-guide.md`](references/subagent-guide.md).
+For invocation examples covering parallel preflight checks (clean tree, tag absent, tests pass) and post-publish QA verification (`release-qa-reviewer`), see [`references/subagent-guide.md`](references/subagent-guide.md).
