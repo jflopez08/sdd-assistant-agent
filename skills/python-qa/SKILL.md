@@ -30,6 +30,7 @@ Prefer automated tooling and clear standards.
 > - `references/ci-templates.md` — GitHub Actions and GitLab CI workflow templates
 > - `references/type-annotation-guide.md` — Protocol, TypeVar, overload, typing_extensions
 > - [`references/quick-reference-details.md`](references/quick-reference-details.md) — core pytest snippets, plugin table, minimal ruff/mypy/pyright/black/CI configs, dev deps
+> - [`references/troubleshooting.md`](references/troubleshooting.md) — common failure modes, diagnostics, and remediation steps
 > - `templates/test_module.py` — annotated test file template
 > - `templates/conftest.py` — project conftest template
 > - `templates/pyproject_qa.toml` — minimal QA pyproject.toml

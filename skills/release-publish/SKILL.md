@@ -30,6 +30,7 @@ If it does not exist, stop and tell the user to run `/release-prepare` first.
 
 > **Directory convention:** `release-notes/` = human-authored notes (git-tracked).
 > `release/` = generated archives (gitignored, created by `scripts/release.sh`).
+> For common failure modes and remediation steps, see [`references/troubleshooting.md`](references/troubleshooting.md).
 
 ---
 

@@ -32,6 +32,9 @@ metadata:
 
 A guided workflow for designing and deploying agent personas as `.md` files in `~/.bob/agents/`.
 
+For companion skills, see [`references/companion-skills.md`](references/companion-skills.md).
+For common failure modes and remediation, see [`references/troubleshooting.md`](references/troubleshooting.md).
+
 > **Note:** If you read this file directly rather than via `use_skill`, call `use_skill("persona-creator")` first for proper context loading.
 
 Bob agents are standalone `.md` files (with YAML frontmatter) defining a specialist sub-agent — its identity, system prompt, and permitted tools. A great agent has a narrow purpose, defines both what it does *and* refuses to do, uses a minimal tool list, and returns a canonical output schema so responses stay predictable and composable.

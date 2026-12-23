@@ -49,7 +49,7 @@ Tasks are ordered strictly to align with the alphabetical workstream order defin
 | T29-07 | Extract excess prose to `references/` for near-cap `SKILL.md` files to enforce ≤ 500-line budget | C | T29-06 | [x] |
 | T29-08 | Align all 13 `references/subagent-guide.md` files with `templates/skills/references/subagent-guide.md` | D | T29-03, T29-04 | [x] |
 | T29-09 | Add `## Contents` tables of contents across `skills/*/references/*.md` and verify anchor integrity | D | T29-07, T29-08 | [x] |
-| T29-10 | Author missing `references/` docs (`troubleshooting.md`, `companion-skills.md`, `file-output.md`) and skill `README.md` files | D | T29-02, T29-07 | [ ] |
+| T29-10 | Author missing `references/` docs (`troubleshooting.md`, `companion-skills.md`, `file-output.md`) and skill `README.md` files | D | T29-02, T29-07 | [x] |
 | T29-11 | Extend `scripts/validate-skill.sh` / `scripts/ci-lint.sh` for Phase 29 template invariants | E | T29-09, T29-10 | [ ] |
 | T29-12 | Run full validation and CI suite across all 20 skills and record results in `specs/validation.md` | E | T29-11 | [ ] |
 | T29-13 | Codify mandatory rules, subagent delegation, and `references/` `## Contents` standards in `specs/constitution.md` and `skills/AGENT.md` | F | T29-11 | [ ] |

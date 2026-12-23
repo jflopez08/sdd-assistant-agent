@@ -24,6 +24,9 @@ metadata:
 
 A skill for creating new skills and iteratively improving them.
 
+For companion skills, see [`references/companion-skills.md`](references/companion-skills.md).
+For common failure modes and remediation, see [`references/troubleshooting.md`](references/troubleshooting.md).
+
 > **Note:** If you arrived here by reading this file directly rather than via `use_skill`, call `use_skill("skill-creator")` first for proper context loading.
 
 ## Operating Assumptions
