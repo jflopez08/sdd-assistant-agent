@@ -32,6 +32,16 @@ Use this skill when the user:
 - wants branch cleanup or repository maintenance guidance
 - needs help with Git history management or troubleshooting
 
+---
+
+## ⚠️ Mandatory Rules
+
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| Confirm before running destructive Git actions (hard reset, `--force` push, branch deletion, or history rewrite). Prefer `--force-with-lease` over `--force`. | Do not execute `--force` push, `git reset --hard`, branch deletion, or history rewrites without explicit confirmation. |
+| Review `git diff --staged` before committing to prevent committing secrets, tokens, or generated artifacts. | Do not commit secrets, credentials, sensitive data, or unreviewed staged changes. |
+
 ## Reference files
 
 Detailed command references, examples, and deep-dive guidance live in companion files. Read the
@@ -230,4 +240,4 @@ See [`references/subagent-guide.md`](references/subagent-guide.md) for the N/A r
 
 ### Subagent Usage Patterns
 
-N/A — this skill runs entirely in the main context and does not delegate to subagents.
+N/A — this skill runs entirely in the main context.

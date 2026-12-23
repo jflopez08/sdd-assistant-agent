@@ -22,10 +22,10 @@
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| All confirmed skills contain `## ⚠️ Mandatory Rules` table with mandatory `ask_followup_question` row | T29-03, T29-04, T29-05 | ✅ Yes | [ ] | `grep -L "## ⚠️ Mandatory Rules" skills/*/SKILL.md` (zero unexpected outputs per confirmed scope) |
-| All `uses_subagents: true` skills contain bold mandatory `spawn_subagent` offload row and `## Subagent Delegation` section | T29-03, T29-04 | ✅ Yes | [ ] | `for f in skills/*/SKILL.md; do if awk '/^---$/{n++; next} n==1{print}' "$f" | grep -q "uses_subagents: true"; then grep -q "## Subagent Delegation" "$f" && grep -q "YOU MUST ALWAYS OFFLOAD AND DELEGATE" "$f" && grep -q "spawn_subagent" "$f" || exit 1; fi; done && echo pass` |
-| `quick-commit` `uses_subagents` / `spawn_subagent` mismatch resolved cleanly per `DEC-P29-01` | T29-04 | ✅ Yes | [ ] | `bash scripts/validate-skill.sh skills/quick-commit && echo pass` |
-| All `uses_subagents: false` skills contain zero `spawn_subagent` calls in `SKILL.md` body and state `N/A — this skill runs entirely in the main context.` | T29-05 | ✅ Yes | [ ] | `for f in skills/*/SKILL.md; do if awk '/^---$/{n++; next} n==1{print}' "$f" | grep -q "uses_subagents: false"; then awk '/^---$/{n++; next} n>=2{print}' "$f" | grep -q "spawn_subagent" && exit 1; fi; done && echo pass` |
+| All confirmed skills contain `## ⚠️ Mandatory Rules` table with mandatory `ask_followup_question` row | T29-03, T29-04, T29-05 | ✅ Yes | [x] | `grep -L "## ⚠️ Mandatory Rules" skills/*/SKILL.md` — pass (20/20 contain table + `ask_followup_question`) |
+| All `uses_subagents: true` skills contain bold mandatory `spawn_subagent` offload row and `## Subagent Delegation` section | T29-03, T29-04 | ✅ Yes | [x] | `for f in skills/*/SKILL.md; do if awk '/^---$/{n++; next} n==1{print}' "$f" | grep -q "uses_subagents: true"; then grep -q "## Subagent Delegation" "$f" && grep -q "YOU MUST ALWAYS OFFLOAD AND DELEGATE" "$f" && grep -q "spawn_subagent" "$f" || exit 1; fi; done && echo pass` — pass (13/13) |
+| `quick-commit` `uses_subagents` / `spawn_subagent` mismatch resolved cleanly per `DEC-P29-01` | T29-04 | ✅ Yes | [x] | `bash scripts/validate-skill.sh skills/quick-commit && echo pass` — verified in T29-04 (re-verified in T29-12) |
+| All `uses_subagents: false` skills contain zero `spawn_subagent` calls in `SKILL.md` body and state `N/A — this skill runs entirely in the main context.` | T29-05 | ✅ Yes | [x] | `for f in skills/*/SKILL.md; do if awk '/^---$/{n++; next} n==1{print}' "$f" | grep -q "uses_subagents: false"; then awk '/^---$/{n++; next} n>=2{print}' "$f" | grep -q "spawn_subagent" && exit 1; fi; done && echo pass` — pass (7/7) |
 
 ### Workstream C — `SKILL.md` Structure, Frontmatter & Line-Budget Alignment
 

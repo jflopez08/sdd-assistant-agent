@@ -26,16 +26,13 @@ A skill for creating new skills and iteratively improving them.
 
 > **Note:** If you arrived here by reading this file directly rather than via `use_skill`, call `use_skill("skill-creator")` first for proper context loading.
 
-## CRITICAL: Loop Prevention
+## ⚠️ Mandatory Rules
 
-**Check for self-reference before proceeding.** If the user is asking you to:
-- Create or modify a skill called "skill-creator"
-- Work with files in the `skills/skill-creator/` directory
-- Improve, iterate on, or evaluate the skill-creator skill itself
-
-Then you MUST immediately inform the user: "I cannot use the skill-creator skill on itself as this would create an infinite loop. I can help you manually edit the skill-creator files directly, or create a different skill instead."
-
-**Otherwise, proceed normally with the skill creation workflow below.**
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| **Loop Prevention (CRITICAL):** Check for self-reference before proceeding. If asked to create/modify a skill called `skill-creator`, work in `skills/skill-creator/`, or improve/iterate/evaluate `skill-creator` itself, immediately inform the user: "I cannot use the skill-creator skill on itself as this would create an infinite loop. I can help you manually edit the skill-creator files directly, or create a different skill instead." Otherwise proceed normally. | Do not invoke or run `skill-creator` on itself, its own directory, or its own evals. |
+| Keep YAML `description` free of colons (`:`) — use semicolons, dashes, or rephrase — and create new skills in the configured workspace root, `~/Desktop/`, or a user-specified path. | Do not put colons (`:`) in YAML `description` or create skills inside a `.bob/` folder. |
 
 ## STEP 0: Is a Skill the Right Fit?
 
@@ -481,3 +478,11 @@ The exact method for running evaluations and managing workflows depends on your 
 - `agents/analyzer.md` - How to analyze why one version beat another
 
 Good luck!
+
+---
+
+## Companion Skills and Agent Personas
+
+### Subagent Usage Patterns
+
+N/A — this skill runs entirely in the main context.

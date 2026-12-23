@@ -30,17 +30,19 @@ metadata:
 
 # Create Persona
 
-A guided workflow for designing and deploying high-quality agent personas as `.md` files in
-`~/.bob/agents/`.
+A guided workflow for designing and deploying agent personas as `.md` files in `~/.bob/agents/`.
 
-> **Note:** If you arrived here by reading this file directly rather than via `use_skill`, call
-> `use_skill("persona-creator")` first for proper context loading.
+> **Note:** If you read this file directly rather than via `use_skill`, call `use_skill("persona-creator")` first for proper context loading.
 
-Bob agents are standalone `.md` files (with YAML frontmatter) that define a specialist sub-agent — its identity, system
-prompt, and which tools it may use. A great agent has a clear and narrow purpose, a system prompt
-that defines both what it does *and* what it refuses to do, a carefully constrained tool list,
-and a canonical output schema that makes its responses predictable and composable. Rushing past
-the design step produces agents that feel generic, hallucinate, or return inconsistent output.
+Bob agents are standalone `.md` files (with YAML frontmatter) defining a specialist sub-agent — its identity, system prompt, and permitted tools. A great agent has a narrow purpose, defines both what it does *and* refuses to do, uses a minimal tool list, and returns a canonical output schema so responses stay predictable and composable.
+
+## ⚠️ Mandatory Rules
+
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| Only use valid `tools` values (`read`, `edit`, `execute`, `browser`, `mcp`) and require a strict canonical output schema by default. | Do not use unknown `tools` values, omit required schema sections, or put colons (`:`) in `description`. |
+| Check whether an agent `.md` file already exists and obtain confirmation before overwriting it. | Do not silently overwrite an existing agent file in `~/.bob/agents/` or `.bob/agents/`. |
 
 The agent file format is simple:
 
@@ -74,17 +76,11 @@ those files.
 ## STEP 0 - Is an Agent File the Right Fit?
 
 Before gathering requirements, apply judgment. Agent persona files (`.md`) are for:
-- **Specialist sub-agents** that a parent orchestrator spawns to do focused parallel work
-- **Recurring, composable roles** that multiple workflows reuse (e.g., a research scout, a
-  response drafter, a knowledge analyst)
+- **Specialist sub-agents** spawned by a parent orchestrator for focused parallel work
+- **Recurring, composable roles** reused across workflows (e.g., research scout, response drafter, knowledge analyst)
 - **Contexts where consistent output structure matters** — agents always return a canonical schema
 
-They are not right for:
-- A one-off task or prompt you'll run once
-- A general-purpose assistant that can do anything (that's Bob itself)
-- A workflow that needs to be interactive with the user (agents work best headlessly)
-
-If the scope is too broad or the output is unstructured, push back and narrow it first.
+They are not right for one-off tasks, general-purpose assistants (that's Bob itself), or workflows requiring live user interaction (agents work best headlessly). If the scope is too broad or the output is unstructured, push back and narrow it first.
 
 ---
 
@@ -145,19 +141,11 @@ Help the user enumerate them. For example, from the real agents:
 
 A schema with 3–6 sections works well. More than 6 usually means the agent is doing too much.
 
-**Strict vs flexible schema** — Before finalising, ask the user which contract they need:
+**Strict vs flexible schema** — Before finalising, ask which contract they need:
+- **Strict** — "Every invocation MUST return all N sections, even if some are empty." Use when a parent orchestrator parses the output or multiple agents feed one downstream step; write an explicit "No findings" rather than omitting a section.
+- **Flexible** — "Return these sections as a sensible default; adapt as needed." Use when invoked directly by a human for reading; empty sections can be omitted or merged.
 
-- **Strict** — "Every invocation MUST return all N sections, even if some are empty." Use this
-  when a parent orchestrator will parse the output programmatically, or when multiple agents
-  feed into the same downstream step. The agent must emit every section every time, and must
-  write an explicit "No findings" (or similar) rather than omitting a section.
-
-- **Flexible** — "Return these sections as a sensible default; adapt as needed." Use this when
-  the agent is invoked by a human directly and the output is for reading rather than parsing.
-  Sections can be omitted or merged when truly empty.
-
-Most specialist sub-agents should use the strict form — it is what makes them composable and
-predictable. Default to strict unless the user has a clear reason not to.
+Default to strict unless the user has a clear reason not to.
 
 ### 1.5 Required Input
 Ask: "What must a caller supply for this agent to work? What would make it fail or produce garbage
@@ -320,24 +308,13 @@ and pass it a realistic (if minimal) example.
 When the agent responds, evaluate the output against these questions — not just "did it produce
 something" but whether it genuinely did the work:
 
-**Schema completeness** — Are all declared schema sections present? A section that exists but
-contains only a placeholder ("N/A", empty string, or a re-statement of the input) is a fail,
-not a pass. A well-designed schema section should contain substance the caller could act on.
+**Schema completeness** — Are all declared schema sections present? A section containing only a placeholder ("N/A", empty string, or restated input) is a fail. Each section should contain substance the caller can act on.
 
-**Genuine substance over surface compliance** — Check implicit claims in the output. If the
-agent says "I searched IBM Docs and found no results", verify it actually used the MCP tool
-and did not just report the absence. If it says "the root cause is X", check whether the
-reasoning in the output supports that claim or whether it was asserted without evidence.
+**Genuine substance over surface compliance** — Check implicit claims. If the agent says "I searched IBM Docs and found no results", verify it actually used the MCP tool. If it says "the root cause is X", verify the reasoning supports that claim with evidence.
 
-**Discriminating checks** — Watch out for checks that would pass even for a wrong output. For
-example, "the agent returned a Gaps section" is a weak check — "the agent identified a specific
-gap and explained why the gap exists" is a strong one. Favour checks that an agent doing lazy
-or superficial work would fail.
+**Discriminating checks** — Avoid checks that pass even for wrong output. "The agent returned a Gaps section" is weak; "the agent identified a specific gap and explained why it exists" is strong.
 
-**Flag and fix before declaring done** — If any section is missing, shallow, or contradicted by
-the evidence in the output, do not move on. Report what felt wrong, identify which part of the
-system prompt produced the behaviour (too vague a task description? missing fallback rule?
-schema section not clearly defined?), edit with `apply_diff`, and re-test.
+**Flag and fix before declaring done** — If any section is missing, shallow, or contradicted by evidence, do not move on. Report what felt wrong, identify which part of the system prompt caused it, edit with `apply_diff`, and re-test.
 
 ---
 
@@ -496,3 +473,11 @@ Read them when you want to run the eval loop, improve the skill instructions, or
   ```
 
 - `eval-viewer/viewer.html` — Standalone review UI template injected with workspace data by `generate_review.py` (renders outputs, `grading.json` assertions, iteration comparisons, and auto-saved feedback). Do not edit directly.
+
+---
+
+## Companion Skills and Agent Personas
+
+### Subagent Usage Patterns
+
+N/A — this skill runs entirely in the main context.
