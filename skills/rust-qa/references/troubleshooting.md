@@ -8,7 +8,7 @@ remediation actions.
 
 ## Contents
 
-- [Failure Mode 1 — `rust-qa-runner` Persona Missing or Subagent Output Malformed](#failure-mode-1--rust-qa-runner-persona-missing-or-subagent-output-malformed)
+- [Failure Mode 1 — `qa-runner-rust` Persona Missing or Subagent Output Malformed](#failure-mode-1--qa-runner-rust-persona-missing-or-subagent-output-malformed)
 - [Failure Mode 2 — `Cargo.toml` Not Found or Missing Toolchain Components](#failure-mode-2--cargotoml-not-found-or-missing-toolchain-components)
 - [Failure Mode 3 — Clippy Warnings Promoted to Errors Fail CI](#failure-mode-3--clippy-warnings-promoted-to-errors-fail-ci)
 - [Failure Mode 4 — `rustfmt` Formatting Drift or Unstable Config Options](#failure-mode-4--rustfmt-formatting-drift-or-unstable-config-options)
@@ -17,11 +17,11 @@ remediation actions.
 
 ---
 
-## Failure Mode 1 — `rust-qa-runner` Persona Missing or Subagent Output Malformed
+## Failure Mode 1 — `qa-runner-rust` Persona Missing or Subagent Output Malformed
 
 **Symptom**
 
-Delegation fails because `rust-qa-runner.md` is not present in `~/.bob/agents/`, or the spawned
+Delegation fails because `qa-runner-rust.md` is not present in `~/.bob/agents/`, or the spawned
 subagent returns prose instead of the JSON summary specified in
 [`subagent-guide.md`](subagent-guide.md).
 
@@ -29,7 +29,7 @@ subagent returns prose instead of the JSON summary specified in
 
 1. Verify whether the persona file is installed:
    ```bash
-   ls -la "$HOME/.bob/agents/rust-qa-runner.md"
+   ls -la "$HOME/.bob/agents/qa-runner-rust.md"
    ```
 2. Check that the returned payload is valid JSON containing the required check statuses and failure details.
 
@@ -150,7 +150,7 @@ Unsafe-code audit flags `unsafe {` blocks lacking `// SAFETY:` invariant comment
 ## See Also
 
 - [`companion-skills.md`](companion-skills.md) — skills to invoke alongside `rust-qa`
-- [`subagent-guide.md`](subagent-guide.md) — `rust-qa-runner` call pattern, schema, and fallback rules
+- [`subagent-guide.md`](subagent-guide.md) — `qa-runner-rust` call pattern, schema, and fallback rules
 - [`testing-patterns.md`](testing-patterns.md) — unit, integration, async, doc test, and `proptest` patterns
 - [`linting-config.md`](linting-config.md) — annotated `clippy.toml` and `rustfmt.toml` reference
 - [`unsafe-guidelines.md`](unsafe-guidelines.md) — `unsafe` invariants and safety-comment rules

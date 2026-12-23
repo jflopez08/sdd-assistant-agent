@@ -1,5 +1,5 @@
 ---
-name: python-qa-runner
+name: qa-runner-python
 description: >
   Headless Python QA runner. Accepts a project_root path and a scope (unit / lint / types / all);
   runs run_checks.sh; returns a structured QA report with test_results, ruff_findings,

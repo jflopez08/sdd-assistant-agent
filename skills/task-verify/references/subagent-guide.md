@@ -9,9 +9,9 @@ Full dispatch patterns, result-merging rules, and failure modes for parallel QA 
 - [Persona inventory](#persona-inventory)
 - [Required opener format](#required-opener-format)
 - [Validation](#validation)
-- [`go-qa-runner`](#go-qa-runner)
-- [`python-qa-runner`](#python-qa-runner)
-- [`rust-qa-runner`](#rust-qa-runner)
+- [`qa-runner-go`](#qa-runner-go)
+- [`qa-runner-python`](#qa-runner-python)
+- [`qa-runner-rust`](#qa-runner-rust)
 - [Merging results](#merging-results)
 - [Fail-fast vs collect-all](#fail-fast-vs-collect-all)
 - [Failure modes](#failure-modes)
@@ -24,9 +24,9 @@ Personas are referenced **by name only**.
 
 | Persona | Role | Access | Typical use |
 |---------|------|--------|-------------|
-| `go-qa-runner` | Headless Go QA runner | Execute-only (read-only on source) | Run Go test and `go vet` checks in parallel at Step 4 for `go.mod` projects |
-| `python-qa-runner` | Headless Python QA runner | Execute-only (read-only on source) | Run `pytest`, `ruff`, and `mypy` checks in parallel at Step 4 for Python projects |
-| `rust-qa-runner` | Headless Rust QA runner | Execute-only (read-only on source) | Run `cargo test`, `clippy`, and `fmt --check` in parallel at Step 4 for `Cargo.toml` projects |
+| `qa-runner-go` | Headless Go QA runner | Execute-only (read-only on source) | Run Go test and `go vet` checks in parallel at Step 4 for `go.mod` projects |
+| `qa-runner-python` | Headless Python QA runner | Execute-only (read-only on source) | Run `pytest`, `ruff`, and `mypy` checks in parallel at Step 4 for Python projects |
+| `qa-runner-rust` | Headless Rust QA runner | Execute-only (read-only on source) | Run `cargo test`, `clippy`, and `fmt --check` in parallel at Step 4 for `Cargo.toml` projects |
 
 ---
 
@@ -64,7 +64,7 @@ A guide whose body is only the line `Not applicable` is skipped by both scripts.
 
 ---
 
-## `go-qa-runner`
+## `qa-runner-go`
 
 Runs Go quality checks headlessly as the Go lane during Step 4 parallel verification. Spawn all applicable runners in the **same turn** (parallel, not sequential). See [`parallel-verification.md`](parallel-verification.md) for the full decision guide (do not parallelize when suites share a database, port, or output directory, or when one suite depends on state produced by another).
 
@@ -79,7 +79,7 @@ Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when
 spawn_subagent({
   name: "general",
   description: `
-    **Act as the go-qa-runner agent persona.**
+    **Act as the qa-runner-go agent persona.**
 
     Run Go quality checks in the repository at: ${repositoryPath}
     Scope: all
@@ -101,7 +101,7 @@ Scope is always `"all"` unless the task's Verification block specifies a narrowe
 
 ---
 
-## `python-qa-runner`
+## `qa-runner-python`
 
 Runs Python quality checks headlessly as the Python lane during Step 4 parallel verification. Spawn alongside other applicable runners in the **same turn**.
 
@@ -112,11 +112,11 @@ Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when
 ### Call Pattern
 
 ```javascript
-// Python project — spawn alongside go-qa-runner in the same turn
+// Python project — spawn alongside qa-runner-go in the same turn
 spawn_subagent({
   name: "general",
   description: `
-    **Act as the python-qa-runner agent persona.**
+    **Act as the qa-runner-python agent persona.**
 
     Run Python quality checks in the repository at: ${repositoryPath}
     Scope: all
@@ -138,7 +138,7 @@ Scope is always `"all"` unless the task's Verification block specifies a narrowe
 
 ---
 
-## `rust-qa-runner`
+## `qa-runner-rust`
 
 Runs Rust quality checks headlessly as the Rust lane during Step 4 parallel verification. Spawn alongside other applicable runners in the **same turn**.
 
@@ -153,7 +153,7 @@ Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when
 spawn_subagent({
   name: "general",
   description: `
-    **Act as the rust-qa-runner agent persona.**
+    **Act as the qa-runner-rust agent persona.**
 
     Run Rust quality checks in the repository at: ${repositoryPath}
     Scope: all

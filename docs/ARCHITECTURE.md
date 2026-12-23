@@ -85,15 +85,15 @@ sdd-workflower-agent/
 ├── agent_personas/                  # 13 headless subagent persona Markdown files
 │   ├── gh-workflows-runner.md
 │   ├── git-workflows-runner.md
-│   ├── go-qa-runner.md
-│   ├── python-qa-runner.md
+│   ├── qa-runner-go.md
+│   ├── qa-runner-python.md
+│   ├── qa-runner-rust.md
 │   ├── quick-commit-agent.md
 │   ├── release-changelog-validator.md
 │   ├── release-preflight-clean-tree.md
 │   ├── release-preflight-tag-check.md
 │   ├── release-preflight-test-suite.md
 │   ├── release-qa-reviewer.md
-│   ├── rust-qa-runner.md
 │   ├── sdd-snapshot-agent.md
 │   └── sdd-status-analyzer.md
 │
@@ -251,15 +251,15 @@ parity, and `use_skill()` ↔ `skill` group consistency are enforced by
 |---|---|---|---|
 | `gh-workflows-runner` | gh-workflows-runner | `git-workflows` | Queries a GitHub repository via `gh` CLI and returns a structured report on open PRs, failing workflows, issue backlog health, and release readiness. |
 | `git-workflows-runner` | git-workflows-runner | `git-workflows` | Runs local Git checks and lint scripts against a local repository and returns a structured report. |
-| `go-qa-runner` | go-qa-runner | `go-qa` | Runs Go unit tests, linting, and formatting checks against a target module and returns a structured QA report. |
-| `python-qa-runner` | python-qa-runner | `python-qa` | Runs Python unit tests, ruff linting, mypy type checks, and format checks against a target project and returns a structured QA report. |
+| `qa-runner-go` | qa-runner-go | `go-qa` | Runs Go unit tests, linting, and formatting checks against a target module and returns a structured QA report. |
+| `qa-runner-python` | qa-runner-python | `python-qa` | Runs Python unit tests, ruff linting, mypy type checks, and format checks against a target project and returns a structured QA report. |
+| `qa-runner-rust` | qa-runner-rust | `rust-qa` | Runs Rust unit tests, clippy, rustfmt, and unsafe detection against a target workspace and returns a structured QA report. |
 | `quick-commit-agent` | quick-commit-agent | `quick-commit` | Generates a conventional commit message, validates it with `validate_commit.py`, then commits and pushes to the target branch. |
 | `release-changelog-validator` | release-changelog-validator | `release-prepare` | Reads `RELEASE_NOTES.md` against `references/changelog-format.md` and returns a structured pass/fail report with line-level errors. |
 | `release-preflight-clean-tree` | release-preflight-clean-tree | `release-prepare` | Pre-release preflight: runs `git status --short` and reports whether the working tree is clean before tagging. |
 | `release-preflight-tag-check` | release-preflight-tag-check | `release-prepare` | Pre-release preflight: checks whether the target git tag already exists before tagging. |
 | `release-preflight-test-suite` | release-preflight-test-suite | `release-prepare` | Pre-release preflight: runs `scripts/ci-test.sh` (or `go test ./...` as fallback) and reports pass/fail before tagging. |
 | `release-qa-reviewer` | release-qa-reviewer | `release-prepare` | Post-publish QA specialist: verifies git tag reachability, GitHub release visibility, CHANGELOG head entry, and install script version references. |
-| `rust-qa-runner` | rust-qa-runner | `rust-qa` | Runs Rust unit tests, clippy, rustfmt, and unsafe detection against a target workspace and returns a structured QA report. |
 | `sdd-snapshot-agent` | sdd-snapshot-agent | `sdd-rotate-phase` | Write-only: creates `specs/phases/phase-XX/` and writes frozen snapshot files (plan, tasks, validation, notes) from content passed inline. |
 | `sdd-status-analyzer` | sdd-status-analyzer | `sdd-status` | Read-only: reads `specs/tasks.md`, analyzes task checkboxes by workstream, and returns structured status summaries with task counts and next steps. |
 
@@ -406,12 +406,12 @@ User: "run all Go checks"
   │  Spawn parallel subagents             │
   │                                       │
   │  ┌─────────────────┐                  │
-  │  │  go-qa-runner   │ scope: unit      │
+  │  │  qa-runner-go   │ scope: unit      │
   │  │  (subagent A)   │ → go test ./...  │
   │  └─────────────────┘                  │
   │                                       │
   │  ┌─────────────────┐                  │
-  │  │  go-qa-runner   │ scope: lint      │
+  │  │  qa-runner-go   │ scope: lint      │
   │  │  (subagent B)   │ → golangci-lint  │
   │  └─────────────────┘                  │
   └───────────────┬───────────────────────┘
@@ -439,9 +439,9 @@ The following summarizes how skills call each other and delegate to personas:
 | `release-publish` | `release-qa-reviewer` (persona) | Post-publish QA check |
 | `sdd-rotate-phase` | `sdd-validate`, `sdd-snapshot-agent` (persona) | Phase exit validation + snapshot |
 | `sdd-status` | `sdd-status-analyzer` (persona) | Parse tasks.md for progress summary |
-| `go-qa` | `go-qa-runner` (persona) | Parallel unit/lint subagents |
-| `python-qa` | `python-qa-runner` (persona) | Parallel unit/lint/types subagents |
-| `rust-qa` | `rust-qa-runner` (persona) | Parallel unit/clippy subagents |
+| `go-qa` | `qa-runner-go` (persona) | Parallel unit/lint subagents |
+| `python-qa` | `qa-runner-python` (persona) | Parallel unit/lint/types subagents |
+| `rust-qa` | `qa-runner-rust` (persona) | Parallel unit/clippy subagents |
 | `git-workflows` | `git-workflows-runner` (persona) | Local git-check delegate |
 | `git-workflows` | `gh-workflows-runner` (persona) | Remote GitHub-operations delegate |
 | `quick-commit` | `quick-commit-agent` (persona) | Commit-message generation + push |

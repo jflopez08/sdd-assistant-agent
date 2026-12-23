@@ -44,14 +44,14 @@ Follow these steps to validate a completed task from a `tasks.md` file.
 
 - The target task exists in `specs/tasks.md` and implementation changes are present locally.
 - Project language toolchains are installed for detected manifests (`go.mod`, `Cargo.toml`, `pyproject.toml`).
-- Step 4 QA suites are delegated in parallel to `*-qa-runner` personas via `spawn_subagent`.
+- Step 4 QA suites are delegated in parallel to `qa-runner-*` personas via `spawn_subagent`.
 
 ## ⚠️ Mandatory Rules
 
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| **YOU MUST ALWAYS OFFLOAD AND DELEGATE Step 4 QA test, lint, and type-check suites TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `go-qa-runner` and `python-qa-runner` agent personas (plus `rust-qa-runner` for `Cargo.toml` projects), as a NON-NEGOTIABLE requirement.** | **NEVER run full multi-suite QA checks inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
+| **YOU MUST ALWAYS OFFLOAD AND DELEGATE Step 4 QA test, lint, and type-check suites TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `qa-runner-go` and `qa-runner-python` agent personas (plus `qa-runner-rust` for `Cargo.toml` projects), as a NON-NEGOTIABLE requirement.** | **NEVER run full multi-suite QA checks inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
 | Never weaken, skip, or delete existing tests to force a passing verification. | Do not remove assertions, edit expected outputs without approval, or ignore failing checks. |
 | Never treat `NOT_RUN` or `BLOCKED` results as passing, or recommend committing on failure. | Do not skip failed Step 3 commands or report verification complete with any non-PASS check. |
 
@@ -126,7 +126,7 @@ on equal footing with the mandatory use of `ask_followup_question`.
 
 **This skill MUST ALWAYS OFFLOAD AND DELEGATE Step 4 QA test, lint, and type-check suites TO
 SUBAGENTS THROUGH THE `spawn_subagent` TOOL.** Run one persona run per applicable toolchain in
-parallel using the `go-qa-runner` and `python-qa-runner` agent personas (and `rust-qa-runner`
+parallel using the `qa-runner-go` and `qa-runner-python` agent personas (and `qa-runner-rust`
 when `Cargo.toml` is present). The dispatch pattern, variables, and failure handling are in
 [`references/subagent-guide.md`](references/subagent-guide.md).
 
@@ -137,18 +137,18 @@ and merges them into the verification report.
 
 ```text
 spawn_subagent(name: "general", description:
-  Act as the go-qa-runner agent persona.
+  Act as the qa-runner-go agent persona.
   repositoryPath: "."
   scope: "all")
 
 spawn_subagent(name: "general", description:
-  Act as the python-qa-runner agent persona.
+  Act as the qa-runner-python agent persona.
   repositoryPath: "."
   scope: "all")
 ```
 
-Check that each required persona file (`go-qa-runner.md`, `python-qa-runner.md`, or
-`rust-qa-runner.md`) exists in `~/.bob/agents/` before the spawn. Verify each returned result
+Check that each required persona file (`qa-runner-go.md`, `qa-runner-python.md`, or
+`qa-runner-rust.md`) exists in `~/.bob/agents/` before the spawn. Verify each returned result
 against the output contract in [`references/subagent-guide.md`](references/subagent-guide.md)
 before merging it. On a failed check or malformed output, re-delegate once with the specific
 corrections. The only permitted inline execution is the failure fallback: when a persona is not
@@ -185,8 +185,8 @@ For detailed call patterns, dispatch examples, result-merging rules, and failure
 
 ### Subagent Usage Patterns
 
-Delegates Step 4 QA suites in parallel to `go-qa-runner` and `python-qa-runner` (plus
-`rust-qa-runner` for `Cargo.toml` projects) via `spawn_subagent` (name: `"general"`, read-only,
+Delegates Step 4 QA suites in parallel to `qa-runner-go` and `qa-runner-python` (plus
+`qa-runner-rust` for `Cargo.toml` projects) via `spawn_subagent` (name: `"general"`, read-only,
 no context fork required), then merges their JSON results into the Step 5 report. See
 `## Subagent Delegation` above, [`references/subagent-guide.md`](references/subagent-guide.md),
 [`references/parallel-verification.md`](references/parallel-verification.md), and

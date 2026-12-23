@@ -7,7 +7,7 @@ Comprehensive Python quality assurance covering testing, linting, and type check
 Provides complete guidance for Python quality assurance including testing with `pytest`, linting
 with `ruff`, type checking with `mypy`/`pyright`, and formatting with `ruff format`/`black`.
 Covers unit tests, integration tests, fixtures, parametrization, mocking, and CI/CD integration.
-Also serves as the knowledge source for the `python-qa-runner` agent persona, which `task-verify`
+Also serves as the knowledge source for the `qa-runner-python` agent persona, which `task-verify`
 spawns to run Python quality checks headlessly in parallel.
 
 ## How to invoke
@@ -92,7 +92,7 @@ Normal response:
 
 `python-qa` runs inline in the main context. It does not spawn subagents itself.
 
-It is the **knowledge source** for the `python-qa-runner` agent persona, which `task-verify`
+It is the **knowledge source** for the `qa-runner-python` agent persona, which `task-verify`
 (and similar orchestrating skills) spawns via `spawn_subagent` to run Python quality checks
 headlessly when the project has independent test targets. Typical parallel dispatch:
 

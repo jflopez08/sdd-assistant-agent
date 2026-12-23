@@ -82,9 +82,9 @@ The bundle includes agent personas for subagents (`agent_personas/`) — declara
 |---------|---------|
 | [`gh-workflows-runner`](agent_personas/gh-workflows-runner.md) | GitHub CLI operations subagent |
 | [`git-workflows-runner`](agent_personas/git-workflows-runner.md) | Git operations subagent |
-| [`go-qa-runner`](agent_personas/go-qa-runner.md) | Go test, vet, and lint subagent |
-| [`python-qa-runner`](agent_personas/python-qa-runner.md) | Python pytest, ruff, and type-check subagent |
-| [`rust-qa-runner`](agent_personas/rust-qa-runner.md) | Rust cargo test, clippy, and fmt subagent |
+| [`qa-runner-go`](agent_personas/qa-runner-go.md) | Go test, vet, and lint subagent |
+| [`qa-runner-python`](agent_personas/qa-runner-python.md) | Python pytest, ruff, and type-check subagent |
+| [`qa-runner-rust`](agent_personas/qa-runner-rust.md) | Rust cargo test, clippy, and fmt subagent |
 | [`quick-commit-agent`](agent_personas/quick-commit-agent.md) | Miscellaneous quick-commit subagent |
 | [`release-changelog-validator`](agent_personas/release-changelog-validator.md) | CHANGELOG format validation subagent |
 | [`release-preflight-clean-tree`](agent_personas/release-preflight-clean-tree.md) | Pre-release clean working tree check subagent |

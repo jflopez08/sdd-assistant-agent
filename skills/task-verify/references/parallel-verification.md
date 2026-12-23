@@ -37,11 +37,11 @@ misleading verification.
 After identifying the project toolchain, delegate language-specific checks to the matching QA
 runner when it is available:
 
-- `go-qa-runner` runs Go unit and lint scopes and returns test, lint, coverage, recommendation,
+- `qa-runner-go` runs Go unit and lint scopes and returns test, lint, coverage, recommendation,
   and blocking-issue fields.
-- `rust-qa-runner` runs Rust unit and Clippy scopes and returns test, Clippy, formatting, coverage,
+- `qa-runner-rust` runs Rust unit and Clippy scopes and returns test, Clippy, formatting, coverage,
   unsafe-usage, and blocking-issue fields.
-- `python-qa-runner` runs Python unit, lint, type, or all scopes and returns test, Ruff, type,
+- `qa-runner-python` runs Python unit, lint, type, or all scopes and returns test, Ruff, type,
   formatting, coverage, and blocking-issue fields.
 
 Spawn separate runners for independent toolchains or suites in the same verification round. Pass

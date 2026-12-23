@@ -62,9 +62,9 @@ The Markdown body must include:
 |------|---------|
 | `gh-workflows-runner.md` | GitHub CLI operations subagent |
 | `git-workflows-runner.md` | Git operations subagent |
-| `go-qa-runner.md` | Go `go test`, `go vet`, and lint subagent |
-| `python-qa-runner.md` | Python `pytest`, `ruff`, and type-check subagent |
-| `rust-qa-runner.md` | Rust `cargo test`, `clippy`, and `rustfmt` subagent |
+| `qa-runner-go.md` | Go `go test`, `go vet`, and lint subagent |
+| `qa-runner-python.md` | Python `pytest`, `ruff`, and type-check subagent |
+| `qa-runner-rust.md` | Rust `cargo test`, `clippy`, and `rustfmt` subagent |
 | `quick-commit-agent.md` | Miscellaneous quick-commit subagent |
 | `release-changelog-validator.md` | CHANGELOG format validation subagent |
 | `release-preflight-clean-tree.md` | Pre-release clean working tree check |

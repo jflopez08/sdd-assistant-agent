@@ -7,7 +7,7 @@ formatting checks through the `go-qa` skill, with diagnostic steps and remediati
 
 ## Contents
 
-- [Failure Mode 1 — `go-qa-runner` Persona Missing or Subagent Output Malformed](#failure-mode-1--go-qa-runner-persona-missing-or-subagent-output-malformed)
+- [Failure Mode 1 — `qa-runner-go` Persona Missing or Subagent Output Malformed](#failure-mode-1--qa-runner-go-persona-missing-or-subagent-output-malformed)
 - [Failure Mode 2 — `go.mod` Not Found or Go Toolchain Version Mismatch](#failure-mode-2--gomod-not-found-or-go-toolchain-version-mismatch)
 - [Failure Mode 3 — `golangci-lint` Missing or Config Schema Mismatch](#failure-mode-3--golangci-lint-missing-or-config-schema-mismatch)
 - [Failure Mode 4 — Race Detector Fails Due to Missing CGo or Flaky Concurrency](#failure-mode-4--race-detector-fails-due-to-missing-cgo-or-flaky-concurrency)
@@ -16,11 +16,11 @@ formatting checks through the `go-qa` skill, with diagnostic steps and remediati
 
 ---
 
-## Failure Mode 1 — `go-qa-runner` Persona Missing or Subagent Output Malformed
+## Failure Mode 1 — `qa-runner-go` Persona Missing or Subagent Output Malformed
 
 **Symptom**
 
-Delegation fails because `go-qa-runner.md` is not installed in `~/.bob/agents/`, or the
+Delegation fails because `qa-runner-go.md` is not installed in `~/.bob/agents/`, or the
 spawned subagent returns prose instead of the required JSON summary defined in
 [`subagent-guide.md`](subagent-guide.md).
 
@@ -28,7 +28,7 @@ spawned subagent returns prose instead of the required JSON summary defined in
 
 1. Check whether the persona definition is installed:
    ```bash
-   ls -la "$HOME/.bob/agents/go-qa-runner.md"
+   ls -la "$HOME/.bob/agents/qa-runner-go.md"
    ```
 2. Verify the returned payload contains the required fields (`status`, `checks`, `failures`, `summary`) and valid JSON syntax.
 
@@ -150,7 +150,7 @@ coverage below the project threshold or fails because `coverage.out` is stale or
 ## See Also
 
 - [`companion-skills.md`](companion-skills.md) — skills to invoke alongside `go-qa`
-- [`subagent-guide.md`](subagent-guide.md) — `go-qa-runner` call pattern, schema, and fallback rules
+- [`subagent-guide.md`](subagent-guide.md) — `qa-runner-go` call pattern, schema, and fallback rules
 - [`testing-patterns.md`](testing-patterns.md) — table-driven, golden file, and concurrent Go test patterns
 - [`linting-config.md`](linting-config.md) — annotated `.golangci.yml` reference
 - [`ci-templates.md`](ci-templates.md) — CI workflow, pre-commit, and Makefile templates
