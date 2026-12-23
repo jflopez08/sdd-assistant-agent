@@ -12,7 +12,7 @@ workflow diagrams, and governance references for the **SDD Workflow Skills** pro
 spec-driven development (SDD) lifecycle — from project initialization and phase management,
 through structured task execution, quality assurance, and automated release publishing.
 
-The repository ships **17 skills** and **13 agent personas**. Skills provide natural-language
+The repository ships **20 skills** and **13 agent personas**. Skills provide natural-language
 instructions that Bob follows when a user triggers them. Agent personas are headless subagents
 that skills delegate to via `spawn_subagent` for parallel, isolated workloads (e.g., running
 QA checks concurrently, snapshotting phase artifacts).
@@ -30,6 +30,11 @@ QA checks concurrently, snapshotting phase artifacts).
   `spawn_subagent`. Personas are read-only or write-only by contract and return structured JSON.
 - **Conventional commits + PR-per-task**: Every completed task lands on a feature branch,
   opens a PR, and is merged via rebase. Branch name convention: `feature/<task-id-lowercase>`.
+- **Template conformance**: All skills align with `templates/skills/` (adapted to the flat
+  `skills/<name>/` layout), including `## ⚠️ Mandatory Rules` (`ask_followup_question` plus bold
+  mandatory `spawn_subagent` offload when `uses_subagents: true`), `## Subagent Delegation` when
+  delegating, and `## Contents` TOCs in `references/*.md` — enforced by `scripts/validate-skill.sh`
+  (Checks 1–13).
 
 ---
 
@@ -39,7 +44,7 @@ QA checks concurrently, snapshotting phase artifacts).
 sdd-workflower-agent/
 ├── README.md                        # Human overview and quick-reference skill table
 ├── CONTRIBUTING.md                  # Version policy and release checklist
-├── VERSION                          # Single source of truth for the current version (e.g. "1.22.2")
+├── VERSION                          # Single source of truth for the current version (e.g. "1.23.0")
 ├── CHANGELOG.md                     # Keep a Changelog format; updated on every release
 │
 ├── modes/                           # Custom Bob mode definitions
@@ -51,7 +56,7 @@ sdd-workflower-agent/
 │   ├── 03-testing.md                # Testing standards (T-01 … T-15)
 │   └── 04-documentation.md          # Documentation standards (D-01 … D-26) — loaded last
 │
-├── skills/                          # All 17 Bob skill directories
+├── skills/                          # All 20 Bob skill directories
 │   ├── sdd-docs/
 │   ├── sdd-plan-next-phase/
 │   ├── sdd-populate-tasks/
@@ -65,10 +70,17 @@ sdd-workflower-agent/
 │   ├── release-prepare/
 │   ├── release-publish/
 │   ├── git-workflows/
+│   ├── github-cli/
 │   ├── go-qa/
 │   ├── python-qa/
 │   ├── rust-qa/
-│   └── quick-commit/
+│   ├── quick-commit/
+│   ├── persona-creator/
+│   └── skill-creator/
+│
+├── templates/                       # Canonical authoring templates
+│   ├── skills/                      # Skill templates (SKILL.core.md, SKILL.specialized.md, SKILL.md, references/)
+│   └── modes/                       # Mode definition templates
 │
 ├── agent_personas/                  # 13 headless subagent persona Markdown files
 │   ├── gh-workflows-runner.md
@@ -98,8 +110,7 @@ sdd-workflower-agent/
 │   ├── decisions.md
 │   ├── risk-register.md
 │   ├── spec-index.md
-│   ├── new-skill-candidates.md
-│   └── phases/                      # Phase snapshots (phase-01/ … phase-28/)
+│   └── phases/                      # Phase snapshots (phase-01/ … phase-29/)
 │
 ├── scripts/                         # Release automation and CI helpers
 │   ├── release.sh
@@ -118,7 +129,6 @@ sdd-workflower-agent/
 │   ├── eval-viewer/                 # Shared eval result viewer
 │   └── tests/                       # Script unit tests and fixtures
 │
-├── external-references/             # Reference schemas and example configs used by skills
 ├── install.sh                       # End-user installer (macOS / Linux)
 ├── install.ps1                      # End-user installer (Windows)
 └── .github/workflows/               # CI/CD pipelines (lint, validate, release)
@@ -142,7 +152,11 @@ before modification). See [`docs/INSTALL.md`](INSTALL.md) for flags and override
 
 ## Skill Inventory
 
-All 17 skills follow the schema defined in [`specs/constitution.md §1.1`](../specs/constitution.md).
+All 20 skills follow the schema defined in [`specs/constitution.md §1.1`](../specs/constitution.md)
+and the canonical authoring templates in `templates/skills/` (adapted to the flat
+`skills/<name>/` layout): each `SKILL.md` stays ≤ 500 lines and includes `## ⚠️ Mandatory Rules`
+(`ask_followup_question` and, when `uses_subagents: true`, bold `spawn_subagent` offload plus
+`## Subagent Delegation`), while every `references/*.md` file carries a `## Contents` TOC.
 Each skill lives under `skills/<dir-name>/SKILL.md`.
 
 ### Core SDD Cycle — Documentation & Phase Management
@@ -181,6 +195,7 @@ Each skill lives under `skills/<dir-name>/SKILL.md`.
 | Skill Directory | Display Name | Primary Trigger Phrases | Purpose |
 |---|---|---|---|
 | `git-workflows` | Git Workflows | "create a branch", "rebase", "resolve merge conflict", "squash commits" | Guides Git operations with safe defaults, covering branching, commits, rebasing, and conflict resolution. |
+| `github-cli` | GitHub CLI | "list GitHub issues", "create a PR", "trigger workflow" | GitHub CLI (`gh`) reference for repositories, PRs, issues, Actions, and releases. |
 | `quick-commit` | Quick Commit | "/quick-commit", "quick commit these changes", "commit and push without a PR" | Stages miscellaneous changes, writes a conventional commit message, and pushes on any branch. |
 
 ### Complementary — Language QA
@@ -190,6 +205,13 @@ Each skill lives under `skills/<dir-name>/SKILL.md`.
 | `go-qa` | Go QA | "write a Go test", "set up golangci-lint", "Go coverage" | Comprehensive Go QA: `go test`, `golangci-lint`, `gofmt`, table-driven tests, and benchmarks. |
 | `python-qa` | Python QA | "write a pytest test", "set up ruff", "configure mypy", "Python coverage" | Comprehensive Python QA: `pytest`, `ruff`, `mypy`/`pyright`, parametrized fixtures, and coverage. |
 | `rust-qa` | Rust QA | "write a Rust test", "run clippy", "add criterion benchmarks", "Rust coverage" | Comprehensive Rust QA: `cargo test`, `clippy`, `rustfmt`, `criterion` benchmarks, and unsafe detection. |
+
+### Complementary — Authoring
+
+| Skill Directory | Display Name | Primary Trigger Phrases | Purpose |
+|---|---|---|---|
+| `persona-creator` | Persona Creator | "create an agent persona", "design a persona" | Guided workflow for designing and deploying Bob agent personas (`~/.bob/agents/`). |
+| `skill-creator` | Skill Creator | "create a skill", "run evals on my skill" | Create, modify, evaluate, and optimize Bob skills. |
 
 ---
 

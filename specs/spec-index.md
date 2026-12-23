@@ -188,11 +188,11 @@ Use this file to quickly answer:
 | SPEC-150 | `modes/sdd-workflower.yaml` rule file references corrected to numbered filenames (`01-critical.md` … `04-documentation.md`) | Implemented | Patch (v1.22.2) | [`modes/sdd-workflower.yaml`](../modes/sdd-workflower.yaml), [`rules/`](../rules/), [`constitution.md §2.5`](constitution.md) |
 | SPEC-151 | Canonical skill and mode authoring templates (`templates/skills/`, `templates/modes/`) | Implemented | Post-Phase 28 (`main`) | [`templates/skills/README.md`](../templates/skills/README.md), [`templates/modes/README.md`](../templates/modes/README.md) |
 | SPEC-152 | Newly added authoring and GitHub CLI skills (`github-cli`, `persona-creator`, `skill-creator`) expanding collection to 20 skills | Implemented | Post-Phase 28 (`main`) | [`github-cli/SKILL.md`](../skills/github-cli/SKILL.md), [`persona-creator/SKILL.md`](../skills/persona-creator/SKILL.md), [`skill-creator/SKILL.md`](../skills/skill-creator/SKILL.md) |
-| SPEC-153 | Full 20-skill audit & gap matrix against `templates/skills/` (`specs/t29-01-skill-template-audit.md`) | Planned | Phase 29 (v1.23.0) | [`plan.md §Phase 29 WS-A`](plan.md), [`tasks.md T29-01–T29-02`](tasks.md) |
-| SPEC-154 | Mandatory Rules (`## ⚠️ Mandatory Rules` with `ask_followup_question` & bold `spawn_subagent` offload) and `## Subagent Delegation` standardization | Planned | Phase 29 (v1.23.0) | [`plan.md §Phase 29 WS-B`](plan.md), [`tasks.md T29-03–T29-05`](tasks.md) |
-| SPEC-155 | `SKILL.md` frontmatter order, body structure, portability, and ≤ 500-line budget alignment with `templates/skills/` | Planned | Phase 29 (v1.23.0) | [`plan.md §Phase 29 WS-C`](plan.md), [`tasks.md T29-06–T29-07`](tasks.md) |
-| SPEC-156 | `skills/*/references/` template alignment (`subagent-guide.md`, `companion-skills.md`, `troubleshooting.md`, `file-output.md`, `## Contents` TOCs) and missing skill `README.md` completion | Planned | Phase 29 (v1.23.0) | [`plan.md §Phase 29 WS-D`](plan.md), [`tasks.md T29-08–T29-10`](tasks.md) |
-| SPEC-157 | Skill validation script alignment (`validate-skill.sh`, `ci-lint.sh`) and Phase 29 documentation/governance refresh | Planned | Phase 29 (v1.23.0) | [`plan.md §Phase 29 WS-E+F`](plan.md), [`tasks.md T29-11–T29-14`](tasks.md) |
+| SPEC-153 | Full 20-skill audit & gap matrix against `templates/skills/` (`specs/t29-01-skill-template-audit.md`) | Implemented | Phase 29 (v1.23.0) | [`plan.md §Phase 29 WS-A`](plan.md), [`tasks.md T29-01–T29-02`](tasks.md) |
+| SPEC-154 | Mandatory Rules (`## ⚠️ Mandatory Rules` with `ask_followup_question` & bold `spawn_subagent` offload) and `## Subagent Delegation` standardization | Implemented | Phase 29 (v1.23.0) | [`plan.md §Phase 29 WS-B`](plan.md), [`tasks.md T29-03–T29-05`](tasks.md) |
+| SPEC-155 | `SKILL.md` frontmatter order, body structure, portability, and ≤ 500-line budget alignment with `templates/skills/` | Implemented | Phase 29 (v1.23.0) | [`plan.md §Phase 29 WS-C`](plan.md), [`tasks.md T29-06–T29-07`](tasks.md) |
+| SPEC-156 | `skills/*/references/` template alignment (`subagent-guide.md`, `companion-skills.md`, `troubleshooting.md`, `file-output.md`, `## Contents` TOCs) and missing skill `README.md` completion | Implemented | Phase 29 (v1.23.0) | [`plan.md §Phase 29 WS-D`](plan.md), [`tasks.md T29-08–T29-10`](tasks.md) |
+| SPEC-157 | Skill validation script alignment (`validate-skill.sh`, `ci-lint.sh`) and Phase 29 documentation/governance refresh | Implemented | Phase 29 (v1.23.0) | [`plan.md §Phase 29 WS-E+F`](plan.md), [`tasks.md T29-11–T29-14`](tasks.md) |
 
 ---
 
@@ -273,19 +273,21 @@ This file should remain concise and index-oriented. Detailed design belongs in l
 - **Status:** Maintained
 - **Summary:** Any agent or human contributor editing, creating, or enhancing files in the
   managed skill directories must activate the `skill-creator` skill before applying changes.
-  This procedural control prevents metadata schema drift in the 17 managed skill directories
-  after the Phase 1 Workstream A audit. Defined by DEC-007 and codified in
-  `constitution.md` §7.5. Enforced at review time via the §6.2 PR checklist item. Will be
-  supplemented by automated CI lint in Phase 2 (R-03 mitigation).
-- **Current State:** Active procedural rule. Phase 2 CI lint will provide an automated
-  backstop.
-- **Managed directories:**
-  `git-workflows`, `go-qa`, `python-qa`, `quick-commit`, `release-notes`, `release-prepare`,
-  `release-publish`, `release-run`, `sdd-rotate-phase`, `rust-qa`, `sdd-docs`, `sdd-status`,
-  `task-commit`, `task-implement`, `task-merge`, `task-run`, `task-verify`
+  This procedural control prevents metadata schema drift in the 20 managed skill directories
+  (with a self-referential loop-prevention exception when editing `skills/skill-creator/`
+  itself, which is edited directly and validated with `scripts/validate-skill.sh skills/skill-creator`
+  plus `skill-quality-checklist.md`). Defined by DEC-007 and codified in
+  `constitution.md` §7.5. Enforced at review time via the §6.2 PR checklist item and
+  supplemented by automated CI validation (`scripts/validate-skill.sh` Checks 1–13).
+- **Current State:** Active procedural rule backed by automated Checks 1–13 in `scripts/validate-skill.sh`.
+- **Managed directories (20):**
+  `github-cli`, `git-workflows`, `go-qa`, `persona-creator`, `python-qa`, `quick-commit`,
+  `release-prepare`, `release-publish`, `rust-qa`, `sdd-docs`, `sdd-plan-next-phase`,
+  `sdd-populate-tasks`, `sdd-rotate-phase`, `sdd-status`, `sdd-validate`, `skill-creator`,
+  `task-commit`, `task-implement`, `task-merge`, `task-verify`
 
-> **Note:** `gh-workflows/` was removed from the repository after Phase 1 and is no longer
-> a managed directory.
+> **Note:** `gh-workflows/`, `task-run/`, `release-run/`, and `release-notes/` are not active
+> skill directories in `skills/` and are no longer managed directories.
 
 ---
 
@@ -462,3 +464,4 @@ This file should remain concise and index-oriented. Detailed design belongs in l
 - **v4.3** (Phase 28, T28-15): Added SPEC-142 (rule file prefixed naming), SPEC-143 (`uses_subagents` frontmatter field), SPEC-144 (`validate-skill.sh` enforcement), SPEC-145 (opener convention + `ci-validate-openers.sh`), SPEC-146 (skill `README.md` files), SPEC-147 (`sdd-workflower.yaml` agent personas section), SPEC-148 (installer redesign), and SPEC-149 (documentation refresh) as Implemented Phase 28 items.
 - **v4.4** (Patch v1.22.2): Added SPEC-150 (`modes/sdd-workflower.yaml` rule file references corrected to numbered filenames) as Implemented.
 - **v4.5** (Phase 29 baseline): Registered SPEC-151 (`templates/skills/` and `templates/modes/`) and SPEC-152 (`github-cli`, `persona-creator`, `skill-creator`) as Implemented post-Phase-28 additions on `main`. Added SPEC-153–SPEC-157 (Phase 29 skill template audit, mandatory rules & subagent delegation standardization, `SKILL.md` structure/line-budget alignment, `references/` & `README.md` alignment, and CI/documentation refresh) as Planned Phase 29 (`v1.23.0`) items.
+- **v4.6** (Phase 29 close — v1.23.0): Promoted SPEC-153–SPEC-157 from Planned to Implemented. Updated SPEC-022 managed directories list to all 20 active skills (removed stale `release-notes`, `release-run`, `task-run` and documented the `skill-creator` loop-prevention exception).

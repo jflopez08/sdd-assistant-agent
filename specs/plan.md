@@ -750,7 +750,7 @@ At phase close: update `VERSION` → `1.23.0`; run `scripts/sync-skill-versions.
 - [x] All confirmed skills' `references/subagent-guide.md`, `references/companion-skills.md`, `references/troubleshooting.md`, and `## Contents` TOCs meet `templates/skills/` standards.
 - [x] All 20 skills have a `README.md` (including `persona-creator` and `skill-creator` if confirmed in WS-A).
 - [x] `scripts/validate-skill.sh` passes for all 20 skills; `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-validate-openers.sh` exit 0.
-- [ ] `README.md`, `docs/ARCHITECTURE.md`, `skills/AGENT.md`, `specs/constitution.md`, and `specs/spec-index.md` reflect the post-Phase-29 state.
+- [x] `README.md`, `docs/ARCHITECTURE.md`, `skills/AGENT.md`, `specs/constitution.md`, and `specs/spec-index.md` reflect the post-Phase-29 state.
 - [ ] Phase 29 snapshot committed to `specs/phases/phase-29/`.
 - [ ] `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` updated with Phase 29 entries.
 - [ ] `VERSION` → `1.23.0`; all 20 `SKILL.md` files synced via `scripts/sync-skill-versions.sh`.
