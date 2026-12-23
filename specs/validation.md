@@ -49,7 +49,7 @@
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| `scripts/validate-skill.sh` enforces Phase 29 mandatory rules, subagent delegation consistency, and `references/` `## Contents` checks | T29-11 | ✅ Yes | [ ] | `for d in skills/*/; do bash scripts/validate-skill.sh "$d" || exit 1; done && echo pass` |
+| `scripts/validate-skill.sh` enforces Phase 29 mandatory rules, subagent delegation consistency, and `references/` `## Contents` checks | T29-11 | ✅ Yes | [x] | `for d in skills/*/; do bash scripts/validate-skill.sh "$d" || exit 1; done && echo pass` — pass (20/20; 4/4 negative fixtures exit 1) |
 | `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-validate-openers.sh` exit 0 across all 20 skills | T29-12 | ✅ Yes | [ ] | `bash scripts/ci-lint.sh && bash scripts/ci-validate.sh && bash scripts/ci-validate-openers.sh --self-test && bash scripts/ci-validate-openers.sh` |
 
 ### Workstream F — Documentation & Governance Refresh

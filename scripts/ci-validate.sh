@@ -86,8 +86,10 @@ main() {
     trap 'rm -rf "${venv_dir:-}"' EXIT
 
     log_info "Setting up Python virtual environment for YAML validation..."
-    python3 -m venv "${venv_dir}" >/dev/null 2>&1
-    "${venv_dir}/bin/pip" install --quiet pyyaml >/dev/null 2>&1
+    python3 -m venv --system-site-packages "${venv_dir}" >/dev/null 2>&1
+    if ! "${venv_dir}/bin/python3" -c "import yaml" >/dev/null 2>&1; then
+        "${venv_dir}/bin/pip" install --quiet pyyaml >/dev/null 2>&1
+    fi
     log_info "Virtual environment ready."
     echo ""
 
@@ -207,16 +209,20 @@ PYEOF
     echo ""
 
     # ─── Structure validation via validate-skill.sh ───────────────────────────
-    # The SDD skills and all three release skills are required to meet the full
-    # structure standard (references/ dir + ≤500 lines). Other skills pre-date
-    # this requirement.
-    log_info "Running structure validation (validate-skill.sh) for SDD and release skills..."
+    # All skills are required to meet the full structure standard (references/
+    # dir, ≤500 lines, and Phase 29 template invariants).
+    log_info "Running structure validation (validate-skill.sh) for all skills..."
     echo ""
 
     local struct_failed=0
-    local sdd_skills=("skills/sdd-docs" "skills/sdd-rotate-phase" "skills/sdd-status" "skills/release-prepare" "skills/release-publish" "skills/quick-commit" "skills/go-qa" "skills/rust-qa" "skills/python-qa" "skills/git-workflows" "skills/task-merge" "skills/task-commit" "skills/task-implement" "skills/task-verify" "skills/sdd-plan-next-phase" "skills/sdd-populate-tasks" "skills/sdd-validate")
+    local all_skills=()
+    for d in skills/*/; do
+        if [ -f "${d}SKILL.md" ]; then
+            all_skills+=("${d%/}")
+        fi
+    done
 
-    for skill_dir in "${sdd_skills[@]}"; do
+    for skill_dir in "${all_skills[@]}"; do
         local struct_result
         local struct_exit
         set +e
@@ -237,11 +243,11 @@ PYEOF
 
     # Summary
     local total="${#skill_files[@]}"
-    local struct_total="${#sdd_skills[@]}"
+    local struct_total="${#all_skills[@]}"
     local yaml_passed=$((total - (failed - struct_failed)))
     local struct_passed=$((struct_total - struct_failed))
     log_info "YAML lint:   ${yaml_passed}/${total} passed."
-    log_info "Structure:   ${struct_passed}/${struct_total} passed (SDD + release skills)."
+    log_info "Structure:   ${struct_passed}/${struct_total} passed (all skills)."
 
     if [ "${failed}" -gt 0 ]; then
         # If --fix and all failures are version-only, attempt auto-fix
