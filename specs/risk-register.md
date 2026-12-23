@@ -58,7 +58,7 @@
 | [R-20](#r-20-template-mandatory-sections-push-near-limit-skillmd-files-over-500-lines) | Adding `## ⚠️ Mandatory Rules` and `## Subagent Delegation` pushes near-limit `SKILL.md` files over 500 lines | H | H | 🔴 Open | T29-01 audits line headroom; T29-07 extracts excess prose into `references/` | [V-R20](#validation-gate-v-r20) |
 | [R-21](#r-21-blind-template-restructuring-degrades-external-origin-skills) | Blind template restructuring degrades workflows in external-origin skills (`persona-creator`, `skill-creator`, `github-cli`) | M | M | 🔴 Open | T29-02 confirmation gate (`DEC-P29-02`) selects full vs. targeted alignment per skill | [V-R21](#validation-gate-v-r21) |
 | [R-22](#r-22-upstream-template-placeholders-or-tiered-paths-leak-into-skills) | Upstream `support-troubleshooter-agent` personas or tiered `skills/<tier>/` paths leak from `templates/skills/` into `skills/` | H | M | 🔴 Open | T29-06 portability grep checks and T29-08 / T29-12 `ci-validate-openers.sh` enforcement | [V-R22](#validation-gate-v-r22) |
-| [R-23](#r-23-subagent-guide-opener-or-references-toc-anchor-regressions) | Bulk edits to `references/subagent-guide.md` and `references/*.md` `## Contents` TOCs introduce opener failures or broken anchors | M | M | 🔴 Open | T29-08 runs `ci-validate-openers.sh` per batch; T29-09 verifies `#anchor` targets mechanically | [V-R23](#validation-gate-v-r23) |
+| [R-23](#r-23-subagent-guidemd-opener-or-referencesmd-toc-anchor-regressions) | Bulk edits to `references/subagent-guide.md` and `references/*.md` `## Contents` TOCs introduce opener failures or broken anchors | M | M | 🔴 Open | T29-08 runs `ci-validate-openers.sh` per batch; T29-09 verifies `#anchor` targets mechanically | [V-R23](#validation-gate-v-r23) |
 
 ---
 
@@ -502,6 +502,7 @@
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
 | `validate_commit.sh` and `validate_commit.py` both reference `commits.md` | Cross-reference present in each file | ✅ PASS | Delivered in T13-15 |
+| Both validators accept the same set of well-formed Conventional Commits | Manual spot-check: same 10 inputs produce the same pass/fail result | ✅ PASS | Delivered in T13-15 |
 
 ---
 
@@ -569,6 +570,3 @@
 |-------|----------|--------|----------|
 | `scripts/ci-validate-openers.sh` exits 0 after `subagent-guide.md` alignment | Exit 0 | ⬜ PENDING | Scheduled in T29-08 |
 | All `## Contents` links in `skills/*/references/*.md` resolve to valid headings | Zero broken anchors reported | ⬜ PENDING | Scheduled in T29-09 |
-| Both validators accept the same set of well-formed Conventional Commits | Manual spot-check: same 10 inputs produce the same pass/fail result | ✅ PASS | Delivered in T13-15 |
-
----
