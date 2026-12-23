@@ -741,7 +741,7 @@ At phase close: update `VERSION` → `1.23.0`; run `scripts/sync-skill-versions.
 ### Exit Criteria
 
 - [x] `specs/t29-01-skill-template-audit.md` exists and audits all 20 skills in `skills/` against `templates/skills/`, explicitly detailing mandatory rules (`ask_followup_question`, `spawn_subagent`, `## Subagent Delegation`), file structure, `references/`, and recommended template variants.
-- [ ] Confirmation gate completed for which skills receive full vs. targeted template alignment (including DEC-NEEDED-P29-01 and DEC-NEEDED-P29-02).
+- [x] Confirmation gate completed for which skills receive full vs. targeted template alignment (including DEC-NEEDED-P29-01 and DEC-NEEDED-P29-02).
 - [ ] Every confirmed skill's `SKILL.md` contains the canonical `## ⚠️ Mandatory Rules` table with the mandatory `ask_followup_question` rule row.
 - [ ] Every confirmed `uses_subagents: true` skill's `SKILL.md` contains the bold mandatory `spawn_subagent` offload row in `## ⚠️ Mandatory Rules` and the canonical `## Subagent Delegation` section.
 - [ ] `quick-commit` `uses_subagents` / `spawn_subagent` mismatch is resolved cleanly.
