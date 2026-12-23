@@ -1,6 +1,6 @@
 # sdd-workflower Agent for Bob — Project Constitution
 
-**Version:** 1.10 (Patch v1.22.2)
+**Version:** 1.11 (Phase 29 — v1.23.0)
 **Applies to:** All contributors, agents, and automated tooling working in this repository.
 
 ---
@@ -19,7 +19,7 @@ name: <kebab-case-identifier>
 description: >-
   <multi-line description with trigger phrases>
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "<semver>"
   display_name: <Human-Readable Title>
   short_description: <One sentence shown in skill list UI.>
@@ -44,11 +44,11 @@ metadata:
 | `metadata.short_description` | Single sentence; ends with a period; no markdown |
 | `metadata.iconName` | Non-empty string; use existing icon names from the platform |
 | `metadata.example_prompts` | List of 3–5 realistic invocations |
-| `metadata.uses_subagents` | Boolean (`true` or `false`); declares whether this skill spawns subagents via `spawn_subagent` |
+| `metadata.uses_subagents` | Boolean (`true` or `false`, native YAML boolean — never a quoted string); declares whether this skill spawns subagents via `spawn_subagent` |
 
 #### Allowed Optional Fields
 
-Optional fields may appear after `uses_subagents`. Permitted optional fields:
+Optional fields may appear strictly after `uses_subagents`. Permitted optional fields:
 
 - `argument-hint` — Short hint for command palette (e.g. `"[version, e.g. v1.9.0]"`)
 - `user-invocable` — Boolean (defaults to `true`)
@@ -74,7 +74,9 @@ All scripts in `scripts/` must:
 - Print errors to stderr (`>&2`), progress to stdout.
 - Exit with documented codes (0 = success, 1 = config error, 2 = validation error).
 
-### 1.3 Markdown Style (Skill Bodies)
+### 1.3 Markdown Style & Structural Standards (Skill Bodies)
+
+#### Formatting & Size
 
 - Use `##` sections for top-level headings within a skill body.
 - Use `###` for sub-sections; avoid deeper nesting where possible.
@@ -83,6 +85,65 @@ All scripts in `scripts/` must:
 - **Line limit:** SKILL.md files must not exceed **500 lines** total (frontmatter + body).
   If a skill body grows beyond this limit, move excess prose to `references/` documents
   within the skill directory and link to them from the body. See DEC-013.
+
+#### Canonical Templates & Flat-Layout Adaptation
+
+- `templates/skills/` is the canonical authoring scaffold and review checklist set for skills
+  in this repository:
+  - `SKILL.md` — base template with frontmatter and full section layout.
+  - `SKILL.core.md` — core pipeline variant (`## Position in the Workflow`, `## Hand-off`).
+  - `SKILL.specialized.md` — specialist variant (`## Use When`, `## Do Not Use When`,
+    `## Routed From`).
+  - `SKILL.minimal.md` — concise variant for short, self-contained skills.
+  - `skill-quality-checklist.md` — review gate used before opening a PR (do not copy into a
+    skill directory).
+- Companion `*.doc.md` files under `templates/skills/` are authoring aids only and must never
+  be copied into a skill directory or referenced from a `SKILL.md` body.
+- **Flat-layout adaptation (`DEC-P29-03`):** Although upstream `templates/skills/` docs mention
+  tiered `skills/core/` and `skills/specialized/` paths, this repository strictly preserves the
+  flat `skills/<skill-name>/` directory layout. Never introduce `skills/core/` or
+  `skills/specialized/` subdirectories.
+
+#### Required Body Sections, Subagent Delegation & Companion Files
+
+Every skill under `skills/<skill-name>/` must satisfy these structural invariants (with zero
+per-skill exemptions per `DEC-P29-02`; enforced by `scripts/validate-skill.sh` Checks 1–13):
+
+- **Frontmatter order & values (§1.1):** `author: "Product Excellence Office"`, 3–5
+  `example_prompts`, native YAML boolean `uses_subagents`, and allowed optional fields strictly
+  after `uses_subagents`.
+- **`## Operating Assumptions`:** Documents preconditions, required directories/files, and
+  tooling assumptions before execution begins.
+- **`## ⚠️ Mandatory Rules`:** Two-column Markdown table (`Rule | ❌ Never do this`):
+  - **Row 1 (all skills):** Mandate calling `ask_followup_question` when presenting options or
+    requiring approval before the next step (never ask in plain prose or proceed without an
+    explicit answer).
+  - **Row 2 (conditional, required when `uses_subagents: true`):** Bold row mandating
+    offloading delegated work through `spawn_subagent` using the designated `<persona-name>`
+    agent persona and prohibiting inline execution when input is valid and the persona is
+    available.
+- **`## Subagent Delegation` (conditional — `DEC-P29-01`, `DEC-P29-02`):**
+  - When `uses_subagents: true`, the body **must** include `## Subagent Delegation` containing:
+    1. Explicit inline-execution prohibition stating `YOU MUST ALWAYS OFFLOAD AND DELEGATE`
+       via `spawn_subagent` when input is valid and the persona is available.
+    2. Canonical call block whose first non-blank line in `description` is
+       `Act as the <persona> agent persona.` (matching an existing
+       `agent_personas/<persona>.md` file).
+    3. Pre-spawn persona existence check and post-return output verification against the
+       persona's output contract.
+    4. Single retry with specific corrections on a failed check.
+    5. Max-2-attempts failure fallback: inline execution is permitted **only** if the persona
+       is not installed or delegation failed/returned malformed output twice; report the reason
+       to the user and never make a third attempt.
+    6. Accompanying `references/subagent-guide.md` file documenting call patterns, variables,
+       and failure modes.
+  - When `uses_subagents: false`, `## Subagent Delegation` and any mention of `spawn_subagent`
+    are **forbidden** in the `SKILL.md` body.
+- **`## Companion Skills and Agent Personas`:** Placed at the bottom of the `SKILL.md` body,
+  referencing companion skills by plain skill name only (no directory paths or absolute paths).
+- **Skill `README.md`:** Every skill directory must include a human-facing `README.md`.
+- **`references/` `## Contents` TOC:** Every non-stub `references/*.md` file must include a
+  valid `## Contents` heading (standalone `Not applicable` stub files are excluded).
 
 ---
 
@@ -371,31 +432,40 @@ Agents working in this repository may:
 
 ### 7.5 Skill-Creator Consultation (Managed Skill Directories)
 
-When any file inside the following skill directories is **created, modified, or enhanced**,
-the agent **must** activate the `skill-creator` skill before applying changes:
+When any file inside the following 20 managed skill directories is **created, modified, or
+enhanced**, the agent **must** activate the `skill-creator` skill before applying changes:
 
 ```
-skills/git-workflows/      skills/go-qa/              skills/python-qa/
-skills/quick-commit/       skills/release-notes/      skills/release-prepare/
-skills/release-publish/    skills/sdd-rotate-phase/   skills/rust-qa/
-skills/sdd-docs/           skills/sdd-status/         skills/task-commit/
-skills/task-implement/     skills/task-merge/         skills/task-verify/
+skills/github-cli/          skills/git-workflows/      skills/go-qa/
+skills/persona-creator/     skills/python-qa/          skills/quick-commit/
+skills/release-prepare/     skills/release-publish/    skills/rust-qa/
+skills/sdd-docs/            skills/sdd-plan-next-phase/ skills/sdd-populate-tasks/
+skills/sdd-rotate-phase/    skills/sdd-status/         skills/sdd-validate/
+skills/skill-creator/       skills/task-commit/        skills/task-implement/
+skills/task-merge/          skills/task-verify/
 ```
 
-> **Note:** `gh-workflows/`, `task-run/`, and `release-run/` skill directories were removed from
-> the repository and are no longer managed directories.
+> **Note:** `gh-workflows/`, `task-run/`, `release-run/`, and `release-notes/` are not active
+> skill directories in `skills/` and are no longer listed as managed directories.
+>
+> **Self-referential loop-prevention exception (`skills/skill-creator/`):** Do **not** invoke
+> `use_skill("skill-creator")` when modifying files inside `skills/skill-creator/` itself.
+> Apply direct manual edits instead, then validate the result with
+> `scripts/validate-skill.sh skills/skill-creator` and the `skill-quality-checklist.md` review
+> gate.
 
 **Why:** The `skill-creator` skill enforces the frontmatter schema, description quality,
-`example_prompts` standards, and `iconName` conventions defined in §1.1. Activating it
-prevents regressions introduced by edits that do not go through the metadata completeness
-checks that Workstream A established.
+`example_prompts` standards, and `iconName` conventions defined in §1.1, plus the structural
+invariants defined in §1.3. Activating it prevents regressions introduced by edits that do not
+go through those checks.
 
 **Consultation procedure:**
 
-1. Use `use_skill("skill-creator")` to load the skill-creator instructions into context.
+1. Use `use_skill("skill-creator")` to load the skill-creator instructions into context
+   (skipped **only** when editing `skills/skill-creator/` itself per the exception above).
 2. Follow its guidance for the specific operation (create / modify / enhance).
-3. After the edit, confirm that the YAML frontmatter still passes the V-01 metadata
-   completeness check (see `validation.md` Gate V-01).
+3. After the edit, confirm that the skill passes `scripts/validate-skill.sh skills/<skill-name>`
+   (Checks 1–13) and the V-01 metadata completeness check (see `validation.md` Gate V-01).
 
 **This rule applies to ALL agents and humans editing files in those directories.**
 
@@ -514,3 +584,4 @@ This rule applies to all contributors, agents, and automated tooling.
 | 1.8 | Phase 28 | Added `uses_subagents` as a required frontmatter field in §1.1 (T28-15); updated optional fields note to reference `uses_subagents` ordering |
 | 1.9 | Phase 28 | Added §9.3 (AGENT.md Update Policy) requiring scoped `AGENT.md` updates in the same PR as structural changes (T28-16) |
 | 1.10 | Patch v1.22.2 | §2.5: added note that Bob mode YAML must reference the full numbered rule filenames, and that references were corrected in `modes/sdd-workflower.yaml` |
+| 1.11 | Phase 29 — v1.23.0 | Codified Phase 29 skill standards: §1.1 quoted `author` / native boolean `uses_subagents` / optional fields strictly after `uses_subagents`; §1.3 `templates/skills/` flat-layout adaptation (`DEC-P29-03`), `## ⚠️ Mandatory Rules`, `## Subagent Delegation` vs. `uses_subagents: false` prohibition (`DEC-P29-01`, `DEC-P29-02`), `## Operating Assumptions`, `## Companion Skills and Agent Personas`, skill `README.md`, and `references/*.md` `## Contents` TOCs; §7.5 updated managed directories to all 20 active skills with `skill-creator` loop-prevention exception (T29-13) |

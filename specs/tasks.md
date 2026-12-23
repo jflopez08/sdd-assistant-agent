@@ -52,7 +52,7 @@ Tasks are ordered strictly to align with the alphabetical workstream order defin
 | T29-10 | Author missing `references/` docs (`troubleshooting.md`, `companion-skills.md`, `file-output.md`) and skill `README.md` files | D | T29-02, T29-07 | [x] |
 | T29-11 | Extend `scripts/validate-skill.sh` / `scripts/ci-lint.sh` for Phase 29 template invariants | E | T29-09, T29-10 | [x] |
 | T29-12 | Run full validation and CI suite across all 20 skills and record results in `specs/validation.md` | E | T29-11 | [ ] |
-| T29-13 | Codify mandatory rules, subagent delegation, and `references/` `## Contents` standards in `specs/constitution.md` and `skills/AGENT.md` | F | T29-11 | [ ] |
+| T29-13 | Codify mandatory rules, subagent delegation, and `references/` `## Contents` standards in `specs/constitution.md` and `skills/AGENT.md` | F | T29-11 | [x] |
 | T29-14 | Refresh `README.md`, `docs/ARCHITECTURE.md`, `specs/requirements.md`, and `specs/spec-index.md` for post-Phase-29 state | F | T29-12, T29-13 | [ ] |
 | T29-15 | Snapshot Phase 29 and release `v1.23.0` | G | T29-12, T29-14 | [ ] |
 
