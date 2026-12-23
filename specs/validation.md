@@ -56,7 +56,7 @@
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| `specs/constitution.md` and `skills/AGENT.md` codify mandatory rules table, `## Subagent Delegation`, and `references/` `## Contents` conventions | T29-13 | ✅ Yes | [ ] | `grep -q "Mandatory Rules" specs/constitution.md && grep -q "Subagent Delegation" skills/AGENT.md && echo pass` |
+| `specs/constitution.md` and `skills/AGENT.md` codify mandatory rules table, `## Subagent Delegation`, and `references/` `## Contents` conventions | T29-13 | ✅ Yes | [x] | `grep -q "Mandatory Rules" specs/constitution.md && grep -q "Subagent Delegation" skills/AGENT.md && echo pass` — pass (constitution v1.11; 20-skill parity) |
 | `README.md`, `docs/ARCHITECTURE.md`, `specs/requirements.md`, `specs/spec-index.md`, and `specs/risk-register.md` reflect the 20-skill post-Phase-29 state | T29-14 | ✅ Yes | [ ] | `grep -q "persona-creator" docs/ARCHITECTURE.md && grep -q "skill-creator" README.md && echo pass` |
 
 ### Workstream G & Phase Governance — Release Rotation for `1.23.0`
