@@ -3391,7 +3391,7 @@ In addition, clean the 6 `agent_personas/` file path references in `skills/quick
 ### Verification & Exit Gates
 
 - [x] Decision recorded and adoption scope confirmed (T29-02)
-- [ ] quick-commit SKILL.md delegates to quick-commit-agent via spawn_subagent and passes validate-skill.sh (T29-04)
+- [x] quick-commit SKILL.md delegates to quick-commit-agent via spawn_subagent and passes validate-skill.sh (T29-04)
 
 ---
 
