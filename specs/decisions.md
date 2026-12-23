@@ -3345,3 +3345,141 @@ subagent guide exactly.
 - The CI opener check (`scripts/ci-validate-openers.sh`, created in T28-09) can now validate
   `skills/release-publish/references/subagent-guide.md` without a missing-persona failure.
 - T28-08 (repair non-compliant canonical openers) and T28-09 (create the CI script) may proceed.
+
+---
+
+## DEC-P29-01: Resolve `quick-commit` `uses_subagents` / `spawn_subagent` mismatch
+
+- **Date:** Phase 29
+- **Status:** Accepted
+- **Scope:** Skill Contract & Subagent Delegation
+- **Related Docs:** [`plan.md`](plan.md), [`tasks.md`](tasks.md) T29-02 & T29-04, [`t29-01-skill-template-audit.md`](t29-01-skill-template-audit.md), [`skills/quick-commit/SKILL.md`](../skills/quick-commit/SKILL.md), [`skills/quick-commit/references/subagent-guide.md`](../skills/quick-commit/references/subagent-guide.md), [`agent_personas/quick-commit-agent.md`](../agent_personas/quick-commit-agent.md)
+
+### Context
+
+The T29-01 audit flagged a direct contradiction in `quick-commit`:
+
+- Frontmatter declares `uses_subagents: true`.
+- `skills/quick-commit/references/subagent-guide.md` (216 lines) defines an active canonical opener for `quick-commit-agent`, matching `agent_personas/quick-commit-agent.md`.
+- However, `skills/quick-commit/SKILL.md` contains zero `spawn_subagent` references, states inline-only execution ("`quick-commit` does not spawn dedicated subagents. It operates inline."), and marks `### Subagent Usage Patterns` as `N/A — this skill runs entirely in the main context.`
+- Additionally, `skills/quick-commit/references/subagent-guide.md` contains 6 non-compliant `agent_personas/` file path references (lines 147, 168, 212, and 214–216), violating the template rule that personas be referenced by name only.
+
+This mismatch was raised as `DEC-NEEDED-P29-01` and blocks T29-04 alignment work for `quick-commit`.
+
+### Decision
+
+Keep `uses_subagents: true` in `skills/quick-commit/SKILL.md` and add mandatory `spawn_subagent` delegation to `quick-commit-agent` across:
+
+- `## ⚠️ Mandatory Rules` (bold mandatory delegation row)
+- The commit/push workflow delegation step
+- `## Subagent Delegation` (inline prohibition, canonical `spawn_subagent` call block, persona check, verification, and max-2-attempts fallback)
+- `## Companion Skills and Agent Personas` (replacing the `N/A` text in `### Subagent Usage Patterns`)
+
+In addition, clean the 6 `agent_personas/` file path references in `skills/quick-commit/references/subagent-guide.md` so personas are referenced by name only, matching `templates/skills/references/subagent-guide.md` and `agent_personas/quick-commit-agent.md`.
+
+### Alternatives Considered
+
+- **Set `uses_subagents: false` and convert `references/subagent-guide.md` to a `Not applicable` stub** -- Rejected. `agent_personas/quick-commit-agent.md` already exists and is actively referenced by `sdd-status` and `quick-commit`'s subagent guide. Retiring delegated execution would discard an established persona contract and contradict the repository's delegation pattern.
+- **Leave the mismatch documented as an exemption in `scripts/validate-skill.sh`** -- Rejected. Per `DEC-P29-02`, Phase 29 targets zero per-skill exemptions in `scripts/validate-skill.sh`.
+
+### Consequences
+
+- `quick-commit` becomes fully consistent across frontmatter (`uses_subagents: true`), `SKILL.md` body, `references/subagent-guide.md`, and `agent_personas/quick-commit-agent.md`.
+- All 6 `agent_personas/` path leaks in `skills/quick-commit/references/subagent-guide.md` are removed so portability and template-hygiene checks pass cleanly.
+- T29-04 may proceed with `quick-commit` delegation alignment.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded and adoption scope confirmed (T29-02)
+- [ ] quick-commit SKILL.md delegates to quick-commit-agent via spawn_subagent and passes validate-skill.sh (T29-04)
+
+---
+
+## DEC-P29-02: Phase 29 template adoption scope across all 20 skills (including `persona-creator`, `skill-creator`, `github-cli`)
+
+- **Date:** Phase 29
+- **Status:** Accepted
+- **Scope:** Repository-wide Skill Standardization
+- **Related Docs:** [`plan.md`](plan.md), [`tasks.md`](tasks.md) T29-02 through T29-12, [`t29-01-skill-template-audit.md`](t29-01-skill-template-audit.md), [`templates/skills/README.md`](../templates/skills/README.md)
+
+### Context
+
+The T29-01 audit evaluated all 20 skills under `skills/` against `templates/skills/` — including 3 skills outside the Phase 28 baseline (`github-cli`, `persona-creator`, `skill-creator`). It identified universal gaps (`## ⚠️ Mandatory Rules` 0/20, `ask_followup_question` 3/20, `## Subagent Delegation` 0/13, `## Operating Assumptions` 4/20, `references/*.md` `## Contents` TOCs 23/114), near-500-line headroom pressure on `persona-creator` (498), `skill-creator` (483), and `rust-qa` (475), missing `README.md`/`companion-skills.md`/`troubleshooting.md` files, 9 broken `references/*.md` links in `github-cli`, and a duplicate singular `skills/git-workflows/reference/` directory.
+
+This required an explicit decision (`DEC-NEEDED-P29-02`) on whether all 20 skills adopt universal template invariants, which template variant each skill maps to, which skills receive `references/file-output.md`, and how to handle `skills/git-workflows/reference/`.
+
+### Decision
+
+All 20 skills adopt the universal template invariants so `scripts/validate-skill.sh` requires **zero per-skill exemptions**:
+
+- `## Operating Assumptions`
+- `## ⚠️ Mandatory Rules` (with `ask_followup_question`, plus bold mandatory `spawn_subagent` offload row when `uses_subagents: true`)
+- Normalized frontmatter (exact `metadata` key order, 3–5 `example_prompts`, trailing newline)
+- `SKILL.md` ≤ 500-line budget (achieved via prose extraction into `references/` where needed)
+- Bottom-placed `## Companion Skills and Agent Personas`
+- Skill `README.md`, `references/companion-skills.md`, and `references/troubleshooting.md`
+- `## Contents` TOCs in `references/*.md`
+
+Template-variant assignment across the 20 skills:
+
+- **Core variant (`SKILL.core.md` — `## Position in the Workflow` & `## Hand-off`):** 12 pipeline skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-rotate-phase`, `sdd-status`, `sdd-validate`, `task-implement`, `task-verify`, `task-commit`, `task-merge`, `release-prepare`, `release-publish`).
+- **Specialized variant (`SKILL.specialized.md` — `## Use When`, `## Do Not Use When`, `## Routed From`):** 5 specialist skills (`go-qa`, `python-qa`, `rust-qa`, `git-workflows`, `github-cli`).
+- **Base / Targeted variant (`SKILL.md` base — preserves specialized `STEP 0..N` workflows & bundled `scripts/`/`eval-viewer/`/`agents/` assets while extracting verbose prose to `references/`):** 3 skills (`quick-commit`, `persona-creator`, `skill-creator`).
+- **`references/file-output.md` scope:** 4 artifact-writing planning/release skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `release-prepare`).
+- **Deferred observation:** Duplicate `skills/git-workflows/reference/` directory (singular) is left untouched in Phase 29 to avoid breaking external references and tracked as a follow-up cleanup candidate.
+
+### Alternatives Considered
+
+- **Exclude `persona-creator` and `skill-creator` via validator exemptions** -- Rejected. External-origin skills can satisfy all universal structural invariants without rewriting their specialized `STEP 0..N` workflows or altering bundled `scripts/`, `eval-viewer/`, or `agents/` assets; keeping zero exemptions simplifies `scripts/validate-skill.sh` and CI maintenance.
+- **Apply `references/file-output.md` to every skill that touches files (or copy upstream `~/support/` boilerplate verbatim)** -- Rejected. Only the 4 designated artifact-writing planning/release skills benefit from a dedicated, repo-adapted output contract; copying support-case boilerplate would introduce misleading non-repository conventions.
+- **Delete `skills/git-workflows/reference/` during Phase 29** -- Rejected. External consumers or links may still point at the singular path; deferring cleanup keeps Phase 29 blast radius bounded and avoids breaking unverified external references.
+
+### Consequences
+
+- Every skill under `skills/` shares a uniform contract enforced by `scripts/validate-skill.sh` with zero per-skill exemptions.
+- `persona-creator`, `skill-creator`, and `rust-qa` extract verbose inline prose to `references/` to accommodate required sections while staying ≤ 500 lines.
+- `github-cli` resolves its 9 broken `references/*.md` links, adds missing `README.md` TOC/`companion-skills.md`/`troubleshooting.md`/`## Companion Skills`/trailing newline, and adopts `SKILL.specialized.md` sections.
+- `skills/git-workflows/reference/` remains intact in Phase 29 and is recorded as a deferred follow-up cleanup candidate.
+- The 20-skill Confirmed Adoption Scope matrix in `specs/t29-01-skill-template-audit.md` serves as the authoritative execution scope for T29-03 through T29-12.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded and 20-skill Confirmed Adoption Scope matrix published (T29-02)
+- [ ] Mandatory Rules, Operating Assumptions, and Companion Skills applied across github-cli, persona-creator, and skill-creator (T29-05, T29-06)
+- [ ] Excess prose extracted so all 20 SKILL.md files are <= 500 lines and README/references completed (T29-07, T29-10)
+
+---
+
+## DEC-P29-03: Preserve flat `skills/<name>/` layout and leave `templates/skills/` unmodified in Phase 29
+
+- **Date:** Phase 29
+- **Status:** Accepted
+- **Scope:** Repository Layout & Template Governance
+- **Related Docs:** [`plan.md`](plan.md), [`tasks.md`](tasks.md) T29-02, T29-06, T29-11, T29-12, T29-13, [`t29-01-skill-template-audit.md`](t29-01-skill-template-audit.md), [`constitution.md`](constitution.md)
+
+### Context
+
+The canonical templates under `templates/skills/` originate from an upstream repository (`support-troubleshooter-agent`) and reference a tiered directory hierarchy (`skills/<tier>/<name>/` with `skills/core/` and `skills/specialized/`), upstream decision IDs, and support-domain examples. By contrast, `sdd-workflower-agent` uses a flat `skills/<skill-name>/` directory layout across all 20 skills, scripts, documentation, and installation flows.
+
+This mismatch was raised as `DEC-NEEDED-P29-03` to clarify whether Phase 29 should reorganize `skills/` or rewrite `templates/skills/`.
+
+### Decision
+
+Retain the flat `skills/<skill-name>/` directory layout everywhere (never introduce `skills/core/` or `skills/specialized/` paths), leave `templates/skills/` unmodified in Phase 29 (keeping scope focused on `skills/`, `scripts/`, `docs/`, and `specs/`), and codify the flat-layout adaptation rule in `specs/constitution.md` and `skills/AGENT.md`.
+
+### Alternatives Considered
+
+- **Migrate `skills/` into `skills/core/` and `skills/specialized/`** -- Rejected. Moving 20 skill directories would break existing install scripts, documentation links, eval tooling, user invocations, and external references with zero functional benefit.
+- **Rewrite `templates/skills/` in Phase 29 to strip upstream wording** -- Rejected. Editing the vendored template set widens Phase 29 scope unnecessarily and obscures upstream provenance when syncing future template revisions.
+
+### Consequences
+
+- All 20 skills remain at `skills/<skill-name>/`; template variants (`SKILL.core.md`, `SKILL.specialized.md`, `SKILL.md`) govern section structure and content only, never filesystem paths.
+- `templates/skills/` remains untouched throughout Phase 29.
+- `specs/constitution.md` and `skills/AGENT.md` will explicitly document the flat-layout adaptation rule (T29-13).
+- Portability checks and CI gates verify zero `skills/core/` or `skills/specialized/` path leaks inside `skills/`.
+
+### Verification & Exit Gates
+
+- [x] Flat skills/<name>/ convention confirmed and templates/skills/ left unmodified in Phase 29 (T29-02)
+- [ ] Portability & CI checks confirm zero skills/core/ or skills/specialized/ leaks in skills/ (T29-06, T29-11, T29-12)

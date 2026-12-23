@@ -16,7 +16,7 @@
 |------|------|----------|--------|----------|
 | `specs/t29-01-skill-template-audit.md` exists and covers all 20 skills in `skills/` | T29-01 | ✅ Yes | [x] | `test -s specs/t29-01-skill-template-audit.md && for d in skills/*/; do grep -q "$(basename "$d")" specs/t29-01-skill-template-audit.md || exit 1; done && echo pass` — pass (20/20 skills audited) |
 | Audit explicitly documents mandatory rules (`## ⚠️ Mandatory Rules`, `ask_followup_question`, `spawn_subagent`, `## Subagent Delegation`) across all 20 skills | T29-01 | ✅ Yes | [x] | `grep -q "ask_followup_question" specs/t29-01-skill-template-audit.md && grep -q "spawn_subagent" specs/t29-01-skill-template-audit.md && echo pass` — pass |
-| Open decisions `DEC-P29-01`–`DEC-P29-03` recorded in `specs/decisions.md` and per-skill adoption scope confirmed | T29-02 | ✅ Yes | [ ] | `test "$(grep -c 'DEC-P29-0[123]' specs/decisions.md)" -ge 3 && grep -q "Confirmed Adoption Scope" specs/t29-01-skill-template-audit.md && echo pass` |
+| Open decisions `DEC-P29-01`–`DEC-P29-03` recorded in `specs/decisions.md` and per-skill adoption scope confirmed | T29-02 | ✅ Yes | [x] | `test "$(grep -c 'DEC-P29-0[123]' specs/decisions.md)" -ge 3 && grep -q "Confirmed Adoption Scope" specs/t29-01-skill-template-audit.md && echo pass` — pass (3 ADRs + 20-skill table) |
 
 ### Workstream B — Mandatory Rules & Subagent Delegation Standardization (`SKILL.md`)
 
