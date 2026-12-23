@@ -6,7 +6,8 @@ description: >
   entry matches the new version, and install scripts reference the new version.
   Read-only plus execute; never modifies any file.
   When called by spawn_subagent, the caller passes the target version and project
-  context inline in the description -- run the checks and return the JSON schema below.
+  context inline in the description -- run the checks and return the structured report
+  defined under Output Constraints.
 groups:
   - read
   - execute
