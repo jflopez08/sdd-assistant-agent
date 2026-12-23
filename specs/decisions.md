@@ -3482,4 +3482,4 @@ Retain the flat `skills/<skill-name>/` directory layout everywhere (never introd
 ### Verification & Exit Gates
 
 - [x] Flat skills/<name>/ convention confirmed and templates/skills/ left unmodified in Phase 29 (T29-02)
-- [ ] Portability & CI checks confirm zero skills/core/ or skills/specialized/ leaks in skills/ (T29-06, T29-11, T29-12)
+- [x] Portability & CI checks confirm zero skills/core/ or skills/specialized/ leaks in skills/ (T29-06, T29-11, T29-12)
