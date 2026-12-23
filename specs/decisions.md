@@ -3483,3 +3483,73 @@ Retain the flat `skills/<skill-name>/` directory layout everywhere (never introd
 
 - [x] Flat skills/<name>/ convention confirmed and templates/skills/ left unmodified in Phase 29 (T29-02)
 - [x] Portability & CI checks confirm zero skills/core/ or skills/specialized/ leaks in skills/ (T29-06, T29-11, T29-12)
+
+---
+
+## DEC-P30-01: Standardize on `## Output Constraints` in custom-agent prompts with backward-compatible warning in `validate_agent.py`
+
+- **Date:** Phase 30
+- **Status:** Accepted
+- **Scope:** Custom-Agent Prompt Format & Validator
+- **Related Docs:** [`plan.md`](plan.md), [`tasks.md`](tasks.md) T30-03, T30-04, T30-05, T30-07, T30-08, T30-09
+
+### Context
+
+Custom-agent persona files under `agent_personas/*.md` previously ended with `## Canonical output schema`, whereas IBM Bob's `Settings → Agents` editor expects and preserves `## Output Constraints` as the final section heading in custom-agent prompts. Maintaining a divergent heading risks losing or mangling the output contract when personas are inspected or saved through the editor, and creates inconsistency between authoring docs, templates, persona files, and `scripts/validate_agent.py`.
+
+### Decision
+
+Standardize on `## Output Constraints` as the final section heading in every custom-agent persona prompt (embedding each persona's structured JSON/text contract inside it so IBM Bob's `Settings → Agents` editor preserves the section). In `validate_agent.py`, expect `## Output Constraints` (case-insensitive); if `## Output Constraints` is missing but `## Canonical output schema` is present, emit a soft deprecation warning rather than a hard error for backward compatibility.
+
+### Alternatives Considered
+
+- **Keep `## Canonical output schema` across all personas** -- Rejected. Diverges from IBM Bob's `Settings → Agents` editor convention, risking section loss or reformatting during round-trip editing.
+- **Hard-fail immediately on `## Canonical output schema` in `validate_agent.py`** -- Rejected. Breaks backward compatibility with unmigrated or external persona files during and after transition when a soft deprecation warning communicates the migration path cleanly.
+
+### Consequences
+
+- `subagent-creator` documentation and templates adopt `## Output Constraints` as the canonical final section heading (T30-04, T30-05).
+- All 13 `agent_personas/*.md` files migrate their final section heading to `## Output Constraints` while preserving each persona's structured JSON/text output contract (T30-07, T30-08).
+- `scripts/validate_agent.py` accepts `## Output Constraints` (case-insensitive) and emits a soft deprecation warning if only the legacy `## Canonical output schema` heading is present (T30-05, T30-09).
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T30-03)
+- [ ] subagent-creator docs and templates updated to ## Output Constraints (T30-04, T30-05)
+- [ ] All 13 agent_personas/*.md files migrated to ## Output Constraints (T30-07, T30-08)
+- [ ] validate_agent.py expects ## Output Constraints and warns on legacy ## Canonical output schema (T30-05, T30-09)
+
+---
+
+## DEC-P30-02: Relax `description` colon rule in `validate_agent.py` to valid YAML parsing
+
+- **Date:** Phase 30
+- **Status:** Accepted
+- **Scope:** Custom-Agent Validator (`validate_agent.py`)
+- **Related Docs:** [`plan.md`](plan.md), [`tasks.md`](tasks.md) T30-03, T30-05, T30-09
+
+### Context
+
+`scripts/validate_agent.py` previously enforced a legacy hard error whenever the `description` frontmatter field contained a colon (`:`). That overly broad check rejected completely valid YAML — including quoted strings and folded/literal block scalars (`>`, `>-`, `|`) — that legitimately use colons for clarity and structured routing hints.
+
+### Decision
+
+Relax the legacy hard error on any `:` in `description`. Rely on `yaml.safe_load` to catch genuinely invalid YAML syntax. When YAML parses validly (e.g., quoted string or folded/literal block scalar `>` / `>-` / `|`), do NOT hard-error on `:`; emit a soft warning only if a raw single-line unquoted `description:` line contains a colon after the key separator (which could break naive parsers).
+
+### Alternatives Considered
+
+- **Retain the hard error on any `:` in `description`** -- Rejected. Forces awkward phrasing in valid YAML frontmatter and falsely flags safe quoted strings and block scalars.
+- **Remove all colon checks without warning on raw unquoted single-line colons** -- Rejected. Naive line-based parsers can still misparse unquoted single-line values containing `:`, so a soft warning preserves interoperability guidance without blocking valid YAML.
+
+### Consequences
+
+- Genuinely invalid YAML in `description` continues to fail validation via `yaml.safe_load`.
+- Valid YAML descriptions containing colons (quoted strings or `>` / `>-` / `|` block scalars) pass without error.
+- Raw single-line unquoted `description:` lines containing a colon after the key separator emit a soft warning rather than a hard error.
+- Unit tests in `scripts/tests/test_validate_agent.py` cover quoted/block colons and unquoted colon warnings (T30-09).
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T30-03)
+- [ ] validate_agent.py accepts valid YAML descriptions containing colons and warns only on raw unquoted single-line colons (T30-05, T30-09)
+- [ ] Unit tests in scripts/tests/test_validate_agent.py cover quoted/block colons and unquoted colon warnings (T30-09)

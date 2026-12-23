@@ -21,7 +21,7 @@
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| Schema & validator decisions `DEC-P30-01` and `DEC-P30-02` recorded in `specs/decisions.md` | T30-03 | ✅ Yes | [ ] | `test "$(grep -c 'DEC-P30-0[12]' specs/decisions.md)" -ge 2` |
+| Schema & validator decisions `DEC-P30-01` and `DEC-P30-02` recorded in `specs/decisions.md` | T30-03 | ✅ Yes | [x] | `test "$(grep -c 'DEC-P30-0[12]' specs/decisions.md)" -ge 2` — pass (`ADRS OK`) |
 | `skills/subagent-creator/` matches official IBM Bob docs: `groups:` (all 10 valid groups, no `browser`), all 7 optional frontmatter fields (`name`, `description`, `groups`, `modelTier`, `maxTurns`, `allowTools`, `denyTools`), multi-line YAML list rule, full `core-concepts/tools` catalogue, `## Output Constraints`, and runtime/invocation behavior | T30-04 | ✅ Yes | [ ] | `test -z "$(grep -rn 'browser' skills/subagent-creator/SKILL.md skills/subagent-creator/references/tooling-and-evals.md)" && test -z "$(grep -rn 'new_task' skills/subagent-creator/references/)"` |
 | `skills/subagent-creator/SKILL.md` stays ≤ 500 lines and passes `scripts/validate-skill.sh` | T30-04, T30-05 | ✅ Yes | [ ] | `test "$(wc -l < skills/subagent-creator/SKILL.md)" -le 500 && bash scripts/validate-skill.sh skills/subagent-creator` |
 | `skills/subagent-creator/scripts/` and `evals/` compile/parse cleanly and enforce/test the official Bob schema | T30-05 | ✅ Yes | [ ] | `python3 -m py_compile skills/subagent-creator/scripts/*.py && python3 -c 'import json; json.load(open("skills/subagent-creator/evals/evals.json")); json.load(open("skills/subagent-creator/evals/train.json"))'` |
