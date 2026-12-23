@@ -6,7 +6,7 @@ The **sdd-workflower agent for Bob** is a coherent bundle of a custom mode, a sk
 
 | Metric | Value |
 |--------|-------|
-| **Current Version** | 1.22.2 |
+| **Current Version** | 1.23.0 |
 | **Status** | Stable |
 | **Skills** | 20 |
 | **Agent Personas** | 13 |
@@ -124,7 +124,7 @@ The sdd-workflower agent enforces a canonical project layout. See `specs/` for f
 ├── docs/                    # User-facing reference docs
 │   ├── INSTALL.md
 │   └── ARCHITECTURE.md
-├── skills/                  # Skills collection (Bob skill definitions)
+├── skills/                  # Skills collection (Bob skill definitions — 20 skills)
 │   ├── sdd-docs/
 │   ├── sdd-plan-next-phase/
 │   ├── sdd-populate-tasks/
@@ -138,10 +138,16 @@ The sdd-workflower agent enforces a canonical project layout. See `specs/` for f
 │   ├── release-prepare/
 │   ├── release-publish/
 │   ├── git-workflows/
+│   ├── github-cli/
 │   ├── go-qa/
 │   ├── python-qa/
 │   ├── rust-qa/
-│   └── quick-commit/
+│   ├── quick-commit/
+│   ├── persona-creator/
+│   └── skill-creator/
+├── templates/               # Canonical authoring templates
+│   ├── skills/
+│   └── modes/
 ├── agent_personas/          # Agent personas for subagents (13 files)
 ├── scripts/                 # Release automation and CI helpers
 │   ├── release.sh
@@ -177,10 +183,14 @@ See [`specs/`](specs/) for the normative conventions these skills follow:
 
 ## Skill Metadata
 
-All skills carry a `metadata.uses_subagents` boolean field that declares whether the skill
-spawns subagents via `spawn_subagent`. Set to `true` for skills that delegate to agent
-personas; `false` for skills that run entirely in-process. This field is validated by
-`scripts/validate-skill.sh`.
+All 20 skills conform to the canonical authoring templates in `templates/skills/` (adapted to the
+flat `skills/<name>/` directory layout). Each `SKILL.md` carries a `metadata.uses_subagents`
+native YAML boolean field (`true` for skills that delegate to agent personas via `spawn_subagent`,
+`false` for skills that run entirely in-process), a `## ⚠️ Mandatory Rules` table (enforcing
+`ask_followup_question` and, when `uses_subagents: true`, bold mandatory `spawn_subagent` offload
+alongside a `## Subagent Delegation` contract), and `## Contents` tables of contents in every
+`references/*.md` file. All of these invariants are validated by `scripts/validate-skill.sh`
+(Checks 1–13).
 
 ## Version Policy
 

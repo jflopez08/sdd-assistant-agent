@@ -9,7 +9,7 @@ orchestrators) working here. Read this before touching any file.
 **Purpose:** A coherent bundle of a custom Bob mode, a skills collection, and agent personas
 delivering a complete spec-driven development (SDD) workflow — from project initialisation and
 phase management through task execution, QA, and release automation.  
-**Version source:** [`VERSION`](VERSION) (plain semver, no `v` prefix, e.g. `1.22.2`).
+**Version source:** [`VERSION`](VERSION) (plain semver, no `v` prefix, e.g. `1.23.0`).
 
 ## Top-Level Entry Points
 
@@ -27,7 +27,8 @@ phase management through task execution, QA, and release automation.
 
 | Directory | Contents |
 |-----------|---------|
-| `skills/` | 17 skill directories, each with a `SKILL.md` |
+| `skills/` | 20 skill directories, each with a `SKILL.md` |
+| `templates/` | Canonical authoring templates (`templates/skills/`, `templates/modes/`) |
 | `agent_personas/` | 13 agent persona Markdown files |
 | `rules/` | 4 reusable rule files (`01-critical.md` … `04-documentation.md`) |
 | `specs/` | SDD specification documents (constitution, plan, tasks, validation, decisions …) |
@@ -50,8 +51,10 @@ phase management through task execution, QA, and release automation.
 - **Critical rules:** `rules/01-critical.md` has highest precedence among rule files.
 - **SKILL.md edits:** Read the file first; use `apply_diff` for targeted patches; never
   rewrite the full body without explicit user instruction.
-- **Managed skill directories:** Modifications to the 15 managed skill directories listed in
-  `specs/constitution.md §7.5` require activating the `skill-creator` skill first.
+- **Managed skill directories:** Modifications to the 20 managed skill directories listed in
+  `specs/constitution.md §7.5` require activating the `skill-creator` skill first (except when
+  editing `skills/skill-creator/` itself — loop-prevention exception; validate directly with
+  `scripts/validate-skill.sh skills/skill-creator`).
 - **Agent persona edits:** Modifications to `agent_personas/` require activating the
   `persona-creator` skill first (see `specs/constitution.md §7.6`).
 
@@ -60,7 +63,7 @@ phase management through task execution, QA, and release automation.
 | Script | Purpose |
 |--------|---------|
 | `scripts/sync-skill-versions.sh` | Patch `metadata.version` in all SKILL.md files |
-| `scripts/validate-skill.sh` | Validate a single SKILL.md frontmatter |
+| `scripts/validate-skill.sh` | Validate a single skill directory (Checks 1–13) |
 | `scripts/validate_agent.py` | Validate an agent persona Markdown file |
 | `scripts/ci-validate.sh` | Full CI validation suite |
 | `scripts/release.sh` | End-to-end release automation |

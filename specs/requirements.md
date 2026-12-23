@@ -8,7 +8,7 @@ bundle consisting of a custom mode (`sdd-workflower`), a curated collection of 2
 (`templates/skills/`, `templates/modes/`) — providing end-to-end guidance for
 spec-driven development (SDD) workflows.
 
-Over successive development phases (Phases 1 through 28, with Phase 29 currently planned for `v1.23.0`), the repository has evolved from an
+Over successive development phases (Phases 1 through 29, currently at `v1.23.0`), the repository has evolved from an
 ad-hoc skill collection into a mature, rigorously tested, and fully automated agent bundle.
 
 ### Core Problems Addressed & Current Status
@@ -46,7 +46,7 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
    `## ⚠️ Mandatory Rules` table (`ask_followup_question` and bold mandatory `spawn_subagent` offload),
    the `## Subagent Delegation` contract when `uses_subagents: true`, `## Contents` TOCs in `references/*.md`,
    full `README.md` coverage across all 20 skills, and the ≤ 500-line `SKILL.md` budget.
-   🔲 **Planned in Phase 29** (targeting `v1.23.0`).
+   ✅ **Resolved in Phase 29 (v1.23.0)**.
 
 ---
 
@@ -184,18 +184,18 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
 
 ## Current Status & Success Criteria
 
-### Operational Status (v1.22.2 baseline → Phase 29 `v1.23.0` planned)
+### Operational Status (`v1.23.0`)
 
 | Area | Current Status | Verification Gate |
 |------|----------------|-------------------|
-| **Skills Collection** | 20 operational skills in `skills/` (`github-cli`, `persona-creator`, `skill-creator` added on `main`; Phase 29 template audit & alignment planned) | Validated by `scripts/validate-skill.sh` and `ci-lint.sh` |
-| **Authoring Templates** | Canonical templates in `templates/skills/` and `templates/modes/` on `main`; Phase 29 audits and aligns all 20 skills against `templates/skills/` | Validated by Phase 29 audit (`specs/t29-01-skill-template-audit.md`) and `validate-skill.sh` |
-| **Agent Personas** | 13 headless subagents in `agent_personas/` | Validated by `scripts/validate_agent.py` and `ci-validate.sh` |
+| **Skills Collection** | 20 validated, template-aligned skills in `skills/` (all `SKILL.md` ≤ 456 lines; `## ⚠️ Mandatory Rules`, `## Subagent Delegation` when `uses_subagents: true`, and `## Contents` TOCs across all 135 `references/*.md` files) | Validated by `scripts/validate-skill.sh` (Checks 1–13, 20/20 pass) and `ci-lint.sh` |
+| **Authoring Templates** | Canonical templates in `templates/skills/` and `templates/modes/`; all 20 skills aligned with flat `skills/<name>/` layout and zero per-skill exemptions (`DEC-P29-02`, `DEC-P29-03`) | Validated by `specs/t29-01-skill-template-audit.md` and `scripts/validate-skill.sh` (Checks 1–13) |
+| **Agent Personas** | 13 headless subagents in `agent_personas/` | Validated by `scripts/validate_agent.py` (13/13 pass) and `ci-validate.sh` |
 | **Custom Mode** | `modes/sdd-workflower.yaml` with 10 tool groups | Validated by custom mode schema tests and installer merge checks |
 | **Rule Files** | 4 ordered files in `rules/` (`01-` to `04-`); `modes/sdd-workflower.yaml` references the numbered filenames | Verified lexical load order and reference integrity |
 | **Installers** | `install.sh` and `install.ps1` with flags (`--version`, `--clean`, `--dry-run`) | Validated across 14 test matrices |
-| **CI Automation** | Full GitHub Actions workflows (`ci-lint`, `ci-validate`, `ci-validate-openers`) | Verified on pull requests and pushes |
-| **Documentation & Scaffolding** | Complete `docs/`, `specs/`, and 6 scoped `AGENT.md` files (Phase 29 refresh planned for `v1.23.0`) | Synchronized at v1.22.2; Phase 29 target v1.23.0 |
+| **CI Automation** | Full GitHub Actions workflows (`ci-lint`, `ci-validate`, `ci-validate-openers`) | Verified green across all 20 skills and 13 personas |
+| **Documentation & Scaffolding** | Complete `docs/`, `specs/`, and 6 scoped `AGENT.md` files synchronized at `v1.23.0` | Synchronized at `v1.23.0` |
 
 ---
 
@@ -205,6 +205,9 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
 - ✅ **ADR DEC-041 / DEC-042 / DEC-044**: Repository renamed to `sdd-workflower-agent`; custom mode named `sdd-workflower`; personas unified in `agent_personas/`.
 - ✅ **ADR DEC-043**: Deprecated monolithic skills `task-run` and `release-run` in favor of orchestrator workflows in `modes/sdd-workflower.yaml`.
 - ✅ **ADR DEC-P28-01**: Created `release-preflight-*` persona definitions in `agent_personas/` and enforced canonical subagent openers in CI via `scripts/ci-validate-openers.sh`.
+- ✅ **ADR DEC-P29-01**: Kept `uses_subagents: true` in `quick-commit`, added mandatory `spawn_subagent` delegation to `quick-commit-agent`, and removed 6 `agent_personas/` path leaks from `skills/quick-commit/references/subagent-guide.md`.
+- ✅ **ADR DEC-P29-02**: Adopted universal `templates/skills/` invariants across all 20 skills (zero per-skill exemptions in `scripts/validate-skill.sh`), assigned core/specialized/base variants, scoped `references/file-output.md` to 4 artifact-writing skills, and deferred cleanup of singular `skills/git-workflows/reference/`.
+- ✅ **ADR DEC-P29-03**: Preserved the flat `skills/<name>/` directory layout (no `skills/core/` or `skills/specialized/` paths), left `templates/skills/` unmodified in Phase 29, and codified the adaptation rule in `specs/constitution.md` and `skills/AGENT.md`.
 
 ---
 
@@ -217,4 +220,4 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
 - **Phase 27 baseline**: Migration of agent personas to Markdown and standardization of subagent invocation guidance.
 - **Phase 28 baseline**: Numeric rule file ordering (`01-`…`04-`), `uses_subagents` boolean metadata across all 17 skills, CI canonical opener enforcement, full skill `README.md` coverage, installer redesign with dynamic discovery and flags, and scoped `AGENT.md` scaffolding (v1.22.0).
 - **Post-Phase-28 patches**: v1.22.1 (installer and `sdd-populate-tasks` fixes, `external-references/` removed); v1.22.2 (`modes/sdd-workflower.yaml` rule file paths corrected to `01-critical.md` … `04-documentation.md`); post-v1.22.2 `main` additions (`templates/skills/`, `templates/modes/`, `github-cli`, `persona-creator`, `skill-creator`).
-- **Phase 29 baseline (planned — v1.23.0)**: Audit all 20 skills in `skills/` against `templates/skills/`, standardize `## ⚠️ Mandatory Rules` (`ask_followup_question` and bold mandatory `spawn_subagent` offload) and `## Subagent Delegation`, align `SKILL.md` structure/line budgets and `references/` (`subagent-guide.md`, `companion-skills.md`, `troubleshooting.md`, `file-output.md`, `## Contents` TOCs, missing skill `README.md`s), extend validation gates, and refresh documentation for `v1.23.0`.
+- **Phase 29 (v1.23.0)**: Audited and aligned all 20 skills in `skills/` against `templates/skills/`, standardized `## ⚠️ Mandatory Rules` (`ask_followup_question` and bold mandatory `spawn_subagent` offload) and `## Subagent Delegation`, extracted prose so all 20 `SKILL.md` files are ≤ 456 lines, completed `references/` (`subagent-guide.md`, `companion-skills.md`, `troubleshooting.md`, `file-output.md`, `## Contents` TOCs across 135/135 reference files) and missing skill `README.md`s, extended `scripts/validate-skill.sh` to Checks 1–13, and refreshed governance/architecture documentation for `v1.23.0`.
