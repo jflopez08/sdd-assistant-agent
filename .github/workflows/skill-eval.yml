@@ -47,7 +47,7 @@ jobs:
           echo "EOF" >> "$GITHUB_OUTPUT"
 
           echo "Detected changed skill directories:"
-          echo "${SKILL_DIRS:-  (none)"}"
+          echo "${SKILL_DIRS:-  (none)}"
 
       - name: Validate each changed skill directory
         if: steps.changed.outputs.skill_dirs != ''

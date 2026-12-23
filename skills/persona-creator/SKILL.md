@@ -13,7 +13,7 @@ description: >-
   request to define a focused AI agent identity and behaviour.
 metadata:
   author: Product Excellence Office
-  version: "1.2"
+  version: "1.22.2"
   display_name: Persona Creator
   short_description: >-
     Guided workflow for designing and deploying agent personas as ~/.bob/agents/ .md files -
@@ -25,6 +25,7 @@ metadata:
     - "Build an agent that helps me write IBM documentation"
     - "Create a data science sub-agent persona"
     - "Write an agent that researches public web sources only"
+  uses_subagents: false
 ---
 
 # Create Persona
@@ -33,7 +34,7 @@ A guided workflow for designing and deploying high-quality agent personas as `.m
 `~/.bob/agents/`.
 
 > **Note:** If you arrived here by reading this file directly rather than via `use_skill`, call
-> `use_skill("create-persona")` first for proper context loading.
+> `use_skill("persona-creator")` first for proper context loading.
 
 Bob agents are standalone `.md` files (with YAML frontmatter) that define a specialist sub-agent — its identity, system
 prompt, and which tools it may use. A great agent has a clear and narrow purpose, a system prompt
@@ -494,7 +495,4 @@ Read them when you want to run the eval loop, improve the skill instructions, or
   python eval-viewer/generate_review.py <workspace>/ --static review.html
   ```
 
-- `eval-viewer/viewer.html` — The standalone review UI template used by `generate_review.py`.
-  Renders output files, collapsible grading assertions (from `grading.json`), previous outputs for
-  iteration comparison, and a feedback textarea that auto-saves. Do not edit directly; it is the
-  template injected with workspace data by the generator script.
+- `eval-viewer/viewer.html` — Standalone review UI template injected with workspace data by `generate_review.py` (renders outputs, `grading.json` assertions, iteration comparisons, and auto-saved feedback). Do not edit directly.
