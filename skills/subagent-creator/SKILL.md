@@ -1,25 +1,11 @@
 ---
 name: subagent-creator
-description: >-
-  Design and deploy specialist subagents and custom agent personas as standalone Markdown files
-  (~/.bob/agents/<name>.md) with YAML frontmatter through a guided, opinionated workflow -
-  covering identity design, system prompt crafting, tool selection, canonical output schema
-  definition, and behaviour constraints. Goes deeper than just knowing the format by helping you
-  think through WHO the agent is, HOW it should behave, WHAT tools it actually needs, and WHAT
-  structured output it must always return. Use this skill whenever you want to create a new
-  subagent, design a custom agent or specialist persona, define how an AI agent should behave in
-  a particular context, or write a new agent file. Trigger phrases include "create a subagent",
-  "create a custom agent", "create an agent", "design a persona", "write an agent file", "new
-  agent", "create an agent persona", "make a specialist agent", "build a sub-agent", "create a
-  role for an agent", or any request to define a focused AI agent identity and behaviour.
+description: Design and deploy specialist subagents and custom agent personas as standalone Markdown files (~/.bob/agents/<name>.md) with YAML frontmatter through a guided, opinionated workflow - covering identity design, system prompt crafting, tool selection, canonical output schema definition, and behaviour constraints. Goes deeper than just knowing the format by helping you think through WHO the agent is, HOW it should behave, WHAT tools it actually needs, and WHAT structured output it must always return. Use this skill whenever you want to create a new subagent, design a custom agent or specialist persona, define how an AI agent should behave in a particular context, or write a new agent file. Trigger phrases include "create a subagent", "create a custom agent", "create an agent", "design a persona", "write an agent file", "new agent", "create an agent persona", "make a specialist agent", "build a sub-agent", "create a role for an agent", or any request to define a focused AI agent identity and behaviour.
 metadata:
   author: "Product Excellence Office"
   version: "1.24.0"
   display_name: Subagent Creator
-  short_description: >-
-    Guided workflow for designing and deploying specialist subagents and custom agents as
-    ~/.bob/agents/ .md files - covers identity design, system prompt crafting, tool selection,
-    output schemas, and constraints.
+  short_description: Guided workflow for designing and deploying specialist subagents and custom agents as ~/.bob/agents/ .md files - covers identity design, system prompt crafting, tool selection, output schemas, and constraints.
   iconName: user-avatar
   example_prompts:
     - "Create a subagent for a senior security analyst"
@@ -61,7 +47,7 @@ The agent file format is simple:
 ```yaml
 ---
 name: <agent-name>          # kebab-case; defaults to filename stem; not explore/general
-description: >-             # shown in @ menu and delegation; quoted or block scalar allows colons
+description: <one-line summary>  # shown in @ menu and delegation; inline string; quote it if it contains colons
   One clear sentence describing what the agent does and its key constraint.
 groups:                     # multi-line block list only; defaults to read, edit, execute
   - read
@@ -256,7 +242,7 @@ The real agents in `~/.bob/agents/` are 40–55 lines each. Use them as a calibr
 Assemble the file from the gathered information. All **7 frontmatter fields are optional**:
 
 - `name` — kebab-case (lowercase letters, digits, hyphens); defaults to filename stem if omitted; cannot reuse reserved built-in names `explore` or `general`.
-- `description` — short summary shown in `@` menu and used by Bob for delegation; valid YAML syntax (quoted or `>-` block scalar allows colons per `DEC-P30-02`; avoid raw unquoted single-line colons).
+- `description` — short summary shown in `@` menu and used by Bob for delegation; write it as a single-line inline string (do not use `>-` / `>` / `|` block scalars), matching the Bob docs; wrap it in double quotes if it contains colons (`DEC-P30-02`; avoid raw unquoted single-line colons).
 - `groups` — tool groups available to the agent; defaults to `read`, `edit`, `execute` if omitted. Must be a multi-line YAML block list.
 - `modelTier` — `fast`, `premium`, or `ultra` (omitted inherits task model). **Bob rejects `model`.**
 - `maxTurns` — whole number > 0 (omitted inherits task limit).
@@ -266,8 +252,7 @@ Assemble the file from the gathered information. All **7 frontmatter fields are 
 ```yaml
 ---
 name: <agent-name>
-description: >-
-  <Role> for <domain>. <What it does>. <Key constraint>.
+description: <Role> for <domain>. <What it does>. <Key constraint>.
 groups:
   - read
   - edit
@@ -311,7 +296,7 @@ Every invocation MUST return all [N] sections, even if some are empty:
 ⚠️ `groups`, `allowTools`, and `denyTools` MUST use multi-line YAML block lists (one `- item` per line). Inline arrays (`groups: [read]`) are ignored by Bob.
 ⚠️ Use `modelTier` (`fast`, `premium`, `ultra`) — Bob rejects `model`.
 ⚠️ `name` must be kebab-case, match the filename (`<name>.md`), and must not be `explore` or `general`.
-⚠️ Use quoted strings or `>-` block scalars if `description` contains colons (`DEC-P30-02`). Plain ASCII in body where parsers require it.
+⚠️ Write `description` as a single-line inline string — do not use `>-` / `>` / `|` block scalars. Wrap it in double quotes if it contains colons (`DEC-P30-02`). Plain ASCII in body where parsers require it.
 
 ### Writing the description field
 

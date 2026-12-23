@@ -1,9 +1,6 @@
 ---
 name: release-preflight-tag-check
-description: >
-  Release preflight specialist that checks whether a git tag already exists before tagging.
-  Runs git tag --list for the target version and reports the exit code and exact output.
-  Read-only plus execute; never modifies any file.
+description: Release preflight specialist that checks whether a git tag already exists before tagging. Runs git tag --list for the target version and reports the exit code and exact output. Read-only plus execute; never modifies any file.
 groups:
   - execute
 ---

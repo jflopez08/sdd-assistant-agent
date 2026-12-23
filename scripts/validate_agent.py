@@ -275,7 +275,7 @@ def validate_agent(agent_path: str) -> tuple[bool, list[str], list[str]]:
         if raw_description_unquoted_colon:
             warnings.append(
                 "'description' is unquoted and contains a colon (':'). "
-                "Wrap it in quotes or use a block scalar ('>-') to avoid YAML parse errors."
+                "Wrap the inline string in double quotes to avoid YAML parse errors."
             )
         if len(desc) > 512:
             warnings.append(

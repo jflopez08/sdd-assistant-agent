@@ -28,9 +28,7 @@ The IBM Knowledge Analyst and the Web Research Scout use this pattern to great e
 
 ```yaml
 # qradar-ibm-knowledge-analyst.md
-description: >-
-  IBM internal knowledge base analyst for QRadar. Searches IBM Docs, Support Pages,
-  Redbooks, and Cloud Docs via the product-knowledge MCP. Never uses Tavily.
+description: IBM internal knowledge base analyst for QRadar. Searches IBM Docs, Support Pages, Redbooks, and Cloud Docs via the product-knowledge MCP. Never uses Tavily.
 groups:
   - mcp
 ```
@@ -42,8 +40,7 @@ System prompt opener:
 
 ```yaml
 # qradar-web-research-scout.md
-description: >-
-  Public-web-only research agent scoped to IBM QRadar topics. Uses Tavily exclusively.
+description: Public-web-only research agent scoped to IBM QRadar topics. Uses Tavily exclusively.
 groups:
   - mcp
 ```
@@ -306,9 +303,7 @@ From `qradar-web-research-scout.md`:
 ```yaml
 ---
 name: qradar-codebase-detective
-description: >-
-  Static code analysis specialist for QRadar source trees. Locates throw sites,
-  traces call chains, and returns a structured finding. Read-only; never runs application code.
+description: Static code analysis specialist for QRadar source trees. Locates throw sites, traces call chains, and returns a structured finding. Read-only; never runs application code.
 groups:
   - read
 ---

@@ -138,8 +138,9 @@ em-dashes inside the prompt body.
 
 **Remediation**
 
-- Per `DEC-P30-02`, colons (`:`) in `description` are valid when wrapped in quotes (`"..."`) or a
-  YAML block scalar (`>-`, `>`, `|`). Avoid raw unquoted single-line colons, which trigger a soft
+- Write `description` as a single-line inline string (as in the Bob docs); do not use YAML block
+  scalars (`>-`, `>`, `|`). Per `DEC-P30-02`, colons (`:`) are valid when the inline string is
+  wrapped in double quotes (`"..."`). Avoid raw unquoted single-line colons, which trigger a soft
   warning because naive parsers can misparse them.
 - Replace curly quotes and non-ASCII dashes with straight ASCII quotes and hyphens (`-`) where parsers require plain ASCII.
 - Re-run `validate_agent.py` to confirm clean parsing.

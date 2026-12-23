@@ -1,13 +1,6 @@
 ---
 name: quick-commit
-description: >
-  Commit and push miscellaneous changes on any branch — changes that are unrelated to any
-  task.md task. Invoked explicitly as /quick-commit. Detects the current branch automatically;
-  surfaces an advisory confirmation when pushing directly to a protected branch (main, master,
-  develop). Stages changed files, writes a conventional commit message, and pushes. No PR is
-  opened. Use when the user says /quick-commit, "quick commit these changes", "push this hotfix
-  directly", "commit and push without a PR", "stage everything and push", or any similar
-  ad-hoc commit-and-push request outside of a tracked task workflow.
+description: Commit and push miscellaneous changes on any branch — changes that are unrelated to any task.md task. Invoked explicitly as /quick-commit. Detects the current branch automatically; surfaces an advisory confirmation when pushing directly to a protected branch (main, master, develop). Stages changed files, writes a conventional commit message, and pushes. No PR is opened. Use when the user says /quick-commit, "quick commit these changes", "push this hotfix directly", "commit and push without a PR", "stage everything and push", or any similar ad-hoc commit-and-push request outside of a tracked task workflow.
 metadata:
   author: "Product Excellence Office"
   version: "1.24.0"

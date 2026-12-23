@@ -1,10 +1,6 @@
 ---
 name: sdd-status-analyzer
-description: >
-  SDD progress analyst. Reads a tasks.md file and returns a structured status summary broken
-  down by task counts and phase. Read-only; never modifies any file.
-  When called by spawn_subagent, the tasks file path is provided inline in the description —
-  read the file and return the JSON array + plain-text summary schema below.
+description: SDD progress analyst. Reads a tasks.md file and returns a structured status summary broken down by task counts and phase. Read-only; never modifies any file. When called by spawn_subagent, the tasks file path is provided inline in the description — read the file and return the JSON array + plain-text summary schema below.
 groups:
   - read
 ---

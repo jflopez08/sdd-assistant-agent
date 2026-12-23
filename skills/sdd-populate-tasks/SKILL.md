@@ -1,13 +1,6 @@
 ---
 name: sdd-populate-tasks
-description: >-
-  Translate a completed plan.md phase section into a fully populated tasks.md task list for
-  spec-driven development projects. Use this skill whenever you need to generate, draft, or
-  populate a tasks.md from a plan.md phase — including extracting deliverables, mapping them
-  to task IDs, generating step-by-step implementation steps, writing verification blocks, and
-  inferring dependency chains. Also trigger for phrases like "populate tasks from plan",
-  "generate tasks.md from plan", "create task list from phase", "break down phase into tasks",
-  "translate plan deliverables to tasks", "fill in tasks.md", or "create tasks for phase N".
+description: Translate a completed plan.md phase section into a fully populated tasks.md task list for spec-driven development projects. Use this skill whenever you need to generate, draft, or populate a tasks.md from a plan.md phase — including extracting deliverables, mapping them to task IDs, generating step-by-step implementation steps, writing verification blocks, and inferring dependency chains. Also trigger for phrases like "populate tasks from plan", "generate tasks.md from plan", "create task list from phase", "break down phase into tasks", "translate plan deliverables to tasks", "fill in tasks.md", or "create tasks for phase N".
 metadata:
   author: "Product Excellence Office"
   version: "1.24.0"

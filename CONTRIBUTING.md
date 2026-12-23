@@ -74,7 +74,8 @@ The `/release-prepare` and `/release-publish` skills automate steps 1–10. For 
 
 ### Code Style
 
-- All SKILL.md descriptions use `>-` (YAML folded block without trailing newline).
+- All SKILL.md and agent persona `description` values are single-line inline strings — do not
+  use `>-` / `>` / `|` block scalars (`DEC-047`, aligned with the IBM Bob docs examples).
 - No colons (`:`) in the `description` or `short_description` fields — use semicolons or dashes.
 - Icon names use kebab-case from the approved list in `specs/skill-metadata-standard.md`.
 - Example prompts are realistic user phrases, not meta-descriptions.

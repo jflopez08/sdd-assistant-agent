@@ -1,6 +1,6 @@
 # sdd-workflower Agent for Bob — Project Constitution
 
-**Version:** 1.13 (Phase 30 — v1.24.0)
+**Version:** 1.14 (Post-Phase 30)
 **Applies to:** All contributors, agents, and automated tooling working in this repository.
 
 ---
@@ -16,8 +16,7 @@ Every SKILL.md frontmatter block must contain all of the following fields, in th
 ```yaml
 ---
 name: <kebab-case-identifier>
-description: >-
-  <multi-line description with trigger phrases>
+description: <single-line inline description with trigger phrases>
 metadata:
   author: "Product Excellence Office"
   version: "<semver>"
@@ -37,7 +36,7 @@ metadata:
 | Field | Rule |
 |-------|------|
 | `name` | kebab-case; must match the containing directory name exactly |
-| `description` | Multi-line; must include at least one block of trigger phrases |
+| `description` | Single-line inline string (no `>-` / `>` / `\|` block scalars, per `DEC-047`); must include trigger phrases |
 | `metadata.author` | Always `"Product Excellence Office"` |
 | `metadata.version` | Quoted semver string; must match repository VERSION file at release time |
 | `metadata.display_name` | Title Case; human-readable; no internal code names |
@@ -489,8 +488,8 @@ skills in this repository that leverage subagents.
 - **Frontmatter fields (all 7 optional):**
   - `name` — kebab-case identifier matching the filename stem; reserved built-in names
     `explore` and `general` are forbidden.
-  - `description` — concise summary shown in delegation / `@` menu (quote or use block scalar
-    `>-` when containing colons).
+  - `description` — concise summary shown in delegation / `@` menu; single-line inline string
+    (no `>-` / `>` / `|` block scalars, per `DEC-047`); wrap in double quotes when containing colons.
   - `groups` — tool groups granted to the agent; valid values (10 total): `read`, `edit`,
     `execute`, `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`. `browser`
     and legacy `tools:` are rejected.
@@ -613,3 +612,4 @@ This rule applies to all contributors, agents, and automated tooling.
 | 1.11 | Phase 29 — v1.23.0 | Codified Phase 29 skill standards: §1.1 quoted `author` / native boolean `uses_subagents` / optional fields strictly after `uses_subagents`; §1.3 `templates/skills/` flat-layout adaptation (`DEC-P29-03`), `## ⚠️ Mandatory Rules`, `## Subagent Delegation` vs. `uses_subagents: false` prohibition (`DEC-P29-01`, `DEC-P29-02`), `## Operating Assumptions`, `## Companion Skills and Agent Personas`, skill `README.md`, and `references/*.md` `## Contents` TOCs; §7.5 updated managed directories to all 20 active skills with `skill-creator` loop-prevention exception (T29-13) |
 | 1.12 | Post-Phase 29 | Renamed scoped `AGENT.md` files to `AGENTS.md` in §9.3 |
 | 1.13 | Phase 30 — v1.24.0 | Codified official IBM Bob custom-agent schema and Markdown (`.md`) persona format in §2.3 and §7.6: all 7 optional frontmatter fields (`name`, `description`, `groups`, `modelTier`, `maxTurns`, `allowTools`, `denyTools`), 10 valid `groups` values (no `browser`, no legacy `tools:`), multi-line block-list requirement, reserved names (`explore`, `general`), `skill` group + `use_skill("<skill-name>")` pairing, `## Output Constraints` final section (`DEC-P30-01`), and `subagent-creator` / `scripts/ci-validate-personas.sh` gate (T30-12) |
+| 1.14 | Post-Phase 30 | §1.1 and §2.3/§7.6 persona schema: `description` (and other frontmatter string values) must be single-line inline strings, aligned with IBM Bob docs; `>-` / `>` / `\|` block scalars no longer used (`DEC-047`) |

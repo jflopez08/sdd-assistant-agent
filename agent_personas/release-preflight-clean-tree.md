@@ -1,9 +1,6 @@
 ---
 name: release-preflight-clean-tree
-description: >
-  Release preflight specialist that checks for a clean working tree before tagging.
-  Runs git status --short and reports the exit code and exact output.
-  Read-only plus execute; never modifies any file.
+description: Release preflight specialist that checks for a clean working tree before tagging. Runs git status --short and reports the exit code and exact output. Read-only plus execute; never modifies any file.
 groups:
   - execute
 ---

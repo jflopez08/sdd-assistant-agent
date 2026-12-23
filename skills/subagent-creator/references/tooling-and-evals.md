@@ -26,7 +26,7 @@ workflow and mandatory rules.
 | Field | Format / Allowed Values | Default if Omitted | Notes |
 |---|---|---|---|
 | `name` | Kebab-case (`a-z`, `0-9`, `-`) | Filename stem | Cannot reuse reserved built-in names `explore` or `general`. |
-| `description` | Valid YAML string (quoted or `>-` block scalar allows colons per `DEC-P30-02`) | None | Shown in `@` menu and used by Bob for delegation; avoid raw unquoted single-line colons. |
+| `description` | Single-line inline YAML string, no block scalars (double-quote it if it contains colons per `DEC-P30-02`) | None | Shown in `@` menu and used by Bob for delegation; avoid raw unquoted single-line colons. |
 | `groups` | Multi-line YAML block list of the 10 valid group names | `read`, `edit`, `execute` | **Inline arrays (`groups: [read]`) are ignored by Bob** and fall back to defaults. |
 | `modelTier` | `fast`, `premium`, or `ultra` | Inherit task model | **Bob rejects `model`** — always use `modelTier`. |
 | `maxTurns` | Whole number `> 0` | Inherit task limit | Bounds agentic loop iterations. |
@@ -105,7 +105,7 @@ triggers a soft deprecation warning in `validate_agent.py`.
 - Using `model:` instead of `modelTier:` → rejected by Bob
 - Group value not in the 10 valid groups → rejected/ignored
 - Reusing reserved built-in names `explore` or `general` → conflict with built-ins
-- Raw unquoted single-line colon in `description` → naive parser risk (DEC-P30-02: quote or use `>-`)
+- Raw unquoted single-line colon in `description` → naive parser risk (DEC-P30-02: wrap the inline string in double quotes)
 - Missing `## Output Constraints` → inconsistent responses; legacy heading emits deprecation warning
 - No "never" constraints → agent behaves unpredictably
 - `name` doesn't match filename → confusing, discovery breaks

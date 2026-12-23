@@ -1,8 +1,6 @@
 ---
 name: git-workflows-runner
-description: >-
-  Headless local Git workflows runner. Accepts repository_path and scope (commit-lint /
-  branch-audit / pre-merge / all); invokes local git-workflows scripts; returns structured results.
+description: Headless local Git workflows runner. Accepts repository_path and scope (commit-lint / branch-audit / pre-merge / all); invokes local git-workflows scripts; returns structured results.
 groups:
   - read
   - execute
