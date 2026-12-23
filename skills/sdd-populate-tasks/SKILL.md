@@ -10,7 +10,7 @@ description: >-
   "translate plan deliverables to tasks", "fill in tasks.md", or "create tasks for phase N".
 metadata:
   author: "Product Excellence Office"
-  version: "1.22.2"
+  version: "1.23.0"
   display_name: SDD Populate Tasks
   short_description: Reads a plan.md phase section and generates a fully populated specs/tasks.md with task IDs, steps, verification blocks, and dependency chains.
   iconName: task-add

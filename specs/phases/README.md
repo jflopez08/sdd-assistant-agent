@@ -77,10 +77,18 @@ At the close of each phase:
 | Phase 26 | `sdd-workflower` Agent Alignment, Mode Enhancement & Rule Extraction | ✅ Complete | v1.19.0 → v1.20.0 | `specs/phases/phase-26/` |
 | Phase 27 | Agent Persona Markdown Migration and Skill Subagent Guidance Standardization | ✅ Complete | v1.20.0 → v1.21.0 | `specs/phases/phase-27/` |
 | Phase 28 | Rule File Ordering, Skill Metadata & Companion Skills Normalization, CI Enforcement, Installer Redesign, and AGENT.md Scaffolding | ✅ Complete | v1.21.0 → v1.22.0 | `specs/phases/phase-28/` |
+| Phase 29 | Skill Template Audit, Mandatory Rules Standardization & Template Alignment | ✅ Complete | v1.22.2 → v1.23.0 | `specs/phases/phase-29/` |
 
 ---
 
 ## Frozen Snapshots
+
+### Phase 29 — Skill Template Audit, Mandatory Rules Standardization & Template Alignment
+
+- **Snapshot:** `specs/phases/phase-29/`
+- **Closed:** 2026-12-23
+- **Version:** v1.23.0
+- **Files:** `tasks.md`, `validation.md`, `plan.md`, `notes.md`
 
 ### Phase 28 — Rule File Ordering, Skill Metadata & Companion Skills Normalization, CI Enforcement, Installer Redesign, and AGENT.md Scaffolding
 

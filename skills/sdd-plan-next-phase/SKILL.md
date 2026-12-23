@@ -13,7 +13,7 @@ description: >-
   or any request to define Phase N+1 content for a SDD project.
 metadata:
   author: "Product Excellence Office"
-  version: "1.22.2"
+  version: "1.23.0"
   display_name: SDD Plan Next Phase
   short_description: Guides you through drafting the next phase section in specs/plan.md by reading current exit status and open requirements.
   iconName: plan
