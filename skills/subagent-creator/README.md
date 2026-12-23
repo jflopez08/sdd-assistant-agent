@@ -5,11 +5,13 @@ frontmatter.
 
 ## What it does
 
-Guides you through creating focused, composable sub-agent persona files stored in
-`~/.bob/agents/` (global) or `.bob/agents/` (workspace-local). Covers identity design, explicit
-refusals, minimal `tools` selection (`read`, `edit`, `execute`, `browser`, `mcp`), strict or
-flexible canonical output schemas, validation with `scripts/validate_agent.py`, smoke testing,
-and optional evaluation loops.
+Guides you through creating focused, composable custom agent persona files stored in
+`~/.bob/agents/` (global) or `.bob/agents/` (workspace-local, overrides global). Covers identity
+design, explicit refusals, all 7 optional frontmatter fields (`name`, `description`, `groups`,
+`modelTier`, `maxTurns`, `allowTools`, `denyTools`), minimal `groups` selection (10 valid groups
+using multi-line YAML block lists), `## Output Constraints` structured contracts (`DEC-P30-01`),
+validation with `scripts/validate_agent.py`, smoke testing (including `@agent:<name>`), and
+optional evaluation loops.
 
 ## How to invoke
 
@@ -31,26 +33,30 @@ Normal response:
 > ```yaml
 > ---
 > name: link-auditor
-> description: Audits Markdown files for broken relative links and anchors. Read-only; never edits files.
-> tools:
+> description: >-
+>   Audits Markdown files for broken relative links and anchors. Read-only; never edits files.
+> groups:
 >   - read
 > ---
 > ```
 >
-> Includes identity opener, step-by-step task, strict canonical output schema (Broken links,
-> Anchor mismatches, Checked scope, Gaps), and explicit read-only behaviour rules. Next, run
+> Includes identity opener, step-by-step task, explicit read-only behaviour rules, and strict
+> `## Output Constraints` (Broken links, Anchor mismatches, Checked scope, Gaps). Next, run
 > `scripts/validate_agent.py` and a minimal smoke test.
 
 ## Workflow structure
 
 1. **STEP 0 — Fit check:** Confirm a standalone agent persona (rather than a skill or one-off
    prompt) is the right tool.
-2. **STEP 1 — Discover the persona:** Gather core identity, explicit refusals, minimal `tools`
-   list, canonical output schema, required inputs, and global vs workspace file location.
-3. **STEP 2 — Write the system prompt:** Structure identity opener, task, canonical output
-   schema, behaviour rules, and optional standing instructions (~30–60 lines recommended).
-4. **STEP 3 — Assemble the agent file:** Combine validated YAML frontmatter (`name`,
-   `description` without colons, allowed `tools`) and plain-ASCII prompt body.
+2. **STEP 1 — Discover the persona:** Gather core identity, explicit refusals, minimal `groups`
+   list (and optional `allowTools`/`denyTools`), `## Output Constraints` contract, required inputs,
+   and global vs workspace file location (noting workspace precedence and reserved names
+   `explore`/`general`).
+3. **STEP 2 — Write the system prompt:** Structure identity opener, task, behaviour rules,
+   optional standing instructions, and final `## Output Constraints` (~30–60 lines recommended).
+4. **STEP 3 — Assemble the agent file:** Combine valid YAML frontmatter (7 optional fields,
+   multi-line block lists, `modelTier` rather than `model`, valid YAML `description` per
+   `DEC-P30-02`) and plain-ASCII prompt body.
 5. **STEP 4 — Write the file:** Check for existing collisions before writing to
    `~/.bob/agents/<name>.md` or `.bob/agents/<name>.md`.
 6. **STEP 5 — Smoke test:** Verify schema completeness and genuine evidence on a realistic input.

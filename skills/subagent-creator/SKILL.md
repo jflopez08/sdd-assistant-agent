@@ -43,8 +43,9 @@ Bob agents are standalone `.md` files (with YAML frontmatter) defining a special
 
 ## Operating Assumptions
 
-- Target agent files are standalone Markdown documents in `~/.bob/agents/` or `.bob/agents/`.
-- Only allowed `tools` values (`read`, `edit`, `execute`, `browser`, `mcp`) are used.
+- Target agent files are standalone Markdown documents in `~/.bob/agents/` (global) or `.bob/agents/` (workspace-local).
+- All 7 frontmatter fields are optional (`name`, `description`, `groups`, `modelTier`, `maxTurns`, `allowTools`, `denyTools`); list fields (`groups`, `allowTools`, `denyTools`) must use multi-line YAML block lists (inline arrays are ignored by Bob).
+- Only valid `groups` values (`read`, `edit`, `execute`, `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`) are used.
 - Check for existing agent files and obtain confirmation before overwriting.
 
 ## ⚠️ Mandatory Rules
@@ -52,18 +53,25 @@ Bob agents are standalone `.md` files (with YAML frontmatter) defining a special
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| Only use valid `tools` values (`read`, `edit`, `execute`, `browser`, `mcp`) and require a strict canonical output schema by default. | Do not use unknown `tools` values, omit required schema sections, or put colons (`:`) in `description`. |
+| Only use valid `groups` values (`read`, `edit`, `execute`, `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`) as multi-line YAML block lists, use `modelTier` (never `model`), avoid reserved names (`explore`, `general`), and include `## Output Constraints` by default (`DEC-P30-01`). | Do not use legacy `tools:`, inline arrays (`groups: [read]`), `model:`, unknown group values, reserved built-in names, or raw unquoted single-line colons in `description` (`DEC-P30-02`). |
 | Check whether an agent `.md` file already exists and obtain confirmation before overwriting it. | Do not silently overwrite an existing agent file in `~/.bob/agents/` or `.bob/agents/`. |
 
 The agent file format is simple:
 
 ```yaml
 ---
-name: <agent-name>          # kebab-case identifier
-description: <description>  # one sentence; what it does and what tools it uses
-tools:
-  - read                    # one or more tool groups
+name: <agent-name>          # kebab-case; defaults to filename stem; not explore/general
+description: >-             # shown in @ menu and delegation; quoted or block scalar allows colons
+  One clear sentence describing what the agent does and its key constraint.
+groups:                     # multi-line block list only; defaults to read, edit, execute
+  - read
   - mcp
+# modelTier: fast           # optional: fast | premium | ultra (Bob rejects `model`)
+# maxTurns: 25              # optional: whole number > 0
+# allowTools:               # optional: allow-list within declared groups (block list)
+#   - read_file
+# denyTools:                # optional: deny-list of individual tools (block list)
+#   - use_skill
 ---
 
 You are the [Agent Name] — [identity statement].
@@ -71,10 +79,10 @@ You are the [Agent Name] — [identity statement].
 ## Your task
 ...
 
-## Canonical output schema
+## Behaviour rules
 ...
 
-## Behaviour rules
+## Output Constraints
 ...
 ```
 
@@ -118,29 +126,36 @@ This is as important as what it does. Ask explicitly:
 
 Agents with explicit refusals behave far more consistently than agents defined only by what they do.
 
-### 1.3 Tool Access
-Map the agent's needs to the allowed `tools` values. Keep the list as short as possible.
+### 1.3 Tool Access (`groups`, `allowTools`, `denyTools`)
+Map the agent's needs to the 10 valid `groups` values. Keep the list as short as possible (omitting `groups` defaults to `read`, `edit`, and `execute`).
 
-| What the agent needs | tools value |
+| What the agent needs | `groups` value |
 |---|---|
-| Read files, grep source code, look up symbols | **read** |
+| Read files, search code, inspect symbols | **read** |
 | Edit, create, or update files | **edit** |
 | Run shell commands | **execute** |
-| Web browsing and page interaction | **browser** |
 | Use MCP servers (Jira, product-knowledge, Tavily, etc.) | **mcp** |
+| Invoke Bob skills | **skill** |
+| Start multi-step workflows | **workflow** |
+| Create or update todo lists | **todo** |
+| Launch isolated subtasks | **subtask** |
+| Launch specialist subagents | **subagent** |
+| Switch Bob modes | **mode** |
+
+**Mandatory multi-line YAML block-list rule:** `groups`, `allowTools`, and `denyTools` MUST use one `- item` per line. Inline arrays like `groups: [read]` are ignored by Bob and silently fall back to defaults (`read`, `edit`, `execute`).
+
+Use `allowTools` to narrow a group to specific tools, or `denyTools` to block individual tools (for example, `use_skill`). See [`references/tooling-and-evals.md`](references/tooling-and-evals.md#individual-bob-tools-catalogue) for the complete individual tool catalogue.
 
 Real examples from `~/.bob/agents/`:
-- `qradar-codebase-detective` — `[read]` only; it never edits files, never calls MCP
-- `qradar-ibm-knowledge-analyst` — `[mcp]` only; it only queries product-knowledge
-- `qradar-sf-response-drafter` — `[read, edit]`; loads language templates, saves output files
-- `qradar-web-research-scout` — `[mcp]` only; Tavily exclusively
+- `qradar-codebase-detective` — `read` only; never edits files, never calls MCP
+- `qradar-ibm-knowledge-analyst` — `mcp` only; queries product-knowledge
+- `qradar-sf-response-drafter` — `read` + `edit`; loads templates, saves output files
+- `qradar-web-research-scout` — `mcp` only; Tavily exclusively
 
-If the agent needs both `read` and `mcp`, list both. Avoid listing groups the agent doesn't
-actually need — a read-only analyst should not have `edit` or `execute`.
+Avoid listing groups the agent doesn't actually need — a read-only analyst should not have `edit` or `execute`.
 
-### 1.4 Canonical Output Schema
-Every well-designed agent returns a fixed set of sections on every invocation. This is what makes
-agents composable — the parent orchestrator knows exactly what to expect.
+### 1.4 Output Constraints (Structured Contract)
+Per `DEC-P30-01`, place every agent's fixed response structure under a final `## Output Constraints` heading so Bob's `Settings → Agents` editor preserves it during round-trip editing (legacy `## Canonical output schema` triggers a soft deprecation warning in `validate_agent.py`).
 
 Ask: "What sections should every response always contain, even if empty?"
 
@@ -150,9 +165,9 @@ Help the user enumerate them. For example, from the real agents:
 - Knowledge analyst: Source layer / Documented findings / Partial coverage / Knowledge gap
 - Web research scout: Source layer / Findings / Coverage assessment / Gaps
 
-A schema with 3–6 sections works well. More than 6 usually means the agent is doing too much.
+A contract with 3–6 sections works well. More than 6 usually means the agent is doing too much.
 
-**Strict vs flexible schema** — Before finalising, ask which contract they need:
+**Strict vs flexible contract** — Before finalising, ask which contract they need:
 - **Strict** — "Every invocation MUST return all N sections, even if some are empty." Use when a parent orchestrator parses the output or multiple agents feed one downstream step; write an explicit "No findings" rather than omitting a section.
 - **Flexible** — "Return these sections as a sensible default; adapt as needed." Use when invoked directly by a human for reading; empty sections can be omitted or merged.
 
@@ -167,13 +182,12 @@ Enumerate these as a checklist the agent will verify before acting. Good example
 - "Article type, symptom text, confirmed cause, and sanitised findings" (technote author)
 - "Synthesised findings, at least one knowledge URL, and QRadar version" (SF response drafter)
 
-### 1.6 File Location
-Agent files go in `~/.bob/agents/` by convention. The filename should match the `name` field with the `.md` extension:
-`~/.bob/agents/<name>.md`.
+### 1.6 File Location, Precedence, and Runtime Availability
+Agent files live in `~/.bob/agents/<name>.md` (global) or `.bob/agents/<name>.md` (workspace-local).
+Workspace-local definitions override global agents of the same name and require **workspace trust**.
+Do not use reserved built-in names `explore` or `general`.
 
-Ask whether the agent is:
-- **Global** (`~/.bob/agents/`) — available to any workspace
-- **Workspace-local** (`.bob/agents/` in the project root) — scoped to one project
+Manage agents directly on disk or via `Settings → Agents` (available in Desktop/VS Code; custom agents are not supported in the Bob CLI). Users can invoke an agent directly with `@agent:<name>` (including multiple parallel mentions), and modes govern availability: `Agent` allows all agents, `Plan`/`Ask` allow `explore` only, and custom modes restrict via `allowedSubagents`. See `references/persona-design-patterns.md` for full runtime details.
 
 Default: global, unless the agent is deeply tied to one project's tooling.
 
@@ -198,21 +212,22 @@ Organise it into labelled sections. Every agent system prompt should have at lea
    - Write imperatively: "Given X, you must: 1. Do A. 2. Do B. 3. Return C."
    - Include the input it expects and the output it produces
 
-3. **Canonical output schema** (required for composable agents) — the fixed sections every
-   response must contain
-   - List every section name and what it should contain
+3. **Behaviour rules** (recommended) — hard constraints, fallback sequences, degradation rules
+   - Use "Never X" and "Always Y" phrasing — this is where the edges live
+   - Define fallback sequences for when primary approaches fail
+   - State graceful degradation rules: "If tool X is unavailable, complete the output using
+     manual assessment and note which sections were manually assessed."
+
+4. **Standing instructions** (optional) — repeating procedures the agent follows on every run,
+   such as minimum query counts, search strategies, or threshold rules
+
+5. **Output Constraints** (required for composable agents; final section per `DEC-P30-01`) —
+   the fixed sections or structured contract every response must contain
+   - List every section name (or JSON schema) and what it should contain
    - State clearly: "Every invocation MUST return all N sections, even if some are empty."
    - Specify what to write when a section has no data (e.g., "Write 'No findings' and explain
      what was queried.")
-
-4. **Behaviour rules** (recommended) — hard constraints, fallback sequences, degradation rules
-   - Use "Never X" and "Always Y" phrasing — this is where the edges live
-   - Define fallback sequences for when primary approaches fail
-   - State graceful degradation rules: "If tool X is unavailable, complete the schema using
-     manual assessment and note which sections were manually assessed."
-
-5. **Standing instructions** (optional) — repeating procedures the agent follows on every run,
-   such as minimum query counts, search strategies, or threshold rules
+   - Keep this as the final `##` heading so Bob's `Settings → Agents` editor preserves it.
 
 ### Length guidance
 
@@ -228,7 +243,7 @@ The real agents in `~/.bob/agents/` are 40–55 lines each. Use them as a calibr
 | Anti-pattern | Problem | Fix |
 |---|---|---|
 | No identity opener | Agent has no self-model | Always start "You are the X — Y" |
-| No output schema | Inconsistent responses | Define sections; require all to be present |
+| No `## Output Constraints` | Inconsistent responses; editor may drop contract | Add `## Output Constraints` as final section |
 | No hard constraints | Agent does whatever it wants | Add at least 2 explicit "never" rules |
 | Schema sections that overlap | Confuses output | Name sections precisely; keep them orthogonal |
 | Long prose instructions without sections | Hard to follow | Use labelled `##` sections |
@@ -238,18 +253,30 @@ The real agents in `~/.bob/agents/` are 40–55 lines each. Use them as a calibr
 
 ## STEP 3 - Assemble the Agent File
 
-Assemble the file from the gathered information. Full field reference:
+Assemble the file from the gathered information. All **7 frontmatter fields are optional**:
+
+- `name` — kebab-case (lowercase letters, digits, hyphens); defaults to filename stem if omitted; cannot reuse reserved built-in names `explore` or `general`.
+- `description` — short summary shown in `@` menu and used by Bob for delegation; valid YAML syntax (quoted or `>-` block scalar allows colons per `DEC-P30-02`; avoid raw unquoted single-line colons).
+- `groups` — tool groups available to the agent; defaults to `read`, `edit`, `execute` if omitted. Must be a multi-line YAML block list.
+- `modelTier` — `fast`, `premium`, or `ultra` (omitted inherits task model). **Bob rejects `model`.**
+- `maxTurns` — whole number > 0 (omitted inherits task limit).
+- `allowTools` — multi-line YAML allow-list of individual tool names within the agent's `groups`.
+- `denyTools` — multi-line YAML deny-list of individual tool names the agent cannot call (e.g., `use_skill`).
 
 ```yaml
 ---
-name: <agent-name>          # required; kebab-case; matches filename
-description: <description>  # required; one sentence; what it does + tools it uses
-tools:                      # required; list only what the agent actually needs
+name: <agent-name>
+description: >-
+  <Role> for <domain>. <What it does>. <Key constraint>.
+groups:
   - read
   - edit
-  - execute
-  - browser
-  - mcp
+# modelTier: fast
+# maxTurns: 25
+# allowTools:
+#   - read_file
+# denyTools:
+#   - use_skill
 ---
 
 You are the [Title Case Name] — [one-sentence identity].
@@ -260,9 +287,16 @@ Given [required inputs], you must:
 
 1. [Step 1]
 2. [Step 2]
-3. Return your findings in the canonical output schema below.
+3. Return your findings following Output Constraints below.
 
-## Canonical output schema
+## Behaviour rules
+
+- Never [hard constraint 1].
+- Never [hard constraint 2] without first [prerequisite].
+- If [fallback condition], [fallback action].
+- Always complete all required sections even if results are sparse.
+
+## Output Constraints
 
 Every invocation MUST return all [N] sections, even if some are empty:
 
@@ -271,19 +305,13 @@ Every invocation MUST return all [N] sections, even if some are empty:
 **[Section 2]** — [what it contains]
 
 **[Section 3]** — [what it contains]
-
-## Behaviour rules
-
-- Never [hard constraint 1].
-- Never [hard constraint 2] without first [prerequisite].
-- If [fallback condition], [fallback action].
-- Always complete all schema sections even if results are sparse.
 ```
 
-⚠️ The `tools` field accepts only: `read`, `edit`, `execute`, `browser`, `mcp`. No other values.
-⚠️ The `name` field must be kebab-case and match the filename (`<name>.md`).
-⚠️ Plain ASCII in the body — curly quotes and em-dashes can cause parsing issues.
-⚠️ The `description` field is a single sentence; do not use colons inside it.
+⚠️ Valid `groups` values (10 only): `read`, `edit`, `execute`, `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`.
+⚠️ `groups`, `allowTools`, and `denyTools` MUST use multi-line YAML block lists (one `- item` per line). Inline arrays (`groups: [read]`) are ignored by Bob.
+⚠️ Use `modelTier` (`fast`, `premium`, `ultra`) — Bob rejects `model`.
+⚠️ `name` must be kebab-case, match the filename (`<name>.md`), and must not be `explore` or `general`.
+⚠️ Use quoted strings or `>-` block scalars if `description` contains colons (`DEC-P30-02`). Plain ASCII in body where parsers require it.
 
 ### Writing the description field
 
@@ -312,8 +340,7 @@ The file takes effect immediately — no restart required.
 
 ## STEP 5 - Smoke Test
 
-After writing the file, offer to run a minimal test invocation right now by spawning the agent
-from the current conversation. Craft the prompt yourself based on the agent's required inputs,
+After writing the file, offer to run a minimal test invocation right now (via delegation or direct `@agent:<name>` mention). Craft the prompt yourself based on the agent's required inputs,
 and pass it a realistic (if minimal) example.
 
 When the agent responds, evaluate the output against these questions — not just "did it produce
@@ -347,11 +374,11 @@ name the specific queries or sources you tried"). An agent that understands the 
 generalise better than one following a rigid checklist.
 
 **Identify which part of the system prompt caused the problem:**
-- Output missing sections or shallow → tighten the canonical output schema; add a required
-  "No findings" fallback for empty sections; make sure the schema contract is stated explicitly
+- Output missing sections or shallow → tighten `## Output Constraints`; add a required
+  "No findings" fallback for empty sections; make sure the contract is stated explicitly
 - Agent doing too much or going off-topic → narrow "Your task"; add a "never do X" rule
 - Agent refusing valid inputs → loosen or clarify "Behaviour rules"
-- Tool access wrong → update the `tools` list
+- Tool access wrong → update `groups`, `allowTools`, or `denyTools` (multi-line block lists)
 - Agent reinventing the same approach on every invocation → add a standing instruction or
   example that captures the pattern directly
 
@@ -368,9 +395,9 @@ read `references/persona-design-patterns.md`.
 
 ## Quick Reference
 
-Allowed `tools`: `read`, `edit`, `execute`, `browser`, `mcp`. Required prompt order: identity opener, task, canonical output schema, behaviour rules, optional standing instructions. Locations: `~/.bob/agents/<name>.md` (global) or `.bob/agents/<name>.md` (workspace).
+Valid `groups` (10, multi-line block list): `read`, `edit`, `execute`, `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`. Optional frontmatter (all 7): `name`, `description`, `groups`, `modelTier` (`fast`/`premium`/`ultra`, never `model`), `maxTurns`, `allowTools`, `denyTools`. Final section: `## Output Constraints` (`DEC-P30-01`). Locations: `~/.bob/agents/<name>.md` (global) or `.bob/agents/<name>.md` (workspace, takes precedence).
 
-See [`references/tooling-and-evals.md`](references/tooling-and-evals.md#quick-reference) for the full `tools` table, section order, common mistakes, and path reference.
+See [`references/tooling-and-evals.md`](references/tooling-and-evals.md#quick-reference) for the full `groups` table, individual Bob tools catalogue, section order, and common mistakes.
 
 ---
 
@@ -389,10 +416,10 @@ Read them when you want to run the eval loop, improve the skill instructions, or
 - `references/testing-workflow.md` — Full eval loop; how to run `evals/evals.json`, grade with
   `grade_run.py`, launch the review UI, and iterate based on feedback
 
-- `references/platform-bob-orchestrator.md` — How to run the eval loop in Bob with `new_task`
+- `references/platform-bob-orchestrator.md` — How to run the eval loop in Bob with `start_subtask`
   (recommended; gives clean context isolation per run)
 
-- `references/platform-bob-fallback.md` — How to run the eval loop in Bob without `new_task`
+- `references/platform-bob-fallback.md` — How to run the eval loop in Bob without `start_subtask`
   (contaminated baseline, but still useful for catching obvious issues)
 
 - `references/schemas.md` — Exact field names and shapes for `evals.json`, `eval_metadata.json`,

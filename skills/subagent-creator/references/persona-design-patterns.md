@@ -6,13 +6,14 @@ All examples and case studies are drawn directly from real agents in that direct
 ## Contents
 
 - [1. Source-Exclusive Agents](#1-source-exclusive-agents)
-- [2. The Canonical Output Contract](#2-the-canonical-output-contract)
+- [2. The Output Constraints Contract](#2-the-output-constraints-contract)
 - [3. The Constraint-Forward Pattern](#3-the-constraint-forward-pattern)
 - [4. Sanitisation Rules](#4-sanitisation-rules)
 - [5. Required-Input Gating](#5-required-input-gating)
 - [6. Graceful Degradation](#6-graceful-degradation)
 - [7. Standing Search Instructions](#7-standing-search-instructions)
 - [8. Annotated Case Studies](#8-annotated-case-studies)
+- [9. Invocation, Precedence, and Runtime Behavior](#9-invocation-precedence-and-runtime-behavior)
 
 ---
 
@@ -27,9 +28,10 @@ The IBM Knowledge Analyst and the Web Research Scout use this pattern to great e
 
 ```yaml
 # qradar-ibm-knowledge-analyst.md
-description: IBM internal knowledge base analyst for QRadar. Searches IBM Docs, Support Pages,
+description: >-
+  IBM internal knowledge base analyst for QRadar. Searches IBM Docs, Support Pages,
   Redbooks, and Cloud Docs via the product-knowledge MCP. Never uses Tavily.
-tools:
+groups:
   - mcp
 ```
 
@@ -40,8 +42,9 @@ System prompt opener:
 
 ```yaml
 # qradar-web-research-scout.md
-description: Public-web-only research agent scoped to IBM QRadar topics. Uses Tavily exclusively.
-tools:
+description: >-
+  Public-web-only research agent scoped to IBM QRadar topics. Uses Tavily exclusively.
+groups:
   - mcp
 ```
 
@@ -58,11 +61,13 @@ that genuinely need to cross multiple sources in a single reasoning step.
 
 ---
 
-## 2. The Canonical Output Contract
+## 2. The Output Constraints Contract
 
-Every composable agent should return the same named sections on every invocation, even when those
-sections contain no data. This is what makes agents useful in orchestrated workflows — the parent
-knows what keys to expect.
+Every composable agent should end with a `## Output Constraints` section (`DEC-P30-01`) defining
+the same named sections or structured JSON contract on every invocation, even when those sections
+contain no data. Keeping `## Output Constraints` as the final `##` heading ensures IBM Bob's
+`Settings → Agents` editor preserves the contract when editing or saving the persona. Legacy
+`## Canonical output schema` triggers a soft deprecation warning in `validate_agent.py`.
 
 From `qradar-jira-case-analyst.md` — seven required sections, always:
 
@@ -295,15 +300,16 @@ From `qradar-web-research-scout.md`:
 ### 8.1 Read-Only Static Analyser
 
 **File:** `~/.bob/agents/qradar-codebase-detective.md`
-**Tools:** `read` only
+**Groups:** `read` only
 **Purpose:** Locate throw sites and trace call chains in QRadar source code
 
 ```yaml
 ---
 name: qradar-codebase-detective
-description: Static code analysis specialist for QRadar source trees. Locates throw sites,
+description: >-
+  Static code analysis specialist for QRadar source trees. Locates throw sites,
   traces call chains, and returns a structured finding. Read-only; never runs application code.
-tools:
+groups:
   - read
 ---
 
@@ -317,18 +323,7 @@ Given a verbatim error signal and a set of search hints, you must:
 1. Use grep to locate the exact throw site for the error signal.
 2. Trace the call chain upward from the throw site.
 3. Identify the root cause hypothesis grounded in file evidence.
-4. Return your findings in the canonical output schema below.
-
-## Canonical output schema
-
-Every invocation MUST return all six sections, even if some are empty:
-
-**Throw site** — file:line with a one-line description of what is thrown and why.
-**Call chain** — CallerA → CallerB → throw site.
-**Root cause hypothesis** — 1-3 sentences. Must reference at least one file:line.
-**Supporting evidence** — bulleted list of file:line entries.
-**Suggested fix** — a concrete next step.
-**Gaps / unknowns** — what static analysis could not determine.
+4. Return your findings following Output Constraints below.
 
 ## Hard constraints
 
@@ -338,6 +333,17 @@ Every invocation MUST return all six sections, even if some are empty:
 - Fallback sequence before declaring "Throw site not found": (1) try alternative spellings,
   (2) search by superclass name, (3) search for exception class alone, (4) search for a
   distinctive substring.
+
+## Output Constraints
+
+Every invocation MUST return all six sections, even if some are empty:
+
+**Throw site** — file:line with a one-line description of what is thrown and why.
+**Call chain** — CallerA → CallerB → throw site.
+**Root cause hypothesis** — 1-3 sentences. Must reference at least one file:line.
+**Supporting evidence** — bulleted list of file:line entries.
+**Suggested fix** — a concrete next step.
+**Gaps / unknowns** — what static analysis could not determine.
 ```
 
 **Key design decisions:**
@@ -351,7 +357,7 @@ Every invocation MUST return all six sections, even if some are empty:
 ### 8.2 Source-Exclusive MCP Research Agent
 
 **File:** `~/.bob/agents/qradar-web-research-scout.md`
-**Tools:** `mcp` only
+**Groups:** `mcp` only
 **Purpose:** Public web research using Tavily; never touches IBM internal sources
 
 **Key design decisions:**
@@ -369,11 +375,11 @@ Every invocation MUST return all six sections, even if some are empty:
 ### 8.3 Input-Gated Output Writer
 
 **File:** `~/.bob/agents/qradar-sf-response-drafter.md`
-**Tools:** `read`, `edit`
+**Groups:** `read`, `edit`
 **Purpose:** Produce plain-text IBM Support responses from synthesised case findings
 
 **Key design decisions:**
-- Two tools: `read` (loads language templates) and `edit` (saves/writes output file). Each serves a
+- Two groups: `read` (loads language templates) and `edit` (saves/writes output file). Each serves a
   specific purpose; neither is gratuitous.
 - Required-input gate before drafting — the agent asks for missing inputs rather than proceeding.
 - Hard character limit (8,000) stated explicitly — not a guideline, a contract.
@@ -387,7 +393,7 @@ Every invocation MUST return all six sections, even if some are empty:
 ### 8.4 Sanitising Translator Agent
 
 **File:** `~/.bob/agents/qradar-technote-author.md`
-**Tools:** `read`, `edit`
+**Groups:** `read`, `edit`
 **Purpose:** Draft technotes from internal case findings, sanitised for public consumption
 
 **Key design decisions:**
@@ -407,7 +413,7 @@ Every invocation MUST return all six sections, even if some are empty:
 ### 8.5 Multi-Strategy Analyst with Graceful Degradation
 
 **File:** `~/.bob/agents/qradar-jira-case-analyst.md`
-**Tools:** `mcp` only
+**Groups:** `mcp` only
 **Purpose:** Deep-dive Jira analysis in two operating modes (key mode and search mode)
 
 **Key design decisions:**
@@ -421,3 +427,29 @@ Every invocation MUST return all six sections, even if some are empty:
   modelled correctly: the section always exists, its content depends on mode.
 - "Do not summarise away technical details" in behaviour rules — preserves exception names,
   error codes, RPM versions verbatim for downstream agents to use.
+
+---
+
+## 9. Invocation, Precedence, and Runtime Behavior
+
+When designing custom agents for IBM Bob, account for how Bob discovers, guards, and invokes them:
+
+- **Direct invocation (`@agent:<name>`) and parallel mentions:** Users can invoke any available
+  custom agent directly in chat with `@agent:<name>`, and mention multiple agents in the same
+  prompt (for example, `@agent:research-a @agent:research-b compare ...`) to run them in parallel.
+- **Mode restrictions:**
+  - `Agent` mode — all built-in and custom agents are available.
+  - `Plan` / `Ask` modes — restricted to the built-in `explore` agent only.
+  - Custom modes — control which agents are callable via `allowedSubagents` in the mode YAML.
+- **Precedence and workspace trust:**
+  - Global agents live in `~/.bob/agents/<name>.md`.
+  - Workspace-local agents live in `.bob/agents/<name>.md` and **override** global agents with
+    the same name.
+  - Workspace-local agents are loaded only when **workspace trust** is granted.
+- **Reserved built-in names:** `explore` and `general` are reserved by IBM Bob. Never create a
+  custom agent using either name.
+- **Management via `Settings → Agents`:** Users can create, inspect, and edit custom agents in
+  Bob's `Settings → Agents` UI. Keeping `## Output Constraints` as the final `##` heading ensures
+  the editor preserves your structured output contract during round-trip saves (`DEC-P30-01`).
+- **Desktop/VS Code vs. CLI availability:** Custom agents (and `Settings → Agents`) are available
+  in Bob Desktop / VS Code; they are **not** available in the Bob CLI.

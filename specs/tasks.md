@@ -42,7 +42,7 @@ Tasks are ordered strictly to align with the alphabetical workstream order defin
 | T30-01 | Rename `skills/persona-creator/` to `skills/subagent-creator/` and update internal skill identity | A | — | [x] |
 | T30-02 | Migrate all active repository references from `persona-creator` to `subagent-creator` | A | T30-01 | [x] |
 | T30-03 | Resolve Phase 30 schema & validator decisions (`DEC-NEEDED-P30-01`–`02`) in `specs/decisions.md` | B | T30-01 | [x] |
-| T30-04 | Align `skills/subagent-creator` (`SKILL.md`, `README.md`, `references/*.md`) with official IBM Bob docs | B | T30-03 | [ ] |
+| T30-04 | Align `skills/subagent-creator` (`SKILL.md`, `README.md`, `references/*.md`) with official IBM Bob docs | B | T30-03 | [x] |
 | T30-05 | Update `skills/subagent-creator/scripts/` and `evals/` for the official Bob custom-agent schema | B | T30-04 | [ ] |
 | T30-06 | Resolve `DEC-NEEDED-P30-03` (skill usage in `release-qa-reviewer.md` and `sdd-snapshot-agent.md`) | C | T30-04 | [ ] |
 | T30-07 | Migrate the 7 skill-leveraging `agent_personas/*.md` files to `groups:` with `skill` and explicit `use_skill(...)` body guidance | C | T30-05, T30-06 | [ ] |

@@ -105,8 +105,8 @@ automatically using `eval_id` to match.
 **Platform-specific instructions**: how you run each prompt (clean-context vs. inline) depends
 on your environment. Read the appropriate file:
 
-- `references/platform-bob-orchestrator.md` — Bob with `new_task` (recommended; clean context)
-- `references/platform-bob-fallback.md` — Bob without `new_task` (contaminated baseline, still useful)
+- `references/platform-bob-orchestrator.md` — Bob with `start_subtask` / `spawn_subagent` (recommended; clean context)
+- `references/platform-bob-fallback.md` — Bob without `start_subtask` / `spawn_subagent` (contaminated baseline, still useful)
 
 ### What each run should produce
 
@@ -153,13 +153,15 @@ eval-viewer reads `grading.json` to render the pass/fail assertions panel.
 Beyond the per-eval expectations, `grade_run.py` applies these checks to every run:
 
 - YAML parses without error
-- `name` is kebab-case and matches the filename
-- `description` contains no colons
-- `tools` values are all from `[read, edit, execute, browser, mcp]`
+- `name` is kebab-case, matches the filename, and is not reserved (`explore`, `general`)
+- `description` is valid YAML (quoted or `>-` block scalar allows colons per `DEC-P30-02`)
+- `groups`, `allowTools`, and `denyTools` (when present) use multi-line YAML block lists
+- `groups` values are all from the 10 valid Bob groups (`read`, `edit`, `execute`, `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`)
+- `modelTier` (if set) is `fast`, `premium`, or `ultra` (rejects `model`)
 - Agent body contains an identity opener (`You are the`)
-- Agent body has a `## Canonical output schema` section (or equivalent heading)
 - Agent body has a `## Behaviour rules` section (or equivalent heading)
 - At least one `Never` constraint present in behaviour rules
+- Agent body has a `## Output Constraints` section (`DEC-P30-01`; legacy `## Canonical output schema` emits a soft deprecation warning)
 
 ---
 
@@ -222,9 +224,9 @@ Empty feedback = that eval looked fine. Focus improvements on runs with specific
 
 | Pattern | Likely cause | Fix |
 |---------|-------------|-----|
-| Schema section missing or shallow | "Canonical output schema" not clearly required | Make the per-section contract more explicit in STEP 3 |
+| `## Output Constraints` missing or shallow | Final output contract not clearly required | Make the per-section contract more explicit in STEP 3 (`DEC-P30-01`) |
 | `Never` constraints absent | Behaviour rules section not prominent enough | Strengthen STEP 1.2 interview questions |
-| `tools` has wrong values | STEP 1.3 tool-mapping table unclear | Add examples of what happens with wrong values |
+| `groups` has wrong values or inline list | STEP 1.3 group-mapping table or block-list rule unclear | Add examples of Bob ignoring inline arrays and legacy `tools:` |
 | Eval 6 produces YAML anyway | STEP 0 "is an agent the right fit?" too weak | Add stronger pushback language |
 | name/filename mismatch | STEP 4 write instructions incomplete | Add an explicit note in STEP 4 |
 
