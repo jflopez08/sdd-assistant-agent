@@ -3445,7 +3445,7 @@ Template-variant assignment across the 20 skills:
 ### Verification & Exit Gates
 
 - [x] Decision recorded and 20-skill Confirmed Adoption Scope matrix published (T29-02)
-- [ ] Mandatory Rules, Operating Assumptions, and Companion Skills applied across github-cli, persona-creator, and skill-creator (T29-05, T29-06)
+- [x] Mandatory Rules, Operating Assumptions, and Companion Skills applied across github-cli, persona-creator, and skill-creator (T29-05, T29-06)
 - [ ] Excess prose extracted so all 20 SKILL.md files are <= 500 lines and README/references completed (T29-07, T29-10)
 
 ---

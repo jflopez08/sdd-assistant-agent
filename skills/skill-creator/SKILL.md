@@ -6,7 +6,7 @@ description: >-
   a skill, benchmark skill performance with variance analysis, or optimize a skill's description
   for better triggering accuracy.
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: Skill Creator
   short_description: Guide for creating effective skills that extend Bob's capabilities with specialized knowledge, workflows, or tool integrations.
@@ -25,6 +25,12 @@ metadata:
 A skill for creating new skills and iteratively improving them.
 
 > **Note:** If you arrived here by reading this file directly rather than via `use_skill`, call `use_skill("skill-creator")` first for proper context loading.
+
+## Operating Assumptions
+
+- Skill directories contain a `SKILL.md` with YAML frontmatter and optional `references/`, `scripts/`, or `assets/`.
+- Keep `SKILL.md` under 500 lines and move bulky reference material into `references/`.
+- Never invoke `skill-creator` on itself — edit `skills/skill-creator/` files directly instead.
 
 ## ⚠️ Mandatory Rules
 
@@ -115,7 +121,7 @@ Recommendation: Quick draft for simple skills, eval testing for complex workflow
 Based on user's testing preference, create appropriate TODO items:
 
 ### For Quick Draft (No Eval Testing):
-```
+```text
 [ ] Gather skill requirements from user
 [ ] Create skill directory structure at [location]
 [ ] Draft SKILL.md with frontmatter and instructions
@@ -125,7 +131,7 @@ Based on user's testing preference, create appropriate TODO items:
 ```
 
 ### For With Eval Testing:
-```
+```text
 [ ] Gather skill requirements from user
 [ ] Create skill directory structure at [location]
 [ ] Draft SKILL.md with frontmatter and instructions
@@ -237,7 +243,7 @@ Based on the user interview, fill in these components:
 
 #### Anatomy of a Skill
 
-```
+```text
 skill-name/
 ├── SKILL.md (required)
 │   ├── YAML frontmatter (name, description required)
@@ -263,7 +269,7 @@ These word counts are approximate and you can feel free to go longer if needed.
 - For large reference files (>300 lines), include a table of contents
 
 **Domain organization**: When a skill supports multiple domains/frameworks, organize by variant:
-```
+```text
 cloud-deploy/
 ├── SKILL.md (workflow + selection)
 └── references/
@@ -395,7 +401,7 @@ Would you like me to create documentation for this skill?"
 
 Update TODO list to mark completion:
 
-```
+```text
 [x] Gather skill requirements from user
 [x] Create skill directory structure at [location]
 [x] Draft SKILL.md with frontmatter and instructions
@@ -482,6 +488,16 @@ Good luck!
 ---
 
 ## Companion Skills and Agent Personas
+
+Use these skills alongside `skill-creator` when authoring and publishing skills.
+
+### Companion Skills
+
+| Skill | When to invoke |
+|-------|---------------|
+| persona-creator | Designing a dedicated agent persona referenced by a skill with `uses_subagents: true` |
+| sdd-docs | Recording skill architecture decisions or specs in `specs/` |
+| git-workflows | Committing new or updated skills with Conventional Commits |
 
 ### Subagent Usage Patterns
 

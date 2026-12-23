@@ -45,7 +45,7 @@ Tasks are ordered strictly to align with the alphabetical workstream order defin
 | T29-03 | Add `## ⚠️ Mandatory Rules` and `## Subagent Delegation` to SDD lifecycle & release skills | B | T29-02 | [x] |
 | T29-04 | Add `## ⚠️ Mandatory Rules` and `## Subagent Delegation` to QA, `task-verify`, and `quick-commit` skills | B | T29-02 | [x] |
 | T29-05 | Add `## ⚠️ Mandatory Rules` and verify main-context subagent posture across `uses_subagents: false` skills | B | T29-02 | [x] |
-| T29-06 | Align frontmatter order, body sections, bottom `Companion Skills`, and portability across confirmed `SKILL.md` files | C | T29-03, T29-04, T29-05 | [ ] |
+| T29-06 | Align frontmatter order, body sections, bottom `Companion Skills`, and portability across confirmed `SKILL.md` files | C | T29-03, T29-04, T29-05 | [x] |
 | T29-07 | Extract excess prose to `references/` for near-cap `SKILL.md` files to enforce ≤ 500-line budget | C | T29-06 | [ ] |
 | T29-08 | Align all 13 `references/subagent-guide.md` files with `templates/skills/references/subagent-guide.md` | D | T29-03, T29-04 | [ ] |
 | T29-09 | Add `## Contents` tables of contents across `skills/*/references/*.md` and verify anchor integrity | D | T29-07, T29-08 | [ ] |

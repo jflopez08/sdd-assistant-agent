@@ -7,7 +7,7 @@ description: >-
   for Python projects. Also trigger for phrases like "write a pytest test", "set up ruff",
   "add type hints", "configure mypy", "parametrize a test", "add fixtures", or "Python coverage".
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: Python QA
   short_description: Comprehensive Python QA — pytest, ruff, mypy/pyright, fixtures, parametrization, and CI/CD integration.
@@ -46,7 +46,7 @@ Prefer automated tooling and clear standards.
 | Never weaken, skip, or delete existing tests or suppress lint/type errors without explicit user approval. | Do not remove assertions, add `@pytest.mark.skip`, or scatter blanket `# type: ignore` or `# noqa`. |
 | Never modify source files or run git commands during read-only QA verification runs. | Do not mutate production code or stage/commit files while running checks. |
 
-## When to use
+## Use When
 
 Activate this skill when the user:
 - asks for test creation, coverage improvements, or TDD guidance
@@ -54,6 +54,26 @@ Activate this skill when the user:
 - wants linting, formatting, or type checking setup (ruff, mypy, pyright)
 - needs CI/CD quality check configuration
 - wants pre-commit hooks for automatic quality enforcement
+
+## Do Not Use When
+
+- Go or Rust quality assurance — use `go-qa` or `rust-qa`.
+- Full task verification orchestration across toolchains — use `task-verify`.
+
+## Routed From
+
+| Upstream | Why it routes here |
+|----------|--------------------|
+| task-verify | Step 4 Python test, lint, and type-check verification |
+| task-implement | Writing pytest tests or running QA checks during implementation |
+| task-merge | Re-running Python tests during Phase 2 code review |
+| User request | Direct Python testing, linting, typing, or CI QA setup |
+
+## Operating Assumptions
+
+- The target project has Python tooling configured (`pyproject.toml`, `setup.py`, or `tests/`).
+- Required CLI tools (`pytest`, `ruff`, `mypy`, or `pyright`) are installed in the active environment.
+- Read-only QA runs do not modify production files or execute Git commands.
 
 ## Quality assurance tools
 
@@ -201,12 +221,12 @@ pytest tests/ -m "slow" -v                  # by marker
 
 | Plugin | Purpose |
 |--------|---------|
-| `pytest-cov` | Coverage reporting |
-| `pytest-mock` | Enhanced mocking (`mocker` fixture) |
-| `pytest-xdist` | Parallel execution |
-| `pytest-asyncio` | Async test support |
-| `pytest-timeout` | Per-test timeout |
-| `pytest-benchmark` | Performance benchmarking |
+| **pytest-cov** | Coverage reporting |
+| **pytest-mock** | Enhanced mocking (`mocker` fixture) |
+| **pytest-xdist** | Parallel execution |
+| **pytest-asyncio** | Async test support |
+| **pytest-timeout** | Per-test timeout |
+| **pytest-benchmark** | Performance benchmarking |
 
 ## Testing best practices
 

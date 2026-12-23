@@ -6,7 +6,7 @@ description: >
   Reads the task definition, understands scope and dependencies, then executes the implementation
   steps methodically with update_todo_list tracking.
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: Task Implement
   short_description: Implements a task from tasks.md by reading its definition, checking dependencies, and executing steps methodically.
@@ -25,6 +25,21 @@ metadata:
 Follow these steps every time a task from a `tasks.md` file must be implemented.
 
 ---
+
+## Position in the Workflow
+
+| Aspect | Description |
+|--------|-------------|
+| Stage | Task Execution — implements a single task from `specs/tasks.md` |
+| Runs after | sdd-populate-tasks (or prior dependent task completion) |
+| Runs before | task-verify |
+| Inputs expected | Task ID and task block in `specs/tasks.md` with satisfied dependencies |
+
+## Operating Assumptions
+
+- The target task exists in `specs/tasks.md` (or a user-specified tasks file).
+- All listed predecessor tasks in **Dependencies** are already marked `[x]`.
+- Edits stay minimal and strictly within the task's defined scope.
 
 ## ⚠️ Mandatory Rules
 
@@ -93,6 +108,14 @@ Use the template at [`task-implement/templates/completion-report.md`](templates/
 Do not run `task-verify` or `task-commit` automatically — leave that to the user.
 
 ---
+
+## Hand-off
+
+| Aspect | Description |
+|--------|-------------|
+| Produces | Implemented changes and completion summary with verification output |
+| Next skill | task-verify |
+| Hand-off condition | All task steps completed and task-level verification passed |
 
 ## Companion Skills and Agent Personas
 

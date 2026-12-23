@@ -6,7 +6,7 @@ description: >
   "approve and merge T3A-01"). Reviews the diff thoroughly for quality, security, and architectural
   alignment, then merges via rebase onto main if approved.
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: Task Merge
   short_description: Reviews a feature branch PR for quality and security, then merges it into main via rebase.
@@ -31,6 +31,21 @@ rebase (`gh pr merge --rebase`).
 
 ---
 
+## Position in the Workflow
+
+| Aspect | Description |
+|--------|-------------|
+| Stage | Task Integration — reviews, rebases, and merges an open task PR into `main` |
+| Runs after | task-commit |
+| Runs before | Next task-implement, release-prepare, or sdd-rotate-phase |
+| Inputs expected | Feature branch with an open pull request and clean working tree |
+
+## Operating Assumptions
+
+- Commands run inside an initialized Git repository with remote `origin` configured.
+- The `gh` CLI is available on `PATH` and authenticated (or manual fallback is used).
+- Merging defaults to local rebase + `--force-with-lease` + `gh pr merge --rebase`.
+
 ## ⚠️ Mandatory Rules
 
 | Rule | ❌ Never do this |
@@ -38,32 +53,6 @@ rebase (`gh pr merge --rebase`).
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
 | Stop and report whenever the review contains any ❌ blocking finding; require explicit confirmation before merging. | Do not merge a PR with ❌ blocking review findings or merge automatically without approval. |
 | Default to rebase merge (`gh pr merge --rebase`) after local rebase and `--force-with-lease`. | Do not squash-merge, fast-forward merge, or `--force` push without explicit user approval. |
-
----
-
-## Companion Skills and Agent Personas
-
-Use these skills and agent personas alongside `task-merge`. Activate the relevant skill for the pipeline phase noted — do not activate all at once. For full usage notes and example invocation patterns, see [`references/companion-skills.md`](references/companion-skills.md).
-
-### Companion Skills
-
-| Skill | When to activate |
-|-------|-----------------|
-| git-workflows | Phase 4 — rebase, conflict resolution, branch hygiene, `force-with-lease` patterns |
-| github-cli | Phase 1 (surface PR), Phase 4 (`gh pr merge`), Phase 5 (confirm state), `gh` fallback |
-| go-qa | Phase 2 Tests dimension — re-run `go test ./...` on a Go repository |
-| rust-qa | Phase 2 Tests dimension — re-run `cargo test` on a Rust repository |
-| python-qa | Phase 2 Tests dimension — re-run `pytest` on a Python repository |
-| release-prepare | Post-Phase 5 — draft release notes when this merge closes a workstream |
-| release-publish | Post-Phase 5 — tag, build, and publish after `release-prepare` is complete |
-
-### Delegatable Agent Personas
-
-`task-merge` does not spawn dedicated subagents. It reviews and merges PRs inline in the main context. If the test suite must be re-run before approval, activate the appropriate QA companion skill (`go-qa`, `rust-qa`, or `python-qa`) directly.
-
-### Subagent Usage Patterns
-
-N/A — this skill runs entirely in the main context. No subagent delegation is performed by `task-merge`.
 
 ---
 
@@ -86,7 +75,7 @@ N/A — this skill runs entirely in the main context. No subagent delegation is 
 
 4. Surface the PR details via `gh`:
    ```bash
-   /opt/homebrew/bin/gh pr view --json url,title,state,number 2>/dev/null || echo "gh CLI not available"
+   gh pr view --json url,title,state,number 2>/dev/null || echo "gh CLI not available"
    ```
    If available, display the PR number, title, URL, and current state. Store the PR number — it is
    needed in Phase 4.
@@ -112,8 +101,8 @@ it passes cleanly. Full checklist, scoring guide, blocking rules, and example fi
 - **Security** — no hardcoded secrets; input validated; no new attack surface; sensitive data not logged
 - **Architecture & Alignment** — respects layer boundaries; no unjustified new dependencies; aligns with scope
 
-If the test suite needs to be re-run, activate the appropriate QA companion skill (`qa-go`,
-`qa-rust`, or `qa-python`) before recording the Tests verdict.
+If the test suite needs to be re-run, activate the appropriate QA companion skill (`go-qa`,
+`rust-qa`, or `python-qa`) before recording the Tests verdict.
 
 ---
 
@@ -121,7 +110,7 @@ If the test suite needs to be re-run, activate the appropriate QA companion skil
 
 Present the review findings:
 
-```
+```markdown
 ## PR Review: <branch>
 
 ### ✅ / ⚠️ / ❌  Correctness & Code Quality
@@ -198,7 +187,7 @@ Do **not** push to `main` manually — that bypasses the GitHub API and leaves t
 5. Merge the PR via `gh` — since the branch is already rebased, this is a clean fast-forward
    through the GitHub API:
    ```bash
-   /opt/homebrew/bin/gh pr merge <pr-number> --rebase --delete-branch
+   gh pr merge <pr-number> --rebase --delete-branch
    ```
    - `--delete-branch` deletes the remote branch after a successful merge.
    - This call goes through the GitHub API, so GHE records the PR as **Merged**.
@@ -239,11 +228,47 @@ Summarise:
 - Merge strategy: rebase (via `gh pr merge --rebase`)
 - PR status: confirm **Merged** on GHE by running:
   ```bash
-  /opt/homebrew/bin/gh pr view <pr-number> --json state,mergedAt,url
+  gh pr view <pr-number> --json state,mergedAt,url
   ```
 - Commit(s) landed (run `git log main -n 3 --oneline`)
 - Branch deleted: remote `origin/<branch>` (by `--delete-branch`) and local `<branch>`
 - Suggested next step: next task ID from `tasks.md` (if applicable)
+
+---
+
+## Hand-off
+
+| Aspect | Description |
+|--------|-------------|
+| Produces | Merged PR on `main`, synced local `main`, deleted feature branch, and final report |
+| Next skill | task-implement (next task), release-prepare, or sdd-rotate-phase |
+| Hand-off condition | PR confirmed `MERGED`, local/remote `main` diff empty, and branches cleaned up |
+
+---
+
+## Companion Skills and Agent Personas
+
+Use these skills and agent personas alongside `task-merge`. Activate the relevant skill for the pipeline phase noted — do not activate all at once. For full usage notes and example invocation patterns, see [`references/companion-skills.md`](references/companion-skills.md).
+
+### Companion Skills
+
+| Skill | When to activate |
+|-------|-----------------|
+| git-workflows | Phase 4 — rebase, conflict resolution, branch hygiene, `force-with-lease` patterns |
+| github-cli | Phase 1 (surface PR), Phase 4 (`gh pr merge`), Phase 5 (confirm state), `gh` fallback |
+| go-qa | Phase 2 Tests dimension — re-run `go test ./...` on a Go repository |
+| rust-qa | Phase 2 Tests dimension — re-run `cargo test` on a Rust repository |
+| python-qa | Phase 2 Tests dimension — re-run `pytest` on a Python repository |
+| release-prepare | Post-Phase 5 — draft release notes when this merge closes a workstream |
+| release-publish | Post-Phase 5 — tag, build, and publish after `release-prepare` is complete |
+
+### Delegatable Agent Personas
+
+`task-merge` does not spawn dedicated subagents. It reviews and merges PRs inline in the main context. If the test suite must be re-run before approval, activate the appropriate QA companion skill (`go-qa`, `rust-qa`, or `python-qa`) directly.
+
+### Subagent Usage Patterns
+
+N/A — this skill runs entirely in the main context. No subagent delegation is performed by `task-merge`.
 
 ---
 

@@ -6,7 +6,7 @@ description: >
   my implementation"). Runs the task's Verification block, then runs the broader test suite to
   ensure nothing regressed.
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: Task Verify
   short_description: Validates a completed task by running its Verification block and the broader test suite to catch regressions.
@@ -30,6 +30,21 @@ Follow these steps to validate a completed task from a `tasks.md` file.
 > For troubleshooting common failures see [`references/troubleshooting.md`](references/troubleshooting.md).
 
 ---
+
+## Position in the Workflow
+
+| Aspect | Description |
+|--------|-------------|
+| Stage | Task Verification — runs task checks and broader regression suites |
+| Runs after | task-implement |
+| Runs before | task-commit |
+| Inputs expected | Task ID, **Verification** block, and **Expected changes** from `specs/tasks.md` |
+
+## Operating Assumptions
+
+- The target task exists in `specs/tasks.md` and implementation changes are present locally.
+- Project language toolchains are installed for detected manifests (`go.mod`, `Cargo.toml`, `pyproject.toml`).
+- Step 4 QA suites are delegated in parallel to `*-qa-runner` personas via `spawn_subagent`.
 
 ## ⚠️ Mandatory Rules
 
@@ -95,6 +110,14 @@ If everything passes, tell the user: **"Verification complete — ready for task
 If anything fails, do not suggest committing — fix the failures first.
 
 ---
+
+## Hand-off
+
+| Aspect | Description |
+|--------|-------------|
+| Produces | Verification report covering task commands, regression suites, and lint/vet status |
+| Next skill | task-commit (on full pass) or task-implement (to fix failures) |
+| Hand-off condition | Every required verification command and Step 4 suite reports `PASS` |
 
 ## Subagent Delegation
 

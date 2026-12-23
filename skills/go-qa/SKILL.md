@@ -7,7 +7,7 @@ description: >-
   Also trigger for phrases like "write a Go test", "set up golangci-lint", "add table-driven
   tests", "run go vet", "add benchmarks", "configure pre-commit hooks for Go", or "Go coverage".
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: Go QA
   short_description: Comprehensive Go QA — go test, golangci-lint, gofmt, table-driven tests, benchmarks, and CI/CD integration.
@@ -40,7 +40,7 @@ For detailed examples and full config blocks, read these files as needed:
 | Never weaken, skip, or delete existing tests or disable linters without explicit user approval. | Do not remove assertions, add `t.Skip()` to mask failures, or silence errors with `_ =`. |
 | Never modify source files or run git commands during read-only QA verification runs. | Do not mutate production code or stage/commit files while running checks. |
 
-## When to use
+## Use When
 
 Use this skill when the user:
 - asks for test creation, coverage improvements, or TDD
@@ -52,6 +52,26 @@ Use this skill when the user:
 - requests help with test fixtures, mocking, or table-driven tests
 - needs race condition detection
 
+## Do Not Use When
+
+- Python or Rust quality assurance — use `python-qa` or `rust-qa`.
+- Full task verification orchestration across toolchains — use `task-verify`.
+
+## Routed From
+
+| Upstream | Why it routes here |
+|----------|--------------------|
+| task-verify | Step 4 Go test, vet, and lint verification |
+| task-implement | Writing Go tests or running QA checks during implementation |
+| task-merge | Re-running Go tests during Phase 2 code review |
+| User request | Direct Go testing, linting, or CI QA setup |
+
+## Operating Assumptions
+
+- The target project contains a `go.mod` file and a working Go toolchain (`go`).
+- Optional linters/formatters (`golangci-lint`, `goimports`) are installed when invoked.
+- Read-only QA runs do not modify production files or execute Git commands.
+
 ## Quality assurance tools
 
 | Tool | Purpose | Built-in |
@@ -59,7 +79,7 @@ Use this skill when the user:
 | `go test` | Testing, benchmarking, examples | Yes |
 | `go vet` | Static analysis — suspicious constructs | Yes |
 | `gofmt` / `goimports` | Formatting and import management | Yes / No |
-| `golangci-lint` | Multi-linter aggregator, unified config | No |
+| **golangci-lint** | Multi-linter aggregator, unified config | No |
 
 ## Testing with go test
 
@@ -299,16 +319,16 @@ issues:
 
 | Linter | Catches |
 |--------|---------|
-| `errcheck` | unchecked error returns |
-| `gosimple` | code simplification opportunities |
-| `govet` | suspicious constructs |
-| `ineffassign` | ineffectual assignments |
-| `staticcheck` | comprehensive static analysis |
-| `unused` | unused constants, variables, functions |
+| **errcheck** | unchecked error returns |
+| **gosimple** | code simplification opportunities |
+| **govet** | suspicious constructs |
+| **ineffassign** | ineffectual assignments |
+| **staticcheck** | comprehensive static analysis |
+| **unused** | unused constants, variables, functions |
 | `gofmt` / `goimports` | formatting and import issues |
-| `gosec` | security vulnerabilities |
-| `gocritic` | extensive diagnostics |
-| `revive` | fast configurable linter (golint replacement) |
+| **gosec** | security vulnerabilities |
+| **gocritic** | extensive diagnostics |
+| **revive** | fast configurable linter (golint replacement) |
 
 ### Commands
 

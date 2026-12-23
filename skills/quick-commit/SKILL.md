@@ -9,8 +9,7 @@ description: >
   directly", "commit and push without a PR", "stage everything and push", or any similar
   ad-hoc commit-and-push request outside of a tracked task workflow.
 metadata:
-  disable-model-invocation: false
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: Quick Commit
   short_description: Stages miscellaneous changes, writes a conventional commit message, and pushes on any branch — advisory warning on protected branches.
@@ -21,8 +20,8 @@ metadata:
     - "Push this hotfix directly — no PR needed"
     - "Commit and push these docs changes without a PR"
     - "Stage everything and push a quick fix"
-    - "feat!: breaking change — commit and push"
   uses_subagents: true
+  disable-model-invocation: false
 ---
 
 # Quick Commit
@@ -33,6 +32,12 @@ Commit and push miscellaneous changes directly from the current branch. No PR, n
 > that don't belong to a tracked task. For task-scoped work use the `sdd-workflower` mode (full pipeline) or `task-commit` (commit step only).
 
 ---
+
+## Operating Assumptions
+
+- Commands run inside an initialized Git repository with a configured remote.
+- Changes are miscellaneous/out-of-band (not belonging to an active `specs/tasks.md` task).
+- Commit validation, `git commit`, and `git push` are delegated to `quick-commit-agent`.
 
 ## ⚠️ Mandatory Rules
 
@@ -73,7 +78,7 @@ state and ask them to checkout a named branch before proceeding.
 **Protected branch detected:** If the output matches `main`, `master`, or `develop`, surface
 the advisory warning block below and wait for explicit confirmation before continuing.
 
-```
+```text
 ⚠️  ADVISORY WARNING ─────────────────────────────────────────────────────────
 You are about to push directly to '<branch-name>'.
 
@@ -128,7 +133,7 @@ Write a [Conventional Commits](https://www.conventionalcommits.org/) message bas
 
 **Examples:**
 
-```
+```text
 docs(readme): fix typo in installation section
 
 chore(deps): bump pyyaml from 6.0.1 to 6.0.2
