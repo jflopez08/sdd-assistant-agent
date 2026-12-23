@@ -56,6 +56,16 @@ a PR review.
 
 ---
 
+## ⚠️ Mandatory Rules
+
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| **YOU MUST ALWAYS OFFLOAD AND DELEGATE POST-VALIDATION REMEDIATION COMMITS, PUSHES, AND PR CREATION TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `git-workflows-runner` and `gh-workflows-runner` agent personas, as a NON-NEGOTIABLE requirement.** | **NEVER do the post-validation remediation commits, pushes, or PR creation inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
+| Never ignore a missing `specs/constitution.md` or proceed past a fatal structure error. | Do not report PASS when required files or sections are absent. |
+
+---
+
 ## Validation Workflow
 
 ### Step 1 — Locate the specs/ folder
@@ -251,6 +261,43 @@ For common failure modes and diagnostic steps, see
 
 ---
 
+## Subagent Delegation
+
+`uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**,
+on equal footing with the mandatory use of `ask_followup_question`.
+
+**This skill MUST ALWAYS OFFLOAD AND DELEGATE POST-VALIDATION REMEDIATION COMMITS, PUSHES,
+AND PR CREATION TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL.** Run one persona run per
+remediation handoff step using the `git-workflows-runner` and `gh-workflows-runner` agent
+personas. The call pattern, variables, and failure handling are in
+[`references/subagent-guide.md`](references/subagent-guide.md).
+
+Doing the post-validation remediation commits, pushes, or PR creation inline on the parent
+thread is strictly prohibited when the input is valid and the persona is available. The
+parent thread reads `specs/` files to produce the validation report, applies user-approved
+doc fixes, asks questions with `ask_followup_question`, spawns subagents for remediation git
+and GitHub operations, and verifies returned results.
+
+```text
+spawn_subagent(name: "general", description:
+  Act as the git-workflows-runner agent persona.
+  Stage only the fixed spec files (e.g. specs/requirements.md specs/validation.md),
+  validate the Conventional Commits message (type: docs, scope: specs, subject <= 72 chars),
+  commit the changes, and return JSON with commit_sha, push_outcome, and error.
+  Do not push or run gh commands.)
+```
+
+Check that `git-workflows-runner.md` and `gh-workflows-runner.md` exist in `~/.bob/agents/`
+before the spawn. Verify each returned result against the output contract in
+`references/subagent-guide.md` before using it. On a failed check, re-delegate once with the
+specific corrections. The only permitted inline execution is the failure fallback. It applies
+when the persona is not installed, or when a subagent failed or returned a malformed result
+twice. In that case, do the delegated remediation git/GitHub work inline with the same rules
+and checks, and tell the user that delegation did not complete, with the reason. Never make a
+third attempt.
+
+---
+
 ## Companion Skills and Agent Personas
 
 Use these skills and agent personas alongside `sdd-validate` in typical workflows. For comprehensive details, see [`references/companion-skills.md`](references/companion-skills.md).
@@ -272,4 +319,13 @@ For detailed call patterns, output schemas, and handoff rules, see [`references/
 
 ### Subagent Usage Patterns
 
-N/A — `sdd-validate` itself reads file content and produces a report; it does not run shell commands or spawn subagents. Delegation applies only in follow-up commit/push steps after remediation.
+After `sdd-validate` identifies issues and doc fixes are applied to `specs/`, delegate
+remediation delivery in sequence:
+
+1. **`git-workflows-runner`** (`general`) — stages only the fixed `specs/` files, validates
+   the `docs(specs): ...` commit message, commits locally, and returns `commit_sha`.
+2. **`gh-workflows-runner`** (`general`) — runs after a non-null `commit_sha` to push the
+   branch, open a PR against `main`, and return `pr_url` and `push_outcome`.
+
+For full call patterns, JSON output schemas, and failure recovery, see
+[`references/subagent-guide.md`](references/subagent-guide.md).
