@@ -33,6 +33,15 @@ Comprehensive Rust quality assurance covering testing, linting, type checking, a
 > - [`templates/clippy.toml`](templates/clippy.toml) — ready-to-use clippy configuration
 > - [`templates/rustfmt.toml`](templates/rustfmt.toml) — ready-to-use rustfmt configuration
 
+## ⚠️ Mandatory Rules
+
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| **YOU MUST ALWAYS OFFLOAD AND DELEGATE running cargo test, clippy, rustfmt, and unsafe checks TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `rust-qa-runner` agent persona, as a NON-NEGOTIABLE requirement.** | **NEVER run full Rust QA suites inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
+| Never weaken, skip, or delete existing tests, or add `unsafe` without a safety comment. | Do not mask failures with `#[ignore]`, blanket `#[allow(...)]`, or undocumented `unsafe`. |
+| Never modify source files or run git commands during read-only QA runs. | Do not mutate production code or stage/commit files while running checks. |
+
 ## When to use
 
 Use this skill when the user:
@@ -450,7 +459,18 @@ When generating tests:
 6. mock external dependencies appropriately
 7. include commands to run and verify the tests
 
----
+## Subagent Delegation
+
+`uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**, on equal footing with `ask_followup_question`. **This skill MUST ALWAYS OFFLOAD AND DELEGATE running cargo test, clippy, rustfmt, and unsafe checks TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL** using the `rust-qa-runner` persona ([`references/subagent-guide.md`](references/subagent-guide.md)). Inline execution is strictly prohibited when input is valid and the persona is available; the parent thread only resolves scope, calls `ask_followup_question`, spawns subagents, and verifies JSON results.
+
+```text
+spawn_subagent(name: "general", description:
+  Act as the rust-qa-runner agent persona.
+  repositoryPath: "."
+  scope: "all")
+```
+
+Check that `rust-qa-runner.md` exists in `~/.bob/agents/` before spawning. Verify returned JSON against the output contract; on malformed or failed output, re-delegate once with specific corrections. Only if the persona is missing or fails twice, run inline with the same rules and report that delegation did not complete and why. Never make a third attempt.
 
 ## Companion Skills and Agent Personas
 
@@ -472,4 +492,4 @@ For the full call pattern, output schema, and failure modes, see [`references/su
 
 ### Subagent Usage Patterns
 
-N/A — `rust-qa` runs inline in the main context. It is the knowledge source activated by the `rust-qa-runner` persona, which orchestrating skills spawn as subagents to run QA concurrently.
+Delegates `cargo test`, `clippy`, `rustfmt`, and unsafe checks to `rust-qa-runner` via `spawn_subagent` (`"general"`, read-only). See `## Subagent Delegation` and [`references/subagent-guide.md`](references/subagent-guide.md).

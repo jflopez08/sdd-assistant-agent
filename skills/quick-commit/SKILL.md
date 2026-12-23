@@ -34,6 +34,17 @@ Commit and push miscellaneous changes directly from the current branch. No PR, n
 
 ---
 
+## ⚠️ Mandatory Rules
+
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| **YOU MUST ALWAYS OFFLOAD AND DELEGATE commit validation, `git commit`, and `git push` execution TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `quick-commit-agent` agent persona (per `DEC-P29-01`), as a NON-NEGOTIABLE requirement.** | **NEVER run commit validation, `git commit`, or `git push` inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
+| Never push to `main`, `master`, or `develop` without explicit user confirmation via `ask_followup_question`, and never force-push. | Do not set `confirmed_main_push: true` automatically or retry a rejected push with `--force`. |
+| Never stage or commit secrets, credentials, build artifacts, or temporary files. | Do not run `git add .` blindly when flagged files appear in `git status`. |
+
+---
+
 ## Step 1 — Review the Working Tree
 
 Run both commands and review the output:
@@ -139,37 +150,43 @@ Show the proposed message to the user and wait for approval before committing.
 
 ---
 
-## Step 5 — Commit
+## Step 5 — Delegate Commit Validation and Commit
 
-```bash
-git commit -m "<subject>"
-```
+Delegate commit-message validation and `git commit` to the `quick-commit-agent` persona via
+`spawn_subagent` (per `DEC-P29-01` — see `## Subagent Delegation` below and
+[`references/subagent-guide.md`](references/subagent-guide.md)).
 
-If a body or footer is needed, use additional `-m` flags:
+Pass these inputs to `quick-commit-agent`:
 
-```bash
-git commit -m "<subject>" -m "<body>" -m "<footer>"
-```
+- `branch` — branch name detected in Step 2
+- `staged_files` — files selected in Step 3 (or `["."]` for all changes)
+- `change_summary` — summary of the approved commit message from Step 4
+- `confirmed_main_push: true` — include **only** when `branch` is `main`, `master`, or `develop`
+  and the user explicitly confirmed in Step 2 via `ask_followup_question`
+
+The subagent validates the subject with `scripts/validate_commit.py` and creates the commit
+(adding body/footer `-m` flags when needed). Do not run `git commit` inline unless the failure
+fallback in `## Subagent Delegation` applies.
 
 ---
 
-## Step 6 — Push
+## Step 6 — Delegate Push and Handle Outcome
 
-```bash
-git push origin <branch>
-```
+As part of the same `quick-commit-agent` delegation (or a follow-up push run if separated),
+`quick-commit-agent` runs `git push origin <branch>` (or `git push --set-upstream origin <branch>`
+when no upstream is set) and returns a structured JSON result with `commit_sha`, `pushed_branch`,
+`push_outcome`, and `error`.
 
-Where `<branch>` is the value detected in Step 2.
+Inspect the returned JSON before proceeding:
 
-**Non-fast-forward failure:** If the push is rejected because the remote has commits the local
-branch doesn't have, stop and tell the user — do not force-push. Ask them to pull and resolve
-the divergence manually before retrying.
-
-**No upstream set:** If push fails with "no upstream branch", run:
-
-```bash
-git push --set-upstream origin <branch>
-```
+- **`push_outcome: "success"`** — proceed to Step 7.
+- **`push_outcome: "failed"`** — surface `error` and follow the remediation in
+  [`references/subagent-guide.md`](references/subagent-guide.md):
+  - **Protected branch missing confirmation:** collect explicit user confirmation via
+    `ask_followup_question` before re-invoking with `confirmed_main_push: true`.
+  - **Non-fast-forward failure:** stop and tell the user to pull and resolve divergence manually —
+    never force-push.
+  - **Invalid commit type / git error:** revise input or report the full error for resolution.
 
 > **Reference:** `git-workflows/reference/troubleshooting.md` contains detailed recovery
 > patterns for non-fast-forward rejections, missing upstream configuration, and other common
@@ -188,6 +205,44 @@ Report:
 
 ---
 
+## Subagent Delegation
+
+`uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**,
+on equal footing with the mandatory use of `ask_followup_question`.
+
+**This skill MUST ALWAYS OFFLOAD AND DELEGATE commit validation, `git commit`, and `git push`
+execution TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL** (per `DEC-P29-01`). Run the
+`quick-commit-agent` agent persona with the required inputs (`branch`, `staged_files`,
+`change_summary`, and `confirmed_main_push: true` only after explicit user confirmation on
+`main`, `master`, or `develop`). The call pattern, output schema, and failure handling are in
+[`references/subagent-guide.md`](references/subagent-guide.md).
+
+Running commit validation, `git commit`, or `git push` inline on the parent thread is strictly
+prohibited when the input is valid and the persona is available. The parent thread only reviews
+the working tree, detects the branch, asks questions and collects confirmation with
+`ask_followup_question`, spawns `quick-commit-agent`, verifies the returned JSON result, and
+reports the final outcome.
+
+```text
+spawn_subagent(name: "general", description:
+  Act as the quick-commit-agent agent persona.
+  branch: "feature/my-branch"
+  staged_files: ["README.md"]
+  change_summary: "fix typo in installation instructions")
+```
+
+Check that `quick-commit-agent.md` exists in `~/.bob/agents/` before the spawn. Verify the
+returned JSON (`commit_sha`, `pushed_branch`, `push_outcome`, `error`) against the output
+contract in [`references/subagent-guide.md`](references/subagent-guide.md) before reporting
+success. On a malformed or failed output, re-delegate once with the specific corrections (never
+auto-setting `confirmed_main_push: true` or retrying with `--force`). The only permitted inline
+execution is the failure fallback: when the persona is not installed, or when a subagent failed
+or returned a malformed result twice. In that case, perform Steps 5–6 inline with the same rules
+and checks, and tell the user that delegation did not complete, with the reason. Never make a
+third attempt.
+
+---
+
 ## Companion Skills and Agent Personas
 
 Use these skills and agent personas alongside `quick-commit` for ad-hoc commit and push operations. For comprehensive details, see [`references/companion-skills.md`](references/companion-skills.md) if present.
@@ -202,10 +257,18 @@ Use these skills and agent personas alongside `quick-commit` for ad-hoc commit a
 
 ### Delegatable Agent Personas
 
-`quick-commit` does not spawn dedicated subagents. It operates inline. For workflows that require a headless commit agent, the `git-workflows-runner` persona from `git-workflows` can be used as a delegate.
+`quick-commit` delegates commit validation, `git commit`, and `git push` (Steps 5–6) to the
+`quick-commit-agent` persona via `spawn_subagent` (`DEC-P29-01`). For broader read-only local git
+hygiene audits, `git-workflows-runner` may be used separately; for post-push GitHub operations,
+use `gh-workflows-runner` (never invoke `gh` from `quick-commit`).
 
 For the full `quick-commit-agent` invocation contract, output schema, and failure modes, see [`references/subagent-guide.md`](references/subagent-guide.md).
 
 ### Subagent Usage Patterns
 
-N/A — this skill runs entirely in the main context. No subagent delegation is performed by `quick-commit`.
+Delegates Steps 5–6 (conventional commit validation via `validate_commit.py`, `git commit`, and
+`git push`) to `quick-commit-agent` via `spawn_subagent` (name: `"general"`, no context fork
+required), then inspects the returned JSON (`commit_sha`, `pushed_branch`, `push_outcome`,
+`error`). See `## Subagent Delegation` above and
+[`references/subagent-guide.md`](references/subagent-guide.md) for inputs, schema, and failure
+handling.

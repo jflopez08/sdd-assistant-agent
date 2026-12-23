@@ -37,6 +37,15 @@ Prefer automated tooling and clear standards.
 > - `templates/mypy_ini.ini` — mypy configuration template
 > - `templates/pyrightconfig.json` — pyright configuration template
 
+## ⚠️ Mandatory Rules
+
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| **YOU MUST ALWAYS OFFLOAD AND DELEGATE running pytest, ruff, mypy/pyright, and format checks TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `python-qa-runner` agent persona, as a NON-NEGOTIABLE requirement.** | **NEVER run full Python QA suites inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
+| Never weaken, skip, or delete existing tests or suppress lint/type errors without explicit user approval. | Do not remove assertions, add `@pytest.mark.skip`, or scatter blanket `# type: ignore` or `# noqa`. |
+| Never modify source files or run git commands during read-only QA verification runs. | Do not mutate production code or stage/commit files while running checks. |
+
 ## When to use
 
 Activate this skill when the user:
@@ -411,6 +420,38 @@ questions before generating configurations or tests.
 
 ---
 
+## Subagent Delegation
+
+`uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**,
+on equal footing with the mandatory use of `ask_followup_question`.
+
+**This skill MUST ALWAYS OFFLOAD AND DELEGATE running pytest, ruff, mypy/pyright, and format
+checks TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL.** Run one persona run per Python QA scope
+using the `python-qa-runner` agent persona. The call pattern, variables, and failure handling are
+in [`references/subagent-guide.md`](references/subagent-guide.md).
+
+Running full Python QA suites inline on the parent thread is strictly prohibited when the input is
+valid and the persona is available. The parent thread only resolves the repository path and
+scope, asks questions with `ask_followup_question`, spawns subagents, verifies returned JSON
+results, and reports findings.
+
+```text
+spawn_subagent(name: "general", description:
+  Act as the python-qa-runner agent persona.
+  repositoryPath: "."
+  scope: "all")
+```
+
+Check that `python-qa-runner.md` exists in `~/.bob/agents/` before the spawn. Verify each returned
+result against the output contract in [`references/subagent-guide.md`](references/subagent-guide.md)
+before using it. On a failed check or malformed output, re-delegate once with the specific
+corrections. The only permitted inline execution is the failure fallback: when the persona is
+not installed, or when a subagent failed or returned a malformed result twice. In that case, run
+the checks inline with the same rules and checks, and tell the user that delegation did not
+complete, with the reason. Never make a third attempt.
+
+---
+
 ## Companion Skills and Agent Personas
 
 Use these skills and agent personas alongside `python-qa` for comprehensive Python quality assurance. For comprehensive details, see [`references/ci-templates.md`](references/ci-templates.md) and [`references/companion-skills.md`](references/companion-skills.md) if present.
@@ -431,4 +472,8 @@ For the full call pattern, output schema, and failure modes, see [`references/su
 
 ### Subagent Usage Patterns
 
-N/A — `python-qa` runs inline in the main context. It is the knowledge source activated by the `python-qa-runner` persona, which orchestrating skills spawn as subagents to run QA concurrently.
+Delegates `pytest`, `ruff`, `mypy`/`pyright`, and formatting checks to `python-qa-runner` via
+`spawn_subagent` (name: `"general"`, read-only, no context fork required). The parent thread
+validates the returned JSON summary before reporting results. See `## Subagent Delegation` above
+and [`references/subagent-guide.md`](references/subagent-guide.md) for scopes, schema, and
+failure handling.

@@ -31,6 +31,15 @@ For detailed examples and full config blocks, read these files as needed:
 - [`references/linting-config.md`](references/linting-config.md) — full `.golangci.yml` with all linter entries explained
 - [`references/ci-templates.md`](references/ci-templates.md) — GitHub Actions, GitLab CI, pre-commit, and Makefile templates
 
+## ⚠️ Mandatory Rules
+
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| **YOU MUST ALWAYS OFFLOAD AND DELEGATE running Go test, vet, lint, and format checks TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `go-qa-runner` agent persona, as a NON-NEGOTIABLE requirement.** | **NEVER run full Go QA suites inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
+| Never weaken, skip, or delete existing tests or disable linters without explicit user approval. | Do not remove assertions, add `t.Skip()` to mask failures, or silence errors with `_ =`. |
+| Never modify source files or run git commands during read-only QA verification runs. | Do not mutate production code or stage/commit files while running checks. |
+
 ## When to use
 
 Use this skill when the user:
@@ -393,6 +402,38 @@ This skill covers Go QA tooling and test-writing patterns. It does not cover:
 
 ---
 
+## Subagent Delegation
+
+`uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**,
+on equal footing with the mandatory use of `ask_followup_question`.
+
+**This skill MUST ALWAYS OFFLOAD AND DELEGATE running Go test, vet, lint, and format checks TO
+SUBAGENTS THROUGH THE `spawn_subagent` TOOL.** Run one persona run per Go QA scope using the
+`go-qa-runner` agent persona. The call pattern, variables, and failure handling are in
+[`references/subagent-guide.md`](references/subagent-guide.md).
+
+Running full Go QA suites inline on the parent thread is strictly prohibited when the input is
+valid and the persona is available. The parent thread only resolves the repository path and
+scope, asks questions with `ask_followup_question`, spawns subagents, verifies returned JSON
+results, and reports findings.
+
+```text
+spawn_subagent(name: "general", description:
+  Act as the go-qa-runner agent persona.
+  repositoryPath: "."
+  scope: "all")
+```
+
+Check that `go-qa-runner.md` exists in `~/.bob/agents/` before the spawn. Verify each returned
+result against the output contract in [`references/subagent-guide.md`](references/subagent-guide.md)
+before using it. On a failed check or malformed output, re-delegate once with the specific
+corrections. The only permitted inline execution is the failure fallback: when the persona is
+not installed, or when a subagent failed or returned a malformed result twice. In that case, run
+the checks inline with the same rules and checks, and tell the user that delegation did not
+complete, with the reason. Never make a third attempt.
+
+---
+
 ## Companion Skills and Agent Personas
 
 Use these skills and agent personas alongside `go-qa` for comprehensive Go quality assurance. For comprehensive details, see [`references/ci-templates.md`](references/ci-templates.md) and [`references/companion-skills.md`](references/companion-skills.md) if present.
@@ -413,4 +454,8 @@ For the full call pattern, output schema, and failure modes, see [`references/su
 
 ### Subagent Usage Patterns
 
-N/A — `go-qa` runs inline in the main context. It is the knowledge source activated by the `go-qa-runner` persona, which orchestrating skills spawn as subagents to run QA concurrently.
+Delegates Go test, `go vet`, `golangci-lint`, and formatting checks to `go-qa-runner` via
+`spawn_subagent` (name: `"general"`, read-only, no context fork required). The parent thread
+validates the returned JSON summary before reporting results. See `## Subagent Delegation` above
+and [`references/subagent-guide.md`](references/subagent-guide.md) for scopes, schema, and
+failure handling.
