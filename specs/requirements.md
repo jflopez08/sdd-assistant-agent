@@ -48,12 +48,12 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
    full `README.md` coverage across all 20 skills, and the ≤ 500-line `SKILL.md` budget.
    ✅ **Resolved in Phase 29 (v1.23.0)**.
 
-8. **Official Bob Custom Agent Alignment & Persona CI Validation** — `skills/persona-creator/` and all 13
+8. **Official Bob Custom Agent Alignment & Persona CI Validation** — `skills/subagent-creator/` and all 13
    `agent_personas/*.md` files currently use legacy `tools:` frontmatter and omit documented Bob custom-agent
    fields (`groups:` with all 10 tool groups including `skill`, `modelTier`, `maxTurns`, `allowTools`, `denyTools`,
    strict multi-line YAML lists, and `## Output Constraints`), and no GitHub Actions workflow validates
-   `agent_personas/*.md` on PRs. 🔄 **Planned for Phase 30 (v1.24.0)** — rename `persona-creator` →
-   `subagent-creator`, align all 13 personas (adding `skill` + explicit `use_skill(...)` body guidance where
+   `agent_personas/*.md` on PRs. 🔄 **Planned for Phase 30 (v1.24.0)** — align `subagent-creator` (renamed in
+   T30-01) and all 13 personas (adding `skill` + explicit `use_skill(...)` body guidance where
    skills are leveraged), update `scripts/validate_agent.py`, and add `.github/workflows/agent-persona-lint.yml`.
 
 ---
@@ -82,7 +82,7 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
    - *Task Execution*: `task-implement`, `task-verify`, `task-commit`, `task-merge`.
    - *Release Management*: `release-prepare`, `release-publish`.
    - *Version Control, GitHub & QA*: `git-workflows`, `github-cli`, `quick-commit`, `go-qa`, `python-qa`, `rust-qa`.
-   - *Skill & Persona Authoring*: `skill-creator`, `persona-creator` (backed by canonical templates in `templates/skills/` and `templates/modes/`).
+   - *Skill & Persona Authoring*: `skill-creator`, `subagent-creator` (backed by canonical templates in `templates/skills/` and `templates/modes/`).
 
 2. **Custom Mode Orchestration** — Provide `modes/sdd-workflower.yaml` configuring role definition, custom instructions,
    rule loading instructions, lifecycle subagent personas table, and 10 tool groups.

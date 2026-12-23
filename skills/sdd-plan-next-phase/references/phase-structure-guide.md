@@ -109,7 +109,7 @@ A phase section begins with a level-2 heading and metadata block, followed by fi
 
 #### What to include:
 - Mandatory predecessor phases that must be complete and released.
-- Upstream tools, skills, or agent personas required prior to editing (e.g., requirement to activate `skill-creator` before modifying `SKILL.md` or `persona-creator` before authoring agent YAML).
+- Upstream tools, skills, or agent personas required prior to editing (e.g., requirement to activate `skill-creator` before modifying `SKILL.md` or `subagent-creator` before authoring agent YAML).
 - Architectural or data prerequisites (e.g., reference files must be authored before rewriting SKILL.md to allow proper cross-referencing).
 - Formal decision records (e.g., DEC records) that must be documented before proceeding.
 

@@ -18,7 +18,6 @@ on one another at runtime.
 | `github-cli/` | github-cli | Version Control |
 | `git-workflows/` | git-workflows | Version Control |
 | `go-qa/` | go-qa | Language QA |
-| `persona-creator/` | persona-creator | Authoring |
 | `python-qa/` | python-qa | Language QA |
 | `quick-commit/` | quick-commit | Version Control |
 | `release-prepare/` | release-prepare | Release |
@@ -31,6 +30,7 @@ on one another at runtime.
 | `sdd-status/` | sdd-status | SDD Lifecycle |
 | `sdd-validate/` | sdd-validate | SDD Lifecycle |
 | `skill-creator/` | skill-creator | Authoring |
+| `subagent-creator/` | subagent-creator | Authoring |
 | `task-commit/` | task-commit | Task Execution |
 | `task-implement/` | task-implement | Task Execution |
 | `task-merge/` | task-merge | Task Execution |
@@ -100,10 +100,10 @@ All 20 directories in `skills/` are **managed** — activate `skill-creator` bef
 them (see `specs/constitution.md` §7.5):
 
 ```
-github-cli/        git-workflows/     go-qa/              persona-creator/
-python-qa/         quick-commit/      release-prepare/    release-publish/
-rust-qa/           sdd-docs/          sdd-plan-next-phase/ sdd-populate-tasks/
-sdd-rotate-phase/  sdd-status/        sdd-validate/       skill-creator/
+github-cli/        git-workflows/     go-qa/              python-qa/
+quick-commit/      release-prepare/   release-publish/    rust-qa/
+sdd-docs/          sdd-plan-next-phase/ sdd-populate-tasks/ sdd-rotate-phase/
+sdd-status/        sdd-validate/      skill-creator/      subagent-creator/
 task-commit/       task-implement/    task-merge/         task-verify/
 ```
 

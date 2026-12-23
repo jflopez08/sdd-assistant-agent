@@ -60,7 +60,7 @@ The **sdd-workflower agent for Bob** is a coherent bundle of a custom mode, a sk
 
 | Skill | Trigger | Purpose |
 |-------|---------|---------|
-| [`persona-creator`](skills/persona-creator/SKILL.md) | "create an agent persona", "design a persona" | Guided workflow for designing and deploying Bob agent personas (`~/.bob/agents/`) |
+| [`subagent-creator`](skills/subagent-creator/SKILL.md) | "create an agent persona", "design a persona" | Guided workflow for designing and deploying Bob agent personas (`~/.bob/agents/`) |
 | [`skill-creator`](skills/skill-creator/SKILL.md) | "create a skill", "run evals on my skill" | Create, modify, evaluate, and optimize Bob skills |
 
 ## Custom Mode
@@ -143,7 +143,7 @@ The sdd-workflower agent enforces a canonical project layout. See `specs/` for f
 │   ├── python-qa/
 │   ├── rust-qa/
 │   ├── quick-commit/
-│   ├── persona-creator/
+│   ├── subagent-creator/
 │   └── skill-creator/
 ├── templates/               # Canonical authoring templates
 │   ├── skills/

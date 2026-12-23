@@ -59,7 +59,7 @@ Normal response:
 
 | Skill | When to invoke |
 |-------|---------------|
-| persona-creator | Designing a dedicated agent persona referenced by a skill with `uses_subagents: true` |
+| subagent-creator | Designing a dedicated agent persona referenced by a skill with `uses_subagents: true` |
 | sdd-docs | Recording skill architecture decisions or capability entries in `specs/` |
 | git-workflows | Committing new or updated skills with Conventional Commits |
 | python-qa | Testing or linting Python helper scripts bundled with a skill |

@@ -53,13 +53,13 @@ The Markdown body must include:
 | `sdd-snapshot-agent.md` | Phase snapshot writer subagent |
 | `sdd-status-analyzer.md` | Project status analysis subagent |
 
-## Persona-Creator Consultation (Mandatory)
+## Subagent-Creator Consultation (Mandatory)
 
 **Any creation or modification** of a file in this directory requires activating the
-`persona-creator` skill before applying changes. See `specs/constitution.md §7.6`.
+`subagent-creator` skill before applying changes. See `specs/constitution.md §7.6`.
 
 Procedure:
-1. `use_skill("persona-creator")` — load persona-creator into context.
+1. `use_skill("subagent-creator")` — load subagent-creator into context.
 2. Follow its guided workflow: identity → system prompt → tool selection →
    output schema → behaviour constraints.
 3. Confirm the resulting YAML is valid and the persona is coherent.

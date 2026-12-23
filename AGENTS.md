@@ -56,7 +56,7 @@ phase management through task execution, QA, and release automation.
   editing `skills/skill-creator/` itself — loop-prevention exception; validate directly with
   `scripts/validate-skill.sh skills/skill-creator`).
 - **Agent persona edits:** Modifications to `agent_personas/` require activating the
-  `persona-creator` skill first (see `specs/constitution.md §7.6`).
+  `subagent-creator` skill first (see `specs/constitution.md §7.6`).
 
 ## Primary Workflow Scripts
 

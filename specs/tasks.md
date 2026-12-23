@@ -40,7 +40,7 @@ Tasks are ordered strictly to align with the alphabetical workstream order defin
 | Task ID | Title | Workstream | Deps | Status |
 |---------|-------|------------|------|--------|
 | T30-01 | Rename `skills/persona-creator/` to `skills/subagent-creator/` and update internal skill identity | A | — | [x] |
-| T30-02 | Migrate all active repository references from `persona-creator` to `subagent-creator` | A | T30-01 | [ ] |
+| T30-02 | Migrate all active repository references from `persona-creator` to `subagent-creator` | A | T30-01 | [x] |
 | T30-03 | Resolve Phase 30 schema & validator decisions (`DEC-NEEDED-P30-01`–`02`) in `specs/decisions.md` | B | T30-01 | [x] |
 | T30-04 | Align `skills/subagent-creator` (`SKILL.md`, `README.md`, `references/*.md`) with official IBM Bob docs | B | T30-03 | [ ] |
 | T30-05 | Update `skills/subagent-creator/scripts/` and `evals/` for the official Bob custom-agent schema | B | T30-04 | [ ] |

@@ -139,7 +139,7 @@ sdd-workflower-agent/
 ├── VERSION                 # Single source of version truth ("1.0.0", no v prefix)
 ├── CHANGELOG.md            # Keep a Changelog format; updated per release
 ├── agent_personas/                 # Agent persona YAML files for subagent-enhanced skills
-│                           # (use persona-creator skill before authoring — see §7.6)
+│                           # (use subagent-creator skill before authoring — see §7.6)
 ├── scripts/
 │   ├── sync-skill-versions.sh   # [Phase 1] Updates metadata.version in all SKILL.md files
 │   ├── ci-lint.sh               # [Phase 2] Metadata completeness + YAML validity lint gate

@@ -323,7 +323,7 @@ Use these skills alongside `skill-creator` when authoring and publishing skills.
 
 | Skill | When to invoke |
 |-------|---------------|
-| persona-creator | Designing a dedicated agent persona referenced by a skill with `uses_subagents: true` |
+| subagent-creator | Designing a dedicated agent persona referenced by a skill with `uses_subagents: true` |
 | sdd-docs | Recording skill architecture decisions or specs in `specs/` |
 | git-workflows | Committing new or updated skills with Conventional Commits |
 

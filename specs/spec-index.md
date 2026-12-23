@@ -59,7 +59,7 @@ Use this file to quickly answer:
 | SPEC-020 | One-command install scripts (`install.sh`, `install.ps1`) | Implemented | Phase 2 (v1.2.0) | [`phases/phase-02/tasks.md`](phases/phase-02/tasks.md) |
 | SPEC-021 | Automated release pipeline (`ci-release.sh`) | Implemented | Phase 2 (v1.2.0) | [`phases/phase-02/tasks.md`](phases/phase-02/tasks.md), [`plan.md`](plan.md) |
 | SPEC-022 | Skill-creator consultation for managed skill directories | Maintained | Phase 1 (v1.1.0) | [`constitution.md §7.5`](constitution.md), [`decisions.md DEC-007`](decisions.md) |
-| SPEC-023 | Persona-creator consultation for `agent_personas/` directory | Maintained | Phase 1 (v1.1.0) | [`constitution.md §7.6`](constitution.md), [`decisions.md DEC-008`](decisions.md) |
+| SPEC-023 | Subagent-creator consultation for `agent_personas/` directory | Maintained | Phase 1 (v1.1.0) | [`constitution.md §7.6`](constitution.md), [`decisions.md DEC-008`](decisions.md) |
 | SPEC-024 | Modular script suite (`cleanup.sh`, `ci-validate.sh`) | Implemented | Phase 3 (v1.3.0) | [`phases/phase-03/tasks.md`](phases/phase-03/tasks.md), [`plan.md`](plan.md) |
 | SPEC-025 | SDD skill enhancement (references/, templates/, ≤500 lines) | Implemented | Phase 3 (v1.3.0) | [`phases/phase-03/tasks.md`](phases/phase-03/tasks.md), [`plan.md`](plan.md) |
 | SPEC-026 | Agent persona stubs (`sdd-snapshot-agent`, `sdd-status-analyzer`) | Implemented | Phase 3 (v1.3.0) | [`phases/phase-03/tasks.md`](phases/phase-03/tasks.md), [`agents/`](../agents/) |
@@ -187,7 +187,7 @@ Use this file to quickly answer:
 | SPEC-149 | Documentation refresh: `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `specs/constitution.md`, `specs/spec-index.md` updated for post-Phase-28 state | Implemented | Phase 28 (v1.22.0) | [`plan.md §Phase 28 WS-K`](plan.md) |
 | SPEC-150 | `modes/sdd-workflower.yaml` rule file references corrected to numbered filenames (`01-critical.md` … `04-documentation.md`) | Implemented | Patch (v1.22.2) | [`modes/sdd-workflower.yaml`](../modes/sdd-workflower.yaml), [`rules/`](../rules/), [`constitution.md §2.5`](constitution.md) |
 | SPEC-151 | Canonical skill and mode authoring templates (`templates/skills/`, `templates/modes/`) | Implemented | Post-Phase 28 (`main`) | [`templates/skills/README.md`](../templates/skills/README.md), [`templates/modes/README.md`](../templates/modes/README.md) |
-| SPEC-152 | Newly added authoring and GitHub CLI skills (`github-cli`, `persona-creator`, `skill-creator`) expanding collection to 20 skills | Implemented | Post-Phase 28 (`main`) | [`github-cli/SKILL.md`](../skills/github-cli/SKILL.md), [`persona-creator/SKILL.md`](../skills/persona-creator/SKILL.md), [`skill-creator/SKILL.md`](../skills/skill-creator/SKILL.md) |
+| SPEC-152 | Newly added authoring and GitHub CLI skills (`github-cli`, `subagent-creator` [formerly `persona-creator`], `skill-creator`) expanding collection to 20 skills | Implemented | Post-Phase 28 (`main`) | [`github-cli/SKILL.md`](../skills/github-cli/SKILL.md), [`subagent-creator/SKILL.md`](../skills/subagent-creator/SKILL.md), [`skill-creator/SKILL.md`](../skills/skill-creator/SKILL.md) |
 | SPEC-153 | Full 20-skill audit & gap matrix against `templates/skills/` (`specs/t29-01-skill-template-audit.md`) | Implemented | Phase 29 (v1.23.0) | [`plan.md §Phase 29 WS-A`](plan.md), [`tasks.md T29-01–T29-02`](tasks.md) |
 | SPEC-154 | Mandatory Rules (`## ⚠️ Mandatory Rules` with `ask_followup_question` & bold `spawn_subagent` offload) and `## Subagent Delegation` standardization | Implemented | Phase 29 (v1.23.0) | [`plan.md §Phase 29 WS-B`](plan.md), [`tasks.md T29-03–T29-05`](tasks.md) |
 | SPEC-155 | `SKILL.md` frontmatter order, body structure, portability, and ≤ 500-line budget alignment with `templates/skills/` | Implemented | Phase 29 (v1.23.0) | [`plan.md §Phase 29 WS-C`](plan.md), [`tasks.md T29-06–T29-07`](tasks.md) |
@@ -287,10 +287,10 @@ This file should remain concise and index-oriented. Detailed design belongs in l
   supplemented by automated CI validation (`scripts/validate-skill.sh` Checks 1–13).
 - **Current State:** Active procedural rule backed by automated Checks 1–13 in `scripts/validate-skill.sh`.
 - **Managed directories (20):**
-  `github-cli`, `git-workflows`, `go-qa`, `persona-creator`, `python-qa`, `quick-commit`,
+  `github-cli`, `git-workflows`, `go-qa`, `python-qa`, `quick-commit`,
   `release-prepare`, `release-publish`, `rust-qa`, `sdd-docs`, `sdd-plan-next-phase`,
   `sdd-populate-tasks`, `sdd-rotate-phase`, `sdd-status`, `sdd-validate`, `skill-creator`,
-  `task-commit`, `task-implement`, `task-merge`, `task-verify`
+  `subagent-creator`, `task-commit`, `task-implement`, `task-merge`, `task-verify`
 
 > **Note:** `gh-workflows/`, `task-run/`, `release-run/`, and `release-notes/` are not active
 > skill directories in `skills/` and are no longer managed directories.
@@ -308,11 +308,11 @@ This file should remain concise and index-oriented. Detailed design belongs in l
 
 ---
 
-### SPEC-023: Persona-creator consultation for `agent_personas/` directory
+### SPEC-023: Subagent-creator consultation for `agent_personas/` directory
 
 - **Status:** Maintained
 - **Summary:** Any agent or human contributor creating or modifying a persona YAML file in
-  `agent_personas/` must activate the `persona-creator` skill before applying changes. The
+  `agent_personas/` must activate the `subagent-creator` skill before applying changes. The
   `agent_personas/` directory is the canonical location for agent persona YAML files used by
   skills in this repository that leverage subagents. This procedural control ensures
   personas are well-defined, with correct identity design, system prompts, minimal tool
