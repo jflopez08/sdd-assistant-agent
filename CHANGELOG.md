@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.24.0] - 2026-12-23
+
+### Added
+- **`specs/decisions.md` (`DEC-P30-01`–`DEC-P30-03`)** — accepted ADRs standardizing `## Output Constraints` with backward-compatible warning for `## Canonical output schema`, relaxing the `description` colon check to valid YAML parsing (`yaml.safe_load`) with a soft warning only on unquoted single-line colons, and confirming `release-qa-reviewer.md` and `sdd-snapshot-agent.md` remain standalone without the `skill` group (`T30-03`, `T30-06`).
+- **`scripts/tests/test_validate_agent.py`** — 21 unit tests covering valid minimal/full custom-agent frontmatter, `skill` group, MCP tool names when `mcp` is in `groups`, legacy `tools:` rejection, `browser` group rejection, inline YAML list rejection, `model:` rejection, `modelTier`/`maxTurns` validation, reserved names (`explore`, `general`), and `DEC-P30-01`/`DEC-P30-02` rules (`T30-09`).
+- **`scripts/ci-validate-personas.sh`** — executable batch validator enforcing parity between `scripts/validate_agent.py` and `skills/subagent-creator/scripts/validate_agent.py`, schema validation across all 13 `agent_personas/*.md` files, and `use_skill(` ↔ `skill` group consistency; wired into `scripts/ci-test.sh` under `personas` and `all` (`T30-10`).
+- **`.github/workflows/agent-persona-lint.yml`** — GitHub Actions PR workflow (`permissions: contents: read`) triggered on `pull_request` to `main` for `agent_personas/**`, `scripts/validate_agent.py`, `scripts/ci-validate-personas.sh`, `scripts/tests/test_validate_agent.py`, and `skills/subagent-creator/**` (plus `workflow_dispatch`), running `ci-validate-personas.sh` and `test_validate_agent.py` (`T30-11`).
+- **`specs/phases/phase-30/`** — frozen Phase 30 snapshot (`plan.md`, `tasks.md`, `validation.md`, `notes.md`) and `specs/phases/README.md` update (`T30-14`).
+
+### Changed
+- **Renamed `skills/persona-creator/` → `skills/subagent-creator/` (Migration / Cleanup Note for Existing Users)** — moved the skill directory with git history preserved, updated internal identity (`name: subagent-creator`, `Subagent Creator`), and migrated all active references across `AGENTS.md`, scoped `AGENTS.md` files, `README.md`, `docs/ARCHITECTURE.md`, `rules/04-documentation.md`, `skills/skill-creator/`, `skills/sdd-plan-next-phase/`, `skills/sdd-rotate-phase/`, and `specs/` (`T30-01`, `T30-02`). **Upgrade cleanup (`R-28`):** existing users upgrading from `v1.23.0` or earlier without `--clean` may retain a stale `~/.bob/skills/persona-creator/` directory alongside `~/.bob/skills/subagent-creator/`; remove it manually with `rm -rf ~/.bob/skills/persona-creator` or reinstall with `--clean` to avoid duplicate skill matches.
+- **Aligned `skills/subagent-creator/` with official IBM Bob custom-agent docs** — replaced `tools:` with `groups:` (all 10 valid groups: `read`, `edit`, `execute`, `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`), removed undocumented `browser`, documented all 7 optional frontmatter fields (`name`, `description`, `groups`, `modelTier`, `maxTurns`, `allowTools`, `denyTools`), enforced strict multi-line YAML block lists, moved the full `core-concepts/tools` catalogue into `references/tooling-and-evals.md` to stay under the 500-line cap (`SKILL.md`: 455 lines), replaced legacy `new_task` references with `start_subtask`/`spawn_subagent`, updated `## Output Constraints` and runtime/invocation guidance, and aligned `scripts/` and `evals/` (`T30-04`, `T30-05`).
+- **Migrated all 13 `agent_personas/*.md` files to official Bob custom-agent format** — replaced legacy `tools:` with multi-line `groups:`, applied least-privilege optional fields, standardized ending sections to `## Output Constraints`, removed stale `external-references/` paths, added `- skill` and explicit `use_skill("<skill-name>")` body guidance to all 7 skill-leveraging personas (`gh-workflows-runner`, `git-workflows-runner`, `go-qa-runner`, `python-qa-runner`, `quick-commit-agent`, `release-changelog-validator`, `rust-qa-runner`), and kept all 6 standalone personas minimal per `DEC-P30-03` (`T30-07`, `T30-08`).
+- **Synchronized `scripts/validate_agent.py`** — achieved exact diff parity with `skills/subagent-creator/scripts/validate_agent.py`, enforcing legacy `tools:`/`model:`/`browser` rejection, raw-text inline YAML list detection (`groups`, `allowTools`, `denyTools`), `modelTier`/`maxTurns`/`allowTools`/`denyTools` validation (allowing MCP tools when `mcp` is in `groups`), reserved names (`explore`, `general`), and `DEC-P30-01`/`DEC-P30-02` rules (`T30-09`).
+- **Governance & documentation refresh** — updated `specs/constitution.md` (v1.13), `AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `rules/04-documentation.md`, `specs/requirements.md` (`v1.24.0`), `specs/spec-index.md` (`SPEC-158`–`SPEC-163` promoted to `Implemented`), and `specs/risk-register.md` (`R-24`–`R-29` mitigated with `V-R24`–`V-R29` evidence) (`T30-12`, `T30-13`, `T30-14`).
+- **`VERSION` & `skills/*/SKILL.md`** — bumped `VERSION` to `1.24.0` and synchronized `metadata.version: "1.24.0"` across all 20 `skills/*/SKILL.md` files via `scripts/sync-skill-versions.sh` (`T30-14`).
+
+### Fixed
+- **Legacy `persona-creator` and `external-references/` path drift** — eliminated all active `persona-creator` references outside historical snapshots/logs and removed stale `external-references/github-cli/SKILL.md` paths from `agent_personas/` (`T30-02`, `T30-07`).
+- **Overly strict `description` colon and `allowTools`/`denyTools` checks** — relaxed `validate_agent.py` to accept valid YAML colons in quoted/block `description` values (warning only on unquoted single-line colons) and permit MCP server tool names when `mcp` is declared in `groups:` (`T30-05`, `T30-09`).
+
+---
+
 ## [v1.23.0] - 2026-12-23
 
 ### Added

@@ -12,7 +12,7 @@ description: >-
   "validate specs/", or any request to confirm that SDD documents are structurally sound.
 metadata:
   author: "Product Excellence Office"
-  version: "1.23.0"
+  version: "1.24.0"
   display_name: SDD Validate
   short_description: Validates all SDD documents in specs/ against constitution.md and reports gaps, missing sections, and policy violations.
   iconName: checkmark

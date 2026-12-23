@@ -8,7 +8,7 @@ description: >-
   docs and push a status commit", "commit my SDD progress", or "checkpoint the current work".
 metadata:
   author: "Product Excellence Office"
-  version: "1.23.0"
+  version: "1.24.0"
   display_name: Status (SDD)
   short_description: Updates project status, syncs SDD documentation, and commits progress in a spec-driven development project.
   iconName: status

@@ -9,7 +9,7 @@ description: >-
   prepare phase N+1".
 metadata:
   author: "Product Excellence Office"
-  version: "1.23.0"
+  version: "1.24.0"
   display_name: Rotate Phase (SDD)
   short_description: Completes the current SDD phase, snapshots specs/ artifacts into phases/phase-XX/, and prepares for the next phase.
   iconName: renew

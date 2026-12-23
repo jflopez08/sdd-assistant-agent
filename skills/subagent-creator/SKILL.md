@@ -14,7 +14,7 @@ description: >-
   role for an agent", or any request to define a focused AI agent identity and behaviour.
 metadata:
   author: "Product Excellence Office"
-  version: "1.23.0"
+  version: "1.24.0"
   display_name: Subagent Creator
   short_description: >-
     Guided workflow for designing and deploying specialist subagents and custom agents as

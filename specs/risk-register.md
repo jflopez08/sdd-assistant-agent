@@ -63,7 +63,7 @@
 | [R-25](#r-25-inline-yaml-lists-silently-ignored-by-bob-at-runtime) | Inline YAML lists (`groups: [read]`) slip into `agent_personas/*.md` or `subagent-creator` examples and are silently ignored by Bob at runtime | H | M | 🟢 Mitigated | T30-05/T30-09 enforce raw-text block-list detection in `validate_agent.py` with unit tests | [V-R25](#validation-gate-v-r25) |
 | [R-26](#r-26-drift-between-scriptsvalidate_agentpy-and-skillssubagent-creatorscriptsvalidate_agentpy) | Drift between `scripts/validate_agent.py` and `skills/subagent-creator/scripts/validate_agent.py` | M | M | 🟢 Mitigated | T30-09 synchronizes both copies; T30-10 enforces diff parity in `scripts/ci-validate-personas.sh` | [V-R26](#validation-gate-v-r26) |
 | [R-27](#r-27-expanding-skillssubagent-creatorskillmd-exceeds-500-line-cap) | Expanding `skills/subagent-creator/SKILL.md` with all 10 groups, 7 frontmatter fields, and full tool catalogue exceeds the 500-line cap | H | H | 🟢 Mitigated | T30-04 keeps `SKILL.md` concise and places exhaustive `groups`/`allowTools`/`denyTools` tables in `references/tooling-and-evals.md` | [V-R27](#validation-gate-v-r27) |
-| [R-28](#r-28-stale-bobskillspersona-creator-left-on-user-machines-after-upgrade) | Existing users with `~/.bob/skills/persona-creator/` installed retain a stale copy alongside `subagent-creator` after upgrading to `v1.24.0` | L | M | 🟡 Monitored | T30-14 documents rename and manual cleanup note in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` | [V-R28](#validation-gate-v-r28) |
+| [R-28](#r-28-stale-bobskillspersona-creator-left-on-user-machines-after-upgrade) | Existing users with `~/.bob/skills/persona-creator/` installed retain a stale copy alongside `subagent-creator` after upgrading to `v1.24.0` | L | M | 🟢 Mitigated | T30-14 documents rename and manual cleanup note in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` | [V-R28](#validation-gate-v-r28) |
 | [R-29](#r-29-overly-strict-allowtools--denytools-validation-rejects-mcp-server-tool-names) | Overly strict `allowTools` / `denyTools` validation rejects valid MCP server tool names | M | M | 🟢 Mitigated | T30-05/T30-09 validate built-in names against `core-concepts/tools` and allow MCP tool names when `mcp` is in `groups` | [V-R29](#validation-gate-v-r29) |
 
 ---
@@ -644,7 +644,7 @@
 
 ### R-28: Stale `~/.bob/skills/persona-creator/` left on user machines after upgrade
 
-- **Severity:** L | **Probability:** M | **Status:** 🟡 Monitored
+- **Severity:** L | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Existing users who installed v1.23.0 or earlier without `--clean` will retain `~/.bob/skills/persona-creator/` alongside the newly installed `~/.bob/skills/subagent-creator/` after upgrading to `v1.24.0`, potentially triggering duplicate skill matches.
 - **Mitigation:** `T30-14` documents the `persona-creator` → `subagent-creator` rename and explicit cleanup instruction (`rm -rf ~/.bob/skills/persona-creator` or reinstall with `--clean`) in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`.
 - **Residual risk:** Low; non-destructive and easily resolved by users running `--clean` or removing the old directory.
@@ -654,7 +654,7 @@
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` document `persona-creator` cleanup | Migration note present in `1.24.0` release notes | ⬜ PENDING | |
+| `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` document `persona-creator` cleanup | Migration note present in `1.24.0` release notes | ✅ PASS | Explicit upgrade cleanup note (`rm -rf ~/.bob/skills/persona-creator` or reinstall with `--clean`) added under `[v1.24.0] - 2026-12-23` in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`; `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md` exits 0 (`T30-14`). |
 
 ---
 
