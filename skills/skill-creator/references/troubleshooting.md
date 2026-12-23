@@ -57,7 +57,8 @@ at the `description` field inside `SKILL.md`.
 **Remediation**
 
 - Remove all colons (`:`) from the `description` text; replace them with semicolons (`;`), dashes (`-`), or rephrased prose.
-- Keep `description` clear on both what the skill does and when to trigger it and write it as a single-line inline string — do not use `>-` / `>` / `|` block scalars (see the Bob skills docs examples).
+- Keep `description` clear on both what the skill does and when to trigger it.
+- Write `description` as a single-line inline string; do not use `>-` / `>` / `|` block scalars (see the Bob skills docs examples).
 - Re-run the YAML check or `scripts/quick_validate.py` afterward.
 
 ---
