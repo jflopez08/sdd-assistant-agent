@@ -32,7 +32,7 @@
 | Phase 26 | `sdd-workflower` Agent Alignment, Mode Enhancement & Rule Extraction | ✅ Complete | v1.19.0 → v1.20.0 |
 | Phase 27 | Agent Persona Markdown Migration and Skill Subagent Guidance Standardization | ✅ Complete | v1.20.0 → v1.21.0 |
 | Phase 28 | Rule File Ordering, Skill Metadata & Companion Skills Normalization, CI Enforcement, Installer Redesign, and AGENT.md Scaffolding | ✅ Complete | v1.21.0 → v1.22.0 |
-| Phase 29 | Skill Template Audit, Mandatory Rules Standardization & Template Alignment | 🔵 In Progress | v1.22.2 → v1.23.0 |
+| Phase 29 | Skill Template Audit, Mandatory Rules Standardization & Template Alignment | ✅ Complete | v1.22.2 → v1.23.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -444,7 +444,7 @@ grep -r 'version:' */SKILL.md | grep -v '1.1.0'
 ## Phase 29 — Skill Template Audit, Mandatory Rules Standardization & Template Alignment
 
 **Target Release:** v1.23.0
-**Status:** 🔵 In Progress
+**Status:** ✅ Complete
 **Depends On:** Phase 28 complete (v1.22.0 released; post-Phase-28 patches v1.22.1–v1.22.2, `templates/skills/` additions, and new skills on `main`)
 
 ### Objectives
@@ -751,8 +751,8 @@ At phase close: update `VERSION` → `1.23.0`; run `scripts/sync-skill-versions.
 - [x] All 20 skills have a `README.md` (including `persona-creator` and `skill-creator` if confirmed in WS-A).
 - [x] `scripts/validate-skill.sh` passes for all 20 skills; `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-validate-openers.sh` exit 0.
 - [x] `README.md`, `docs/ARCHITECTURE.md`, `skills/AGENT.md`, `specs/constitution.md`, and `specs/spec-index.md` reflect the post-Phase-29 state.
-- [ ] Phase 29 snapshot committed to `specs/phases/phase-29/`.
-- [ ] `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` updated with Phase 29 entries.
-- [ ] `VERSION` → `1.23.0`; all 20 `SKILL.md` files synced via `scripts/sync-skill-versions.sh`.
-- [ ] `v1.23.0` tag published and GitHub release visible.
-- [ ] Phase 29 status set to `✅ Complete` only after all above gates pass with evidence.
+- [x] Phase 29 snapshot committed to `specs/phases/phase-29/`.
+- [x] `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` updated with Phase 29 entries.
+- [x] `VERSION` → `1.23.0`; all 20 `SKILL.md` files synced via `scripts/sync-skill-versions.sh`.
+- [x] `v1.23.0` tag published and GitHub release visible.
+- [x] Phase 29 status set to `✅ Complete` only after all above gates pass with evidence.

@@ -10,7 +10,7 @@ description: >
   ad-hoc commit-and-push request outside of a tracked task workflow.
 metadata:
   author: "Product Excellence Office"
-  version: "1.22.2"
+  version: "1.23.0"
   display_name: Quick Commit
   short_description: Stages miscellaneous changes, writes a conventional commit message, and pushes on any branch — advisory warning on protected branches.
   iconName: upload

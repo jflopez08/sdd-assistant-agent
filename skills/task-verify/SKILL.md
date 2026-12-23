@@ -7,7 +7,7 @@ description: >
   ensure nothing regressed.
 metadata:
   author: "Product Excellence Office"
-  version: "1.22.2"
+  version: "1.23.0"
   display_name: Task Verify
   short_description: Validates a completed task by running its Verification block and the broader test suite to catch regressions.
   iconName: checkmark

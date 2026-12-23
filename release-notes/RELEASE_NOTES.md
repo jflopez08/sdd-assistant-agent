@@ -1,8 +1,23 @@
-## [v1.22.2] - 2026-10-12
+## [v1.23.0] - 2026-12-23
+
+### Added
+- **`specs/t29-01-skill-template-audit.md`** — exhaustive 20-skill audit against `templates/skills/` (`SKILL.md`, `SKILL.core.md`, `SKILL.specialized.md`, `SKILL.minimal.md`, `skill-quality-checklist.md`, and `templates/skills/references/*`) with confirmed adoption scope matrix (`T29-01`, `T29-02`).
+- **`specs/decisions.md` (`DEC-P29-01`–`DEC-P29-03`)** — accepted ADRs resolving `quick-commit` delegation consistency, zero-exemption universal template adoption across all 20 skills, and flat `skills/<name>/` layout preservation (`T29-02`).
+- **`## ⚠️ Mandatory Rules` and `## Subagent Delegation`** — canonical `Rule | ❌ Never do this` table (including mandatory `ask_followup_question`) across all 20 `skills/*/SKILL.md` files, plus bold mandatory `spawn_subagent` offload row and `## Subagent Delegation` contract across all 13 `uses_subagents: true` skills (`T29-03`, `T29-04`, `T29-05`).
+- **18 new skill reference and README files** — authored 9 `references/troubleshooting.md`, 3 `references/companion-skills.md`, and 4 repo-adapted `references/file-output.md` guides (each with `## Contents`), plus `skills/persona-creator/README.md` and `skills/skill-creator/README.md` for 20/20 skill README parity (`T29-10`).
+- **5 extracted prose reference files** — relocated verbose reference material from `rust-qa`, `skill-creator`, `persona-creator`, `python-qa`, and `go-qa` into linked `references/*.md` files (`T29-07`).
+- **`scripts/validate-skill.sh` Checks 11–13** — enforced `## ⚠️ Mandatory Rules` + `ask_followup_question`, `## Subagent Delegation` / `spawn_subagent` consistency with `uses_subagents`, and `## Contents` TOCs across `references/*.md`; added `--dry-run` and conditional `--system-site-packages` PyYAML venv optimization across `validate-skill.sh`, `ci-lint.sh`, and `ci-validate.sh` (`T29-11`).
+- **`specs/phases/phase-29/`** — frozen Phase 29 snapshot (`plan.md`, `tasks.md`, `validation.md`, `notes.md`) and `specs/phases/README.md` update (`T29-15`).
 
 ### Fixed
-- **`modes/sdd-workflower.yaml`** — corrected rule file paths in operating rule 11 to the installed numbered filenames (`01-critical.md`, `02-code-style.md`, `03-testing.md`, `04-documentation.md`); the mode previously referenced unprefixed names that do not exist in `~/.bob/rules-sdd-workflower/` (`fix(modes)`, 2067a98).
+- **`skills/quick-commit/SKILL.md` & `references/subagent-guide.md`** — resolved `uses_subagents: true` / missing `spawn_subagent` mismatch per `DEC-P29-01` by integrating mandatory `quick-commit-agent` delegation and removing 6 `agent_personas/` path leaks (`T29-04`).
+- **Reference TOC anchor integrity** — converted 10 `## Table of Contents` headings to `## Contents` and fixed 3 broken `#anchor` links (727/727 TOC anchors verified valid) (`T29-09`).
+- **Companion table placement & portability** — resolved 9 broken `references/*.md` links in `github-cli`, moved `## Companion Skills and Agent Personas` to the bottom of `task-merge/SKILL.md`, and enforced zero tier-path or cross-directory links across all 20 skills (`T29-06`).
 
 ### Changed
-- **`VERSION`, `skills/*/SKILL.md`, `README.md`, `AGENT.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `install.sh`** — version references updated to 1.22.2 (`chore(release)`).
-- **`specs/`** — `plan.md`, `requirements.md`, `validation.md`, `spec-index.md` (SPEC-150), `constitution.md` (v1.10), and `tasks.md` updated for the v1.22.2 patch release; `rules/AGENT.md` now notes that new rule files must be registered in the mode YAML.
+- **Frontmatter, structure, and 500-line budget** — normalized frontmatter ordering, `## Operating Assumptions`, variant-specific sections (`SKILL.core.md` / `SKILL.specialized.md` / `SKILL.md`), and bottom `Companion Skills` tables across all 20 `SKILL.md` files; extracted excess prose across 5 skills (`rust-qa` 515→334L, `skill-creator` 504→329L, `persona-creator` 499→423L, `python-qa` 499→305L, `go-qa` 481→284L) so every `SKILL.md` is ≤ 500 lines (max 456L: `github-cli`) (`T29-06`, `T29-07`).
+- **All 13 `references/subagent-guide.md` files** — aligned structure, persona-name-only inventories, mandatory `When to Spawn` guidance, and max-2-attempts failure fallbacks with `templates/skills/references/subagent-guide.md`; `ci-validate-openers.sh` passes 6/6 self-test and 14/14 guides (`T29-08`).
+- **135/135 `references/*.md` `## Contents` TOCs** — updated 80 existing reference files (all 119 pre-existing plus 16 added in `T29-10`) so every reference guide carries a canonical `## Contents` TOC (`T29-09`, `T29-10`).
+- **CI validation & workflow trigger** — upgraded `scripts/validate-skill.sh` Check 9 to hard-fail, replaced the hardcoded 17-skill list in `scripts/ci-validate.sh` with dynamic 20-skill discovery, and added `scripts/**` path trigger to `.github/workflows/skill-lint.yml` (`T29-11`, `T29-12`).
+- **Governance & documentation refresh** — updated `specs/constitution.md` (v1.11), `skills/AGENT.md`, `AGENT.md`, `README.md`, `docs/ARCHITECTURE.md`, `specs/requirements.md` (`v1.23.0`), `specs/spec-index.md` (`SPEC-153`–`SPEC-157` Implemented), and `specs/risk-register.md` (`R-20`–`R-23` Mitigated) (`T29-13`, `T29-14`).
+- **`VERSION` & `skills/*/SKILL.md`** — bumped `VERSION` to `1.23.0` and synchronized `metadata.version: "1.23.0"` across all 20 `skills/*/SKILL.md` files via `scripts/sync-skill-versions.sh` (`T29-15`).

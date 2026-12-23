@@ -7,7 +7,7 @@ description: >
   and opens a PR against main/master.
 metadata:
   author: "Product Excellence Office"
-  version: "1.22.2"
+  version: "1.23.0"
   display_name: Task Commit
   short_description: Stages, commits, pushes, and opens a PR for a completed and verified task from tasks.md.
   iconName: commit

@@ -13,7 +13,7 @@ description: >-
   request to define a focused AI agent identity and behaviour.
 metadata:
   author: "Product Excellence Office"
-  version: "1.22.2"
+  version: "1.23.0"
   display_name: Persona Creator
   short_description: >-
     Guided workflow for designing and deploying agent personas as ~/.bob/agents/ .md files -
