@@ -16,7 +16,7 @@
     "should_trigger": true
   },
   {
-    "query": "Write an agent YAML file for a documentation assistant",
+    "query": "Write an agent Markdown file for a documentation assistant",
     "should_trigger": true
   },
   {
@@ -53,6 +53,18 @@
   },
   {
     "query": "Define a focused AI agent identity for a QRadar codebase explorer",
+    "should_trigger": true
+  },
+  {
+    "query": "Configure a custom Bob agent with groups, modelTier fast, maxTurns 15, and denyTools",
+    "should_trigger": true
+  },
+  {
+    "query": "Create a subagent that uses the skill group and allowTools to restrict built-in tools",
+    "should_trigger": true
+  },
+  {
+    "query": "Migrate my legacy agent frontmatter from tools to multi-line groups and Output Constraints",
     "should_trigger": true
   },
   {
