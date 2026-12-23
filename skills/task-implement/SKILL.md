@@ -24,6 +24,18 @@ metadata:
 
 Follow these steps every time a task from a `tasks.md` file must be implemented.
 
+---
+
+## ⚠️ Mandatory Rules
+
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| Verify all predecessor tasks in the **Dependencies** field are marked `[x]` before starting implementation. | Do not begin implementing a task while any dependency is incomplete. |
+| Keep edits minimal and strictly within the task's defined scope. | Do not modify or refactor files outside task scope without explicit confirmation. |
+
+---
+
 ## Step 1 — Locate and Read the Task
 
 1. If the user provided a task ID (e.g. `T3A-01`), use `grep` to find it in `specs/tasks.md`

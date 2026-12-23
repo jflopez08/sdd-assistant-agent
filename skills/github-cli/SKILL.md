@@ -29,6 +29,14 @@ Comprehensive reference for GitHub CLI (gh) - work seamlessly with GitHub from t
 
 **Version:** 2.85.0 (current as of January 2026)
 
+## ⚠️ Mandatory Rules
+
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| Confirm before destructive remote operations (`gh repo delete`, deleting remote branches or releases, or force merges with `--admin`). | Do not delete repositories, branches, or releases, or bypass protections with `--admin` without explicit confirmation. |
+| Keep authentication credentials confidential; pass tokens via environment variables or stdin without exposing their values. | Do not print, echo, log, or expose `GH_TOKEN` or auth token values in messages, files, or logs. |
+
 ## Quick Reference (Top 10 Commands)
 
 The most commonly used GitHub CLI commands for quick access:
@@ -399,3 +407,11 @@ gh help exit-codes
 - REST API: https://docs.github.com/en/rest
 - GraphQL API: https://docs.github.com/en/graphql
 - GitHub Status: https://www.githubstatus.com/
+
+---
+
+## Companion Skills and Agent Personas
+
+### Subagent Usage Patterns
+
+N/A — this skill runs entirely in the main context.

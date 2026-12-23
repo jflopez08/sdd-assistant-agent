@@ -31,6 +31,16 @@ rebase (`gh pr merge --rebase`).
 
 ---
 
+## ⚠️ Mandatory Rules
+
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| Stop and report whenever the review contains any ❌ blocking finding; require explicit confirmation before merging. | Do not merge a PR with ❌ blocking review findings or merge automatically without approval. |
+| Default to rebase merge (`gh pr merge --rebase`) after local rebase and `--force-with-lease`. | Do not squash-merge, fast-forward merge, or `--force` push without explicit user approval. |
+
+---
+
 ## Companion Skills and Agent Personas
 
 Use these skills and agent personas alongside `task-merge`. Activate the relevant skill for the pipeline phase noted — do not activate all at once. For full usage notes and example invocation patterns, see [`references/companion-skills.md`](references/companion-skills.md).

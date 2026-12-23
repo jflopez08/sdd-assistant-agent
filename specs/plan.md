@@ -742,10 +742,10 @@ At phase close: update `VERSION` → `1.23.0`; run `scripts/sync-skill-versions.
 
 - [x] `specs/t29-01-skill-template-audit.md` exists and audits all 20 skills in `skills/` against `templates/skills/`, explicitly detailing mandatory rules (`ask_followup_question`, `spawn_subagent`, `## Subagent Delegation`), file structure, `references/`, and recommended template variants.
 - [x] Confirmation gate completed for which skills receive full vs. targeted template alignment (including DEC-NEEDED-P29-01 and DEC-NEEDED-P29-02).
-- [ ] Every confirmed skill's `SKILL.md` contains the canonical `## ⚠️ Mandatory Rules` table with the mandatory `ask_followup_question` rule row.
-- [ ] Every confirmed `uses_subagents: true` skill's `SKILL.md` contains the bold mandatory `spawn_subagent` offload row in `## ⚠️ Mandatory Rules` and the canonical `## Subagent Delegation` section.
-- [ ] `quick-commit` `uses_subagents` / `spawn_subagent` mismatch is resolved cleanly.
-- [ ] Every `uses_subagents: false` skill contains no `spawn_subagent` calls in its `SKILL.md` body and documents `N/A — this skill runs entirely in the main context.`
+- [x] Every confirmed skill's `SKILL.md` contains the canonical `## ⚠️ Mandatory Rules` table with the mandatory `ask_followup_question` rule row.
+- [x] Every confirmed `uses_subagents: true` skill's `SKILL.md` contains the bold mandatory `spawn_subagent` offload row in `## ⚠️ Mandatory Rules` and the canonical `## Subagent Delegation` section.
+- [x] `quick-commit` `uses_subagents` / `spawn_subagent` mismatch is resolved cleanly.
+- [x] Every `uses_subagents: false` skill contains no `spawn_subagent` calls in its `SKILL.md` body and documents `N/A — this skill runs entirely in the main context.`
 - [ ] Every `SKILL.md` in `skills/` is ≤ 500 lines and satisfies the portability contract (no absolute paths, no tier-folder paths, no links outside the skill directory).
 - [ ] All confirmed skills' `references/subagent-guide.md`, `references/companion-skills.md`, `references/troubleshooting.md`, and `## Contents` TOCs meet `templates/skills/` standards.
 - [ ] All 20 skills have a `README.md` (including `persona-creator` and `skill-creator` if confirmed in WS-A).

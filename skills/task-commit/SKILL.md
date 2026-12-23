@@ -28,6 +28,16 @@ Follow these nine steps to commit and publish a completed, verified task from a 
 
 ---
 
+## ⚠️ Mandatory Rules
+
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| Commit only on a feature branch (e.g. `feature/<task-id>`) unless explicitly approved otherwise, and use conventional commit format (`<type>(<scope>): <imperative summary>`). | Do not commit directly to `main` without explicit approval or skip conventional commit format. |
+| Confirm `task-verify` passed and review `git diff --stat` and `git status` before staging and committing. | Do not commit unverified work, failing tests, secrets, or sensitive files. |
+
+---
+
 ## Step 1 — Ensure a Feature Branch Exists
 
 ```bash
