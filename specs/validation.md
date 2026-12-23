@@ -1,6 +1,72 @@
-# Validation — Phase 30
+# Validation — Phase 30: `persona-creator` → `subagent-creator` Rename, Bob Custom Agent Alignment & Persona CI Validation
 
-> Phase: Phase 30 | Status: 🔵 Pending
+**Phase:** 30 — `persona-creator` → `subagent-creator` Rename, Bob Custom Agent Alignment & Persona CI Validation
+**Status:** 🔵 Active
+**Target Tag:** v1.24.0
 
-## Acceptance Criteria
-<!-- Validation criteria will be added here as planning proceeds -->
+> **Phase 29 validation** is archived at [`specs/phases/phase-29/validation.md`](phases/phase-29/validation.md).
+
+---
+
+## Validation Gates
+
+### Workstream A — Rename `skills/persona-creator` → `skills/subagent-creator` & Reference Migration
+
+| Gate | Task | Required | Result | Evidence |
+|------|------|----------|--------|----------|
+| `skills/persona-creator/` is renamed to `skills/subagent-creator/` with zero internal `persona-creator` references | T30-01 | ✅ Yes | [ ] | `test -d skills/subagent-creator && test ! -d skills/persona-creator && test -z "$(grep -rn 'persona-creator' skills/subagent-creator/)"` |
+| Zero stale active references to `persona-creator` across repository (excluding frozen `specs/phases/`, `CHANGELOG.md`, `specs/decisions.md`, `specs/plan.md`, `RELEASE_NOTES.md`) | T30-02 | ✅ Yes | [ ] | `test -z "$(grep -rn 'persona-creator' --exclude-dir=.git --exclude-dir=phases --exclude='CHANGELOG.md' --exclude='decisions.md' --exclude='plan.md' --exclude='RELEASE_NOTES.md' .)"` |
+
+### Workstream B — Enhance & Align `skills/subagent-creator` with Official Bob Documentation
+
+| Gate | Task | Required | Result | Evidence |
+|------|------|----------|--------|----------|
+| Schema & validator decisions `DEC-P30-01` and `DEC-P30-02` recorded in `specs/decisions.md` | T30-03 | ✅ Yes | [ ] | `test "$(grep -c 'DEC-P30-0[12]' specs/decisions.md)" -ge 2` |
+| `skills/subagent-creator/` matches official IBM Bob docs: `groups:` (all 10 valid groups, no `browser`), all 7 optional frontmatter fields (`name`, `description`, `groups`, `modelTier`, `maxTurns`, `allowTools`, `denyTools`), multi-line YAML list rule, full `core-concepts/tools` catalogue, `## Output Constraints`, and runtime/invocation behavior | T30-04 | ✅ Yes | [ ] | `test -z "$(grep -rn 'browser' skills/subagent-creator/SKILL.md skills/subagent-creator/references/tooling-and-evals.md)" && test -z "$(grep -rn 'new_task' skills/subagent-creator/references/)"` |
+| `skills/subagent-creator/SKILL.md` stays ≤ 500 lines and passes `scripts/validate-skill.sh` | T30-04, T30-05 | ✅ Yes | [ ] | `test "$(wc -l < skills/subagent-creator/SKILL.md)" -le 500 && bash scripts/validate-skill.sh skills/subagent-creator` |
+| `skills/subagent-creator/scripts/` and `evals/` compile/parse cleanly and enforce/test the official Bob schema | T30-05 | ✅ Yes | [ ] | `python3 -m py_compile skills/subagent-creator/scripts/*.py && python3 -c 'import json; json.load(open("skills/subagent-creator/evals/evals.json")); json.load(open("skills/subagent-creator/evals/train.json"))'` |
+
+### Workstream C — Update All 13 `agent_personas/*.md` Files & Clarify Skill Usage
+
+| Gate | Task | Required | Result | Evidence |
+|------|------|----------|--------|----------|
+| `DEC-P30-03` (skill usage in `release-qa-reviewer.md` and `sdd-snapshot-agent.md`) recorded in `specs/decisions.md` | T30-06 | ✅ Yes | [ ] | `grep -q "DEC-P30-03" specs/decisions.md` |
+| All 13 `agent_personas/*.md` files use multi-line `groups:` (zero `tools:` keys), contain zero stale `external-references/` paths, and align `## Output Constraints` | T30-07, T30-08 | ✅ Yes | [ ] | `test -z "$(grep -rn '^tools:' agent_personas/*.md)" && test -z "$(grep -rn 'external-references/' agent_personas/*.md)"` |
+| Every skill-leveraging custom agent in `agent_personas/` includes `skill` in `groups:` and explicitly identifies the skill via `use_skill("<skill-name>")` in its body | T30-07, T30-08 | ✅ Yes | [ ] | Verified by `scripts/ci-validate-personas.sh` across all skill-leveraging personas |
+
+### Workstream D — Update `scripts/` & Add `.github/workflows/` Agent Persona Validation Workflow
+
+| Gate | Task | Required | Result | Evidence |
+|------|------|----------|--------|----------|
+| `scripts/validate_agent.py` matches `skills/subagent-creator/scripts/validate_agent.py` and passes all unit tests in `scripts/tests/test_validate_agent.py` | T30-09 | ✅ Yes | [ ] | `diff -u scripts/validate_agent.py skills/subagent-creator/scripts/validate_agent.py` and `unittest` pass in temp `pyyaml` venv |
+| `scripts/ci-validate-personas.sh` exists, is executable, is wired into `scripts/ci-test.sh`, and exits 0 across all 13 personas | T30-10 | ✅ Yes | [ ] | `test -x scripts/ci-validate-personas.sh && bash -n scripts/ci-validate-personas.sh && ./scripts/ci-validate-personas.sh` |
+| `.github/workflows/agent-persona-lint.yml` exists, is valid YAML, and triggers on PRs touching `agent_personas/**`, `scripts/`, or `skills/subagent-creator/**` | T30-11 | ✅ Yes | [ ] | `test -f .github/workflows/agent-persona-lint.yml` and YAML parse check |
+| Full local CI validation suite passes across all 20 skills and 13 personas | T30-11 | ✅ Yes | [ ] | `./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh && ./scripts/ci-validate-openers.sh --self-test && ./scripts/ci-validate-openers.sh && ./scripts/ci-test.sh all` and `validate-skill.sh` 20/20 |
+
+### Workstream E — Documentation & Governance Refresh
+
+| Gate | Task | Required | Result | Evidence |
+|------|------|----------|--------|----------|
+| `specs/constitution.md` and scoped `AGENTS.md` files (`AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`) reflect `subagent-creator`, Bob custom-agent schema, and `ci-validate-personas.sh` | T30-12 | ✅ Yes | [ ] | `grep -q "subagent-creator" specs/constitution.md AGENTS.md skills/AGENTS.md agent_personas/AGENTS.md && grep -q "ci-validate-personas.sh" AGENTS.md scripts/AGENTS.md` |
+| `README.md`, `docs/ARCHITECTURE.md`, `rules/04-documentation.md`, `specs/requirements.md`, `specs/spec-index.md`, and `specs/risk-register.md` reflect the post-Phase-30 state | T30-13 | ✅ Yes | [ ] | `grep -q "subagent-creator" README.md docs/ARCHITECTURE.md specs/requirements.md specs/spec-index.md && grep -q "agent-persona-lint.yml" README.md docs/ARCHITECTURE.md` |
+
+### Workstream F & Phase Governance — Pull Request, Release Rotation & `v1.24.0` Tag
+
+| Gate | Task | Required | Result | Evidence |
+|------|------|----------|--------|----------|
+| `VERSION` file reads `1.24.0` | T30-14 | ✅ Yes | [ ] | `test "$(cat VERSION)" = "1.24.0"` |
+| All 20 `SKILL.md` files show `metadata.version: "1.24.0"` | T30-14 | ✅ Yes | [ ] | `test -z "$(grep -L 'version: "1.24.0"' skills/*/SKILL.md)"` |
+| `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` contain `1.24.0` section (with `persona-creator` cleanup note) and pass validation | T30-14 | ✅ Yes | [ ] | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md` |
+| `specs/phases/phase-30/` snapshot contains frozen `plan.md`, `tasks.md`, `validation.md`, and `notes.md` with zero unchecked boxes | T30-14 | ✅ Yes | [ ] | `test -d specs/phases/phase-30 && test -z "$(grep -r -- '- \[ \]' specs/phases/phase-30/)"` |
+| Pull Request containing all Phase 30 changes created, all CI workflows (`skill-lint.yml`, `agent-persona-lint.yml`) green, and merged to `main` | T30-14 | ✅ Yes | [ ] | PR URL, CI run status, and merge commit SHA recorded at close |
+| `v1.24.0` tag created/pushed on `main` and GitHub release published | T30-14 | ✅ Yes | [ ] | Annotated tag `v1.24.0` and `.github/workflows/release.yml` release URL recorded at close |
+
+---
+
+## Merge Readiness Checklist
+
+- [ ] All required Phase 30 validation gates pass.
+- [ ] Phase 30 snapshot committed to `specs/phases/phase-30/`.
+- [ ] `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` updated with Phase 30 entries.
+- [ ] Phase 30 PR merged to `main` with all CI checks green.
+- [ ] `v1.24.0` tag published and GitHub release visible.
