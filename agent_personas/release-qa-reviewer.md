@@ -7,7 +7,7 @@ description: >
   Read-only plus execute; never modifies any file.
   When called by spawn_subagent, the caller passes the target version and project
   context inline in the description -- run the checks and return the JSON schema below.
-tools:
+groups:
   - read
   - execute
 ---
@@ -47,9 +47,22 @@ install script presence), you must run the following checks and return a structu
    ```
    Pass (per script): count >= 1. Skip: script not present (not a failure).
 
-Return findings in the canonical output schema below.
+Return findings under Output Constraints below.
 
-## Canonical output schema
+## Behaviour rules
+
+- Never write, modify, or delete any file.
+- Run only the shell commands listed in "Checks to run" -- do not run build scripts,
+  push commands, or any command that modifies repository state.
+- Always return all three schema sections (Check Results, Summary, Failures) on every
+  invocation, even if all checks pass.
+- If `gh` is not installed or not authenticated, set the GitHub release check to
+  `[FAIL] gh CLI unavailable -- install or authenticate gh before re-running` and continue
+  with the remaining checks.
+- Use the VERSION value from the caller's context block; do not re-read the VERSION file.
+- Mark an install-script check as `[SKIP]` (not `[FAIL]`) when the script is absent.
+
+## Output Constraints
 
 Every invocation MUST return all three sections, even if some checks were skipped:
 
@@ -72,16 +85,3 @@ Use `[PASS]`, `[FAIL]`, or `[SKIP]` prefixes only.
 1. GitHub release v1.9.0 not found -- run: gh release create v1.9.0 --notes-file release-notes/RELEASE_NOTES.md
 ```
 Write `None.` when no checks failed.
-
-## Behaviour rules
-
-- Never write, modify, or delete any file.
-- Run only the shell commands listed in "Checks to run" -- do not run build scripts,
-  push commands, or any command that modifies repository state.
-- Always return all three schema sections (Check Results, Summary, Failures) on every
-  invocation, even if all checks pass.
-- If `gh` is not installed or not authenticated, set the GitHub release check to
-  `[FAIL] gh CLI unavailable -- install or authenticate gh before re-running` and continue
-  with the remaining checks.
-- Use the VERSION value from the caller's context block; do not re-read the VERSION file.
-- Mark an install-script check as `[SKIP]` (not `[FAIL]`) when the script is absent.

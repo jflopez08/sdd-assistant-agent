@@ -3594,4 +3594,4 @@ Keep both `release-qa-reviewer.md` and `sdd-snapshot-agent.md` **standalone** wi
 ### Verification & Exit Gates
 
 - [x] Audited release-qa-reviewer.md, sdd-snapshot-agent.md, and calling skills; decision recorded (T30-06)
-- [ ] release-qa-reviewer.md and sdd-snapshot-agent.md migrated to standalone multi-line groups per DEC-P30-03 (T30-08)
+- [x] release-qa-reviewer.md and sdd-snapshot-agent.md migrated to standalone multi-line groups per DEC-P30-03 (T30-08)
