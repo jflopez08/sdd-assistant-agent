@@ -4,26 +4,75 @@ Full dispatch patterns, result-merging rules, and failure modes for parallel QA 
 
 ---
 
-## When to Spawn
+## Contents
 
-Spawn parallel QA runners at **Step 4 (test suite)** when the project has independent test targets that do not share state. Each runner occupies a separate subagent so all suites run concurrently.
-
-**Spawn conditions:**
-- Project has two or more independent toolchains (e.g., Go + Python, Rust + linting).
-- Unit tests and static analysis tools are isolated and do not bind shared ports or write to the same fixture.
-- The main context is large and offloading QA output preserves token budget.
-
-**Do not parallelize when:**
-- Suites share a database, port, or output directory.
-- One suite must build or migrate state that another suite consumes.
-
-See [`parallel-verification.md`](parallel-verification.md) for the full decision guide.
+- [Persona inventory](#persona-inventory)
+- [Required opener format](#required-opener-format)
+- [Validation](#validation)
+- [`go-qa-runner`](#go-qa-runner)
+- [`python-qa-runner`](#python-qa-runner)
+- [`rust-qa-runner`](#rust-qa-runner)
+- [Merging results](#merging-results)
+- [Fail-fast vs collect-all](#fail-fast-vs-collect-all)
+- [Failure modes](#failure-modes)
 
 ---
 
-## Dispatch Pattern
+## Persona inventory
 
-Spawn all applicable runners in the **same turn** (parallel, not sequential):
+Personas are referenced **by name only**.
+
+| Persona | Role | Access | Typical use |
+|---------|------|--------|-------------|
+| `go-qa-runner` | Headless Go QA runner | Execute-only (read-only on source) | Run Go test and `go vet` checks in parallel at Step 4 for `go.mod` projects |
+| `python-qa-runner` | Headless Python QA runner | Execute-only (read-only on source) | Run `pytest`, `ruff`, and `mypy` checks in parallel at Step 4 for Python projects |
+| `rust-qa-runner` | Headless Rust QA runner | Execute-only (read-only on source) | Run `cargo test`, `clippy`, and `fmt --check` in parallel at Step 4 for `Cargo.toml` projects |
+
+---
+
+## Required opener format
+
+The first non-blank line of every `spawn_subagent` `description` block must be exactly one of:
+
+```text
+**Act as the <persona-name> agent persona.**
+Act as the <persona-name> agent persona.
+```
+
+- `<persona-name>` is lowercase letters, digits, and hyphens, starting with a letter
+  (regex fragment: `[a-z][a-z0-9-]+`).
+- The sentence ends with a period; nothing else may share the line.
+- The named persona must exist as a persona definition file in the `agent_personas` directory.
+
+---
+
+## Validation
+
+Two scripts enforce the opener rules. Run both before committing changes to this guide.
+
+| Script | What it checks |
+|--------|----------------|
+| `scripts/validate-skill.sh` (check 10) | Every `description` block in the skill's `references/subagent-guide.md` starts with the canonical opener and names an existing persona |
+| `scripts/ci-validate-openers.sh` | The same opener rule, swept across every `subagent-guide.md` under `skills/` (used in CI) |
+
+A guide whose body is only the line `Not applicable` is skipped by both scripts.
+
+```bash
+./scripts/validate-skill.sh skills/task-verify
+./scripts/ci-validate-openers.sh
+```
+
+---
+
+## `go-qa-runner`
+
+Runs Go quality checks headlessly as the Go lane during Step 4 parallel verification. Spawn all applicable runners in the **same turn** (parallel, not sequential). See [`parallel-verification.md`](parallel-verification.md) for the full decision guide (do not parallelize when suites share a database, port, or output directory, or when one suite depends on state produced by another).
+
+### When to Spawn
+
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when running Step 4 QA test and lint checks for a project containing `go.mod`. Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
+
+### Call Pattern
 
 ```javascript
 // Go project — spawn unit and lint in parallel
@@ -40,7 +89,29 @@ spawn_subagent({
     Do NOT modify any source file. Do NOT run git commands.
   `
 })
+```
 
+### Variables to Populate Before Calling
+
+| Variable | Source |
+|----------|--------|
+| `repositoryPath` | Workspace root (e.g. `.` or absolute path) |
+
+Scope is always `"all"` unless the task's Verification block specifies a narrower check. For the full schema, see [`../go-qa/references/subagent-guide.md`](../go-qa/references/subagent-guide.md).
+
+---
+
+## `python-qa-runner`
+
+Runs Python quality checks headlessly as the Python lane during Step 4 parallel verification. Spawn alongside other applicable runners in the **same turn**.
+
+### When to Spawn
+
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when running Step 4 QA test, lint, and type checks for a project containing `pyproject.toml`, `setup.py`, or `setup.cfg`. Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
+
+### Call Pattern
+
+```javascript
 // Python project — spawn alongside go-qa-runner in the same turn
 spawn_subagent({
   name: "general",
@@ -57,24 +128,54 @@ spawn_subagent({
 })
 ```
 
-For the full call patterns and output schemas for each runner, see the runner's own skill guide:
-- Go: [`../go-qa/references/subagent-guide.md`](../go-qa/references/subagent-guide.md)
-- Rust: [`../rust-qa/references/subagent-guide.md`](../rust-qa/references/subagent-guide.md)
-- Python: [`../python-qa/references/subagent-guide.md`](../python-qa/references/subagent-guide.md)
-
----
-
-## Variables to Populate Before Calling
+### Variables to Populate Before Calling
 
 | Variable | Source |
 |----------|--------|
 | `repositoryPath` | Workspace root (e.g. `.` or absolute path) |
 
-Scope is always `"all"` unless the task's Verification block specifies a narrower check.
+Scope is always `"all"` unless the task's Verification block specifies a narrower check. For the full schema, see [`../python-qa/references/subagent-guide.md`](../python-qa/references/subagent-guide.md).
 
 ---
 
-## Merging Results
+## `rust-qa-runner`
+
+Runs Rust quality checks headlessly as the Rust lane during Step 4 parallel verification. Spawn alongside other applicable runners in the **same turn**.
+
+### When to Spawn
+
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when running Step 4 QA test, clippy, and format checks for a project containing `Cargo.toml`. Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
+
+### Call Pattern
+
+```javascript
+// Rust project — spawn alongside other applicable runners in the same turn
+spawn_subagent({
+  name: "general",
+  description: `
+    **Act as the rust-qa-runner agent persona.**
+
+    Run Rust quality checks in the repository at: ${repositoryPath}
+    Scope: all
+
+    Run cargo test --all-features, cargo clippy --all-targets --all-features -- -D warnings, and cargo fmt --all -- --check
+    Return a JSON result with persona, scope, test_result, clippy_result, fmt_result, coverage, unsafe_usage, blocking_issues, and summary.
+    Do NOT modify any source file. Do NOT run git commands.
+  `
+})
+```
+
+### Variables to Populate Before Calling
+
+| Variable | Source |
+|----------|--------|
+| `repositoryPath` | Workspace root (e.g. `.` or absolute path) |
+
+Scope is always `"all"` unless the task's Verification block specifies a narrower check. For the full schema, see [`../rust-qa/references/subagent-guide.md`](../rust-qa/references/subagent-guide.md).
+
+---
+
+## Merging results
 
 After all subagents return, merge their results into one report:
 
@@ -96,7 +197,7 @@ Overall: FAIL — 1 suite failed, 1 suite was not run
 
 ---
 
-## Fail-Fast vs Collect-All
+## Fail-fast vs collect-all
 
 | Policy | Use when |
 |--------|----------|
@@ -107,7 +208,7 @@ See [`parallel-verification.md`](parallel-verification.md) for the complete fail
 
 ---
 
-## Failure Modes
+## Failure modes
 
 | Failure | Recovery |
 |---------|----------|

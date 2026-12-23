@@ -1,22 +1,71 @@
 # Subagent Guide — `python-qa`
 
-Full call pattern, scope table, output schema, and failure modes for the `python-qa-runner` persona. Orchestrating skills (such as `task-verify`) spawn this persona to run Python quality checks headlessly in parallel with other toolchain runners.
+Full call pattern, scope table, output schema, and failure modes for the `python-qa-runner` persona. Orchestrating skills (such as `task-verify`) and `python-qa` spawn this persona to run Python quality checks headlessly in parallel with other toolchain runners.
 
 ---
 
-## When to Spawn
+## Contents
 
-Spawn `python-qa-runner` at **Step 4 (test suite)** of `task-verify` (or any orchestrating skill's QA step) when:
-
-- The project root contains a `pyproject.toml`, `setup.py`, or `setup.cfg` file.
-- Independent test targets are running in parallel — `python-qa-runner` is the Python lane.
-- The main context is large and offloading QA output reduces noise.
-
-Do not spawn for ≤ 2 simple commands in an otherwise small context; run them inline instead.
+- [Persona inventory](#persona-inventory)
+- [Required opener format](#required-opener-format)
+- [Validation](#validation)
+- [`python-qa-runner`](#python-qa-runner)
 
 ---
 
-## Call Pattern
+## Persona inventory
+
+Personas are referenced **by name only**.
+
+| Persona | Role | Access | Typical use |
+|---------|------|--------|-------------|
+| `python-qa-runner` | Headless Python QA runner | Execute-only (read-only on source) | Run `pytest`, `ruff`/`flake8`, and `mypy` checks and return a structured JSON report |
+
+---
+
+## Required opener format
+
+The first non-blank line of every `spawn_subagent` `description` block must be exactly one of:
+
+```text
+**Act as the <persona-name> agent persona.**
+Act as the <persona-name> agent persona.
+```
+
+- `<persona-name>` is lowercase letters, digits, and hyphens, starting with a letter
+  (regex fragment: `[a-z][a-z0-9-]+`).
+- The sentence ends with a period; nothing else may share the line.
+- The named persona must exist as a persona definition file in the `agent_personas` directory.
+
+---
+
+## Validation
+
+Two scripts enforce the opener rules. Run both before committing changes to this guide.
+
+| Script | What it checks |
+|--------|----------------|
+| `scripts/validate-skill.sh` (check 10) | Every `description` block in the skill's `references/subagent-guide.md` starts with the canonical opener and names an existing persona |
+| `scripts/ci-validate-openers.sh` | The same opener rule, swept across every `subagent-guide.md` under `skills/` (used in CI) |
+
+A guide whose body is only the line `Not applicable` is skipped by both scripts.
+
+```bash
+./scripts/validate-skill.sh skills/python-qa
+./scripts/ci-validate-openers.sh
+```
+
+---
+
+## `python-qa-runner`
+
+Runs Python unit tests, linting, and type checks headlessly against a Python project and returns a structured JSON QA report without modifying source files.
+
+### When to Spawn
+
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when running Python test, lint, type, or format checks for a repository containing `pyproject.toml`, `setup.py`, or `setup.cfg` (including Step 4 of `task-verify` or any orchestrating skill's QA step). Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
+
+### Call Pattern
 
 ```javascript
 spawn_subagent({
@@ -61,18 +110,14 @@ spawn_subagent({
 })
 ```
 
----
-
-## Variables to Populate Before Calling
+### Variables to Populate Before Calling
 
 | Variable | Source |
 |----------|--------|
 | `repositoryPath` | Workspace root (e.g. `.` or absolute path) |
 | `scope` | One of: `"unit"`, `"lint"`, `"type"`, `"all"` |
 
----
-
-## Expected Output Schema
+### Expected Output Schema
 
 | Field | Meaning |
 |-------|---------|
@@ -86,9 +131,7 @@ spawn_subagent({
 | `blocking_issues` | Array of strings describing anything that prevented a check from running |
 | `summary` | Human-readable one-line outcome |
 
----
-
-## Failure Modes
+### Failure Modes
 
 | Failure | Recovery |
 |---------|----------|

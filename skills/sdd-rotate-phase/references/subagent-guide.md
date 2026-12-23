@@ -1,16 +1,75 @@
 # Subagent Guide — `sdd-rotate-phase`
 
-This document contains the full `sdd-snapshot-agent` call pattern, variable table, output schema, verification script, and failure-mode guidance for use during Step 3 of the phase rotation workflow.
+Full call patterns, variable tables, output schemas, verification scripts, and failure modes for the `sdd-snapshot-agent`, `git-workflows-runner`, and `gh-workflows-runner` personas used during phase rotation workflows.
 
 ---
 
-## When to Spawn
+## Contents
 
-Spawn `sdd-snapshot-agent` during **Step 3 — Create Phase Snapshot** when all four snapshot files need to be written at once. This keeps the main context free for CHANGELOG updates, root file clearing, and git operations.
+- [Persona inventory](#persona-inventory)
+- [Required opener format](#required-opener-format)
+- [Validation](#validation)
+- [`sdd-snapshot-agent`](#sdd-snapshot-agent)
+- [`git-workflows-runner`](#git-workflows-runner)
+- [`gh-workflows-runner`](#gh-workflows-runner)
 
 ---
 
-## Call Pattern
+## Persona inventory
+
+Personas are referenced **by name only**.
+
+| Persona | Role | Access | Typical use |
+|---------|------|--------|-------------|
+| `sdd-snapshot-agent` | SDD phase snapshot specialist | Read and edit (`specs/phases/phase-XX/` only) | Write the four frozen snapshot files at Step 3 |
+| `git-workflows-runner` | Local Git workflows runner | Execute and read | Stage, commit, tag, and push rotation changes at Step 5 |
+| `gh-workflows-runner` | GitHub remote workflows runner | Execute and read | Open the rotation PR and watch CI checks after push |
+
+---
+
+## Required opener format
+
+The first non-blank line of every `spawn_subagent` `description` block must be exactly one of:
+
+```text
+**Act as the <persona-name> agent persona.**
+Act as the <persona-name> agent persona.
+```
+
+- `<persona-name>` is lowercase letters, digits, and hyphens, starting with a letter
+  (regex fragment: `[a-z][a-z0-9-]+`).
+- The sentence ends with a period; nothing else may share the line.
+- The named persona must exist as a persona definition file in the `agent_personas` directory.
+
+---
+
+## Validation
+
+Two scripts enforce the opener rules. Run both before committing changes to this guide.
+
+| Script | What it checks |
+|--------|----------------|
+| `scripts/validate-skill.sh` (check 10) | Every `description` block in the skill's `references/subagent-guide.md` starts with the canonical opener and names an existing persona |
+| `scripts/ci-validate-openers.sh` | The same opener rule, swept across every `subagent-guide.md` under `skills/` (used in CI) |
+
+A guide whose body is only the line `Not applicable` is skipped by both scripts.
+
+```bash
+./scripts/validate-skill.sh skills/sdd-rotate-phase
+./scripts/ci-validate-openers.sh
+```
+
+---
+
+## `sdd-snapshot-agent`
+
+Writes all four frozen snapshot files (`plan.md`, `tasks.md`, `validation.md`, `notes.md`) into `specs/phases/phase-XX/` during Step 3, keeping the main context free for CHANGELOG updates, root file clearing, and git operations.
+
+### When to Spawn
+
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when writing the four phase snapshot files at Step 3 — Create Phase Snapshot. Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
+
+### Call Pattern
 
 ```javascript
 spawn_subagent({
@@ -62,9 +121,7 @@ spawn_subagent({
 })
 ```
 
----
-
-## Variables to Populate Before Calling
+### Variables to Populate Before Calling
 
 | Variable | Source |
 |----------|--------|
@@ -78,9 +135,7 @@ spawn_subagent({
 | `risksDiscovered` | New risks surfaced during the phase, or `"None"` |
 | `carryoverItems` | Incomplete tasks carried to next phase, or `"None"` |
 
----
-
-## Verification After Return
+### Verification After Return
 
 ```bash
 for f in specs/phases/phase-${PHASE_NUM}/plan.md \
@@ -91,9 +146,7 @@ for f in specs/phases/phase-${PHASE_NUM}/plan.md \
 done
 ```
 
----
-
-## Failure Modes
+### Failure Modes
 
 If any file is missing or empty: check `warnings` in the returned JSON, then write the missing file inline — do not re-spawn the subagent for a single missing file.
 
@@ -106,8 +159,7 @@ rotation workflow, keeping Git output out of the main rotation context.
 
 ### When to Spawn
 
-Spawn when the parent context is already large and the local git sequence (stage → commit →
-tag → push) should be delegated to a focused runner.
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when executing the local Git sequence (stage → commit → tag → push) at Step 5 of `sdd-rotate-phase`. Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
 
 ### Call Pattern
 
@@ -152,8 +204,7 @@ confirms a successful push, so the parent context stays free.
 
 ### When to Spawn
 
-Spawn immediately after a successful push when a PR needs to be opened and/or CI status
-needs to be polled.
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when opening a PR or polling CI status via `gh` immediately after a successful rotation push. Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
 
 ### Call Pattern
 

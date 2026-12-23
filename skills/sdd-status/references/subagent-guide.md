@@ -1,16 +1,77 @@
 # Subagent Guide — `sdd-status`
 
-Full call pattern, input/output contract, and merge guidance for the `sdd-status-analyzer` persona.
+Full call patterns, input/output contracts, variable tables, and merge guidance for the `sdd-status-analyzer`, `git-workflows-runner`, `gh-workflows-runner`, and `quick-commit-agent` personas used by `sdd-status`.
 
 ---
 
-## When to Spawn
+## Contents
 
-Spawn `sdd-status-analyzer` when `specs/tasks.md` has **> 30 tasks** and reading it inline would inflate the main context with task-list noise.
+- [Persona inventory](#persona-inventory)
+- [Required opener format](#required-opener-format)
+- [Validation](#validation)
+- [`sdd-status-analyzer`](#sdd-status-analyzer)
+- [`git-workflows-runner`](#git-workflows-runner)
+- [`gh-workflows-runner`](#gh-workflows-runner)
+- [`quick-commit-agent`](#quick-commit-agent)
 
 ---
 
-## Call Pattern
+## Persona inventory
+
+Personas are referenced **by name only**.
+
+| Persona | Role | Access | Typical use |
+|---------|------|--------|-------------|
+| `sdd-status-analyzer` | SDD progress analyst | Read-only | Summarize `specs/tasks.md` (> 30 tasks) into JSON counts and plain-text summary |
+| `git-workflows-runner` | Local Git workflows runner | Execute and read | Run `commit-lint` or `pre-merge` audits before a status checkpoint commit |
+| `gh-workflows-runner` | GitHub remote workflows runner | Execute and read | Poll PR checks and remote repository health after a status push |
+| `quick-commit-agent` | Headless commit-and-push delegate | Execute-only | Stage, commit, and push multi-file status checkpoints when context isolation is required |
+
+---
+
+## Required opener format
+
+The first non-blank line of every `spawn_subagent` `description` block must be exactly one of:
+
+```text
+**Act as the <persona-name> agent persona.**
+Act as the <persona-name> agent persona.
+```
+
+- `<persona-name>` is lowercase letters, digits, and hyphens, starting with a letter
+  (regex fragment: `[a-z][a-z0-9-]+`).
+- The sentence ends with a period; nothing else may share the line.
+- The named persona must exist as a persona definition file in the `agent_personas` directory.
+
+---
+
+## Validation
+
+Two scripts enforce the opener rules. Run both before committing changes to this guide.
+
+| Script | What it checks |
+|--------|----------------|
+| `scripts/validate-skill.sh` (check 10) | Every `description` block in the skill's `references/subagent-guide.md` starts with the canonical opener and names an existing persona |
+| `scripts/ci-validate-openers.sh` | The same opener rule, swept across every `subagent-guide.md` under `skills/` (used in CI) |
+
+A guide whose body is only the line `Not applicable` is skipped by both scripts.
+
+```bash
+./scripts/validate-skill.sh skills/sdd-status
+./scripts/ci-validate-openers.sh
+```
+
+---
+
+## `sdd-status-analyzer`
+
+Reads `specs/tasks.md` and returns a structured JSON task breakdown plus a plain-text summary block for status reports.
+
+### When to Spawn
+
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when `specs/tasks.md` has **> 30 tasks** and reading it inline would inflate the main context with task-list noise. Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
+
+### Call Pattern
 
 ```javascript
 spawn_subagent({
@@ -47,9 +108,7 @@ spawn_subagent({
 })
 ```
 
----
-
-## Merging the Result
+### Merging the Result
 
 Use the subagent's JSON array to determine which tasks to mark `[-]` or `[x]` in `specs/tasks.md`. Use its plain-text summary as the `Phase:` line in the Step 4 report.
 
@@ -62,8 +121,7 @@ checkpoint so Git output does not pollute the main status context.
 
 ### When to Spawn
 
-Spawn when detached validation or automated staging analysis is preferred over inline execution.
-For routine standard status commits, execute `git add / git commit / git push` inline.
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when running local Git audits (`commit-lint` or `pre-merge`) during a status checkpoint. Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
 
 ### Call Pattern
 
@@ -115,7 +173,7 @@ push so the main context stays focused on report content.
 
 ### When to Spawn
 
-Spawn when asynchronous PR monitoring or structured reporting is required after a status push.
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when performing asynchronous PR monitoring or structured remote repository health reporting after a status push. Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
 
 ### Call Pattern
 
@@ -162,9 +220,7 @@ automated handling of multi-file status checkpoints is needed.
 
 ### When to Spawn
 
-Per DEC-031: in standard flows, `sdd-status` executes `git add`, `git commit`, `git push`
-inline. Delegate to `quick-commit-agent` only when context isolation is required or when
-automating multi-file checkpoint commits.
+Delegation is mandatory: ALWAYS spawn this persona through `spawn_subagent` when executing multi-file status checkpoint commits requiring context isolation (per `DEC-031`, routine single-step status commits may execute inline when this condition does not apply). Do not do this work inline on the parent thread. Inline execution is permitted only as the failure fallback: the persona is not installed, or the subagent failed or returned a malformed result twice. In that case, report the failure and its reason to the user. Never make a third attempt.
 
 ### Call Pattern
 
