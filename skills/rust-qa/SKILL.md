@@ -8,7 +8,7 @@ description: >-
   "configure rustfmt", "add criterion benchmarks", "check unsafe code", or "Rust coverage".
 metadata:
   author: "Product Excellence Office"
-  version: "1.23.0"
+  version: "1.24.0"
   display_name: Rust QA
   short_description: Comprehensive Rust QA — cargo test, clippy, rustfmt, criterion benchmarks, property tests, and CI/CD integration.
   iconName: checkmark

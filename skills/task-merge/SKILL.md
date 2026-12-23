@@ -7,7 +7,7 @@ description: >
   alignment, then merges via rebase onto main if approved.
 metadata:
   author: "Product Excellence Office"
-  version: "1.23.0"
+  version: "1.24.0"
   display_name: Task Merge
   short_description: Reviews a feature branch PR for quality and security, then merges it into main via rebase.
   iconName: merge

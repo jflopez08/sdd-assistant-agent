@@ -7,7 +7,7 @@ description: >-
   release tag". Also use after /release-prepare has produced release-notes/RELEASE_NOTES.md.
 metadata:
   author: "Product Excellence Office"
-  version: "1.23.0"
+  version: "1.24.0"
   display_name: Release Publish
   short_description: Executes the full release pipeline — git tag, build, package, GitHub release, and changelog update — using build-release.sh when available.
   iconName: deploy

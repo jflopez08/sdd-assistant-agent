@@ -10,7 +10,7 @@ description: >-
   gists, codespaces, organizations, extensions, and all gh CLI operations.
 metadata:
   author: "Product Excellence Office"
-  version: "1.23.0"
+  version: "1.24.0"
   display_name: GitHub CLI
   short_description: GitHub CLI (gh) reference for repositories, PRs, issues, workflows, and all GitHub operations.
   iconName: github
