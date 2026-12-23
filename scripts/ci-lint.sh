@@ -89,8 +89,10 @@ main() {
     trap 'rm -rf "${venv_dir:-}"' EXIT
 
     log_info "Setting up Python virtual environment for YAML validation..."
-    python3 -m venv "${venv_dir}" >/dev/null 2>&1
-    "${venv_dir}/bin/pip" install --quiet pyyaml >/dev/null 2>&1
+    python3 -m venv --system-site-packages "${venv_dir}" >/dev/null 2>&1
+    if ! "${venv_dir}/bin/python3" -c "import yaml" >/dev/null 2>&1; then
+        "${venv_dir}/bin/pip" install --quiet pyyaml >/dev/null 2>&1
+    fi
     log_info "Virtual environment ready."
     echo ""
 

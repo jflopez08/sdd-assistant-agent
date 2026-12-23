@@ -11,14 +11,21 @@
 #   6. metadata.uses_subagents field is present
 #   7. metadata.uses_subagents is a native YAML boolean (not a quoted string)
 #   8. If uses_subagents: true, references/subagent-guide.md must exist
-#   9. If uses_subagents: false, warn if spawn_subagent appears in the SKILL.md body
+#   9. If uses_subagents: false, fail if "## Subagent Delegation" or spawn_subagent appears in the SKILL.md body
 #  10. If references/subagent-guide.md exists, validate canonical opener in every description block
+#  11. SKILL.md body contains "## ⚠️ Mandatory Rules" and "ask_followup_question"
+#  12. If uses_subagents: true, SKILL.md body contains "## Subagent Delegation", "YOU MUST ALWAYS OFFLOAD AND DELEGATE", and "spawn_subagent"
+#  13. Every references/*.md file (unless it contains a standalone "Not applicable" line) has a "^## Contents" heading
 #
 # Usage:
-#   ./scripts/validate-skill.sh <skill-directory>
+#   ./scripts/validate-skill.sh [--dry-run] <skill-directory>
+#
+# Flags:
+#   --dry-run   Validate only; do not mutate anything (default behaviour — flag is a no-op but supported)
 #
 # Examples:
 #   ./scripts/validate-skill.sh sdd-docs
+#   ./scripts/validate-skill.sh --dry-run skills/sdd-docs
 #   ./scripts/validate-skill.sh /path/to/some-skill
 #
 # Exit codes:
@@ -28,7 +35,6 @@
 # Output format (stdout):
 #   PASS: sdd-docs
 #   FAIL: bad-skill — SKILL.md not found
-#   WARN: bad-skill — uses_subagents: false but spawn_subagent found in body
 #
 
 set -euo pipefail
@@ -39,12 +45,28 @@ RED='\033[0;31m'
 NC='\033[0m'
 
 # ─── Args ────────────────────────────────────────────────────────────────────
-if [ $# -ne 1 ]; then
-    echo "Usage: $0 <skill-directory>" >&2
+POSITIONAL_ARGS=()
+for arg in "$@"; do
+    case "${arg}" in
+        --dry-run)
+            ;; # supported; validate-only is already the default behaviour
+        -*)
+            echo "Unknown option: ${arg}" >&2
+            echo "Usage: $0 [--dry-run] <skill-directory>" >&2
+            exit 1
+            ;;
+        *)
+            POSITIONAL_ARGS+=("${arg}")
+            ;;
+    esac
+done
+
+if [ "${#POSITIONAL_ARGS[@]}" -ne 1 ]; then
+    echo "Usage: $0 [--dry-run] <skill-directory>" >&2
     exit 1
 fi
 
-SKILL_DIR="${1%/}"   # strip trailing slash
+SKILL_DIR="${POSITIONAL_ARGS[0]%/}"   # strip trailing slash
 
 # Derive a short label for messages (basename)
 SKILL_LABEL="$(basename "${SKILL_DIR}")"
@@ -101,8 +123,10 @@ fi
 VENV_DIR=$(mktemp -d)
 trap 'rm -rf "${VENV_DIR:-}"' EXIT
 
-python3 -m venv "${VENV_DIR}" >/dev/null 2>&1
-"${VENV_DIR}/bin/pip" install --quiet pyyaml >/dev/null 2>&1
+python3 -m venv --system-site-packages "${VENV_DIR}" >/dev/null 2>&1
+if ! "${VENV_DIR}/bin/python3" -c "import yaml" >/dev/null 2>&1; then
+    "${VENV_DIR}/bin/pip" install --quiet pyyaml >/dev/null 2>&1
+fi
 
 YAML_RESULT=""
 YAML_EXIT=0
@@ -200,12 +224,16 @@ if [ "${USES_SUBAGENTS}" = "true" ] && [ ! -f "${SKILL_DIR}/references/subagent-
     fail "uses_subagents: true but references/subagent-guide.md not found"
 fi
 
-# ─── Check 9: uses_subagents: false → warn if spawn_subagent in body ──────────
+# Extract SKILL.md body (everything after the closing --- of frontmatter)
+BODY=$(awk 'BEGIN{n=0} /^---$/{n++; if(n==2){found=1; next}} found{print}' "${SKILL_MD}")
+
+# ─── Check 9: uses_subagents: false → forbid delegation section/spawn_subagent ─
 if [ "${USES_SUBAGENTS}" = "false" ]; then
-    # Extract body (everything after the closing --- of frontmatter)
-    BODY=$(awk 'BEGIN{n=0} /^---$/{n++; if(n==2){found=1; next}} found{print}' "${SKILL_MD}")
-    if echo "${BODY}" | grep -q "spawn_subagent"; then
-        warn "uses_subagents: false but spawn_subagent found in body (mismatch)"
+    if grep -qF "## Subagent Delegation" <<<"${BODY}"; then
+        fail "uses_subagents: false but '## Subagent Delegation' found in SKILL.md body"
+    fi
+    if grep -qF "spawn_subagent" <<<"${BODY}"; then
+        fail "uses_subagents: false but 'spawn_subagent' found in SKILL.md body"
     fi
 fi
 
@@ -272,6 +300,55 @@ OPENER_PYEOF
     if [ "${OPENER_EXIT}" -ne 0 ]; then
         fail "subagent-guide.md opener check: ${OPENER_RESULT}"
     fi
+fi
+
+# ─── Check 11: Mandatory Rules section & ask_followup_question ───────────────
+if ! grep -qF "## ⚠️ Mandatory Rules" <<<"${BODY}"; then
+    fail "SKILL.md body missing required '## ⚠️ Mandatory Rules' section"
+fi
+if ! grep -qF "ask_followup_question" <<<"${BODY}"; then
+    fail "SKILL.md body missing required 'ask_followup_question' reference"
+fi
+
+# ─── Check 12: uses_subagents: true → delegation contract in body ────────────
+if [ "${USES_SUBAGENTS}" = "true" ]; then
+    if ! grep -qF "## Subagent Delegation" <<<"${BODY}"; then
+        fail "uses_subagents: true but SKILL.md body missing '## Subagent Delegation' section"
+    fi
+    if ! grep -qF "YOU MUST ALWAYS OFFLOAD AND DELEGATE" <<<"${BODY}"; then
+        fail "uses_subagents: true but SKILL.md body missing 'YOU MUST ALWAYS OFFLOAD AND DELEGATE'"
+    fi
+    if ! grep -qF "spawn_subagent" <<<"${BODY}"; then
+        fail "uses_subagents: true but SKILL.md body missing 'spawn_subagent'"
+    fi
+fi
+
+# ─── Check 13: references/*.md must have '## Contents' TOC ──────────────────
+CONTENTS_RESULT=""
+set +e
+CONTENTS_RESULT=$(python3 - "${SKILL_DIR}/references" <<'CONTENTS_PYEOF'
+import glob, os, re, sys
+
+refs_dir = sys.argv[1]
+missing = []
+for path in sorted(glob.glob(os.path.join(refs_dir, '*.md'))):
+    with open(path, encoding='utf-8') as fh:
+        content = fh.read()
+    if re.search(r'^\s*not applicable\s*$', content, re.IGNORECASE | re.MULTILINE):
+        continue
+    if not re.search(r'^## Contents\b', content, re.MULTILINE):
+        missing.append(os.path.basename(path))
+
+if missing:
+    print(', '.join(missing))
+    sys.exit(1)
+sys.exit(0)
+CONTENTS_PYEOF
+)
+CONTENTS_EXIT=$?
+set -e
+if [ "${CONTENTS_EXIT}" -ne 0 ]; then
+    fail "references/ file(s) missing '## Contents' heading: ${CONTENTS_RESULT}"
 fi
 
 # ─── All checks passed ────────────────────────────────────────────────────────
