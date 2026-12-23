@@ -5,6 +5,16 @@ entry describes when the companion is relevant and provides example invocation p
 
 ---
 
+## Contents
+
+- [`release-publish`](#release-publish)
+- [`task-commit`](#task-commit)
+- [`task-verify`](#task-verify)
+- [`task-merge`](#task-merge)
+- [Quick Reference](#quick-reference)
+
+---
+
 ## `release-publish`
 
 **Purpose:** Executes the full mechanical release pipeline — git tag, build, package, GitHub

@@ -6,6 +6,14 @@ invocation pattern so agents can delegate appropriately.
 
 ---
 
+## Contents
+
+- [`git-workflows`](#git-workflows)
+- [`github-cli`](#github-cli)
+- [Quick-Reference: When to Invoke Which Companion](#quick-reference-when-to-invoke-which-companion)
+
+---
+
 ## `git-workflows`
 
 **What it is:** A skill covering Git commit conventions, branch naming, and commit message

@@ -2,6 +2,13 @@
 
 Use this checklist to review a pull request before deciding whether it is safe and appropriate to merge. Record one verdict for each dimension and include concrete evidence for any warning or block.
 
+## Contents
+
+- [Scoring guide](#scoring-guide)
+- [Review dimensions](#review-dimensions)
+- [Blocking rules](#blocking-rules)
+- [Review record](#review-record)
+
 ## Scoring guide
 
 | Verdict | Meaning | Required action |

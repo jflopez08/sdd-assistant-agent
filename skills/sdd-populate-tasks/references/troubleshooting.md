@@ -5,6 +5,17 @@ actions for each.
 
 ---
 
+## Contents
+
+- [Failure Mode 1 — `plan.md` Phase Section Not Found](#failure-mode-1--planmd-phase-section-not-found)
+- [Failure Mode 2 — Deliverable Without a Clear Owner](#failure-mode-2--deliverable-without-a-clear-owner)
+- [Failure Mode 3 — Ambiguous Dependency Chain](#failure-mode-3--ambiguous-dependency-chain)
+- [Failure Mode 4 — Task ID Collision with Existing `tasks.md` Entries](#failure-mode-4--task-id-collision-with-existing-tasksmd-entries)
+- [Failure Mode 5 — Verification Step Missing from a Generated Task](#failure-mode-5--verification-step-missing-from-a-generated-task)
+- [Quick Lookup Table](#quick-lookup-table)
+
+---
+
 ## Failure Mode 1 — `plan.md` Phase Section Not Found
 
 ### Symptom

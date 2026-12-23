@@ -6,6 +6,16 @@ checks for heading **presence** (case-insensitive substring match) — not exact
 
 ---
 
+## Contents
+
+- [Core Document Checklists](#core-document-checklists)
+- [Optional Document Checklists](#optional-document-checklists)
+- [Phase Snapshot Checklist](#phase-snapshot-checklist)
+- [Placement Policy — Files That Must Not Appear Outside `specs/`](#placement-policy--files-that-must-not-appear-outside-specs)
+- [Severity Legend](#severity-legend)
+
+---
+
 ## Core Document Checklists
 
 ### `specs/requirements.md`

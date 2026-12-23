@@ -6,6 +6,18 @@ full worked examples.
 
 ---
 
+## Contents
+
+- [1. Table-Driven Tests](#1-table-driven-tests)
+- [2. Golden File Tests](#2-golden-file-tests)
+- [3. Async / Concurrent Testing Patterns](#3-async--concurrent-testing-patterns)
+- [4. Race Detection](#4-race-detection)
+- [5. Testify Usage](#5-testify-usage)
+- [6. Benchmark Templates](#6-benchmark-templates)
+- [See also](#see-also)
+
+---
+
 ## 1. Table-Driven Tests
 
 Table-driven tests encode every case as a named row in a slice of structs. One loop body runs

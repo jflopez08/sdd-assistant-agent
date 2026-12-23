@@ -4,6 +4,13 @@
 
 ---
 
+## Contents
+
+- [Why No Subagent Delegation](#why-no-subagent-delegation)
+- [Role as a Persona Knowledge Source](#role-as-a-persona-knowledge-source)
+
+---
+
 ## Why No Subagent Delegation
 
 `git-workflows` is a **knowledge skill** — it provides guidance on Git branching, commit conventions, pull request lifecycle, and troubleshooting. It runs entirely in the main context and never issues `spawn_subagent` calls.

@@ -6,6 +6,16 @@ audit checklist.
 
 ---
 
+## Contents
+
+- [When `unsafe` Is Justified](#when-unsafe-is-justified)
+- [`// SAFETY:` Comment Convention](#safety-comment-convention)
+- [Ownership Invariant Documentation](#ownership-invariant-documentation)
+- [Unsafe Code Audit Checklist](#unsafe-code-audit-checklist)
+- [Further Reading](#further-reading)
+
+---
+
 ## When `unsafe` Is Justified
 
 `unsafe` is a last resort, not a stylistic choice. Reach for it only when the Rust type system

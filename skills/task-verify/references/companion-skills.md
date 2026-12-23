@@ -5,6 +5,20 @@
 
 ---
 
+## Contents
+
+- [Overview](#overview)
+- [1. `qa-go`](#1-qa-go)
+- [2. `qa-rust`](#2-qa-rust)
+- [3. `qa-python`](#3-qa-python)
+- [4. `git-workflows`](#4-git-workflows)
+- [5. `github-cli`](#5-github-cli)
+- [6. `release-prepare`](#6-release-prepare)
+- [7. `release-publish`](#7-release-publish)
+- [Decision Table — Which Companion to Activate](#decision-table--which-companion-to-activate)
+
+---
+
 ## Overview
 
 `task-verify` delegates to seven companion skills rather than duplicating their logic inline.

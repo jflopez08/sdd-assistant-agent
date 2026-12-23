@@ -6,6 +6,18 @@ skill keeps the decision logic; this file holds the authoritative configuration 
 
 ---
 
+## Contents
+
+- [1. `.golangci.yml` Structure](#1-golangciyml-structure)
+- [2. Annotated Full Configuration](#2-annotated-full-configuration)
+- [3. Linter Quick-Reference](#3-linter-quick-reference)
+- [4. Running golangci-lint](#4-running-golangci-lint)
+- [5. CI Integration](#5-ci-integration)
+- [6. Suppressing False Positives](#6-suppressing-false-positives)
+- [7. Adding a New Linter](#7-adding-a-new-linter)
+
+---
+
 ## 1. `.golangci.yml` Structure
 
 A `.golangci.yml` file lives at the repository root. It is picked up automatically when you

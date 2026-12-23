@@ -6,6 +6,18 @@ is fully checked off.
 
 ---
 
+## Contents
+
+- [1 — Snapshot Artifacts](#1--snapshot-artifacts)
+- [2 — Rotation Steps](#2--rotation-steps)
+- [3 — Invariant Files](#3--invariant-files)
+- [4 — Snapshot Completeness Verification](#4--snapshot-completeness-verification)
+- [5 — Plan Snapshot Composition](#5--plan-snapshot-composition)
+- [6 — Root Plan Trimming](#6--root-plan-trimming)
+- [Quick-Reference Summary](#quick-reference-summary)
+
+---
+
 ## 1 — Snapshot Artifacts
 
 Files that must be captured in `specs/phases/phase-XX/` before any root file is cleared.

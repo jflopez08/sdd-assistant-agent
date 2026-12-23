@@ -7,6 +7,18 @@ the six core Rust testing pattern areas.
 
 ---
 
+## Contents
+
+- [1. Unit Tests](#1-unit-tests)
+- [2. Integration Tests](#2-integration-tests)
+- [3. Doc Tests](#3-doc-tests)
+- [4. Async Testing](#4-async-testing)
+- [5. Property-Based Tests with `proptest`](#5-property-based-tests-with-proptest)
+- [6. Test Fixture Helpers](#6-test-fixture-helpers)
+- [See also](#see-also)
+
+---
+
 ## 1. Unit Tests
 
 Unit tests live in the same file as the production code, inside a `#[cfg(test)]` module. This

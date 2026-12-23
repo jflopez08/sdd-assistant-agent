@@ -6,6 +6,14 @@ pattern.
 
 ---
 
+## Contents
+
+- [`git-workflows`](#git-workflows)
+- [`github-cli`](#github-cli)
+- [Quick Reference](#quick-reference)
+
+---
+
 ## `git-workflows`
 
 **Purpose:** Branching strategy, commit conventions, and pre-merge hygiene for phase commits.

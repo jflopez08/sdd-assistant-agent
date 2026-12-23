@@ -4,6 +4,15 @@ Diagnostics and remediation guide for common failures and edge cases encountered
 
 ---
 
+## Contents
+
+- [1. Nothing to Commit](#1-nothing-to-commit)
+- [2. `tasks.md` Not Updated Before Status Run](#2-tasksmd-not-updated-before-status-run)
+- [3. `CHANGELOG.md` Merge Conflict](#3-changelogmd-merge-conflict)
+- [4. Push Rejection Due to Missing Upstream Branch](#4-push-rejection-due-to-missing-upstream-branch)
+
+---
+
 ## 1. Nothing to Commit
 
 ### Symptom

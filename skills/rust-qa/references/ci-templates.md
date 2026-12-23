@@ -6,6 +6,15 @@ toolchain channel.
 
 ---
 
+## Contents
+
+- [GitHub Actions](#github-actions)
+- [GitLab CI](#gitlab-ci)
+- [Toolchain pin via `rust-toolchain.toml`](#toolchain-pin-via-rust-toolchaintoml)
+- [Tips](#tips)
+
+---
+
 ## GitHub Actions
 
 ### Minimal quality gate (test + clippy + fmt)

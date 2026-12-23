@@ -7,6 +7,17 @@
 
 ---
 
+## Contents
+
+- [Type Taxonomy](#type-taxonomy)
+- [Scope Guidelines](#scope-guidelines)
+- [Subject-Line Rules](#subject-line-rules)
+- [Body and Footer Conventions](#body-and-footer-conventions)
+- [Quick Checklist for `task-commit`](#quick-checklist-for-task-commit)
+- [See Also](#see-also)
+
+---
+
 ## Type Taxonomy
 
 Use one of the following types as the first token of every commit subject:

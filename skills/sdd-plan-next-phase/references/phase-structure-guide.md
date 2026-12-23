@@ -4,6 +4,15 @@ Authoritative guide to the required phase section structure inside `specs/plan.m
 
 ---
 
+## Contents
+
+- [Overview](#overview)
+- [Mandatory Headings & Content Requirements](#mandatory-headings--content-requirements)
+- [Quality Checklist for Finalizing a Phase Section](#quality-checklist-for-finalizing-a-phase-section)
+- [Example: Well-Formed Phase Section Excerpt](#example-well-formed-phase-section-excerpt)
+
+---
+
 ## Overview
 
 Every phase section added to `specs/plan.md` must follow a standardized, predictable format. This structure ensures that engineers, reviewers, and automated agents understand the exact goals, scope, boundaries, dependencies, and completion gates for the phase before implementation begins.

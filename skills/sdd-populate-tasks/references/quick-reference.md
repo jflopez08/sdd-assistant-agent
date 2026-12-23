@@ -5,6 +5,14 @@ Full details: [`sdd-populate-tasks/SKILL.md`](../SKILL.md)
 
 ---
 
+## Contents
+
+- [Input Structure (what to read from `plan.md`)](#input-structure-what-to-read-from-planmd)
+- [Decomposition Algorithm](#decomposition-algorithm)
+- [Output Format Checklist](#output-format-checklist)
+
+---
+
 ## Input Structure (what to read from `plan.md`)
 
 | Section | Heading pattern | Required? |

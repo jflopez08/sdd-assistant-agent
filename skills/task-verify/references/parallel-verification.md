@@ -3,6 +3,14 @@
 Reference strategy for running independent verification suites concurrently while preserving
 reliable results and clear failure reporting.
 
+## Contents
+
+- [Decide What Can Run in Parallel](#decide-what-can-run-in-parallel)
+- [Dispatch QA Runner Agents](#dispatch-qa-runner-agents)
+- [Collect and Merge Results](#collect-and-merge-results)
+- [Fail-Fast Semantics](#fail-fast-semantics)
+- [Surface Partial Failures](#surface-partial-failures)
+
 ## Decide What Can Run in Parallel
 
 Parallelize checks when each suite is independent and does not mutate shared state. Typical safe

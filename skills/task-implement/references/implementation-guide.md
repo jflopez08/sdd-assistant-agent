@@ -5,6 +5,15 @@ minimal-change practice, and deviation reporting.
 
 ---
 
+## Contents
+
+- [1. Tool-Selection Guide](#1-tool-selection-guide)
+- [2. Reading Context Before Writing](#2-reading-context-before-writing)
+- [3. Minimal-Change Discipline](#3-minimal-change-discipline)
+- [4. Deviation Reporting](#4-deviation-reporting)
+
+---
+
 ## 1. Tool-Selection Guide
 
 ### Decision heuristics

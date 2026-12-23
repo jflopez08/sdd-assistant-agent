@@ -5,6 +5,18 @@ and `docs/` content-type expectations for a spec-driven development (SDD) projec
 
 ---
 
+## Contents
+
+- [Folder Layout](#folder-layout)
+- [File Naming Rules](#file-naming-rules)
+- [Phase Snapshot Naming](#phase-snapshot-naming)
+- [`specs/phases/README.md` Format](#specsphasesreadmemd-format)
+- [CHANGELOG Format](#changelog-format)
+- [VERSION Format](#version-format)
+- [`docs/` Content Types](#docs-content-types)
+
+---
+
 ## Folder Layout
 
 ```text

@@ -3,6 +3,13 @@
 > This reference covers common failures in the `task-commit` pipeline. For general Git guidance,
 > see [`git-workflows`](../../git-workflows/SKILL.md).
 
+## Contents
+
+- [No upstream set — push rejected](#no-upstream-set--push-rejected)
+- [Non-fast-forward push rejection](#non-fast-forward-push-rejection)
+- [`create_pull_request` tool unavailable](#create_pull_request-tool-unavailable)
+- [Unexpected files in diff](#unexpected-files-in-diff)
+
 ## No upstream set — push rejected
 
 **Symptom:** `git push origin <branch>` fails with `fatal: The current branch has no upstream branch`.

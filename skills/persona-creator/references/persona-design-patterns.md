@@ -3,15 +3,16 @@
 Advanced techniques for designing agent personas as YAML files in `~/.bob/agents/`.
 All examples and case studies are drawn directly from real agents in that directory.
 
-## Table of Contents
-1. [Source-Exclusive Agents](#1-source-exclusive-agents)
-2. [The Canonical Output Contract](#2-the-canonical-output-contract)
-3. [The Constraint-Forward Pattern](#3-the-constraint-forward-pattern)
-4. [Sanitisation Rules](#4-sanitisation-rules)
-5. [Required-Input Gating](#5-required-input-gating)
-6. [Graceful Degradation](#6-graceful-degradation)
-7. [Standing Search Instructions](#7-standing-search-instructions)
-8. [Annotated Case Studies](#8-annotated-case-studies)
+## Contents
+
+- [1. Source-Exclusive Agents](#1-source-exclusive-agents)
+- [2. The Canonical Output Contract](#2-the-canonical-output-contract)
+- [3. The Constraint-Forward Pattern](#3-the-constraint-forward-pattern)
+- [4. Sanitisation Rules](#4-sanitisation-rules)
+- [5. Required-Input Gating](#5-required-input-gating)
+- [6. Graceful Degradation](#6-graceful-degradation)
+- [7. Standing Search Instructions](#7-standing-search-instructions)
+- [8. Annotated Case Studies](#8-annotated-case-studies)
 
 ---
 

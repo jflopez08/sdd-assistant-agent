@@ -6,6 +6,20 @@ skill enforce these rules.
 
 ---
 
+## Contents
+
+- [Header Block](#header-block)
+- [Version Heading Pattern](#version-heading-pattern)
+- [Allowed Section Headings](#allowed-section-headings)
+- [Blank-Line Discipline](#blank-line-discipline)
+- [Bullet Entry Format](#bullet-entry-format)
+- [`release-notes/RELEASE_NOTES.md` Requirements](#release-notesrelease_notesmd-requirements)
+- [Conforming Entry Example](#conforming-entry-example)
+- [Non-Conforming Entry Example (with Annotations)](#non-conforming-entry-example-with-annotations)
+- [Quick Validation Checklist](#quick-validation-checklist)
+
+---
+
 ## Header Block
 
 The file must begin with the following preamble (lines 1–6), exactly as shown:

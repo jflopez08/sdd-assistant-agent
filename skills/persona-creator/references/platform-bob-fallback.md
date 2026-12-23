@@ -7,6 +7,23 @@ limitation, but the workflow is still useful for identifying issues and collecti
 
 ---
 
+## Contents
+
+- [When to Use This](#when-to-use-this)
+- [⚠️ Baseline Contamination](#baseline-contamination)
+- [Workspace Setup](#workspace-setup)
+- [Running Eval Prompts](#running-eval-prompts)
+- [Grading](#grading)
+- [Presenting Results](#presenting-results)
+- [Generating the Review Interface (Optional)](#generating-the-review-interface-optional)
+- [Collecting Feedback](#collecting-feedback)
+- [Iteration Loop](#iteration-loop)
+- [Limitations](#limitations)
+- [When to Upgrade](#when-to-upgrade)
+- [Troubleshooting](#troubleshooting)
+
+---
+
 ## When to Use This
 
 - You're in Bob

@@ -4,6 +4,16 @@ Authoritative guide for composing phase snapshot files (`specs/phases/phase-XX/p
 
 ---
 
+## Contents
+
+- [Overview](#overview)
+- [1 — Phase Snapshot Composition](#1--phase-snapshot-composition)
+- [2 — Root `plan.md` Trimming Rules](#2--root-planmd-trimming-rules)
+- [3 — Verification & Idempotency Checks](#3--verification--idempotency-checks)
+- [4 — Edge Cases & Troubleshooting](#4--edge-cases--troubleshooting)
+
+---
+
 ## Overview
 
 In Spec-Driven Development (SDD), `specs/plan.md` serves as the live, multi-phase roadmap. Over time, as phases complete, the root roadmap grows with detailed execution logs and phase sections.

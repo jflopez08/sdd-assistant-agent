@@ -4,6 +4,14 @@ A concise catalogue of companion skills and personas relevant to populate-tasks 
 
 ---
 
+## Contents
+
+- [`git-workflows`](#git-workflows)
+- [`github-cli`](#github-cli)
+- [Quick Reference](#quick-reference)
+
+---
+
 ## `git-workflows`
 
 **Type:** Skill  

@@ -5,14 +5,14 @@ and known false-positive suppression patterns.
 
 ---
 
-## Table of contents
+## Contents
 
-1. [ruff.toml — annotated full configuration](#1--rufftomlannotated-full-configuration)
-2. [ruff rule categories](#2--ruff-rule-categories)
-3. [mypy.ini — annotated full configuration](#3--mypyini-annotated-full-configuration)
-4. [mypy per-module override examples](#4--mypy-per-module-override-examples)
-5. [Known false-positive suppression patterns](#5--known-false-positive-suppression-patterns)
-6. [Quick reference — inline suppression syntax](#6--quick-reference--inline-suppression-syntax)
+- [1 — `ruff.toml` annotated full configuration](#1--rufftoml-annotated-full-configuration)
+- [2 — Ruff rule categories](#2--ruff-rule-categories)
+- [3 — `mypy.ini` annotated full configuration](#3--mypyini-annotated-full-configuration)
+- [4 — mypy per-module override examples](#4--mypy-per-module-override-examples)
+- [5 — Known false-positive suppression patterns](#5--known-false-positive-suppression-patterns)
+- [6 — Quick reference — inline suppression syntax](#6--quick-reference--inline-suppression-syntax)
 
 ---
 

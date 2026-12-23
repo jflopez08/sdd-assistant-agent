@@ -5,6 +5,16 @@ task implementation workflow, covering symptom, root cause, and actionable resol
 
 ---
 
+## Contents
+
+- [1. Task ID Not Found in `tasks.md`](#1-task-id-not-found-in-tasksmd)
+- [2. Spec File Missing](#2-spec-file-missing)
+- [3. Dependency Task Incomplete](#3-dependency-task-incomplete)
+- [4. Unexpected File State](#4-unexpected-file-state)
+- [5. Step Verification Failure](#5-step-verification-failure)
+
+---
+
 ## 1. Task ID Not Found in `tasks.md`
 
 ### Symptom

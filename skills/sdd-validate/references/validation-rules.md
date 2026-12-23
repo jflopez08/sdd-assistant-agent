@@ -8,6 +8,20 @@ three- or four-letter document abbreviation and `<NN>` is a zero-padded sequence
 
 ---
 
+## Contents
+
+- [Document Abbreviations](#document-abbreviations)
+- [`specs/requirements.md`](#specsrequirementsmd)
+- [`specs/plan.md`](#specsplanmd)
+- [`specs/tasks.md`](#specstasksmd)
+- [`specs/validation.md`](#specsvalidationmd)
+- [`specs/constitution.md`](#specsconstitutionmd)
+- [Rule Severity Legend](#rule-severity-legend)
+- [How Rules Are Applied](#how-rules-are-applied)
+- [Companion Skills](#companion-skills)
+
+---
+
 ## Document Abbreviations
 
 | Abbreviation | Document |

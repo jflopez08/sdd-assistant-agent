@@ -5,6 +5,18 @@ carrying out the work described in each entry.
 
 ---
 
+## Contents
+
+- [git-workflows](#git-workflows)
+- [github-cli](#github-cli)
+- [qa-go](#qa-go)
+- [qa-rust](#qa-rust)
+- [qa-python](#qa-python)
+- [release-prepare](#release-prepare)
+- [release-publish](#release-publish)
+
+---
+
 ## git-workflows
 
 **When to invoke:** Activate during Phase 4 (rebase and push) when you need guidance on local Git

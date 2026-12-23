@@ -5,6 +5,16 @@ entry describes when the companion is relevant and provides example invocation p
 
 ---
 
+## Contents
+
+- [`release-prepare`](#release-prepare)
+- [`github-cli`](#github-cli)
+- [`task-commit`](#task-commit)
+- [`task-merge`](#task-merge)
+- [Quick Reference](#quick-reference)
+
+---
+
 ## `release-prepare`
 
 **Purpose:** Analyses git history since the last tag, proposes the next version bump, and

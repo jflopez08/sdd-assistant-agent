@@ -7,6 +7,17 @@
 
 ---
 
+## Contents
+
+- [PR Body Structure](#pr-body-structure)
+- [Base Branch Detection](#base-branch-detection)
+- [Primary Path — `create_pull_request` Tool](#primary-path--create_pull_request-tool)
+- [Fallback Path — `gh pr create`](#fallback-path--gh-pr-create)
+- [Quick Checklist for `task-commit`](#quick-checklist-for-task-commit)
+- [See Also](#see-also)
+
+---
+
 ## PR Body Structure
 
 Every PR opened by the `task-commit` pipeline must include:

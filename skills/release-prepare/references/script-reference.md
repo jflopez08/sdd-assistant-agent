@@ -5,19 +5,19 @@ interfaces, environment variables, exit codes, and their role in the release pip
 
 ---
 
-## Table of contents
+## Contents
 
-1. [release.sh](#releasesh)
-2. [ci-release.sh](#ci-releasesh)
-3. [cleanup.sh](#cleanupsh)
-4. [ci-validate.sh](#ci-validatesh)
-5. [ci-lint.sh](#ci-lintsh)
-6. [ci-test.sh](#ci-testsh)
-7. [sync-skill-versions.sh](#sync-skill-versionssh)
-8. [validate-skill.sh](#validate-skillsh)
-9. [Execution order in the release pipeline](#execution-order-in-the-release-pipeline)
-10. [Script presence matrix by project type](#script-presence-matrix-by-project-type)
-11. [VERSION file and release-notes/ conventions](#version-file-and-release-notes-conventions)
+- [release.sh](#releasesh)
+- [ci-release.sh](#ci-releasesh)
+- [cleanup.sh](#cleanupsh)
+- [ci-validate.sh](#ci-validatesh)
+- [ci-lint.sh](#ci-lintsh)
+- [ci-test.sh](#ci-testsh)
+- [sync-skill-versions.sh](#sync-skill-versionssh)
+- [validate-skill.sh](#validate-skillsh)
+- [Execution order in the release pipeline](#execution-order-in-the-release-pipeline)
+- [Script presence matrix by project type](#script-presence-matrix-by-project-type)
+- [VERSION file and release-notes/ conventions](#version-file-and-release-notes-conventions)
 
 ---
 

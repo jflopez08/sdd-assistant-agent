@@ -4,6 +4,18 @@ Reference for common scenarios encountered during `sdd-rotate-phase` execution.
 
 ---
 
+## Contents
+
+- [1 — Clean Phase (All Tasks Complete)](#1--clean-phase-all-tasks-complete)
+- [2 — Phase with Incomplete Tasks](#2--phase-with-incomplete-tasks)
+- [3 — Version Tag at Rotation](#3--version-tag-at-rotation)
+- [4 — Multi-Workstream Phase](#4--multi-workstream-phase)
+- [5 — Phase Without a Git Tag](#5--phase-without-a-git-tag)
+- [6 — First Phase (phase-01 → phase-02)](#6--first-phase-phase-01--phase-02)
+- [7 — Risk Register Items at Rotation](#7--risk-register-items-at-rotation)
+
+---
+
 ## 1 — Clean Phase (All Tasks Complete)
 
 **Condition:** Every task in `specs/tasks.md` is `[x]`; all validation criteria in

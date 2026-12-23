@@ -6,6 +6,20 @@ eval run a clean context — the with-skill run never contaminates the baseline.
 
 ---
 
+## Contents
+
+- [When to Use This](#when-to-use-this)
+- [Workspace Setup](#workspace-setup)
+- [Running Eval Prompts](#running-eval-prompts)
+- [Grading](#grading)
+- [Generating the Review Interface](#generating-the-review-interface)
+- [Iteration Loop](#iteration-loop)
+- [Timing Metrics](#timing-metrics)
+- [Best Practices](#best-practices)
+- [Troubleshooting](#troubleshooting)
+
+---
+
 ## When to Use This
 
 - You're in Bob

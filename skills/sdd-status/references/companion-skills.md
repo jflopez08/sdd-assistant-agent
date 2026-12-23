@@ -4,6 +4,14 @@ A catalogue of companion skills used by or interacting with `sdd-status` workflo
 
 ---
 
+## Contents
+
+- [`git-workflows`](#git-workflows)
+- [`github-cli`](#github-cli)
+- [Quick Reference Summary](#quick-reference-summary)
+
+---
+
 ## `git-workflows`
 
 **Type:** Skill (Activated)  

@@ -6,6 +6,17 @@ and concrete resolution steps.
 
 ---
 
+## Contents
+
+- [1. Missing Expected File](#1-missing-expected-file)
+- [2. Test Command Not Found](#2-test-command-not-found)
+- [3. Flaky Test](#3-flaky-test)
+- [4. Partial Test Suite Failure](#4-partial-test-suite-failure)
+- [5. Coverage Delta Reporting](#5-coverage-delta-reporting)
+- [6. Lint/Vet Failure vs. Test Failure](#6-lintvet-failure-vs-test-failure)
+
+---
+
 ## 1. Missing Expected File
 
 **Symptom:**

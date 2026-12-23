@@ -5,6 +5,18 @@ entry describes when the companion is relevant and provides example invocation p
 
 ---
 
+## Contents
+
+- [`github-cli`](#github-cli)
+- [`quick-commit`](#quick-commit)
+- [`task-commit`](#task-commit)
+- [`task-implement`](#task-implement)
+- [`task-merge`](#task-merge)
+- [`sdd-docs`](#sdd-docs)
+- [Quick Reference](#quick-reference)
+
+---
+
 ## `github-cli`
 
 **Purpose:** Provides `gh` CLI usage for GitHub remote operations — PR creation, CI status

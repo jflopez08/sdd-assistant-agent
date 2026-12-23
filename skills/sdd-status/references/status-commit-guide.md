@@ -5,6 +5,18 @@ rules whenever `sdd-status` produces a checkpoint commit or a completed-task com
 
 ---
 
+## Contents
+
+- [1. What to Stage](#1-what-to-stage)
+- [2. Commit Message Format](#2-commit-message-format)
+- [3. Push / Defer Rules](#3-push--defer-rules)
+- [4. Upstream Branch Handling](#4-upstream-branch-handling)
+- [5. CHANGELOG.md Update Rules](#5-changelogmd-update-rules)
+- [6. Release Trigger Rules](#6-release-trigger-rules)
+- [Quick Reference](#quick-reference)
+
+---
+
 ## 1. What to Stage
 
 Stage **only** files that are direct outputs of the current status run. Before running
