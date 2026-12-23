@@ -32,6 +32,7 @@
 | Phase 26 | `sdd-workflower` Agent Alignment, Mode Enhancement & Rule Extraction | ✅ Complete | v1.19.0 → v1.20.0 |
 | Phase 27 | Agent Persona Markdown Migration and Skill Subagent Guidance Standardization | ✅ Complete | v1.20.0 → v1.21.0 |
 | Phase 28 | Rule File Ordering, Skill Metadata & Companion Skills Normalization, CI Enforcement, Installer Redesign, and AGENT.md Scaffolding | ✅ Complete | v1.21.0 → v1.22.0 |
+| Phase 29 | Skill Template Audit, Mandatory Rules Standardization & Template Alignment | 🔲 Planned | v1.22.2 → v1.23.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -106,6 +107,16 @@
   alongside WS-G. WS-I (installer redesign) is independent and the longest workstream.
   All of WS-A through WS-I and WS-K and WS-L must complete before WS-J (release rotation)
   begins.
+- Phase 29 depends on Phase 28 (v1.22.0 released; post-Phase-28 patches v1.22.1–v1.22.2 and
+  the `templates/skills/` and new-skill additions on `main`). Within Phase 29, WS-A (full
+  skill-vs-template audit and gap matrix) is the mandatory entry point and confirmation gate:
+  it must complete and confirm which skills benefit from template adoption before WS-B
+  (mandatory rules & subagent delegation standardization), WS-C (`SKILL.md` structure,
+  frontmatter, and line-budget alignment), and WS-D (`references/` and skill directory
+  alignment) apply changes. WS-B, WS-C, and WS-D may proceed in coordinated waves per skill
+  group once WS-A is confirmed. WS-E (validation & CI alignment) and WS-F (documentation &
+  governance refresh) run after WS-B through WS-D complete. WS-G (release rotation for
+  `1.23.0`) is terminal and begins only after all prior workstreams pass validation.
 
 ---
 
@@ -430,473 +441,318 @@ grep -r 'version:' */SKILL.md | grep -v '1.1.0'
 
 ---
 
-## Phase 28 — Rule File Ordering, Skill Metadata & Companion Skills Normalization, CI Enforcement, Installer Redesign, and AGENT.md Scaffolding
+## Phase 29 — Skill Template Audit, Mandatory Rules Standardization & Template Alignment
 
-**Target Release:** v1.22.0
-**Status:** ✅ Complete
-**Depends On:** Phase 27 complete (v1.21.0 released)
+**Target Release:** v1.23.0
+**Status:** 🔲 Planned
+**Depends On:** Phase 28 complete (v1.22.0 released; post-Phase-28 patches v1.22.1–v1.22.2, `templates/skills/` additions, and new skills on `main`)
 
 ### Objectives
 
-1. Rename all rule files in `rules/` to carry zero-padded numeric load-order prefixes.
-2. Document the rule naming convention in `specs/constitution.md`, `docs/ARCHITECTURE.md`, and `README.md`.
-3. Normalize all `SKILL.md` Companion Skills table cells to plain skill names only (no Markdown links, no inline-code formatting).
-4. Add a `uses_subagents` YAML boolean to every `SKILL.md` frontmatter `metadata` block.
-5. Add a CI check enforcing the canonical subagent opener in every `subagent-guide.md`.
-6. Add missing `README.md` files for the 12 skills currently lacking one.
-7. Add a **SDD LIFECYCLE AGENT PERSONAS** section to `modes/sdd-workflower.yaml` `roleDefinition`.
-8. Document the canonical subagent-spawn opener explicitly in `customInstructions` of `modes/sdd-workflower.yaml`.
-9. Redesign `install.sh` and `install.ps1` with dynamic artifact discovery, YAML-aware mode installation, and version-selection UX.
-10. Complete release rotation for `1.22.0`.
-11. Refresh `docs/` and `README.md` to reflect the post-Phase-28 state.
-12. Generate scoped `AGENT.md` files via the `/init` skill.
+1. Audit all 20 existing skills in `skills/` against the canonical skill templates in `templates/skills/` (`SKILL.md`, `SKILL.core.md`, `SKILL.specialized.md`, `SKILL.minimal.md`, `skill-quality-checklist.md`, and `templates/skills/references/*`).
+2. Highlight and confirm which skills would benefit from adopting the format, file structure, and contents of those templates, classifying each skill by recommended template variant and benefit tier before modifying any skill files.
+3. Specifically audit every `SKILL.md` for mandatory rules — focusing on the `## ⚠️ Mandatory Rules` table, the mandatory `ask_followup_question` rule, the mandatory `spawn_subagent` offload rule, and the `## Subagent Delegation` section — clearly documenting which skills have these rules today and which do not.
+4. Apply the confirmed template changes across `skills/*/SKILL.md` so every qualifying skill carries standardized frontmatter, `## ⚠️ Mandatory Rules`, `## Subagent Delegation` (when `uses_subagents: true`), and template-aligned sections while respecting the 500-line `SKILL.md` budget.
+5. Align `skills/*/references/` files (especially `subagent-guide.md`, `companion-skills.md`, `troubleshooting.md`, and `## Contents` tables of contents) and missing skill `README.md` files to meet the standards in `templates/skills/`.
+6. Verify all updated skills with `scripts/validate-skill.sh`, `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-validate-openers.sh`, and extend local/CI validation where appropriate.
+7. Refresh repository documentation (`README.md`, `docs/ARCHITECTURE.md`, `skills/AGENT.md`, `specs/constitution.md`, `specs/spec-index.md`) to reflect the 20-skill inventory and template-conformance standards.
+8. Complete release rotation for `1.23.0`.
 
 ### Current State and Assumptions
 
 **Verified current state (inspected during planning):**
 
-- `rules/` contains exactly 4 files, none with numeric prefixes: `critical.md`, `code-style.md`,
-  `testing.md`, `documentation.md`. Load order is documented by name in `modes/sdd-workflower.yaml`
-  `customInstructions` rule 11.
-- `skills/` contains 17 skill directories. 5 have `README.md` (`git-workflows`, `go-qa`, `python-qa`,
-  `rust-qa`, `sdd-docs`). 12 are missing `README.md`.
-- All 17 `skills/*/references/subagent-guide.md` files exist (including the "Not applicable" stub
-  for `git-workflows`).
-- Two `subagent-guide.md` files use non-canonical openers:
-  - `skills/quick-commit/references/subagent-guide.md` — no opener found; description opens with plain prose.
-  - `skills/sdd-plan-next-phase/references/subagent-guide.md` — uses `"You are git-workflows-runner."`.
-  - All other 12 guides (excluding the N/A stub) already use `**Act as the <persona> agent persona.**`.
-- No `SKILL.md` currently contains a `uses_subagents` field.
-- `modes/sdd-workflower.yaml` `roleDefinition` contains a **SDD LIFECYCLE SKILLS** section but no
-  **SDD LIFECYCLE AGENT PERSONAS** section.
-- `modes/sdd-workflower.yaml` `customInstructions` does not explicitly document the canonical
-  subagent-spawn opener.
-- `install.sh` and `install.ps1` both hard-code `SKILL_DIRS` arrays; neither installs the mode into
-  `~/.bob/settings/custom_modes.yaml`; neither supports `--help`, `--dry-run`, or `--clean` flags.
-- `agent_personas/` contains 10 `.md` persona files. `release-publish/references/subagent-guide.md`
-  references three persona names (`release-preflight-clean-tree`, `release-preflight-tag-check`,
-  `release-preflight-test-suite`) absent from `agent_personas/` — a discrepancy that must be resolved
-  as a decision task during implementation before the opener-compliance CI check can pass for that file.
-- No `AGENT.md` files exist anywhere in the repository.
+- `templates/skills/` contains 11 canonical template files (plus companion `.doc.md` authoring aids and `README.md`):
+  - Root templates: `SKILL.md` (base), `SKILL.core.md`, `SKILL.specialized.md`, `SKILL.minimal.md`, `skill-quality-checklist.md`, `install-test-report.md.template`.
+  - `references/` templates: `companion-skills.md`, `cross-skill-map.md`, `file-output.md`, `subagent-guide.md`, `troubleshooting.md`.
+- `skills/` currently contains **20 skill directories** (the 17 Phase 28 skills plus 3 newly added skills on `main`: `github-cli`, `persona-creator`, `skill-creator`):
+  - **13 skills declare `uses_subagents: true`:** `go-qa` (416 lines), `python-qa` (434), `quick-commit` (211), `release-prepare` (334), `release-publish` (337), `rust-qa` (475), `sdd-docs` (286), `sdd-plan-next-phase` (281), `sdd-populate-tasks` (284), `sdd-rotate-phase` (329), `sdd-status` (173), `sdd-validate` (275), `task-verify` (115).
+  - **7 skills declare `uses_subagents: false`:** `git-workflows` (233 lines), `github-cli` (401), `persona-creator` (498), `skill-creator` (483), `task-commit` (146), `task-implement` (107), `task-merge` (247).
+- **Mandatory Rules gap (`## ⚠️ Mandatory Rules`, `ask_followup_question`, and `spawn_subagent`):**
+  - **0 of 20** skills currently have the canonical `## ⚠️ Mandatory Rules` two-column table (`Rule | ❌ Never do this`) defined in `templates/skills/SKILL.md`. Only two skills have ad-hoc mandatory/critical sections (`sdd-rotate-phase` has `## ⚠️ Mandatory File Placement Rule`; `skill-creator` has `## CRITICAL: Loop Prevention`).
+  - **Only 3 of 20** skills (`persona-creator`, `release-prepare`, `release-publish`) currently mention `ask_followup_question` in `SKILL.md`; **17 of 20** omit it entirely.
+  - **0 of 13** `uses_subagents: true` skills currently include the bold mandatory `spawn_subagent` offload row in a `## ⚠️ Mandatory Rules` table or the dedicated `## Subagent Delegation` section (inline-execution prohibition, canonical `spawn_subagent` call block, persona existence check, output verification, and max-2-attempt failure fallback).
+  - **Discrepancy in `quick-commit`:** `skills/quick-commit/SKILL.md` declares `uses_subagents: true` and has `references/subagent-guide.md`, yet its `SKILL.md` body does **not** reference `spawn_subagent` at all.
+- **Structural & `references/` gaps:**
+  - `## Operating Assumptions` is present in only **4 of 20** skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`).
+  - `## Companion Skills and Agent Personas` is present in **17 of 20** skills: missing in the 3 newly added skills (`github-cli`, `persona-creator`, `skill-creator`) and misplaced at the top of `task-merge/SKILL.md` instead of the bottom.
+  - Skill `README.md` is present in **18 of 20** skills: missing in `persona-creator` and `skill-creator`.
+  - Line-budget pressure: `persona-creator` (498 lines), `skill-creator` (483 lines), and `rust-qa` (475 lines) are near the 500-line `SKILL.md` cap; adding template sections will require moving excess prose into `references/`.
+  - Almost all `skills/*/references/*.md` files lack the `## Contents` TOC section required by `templates/skills/skill-quality-checklist.md` §8 and `templates/skills/references/*.md`.
+  - `references/troubleshooting.md` is absent in 9 skills (`github-cli`, `go-qa`, `persona-creator`, `python-qa`, `quick-commit`, `release-prepare`, `release-publish`, `rust-qa`, `skill-creator`); `references/companion-skills.md` is absent in 3 skills (`github-cli`, `persona-creator`, `skill-creator`).
+  - `skills/github-cli/references/` contains a `README.md` rather than standard template reference files (`companion-skills.md`, `troubleshooting.md`).
+- **Template provenance note:** `templates/skills/` carries some upstream wording referencing `support-troubleshooter-agent`, tiered paths (`skills/<tier>/<name>/` with `core/` and `specialized/`), and support-domain example personas in `templates/skills/references/subagent-guide.md`. This repository uses a flat `skills/<skill-name>/` directory layout.
 
 **Assumptions (to be confirmed during implementation):**
 
-- ASSUMPTION-P28-01: The `external-references/custom_modes.yaml` file was treated as read-only
-  reference material and was not modified by the installer. The merge target was exclusively
-  `~/.bob/settings/custom_modes.yaml`. (`external-references/` removed in v1.22.1.)
-- ASSUMPTION-P28-02: `python3` is available on all supported install platforms for the YAML-aware
-  mode merge. If absent, the installer skips mode installation and prints a clear manual-merge guide.
-- ASSUMPTION-P28-03: No `AGENT.md` file already exists at any scope in the repository; generation
-  via `/init` creates new files only.
+- ASSUMPTION-P29-01: `sdd-workflower-agent` retains its flat `skills/<skill-name>/` layout (no migration to `skills/core/` or `skills/specialized/` subdirectories). Template variants (`SKILL.md`, `SKILL.core.md`, `SKILL.specialized.md`, `SKILL.minimal.md`) are used as structural content blueprints while preserving flat paths.
+- ASSUMPTION-P29-02: `templates/skills/` itself is treated as the authoritative standard for this phase and is not rewritten unless a decision task explicitly authorizes adapting upstream `support-troubleshooter-agent` placeholders to `sdd-workflower-agent`.
+- ASSUMPTION-P29-03: The three newly added skills (`github-cli`, `persona-creator`, `skill-creator`) are in scope for the audit (WS-A); whether `persona-creator` and `skill-creator` (which bundle external `eval-viewer/`, `scripts/`, and `agents/` assets) receive full template restructuring or targeted mandatory-rules/metadata alignment is decided at the WS-A confirmation gate.
+- ASSUMPTION-P29-04: The 500-line cap on `SKILL.md` (frontmatter + body) remains enforced; any skill whose template additions would exceed 500 lines must extract detailed reference material into `references/` and link to it.
 
 ### Deliverables
 
-#### Workstream A — Ordered Rule-File Naming
+#### Workstream A — Full Skill-vs-Template Audit & Gap Matrix
 
-Intended canonical load order (from `modes/sdd-workflower.yaml` `customInstructions` rule 11):
+Perform a complete, evidence-based audit of all 20 skills in `skills/` against `templates/skills/` and `templates/skills/skill-quality-checklist.md`, producing `specs/t29-01-skill-template-audit.md`.
 
-**Rename map:**
+**Required audit dimensions per skill:**
 
-| Old filename | New filename |
-|---|---|
-| `rules/critical.md` | `rules/01-critical.md` |
-| `rules/code-style.md` | `rules/02-code-style.md` |
-| `rules/testing.md` | `rules/03-testing.md` |
-| `rules/documentation.md` | `rules/04-documentation.md` |
+1. **Template Variant Fit** — recommend `SKILL.md` (base), `SKILL.core.md` (workflow-stage skills like SDD/task/release pipelines), `SKILL.specialized.md` (scenario-specific skills like `go-qa`, `python-qa`, `rust-qa`, `github-cli`), or `SKILL.minimal.md` (concise single-purpose skills), adapted for flat `skills/<name>/`.
+2. **Mandatory Rules & `spawn_subagent` Audit Matrix** — explicitly classify every skill on:
+   - Has `## ⚠️ Mandatory Rules` table (`Yes` / `No` / `Ad-hoc`)
+   - Has mandatory `ask_followup_question` rule row (`Yes` / `No`)
+   - Declares `uses_subagents` (`true` / `false`)
+   - Has bold mandatory `spawn_subagent` offload rule row in `## ⚠️ Mandatory Rules` (`Yes` / `No` / `N/A`)
+   - Has dedicated `## Subagent Delegation` section with inline-prohibition + failure-fallback contract (`Yes` / `No` / `N/A`)
+   - Body actually invokes/documents `spawn_subagent` consistent with `uses_subagents` (`Yes` / `Mismatch` / `N/A`)
+3. **File Structure & `references/` Audit** — check presence and template conformance of `README.md`, `references/subagent-guide.md`, `references/companion-skills.md`, `references/troubleshooting.md`, `references/cross-skill-map.md` (where applicable), `references/file-output.md` (for skills that persist files), `## Contents` TOCs in every `references/*.md`, and current `SKILL.md` line count vs. 500-line cap.
+4. **Benefit Classification & Confirmation Gate** — classify each skill as **High Benefit**, **Medium Benefit**, **Low Benefit**, or **Targeted / Exempt (with rationale)** and obtain explicit confirmation before starting WS-B through WS-D.
 
-Reference updates required in active files: `modes/sdd-workflower.yaml` (rule 11 filenames),
-`docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `README.md`, and `specs/constitution.md`.
-`install.sh` and `install.ps1` use glob discovery (`find ... -name "*.md"`) and require no
-filename-specific change for the rename itself.
+**Baseline inventory snapshot (to be verified and expanded in `specs/t29-01-skill-template-audit.md`):**
 
-Stale-artifact handling: the installer `--clean` flag removes unordered filenames
-(`critical.md`, `code-style.md`, `testing.md`, `documentation.md`) from the destination
-`~/.bob/rules-sdd-workflower/` after copying the new prefixed files. Without `--clean`, a
-warning is printed listing stale filenames.
+| Skill | Lines | `uses_subagents` | `## ⚠️ Mandatory Rules` | `ask_followup_question` | `spawn_subagent` in body | `## Subagent Delegation` | `README.md` |
+|---|---:|---|---|---|---|---|---|
+| `git-workflows` | 233 | `false` | No | No | No (N/A) | N/A | Yes |
+| `github-cli` | 401 | `false` | No | No | No (N/A) | N/A | Yes |
+| `go-qa` | 416 | `true` | No | No | Yes | No | Yes |
+| `persona-creator` | 498 | `false` | No | Yes | No (N/A) | N/A | **No** |
+| `python-qa` | 434 | `true` | No | No | Yes | No | Yes |
+| `quick-commit` | 211 | `true` | No | No | **No (Mismatch)** | No | Yes |
+| `release-prepare` | 334 | `true` | No | Yes | Yes | No | Yes |
+| `release-publish` | 337 | `true` | No | Yes | Yes | No | Yes |
+| `rust-qa` | 475 | `true` | No | No | Yes | No | Yes |
+| `sdd-docs` | 286 | `true` | No | No | Yes | No | Yes |
+| `sdd-plan-next-phase` | 281 | `true` | No | No | Yes | No | Yes |
+| `sdd-populate-tasks` | 284 | `true` | No | No | Yes | No | Yes |
+| `sdd-rotate-phase` | 329 | `true` | Ad-hoc | No | Yes | No | Yes |
+| `sdd-status` | 173 | `true` | No | No | Yes | No | Yes |
+| `sdd-validate` | 275 | `true` | No | No | Yes | No | Yes |
+| `skill-creator` | 483 | `false` | Ad-hoc | No | No (N/A) | N/A | **No** |
+| `task-commit` | 146 | `false` | No | No | No (N/A) | N/A | Yes |
+| `task-implement` | 107 | `false` | No | No | No (N/A) | N/A | Yes |
+| `task-merge` | 247 | `false` | No | No | No (N/A) | N/A | Yes |
+| `task-verify` | 115 | `true` | No | No | Yes | No | Yes |
 
 Validation:
 ```bash
-ls rules/*.md | grep -vE 'rules/[0-9]{2}-'   # no output = all prefixed
-ls rules/*.md | sed 's|rules/\([0-9]*\)-.*|\1|' | sort | uniq -d   # no output = no dup prefixes
-grep -rn "rules/critical\|rules/code-style\|rules/testing\|rules/documentation" \
-  modes/ docs/ README.md specs/ --include="*.yaml" --include="*.md" | grep -v specs/phases/ \
-  | grep -v specs/t26-18 | grep -v specs/plan.md | grep -v specs/tasks.md   # no output = no stale references
+test -s specs/t29-01-skill-template-audit.md
+for d in skills/*/; do
+  name=$(basename "$d")
+  grep -q "$name" specs/t29-01-skill-template-audit.md || echo "MISSING FROM AUDIT: $name"
+done   # no output = all 20 skills audited
 ```
 
-#### Workstream B — Rule Naming Convention Documentation
+#### Workstream B — Mandatory Rules & Subagent Delegation Standardization (`SKILL.md`)
 
-- Add a subsection to `specs/constitution.md` (under the rules/governance section) documenting:
-  the zero-padded two-digit prefix format, how load order is determined, how new files are
-  inserted, renumbering compatibility implications, and CI validation.
-- Update `docs/ARCHITECTURE.md` rule files table to show prefixed names and describe ordering.
-- Update `README.md` rule-file path references to use prefixed names.
+For every skill confirmed in WS-A:
 
-#### Workstream C — Normalize Companion Skills References
-
-Each Companion Skills table cell must contain the plain skill name only — no Markdown links,
-no inline-code backtick formatting, no version annotations. Audit all 17 `skills/*/SKILL.md`
-files. Schema established in `specs/t27-09-companion-section-template.md`.
-
-Validation:
-```bash
-grep -n "\[.*\](.*SKILL\.md)" skills/*/SKILL.md     # no output = no Markdown links
-grep -n "| \`[a-z-]*\` |" skills/*/SKILL.md          # no output = no inline-code cells
-```
-
-#### Workstream D — `uses_subagents` Frontmatter Metadata
-
-Add `uses_subagents: true` or `uses_subagents: false` (native YAML boolean) to the `metadata`
-block of every `SKILL.md`, immediately after `example_prompts`.
-
-Expected values:
-
-| Skill | `uses_subagents` |
-|---|---|
-| `git-workflows` | `false` |
-| `go-qa` | `true` |
-| `python-qa` | `true` |
-| `quick-commit` | `true` |
-| `release-prepare` | `true` |
-| `release-publish` | `true` |
-| `rust-qa` | `true` |
-| `sdd-docs` | `true` |
-| `sdd-plan-next-phase` | `true` |
-| `sdd-populate-tasks` | `true` |
-| `sdd-rotate-phase` | `true` |
-| `sdd-status` | `true` |
-| `sdd-validate` | `true` |
-| `task-commit` | `false` |
-| `task-implement` | `false` |
-| `task-merge` | `false` |
-| `task-verify` | `true` |
-
-Update `scripts/validate-skill.sh` to enforce: field present; value is a native YAML boolean
-(not a quoted string `"true"` / `"false"`); if `uses_subagents: true`, a `spawn_subagent` block
-must exist in `references/subagent-guide.md`; if `uses_subagents: false`, no `spawn_subagent`
-call appears in the SKILL.md body (grep for `spawn_subagent` in the body text below the
-frontmatter fence — warn if found, as this indicates a mismatch between the declared value and
-actual skill instructions).
+1. **Add canonical `## ⚠️ Mandatory Rules` table (`Rule | ❌ Never do this`):**
+   - Row 1 (all confirmed skills): `Always call \`ask_followup_question\` when presenting options to the user or when approval is required before the next step.` | `Do not ask in plain prose or proceed without an explicit answer.`
+   - Row 2 (all `uses_subagents: true` skills): bold mandatory delegation row matching `templates/skills/SKILL.md`:
+     `**YOU MUST ALWAYS OFFLOAD AND DELEGATE <DELEGATED WORK> TO SUBAGENTS THROUGH THE \`spawn_subagent\` TOOL, using the \`<persona-name>\` agent persona, as a NON-NEGOTIABLE requirement.**` | `**NEVER do the <delegated work> inline on the parent thread when input is valid and the persona is available. Never bypass \`spawn_subagent\`.**`
+   - Preserve any existing skill-specific non-negotiable constraints (e.g., `sdd-rotate-phase`'s mandatory file placement rule, `skill-creator`'s loop prevention rule) as additional rows in the table.
+2. **Add canonical `## Subagent Delegation` section for all `uses_subagents: true` skills (13 skills):**
+   - State that `uses_subagents` is `true` and delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**.
+   - Explicitly prohibit inline execution on the parent thread when input is valid and the persona is available.
+   - Include the canonical `spawn_subagent` call block with `Act as the <persona-name> agent persona.` and link to `references/subagent-guide.md`.
+   - Document persona existence check, output verification, re-delegation once on failure, and the max-2-attempts failure fallback rule.
+   - Resolve the `quick-commit` mismatch so its `SKILL.md` body explicitly delegates via `spawn_subagent` (matching `uses_subagents: true` and `skills/quick-commit/references/subagent-guide.md`).
+3. **Verify `uses_subagents: false` skills (7 skills):**
+   - Ensure no `## Subagent Delegation` section and no `spawn_subagent` calls appear in the `SKILL.md` body.
+   - Ensure `### Subagent Usage Patterns` reads `N/A — this skill runs entirely in the main context.`
 
 Validation:
 ```bash
-grep -L "uses_subagents" skills/*/SKILL.md          # no output = all files have the field
-grep -n 'uses_subagents: "' skills/*/SKILL.md        # no output = no quoted string values
-# Consistency: skills with uses_subagents: false must not reference spawn_subagent in body
+# All confirmed skills have ## ⚠️ Mandatory Rules and ask_followup_question
+grep -L "## ⚠️ Mandatory Rules" skills/*/SKILL.md
+grep -L "ask_followup_question" skills/*/SKILL.md
+
+# Every uses_subagents: true skill has ## Subagent Delegation and bold offload row
 for f in skills/*/SKILL.md; do
-  val=$(awk '/^---$/{n++} n==2{print} n>2{exit}' "$f" | grep "uses_subagents:" | awk '{print $2}')
-  if [ "$val" = "false" ] && grep -q "spawn_subagent" "$f"; then
-    echo "MISMATCH: $f declares uses_subagents: false but contains spawn_subagent"
+  if awk '/^---$/{n++; next} n==1{print}' "$f" | grep -q "uses_subagents: true"; then
+    grep -q "## Subagent Delegation" "$f" || echo "MISSING Subagent Delegation: $f"
+    grep -q "YOU MUST ALWAYS OFFLOAD AND DELEGATE" "$f" || echo "MISSING Mandatory Offload Row: $f"
+    grep -q "spawn_subagent" "$f" || echo "MISSING spawn_subagent: $f"
   fi
-done   # no output = no mismatches
+done   # no output = all compliant
 ```
 
-#### Workstream E — Enforce Canonical Subagent Opener in CI
+#### Workstream C — `SKILL.md` Structure, Frontmatter & Line-Budget Alignment
 
-Create `scripts/ci-validate-openers.sh`. For each `skills/*/references/subagent-guide.md`,
-skip "Not applicable" stubs; for each `spawn_subagent` description block, verify the first
-non-blank line matches one of the two accepted forms:
+For every skill confirmed in WS-A, align `SKILL.md` with its chosen template variant from `templates/skills/` and `templates/skills/skill-quality-checklist.md`:
 
-**Bold form (preferred):**
-```
-^\s*\*\*Act as the [a-z][a-z0-9-]+ agent persona\.\*\*\s*$
-```
-
-**Unbolded form (fully compliant, not a downgrade):**
-```
-^\s*Act as the [a-z][a-z0-9-]+ agent persona\.\s*$
-```
-
-**Case-sensitivity:** The match is case-sensitive. Any capitalized variant (e.g.,
-`act as the`, `ACT AS THE`, `Act As The`) is a CI failure, not a warning.
-Both accepted forms must use exactly the casing shown above.
-
-Additionally validate that the persona name (the `[a-z][a-z0-9-]+` capture group) matches
-a file stem in `agent_personas/` (i.e., `agent_personas/<name>.md` must exist).
-
-**Actionable failure output format:** On a failing file the script must emit:
-```
-FAIL: <path>: expected opener "Act as the <persona> agent persona." on first
-non-blank line of spawn_subagent description block, got: "<actual line>"
-```
-Exit code is non-zero if any file fails. Each failing file produces exactly one FAIL line.
-
-**Test fixtures** — create as part of this workstream:
-- `scripts/tests/fixtures/opener-valid-bold.md` — a minimal description block whose first
-  non-blank line is `**Act as the sdd-docs-agent agent persona.**` (must pass).
-- `scripts/tests/fixtures/opener-valid-unbolded.md` — same with no bold markers (must pass).
-- `scripts/tests/fixtures/opener-wrong-wording.md` — first non-blank line is
-  `"You are the sdd-docs-agent."` (must fail).
-- `scripts/tests/fixtures/opener-wrong-persona.md` — persona name absent from
-  `agent_personas/` (must fail).
-- `scripts/tests/fixtures/opener-wrong-case.md` — first non-blank line is
-  `"act as the sdd-docs-agent agent persona."` (must fail — case mismatch).
-- `scripts/tests/fixtures/opener-not-applicable.md` — file body contains only
-  `Not applicable` (must be skipped, script exits 0 for this file).
-
-Add a `--self-test` flag to `ci-validate-openers.sh` that runs the script against the six
-fixture files and verifies expected pass/fail outcomes. Include this as a CI step
-(before the main validation sweep) to ensure the script's own logic is sound.
-
-Canonical opener fixes required:
-- `skills/quick-commit/references/subagent-guide.md` — add `**Act as the quick-commit-agent agent persona.**` as first line of description.
-- `skills/sdd-plan-next-phase/references/subagent-guide.md` — replace `"You are git-workflows-runner."` with `**Act as the git-workflows-runner agent persona.**`.
-
-Add the check as a new step in `.github/workflows/skill-lint.yml`. Local parity: add an
-equivalent check to `scripts/validate-skill.sh`.
-
-Blocking dependency: the three `release-preflight-*` persona names referenced in
-`skills/release-publish/references/subagent-guide.md` must be resolved (DEC-NEEDED-P28-01)
-before the CI check can pass for that file.
-
-#### Workstream F — Add Missing Skill READMEs
-
-Create `README.md` for each of the 12 skills currently missing one, using
-`skills/sdd-docs/README.md` as the structural benchmark. Required sections per file:
-skill name (H1), what it does, how to invoke, example output, workflow/structure,
-companion skills (where applicable), subagent usage (consistent with `uses_subagents`),
-see-also link to `SKILL.md`.
-
-Skills: `quick-commit`, `release-prepare`, `release-publish`, `sdd-plan-next-phase`,
-`sdd-populate-tasks`, `sdd-rotate-phase`, `sdd-status`, `sdd-validate`, `task-commit`,
-`task-implement`, `task-merge`, `task-verify`.
+1. **Frontmatter completeness & field order:** verify exact order `name` → `description` → `metadata` (`author`, `version`, `display_name`, `short_description`, `iconName`, `example_prompts`, `uses_subagents`), quoted `"Product Excellence Office"` author, quoted semver `version`, and 3–5 `example_prompts`.
+2. **Canonical body structure:**
+   - Top-level intro paragraph + links to `references/companion-skills.md` and `references/troubleshooting.md` (where present).
+   - Tier-appropriate orientation sections (`## Position in the Workflow` / `## Hand-off` for workflow-stage skills; `## Use When` / `## Do Not Use When` / `## Routed From` for specialized skills) where confirmed beneficial by WS-A.
+   - `## Operating Assumptions`, `## ⚠️ Mandatory Rules`, `## Workflow`, optional `## Output Location` / `## Output Format`, `## Subagent Delegation` (if `uses_subagents: true`), and bottom-placed `## Companion Skills and Agent Personas` (plain skill names only, no Markdown links or inline-code cells).
+   - Fix `skills/task-merge/SKILL.md` so `## Companion Skills and Agent Personas` moves from the top to the bottom.
+   - Add `## Companion Skills and Agent Personas` to `github-cli`, `persona-creator`, and `skill-creator` where confirmed in WS-A.
+3. **Line-budget enforcement (< 500 lines):**
+   - For skills near the cap (`persona-creator` 498, `skill-creator` 483, `rust-qa` 475, `python-qa` 434, `go-qa` 416, `github-cli` 401), extract verbose examples, checklists, or reference tables into `references/` and link them so every `SKILL.md` stays comfortably under 500 lines.
+4. **Portability contract:** verify zero absolute paths, zero tier-folder paths (`skills/core/`, `skills/specialized/`), zero links outside the skill's own directory, and language identifiers on all fenced code blocks.
 
 Validation:
 ```bash
-for d in skills/*/; do [ -f "${d}README.md" ] || echo "MISSING: $d"; done   # no output
+# Line budget check (<= 500 lines)
+for f in skills/*/SKILL.md; do
+  lines=$(wc -l < "$f")
+  [ "$lines" -le 500 ] || echo "OVER 500 LINES ($lines): $f"
+done   # no output = all within budget
+
+# Portability check (no tier paths or cross-skill relative links)
+grep -rn "skills/core/\|skills/specialized/" skills/*/SKILL.md   # no output
+grep -n "\[.*\](.*SKILL\.md)" skills/*/SKILL.md                  # no output
 ```
 
-#### Workstream G — SDD Lifecycle Agent Personas in Mode `roleDefinition`
+#### Workstream D — `references/` & Skill Directory Structure Alignment
 
-Add a **SDD LIFECYCLE AGENT PERSONAS:** bullet-list section to `roleDefinition` in
-`modes/sdd-workflower.yaml`, immediately after the **SDD LIFECYCLE SKILLS:** section.
-One entry per persona (10 total) with a one-line delegation-purpose summary. Format
-mirrors the existing skills section.
+Align the directory contents and `references/` files of all confirmed skills with `templates/skills/references/`:
 
-Validation: persona count in added section equals `ls agent_personas/*.md | wc -l`; no
-duplicate entries; YAML parses cleanly with `yaml.safe_load`.
+1. **`references/subagent-guide.md` alignment (all 13 `uses_subagents: true` skills):**
+   - Ensure `## Contents` TOC, `## Persona inventory` (personas referenced by name only), `## Required opener format`, and `## Validation` sections align with `templates/skills/references/subagent-guide.md`.
+   - Ensure every persona section's `### When to Spawn` uses the mandatory delegation wording (`Delegation is mandatory: ALWAYS spawn this persona through \`spawn_subagent\`...`) and documents the max-2-attempts failure fallback.
+   - Verify all `spawn_subagent` description blocks retain canonical `**Act as the <persona> agent persona.**` openers and pass `scripts/ci-validate-openers.sh`.
+2. **`## Contents` TOCs across `references/*.md`:**
+   - Add a valid `## Contents` section with anchor links to every `references/*.md` file in confirmed skills (per `templates/skills/skill-quality-checklist.md` §8).
+3. **Missing reference documents & skill `README.md` files:**
+   - Add `references/troubleshooting.md` (Symptom / Diagnosis / Remediation format per `templates/skills/references/troubleshooting.md`) and `references/companion-skills.md` (per `templates/skills/references/companion-skills.md`) for confirmed skills that lack them.
+   - Add `references/file-output.md` (per `templates/skills/references/file-output.md`) where confirmed beneficial for skills that persist files (e.g., `sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `release-prepare`).
+   - Add missing `README.md` files for `skills/persona-creator/README.md` and `skills/skill-creator/README.md` conforming to the repository's skill README benchmark.
+   - Ensure every skill's `references/` directory exists and every file linked from `SKILL.md` exists on disk.
 
-#### Workstream H — Document Canonical Subagent Opener in Mode `customInstructions`
+Validation:
+```bash
+# Every skill has README.md
+for d in skills/*/; do [ -f "${d}README.md" ] || echo "MISSING README: $d"; done
 
-Within `SUBAGENT DELEGATION` in `customInstructions` of `modes/sdd-workflower.yaml`,
-add an explicit **SUBAGENT OPENER — MANDATORY** note stating that every `spawn_subagent`
-description must begin with:
+# Check references/*.md for ## Contents
+for f in skills/*/references/*.md; do
+  grep -q "^## Contents" "$f" || echo "MISSING ## Contents: $f"
+done
 
-```
-Act as the <agent_persona_name> agent persona.
-```
-
-The wording must align exactly with the CI rule in Workstream E and with every
-`subagent-guide.md`.
-
-#### Workstream I — Redesign Installation and Version Selection
-
-**Key changes to both `install.sh` and `install.ps1`:**
-
-1. **Dynamic skill discovery** — replace hard-coded `SKILL_DIRS` array; discover all
-   subdirectories of `skills/` containing a `SKILL.md` file.
-2. **Mode installation** — new function `install_mode()`: YAML-aware merge of
-   `modes/sdd-workflower.yaml` entry into `~/.bob/settings/custom_modes.yaml`.
-   Strategy: python3 venv → parse → replace-or-append → validate → atomic write.
-   Backup before modification; restore on failure. Skip with WARN if `python3` absent.
-3. **New flags** — `--version <tag>` / `-Version`, `--help` / `-Help`,
-   `--dry-run` / `-DryRun`, `--clean` / `-Clean`.
-4. **Stale-artifact cleanup** (`--clean`) — removes old unordered rule filenames and
-   warns about orphaned skill directories not present in the installed version.
-5. **Colorized output** — INFO/SUCCESS/WARN/ERROR levels; color disabled when
-   `NO_COLOR` is set or stdout is not a tty.
-6. **Upgrade / downgrade** — same install procedure for any valid tag; stale artifacts
-   warned (removed only with `--clean`); backup semantics for mode merge.
-7. **Offline / local-clone behavior** — running either script without `--version` installs
-   directly from the working tree (the default and baseline behavior). The `--version <tag>`
-   flag is an additional capability that downloads the specified release tarball from GitHub
-   Releases; offline use with a local clone is fully supported by simply omitting `--version`.
-   Document this distinction in `--help` output and in `docs/INSTALL.md`.
-8. **Tag validation and failure behavior** — when `--version <tag>` is specified:
-   (a) the script queries the GitHub Releases API to confirm the tag exists before downloading;
-   (b) if the tag is not found (HTTP 404 or empty release list), the script prints
-   `ERROR: tag <tag> not found in GitHub releases` and exits non-zero without modifying any
-   destination files; (c) on download error (network failure, partial download), the script
-   aborts and leaves all destinations unchanged.
-9. **Trusted download handling** — downloaded release tarballs are extracted to a temporary
-   directory first; files are then copied from the temp directory to their destinations.
-   The installer never pipes a remote download directly to a shell interpreter (`curl … | sh`).
-   Integrity is delegated to GitHub Releases HTTPS; no additional checksum/signature step is
-   planned (documented as R-P28-08 — accepted risk for the current release cycle).
-
-Installer YAML merge algorithm (pseudocode):
-```
-read source mode entry from modes/sdd-workflower.yaml
-backup custom_modes.yaml → custom_modes.yaml.bak.<timestamp>
-parse existing custom_modes.yaml (empty doc if missing)
-if slug 'sdd-workflower' found: replace entry; else: append entry
-write to .tmp file → yaml.safe_load validate → os.replace to real path
-on any failure: restore backup
+# Opener validation across all skills
+./scripts/ci-validate-openers.sh --self-test && ./scripts/ci-validate-openers.sh
 ```
 
-Validation scenarios (all documented in `validation.md`): fresh install; reinstall same
-version; upgrade; downgrade; latest-version resolution; invalid tag; paths with spaces;
-missing dest dirs; existing unrelated custom modes; existing same-slug mode; malformed
-`custom_modes.yaml`; interrupted install; no-color/noninteractive; dynamic skill discovery;
-Linux/macOS and Windows parity.
+#### Workstream E — Validation & CI Alignment
 
-#### Workstream J — Release Rotation for `1.22.0`
+1. Run the full local validation suite across all 20 skills:
+   - `scripts/validate-skill.sh` on every `skills/<name>` directory.
+   - `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-validate-openers.sh`.
+2. Evaluate and (if confirmed) extend `scripts/validate-skill.sh` / `scripts/ci-lint.sh` to check:
+   - Presence of `## ⚠️ Mandatory Rules` table with `ask_followup_question`.
+   - When `uses_subagents: true`: presence of `## Subagent Delegation` and the mandatory `spawn_subagent` offload instruction in `SKILL.md`.
+   - Presence of `## Contents` in `references/*.md` files.
+3. Confirm `.github/workflows/skill-lint.yml` covers all updated checks cleanly with zero regressions.
 
-At phase close: update `VERSION` → `1.22.0`; run `sync-skill-versions.sh`; update
-`CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`; update `specs/plan.md` Phase 28 status
-→ `✅ Complete`; verify CI clean; create phase snapshot `specs/phases/phase-28/`; tag
-`v1.22.0`; publish GitHub release.
+Validation:
+```bash
+./scripts/ci-lint.sh
+./scripts/ci-validate.sh
+./scripts/ci-validate-openers.sh --self-test
+./scripts/ci-validate-openers.sh
+for d in skills/*/; do ./scripts/validate-skill.sh "$d"; done
+```
 
-#### Workstream K — Refresh Codebase-Status Documentation
+#### Workstream F — Documentation & Governance Refresh
 
 | File | Change |
 |---|---|
-| `README.md` | Prefixed rule file names; `uses_subagents` mention; mode install step; version `1.22.0` |
-| `docs/ARCHITECTURE.md` | Rule files table → prefixed names + ordering; agent personas section; installer destinations (add mode) |
-| `docs/INSTALL.md` | Mode installation step; new flags (`--version`, `--help`, `--dry-run`, `--clean`); stale-artifact upgrade note |
-| `specs/constitution.md` | Rule naming convention subsection; `uses_subagents` as required frontmatter field |
-| `specs/spec-index.md` | Register any new specs artifacts from Phase 28 |
+| `README.md` | Update skill count/inventory to 20 skills; reference `templates/skills/` authoring standard; target version `1.23.0` |
+| `docs/ARCHITECTURE.md` | Update `skills/` layout to include `github-cli`, `persona-creator`, `skill-creator`; document template conformance and mandatory rules contract |
+| `skills/AGENT.md` | Document `templates/skills/` alignment, `## ⚠️ Mandatory Rules` (`ask_followup_question` + `spawn_subagent`), `## Subagent Delegation`, and `references/` `## Contents` standard |
+| `specs/constitution.md` | Codify the mandatory rules table, subagent delegation section requirement for `uses_subagents: true` skills, and `references/` `## Contents` rule |
+| `specs/spec-index.md` | Register `specs/t29-01-skill-template-audit.md` and any other Phase 29 spec artifacts |
 
-#### Workstream L — AGENT.md via `/init`
+#### Workstream G — Release Rotation for `1.23.0`
 
-Generate `AGENT.md` at six scopes using the `/init` skill:
-
-| Scope | Path | Purpose |
-|---|---|---|
-| Repository root | `./AGENT.md` | Repository identity, key files, entry points, conventions |
-| Skills | `./skills/AGENT.md` | SKILL.md schema, validate-skill.sh checks, reference layout |
-| Agent personas | `./agent_personas/AGENT.md` | `.md` extension convention, frontmatter requirements |
-| Rules | `./rules/AGENT.md` | Numeric prefix convention, load-order determination |
-| Specs | `./specs/AGENT.md` | Document types, rotation policy, frozen vs. active distinction |
-| Scripts | `./scripts/AGENT.md` | Shebang, `set -euo pipefail`, exit codes, `--dry-run` requirement |
-
-After generation: review each file against `specs/constitution.md`; record contradictions as
-follow-up tasks; do not duplicate constitution content verbatim. Add a governance rule to
-`specs/constitution.md` §9 requiring `AGENT.md` updates in the same PR as structural changes.
+At phase close: update `VERSION` → `1.23.0`; run `scripts/sync-skill-versions.sh`; update `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`; update `specs/plan.md` Phase 29 status → `✅ Complete`; verify all CI and validation scripts exit 0; create phase snapshot `specs/phases/phase-29/`; tag `v1.23.0`; publish GitHub release.
 
 ### Cross-Reference and Impact Analysis
 
-**Files to rename:**
-
-| Old path | New path |
-|---|---|
-| `rules/critical.md` | `rules/01-critical.md` |
-| `rules/code-style.md` | `rules/02-code-style.md` |
-| `rules/testing.md` | `rules/03-testing.md` |
-| `rules/documentation.md` | `rules/04-documentation.md` |
-
 **Files to create:**
 
-`skills/quick-commit/README.md`, `skills/release-prepare/README.md`,
-`skills/release-publish/README.md`, `skills/sdd-plan-next-phase/README.md`,
-`skills/sdd-populate-tasks/README.md`, `skills/sdd-rotate-phase/README.md`,
-`skills/sdd-status/README.md`, `skills/sdd-validate/README.md`,
-`skills/task-commit/README.md`, `skills/task-implement/README.md`,
-`skills/task-merge/README.md`, `skills/task-verify/README.md`,
-`scripts/ci-validate-openers.sh`,
-`scripts/tests/fixtures/opener-valid-bold.md`,
-`scripts/tests/fixtures/opener-valid-unbolded.md`,
-`scripts/tests/fixtures/opener-wrong-wording.md`,
-`scripts/tests/fixtures/opener-wrong-persona.md`,
-`scripts/tests/fixtures/opener-wrong-case.md`,
-`scripts/tests/fixtures/opener-not-applicable.md`,
-`AGENT.md`, `skills/AGENT.md`, `agent_personas/AGENT.md`, `rules/AGENT.md`,
-`specs/AGENT.md`, `scripts/AGENT.md`.
+- `specs/t29-01-skill-template-audit.md` (WS-A audit report and gap matrix)
+- `skills/persona-creator/README.md`, `skills/skill-creator/README.md` (WS-D, pending WS-A confirmation)
+- Missing `skills/*/references/troubleshooting.md`, `skills/*/references/companion-skills.md`, and `skills/*/references/file-output.md` files for confirmed skills (WS-D)
+- `specs/phases/phase-29/` frozen snapshot files at release close (WS-G)
 
 **Files to modify:**
 
-`modes/sdd-workflower.yaml` (WS-A, WS-G, WS-H); `specs/constitution.md` (WS-B, WS-D);
-`docs/ARCHITECTURE.md` (WS-B, WS-K); `docs/INSTALL.md` (WS-I, WS-K);
-`README.md` (WS-A, WS-K); `specs/decisions.md` (WS-A forward-instruction refs);
-`specs/spec-index.md` (WS-K); all 17 `skills/*/SKILL.md` (WS-C, WS-D);
-`skills/quick-commit/references/subagent-guide.md` (WS-E);
-`skills/sdd-plan-next-phase/references/subagent-guide.md` (WS-E);
-`scripts/validate-skill.sh` (WS-D, WS-E);
-`.github/workflows/skill-lint.yml` (WS-E);
-`install.sh`, `install.ps1` (WS-I);
-`VERSION`, `CHANGELOG.md`, `release-notes/RELEASE_NOTES.md`, `specs/plan.md` (WS-J).
+- All confirmed `skills/*/SKILL.md` files (up to 20 skills) (WS-B, WS-C)
+- All confirmed `skills/*/references/*.md` files (including all 13 `references/subagent-guide.md` files) (WS-D)
+- `scripts/validate-skill.sh`, `scripts/ci-lint.sh` (WS-E, if validation checks are extended)
+- `README.md`, `docs/ARCHITECTURE.md`, `skills/AGENT.md`, `specs/constitution.md`, `specs/spec-index.md` (WS-F)
+- `VERSION`, `CHANGELOG.md`, `release-notes/RELEASE_NOTES.md`, `specs/plan.md` (WS-G)
 
 **Files inspected and determined unaffected:**
 
-`install.sh` / `install.ps1` rule-glob logic (rename is extension-agnostic);
-`scripts/validate_agent.py` (no Phase 28 scope);
-`scripts/sync-skill-versions.sh` (no rule or persona refs);
-`scripts/ci-lint.sh` (no rule paths; opener check is a new separate script);
-all `specs/phases/**/` frozen snapshots;
-`specs/t26-18-rule-inventory.md` (historical record; preserved unchanged);
-`external-references/` (removed in v1.22.1 — no longer part of the repository layout).
+- `agent_personas/*.md` (persona definitions are not redesigned in Phase 29)
+- `rules/01-critical.md` through `rules/04-documentation.md` (no rule renames or rule-content changes)
+- `modes/sdd-workflower.yaml` (canonical opener and personas already standardized in Phase 28)
+- `install.sh` and `install.ps1` (dynamic skill discovery already picks up all `skills/*/SKILL.md` automatically)
+- `templates/modes/` (out of scope for Phase 29)
+- All `specs/phases/**/` frozen snapshots
 
-**Discrepancy requiring a decision task during implementation:**
+**Discrepancies requiring decision tasks during implementation:**
 
-`release-publish/references/subagent-guide.md` references persona names
-`release-preflight-clean-tree`, `release-preflight-tag-check`,
-`release-preflight-test-suite` — not present in `agent_personas/`. Must be resolved
-(DEC-NEEDED-P28-01) before WS-E CI check can pass for that file. Recommended default:
-create the three missing persona `.md` files.
+- **DEC-NEEDED-P29-01 (`quick-commit` subagent mismatch):** `skills/quick-commit/SKILL.md` declares `uses_subagents: true` and includes `references/subagent-guide.md`, yet its `SKILL.md` body never references `spawn_subagent`. Decide during WS-A whether to add mandatory `spawn_subagent` delegation to `quick-commit/SKILL.md` (recommended default) or set `uses_subagents: false`.
+- **DEC-NEEDED-P29-02 (External-origin skills scope — `persona-creator`, `skill-creator`, `github-cli`):** `persona-creator` (498 lines) and `skill-creator` (483 lines) bundle standalone scripts, eval viewers, and internal `agents/` directories. Decide during WS-A whether to apply full template restructuring (moving prose to `references/` to stay under 500 lines) or targeted alignment (`## ⚠️ Mandatory Rules`, `README.md`, `## Companion Skills and Agent Personas`).
+- **DEC-NEEDED-P29-03 (`templates/skills/` upstream references):** `templates/skills/README.md` and `templates/skills/references/subagent-guide.md` still contain `support-troubleshooter-agent` and `skills/<tier>/<name>/` wording. Decide whether to leave `templates/skills/` untouched in Phase 29 (recommended default to keep scope focused on `skills/`) or track a follow-up cleanup task.
 
-### Non-Goals for Phase 28
+### Non-Goals for Phase 29
 
-- Not redesigning agent persona content.
-- Not adding new skills or deprecating existing ones.
-- Not removing the 500-line SKILL.md cap (deferred; follow-up from Phase 27).
-- Not rewriting archived phase history.
-- Not modifying eval infrastructure.
-- Not creating the `1.22.0` Git tag during planning.
+- Not reorganizing `skills/` from a flat `skills/<name>/` layout into tiered `skills/core/` or `skills/specialized/` subdirectories.
+- Not redesigning or authoring new `agent_personas/*.md` files.
+- Not modifying `modes/sdd-workflower.yaml` or `templates/modes/`.
+- Not modifying `install.sh` or `install.ps1`.
+- Not rewriting archived phase history under `specs/phases/`.
+- Not creating the `v1.23.0` Git tag during planning.
 
 ### Dependencies
 
-**Phase-level prerequisite:** Phase 27 complete (v1.21.0 released). ✅ Confirmed.
+**Phase-level prerequisite:** Phase 28 complete (v1.22.0 released; post-Phase-28 patches v1.22.1–v1.22.2 and template/skill additions merged to `main`). ✅ Confirmed.
 
 **Workstream dependency ordering:**
 
-1. WS-A (rule renames) can begin immediately; must complete before WS-B.
-2. WS-C, WS-F, WS-G, WS-L are independent entry points; parallelizable.
-3. WS-D must complete before WS-E (`validate-skill.sh` updated together).
-4. WS-H can proceed alongside WS-G (both in `modes/sdd-workflower.yaml`).
-5. WS-I is independent; longest workstream.
-6. WS-K can begin after WS-A, WS-D, WS-I finalize their schemas.
-7. WS-J is terminal — all other workstreams must complete first.
+1. WS-A (audit & gap matrix) must complete first and receive confirmation of which skills will be updated.
+2. WS-B (mandatory rules & subagent delegation), WS-C (`SKILL.md` structure & line budget), and WS-D (`references/` & directory alignment) depend on WS-A confirmation and may proceed in coordinated per-skill batches (e.g., SDD skills, QA skills, task skills, release/git skills, newly added skills).
+3. WS-E (validation & CI alignment) runs after WS-B, WS-C, and WS-D complete.
+4. WS-F (documentation & governance refresh) runs after WS-B through WS-E stabilize.
+5. WS-G (release rotation for `1.23.0`) is terminal — all prior workstreams must complete first.
 
 ### Risks and Migration Considerations
 
 | ID | Risk | Severity | Probability | Mitigation |
 |---|---|---|---|---|
-| R-P28-01 | Rule renames break existing user installs that reference unordered names | M | H | `--clean` removes stale files; warning printed without `--clean`; constitution documents migration |
-| R-P28-02 | YAML-aware mode merge corrupts `custom_modes.yaml` | H | L | Backup + atomic write + parse-validate; restore on failure |
-| R-P28-03 | `release-publish` guide references non-existent personas; CI opener check fails | H | H | Decision task DEC-NEEDED-P28-01 must be resolved before enabling the CI check |
-| R-P28-04 | `uses_subagents` added as string `"true"` instead of boolean | M | M | `validate-skill.sh` enforces YAML boolean type |
-| R-P28-05 | `python3` absent on user system blocks mode installation | M | M | Installer skips mode install with WARN and prints manual-merge instructions |
-| R-P28-06 | Dynamic skill discovery picks up `.gitkeep` or non-skill dirs | L | L | Filter by presence of `SKILL.md` in discovered directory |
-| R-P28-07 | `/init` generates AGENT.md content contradicting `specs/constitution.md` | M | M | Review each generated file; record contradictions as follow-up tasks |
-| R-P28-08 | Release tarball downloaded without checksum verification; MITM or tampered artifact possible | L | L | Accepted risk: integrity delegated to GitHub Releases HTTPS; no `curl \| sh` pattern used; tarball extracted to temp dir before any copy |
+| R-P29-01 | Adding `## ⚠️ Mandatory Rules` and `## Subagent Delegation` pushes near-limit skills (`persona-creator`, `skill-creator`, `rust-qa`, `python-qa`, `go-qa`) over the 500-line `SKILL.md` cap | H | H | Audit exact line headroom in WS-A; extract verbose prose/tables into `references/` before or alongside adding mandatory sections in WS-C |
+| R-P29-02 | Applying template structure blindly degrades specialized workflows in external-origin skills (`persona-creator`, `skill-creator`, `github-cli`) | M | M | Use WS-A confirmation gate (DEC-NEEDED-P29-02) to choose full vs. targeted adoption per skill |
+| R-P29-03 | Template examples referencing `skills/<tier>/<name>/` or `support-troubleshooter-agent` personas leak into `sdd-workflower-agent` skills | H | M | Enforce portability grep checks in WS-C and `ci-validate-openers.sh` in WS-E to guarantee only valid `agent_personas/*.md` names and flat skill references are used |
+| R-P29-04 | Editing `references/subagent-guide.md` accidentally breaks canonical opener syntax | M | L | Run `./scripts/ci-validate-openers.sh` after every batch of `subagent-guide.md` edits |
+| R-P29-05 | Adding `## Contents` TOCs across ~90+ `references/*.md` files introduces broken anchor links | L | M | Generate TOC anchors mechanically from actual H2 headings and verify against headings |
+| R-P29-06 | Stricter `validate-skill.sh` checks fail on skills intentionally exempted in WS-A | M | M | Finalize WS-A exemptions before tightening CI/local validation rules in WS-E |
 
 **Rollback considerations:**
-- Rule renames are `git mv`; reversible.
-- SKILL.md frontmatter additions are isolated fields; removable.
-- AGENT.md files are new additions with no side effects; removable.
-- Installer changes are isolated to `install.sh` / `install.ps1`; reversible from git history.
-- Mode YAML changes are reversible from git history.
+- All changes are scoped to Markdown files in `skills/`, documentation, optional validation script additions, and release metadata; every batch can be reverted cleanly per skill via `git revert`.
+- Because `install.sh` and `install.ps1` dynamically discover `skills/*/SKILL.md` and copy `references/`, no installer rollback is required.
 
 ### Exit Criteria
 
-- [x] All four rule files in `rules/` carry zero-padded numeric prefixes (`01-`–`04-`).
-- [x] All references to old unordered rule filenames in active files are replaced.
-- [x] Rule naming convention documented in `specs/constitution.md` and `docs/ARCHITECTURE.md`.
-- [x] All 17 `SKILL.md` Companion Skills tables use plain skill names only.
-- [x] All 17 `SKILL.md` files contain `uses_subagents` as a native YAML boolean.
-- [x] `scripts/validate-skill.sh` enforces `uses_subagents` field presence and type.
-- [x] `scripts/ci-validate-openers.sh` exists and exits 0 for all compliant `subagent-guide.md` files.
-- [x] `.github/workflows/skill-lint.yml` includes the opener-compliance step.
-- [x] `skills/quick-commit/references/subagent-guide.md` and `skills/sdd-plan-next-phase/references/subagent-guide.md` updated to canonical opener form.
-- [x] All 12 missing skill `README.md` files created and conforming to `sdd-docs/README.md` structure.
-- [x] `modes/sdd-workflower.yaml` `roleDefinition` contains a **SDD LIFECYCLE AGENT PERSONAS** section listing all 10 personas.
-- [x] `modes/sdd-workflower.yaml` `customInstructions` explicitly documents the mandatory subagent opener.
-- [x] `install.sh` and `install.ps1` use dynamic discovery, install the mode via YAML merge, and support `--version`/`--help`/`--dry-run`/`--clean`.
-- [x] All installer validation scenarios pass (see `validation.md`).
-- [x] All 6 scoped `AGENT.md` files generated and reviewed.
-- [x] `docs/` and `README.md` reflect the post-Phase-28 state.
-- [x] `scripts/ci-lint.sh` and `scripts/ci-validate.sh` exit 0.
-- [x] Phase 28 snapshot committed to `specs/phases/phase-28/`.
-- [x] `CHANGELOG.md` updated with Phase 28 entries.
-- [x] `VERSION` → `1.22.0`; all SKILL.md files synced.
-- [x] `v1.22.0` tag published and GitHub release visible.
-- [x] Phase 28 status set to `✅ Complete` only after all above gates pass with evidence.
+- [ ] `specs/t29-01-skill-template-audit.md` exists and audits all 20 skills in `skills/` against `templates/skills/`, explicitly detailing mandatory rules (`ask_followup_question`, `spawn_subagent`, `## Subagent Delegation`), file structure, `references/`, and recommended template variants.
+- [ ] Confirmation gate completed for which skills receive full vs. targeted template alignment (including DEC-NEEDED-P29-01 and DEC-NEEDED-P29-02).
+- [ ] Every confirmed skill's `SKILL.md` contains the canonical `## ⚠️ Mandatory Rules` table with the mandatory `ask_followup_question` rule row.
+- [ ] Every confirmed `uses_subagents: true` skill's `SKILL.md` contains the bold mandatory `spawn_subagent` offload row in `## ⚠️ Mandatory Rules` and the canonical `## Subagent Delegation` section.
+- [ ] `quick-commit` `uses_subagents` / `spawn_subagent` mismatch is resolved cleanly.
+- [ ] Every `uses_subagents: false` skill contains no `spawn_subagent` calls in its `SKILL.md` body and documents `N/A — this skill runs entirely in the main context.`
+- [ ] Every `SKILL.md` in `skills/` is ≤ 500 lines and satisfies the portability contract (no absolute paths, no tier-folder paths, no links outside the skill directory).
+- [ ] All confirmed skills' `references/subagent-guide.md`, `references/companion-skills.md`, `references/troubleshooting.md`, and `## Contents` TOCs meet `templates/skills/` standards.
+- [ ] All 20 skills have a `README.md` (including `persona-creator` and `skill-creator` if confirmed in WS-A).
+- [ ] `scripts/validate-skill.sh` passes for all 20 skills; `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-validate-openers.sh` exit 0.
+- [ ] `README.md`, `docs/ARCHITECTURE.md`, `skills/AGENT.md`, `specs/constitution.md`, and `specs/spec-index.md` reflect the post-Phase-29 state.
+- [ ] Phase 29 snapshot committed to `specs/phases/phase-29/`.
+- [ ] `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` updated with Phase 29 entries.
+- [ ] `VERSION` → `1.23.0`; all 20 `SKILL.md` files synced via `scripts/sync-skill-versions.sh`.
+- [ ] `v1.23.0` tag published and GitHub release visible.
+- [ ] Phase 29 status set to `✅ Complete` only after all above gates pass with evidence.

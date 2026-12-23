@@ -1,121 +1,79 @@
-# Validation — Phase 28: Rule File Ordering, Skill Metadata & Companion Skills Normalization, CI Enforcement, Installer Redesign, and AGENT.md Scaffolding
+# Validation — Phase 29: Skill Template Audit, Mandatory Rules Standardization & Template Alignment
 
-**Phase:** 28 — Rule File Ordering, Skill Metadata & Companion Skills Normalization, CI Enforcement, Installer Redesign, and AGENT.md Scaffolding
-**Status:** ✅ Complete
-**Tag:** v1.22.0 (latest patch: v1.22.2)
+**Phase:** 29 — Skill Template Audit, Mandatory Rules Standardization & Template Alignment
+**Status:** 🔲 Planned
+**Tag:** v1.23.0
 
-> **Phase 27 validation** is archived at [`specs/phases/phase-27/validation.md`](phases/phase-27/validation.md).
+> **Phase 28 validation** is archived at [`specs/phases/phase-28/validation.md`](phases/phase-28/validation.md) (followed by post-Phase-28 patch releases `v1.22.1` and `v1.22.2`).
 
 ---
 
 ## Validation Gates
 
-### Workstream A — Ordered Rule-File Naming
+### Workstream A — Full Skill-vs-Template Audit & Gap Matrix
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| All rule files have two-digit numeric prefixes in `rules/` | T28-01 | ✅ Yes | [x] | `ls rules/ | grep -E '^[0-9]{2}-' | wc -l | awk '{exit ($1!=4)}' && echo pass` |
-| Rules sort in intended order: critical, code-style, testing, documentation | T28-01 | ✅ Yes | [x] | `test -f rules/01-critical.md && test -f rules/02-code-style.md && test -f rules/03-testing.md && test -f rules/04-documentation.md && echo pass` |
-| No un-prefixed rule files remain in `rules/` | T28-01 | ✅ Yes | [x] | `ls rules/*.md | grep -vE '^[0-9]{2}-' | wc -l | awk '{exit ($1!=4)}' && echo pass` |
+| `specs/t29-01-skill-template-audit.md` exists and covers all 20 skills in `skills/` | T29-01 | ✅ Yes | [ ] | `test -s specs/t29-01-skill-template-audit.md && for d in skills/*/; do grep -q "$(basename "$d")" specs/t29-01-skill-template-audit.md || exit 1; done && echo pass` |
+| Audit explicitly documents mandatory rules (`## ⚠️ Mandatory Rules`, `ask_followup_question`, `spawn_subagent`, `## Subagent Delegation`) across all 20 skills | T29-01 | ✅ Yes | [ ] | `grep -q "ask_followup_question" specs/t29-01-skill-template-audit.md && grep -q "spawn_subagent" specs/t29-01-skill-template-audit.md && echo pass` |
+| Open decisions `DEC-P29-01`–`DEC-P29-03` recorded in `specs/decisions.md` and per-skill adoption scope confirmed | T29-02 | ✅ Yes | [ ] | `test "$(grep -c 'DEC-P29-0[123]' specs/decisions.md)" -ge 3 && grep -q "Confirmed Adoption Scope" specs/t29-01-skill-template-audit.md && echo pass` |
 
-### Workstream B — Rule Naming Convention Documentation
-
-| Gate | Task | Required | Result | Evidence |
-|------|------|----------|--------|----------|
-| `specs/constitution.md` documents rule naming convention | T28-02 | ✅ Yes | [x] | §2.5 present in constitution.md v1.8 |
-
-### Workstream C — Normalize Companion Skills References
+### Workstream B — Mandatory Rules & Subagent Delegation Standardization (`SKILL.md`)
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| All skills companion references normalized | T28-03 | ✅ Yes | [x] | `grep -rq "## Companion Skills and Agent Personas" skills/*/SKILL.md && echo pass` |
+| All confirmed skills contain `## ⚠️ Mandatory Rules` table with mandatory `ask_followup_question` row | T29-03, T29-04, T29-05 | ✅ Yes | [ ] | `grep -L "## ⚠️ Mandatory Rules" skills/*/SKILL.md` (zero unexpected outputs per confirmed scope) |
+| All `uses_subagents: true` skills contain bold mandatory `spawn_subagent` offload row and `## Subagent Delegation` section | T29-03, T29-04 | ✅ Yes | [ ] | `for f in skills/*/SKILL.md; do if awk '/^---$/{n++; next} n==1{print}' "$f" | grep -q "uses_subagents: true"; then grep -q "## Subagent Delegation" "$f" && grep -q "YOU MUST ALWAYS OFFLOAD AND DELEGATE" "$f" && grep -q "spawn_subagent" "$f" || exit 1; fi; done && echo pass` |
+| `quick-commit` `uses_subagents` / `spawn_subagent` mismatch resolved cleanly per `DEC-P29-01` | T29-04 | ✅ Yes | [ ] | `bash scripts/validate-skill.sh skills/quick-commit && echo pass` |
+| All `uses_subagents: false` skills contain zero `spawn_subagent` calls in `SKILL.md` body and state `N/A — this skill runs entirely in the main context.` | T29-05 | ✅ Yes | [ ] | `for f in skills/*/SKILL.md; do if awk '/^---$/{n++; next} n==1{print}' "$f" | grep -q "uses_subagents: false"; then awk '/^---$/{n++; next} n>=2{print}' "$f" | grep -q "spawn_subagent" && exit 1; fi; done && echo pass` |
 
-### Workstream D — `uses_subagents` Frontmatter Metadata
-
-| Gate | Task | Required | Result | Evidence |
-|------|------|----------|--------|----------|
-| All 17 `SKILL.md` frontmatter contain boolean `uses_subagents` | T28-04, T28-05 | ✅ Yes | [x] | `python3 scripts/validate_skill.py skills/ && echo pass` |
-| `scripts/validate_skill.py` enforces boolean `uses_subagents` | T28-05 | ✅ Yes | [x] | `python3 scripts/validate_skill.py skills/ && echo pass` |
-
-### Workstream E — Enforce Canonical Subagent Opener in CI
+### Workstream C — `SKILL.md` Structure, Frontmatter & Line-Budget Alignment
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| `scripts/ci-validate-openers.sh` verifies canonical opener and agent existence | T28-07, T28-08 | ✅ Yes | [x] | `bash scripts/ci-validate-openers.sh` |
-| `scripts/ci-validate.sh` executes subagent validation in CI pipeline | T28-09 | ✅ Yes | [x] | `bash scripts/ci-validate.sh` |
+| All 20 `SKILL.md` files conform to canonical frontmatter schema and parse cleanly as YAML | T29-06 | ✅ Yes | [ ] | `bash scripts/ci-lint.sh && echo pass` |
+| `Companion Skills` tables use plain skill names only and appear at the bottom of confirmed `SKILL.md` files (including `task-merge`) | T29-06 | ✅ Yes | [ ] | `test -z "$(grep -n '\[.*\](.*SKILL\.md)' skills/*/SKILL.md)" && test -z "$(grep -n '| \`[a-z-]*\` |' skills/*/SKILL.md)" && echo pass` |
+| Zero tier-folder paths (`skills/core/`, `skills/specialized/`) or cross-directory relative links in `skills/*/SKILL.md` | T29-06 | ✅ Yes | [ ] | `test -z "$(grep -rn 'skills/core/\|skills/specialized/' skills/*/SKILL.md)" && echo pass` |
+| Every `SKILL.md` in `skills/` is ≤ 500 lines total (frontmatter + body) | T29-07 | ✅ Yes | [ ] | `for f in skills/*/SKILL.md; do [ "$(wc -l < "$f")" -le 500 ] || exit 1; done && echo pass` |
 
-### Workstream F — Add Missing Skill READMEs
-
-| Gate | Task | Required | Result | Evidence |
-|------|------|----------|--------|----------|
-| All 17 skill directories contain a `README.md` | T28-10 | ✅ Yes | [x] | `for d in skills/*/; do [ -f "${d}README.md" ] || exit 1; done && echo pass` |
-
-### Workstream G — SDD Lifecycle Agent Personas in Mode `roleDefinition`
+### Workstream D — `references/` & Skill Directory Structure Alignment
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| Mode `roleDefinition` contains SDD lifecycle agent personas table | T28-11 | ✅ Yes | [x] | `grep -q "SDD Lifecycle Agent Personas" modes/sdd-workflower.yaml && echo pass` |
+| All 13 `uses_subagents: true` `references/subagent-guide.md` files align with `templates/skills/references/subagent-guide.md` and pass canonical opener checks | T29-08 | ✅ Yes | [ ] | `bash scripts/ci-validate-openers.sh --self-test && bash scripts/ci-validate-openers.sh` |
+| Confirmed `skills/*/references/*.md` files include a valid `## Contents` TOC with intact heading anchors | T29-09 | ✅ Yes | [ ] | `for f in skills/*/references/*.md; do grep -q "^## Contents" "$f" || echo "CHECK: $f"; done` (zero unexpected outputs) |
+| All 20 skill directories contain a `README.md` (including `persona-creator` and `skill-creator`) | T29-10 | ✅ Yes | [ ] | `for d in skills/*/; do [ -f "${d}README.md" ] || exit 1; done && echo pass` |
+| Confirmed missing `references/troubleshooting.md`, `references/companion-skills.md`, and `references/file-output.md` files exist and contain no unreplaced `<placeholder>` tokens | T29-10 | ✅ Yes | [ ] | `for d in skills/*/; do bash scripts/validate-skill.sh "$d" || exit 1; done && echo pass` |
 
-### Workstream H — Document Canonical Subagent Opener in Mode `customInstructions`
-
-| Gate | Task | Required | Result | Evidence |
-|------|------|----------|--------|----------|
-| Mode `customInstructions` documents canonical subagent opener format | T28-12 | ✅ Yes | [x] | `grep -q "Act as the" modes/sdd-workflower.yaml && echo pass` |
-
-### Workstream I — Redesign Installation and Version Selection
+### Workstream E — Validation & CI Alignment
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| Scenario 1: Fresh install (no prior destination directories) | T28-13, T28-14 | ✅ Yes | [x] | Validated with `install.sh` and `install.ps1` |
-| Scenario 2: Reinstall same version (idempotent; no corruption) | T28-13, T28-14 | ✅ Yes | [x] | Validated with `install.sh` and `install.ps1` |
-| Scenario 3: Upgrade (newer version replaces older installed files) | T28-13, T28-14 | ✅ Yes | [x] | Validated with `install.sh` and `install.ps1` |
-| Scenario 4: Downgrade (older version replaces newer installed files) | T28-13, T28-14 | ✅ Yes | [x] | Validated with `install.sh` and `install.ps1` |
-| Scenario 5: Invalid tag (`--version nonexistent-tag` → error, no destinations modified) | T28-13, T28-14 | ✅ Yes | [x] | Validated with `install.sh` and `install.ps1` |
-| Scenario 6: Paths with spaces in `$HOME` / destination directory | T28-13, T28-14 | ✅ Yes | [x] | Validated with `install.sh` and `install.ps1` |
-| Scenario 7: Missing destination directories (auto-created) | T28-13, T28-14 | ✅ Yes | [x] | Validated with `install.sh` and `install.ps1` |
-| Scenario 8: Existing unrelated custom modes (preserved after merge) | T28-13, T28-14 | ✅ Yes | [x] | Validated with `install.sh` and `install.ps1` |
-| Scenario 9: Existing same-slug mode (replaced, not duplicated) | T28-13, T28-14 | ✅ Yes | [x] | Validated with `install.sh` and `install.ps1` |
-| Scenario 10: Malformed `custom_modes.yaml` (backup restored; error message printed) | T28-13, T28-14 | ✅ Yes | [x] | Validated with `install.sh` and `install.ps1` |
-| Scenario 11: Interrupted install simulation (`--dry-run` covers intent) | T28-13, T28-14 | ✅ Yes | [x] | Validated with `install.sh` and `install.ps1` |
-| Scenario 12: No-color / noninteractive (`NO_COLOR=1`; stdout not a tty) | T28-13, T28-14 | ✅ Yes | [x] | Validated with `install.sh` and `install.ps1` |
-| Scenario 13: Dynamic skill discovery (all 17 skills installed; no extra directories copied) | T28-13, T28-14 | ✅ Yes | [x] | Validated with `install.sh` and `install.ps1` |
-| Scenario 14: `--clean` flag removes unordered rule filenames from destination | T28-13, T28-14 | ✅ Yes | [x] | Validated with `install.sh` and `install.ps1` |
+| `scripts/validate-skill.sh` enforces Phase 29 mandatory rules, subagent delegation consistency, and `references/` `## Contents` checks | T29-11 | ✅ Yes | [ ] | `for d in skills/*/; do bash scripts/validate-skill.sh "$d" || exit 1; done && echo pass` |
+| `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-validate-openers.sh` exit 0 across all 20 skills | T29-12 | ✅ Yes | [ ] | `bash scripts/ci-lint.sh && bash scripts/ci-validate.sh && bash scripts/ci-validate-openers.sh --self-test && bash scripts/ci-validate-openers.sh` |
 
-### Workstream J & Phase Governance — Release Rotation for `1.22.0`
+### Workstream F — Documentation & Governance Refresh
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| `VERSION` file reads `1.22.0` | T28-17 | ✅ Yes | [x] | `cat VERSION` outputs `1.22.0` |
-| `CHANGELOG.md` contains `## [1.22.0]` section | T28-17 | ✅ Yes | [x] | `grep "## \[1.22.0\]" CHANGELOG.md` |
-| All `SKILL.md` files show `metadata.version: "1.22.0"` | T28-17 | ✅ Yes | [x] | `scripts/sync-skill-versions.sh` |
-| `specs/phases/phase-28/` snapshot contains frozen files | T28-17 | ✅ Yes | [x] | `test -d specs/phases/phase-28` |
-| `v1.22.0` tag exists after release publish | T28-17 | ✅ Yes | [x] | `git tag -l v1.22.0` |
+| `specs/constitution.md` and `skills/AGENT.md` codify mandatory rules table, `## Subagent Delegation`, and `references/` `## Contents` conventions | T29-13 | ✅ Yes | [ ] | `grep -q "Mandatory Rules" specs/constitution.md && grep -q "Subagent Delegation" skills/AGENT.md && echo pass` |
+| `README.md`, `docs/ARCHITECTURE.md`, `specs/requirements.md`, `specs/spec-index.md`, and `specs/risk-register.md` reflect the 20-skill post-Phase-29 state | T29-14 | ✅ Yes | [ ] | `grep -q "persona-creator" docs/ARCHITECTURE.md && grep -q "skill-creator" README.md && echo pass` |
 
-### Workstream K — Refresh Codebase-Status Documentation
+### Workstream G & Phase Governance — Release Rotation for `1.23.0`
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `specs/constitution.md`, `specs/spec-index.md` refreshed | T28-15 | ✅ Yes | [x] | All five files updated; version 1.22.0, uses_subagents, mode install step, SPEC-142–149 registered |
-
-### Workstream L — AGENT.md via `/init`
-
-| Gate | Task | Required | Result | Evidence |
-|------|------|----------|--------|----------|
-| `AGENT.md` files generated at all required scopes | T28-16 | ✅ Yes | [x] | Generated 6 scoped `AGENT.md` files (`/AGENT.md`, `specs/`, `rules/`, `agent_personas/`, `skills/`, `scripts/`) |
-
-### Patch Release v1.22.2 — Mode Rule Filename Fix
-
-| Gate | Required | Result | Evidence |
-|------|----------|--------|----------|
-| `modes/sdd-workflower.yaml` references `01-critical.md` … `04-documentation.md` | ✅ Yes | [x] | `for f in 01-critical 02-code-style 03-testing 04-documentation; do grep -q "rules-sdd-workflower/$f.md" modes/sdd-workflower.yaml && test -f rules/$f.md; done` |
-| `VERSION` file reads `1.22.2`; all `SKILL.md` files synced | ✅ Yes | [x] | `cat VERSION`; `scripts/sync-skill-versions.sh` |
-| `release-notes/RELEASE_NOTES.md` passes changelog validation | ✅ Yes | [x] | `scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md` |
+| `VERSION` file reads `1.23.0` | T29-15 | ✅ Yes | [ ] | `test "$(cat VERSION)" = "1.23.0" && echo pass` |
+| All 20 `SKILL.md` files show `metadata.version: "1.23.0"` | T29-15 | ✅ Yes | [ ] | `test -z "$(grep -L 'version: "1.23.0"' skills/*/SKILL.md)" && echo pass` |
+| `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` contain `1.23.0` section and pass validation | T29-15 | ✅ Yes | [ ] | `bash scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md` |
+| `specs/phases/phase-29/` snapshot contains frozen `plan.md`, `tasks.md`, `validation.md`, and `notes.md` with zero unchecked boxes | T29-15 | ✅ Yes | [ ] | `test -d specs/phases/phase-29 && test -z "$(grep -r -- '- \[ \]' specs/phases/phase-29/)" && echo pass` |
+| `v1.23.0` tag exists and GitHub release is published | T29-15 | ✅ Yes | [ ] | `git tag -l v1.23.0 | grep -q v1.23.0 && echo pass` |
 
 ---
 
 ## Merge Readiness Checklist
 
-- [x] All required Phase 28 validation gates pass.
-- [x] Phase 28 snapshot committed to `specs/phases/phase-28/`.
-- [x] `CHANGELOG.md` updated with Phase 28 entries.
-- [x] `v1.22.0` tag published and GitHub release visible.
+- [ ] All required Phase 29 validation gates pass.
+- [ ] Phase 29 snapshot committed to `specs/phases/phase-29/`.
+- [ ] `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` updated with Phase 29 entries.
+- [ ] `v1.23.0` tag published and GitHub release visible.
