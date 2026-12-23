@@ -4,6 +4,7 @@
 #
 # Exercises all automated checks available in the repository:
 #   - SKILL.md metadata validation (via ci-validate.sh)
+#   - Agent persona validation (via ci-validate-personas.sh & test_validate_agent.py)
 #   - Shell script syntax checking (via bash -n)
 #
 # Usage:
@@ -11,8 +12,9 @@
 #
 # Test types:
 #   validate — run ci-validate.sh metadata checks only
+#   personas — run ci-validate-personas.sh and validate_agent.py unit tests
 #   syntax   — run bash -n on every .sh file under scripts/
-#   all      — run validate then syntax (default)
+#   all      — run validate, personas, then syntax (default)
 #
 # Exit codes:
 #   0   All selected checks pass
@@ -49,6 +51,51 @@ run_validate() {
         log_success "Metadata validation passed."
     else
         log_error "Metadata validation failed."
+        exit 1
+    fi
+}
+
+# ─── Personas ────────────────────────────────────────────────────────────────
+run_personas() {
+    log_info "Running agent persona validation..."
+    echo ""
+
+    if "${SCRIPT_DIR}/ci-validate-personas.sh"; then
+        log_success "Agent persona validation passed."
+    else
+        log_error "Agent persona validation failed."
+        exit 1
+    fi
+
+    echo ""
+    log_info "Running validate_agent.py unit tests..."
+    echo ""
+
+    if ! command -v python3 >/dev/null 2>&1; then
+        log_error "python3 is required but not found in PATH"
+        exit 1
+    fi
+
+    local test_rc=0
+    set +e
+    (
+        set -euo pipefail
+        venv_dir="$(mktemp -d)"
+        trap 'rm -rf "${venv_dir:-}"' EXIT
+        python3 -m venv --system-site-packages "${venv_dir}" >/dev/null 2>&1
+        if ! "${venv_dir}/bin/python3" -c "import yaml" >/dev/null 2>&1; then
+            "${venv_dir}/bin/pip" install --quiet pyyaml >/dev/null 2>&1
+        fi
+        "${venv_dir}/bin/python3" -m unittest discover -s "${SCRIPT_DIR}/tests" -p "test_validate_agent.py" -v
+    )
+    test_rc=$?
+    set -e
+
+    echo ""
+    if [ "${test_rc}" -eq 0 ]; then
+        log_success "validate_agent.py unit tests passed."
+    else
+        log_error "validate_agent.py unit tests failed."
         exit 1
     fi
 }
@@ -94,17 +141,22 @@ main() {
         validate)
             run_validate
             ;;
+        personas)
+            run_personas
+            ;;
         syntax)
             run_syntax
             ;;
         all)
             run_validate
             echo ""
+            run_personas
+            echo ""
             run_syntax
             ;;
         *)
             log_error "Unknown test type: ${TEST_TYPE}"
-            echo "Valid types: validate, syntax, all" >&2
+            echo "Valid types: validate, personas, syntax, all" >&2
             exit 1
             ;;
     esac

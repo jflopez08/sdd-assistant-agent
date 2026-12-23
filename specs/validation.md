@@ -39,7 +39,7 @@
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
 | `scripts/validate_agent.py` matches `skills/subagent-creator/scripts/validate_agent.py` and passes all unit tests in `scripts/tests/test_validate_agent.py` | T30-09 | ✅ Yes | [x] | `diff -u scripts/validate_agent.py skills/subagent-creator/scripts/validate_agent.py` and `unittest` pass in temp `pyyaml` venv — pass (`PARITY OK`, 21/21 tests OK) |
-| `scripts/ci-validate-personas.sh` exists, is executable, is wired into `scripts/ci-test.sh`, and exits 0 across all 13 personas | T30-10 | ✅ Yes | [ ] | `test -x scripts/ci-validate-personas.sh && bash -n scripts/ci-validate-personas.sh && ./scripts/ci-validate-personas.sh` |
+| `scripts/ci-validate-personas.sh` exists, is executable, is wired into `scripts/ci-test.sh`, and exits 0 across all 13 personas | T30-10 | ✅ Yes | [x] | `test -x scripts/ci-validate-personas.sh && bash -n scripts/ci-validate-personas.sh && ./scripts/ci-validate-personas.sh` — pass (parity PASS, schema 13/13, skill-group 13/13; `ci-test.sh personas` 21/21 unit tests OK) |
 | `.github/workflows/agent-persona-lint.yml` exists, is valid YAML, and triggers on PRs touching `agent_personas/**`, `scripts/`, or `skills/subagent-creator/**` | T30-11 | ✅ Yes | [ ] | `test -f .github/workflows/agent-persona-lint.yml` and YAML parse check |
 | Full local CI validation suite passes across all 20 skills and 13 personas | T30-11 | ✅ Yes | [ ] | `./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh && ./scripts/ci-validate-openers.sh --self-test && ./scripts/ci-validate-openers.sh && ./scripts/ci-test.sh all` and `validate-skill.sh` 20/20 |
 
