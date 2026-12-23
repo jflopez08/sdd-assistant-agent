@@ -356,7 +356,7 @@ install_agents() {
     local agent_files=()
     while IFS= read -r -d '' f; do
         agent_files+=("${f}")
-    done < <(find "${agents_src}" -maxdepth 1 -type f -not -name "AGENT.md" -print0 2>/dev/null || true)
+    done < <(find "${agents_src}" -maxdepth 1 -type f -not -name "AGENTS.md" -print0 2>/dev/null || true)
 
     if [ "${#agent_files[@]}" -eq 0 ]; then
         log_info "agent_personas/ directory is empty — no agents to install."
@@ -398,7 +398,7 @@ install_rules() {
     local rule_files=()
     while IFS= read -r -d '' f; do
         rule_files+=("${f}")
-    done < <(find "${rules_src}" -maxdepth 1 -type f -name "*.md" -not -name "AGENT.md" -print0 2>/dev/null || true)
+    done < <(find "${rules_src}" -maxdepth 1 -type f -name "*.md" -not -name "AGENTS.md" -print0 2>/dev/null || true)
 
     if [ "${#rule_files[@]}" -eq 0 ]; then
         log_info "rules/ directory is empty — no rules to install."

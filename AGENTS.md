@@ -68,9 +68,9 @@ phase management through task execution, QA, and release automation.
 | `scripts/ci-validate.sh` | Full CI validation suite |
 | `scripts/release.sh` | End-to-end release automation |
 
-## AGENT.md Update Policy
+## AGENTS.md Update Policy
 
 Whenever a structural change to this repository is merged — adding, removing, or renaming a
 skill directory, agent persona, rule file, or top-level entry point — the relevant scoped
-`AGENT.md` file(s) must be updated in the **same PR** as the structural change. See
+`AGENTS.md` file(s) must be updated in the **same PR** as the structural change. See
 `specs/constitution.md §9` for the governance rule.

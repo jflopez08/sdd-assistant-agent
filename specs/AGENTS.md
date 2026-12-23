@@ -63,7 +63,7 @@ Never manually archive phase files — always use `sdd-rotate-phase` or the equi
 ## Constitution Authority
 
 `specs/constitution.md` is the normative authority for this repository. When any rule,
-instruction, or AGENT.md file conflicts with `constitution.md`, `constitution.md` wins.
+instruction, or AGENTS.md file conflicts with `constitution.md`, `constitution.md` wins.
 Agents must read `constitution.md` before making changes to managed directories.
 
 ## Key Constraints
@@ -74,7 +74,7 @@ Agents must read `constitution.md` before making changes to managed directories.
   changes to §7 (Agent Rules) or §8 (Versioning).
 - Record new architectural decisions in `decisions.md`, not in `constitution.md` directly.
 
-## AGENT.md Update Policy
+## AGENTS.md Update Policy
 
 When a new document type is introduced or an existing document is renamed or removed, update
 this file in the **same PR** as the structural change.

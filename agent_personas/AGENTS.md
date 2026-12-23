@@ -74,7 +74,7 @@ Procedure:
   conventions only.
 - Adding or modifying a persona is a `MINOR` version bump (see `specs/constitution.md §8.1`).
 
-## AGENT.md Update Policy
+## AGENTS.md Update Policy
 
 When a persona file is added, removed, or renamed, update this file in the **same PR** as the
 structural change.

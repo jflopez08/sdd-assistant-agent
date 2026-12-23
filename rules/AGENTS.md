@@ -56,7 +56,7 @@ CI enforcement via `scripts/ci-validate.sh` is planned but not yet active.
 2. Name it `<NN>-<slug>.md` following the pattern above.
 3. Register it in `docs/ARCHITECTURE.md` rule files table and in the rule file list in
    `modes/sdd-workflower.yaml` (operating rule 11), using the full numbered filename.
-4. Update this `AGENT.md` file with the new entry in the inventory table.
+4. Update this `AGENTS.md` file with the new entry in the inventory table.
 
 ## Renumbering Existing Files
 
@@ -68,7 +68,7 @@ that names a rule file by its full filename will break. Renumbering requires:
    `README.md`, `specs/constitution.md` examples).
 3. A `MAJOR` version bump if it changes the order of already-published rule files.
 
-## AGENT.md Update Policy
+## AGENTS.md Update Policy
 
 When a rule file is added, removed, or renamed, update this file in the **same PR** as the
 structural change.
