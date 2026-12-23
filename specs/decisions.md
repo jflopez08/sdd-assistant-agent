@@ -3517,7 +3517,7 @@ Standardize on `## Output Constraints` as the final section heading in every cus
 - [x] Decision recorded in specs/decisions.md (T30-03)
 - [x] subagent-creator docs and templates updated to ## Output Constraints (T30-04, T30-05)
 - [ ] All 13 agent_personas/*.md files migrated to ## Output Constraints (T30-07, T30-08)
-- [ ] validate_agent.py expects ## Output Constraints and warns on legacy ## Canonical output schema (T30-05, T30-09)
+- [x] validate_agent.py expects ## Output Constraints and warns on legacy ## Canonical output schema (T30-05, T30-09)
 
 ---
 
@@ -3551,8 +3551,8 @@ Relax the legacy hard error on any `:` in `description`. Rely on `yaml.safe_load
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T30-03)
-- [ ] validate_agent.py accepts valid YAML descriptions containing colons and warns only on raw unquoted single-line colons (T30-05, T30-09)
-- [ ] Unit tests in scripts/tests/test_validate_agent.py cover quoted/block colons and unquoted colon warnings (T30-09)
+- [x] validate_agent.py accepts valid YAML descriptions containing colons and warns only on raw unquoted single-line colons (T30-05, T30-09)
+- [x] Unit tests in scripts/tests/test_validate_agent.py cover quoted/block colons and unquoted colon warnings (T30-09)
 
 ---
 

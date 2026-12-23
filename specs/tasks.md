@@ -47,7 +47,7 @@ Tasks are ordered strictly to align with the alphabetical workstream order defin
 | T30-06 | Resolve `DEC-NEEDED-P30-03` (skill usage in `release-qa-reviewer.md` and `sdd-snapshot-agent.md`) | C | T30-04 | [x] |
 | T30-07 | Migrate the 7 skill-leveraging `agent_personas/*.md` files to `groups:` with `skill` and explicit `use_skill(...)` body guidance | C | T30-05, T30-06 | [ ] |
 | T30-08 | Migrate the 6 remaining `agent_personas/*.md` files to `groups:`, least-privilege fields, and `## Output Constraints` | C | T30-05, T30-06 | [ ] |
-| T30-09 | Update `scripts/validate_agent.py` (parity with `subagent-creator`) and add unit tests in `scripts/tests/test_validate_agent.py` | D | T30-05 | [ ] |
+| T30-09 | Update `scripts/validate_agent.py` (parity with `subagent-creator`) and add unit tests in `scripts/tests/test_validate_agent.py` | D | T30-05 | [x] |
 | T30-10 | Create `scripts/ci-validate-personas.sh` and wire it into `scripts/ci-test.sh` | D | T30-09 | [ ] |
 | T30-11 | Add `.github/workflows/agent-persona-lint.yml` and run full local validation across all 13 personas and 20 skills | D | T30-07, T30-08, T30-10 | [ ] |
 | T30-12 | Update `specs/constitution.md` and scoped `AGENTS.md` files for `subagent-creator` and Bob custom-agent schema | E | T30-02, T30-07, T30-08, T30-10 | [ ] |
