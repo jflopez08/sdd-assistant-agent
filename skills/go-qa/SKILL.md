@@ -30,6 +30,7 @@ For detailed examples and full config blocks, read these files as needed:
 - [`references/testing-patterns.md`](references/testing-patterns.md) — table-driven tests, golden files, async/concurrent patterns, testify, benchmarks
 - [`references/linting-config.md`](references/linting-config.md) — full `.golangci.yml` with all linter entries explained
 - [`references/ci-templates.md`](references/ci-templates.md) — GitHub Actions, GitLab CI, pre-commit, and Makefile templates
+- [`references/quick-reference-details.md`](references/quick-reference-details.md) — table-driven/mock/HTTP test snippets, CLI flags, benchmark example, starter `.golangci.yml` and linters table
 
 ## ⚠️ Mandatory Rules
 
@@ -107,91 +108,14 @@ project/
 - benchmark functions: `Benchmark<FunctionName>`
 - example functions: `Example<FunctionName>`
 
-### Table-driven tests
+### Core testing patterns
 
-Preferred pattern — reduces duplication, makes cases self-documenting:
+- **Table-driven tests** — slice of structs with `t.Run(tt.name, ...)` to reduce duplication
+- **Error testing** — assert non-nil errors and check sentinel/wrapped errors with `errors.Is`
+- **Mocking with interfaces** — inject small interfaces and struct mocks rather than global state
+- **testify (optional)** — `assert.Equal` / `require.NotNil` helpers
 
-```go
-func TestDouble(t *testing.T) {
-    tests := []struct {
-        name     string
-        input    int
-        expected int
-    }{
-        {"positive", 1, 2},
-        {"zero", 0, 0},
-        {"negative", -1, -2},
-    }
-
-    for _, tt := range tests {
-        t.Run(tt.name, func(t *testing.T) {
-            result := Double(tt.input)
-            if result != tt.expected {
-                t.Errorf("Double(%d) = %d; want %d", tt.input, result, tt.expected)
-            }
-        })
-    }
-}
-```
-
-### Error testing
-
-```go
-func TestProcessData_InvalidInput_ReturnsError(t *testing.T) {
-    _, err := ProcessData(nil)
-    if err == nil {
-        t.Error("expected error for nil input; got nil")
-    }
-    if !errors.Is(err, ErrInvalidInput) {
-        t.Errorf("expected ErrInvalidInput; got %v", err)
-    }
-}
-```
-
-### Mocking with interfaces
-
-Prefer dependency injection over global state:
-
-```go
-type DataStore interface {
-    Get(key string) (string, error)
-    Set(key, value string) error
-}
-
-type MockDataStore struct {
-    GetFunc func(key string) (string, error)
-    SetFunc func(key, value string) error
-}
-
-func (m *MockDataStore) Get(key string) (string, error) { return m.GetFunc(key) }
-func (m *MockDataStore) Set(key, value string) error    { return m.SetFunc(key, value) }
-
-func TestService_WithMock(t *testing.T) {
-    mock := &MockDataStore{
-        GetFunc: func(key string) (string, error) { return "test-value", nil },
-    }
-    service := NewService(mock)
-    result, err := service.Fetch("test-key")
-    if err != nil {
-        t.Fatalf("unexpected error: %v", err)
-    }
-    if result != "test-value" {
-        t.Errorf("got %s; want test-value", result)
-    }
-}
-```
-
-### Testing with testify (optional)
-
-```go
-func TestWithTestify(t *testing.T) {
-    result := Calculate(5, 3)
-    assert.Equal(t, 8, result, "calculation should be correct")
-    require.NotNil(t, result, "result should not be nil")
-}
-```
-
-> For golden file tests, concurrent tests, and context-aware tests see [`references/testing-patterns.md`](references/testing-patterns.md).
+> For copy-paste examples of each pattern (including `httptest`), see [`references/quick-reference-details.md`](references/quick-reference-details.md#core-testing-examples). For golden files, concurrent tests, and context-aware tests see [`references/testing-patterns.md`](references/testing-patterns.md).
 
 ## Project-type patterns
 
@@ -205,18 +129,7 @@ Test via `os/exec` or framework helpers. Verify exit codes (0 / non-zero), stdou
 
 ### HTTP handlers and APIs
 
-```go
-func TestHandler(t *testing.T) {
-    req := httptest.NewRequest("GET", "/api/users", nil)
-    w := httptest.NewRecorder()
-    NewUserHandler().ServeHTTP(w, req)
-    if w.Code != http.StatusOK {
-        t.Errorf("got status %d; want %d", w.Code, http.StatusOK)
-    }
-}
-```
-
-Cover: 200/201, 400/404/500, request validation, auth, middleware, response schema, concurrent requests.
+Use `httptest.NewRequest` and `httptest.NewRecorder` to test handlers directly (example in [`references/quick-reference-details.md`](references/quick-reference-details.md#http-handler-testing-example)). Cover: 200/201, 400/404/500, request validation, auth, middleware, response schema, concurrent requests.
 
 ### External systems
 
@@ -225,48 +138,13 @@ Mock network, database, and external service boundaries using interfaces unless 
 ## Test execution commands
 
 ```bash
-# Run all tests
-go test ./...
-
-# Verbose output
-go test ./... -v
-
-# Coverage report
+go test ./...                          # run all tests
+go test ./... -race                    # race detector (always add for concurrent code)
 go test ./... -coverprofile=coverage.out
-go tool cover -html=coverage.out
-
-# Race detector (always add for concurrent code)
-go test ./... -race
-
-# Benchmarks
-go test ./... -bench=. -benchmem
-
-# Run specific test by name
-go test ./... -run TestCalculate -v
-
-# Fail fast
-go test ./... -failfast
-
-# Short mode (skip long tests)
-go test ./... -short
-
-# Timeout
-go test ./... -timeout 30s
+go test ./... -bench=. -benchmem       # benchmarks
 ```
 
-## Benchmarking
-
-```go
-func BenchmarkCalculateSum(b *testing.B) {
-    input := []int{1, 2, 3, 4, 5}
-    b.ResetTimer()
-    for i := 0; i < b.N; i++ {
-        CalculateSum(input)
-    }
-}
-```
-
-> For table-driven benchmarks and setup patterns see [`references/testing-patterns.md`](references/testing-patterns.md).
+> For additional flags (`-v`, `-run`, `-failfast`, `-short`, `-timeout`), coverage HTML rendering, and benchmark function examples, see [`references/quick-reference-details.md`](references/quick-reference-details.md#test-execution-commands). For table-driven benchmarks see [`references/testing-patterns.md`](references/testing-patterns.md).
 
 ## Coverage checklist
 
@@ -280,90 +158,15 @@ func BenchmarkCalculateSum(b *testing.B) {
 - race conditions tested with `-race`
 - benchmarks for performance-critical code
 
-## Linting with golangci-lint
-
-### Minimal config
-
-Create `.golangci.yml` at the project root. A concise starting config:
-
-```yaml
-run:
-  timeout: 5m
-  tests: true
-
-linters:
-  enable:
-    - errcheck
-    - gosimple
-    - govet
-    - ineffassign
-    - staticcheck
-    - unused
-    - gofmt
-    - goimports
-    - misspell
-    - revive
-    - gosec
-
-issues:
-  exclude-rules:
-    - path: _test\.go
-      linters: [dupl, gosec, gocritic]
-  max-issues-per-linter: 0
-  max-same-issues: 0
-```
-
-> For the full annotated config with all linter options and rationale see [`references/linting-config.md`](references/linting-config.md).
-
-### Key linters
-
-| Linter | Catches |
-|--------|---------|
-| **errcheck** | unchecked error returns |
-| **gosimple** | code simplification opportunities |
-| **govet** | suspicious constructs |
-| **ineffassign** | ineffectual assignments |
-| **staticcheck** | comprehensive static analysis |
-| **unused** | unused constants, variables, functions |
-| `gofmt` / `goimports` | formatting and import issues |
-| **gosec** | security vulnerabilities |
-| **gocritic** | extensive diagnostics |
-| **revive** | fast configurable linter (golint replacement) |
-
-### Commands
+## Linting, static analysis, and formatting
 
 ```bash
-golangci-lint run                              # all linters
-golangci-lint run --fix                        # with auto-fix
-golangci-lint run --enable=errcheck,gosimple   # specific linters
-golangci-lint run ./pkg/...                    # specific path
+golangci-lint run    # multi-linter aggregator (--fix for auto-fix)
+go vet ./...         # built-in static analysis
+gofmt -l .           # check formatting (-w to format in place)
 ```
 
-## Static analysis with go vet
-
-```bash
-go vet ./...            # all checks
-go vet -printf ./...    # printf format strings only
-```
-
-Detects: unreachable code, incorrect struct tags, misuse of sync/atomic, incorrect printf format strings, shadowed variables, nil pointer dereferences.
-
-## Code formatting
-
-```bash
-# gofmt
-gofmt -w .          # format in place
-gofmt -l .          # list unformatted files
-gofmt -s -w .       # simplify + format
-
-# goimports (manages imports too)
-goimports -w .
-goimports -l .
-
-# gofumpt (stricter)
-go install mvdan.cc/gofumpt@latest
-gofumpt -w .
-```
+> For the starter `.golangci.yml`, key linters table (`errcheck`, `gosimple`, `govet`, `ineffassign`, `staticcheck`, `unused`, `gofmt`/`goimports`, `gosec`, `gocritic`, `revive`), `go vet` checks, and `goimports`/`gofumpt` commands, see [`references/quick-reference-details.md`](references/quick-reference-details.md#golangci-lint-starter-config-and-key-linters). For the full annotated config, see [`references/linting-config.md`](references/linting-config.md).
 
 ## Quality checklist
 

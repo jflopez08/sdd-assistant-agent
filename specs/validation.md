@@ -34,7 +34,7 @@
 | All 20 `SKILL.md` files conform to canonical frontmatter schema and parse cleanly as YAML | T29-06 | ✅ Yes | [x] | `bash scripts/ci-lint.sh && echo pass` — verified YAML + field order + 5 `example_prompts` on 20/20 in T29-06 (full `ci-lint.sh` sweep in T29-12) |
 | `Companion Skills` tables use plain skill names only and appear at the bottom of confirmed `SKILL.md` files (including `task-merge`) | T29-06 | ✅ Yes | [x] | `test -z "$(grep -n '\[.*\](.*SKILL\.md)' skills/*/SKILL.md)" && test -z "$(grep -n '| \`[a-z-]*\` |' skills/*/SKILL.md)" && echo pass` — pass (0 matches) |
 | Zero tier-folder paths (`skills/core/`, `skills/specialized/`) or cross-directory relative links in `skills/*/SKILL.md` | T29-06 | ✅ Yes | [x] | `test -z "$(grep -rn 'skills/core/\|skills/specialized/' skills/*/SKILL.md)" && echo pass` — pass (0 matches; 0 `/opt/homebrew/bin/gh`; 0 out-of-dir links) |
-| Every `SKILL.md` in `skills/` is ≤ 500 lines total (frontmatter + body) | T29-07 | ✅ Yes | [ ] | `for f in skills/*/SKILL.md; do [ "$(wc -l < "$f")" -le 500 ] || exit 1; done && echo pass` |
+| Every `SKILL.md` in `skills/` is ≤ 500 lines total (frontmatter + body) | T29-07 | ✅ Yes | [x] | `for f in skills/*/SKILL.md; do [ "$(wc -l < "$f")" -le 500 ] || exit 1; done && echo pass` — pass (max 453L: `github-cli`) |
 
 ### Workstream D — `references/` & Skill Directory Structure Alignment
 
