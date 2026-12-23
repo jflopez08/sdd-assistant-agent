@@ -8,7 +8,7 @@ The **sdd-workflower agent for Bob** is a coherent bundle of a custom mode, a sk
 |--------|-------|
 | **Current Version** | 1.22.2 |
 | **Status** | Stable |
-| **Skills** | 17 |
+| **Skills** | 20 |
 | **Agent Personas** | 13 |
 
 ## Skill Inventory
@@ -45,6 +45,7 @@ The **sdd-workflower agent for Bob** is a coherent bundle of a custom mode, a sk
 | Skill | Trigger | Purpose |
 |-------|---------|---------|
 | [`git-workflows`](skills/git-workflows/SKILL.md) | "create branch", "rebase", "resolve conflict" | Git operations with safe defaults |
+| [`github-cli`](skills/github-cli/SKILL.md) | "list GitHub issues", "create a PR", "trigger workflow" | GitHub CLI (`gh`) reference for repositories, PRs, issues, Actions, and releases |
 | [`quick-commit`](skills/quick-commit/SKILL.md) | "/quick-commit", "quick commit these changes" | Stages miscellaneous changes, writes a conventional commit message, and pushes on any branch |
 
 ### Complementary — Language QA
@@ -54,6 +55,13 @@ The **sdd-workflower agent for Bob** is a coherent bundle of a custom mode, a sk
 | [`go-qa`](skills/go-qa/SKILL.md) | "write Go tests", "set up golangci-lint" | Go: `go test`, `golangci-lint`, `gofmt`, benchmarks |
 | [`python-qa`](skills/python-qa/SKILL.md) | "write pytest tests", "set up ruff" | Python: `pytest`, `ruff`, `mypy`/`pyright`, fixtures |
 | [`rust-qa`](skills/rust-qa/SKILL.md) | "write Rust tests", "run clippy" | Rust: `cargo test`, `clippy`, `rustfmt`, `criterion` |
+
+### Complementary — Authoring
+
+| Skill | Trigger | Purpose |
+|-------|---------|---------|
+| [`persona-creator`](skills/persona-creator/SKILL.md) | "create an agent persona", "design a persona" | Guided workflow for designing and deploying Bob agent personas (`~/.bob/agents/`) |
+| [`skill-creator`](skills/skill-creator/SKILL.md) | "create a skill", "run evals on my skill" | Create, modify, evaluate, and optimize Bob skills |
 
 ## Custom Mode
 

@@ -1,33 +1,26 @@
 ---
 name: github-cli
-description: 'GitHub CLI (gh) comprehensive reference for repositories, issues, pull requests, Actions, releases, and ALL GitHub operations from command line. ALWAYS use for ANY GitHub-related request including: repositories, repos, pull requests, PRs, issues, GitHub Actions, workflows, releases, branches, commits, forks, clones, merges, github.com URLs, or ANY mention of GitHub/gh. Handles: fetching repo data, creating/updating issues and PRs, managing repositories, triggering workflows, searching GitHub, managing labels/milestones, code reviews, releases, gists, codespaces, organizations, extensions, and all gh CLI operations. Trigger on: GitHub, gh, repositories, repos, pull requests, PRs, issues, GitHub Actions, workflows, releases, branches, commits, forks, clones, merges, or github.com URLs. ALWAYS use this skill for GitHub requests - DO NOT use Jira, Atlassian, Monday, or other tools when user clearly needs GitHub data or operations.'
-compatibility: Requires gh (GitHub CLI), git
+description: >-
+  GitHub CLI (gh) comprehensive reference for repositories, issues, pull requests, Actions,
+  releases, and all GitHub operations from the command line. Use for any GitHub-related request
+  including repositories, pull requests, PRs, issues, GitHub Actions, workflows, releases,
+  branches, commits, forks, clones, merges, github.com URLs, or any mention of GitHub or gh.
+  Handles fetching repo data, creating and updating issues and PRs, managing repositories,
+  triggering workflows, searching GitHub, managing labels and milestones, code reviews, releases,
+  gists, codespaces, organizations, extensions, and all gh CLI operations.
 metadata:
-  author: GitHub
-  version: "2.85.0"
+  author: Product Excellence Office
+  version: "1.22.2"
   display_name: GitHub CLI
-  short_description: GitHub CLI (gh) expert for repositories, PRs, issues, workflows, and all GitHub operations. Use for any GitHub-related request.
+  short_description: GitHub CLI (gh) reference for repositories, PRs, issues, workflows, and all GitHub operations.
   iconName: github
-  dependencies:
-    - gh
   example_prompts:
     - "Fetch open pull requests from GitHub repository"
     - "List GitHub issues assigned to me"
     - "Create a GitHub pull request from current branch"
-    - "Show GitHub repository information"
-    - "List all open GitHub issues in this repository"
     - "Trigger a GitHub Actions workflow"
-    - "Search for GitHub pull requests mentioning a keyword"
     - "Create a GitHub release with notes"
-    - "Get GitHub issue details by number"
-    - "List GitHub branches in repository"
-    - "Show me my repos"
-    - "List issues"
-    - "Get details from github.com/owner/repo/issues/123"
-    - "Clone that repository"
-    - "Merge PR #123"
-  connections:
-    - github
+  uses_subagents: false
 ---
 
 # GitHub CLI (gh)
@@ -133,21 +126,21 @@ gh auth refresh --scopes write:org,read:public_key
 GitHub CLI organizes commands into these main categories:
 
 ### Core Operations
-- **Repositories** (`gh repo`): Clone, create, fork, view, manage repos → See [reference/repositories.md](reference/repositories.md)
-- **Pull Requests** (`gh pr`): Create, review, merge, manage PRs → See [reference/pull-requests.md](reference/pull-requests.md)
-- **Issues** (`gh issue`): Create, list, edit, close issues → See [reference/issues.md](reference/issues.md)
-- **Workflows** (`gh workflow`, `gh run`): Trigger, view, manage Actions → See [reference/workflows.md](reference/workflows.md)
-- **Releases** (`gh release`): Create, manage releases → See [reference/releases.md](reference/releases.md)
+- **Repositories** (`gh repo`): Clone, create, fork, view, manage repos → See [references/repositories.md](references/repositories.md)
+- **Pull Requests** (`gh pr`): Create, review, merge, manage PRs → See [references/pull-requests.md](references/pull-requests.md)
+- **Issues** (`gh issue`): Create, list, edit, close issues → See [references/issues.md](references/issues.md)
+- **Workflows** (`gh workflow`, `gh run`): Trigger, view, manage Actions → See [references/workflows.md](references/workflows.md)
+- **Releases** (`gh release`): Create, manage releases → See [references/releases.md](references/releases.md)
 
 ### Additional Features
-- **Projects** (`gh project`): Manage GitHub Projects → See [reference/projects.md](reference/projects.md)
-- **Gists** (`gh gist`): Create, manage gists → See [reference/gists.md](reference/gists.md)
-- **Codespaces** (`gh codespace`): Manage codespaces → See [reference/codespaces.md](reference/codespaces.md)
-- **Search** (`gh search`): Search repos, code, issues, PRs → See [reference/search.md](reference/search.md)
-- **Secrets & Variables** (`gh secret`, `gh variable`): Manage secrets/variables → See [reference/secrets-variables.md](reference/secrets-variables.md)
-- **Labels** (`gh label`): Manage issue labels → See [reference/labels.md](reference/labels.md)
-- **Extensions** (`gh extension`): Install, manage extensions → See [reference/extensions.md](reference/extensions.md)
-- **API** (`gh api`): Make direct API requests → See [reference/api.md](reference/api.md)
+- **Projects** (`gh project`): Manage GitHub Projects → See [references/projects.md](references/projects.md)
+- **Gists** (`gh gist`): Create, manage gists → See [references/gists.md](references/gists.md)
+- **Codespaces** (`gh codespace`): Manage codespaces → See [references/codespaces.md](references/codespaces.md)
+- **Search** (`gh search`): Search repos, code, issues, PRs → See [references/search.md](references/search.md)
+- **Secrets & Variables** (`gh secret`, `gh variable`): Manage secrets/variables → See [references/secrets-variables.md](references/secrets-variables.md)
+- **Labels** (`gh label`): Manage issue labels → See [references/labels.md](references/labels.md)
+- **Extensions** (`gh extension`): Install, manage extensions → See [references/extensions.md](references/extensions.md)
+- **API** (`gh api`): Make direct API requests → See [references/api.md](references/api.md)
 
 ## Common Workflows
 
