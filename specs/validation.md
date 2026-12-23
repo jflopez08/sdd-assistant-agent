@@ -1,7 +1,7 @@
 # Validation — Phase 29: Skill Template Audit, Mandatory Rules Standardization & Template Alignment
 
 **Phase:** 29 — Skill Template Audit, Mandatory Rules Standardization & Template Alignment
-**Status:** 🔲 Planned
+**Status:** 🔵 In Progress
 **Tag:** v1.23.0
 
 > **Phase 28 validation** is archived at [`specs/phases/phase-28/validation.md`](phases/phase-28/validation.md) (followed by post-Phase-28 patch releases `v1.22.1` and `v1.22.2`).
@@ -14,8 +14,8 @@
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| `specs/t29-01-skill-template-audit.md` exists and covers all 20 skills in `skills/` | T29-01 | ✅ Yes | [ ] | `test -s specs/t29-01-skill-template-audit.md && for d in skills/*/; do grep -q "$(basename "$d")" specs/t29-01-skill-template-audit.md || exit 1; done && echo pass` |
-| Audit explicitly documents mandatory rules (`## ⚠️ Mandatory Rules`, `ask_followup_question`, `spawn_subagent`, `## Subagent Delegation`) across all 20 skills | T29-01 | ✅ Yes | [ ] | `grep -q "ask_followup_question" specs/t29-01-skill-template-audit.md && grep -q "spawn_subagent" specs/t29-01-skill-template-audit.md && echo pass` |
+| `specs/t29-01-skill-template-audit.md` exists and covers all 20 skills in `skills/` | T29-01 | ✅ Yes | [x] | `test -s specs/t29-01-skill-template-audit.md && for d in skills/*/; do grep -q "$(basename "$d")" specs/t29-01-skill-template-audit.md || exit 1; done && echo pass` — pass (20/20 skills audited) |
+| Audit explicitly documents mandatory rules (`## ⚠️ Mandatory Rules`, `ask_followup_question`, `spawn_subagent`, `## Subagent Delegation`) across all 20 skills | T29-01 | ✅ Yes | [x] | `grep -q "ask_followup_question" specs/t29-01-skill-template-audit.md && grep -q "spawn_subagent" specs/t29-01-skill-template-audit.md && echo pass` — pass |
 | Open decisions `DEC-P29-01`–`DEC-P29-03` recorded in `specs/decisions.md` and per-skill adoption scope confirmed | T29-02 | ✅ Yes | [ ] | `test "$(grep -c 'DEC-P29-0[123]' specs/decisions.md)" -ge 3 && grep -q "Confirmed Adoption Scope" specs/t29-01-skill-template-audit.md && echo pass` |
 
 ### Workstream B — Mandatory Rules & Subagent Delegation Standardization (`SKILL.md`)

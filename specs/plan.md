@@ -32,7 +32,7 @@
 | Phase 26 | `sdd-workflower` Agent Alignment, Mode Enhancement & Rule Extraction | ✅ Complete | v1.19.0 → v1.20.0 |
 | Phase 27 | Agent Persona Markdown Migration and Skill Subagent Guidance Standardization | ✅ Complete | v1.20.0 → v1.21.0 |
 | Phase 28 | Rule File Ordering, Skill Metadata & Companion Skills Normalization, CI Enforcement, Installer Redesign, and AGENT.md Scaffolding | ✅ Complete | v1.21.0 → v1.22.0 |
-| Phase 29 | Skill Template Audit, Mandatory Rules Standardization & Template Alignment | 🔲 Planned | v1.22.2 → v1.23.0 |
+| Phase 29 | Skill Template Audit, Mandatory Rules Standardization & Template Alignment | 🔵 In Progress | v1.22.2 → v1.23.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -444,7 +444,7 @@ grep -r 'version:' */SKILL.md | grep -v '1.1.0'
 ## Phase 29 — Skill Template Audit, Mandatory Rules Standardization & Template Alignment
 
 **Target Release:** v1.23.0
-**Status:** 🔲 Planned
+**Status:** 🔵 In Progress
 **Depends On:** Phase 28 complete (v1.22.0 released; post-Phase-28 patches v1.22.1–v1.22.2, `templates/skills/` additions, and new skills on `main`)
 
 ### Objectives
@@ -740,7 +740,7 @@ At phase close: update `VERSION` → `1.23.0`; run `scripts/sync-skill-versions.
 
 ### Exit Criteria
 
-- [ ] `specs/t29-01-skill-template-audit.md` exists and audits all 20 skills in `skills/` against `templates/skills/`, explicitly detailing mandatory rules (`ask_followup_question`, `spawn_subagent`, `## Subagent Delegation`), file structure, `references/`, and recommended template variants.
+- [x] `specs/t29-01-skill-template-audit.md` exists and audits all 20 skills in `skills/` against `templates/skills/`, explicitly detailing mandatory rules (`ask_followup_question`, `spawn_subagent`, `## Subagent Delegation`), file structure, `references/`, and recommended template variants.
 - [ ] Confirmation gate completed for which skills receive full vs. targeted template alignment (including DEC-NEEDED-P29-01 and DEC-NEEDED-P29-02).
 - [ ] Every confirmed skill's `SKILL.md` contains the canonical `## ⚠️ Mandatory Rules` table with the mandatory `ask_followup_question` rule row.
 - [ ] Every confirmed `uses_subagents: true` skill's `SKILL.md` contains the bold mandatory `spawn_subagent` offload row in `## ⚠️ Mandatory Rules` and the canonical `## Subagent Delegation` section.
