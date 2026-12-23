@@ -437,11 +437,11 @@ enhanced**, the agent **must** activate the `skill-creator` skill before applyin
 
 ```
 skills/github-cli/          skills/git-workflows/      skills/go-qa/
-skills/persona-creator/     skills/python-qa/          skills/quick-commit/
-skills/release-prepare/     skills/release-publish/    skills/rust-qa/
-skills/sdd-docs/            skills/sdd-plan-next-phase/ skills/sdd-populate-tasks/
-skills/sdd-rotate-phase/    skills/sdd-status/         skills/sdd-validate/
-skills/skill-creator/       skills/task-commit/        skills/task-implement/
+skills/python-qa/           skills/quick-commit/       skills/release-prepare/
+skills/release-publish/     skills/rust-qa/            skills/sdd-docs/
+skills/sdd-plan-next-phase/ skills/sdd-populate-tasks/ skills/sdd-rotate-phase/
+skills/sdd-status/          skills/sdd-validate/       skills/skill-creator/
+skills/subagent-creator/    skills/task-commit/        skills/task-implement/
 skills/task-merge/          skills/task-verify/
 ```
 
@@ -469,12 +469,12 @@ go through those checks.
 
 **This rule applies to ALL agents and humans editing files in those directories.**
 
-### 7.6 Persona-Creator Consultation (Agent Personas Directory)
+### 7.6 Subagent-Creator Consultation (Agent Personas Directory)
 
 When any agent persona YAML file inside `agent_personas/` is **created or modified**, the agent
-**must** activate the `persona-creator` skill before applying changes.
+**must** activate the `subagent-creator` skill before applying changes.
 
-**Why:** The `persona-creator` skill enforces correct identity design, system prompt
+**Why:** The `subagent-creator` skill enforces correct identity design, system prompt
 structure, tool selection, canonical output schema, and behavior constraint conventions
 for agent persona YAML files. Activating it ensures that any subagent persona added to
 support enhanced skills is well-defined, purposeful, and consistent.
@@ -484,7 +484,7 @@ persona YAML files used by skills in this repository that leverage subagents.
 
 **Consultation procedure:**
 
-1. Use `use_skill("persona-creator")` to load the persona-creator instructions into context.
+1. Use `use_skill("subagent-creator")` to load the subagent-creator instructions into context.
 2. Follow its guided workflow: identity design → system prompt → tool selection →
    output schema definition → behavior constraints.
 3. After authoring, confirm the YAML file is valid and the agent persona is coherent.

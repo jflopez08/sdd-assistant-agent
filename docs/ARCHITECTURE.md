@@ -75,7 +75,7 @@ sdd-workflower-agent/
 │   ├── python-qa/
 │   ├── rust-qa/
 │   ├── quick-commit/
-│   ├── persona-creator/
+│   ├── subagent-creator/
 │   └── skill-creator/
 │
 ├── templates/                       # Canonical authoring templates
@@ -210,7 +210,7 @@ Each skill lives under `skills/<dir-name>/SKILL.md`.
 
 | Skill Directory | Display Name | Primary Trigger Phrases | Purpose |
 |---|---|---|---|
-| `persona-creator` | Persona Creator | "create an agent persona", "design a persona" | Guided workflow for designing and deploying Bob agent personas (`~/.bob/agents/`). |
+| `subagent-creator` | Subagent Creator | "create an agent persona", "design a persona" | Guided workflow for designing and deploying Bob agent personas (`~/.bob/agents/`). |
 | `skill-creator` | Skill Creator | "create a skill", "run evals on my skill" | Create, modify, evaluate, and optimize Bob skills. |
 
 ---

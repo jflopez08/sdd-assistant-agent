@@ -34,10 +34,10 @@ Core skills own a stage of the workflow. Use them before or after `skill-creator
 
 | Skill | Domain | Lifecycle moment | Hand-off artifact |
 |-------|--------|------------------|-------------------|
-| `persona-creator` | Designing standalone specialist agent personas (`.md`) | When a new skill requires `uses_subagents: true` and needs a dedicated persona | Validated persona name, tool list, and canonical output schema |
+| `subagent-creator` | Designing standalone specialist agent personas (`.md`) | When a new skill requires `uses_subagents: true` and needs a dedicated persona | Validated persona name, tool list, and canonical output schema |
 | `sdd-docs` | Specification and governance documentation in `specs/` | When recording skill architecture, template adoption, or lifecycle decisions | ADR entry or updated spec summary |
 
-### `persona-creator`
+### `subagent-creator`
 
 **Purpose:** Guides designing, validating, and smoke-testing standalone agent persona `.md`
 files in `~/.bob/agents/` or `.bob/agents/`.
@@ -89,7 +89,7 @@ Specialized skills cover a narrow scenario. Invoke one only when its trigger app
 
 | Skill | Tier | Lifecycle moment |
 |-------|------|------------------|
-| `persona-creator` | Core | Designing a subagent persona for a delegating skill |
+| `subagent-creator` | Core | Designing a subagent persona for a delegating skill |
 | `sdd-docs` | Core | Recording skill ADRs and capability entries in `specs/` |
 | `git-workflows` | Specialized | Committing skill changes with Conventional Commits |
 | `python-qa` | Specialized | Testing or linting Python scripts bundled in a skill |

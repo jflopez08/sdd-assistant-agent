@@ -764,7 +764,7 @@ bash -n scripts/ci-validate-personas.sh
 
 ### Exit Criteria
 
-- [ ] `skills/persona-creator/` is renamed to `skills/subagent-creator/` with zero stale active references across the repository (excluding frozen `specs/phases/` and historical release logs).
+- [x] `skills/persona-creator/` is renamed to `skills/subagent-creator/` with zero stale active references across the repository (excluding frozen `specs/phases/` and historical release logs).
 - [ ] `skills/subagent-creator/` (`SKILL.md`, `references/`, `scripts/`, `evals/`, `README.md`) matches official Bob documentation: uses `groups:` (all 10 valid groups, no `browser`), documents all 7 optional frontmatter fields (`name`, `description`, `groups`, `modelTier`, `maxTurns`, `allowTools`, `denyTools`), enforces multi-line YAML lists, documents all individual Bob tool names from `core-concepts/tools`, documents `## Output Constraints` and runtime/invocation behavior, and stays ≤ 500 lines.
 - [ ] All 13 `agent_personas/*.md` files are updated to the official Bob format (`groups:`, multi-line YAML lists, no stale `external-references/` paths, `## Output Constraints` aligned).
 - [ ] Every custom agent in `agent_personas/` that leverages a skill in `skills/` includes `skill` in `groups:` and explicitly identifies the skill to invoke in its main body.

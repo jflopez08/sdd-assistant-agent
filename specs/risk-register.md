@@ -42,7 +42,7 @@
 | [R-04](#r-04-version-line-in-body) | `version:` appears in skill body (not frontmatter) | L | L | 🟢 Mitigated | T1-14 (boundary-aware parser) | [V-R04](#validation-gate-v-r04) |
 | [R-05](#r-05-release-engineer-skips-sync) | Release engineer forgets to run sync script | M | M | 🟡 Monitored | T1-18 (sync in release-publish) | [V-R05](#validation-gate-v-r05) |
 | [R-06](#r-06-version-file-divergence) | VERSION file diverges from latest git tag | M | L | 🟡 Monitored | Release-publish skill writes VERSION first | [V-R06](#validation-gate-v-r06) |
-| [R-07](#r-07-poorly-authored-agent-persona) | Agent persona added to `agents/` without `persona-creator` | M | L | 🟡 Monitored | DEC-008 (`persona-creator` consultation) | [V-R07](#validation-gate-v-r07) |
+| [R-07](#r-07-poorly-authored-agent-persona) | Agent persona added to `agents/` without `persona-creator` | M | L | 🟡 Monitored | DEC-008 (`subagent-creator` consultation; formerly `persona-creator`) | [V-R07](#validation-gate-v-r07) |
 | [R-08](#r-08-validate_commitpy-rejects-non-standard-scopes-used-by-the-project) | `validate_commit.py` rejects non-standard scopes | M | M | 🟢 Mitigated | Advisory-only scope check; T9-05 delivered | [V-R08](#validation-gate-v-r08) |
 | [R-09](#r-09-advisory-main-branch-warning-creates-false-sense-of-safety) | Advisory main-branch warning creates false sense of safety | L | L | 🔵 Accepted | `references/branch-strategy.md` clarifies remote is authoritative; T9-02 delivered | [V-R09](#validation-gate-v-r09) |
 | [R-10](#r-10-advisory-main-branch-warning-false-sense-of-safety-for-teams-using-branch-protection) | Advisory warning creates false sense of safety for teams using remote branch protection | L | L | 🔵 Accepted | `references/branch-strategy.md` documents that remote branch protection is the authoritative gate; T9-02 delivered | [V-R10](#validation-gate-v-r10) |
@@ -197,18 +197,17 @@
   may be a persona with an unclear identity, a poorly scoped system prompt, excessive tool
   assignments, no canonical output schema, or missing behavior constraints — degrading the
   subagent's reliability and usefulness.
-- **Mitigation:** DEC-008 mandates that contributors activate the `persona-creator` skill
-  before creating or modifying any file in `agents/`. This is codified in `constitution.md`
-  §7.6.
-- **Residual risk:** Low. `agents/` is currently empty and only populated when skills are
-  intentionally enhanced. The `persona-creator` consultation requirement and the general PR
+- **Mitigation:** DEC-008 mandates that contributors activate the `subagent-creator` skill
+  (formerly `persona-creator`) before creating or modifying any file in `agent_personas/`
+  (formerly `agents/`). This is codified in `constitution.md` §7.6.
+- **Residual risk:** Low. The `subagent-creator` consultation requirement and the general PR
   review process provide two checkpoints.
 
 #### Validation Gate V-R07
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `persona-creator` consultation rule documented | `constitution.md §7.6` exists | ✅ PASS | Added in Phase 1 amendment |
+| `subagent-creator` consultation rule documented (formerly `persona-creator`) | `constitution.md §7.6` exists | ✅ PASS | Added in Phase 1 amendment |
 | DEC-008 recorded in `decisions.md` | Entry present | ✅ PASS | Added in Phase 1 amendment |
 | SPEC-023 recorded in `spec-index.md` | Entry present | ✅ PASS | Added in Phase 1 amendment |
 
