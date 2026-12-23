@@ -42,7 +42,7 @@ Tasks are ordered strictly to align with the alphabetical workstream order defin
 |---------|-------|------------|------|--------|
 | T29-01 | Audit all 20 skills against `templates/skills/` and author `specs/t29-01-skill-template-audit.md` | A | — | [x] |
 | T29-02 | Resolve Phase 29 audit decisions (`DEC-NEEDED-P29-01`–`03`) and confirm per-skill adoption scope | A | T29-01 | [x] |
-| T29-03 | Add `## ⚠️ Mandatory Rules` and `## Subagent Delegation` to SDD lifecycle & release skills | B | T29-02 | [ ] |
+| T29-03 | Add `## ⚠️ Mandatory Rules` and `## Subagent Delegation` to SDD lifecycle & release skills | B | T29-02 | [x] |
 | T29-04 | Add `## ⚠️ Mandatory Rules` and `## Subagent Delegation` to QA, `task-verify`, and `quick-commit` skills | B | T29-02 | [ ] |
 | T29-05 | Add `## ⚠️ Mandatory Rules` and verify main-context subagent posture across `uses_subagents: false` skills | B | T29-02 | [ ] |
 | T29-06 | Align frontmatter order, body sections, bottom `Companion Skills`, and portability across confirmed `SKILL.md` files | C | T29-03, T29-04, T29-05 | [ ] |

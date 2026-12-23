@@ -48,9 +48,15 @@ For troubleshooting common issues, see [`references/troubleshooting.md`](referen
 
 ---
 
-## ⚠️ Mandatory File Placement Rule
+## ⚠️ Mandatory Rules
 
-**All SDD spec files MUST be created inside `specs/` — never at the project root.**
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| **YOU MUST ALWAYS OFFLOAD AND DELEGATE PHASE SNAPSHOTS, LARGE TASK-LIST ANALYSIS, LOCAL GIT OPERATIONS, AND REMOTE GITHUB/CI OPERATIONS TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `sdd-snapshot-agent`, `sdd-status-analyzer`, `git-workflows-runner`, and `gh-workflows-runner` agent personas, as a NON-NEGOTIABLE requirement.** | **NEVER do the phase snapshots, large task-list analysis, local git operations, or remote GitHub/CI operations inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
+| **All SDD spec files MUST be created inside `specs/` — never at the project root.** Verify the path starts with `specs/` before writing any file. | Do not create core spec files, optional docs, or `phases/` at the project root. |
+
+### Mandatory File Placement
 
 | Action | Required path | ❌ Never do this |
 |--------|--------------|-----------------|
@@ -58,8 +64,6 @@ For troubleshooting common issues, see [`references/troubleshooting.md`](referen
 | Optional docs | `specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md` | at root |
 | Phase snapshots | `specs/phases/phase-xx/<file>.md` | `phases/phase-xx/<file>.md` at root |
 | Phase index | `specs/phases/README.md` | `phases/README.md` at root |
-
-**Before writing any file, verify the path starts with `specs/`.**
 
 ---
 
@@ -251,6 +255,44 @@ Starter templates for SDD documents are in the `templates/` folder:
 | [`risk-register.md.template`](templates/risk-register.md.template) | Risk tracking with sample row |
 | [`spec-index.md.template`](templates/spec-index.md.template) | Capability map with sample entry |
 | [`phase-notes.md`](templates/phase-notes.md) | Template for phase execution notes |
+
+---
+
+## Subagent Delegation
+
+`uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**,
+on equal footing with the mandatory use of `ask_followup_question`.
+
+**This skill MUST ALWAYS OFFLOAD AND DELEGATE PHASE SNAPSHOTS, LARGE TASK-LIST ANALYSIS,
+LOCAL GIT OPERATIONS, AND REMOTE GITHUB/CI OPERATIONS TO SUBAGENTS THROUGH THE
+`spawn_subagent` TOOL.** Run one persona run per work unit using the `sdd-snapshot-agent`,
+`sdd-status-analyzer`, `git-workflows-runner`, or `gh-workflows-runner` agent persona as
+appropriate. The call pattern, variables, and failure handling are in
+[`references/subagent-guide.md`](references/subagent-guide.md).
+
+Doing the phase snapshots, large task-list analysis (> 30 tasks), local git operations, or
+remote GitHub/CI operations inline on the parent thread is strictly prohibited when the input
+is valid and the persona is available. The parent thread only resolves inputs, drafts/edits
+spec content, asks questions with `ask_followup_question`, spawns subagents, verifies results,
+and merges.
+
+```text
+spawn_subagent(name: "general", description:
+  Act as the sdd-snapshot-agent agent persona.
+  Write exactly four snapshot files for Phase 04 into specs/phases/phase-04/:
+  plan.md, tasks.md, validation.md, and notes.md.
+  Do not modify any file outside specs/phases/phase-04/ and do not run git commands.
+  Return JSON with files_written, notes_summary, and warnings.)
+```
+
+Check that `sdd-snapshot-agent.md`, `sdd-status-analyzer.md`, `git-workflows-runner.md`, or
+`gh-workflows-runner.md` exists in `~/.bob/agents/` before the spawn. Verify each returned
+result against the output contract in `references/subagent-guide.md` before using it. On a
+failed check, re-delegate once with the specific corrections. The only permitted inline
+execution is the failure fallback. It applies when the persona is not installed, or when a
+subagent failed or returned a malformed result twice. In that case, do the delegated work
+inline with the same rules and checks, and tell the user that delegation did not complete,
+with the reason. Never make a third attempt.
 
 ---
 

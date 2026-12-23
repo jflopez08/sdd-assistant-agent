@@ -38,10 +38,15 @@ For subagent delegation patterns, see [`references/subagent-guide.md`](reference
 
 ---
 
-## ⚠️ Mandatory File Placement Rule
+## ⚠️ Mandatory Rules
 
-**All snapshot files and rotated spec files MUST be written inside `specs/` — never at the
-project root.**
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| **YOU MUST ALWAYS OFFLOAD AND DELEGATE PHASE SNAPSHOT WRITES, LOCAL GIT OPERATIONS, AND REMOTE PR/CI OPERATIONS TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `sdd-snapshot-agent`, `git-workflows-runner`, and `gh-workflows-runner` agent personas, as a NON-NEGOTIABLE requirement.** | **NEVER do the phase snapshot writes, local git operations, or remote PR/CI operations inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
+| **All snapshot files and rotated spec files MUST be written inside `specs/` — never at the project root.** | Do not create `phases/phase-XX/`, `tasks.md`, or `validation.md` at the project root. |
+
+### Mandatory File Placement
 
 | Action | Required path | ❌ Never |
 |--------|--------------|---------|
@@ -231,6 +236,43 @@ Next steps:
 - ✅ `CHANGELOG.md` updated with phase summary
 - ✅ `specs/plan.md` phase status updated to ✅ Complete
 - ✅ Phase completion commit pushed
+
+---
+
+## Subagent Delegation
+
+`uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**,
+on equal footing with the mandatory use of `ask_followup_question`.
+
+**This skill MUST ALWAYS OFFLOAD AND DELEGATE PHASE SNAPSHOT WRITES, LOCAL GIT OPERATIONS,
+AND REMOTE PR/CI OPERATIONS TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL.** Run one persona
+run per rotation work unit using the `sdd-snapshot-agent`, `git-workflows-runner`, and
+`gh-workflows-runner` agent personas. The call pattern, variables, and failure handling are
+in [`references/subagent-guide.md`](references/subagent-guide.md).
+
+Doing the phase snapshot writes, local git operations, or remote PR/CI operations inline on
+the parent thread is strictly prohibited when the input is valid and the persona is available.
+The parent thread only validates completion, updates `CHANGELOG.md` and root `specs/plan.md`,
+clears rotated root files, asks questions with `ask_followup_question`, spawns subagents,
+verifies results, and reports the summary.
+
+```text
+spawn_subagent(name: "general", description:
+  Act as the sdd-snapshot-agent agent persona.
+  Write exactly four snapshot files for Phase 04 into specs/phases/phase-04/:
+  plan.md, tasks.md, validation.md, and notes.md.
+  Do not modify any file outside specs/phases/phase-04/ and do not run git commands.
+  Return JSON with files_written, notes_summary, and warnings.)
+```
+
+Check that `sdd-snapshot-agent.md`, `git-workflows-runner.md`, and `gh-workflows-runner.md`
+exist in `~/.bob/agents/` before the spawn. Verify each returned result against the output
+contract in `references/subagent-guide.md` before using it. On a failed check, re-delegate
+once with the specific corrections. The only permitted inline execution is the failure
+fallback. It applies when the persona is not installed, or when a subagent failed or returned
+a malformed result twice. In that case, do the delegated snapshot/git/GitHub work inline with
+the same rules and checks, and tell the user that delegation did not complete, with the
+reason. Never make a third attempt.
 
 ---
 

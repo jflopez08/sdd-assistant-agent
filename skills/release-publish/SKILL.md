@@ -33,6 +33,17 @@ If it does not exist, stop and tell the user to run `/release-prepare` first.
 
 ---
 
+## ⚠️ Mandatory Rules
+
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| **YOU MUST ALWAYS OFFLOAD AND DELEGATE MANUAL PREFLIGHT CHECKS (CLEAN TREE, TAG ABSENCE, AND TEST SUITE) TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `release-preflight-clean-tree`, `release-preflight-tag-check`, and `release-preflight-test-suite` agent personas, as a NON-NEGOTIABLE requirement.** | **NEVER do the manual preflight checks inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
+| Never tag, push, or publish a release without explicit user confirmation at the confirmation gate. | Do not skip Step A2 or Step B3 confirmation prompts. |
+| Never force-push or overwrite an existing release tag. | Do not run `git push --force` or `git tag -f` on a release tag. |
+
+---
+
 ## Step 0 — Detect Release Scripts and Version Infrastructure
 
 Check which scripts and files are present:
@@ -312,6 +323,40 @@ Add an `## Installation` heading that includes the release download URL or
 - [`references/install-script-guide.md`](references/install-script-guide.md) — Installer patterns,
   archive naming conventions, configurable variables, and per-project-type adaptation.
 - Root [`install.sh`](../../install.sh) / [`install.ps1`](../../install.ps1) — Reference implementations of installer patterns for skill and binary projects.
+
+## Subagent Delegation
+
+`uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**,
+on equal footing with the mandatory use of `ask_followup_question`.
+
+**This skill MUST ALWAYS OFFLOAD AND DELEGATE MANUAL PREFLIGHT CHECKS TO SUBAGENTS THROUGH
+THE `spawn_subagent` TOOL.** Run one persona run per preflight check in parallel using the
+`release-preflight-clean-tree`, `release-preflight-tag-check`, and
+`release-preflight-test-suite` agent personas. The call pattern, variables, and failure
+handling are in [`references/subagent-guide.md`](references/subagent-guide.md).
+
+Doing the manual preflight checks inline on the parent thread is strictly prohibited when the
+input is valid and the persona is available. The parent thread only detects release scripts,
+resolves the version, asks confirmation questions with `ask_followup_question`, spawns the
+preflight subagents, verifies their results, runs the release pipeline, and reports completion.
+
+```text
+spawn_subagent(name: "general", description:
+  Act as the release-preflight-clean-tree agent persona.
+  Run git status --short and expect empty output (clean working tree).
+  Report the exit code and exact output. Do not modify any files.)
+```
+
+Check that `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and
+`release-preflight-test-suite.md` exist in `~/.bob/agents/` before the spawn. Verify each
+returned result against the output contract in `references/subagent-guide.md` before using
+it. On a failed check, re-delegate once with the specific corrections. The only permitted
+inline execution is the failure fallback. It applies when the persona is not installed, or
+when a subagent failed or returned a malformed result twice. In that case, do the delegated
+preflight check inline with the same rules and checks, and tell the user that delegation did
+not complete, with the reason. Never make a third attempt.
+
+---
 
 ## Companion Skills and Agent Personas
 

@@ -48,6 +48,16 @@ For troubleshooting common issues, see [`references/troubleshooting.md`](referen
 
 ---
 
+## ⚠️ Mandatory Rules
+
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| **YOU MUST ALWAYS OFFLOAD AND DELEGATE PRE-COMMIT GIT VALIDATION AND REMOTE PR/CI MONITORING TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `git-workflows-runner` and `gh-workflows-runner` agent personas, as a NON-NEGOTIABLE requirement.** | **NEVER do the pre-commit git validation or remote PR/CI monitoring inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
+| Do not archive or rotate previous `specs/tasks.md` files; hand off to `sdd-rotate-phase`. | Never overwrite history or skip dependency-tier ordering. |
+
+---
+
 ## Task Ordering Rule
 
 When generating or updating `specs/tasks.md`, tasks **must always be ordered from least dependencies to most dependencies** (topological ordering via leveled BFS):
@@ -256,6 +266,42 @@ Objectives section.>
 | Task ID collision detected | Resume numbering from `max(existing ID) + 1` (see [`troubleshooting.md`](references/troubleshooting.md)) |
 | Deliverable text is ambiguous | Ask a single clarifying question before generating that task |
 | Skill activation required (constitution §7.5) | Include `use_skill("<skill-name>")` as an explicit step |
+
+---
+
+## Subagent Delegation
+
+`uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**,
+on equal footing with the mandatory use of `ask_followup_question`.
+
+**This skill MUST ALWAYS OFFLOAD AND DELEGATE PRE-COMMIT GIT VALIDATION AND REMOTE PR/CI
+MONITORING TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL.** Run one persona run per check
+stage using the `git-workflows-runner` and `gh-workflows-runner` agent personas. The call
+pattern, variables, and failure handling are in
+[`references/subagent-guide.md`](references/subagent-guide.md).
+
+Doing the pre-commit git validation or remote PR/CI monitoring inline on the parent thread is
+strictly prohibited when the input is valid and the persona is available. The parent thread
+only parses `specs/plan.md`, orders and drafts `specs/tasks.md`, asks questions with
+`ask_followup_question`, writes approved output, spawns subagents, and verifies results.
+
+```text
+spawn_subagent(name: "general", description:
+  Act as the git-workflows-runner agent persona.
+  1. Run git diff --stat to list changed files.
+  2. Confirm branch name follows feature/task-id convention.
+  3. Validate the proposed Conventional Commits message (subject <= 72 chars, valid type/scope).
+  Report any issues. Do not commit or modify any files.)
+```
+
+Check that `git-workflows-runner.md` and `gh-workflows-runner.md` exist in `~/.bob/agents/`
+before the spawn. Verify each returned result against the output contract in
+`references/subagent-guide.md` before using it. On a failed check, re-delegate once with the
+specific corrections. The only permitted inline execution is the failure fallback. It applies
+when the persona is not installed, or when a subagent failed or returned a malformed result
+twice. In that case, do the delegated validation/monitoring inline with the same rules and
+checks, and tell the user that delegation did not complete, with the reason. Never make a
+third attempt.
 
 ---
 

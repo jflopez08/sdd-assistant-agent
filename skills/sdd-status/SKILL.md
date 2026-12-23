@@ -33,6 +33,18 @@ For commit message conventions and scope guidance, see
 For subagent delegation with large task lists, see
 [`references/subagent-guide.md`](references/subagent-guide.md).
 
+---
+
+## ⚠️ Mandatory Rules
+
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| **YOU MUST ALWAYS OFFLOAD AND DELEGATE LARGE TASK-LIST ANALYSIS, MULTI-FILE CHECKPOINT COMMITS, LOCAL GIT AUDITS, AND REMOTE PR/CI MONITORING TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `sdd-status-analyzer`, `quick-commit-agent`, `git-workflows-runner`, and `gh-workflows-runner` agent personas, as a NON-NEGOTIABLE requirement.** | **NEVER do the large task-list analysis (> 30 tasks), multi-file checkpoint commits, local git audits, or remote PR/CI monitoring inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
+| Do not mark tasks `[x]` complete unless the user has confirmed completion. | Never infer completion from prose or commit history alone. |
+
+---
+
 ## Usage
 
 ```
@@ -127,6 +139,43 @@ The scope should be the primary module, package, or feature area touched.
 
 For multi-scope commits and workstream-specific examples, see
 [`references/commit-patterns.md`](references/commit-patterns.md).
+
+---
+
+## Subagent Delegation
+
+`uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**,
+on equal footing with the mandatory use of `ask_followup_question`.
+
+**This skill MUST ALWAYS OFFLOAD AND DELEGATE LARGE TASK-LIST ANALYSIS, MULTI-FILE CHECKPOINT
+COMMITS, LOCAL GIT AUDITS, AND REMOTE PR/CI MONITORING TO SUBAGENTS THROUGH THE
+`spawn_subagent` TOOL.** Run one persona run per work unit using the `sdd-status-analyzer`,
+`quick-commit-agent`, `git-workflows-runner`, or `gh-workflows-runner` agent persona. The call
+pattern, variables, and failure handling are in
+[`references/subagent-guide.md`](references/subagent-guide.md).
+
+Doing the large task-list analysis (> 30 tasks), multi-file checkpoint commits, local git
+audits, or remote PR/CI monitoring inline on the parent thread is strictly prohibited when
+the input is valid and the persona is available. The parent thread only inspects state,
+updates `specs/tasks.md` and `CHANGELOG.md`, asks questions with `ask_followup_question`,
+spawns subagents, verifies results, and reports the summary.
+
+```text
+spawn_subagent(name: "general", description:
+  Act as the sdd-status-analyzer agent persona.
+  Read specs/tasks.md (read-only) and return a JSON array of task statuses
+  derived solely from checkbox characters, followed by the plain-text Phase summary
+  showing complete, in-progress, pending counts, in-progress IDs, and next pending ID.)
+```
+
+Check that `sdd-status-analyzer.md`, `quick-commit-agent.md`, `git-workflows-runner.md`, or
+`gh-workflows-runner.md` exists in `~/.bob/agents/` before the spawn. Verify each returned
+result against the output contract in `references/subagent-guide.md` before using it. On a
+failed check, re-delegate once with the specific corrections. The only permitted inline
+execution is the failure fallback. It applies when the persona is not installed, or when a
+subagent failed or returned a malformed result twice. In that case, do the delegated work
+inline with the same rules and checks, and tell the user that delegation did not complete,
+with the reason. Never make a third attempt.
 
 ---
 

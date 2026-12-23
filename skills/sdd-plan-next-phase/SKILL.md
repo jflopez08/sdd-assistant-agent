@@ -65,6 +65,16 @@ separate workflow once the phase section is approved.
 
 ---
 
+## ⚠️ Mandatory Rules
+
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| **YOU MUST ALWAYS OFFLOAD AND DELEGATE LOCAL GIT OPERATIONS AND REMOTE PUSH/PR OPERATIONS TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `git-workflows-runner` and `gh-workflows-runner` agent personas, as a NON-NEGOTIABLE requirement.** | **NEVER do the local git operations or remote push/PR operations inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
+| Do not write to `specs/plan.md` until the user explicitly accepts the drafted Phase N+1 section. | Never overwrite or append to `specs/plan.md` without approval. |
+
+---
+
 ## Discovery Workflow
 
 ### Step 1 — Determine the current phase number
@@ -244,6 +254,44 @@ When incomplete tasks or requirements are carried into Phase N+1:
   `- Phase N: <task-id> must be resolved or formally deferred before this phase starts`
 - If a gate failed, include it as a Phase N+1 exit criterion:
   `- [ ] Gate <V<N>-XX> equivalents pass for Phase N+1 deliverables`
+
+---
+
+## Subagent Delegation
+
+`uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**,
+on equal footing with the mandatory use of `ask_followup_question`.
+
+**This skill MUST ALWAYS OFFLOAD AND DELEGATE LOCAL GIT OPERATIONS AND REMOTE PUSH/PR
+OPERATIONS TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL.** Run one persona run per git
+or GitHub step using the `git-workflows-runner` and `gh-workflows-runner` agent personas.
+The call pattern, variables, and failure handling are in
+[`references/subagent-guide.md`](references/subagent-guide.md).
+
+Doing the local git operations or remote push/PR operations inline on the parent thread is
+strictly prohibited when the input is valid and the persona is available. The parent thread
+only reads current SDD files, drafts the next phase section, asks questions with
+`ask_followup_question`, writes accepted content to `specs/plan.md`, spawns subagents,
+verifies results, and reports outcomes.
+
+```text
+spawn_subagent(name: "general", description:
+  Act as the git-workflows-runner agent persona.
+  1. Confirm clean working tree with git status --short.
+  2. Create and checkout branch feature/plan-phase-N+1.
+  3. Stage specs/plan.md and commit: "docs(plan): add Phase N+1 section".
+  4. Verify with git log --oneline -1. Do not push.
+  Report each step's result.)
+```
+
+Check that `git-workflows-runner.md` and `gh-workflows-runner.md` exist in `~/.bob/agents/`
+before the spawn. Verify each returned result against the output contract in
+`references/subagent-guide.md` before using it. On a failed check, re-delegate once with the
+specific corrections. The only permitted inline execution is the failure fallback. It applies
+when the persona is not installed, or when a subagent failed or returned a malformed result
+twice. In that case, do the delegated git/GitHub work inline with the same rules and checks,
+and tell the user that delegation did not complete, with the reason. Never make a third
+attempt.
 
 ---
 

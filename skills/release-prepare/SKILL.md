@@ -26,6 +26,19 @@ metadata:
 Guide the user through deciding the next version and producing a `release-notes/RELEASE_NOTES.md`
 ready for `release-publish` to consume.
 
+---
+
+## ⚠️ Mandatory Rules
+
+| Rule | ❌ Never do this |
+|------|-----------------|
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
+| **YOU MUST ALWAYS OFFLOAD AND DELEGATE RELEASE NOTES FORMAT VALIDATION TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `release-changelog-validator` agent persona, as a NON-NEGOTIABLE requirement.** | **NEVER do the release notes format validation inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
+| Never advance to Step 6 with unresolved `RELEASE_NOTES.md` format errors or duplicate version headings. | Do not skip validation or ignore a `FAIL` result. |
+| Never update `VERSION` or hand off to `release-publish` before confirming the proposed version bump with the user. | Do not assume a SemVer bump without explicit user approval. |
+
+---
+
 ## Step 0 — Detect Project Type, Scripts, and VERSION File
 
 Run the detection algorithm from [`references/project-detection.md`](references/project-detection.md)
@@ -309,6 +322,41 @@ Print the proposed version prominently so it is easy to copy.
 - [Project Detection Guide](references/project-detection.md) — detection algorithm and adaptation table
 - [CHANGELOG Format](references/changelog-format.md) — version heading, section headings, blank-line rules
 - [Subagent Guide](references/subagent-guide.md) — when and how to spawn `release-changelog-validator`; output schema and failure modes
+
+## Subagent Delegation
+
+`uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**,
+on equal footing with the mandatory use of `ask_followup_question`.
+
+**This skill MUST ALWAYS OFFLOAD AND DELEGATE RELEASE NOTES FORMAT VALIDATION TO SUBAGENTS
+THROUGH THE `spawn_subagent` TOOL.** Run one persona run per release notes validation using
+the `release-changelog-validator` agent persona. The call pattern, variables, and failure
+handling are in [`references/subagent-guide.md`](references/subagent-guide.md).
+
+Doing the release notes format validation inline on the parent thread is strictly prohibited
+when the input is valid and the persona is available. The parent thread only detects project
+type, reads git log and SDD docs, asks questions with `ask_followup_question`, drafts
+`release-notes/RELEASE_NOTES.md`, spawns subagents, verifies results, and hands off to
+`release-publish`.
+
+```text
+spawn_subagent(name: "general", description:
+  Act as the release-changelog-validator agent persona.
+  Validate release-notes/RELEASE_NOTES.md against release-prepare/references/changelog-format.md.
+  Verify the version heading does not already appear in CHANGELOG.md.
+  Return PASS if valid and unique, or FAIL: followed by specific issues.)
+```
+
+Check that `release-changelog-validator.md` exists in `~/.bob/agents/` before the spawn.
+Verify each returned result against the output contract (`PASS` or `FAIL: ...`) before using
+it. On a failed check, re-delegate once with the specific corrections. The only permitted
+inline execution is the failure fallback. It applies when the persona is not installed, or
+when a subagent failed or returned a malformed result twice. In that case, run
+`./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md` inline with the
+same rules and checks, and tell the user that delegation did not complete, with the reason.
+Never make a third attempt.
+
+---
 
 ## Companion Skills and Agent Personas
 
