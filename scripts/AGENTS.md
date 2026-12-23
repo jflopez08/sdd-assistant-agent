@@ -93,7 +93,7 @@ bash scripts/sync-skill-versions.sh --dry-run    # preview
 bash scripts/sync-skill-versions.sh               # apply
 ```
 
-## AGENT.md Update Policy
+## AGENTS.md Update Policy
 
 When a script is added, removed, or renamed, update this file in the **same PR** as the
 structural change.

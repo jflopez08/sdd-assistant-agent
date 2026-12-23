@@ -550,22 +550,22 @@ This repository follows [Semantic Versioning 2.0.0](https://semver.org/):
 2. Changes to §7 (Agent Rules) or §8 (Versioning) require explicit maintainer approval.
 3. Record the change in the Version History below.
 
-### 9.3 AGENT.md Update Policy
+### 9.3 AGENTS.md Update Policy
 
-Scoped `AGENT.md` files exist at the following directory roots:
+Scoped `AGENTS.md` files exist at the following directory roots:
 
-- `./AGENT.md` — repository root
-- `skills/AGENT.md` — skills collection
-- `agent_personas/AGENT.md` — agent personas
-- `rules/AGENT.md` — rule files
-- `specs/AGENT.md` — SDD specification documents
-- `scripts/AGENT.md` — automation scripts
+- `./AGENTS.md` — repository root
+- `skills/AGENTS.md` — skills collection
+- `agent_personas/AGENTS.md` — agent personas
+- `rules/AGENTS.md` — rule files
+- `specs/AGENTS.md` — SDD specification documents
+- `scripts/AGENTS.md` — automation scripts
 
 **Governance rule:** Whenever a structural change is made to a scoped directory — adding,
 removing, or renaming a skill, persona, rule file, script, or spec document — the
-corresponding `AGENT.md` file **must** be updated in the **same PR** as the structural
+corresponding `AGENTS.md` file **must** be updated in the **same PR** as the structural
 change. Agents and contributors must not merge a structural change without a paired
-`AGENT.md` update.
+`AGENTS.md` update.
 
 This rule applies to all contributors, agents, and automated tooling.
 
@@ -585,3 +585,4 @@ This rule applies to all contributors, agents, and automated tooling.
 | 1.9 | Phase 28 | Added §9.3 (AGENT.md Update Policy) requiring scoped `AGENT.md` updates in the same PR as structural changes (T28-16) |
 | 1.10 | Patch v1.22.2 | §2.5: added note that Bob mode YAML must reference the full numbered rule filenames, and that references were corrected in `modes/sdd-workflower.yaml` |
 | 1.11 | Phase 29 — v1.23.0 | Codified Phase 29 skill standards: §1.1 quoted `author` / native boolean `uses_subagents` / optional fields strictly after `uses_subagents`; §1.3 `templates/skills/` flat-layout adaptation (`DEC-P29-03`), `## ⚠️ Mandatory Rules`, `## Subagent Delegation` vs. `uses_subagents: false` prohibition (`DEC-P29-01`, `DEC-P29-02`), `## Operating Assumptions`, `## Companion Skills and Agent Personas`, skill `README.md`, and `references/*.md` `## Contents` TOCs; §7.5 updated managed directories to all 20 active skills with `skill-creator` loop-prevention exception (T29-13) |
+| 1.12 | Post-Phase 29 | Renamed scoped `AGENT.md` files to `AGENTS.md` in §9.3 |

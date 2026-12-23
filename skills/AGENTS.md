@@ -119,7 +119,7 @@ task-commit/       task-implement/    task-merge/         task-verify/
 - Use relative paths or `~` conventions only (no absolute paths in skill bodies).
 - No cross-skill runtime imports; soft documentation references by skill name are allowed.
 
-## AGENT.md Update Policy
+## AGENTS.md Update Policy
 
 When a skill directory is added, removed, or renamed, update this file in the **same PR** as
 the structural change (see `specs/constitution.md` §9.3).
