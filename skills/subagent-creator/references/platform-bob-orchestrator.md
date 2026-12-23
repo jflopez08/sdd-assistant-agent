@@ -1,6 +1,6 @@
-# Persona Creator - Bob with Orchestrator Mode
+# Subagent Creator - Bob with Orchestrator Mode
 
-Use this platform file when iterating on the persona-creator skill in Bob and you have access to
+Use this platform file when iterating on the subagent-creator skill in Bob and you have access to
 the `new_task` (or `start_subtask`) tool. This is the recommended approach because it gives each
 eval run a clean context — the with-skill run never contaminates the baseline.
 
@@ -37,7 +37,7 @@ Create the workspace **outside** `~/.bob/` to avoid permission approval prompts:
 
 ```
 ~/projects/
-├── persona-creator-workspace/
+├── subagent-creator-workspace/
 │   └── iteration-1/
 │       ├── eval-1-read-only-codebase/
 │       │   ├── with_skill/
@@ -61,12 +61,12 @@ For each eval, run **two separate tasks** — never in the same session.
 ```
 new_task(
   mode="agent",
-  message="Execute this persona-creator eval:
+  message="Execute this subagent-creator eval:
 
-  Skill path: ~/.bob/skills/persona-creator
+  Skill path: ~/.bob/skills/subagent-creator
   Task: <paste eval prompt from evals/evals.json>
   
-  Follow the persona-creator skill instructions (use_skill('persona-creator')) to complete the
+  Follow the subagent-creator skill instructions (use_skill('subagent-creator')) to complete the
   task. When done, write the produced agent Markdown file to:
     <workspace>/iteration-1/eval-<id>-<name>/with_skill/outputs/<agent-name>.md
   
@@ -118,7 +118,7 @@ Leave `assertions` empty here — `grade_run.py` populates it from `evals/evals.
 Run `grade_run.py` on each with-skill output directory:
 
 ```bash
-python ~/.bob/skills/persona-creator/scripts/grade_run.py \
+python ~/.bob/skills/subagent-creator/scripts/grade_run.py \
   <workspace>/iteration-1/eval-1-read-only-codebase/with_skill/ \
   --eval-id 1
 ```
@@ -129,7 +129,7 @@ assertion panel. See `references/schemas.md` for the `grading.json` schema.
 You can also grade the without-skill runs the same way to get a baseline pass rate:
 
 ```bash
-python ~/.bob/skills/persona-creator/scripts/grade_run.py \
+python ~/.bob/skills/subagent-creator/scripts/grade_run.py \
   <workspace>/iteration-1/eval-1-read-only-codebase/without_skill/ \
   --eval-id 1
 ```
@@ -141,18 +141,18 @@ python ~/.bob/skills/persona-creator/scripts/grade_run.py \
 Use the static HTML approach — Bob may not serve a local HTTP server:
 
 ```bash
-python ~/.bob/skills/persona-creator/eval-viewer/generate_review.py \
+python ~/.bob/skills/subagent-creator/eval-viewer/generate_review.py \
   <workspace>/iteration-1 \
-  --skill-name persona-creator \
+  --skill-name subagent-creator \
   --static <workspace>/iteration-1/review.html
 ```
 
 For iteration 2+, pass the previous workspace for side-by-side comparison:
 
 ```bash
-python ~/.bob/skills/persona-creator/eval-viewer/generate_review.py \
+python ~/.bob/skills/subagent-creator/eval-viewer/generate_review.py \
   <workspace>/iteration-2 \
-  --skill-name persona-creator \
+  --skill-name subagent-creator \
   --previous-workspace <workspace>/iteration-1 \
   --static <workspace>/iteration-2/review.html
 ```
@@ -166,7 +166,7 @@ Your browser will download `feedback.json` — drop it in the workspace and let 
 ## Iteration Loop
 
 1. Read `feedback.json` — empty entries mean that eval looked fine
-2. Edit `~/.bob/skills/persona-creator/SKILL.md` with `apply_diff`
+2. Edit `~/.bob/skills/subagent-creator/SKILL.md` with `apply_diff`
 3. Re-run all evals into `iteration-2/` with separate new_task sessions
 4. Re-grade and regenerate the review with `--previous-workspace iteration-1`
 5. Repeat until the user is satisfied or pass rates plateau

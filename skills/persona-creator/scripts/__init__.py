@@ -1,1 +1,0 @@
-# persona-creator scripts package

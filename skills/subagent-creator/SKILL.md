@@ -1,41 +1,43 @@
 ---
-name: persona-creator
+name: subagent-creator
 description: >-
-  Design and deploy agent personas as standalone Markdown files (~/.bob/agents/<name>.md) with YAML
-  frontmatter through a guided, opinionated workflow - covering identity design, system prompt
-  crafting, tool selection, canonical output schema definition, and behaviour constraints. Goes
-  deeper than just knowing the format by helping you think through WHO the agent is, HOW it should
-  behave, WHAT tools it actually needs, and WHAT structured output it must always return. Use this
-  skill whenever you want to create a new agent persona, design a specialist sub-agent, define how an
-  AI agent should behave in a particular context, or write a new agent file. Trigger phrases include
-  "create an agent", "design a persona", "write an agent file", "new agent", "create an agent
-  persona", "make a specialist agent", "build a sub-agent", "create a role for an agent", or any
-  request to define a focused AI agent identity and behaviour.
+  Design and deploy specialist subagents and custom agent personas as standalone Markdown files
+  (~/.bob/agents/<name>.md) with YAML frontmatter through a guided, opinionated workflow -
+  covering identity design, system prompt crafting, tool selection, canonical output schema
+  definition, and behaviour constraints. Goes deeper than just knowing the format by helping you
+  think through WHO the agent is, HOW it should behave, WHAT tools it actually needs, and WHAT
+  structured output it must always return. Use this skill whenever you want to create a new
+  subagent, design a custom agent or specialist persona, define how an AI agent should behave in
+  a particular context, or write a new agent file. Trigger phrases include "create a subagent",
+  "create a custom agent", "create an agent", "design a persona", "write an agent file", "new
+  agent", "create an agent persona", "make a specialist agent", "build a sub-agent", "create a
+  role for an agent", or any request to define a focused AI agent identity and behaviour.
 metadata:
   author: "Product Excellence Office"
   version: "1.23.0"
-  display_name: Persona Creator
+  display_name: Subagent Creator
   short_description: >-
-    Guided workflow for designing and deploying agent personas as ~/.bob/agents/ .md files -
-    covers identity design, system prompt crafting, tool selection, output schemas, and constraints.
+    Guided workflow for designing and deploying specialist subagents and custom agents as
+    ~/.bob/agents/ .md files - covers identity design, system prompt crafting, tool selection,
+    output schemas, and constraints.
   iconName: user-avatar
   example_prompts:
-    - "Create an agent persona for a senior security analyst"
-    - "Design an agent that acts like a strict code reviewer"
-    - "Build an agent that helps me write IBM documentation"
-    - "Create a data science sub-agent persona"
-    - "Write an agent that researches public web sources only"
+    - "Create a subagent for a senior security analyst"
+    - "Design a custom agent that acts like a strict code reviewer"
+    - "Build a subagent that helps me write IBM documentation"
+    - "Create a data science subagent persona"
+    - "Write a custom agent that researches public web sources only"
   uses_subagents: false
 ---
 
-# Create Persona
+# Subagent Creator
 
-A guided workflow for designing and deploying agent personas as `.md` files in `~/.bob/agents/`.
+A guided workflow for designing and deploying specialist subagents and custom agents as `.md` files in `~/.bob/agents/`.
 
 For companion skills, see [`references/companion-skills.md`](references/companion-skills.md).
 For common failure modes and remediation, see [`references/troubleshooting.md`](references/troubleshooting.md).
 
-> **Note:** If you read this file directly rather than via `use_skill`, call `use_skill("persona-creator")` first for proper context loading.
+> **Note:** If you read this file directly rather than via `use_skill`, call `use_skill("subagent-creator")` first for proper context loading.
 
 Bob agents are standalone `.md` files (with YAML frontmatter) defining a specialist sub-agent — its identity, system prompt, and permitted tools. A great agent has a narrow purpose, defines both what it does *and* refuses to do, uses a minimal tool list, and returns a canonical output schema so responses stay predictable and composable.
 
@@ -381,7 +383,7 @@ See [`references/tooling-and-evals.md`](references/tooling-and-evals.md#quick-re
 
 ## Iteration and Testing
 
-These files are for iterating on the persona-creator skill itself (not for using it to create agents).
+These files are for iterating on the subagent-creator skill itself (not for using it to create agents).
 Read them when you want to run the eval loop, improve the skill instructions, or benchmark changes.
 
 - `references/testing-workflow.md` — Full eval loop; how to run `evals/evals.json`, grade with
@@ -411,7 +413,7 @@ For full CLI invocations, flags, and usage details, see [`references/tooling-and
 
 ## Companion Skills and Agent Personas
 
-Use these skills alongside `persona-creator` when authoring or validating extensions.
+Use these skills alongside `subagent-creator` when authoring or validating extensions.
 
 ### Companion Skills
 

@@ -1,6 +1,6 @@
-# Persona Creator - Testing Workflow
+# Subagent Creator - Testing Workflow
 
-This workflow is for validating the persona-creator skill with formal iteration (30–60 minutes).
+This workflow is for validating the subagent-creator skill with formal iteration (30–60 minutes).
 It connects the eval prompts in `evals/evals.json`, the grader in `scripts/grade_run.py`, and
 the review UI in `eval-viewer/generate_review.py` into a coherent loop.
 
@@ -68,7 +68,7 @@ Create a workspace directory **outside** `~/.bob/` to avoid permission prompts:
 
 ```
 <your-projects-dir>/
-├── persona-creator-workspace/
+├── subagent-creator-workspace/
 │   └── iteration-1/
 │       ├── eval-1-read-only-codebase/
 │       │   ├── with_skill/outputs/
@@ -132,12 +132,12 @@ applies the expectations from `evals/evals.json`, and writes `grading.json`.
 
 ```bash
 # Grade a single run
-python ~/.bob/skills/persona-creator/scripts/grade_run.py \
+python ~/.bob/skills/subagent-creator/scripts/grade_run.py \
   <workspace>/iteration-1/eval-1-read-only-codebase/with_skill/ \
   --eval-id 1
 
 # Dry run to preview what would be graded
-python ~/.bob/skills/persona-creator/scripts/grade_run.py \
+python ~/.bob/skills/subagent-creator/scripts/grade_run.py \
   <workspace>/iteration-1/eval-1-read-only-codebase/with_skill/ \
   --eval-id 1 --dry-run
 ```
@@ -168,18 +168,18 @@ Beyond the per-eval expectations, `grade_run.py` applies these checks to every r
 ### 5.1 Generate the review UI
 
 ```bash
-python ~/.bob/skills/persona-creator/eval-viewer/generate_review.py \
+python ~/.bob/skills/subagent-creator/eval-viewer/generate_review.py \
   <workspace>/iteration-1 \
-  --skill-name persona-creator \
+  --skill-name subagent-creator \
   --static <workspace>/iteration-1/review.html
 ```
 
 For iteration 2+, add the previous workspace for side-by-side comparison:
 
 ```bash
-python ~/.bob/skills/persona-creator/eval-viewer/generate_review.py \
+python ~/.bob/skills/subagent-creator/eval-viewer/generate_review.py \
   <workspace>/iteration-2 \
-  --skill-name persona-creator \
+  --skill-name subagent-creator \
   --previous-workspace <workspace>/iteration-1 \
   --static <workspace>/iteration-2/review.html
 ```
@@ -246,8 +246,8 @@ Run the trigger eval loop from the skills root:
 ```bash
 cd ~/.bob/skills
 python -m skill-creator.scripts.run_loop \
-  --skill-path persona-creator \
-  --eval-set persona-creator/evals/train.json \
+  --skill-path subagent-creator \
+  --eval-set subagent-creator/evals/train.json \
   --max-iterations 5
 ```
 

@@ -1,7 +1,7 @@
-# Troubleshooting — `persona-creator`
+# Troubleshooting — `subagent-creator`
 
 Common failure modes encountered when designing, validating, smoke-testing, or evaluating agent
-personas with the `persona-creator` skill, with diagnostic steps and remediation actions.
+personas with the `subagent-creator` skill, with diagnostic steps and remediation actions.
 
 ---
 
@@ -28,7 +28,7 @@ missing prompt sections.
 
 1. Run the validator directly against the draft file:
    ```bash
-   python3 skills/persona-creator/scripts/validate_agent.py path/to/my-agent.md
+   python3 skills/subagent-creator/scripts/validate_agent.py path/to/my-agent.md
    ```
 2. Inspect the YAML frontmatter block between the opening and closing `---` markers:
    ```bash
@@ -134,12 +134,12 @@ to render results due to malformed `evals.json`, `grading.json`, or `train.json`
 1. Confirm Python 3 is available and scripts are invoked from the repository root:
    ```bash
    python3 --version
-   ls skills/persona-creator/scripts/ skills/persona-creator/eval-viewer/
+   ls skills/subagent-creator/scripts/ skills/subagent-creator/eval-viewer/
    ```
 2. Validate JSON syntax of eval files:
    ```bash
-   python3 -m json.tool skills/persona-creator/evals/evals.json > /dev/null
-   python3 -m json.tool skills/persona-creator/evals/train.json > /dev/null
+   python3 -m json.tool skills/subagent-creator/evals/evals.json > /dev/null
+   python3 -m json.tool skills/subagent-creator/evals/train.json > /dev/null
    ```
 
 **Remediation**
@@ -152,7 +152,7 @@ to render results due to malformed `evals.json`, `grading.json`, or `train.json`
 
 ## See Also
 
-- [`companion-skills.md`](companion-skills.md) — skills to invoke alongside `persona-creator`
+- [`companion-skills.md`](companion-skills.md) — skills to invoke alongside `subagent-creator`
 - [`persona-design-patterns.md`](persona-design-patterns.md) — advanced persona patterns and annotated examples
 - [`tooling-and-evals.md`](tooling-and-evals.md) — quick reference, script CLI flags, and eval viewer usage
 - [`testing-workflow.md`](testing-workflow.md) — full eval and iteration loop
