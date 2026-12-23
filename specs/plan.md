@@ -746,7 +746,7 @@ At phase close: update `VERSION` → `1.23.0`; run `scripts/sync-skill-versions.
 - [x] Every confirmed `uses_subagents: true` skill's `SKILL.md` contains the bold mandatory `spawn_subagent` offload row in `## ⚠️ Mandatory Rules` and the canonical `## Subagent Delegation` section.
 - [x] `quick-commit` `uses_subagents` / `spawn_subagent` mismatch is resolved cleanly.
 - [x] Every `uses_subagents: false` skill contains no `spawn_subagent` calls in its `SKILL.md` body and documents `N/A — this skill runs entirely in the main context.`
-- [ ] Every `SKILL.md` in `skills/` is ≤ 500 lines and satisfies the portability contract (no absolute paths, no tier-folder paths, no links outside the skill directory).
+- [x] Every `SKILL.md` in `skills/` is ≤ 500 lines and satisfies the portability contract (no absolute paths, no tier-folder paths, no links outside the skill directory).
 - [ ] All confirmed skills' `references/subagent-guide.md`, `references/companion-skills.md`, `references/troubleshooting.md`, and `## Contents` TOCs meet `templates/skills/` standards.
 - [ ] All 20 skills have a `README.md` (including `persona-creator` and `skill-creator` if confirmed in WS-A).
 - [ ] `scripts/validate-skill.sh` passes for all 20 skills; `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-validate-openers.sh` exit 0.

@@ -29,6 +29,7 @@ Prefer automated tooling and clear standards.
 > - `references/linting-config.md` — full `ruff.toml` and `mypy.ini` with rule explanations
 > - `references/ci-templates.md` — GitHub Actions and GitLab CI workflow templates
 > - `references/type-annotation-guide.md` — Protocol, TypeVar, overload, typing_extensions
+> - [`references/quick-reference-details.md`](references/quick-reference-details.md) — core pytest snippets, plugin table, minimal ruff/mypy/pyright/black/CI configs, dev deps
 > - `templates/test_module.py` — annotated test file template
 > - `templates/conftest.py` — project conftest template
 > - `templates/pyproject_qa.toml` — minimal QA pyproject.toml
@@ -120,61 +121,9 @@ def test_calculate_sum_with_positives_returns_total():
     assert result == 6
 ```
 
-### Parametrized tests
+### Core testing patterns
 
-```python
-import pytest
-
-@pytest.mark.parametrize("value,expected", [
-    (1, 2), (2, 4), (0, 0), (-1, -2),
-])
-def test_double(value, expected):
-    assert double(value) == expected
-```
-
-→ Full patterns (fixture scopes, async, snapshot): `references/testing-patterns.md`
-
-### Fixtures
-
-```python
-@pytest.fixture
-def sample_data():
-    return {"name": "test", "value": 42}
-
-@pytest.fixture
-def temp_file(tmp_path):
-    path = tmp_path / "data.txt"
-    path.write_text("content")
-    yield path
-    # tmp_path cleans up automatically
-```
-
-### Exception testing
-
-```python
-def test_process_raises_on_none():
-    with pytest.raises(ValueError, match="Invalid input"):
-        process_data(None)
-```
-
-### Mocking
-
-```python
-from unittest.mock import patch
-
-@patch("module.external_api_call")
-def test_with_mock(mock_api):
-    mock_api.return_value = {"status": "ok"}
-    result = function_using_api()
-    assert result["status"] == "ok"
-    mock_api.assert_called_once()
-
-# pytest-mock alternative
-def test_with_mocker(mocker):
-    mock_api = mocker.patch("module.external_api_call")
-    mock_api.return_value = {"status": "ok"}
-    assert function_using_api()["status"] == "ok"
-```
+Cover parametrized tests (`@pytest.mark.parametrize`), fixtures (`@pytest.fixture` and `tmp_path`), exception checks (`pytest.raises`), and mocking (`unittest.mock.patch` or `pytest-mock`'s `mocker`). See [`references/quick-reference-details.md`](references/quick-reference-details.md#core-testing-examples) for inline snippets and [`references/testing-patterns.md`](references/testing-patterns.md) for full patterns (fixture scopes, async, snapshot).
 
 ## Project-type patterns
 
@@ -204,29 +153,16 @@ Mock network, database, and subprocess boundaries in unit tests. Use
 - [ ] Tests independent and order-safe
 - [ ] Parametrize to reduce duplication
 
-## Test execution
+## Test execution and plugins
 
 ```bash
 pytest tests/ -v                              # run all, verbose
-pytest tests/ --cov=src --cov-report=html    # with coverage
-pytest tests/test_module.py -v               # single file
-pytest tests/ -k "test_calculate" -v        # pattern match
-pytest tests/ -x                             # stop on first failure
-pytest tests/ --lf                           # re-run last failures
-pytest tests/ -n auto                        # parallel (pytest-xdist)
-pytest tests/ -m "slow" -v                  # by marker
+pytest tests/ --cov=src --cov-report=html     # with coverage
+pytest tests/ -k "test_calculate" -v          # pattern match
+pytest tests/ -x --lf                         # fail fast / re-run failures
 ```
 
-## Common pytest plugins
-
-| Plugin | Purpose |
-|--------|---------|
-| **pytest-cov** | Coverage reporting |
-| **pytest-mock** | Enhanced mocking (`mocker` fixture) |
-| **pytest-xdist** | Parallel execution |
-| **pytest-asyncio** | Async test support |
-| **pytest-timeout** | Per-test timeout |
-| **pytest-benchmark** | Performance benchmarking |
+Common plugins: `pytest-cov`, `pytest-mock`, `pytest-xdist`, `pytest-asyncio`, `pytest-timeout`, and `pytest-benchmark`. See [`references/quick-reference-details.md`](references/quick-reference-details.md#test-execution-commands) for additional flags (`-n auto`, `-m`) and the full plugin table.
 
 ## Testing best practices
 
@@ -239,160 +175,47 @@ pytest tests/ -m "slow" -v                  # by marker
 
 ## Linting with ruff
 
-### Minimal config (`pyproject.toml`)
-
-```toml
-[tool.ruff]
-line-length = 88
-target-version = "py311"
-
-[tool.ruff.lint]
-select = ["E", "W", "F", "I", "N", "UP", "B", "C4", "SIM"]
-ignore = ["E501"]
-
-[tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["S101"]
-```
-
-→ Full annotated config with rule explanations: `references/linting-config.md`  
-→ Template: `templates/ruff_toml.toml`
-
-### Commands
-
 ```bash
-ruff check .                    # lint
-ruff check --fix .              # lint + auto-fix
-ruff format .                   # format
-ruff check --fix . && ruff format .   # both
+ruff check . && ruff format --check .     # CI check
+ruff check --fix . && ruff format .       # auto-fix and format
 ```
 
-### Key rule categories
-
-| Code | Checks |
-|------|--------|
-| `E`, `W` | PEP 8 style |
-| `F` | Undefined names, unused imports |
-| `I` | Import sorting |
-| `N` | Naming conventions |
-| `UP` | Modern Python syntax |
-| `B` | Bug-prone patterns |
-| `C4` | Comprehension improvements |
-| `SIM` | Simplification opportunities |
+> Minimal `[tool.ruff]` `pyproject.toml` config and key rule categories (`E`, `W`, `F`, `I`, `N`, `UP`, `B`, `C4`, `SIM`): [`references/quick-reference-details.md`](references/quick-reference-details.md#ruff-configuration-and-rule-categories). Full annotated config: [`references/linting-config.md`](references/linting-config.md) and [`templates/ruff.toml`](templates/ruff.toml).
 
 ## Type checking with mypy
 
-### Minimal config (`pyproject.toml`)
-
-```toml
-[tool.mypy]
-python_version = "3.11"
-disallow_untyped_defs = true
-warn_return_any = true
-strict_equality = true
-
-[[tool.mypy.overrides]]
-module = "tests.*"
-disallow_untyped_defs = false
-```
-
-→ Full config with per-module overrides and false-positive suppression: `references/linting-config.md`  
-→ Template: `templates/mypy_ini.ini`
-
-### Commands
-
 ```bash
-mypy .                           # check all
+mypy --show-error-codes .        # check all with error codes
 mypy src/module.py               # single file
-mypy --show-error-codes .        # with error codes
-mypy --html-report ./mypy-report . # HTML report
 ```
 
-### Key type annotation patterns
-
-```python
-from typing import Optional
-
-def process(items: list[str], config: Optional[dict[str, int]] = None) -> dict[str, list[str]]:
-    result: dict[str, list[str]] = {}
-    return result
-
-# Type alias
-UserId = int
-def get_user(uid: UserId) -> dict[str, str | int]:
-    return {"name": "Alice", "age": 30}
-```
-
-→ Full patterns (Protocol, TypeVar, overload, typing_extensions): `references/type-annotation-guide.md`
+> Minimal `[tool.mypy]` config and annotation snippet: [`references/quick-reference-details.md`](references/quick-reference-details.md#mypy-configuration-and-type-annotation-patterns). Full config: [`references/linting-config.md`](references/linting-config.md) and [`templates/mypy.ini`](templates/mypy.ini). Full annotation patterns: [`references/type-annotation-guide.md`](references/type-annotation-guide.md).
 
 ## Type checking with pyright
 
-### Minimal config (`pyrightconfig.json`)
-
-```json
-{
-  "include": ["src"],
-  "exclude": ["**/__pycache__", "build", "dist"],
-  "pythonVersion": "3.11",
-  "typeCheckingMode": "strict"
-}
-```
-
-→ Template: `templates/pyrightconfig.json`
-
-### Commands
-
 ```bash
 pyright             # check all
-pyright src/mod.py  # single file
 pyright --watch     # watch mode
 ```
-
-### mypy vs pyright
 
 - **mypy**: mature, large ecosystem, more configuration options — preferred for CI
 - **pyright**: faster, stricter defaults, VS Code native — preferred for editor integration
 
+> Minimal `pyrightconfig.json`: [`references/quick-reference-details.md`](references/quick-reference-details.md#pyright-configuration-and-commands).
+
 ## Code formatting
 
-```bash
-# ruff format (preferred)
-ruff format .                # format all
-ruff format --check .        # check without changes
-
-# black (alternative)
-black .                      # format all
-black --check .              # check
-```
-
-Minimal black config in `pyproject.toml`:
-```toml
-[tool.black]
-line-length = 88
-target-version = ['py311']
-```
+Use `ruff format .` / `ruff format --check .` (preferred) or `black .` / `black --check .`. See [`references/quick-reference-details.md`](references/quick-reference-details.md#code-formatting-snippets) for the minimal `[tool.black]` snippet.
 
 ## Pre-commit hooks
 
 Install: `pip install pre-commit && pre-commit install`
-
 Run manually: `pre-commit run --all-files`
-
-→ Full `.pre-commit-config.yaml` with ruff, mypy, and pytest hooks: `templates/pre_commit_config.yaml`
+Template: `templates/pre_commit_config.yaml`
 
 ## CI/CD integration
 
-→ Full GitHub Actions and GitLab CI templates with matrix strategy: `references/ci-templates.md`
-
-Quick single-job snippet:
-
-```yaml
-- name: QA
-  run: |
-    ruff check .
-    ruff format --check .
-    mypy .
-    pytest --cov=src --cov-report=xml
-```
+Full GitHub Actions and GitLab CI templates: [`references/ci-templates.md`](references/ci-templates.md). Single-job CI snippet and `[project.optional-dependencies]` dev deps: [`references/quick-reference-details.md`](references/quick-reference-details.md#ci-single-job-snippet) and `templates/pyproject_qa.toml`.
 
 ## Quality checklist
 
@@ -403,23 +226,6 @@ Before committing:
 - [ ] Types pass (`mypy` or `pyright`)
 - [ ] Coverage meets threshold (≥ 80%)
 - [ ] Docs updated if behaviour changed
-
-## Development dependencies
-
-```toml
-[project.optional-dependencies]
-dev = [
-    "pytest>=7.4",
-    "pytest-cov>=4.1",
-    "pytest-mock>=3.11",
-    "pytest-asyncio>=0.21",
-    "ruff>=0.1.9",
-    "mypy>=1.8",
-    "pre-commit>=3.6",
-]
-```
-
-→ Full template: `templates/pyproject_qa.toml`
 
 ## Setup recommendation
 

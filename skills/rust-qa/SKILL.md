@@ -28,6 +28,7 @@ Comprehensive Rust quality assurance covering testing, linting, type checking, a
 > - [`references/linting-config.md`](references/linting-config.md) — full `clippy.toml`, `rustfmt.toml`, lint categories
 > - [`references/ci-templates.md`](references/ci-templates.md) — GitHub Actions and GitLab CI YAML
 > - [`references/unsafe-guidelines.md`](references/unsafe-guidelines.md) — unsafe rules, safety comments, deny patterns
+> - [`references/quick-reference-details.md`](references/quick-reference-details.md) — core test snippets, CLI commands, clippy/criterion/type/security snippets, testing crates
 > - [`templates/unit_test.rs`](templates/unit_test.rs) — copy-paste unit test scaffold
 > - [`templates/criterion_bench.rs`](templates/criterion_bench.rs) — criterion benchmark scaffold
 > - [`templates/clippy.toml`](templates/clippy.toml) — ready-to-use clippy configuration
@@ -130,79 +131,15 @@ fn test_function_scenario_result() {
 
 ## Core testing patterns
 
-### Unit tests
+Cover these core patterns in Rust test suites:
 
-```rust
-#[cfg(test)]
-mod tests {
-    use super::*;
+- **Unit tests** — `#[cfg(test)] mod tests` with `use super::*;`
+- **Integration tests** — `tests/integration_test.rs` importing the crate's public API
+- **Error testing** — `assert!(result.is_err())` and `#[should_panic(expected = "...")]`
+- **Async testing** — `#[tokio::test]` async functions
+- **Property-based testing (`proptest`)** — `proptest!` blocks generating varied inputs
 
-    #[test]
-    fn test_add_positive_numbers() {
-        assert_eq!(add(2, 3), 5);
-    }
-
-    #[test]
-    fn test_add_zero() {
-        assert_eq!(add(0, 5), 5);
-    }
-}
-```
-
-### Integration tests
-
-```rust
-// tests/integration_test.rs
-use my_crate::public_api_function;
-
-#[test]
-fn test_public_api_integration() {
-    let result = public_api_function("input");
-    assert!(result.is_ok());
-}
-```
-
-### Error testing
-
-```rust
-#[test]
-fn test_function_returns_error() {
-    let result = parse_data("invalid");
-    assert!(result.is_err());
-}
-
-#[test]
-#[should_panic(expected = "Invalid input")]
-fn test_function_panics() {
-    process_data(None);
-}
-```
-
-### Async testing
-
-```rust
-#[tokio::test]
-async fn test_async_function() {
-    let result = fetch_data().await;
-    assert!(result.is_ok());
-}
-```
-
-### Property-based testing (proptest)
-
-```rust
-use proptest::prelude::*;
-
-proptest! {
-    #[test]
-    fn test_reversing_twice_gives_original(s in "\\PC*") {
-        let reversed: String = s.chars().rev().collect::<String>().chars().rev().collect();
-        assert_eq!(s, reversed);
-    }
-}
-```
-
-> For full patterns including fixtures, doc tests, and wiremock HTTP mocking, see [`references/testing-patterns.md`](references/testing-patterns.md).
+> For copy-paste examples of each pattern, see [`references/quick-reference-details.md`](references/quick-reference-details.md#core-testing-patterns). For full patterns including fixtures, doc tests, and wiremock HTTP mocking, see [`references/testing-patterns.md`](references/testing-patterns.md).
 
 ## Project patterns
 
@@ -246,131 +183,43 @@ Mock network, database, and filesystem boundaries unless the user explicitly wan
 
 ```bash
 cargo test                               # run all tests
-cargo test -- --nocapture               # with output
-cargo test test_function_name           # single test
-cargo test calculate                    # pattern match
-cargo test --lib                        # unit tests only
-cargo test --test integration_test      # integration only
-cargo test --doc                        # doc tests only
-cargo test --release                    # release mode (faster)
-cargo test -- --test-threads=4          # parallel
-cargo test -- --ignored                 # run #[ignore] tests
+cargo test --lib                         # unit tests only
+cargo test --test integration_test       # integration only
+cargo test --doc                         # doc tests only
 ```
 
-## Code coverage
-
-```bash
-# tarpaulin
-cargo install cargo-tarpaulin
-cargo tarpaulin --out Html --output-dir coverage
-cargo tarpaulin --out Xml --out Lcov
-
-# llvm-cov (alternative)
-cargo install cargo-llvm-cov
-cargo llvm-cov --html
-cargo llvm-cov --lcov --output-path lcov.info
-cargo llvm-cov --summary-only
-```
+> For additional flags (`--nocapture`, pattern match, `--release`, `--test-threads`, `--ignored`) and coverage commands (`cargo-tarpaulin`, `cargo-llvm-cov`), see [`references/quick-reference-details.md`](references/quick-reference-details.md#test-execution-commands).
 
 ## Linting with clippy
 
-### Quick start
-
 ```bash
-cargo clippy                            # run clippy
-cargo clippy --all-targets              # all targets
-cargo clippy -- -D warnings            # warnings as errors (CI standard)
-cargo clippy --fix                      # auto-fix
-cargo clippy --workspace               # workspace-wide
+cargo clippy --all-targets -- -D warnings   # warnings as errors (CI standard)
+cargo clippy --fix                          # auto-fix
 ```
 
-### Minimal `Cargo.toml` configuration
-
-```toml
-[lints.clippy]
-all = "warn"
-pedantic = "warn"
-nursery = "warn"
-cargo = "warn"
-too_many_arguments = "allow"
-module_name_repetitions = "allow"
-```
-
-> For a full annotated `clippy.toml`, all lint categories explained, and common false-positive workarounds, see [`references/linting-config.md`](references/linting-config.md). For a ready-to-use file, see [`templates/clippy.toml`](templates/clippy.toml).
-
-### Key lint categories
-
-| Category | Purpose |
-|----------|---------|
-| `clippy::correctness` | Outright wrong code — always fix |
-| `clippy::suspicious` | Likely wrong or useless |
-| `clippy::style` | Idiomatic improvements |
-| `clippy::complexity` | Simpler alternatives exist |
-| `clippy::perf` | Performance improvements |
-| `clippy::pedantic` | Strict; may have false positives |
-| `clippy::nursery` | New/experimental lints |
-| `clippy::cargo` | Cargo.toml hygiene |
+> For minimal `[lints.clippy]` `Cargo.toml` config, workspace flags, and the lint categories table (`correctness`, `suspicious`, `style`, `complexity`, `perf`, `pedantic`, `nursery`, `cargo`), see [`references/quick-reference-details.md`](references/quick-reference-details.md#clippy-configuration-and-lint-categories). For a full annotated `clippy.toml` and false-positive workarounds, see [`references/linting-config.md`](references/linting-config.md) and [`templates/clippy.toml`](templates/clippy.toml).
 
 ## Code formatting with rustfmt
 
 ```bash
 cargo fmt                               # format all files
-cargo fmt -- --check                   # check only (CI)
-rustfmt src/main.rs                    # single file
-cargo fmt -- --check --verbose         # show diff
+cargo fmt -- --check                    # check only (CI)
 ```
 
-> For the full annotated `rustfmt.toml` reference and all configuration options, see [`references/linting-config.md`](references/linting-config.md). For a ready-to-use file, see [`templates/rustfmt.toml`](templates/rustfmt.toml).
+> For additional `rustfmt` commands, see [`references/quick-reference-details.md`](references/quick-reference-details.md#code-formatting-commands). For the full annotated `rustfmt.toml` reference, see [`references/linting-config.md`](references/linting-config.md) and [`templates/rustfmt.toml`](templates/rustfmt.toml).
 
 ## Benchmarking with criterion
 
 ```bash
 cargo bench                            # run all benchmarks
-cargo bench expensive_function         # single benchmark
 cargo bench -- --save-baseline main    # save baseline
-cargo bench -- --baseline main         # compare
 ```
 
-> For the full criterion setup and `benches/benchmark.rs` scaffold, see [`templates/criterion_bench.rs`](templates/criterion_bench.rs).
-
-Minimal `Cargo.toml` addition:
-
-```toml
-[dev-dependencies]
-criterion = "0.5"
-
-[[bench]]
-name = "benchmark"
-harness = false
-```
+> For comparison flags and minimal `Cargo.toml` `[[bench]]` config, see [`references/quick-reference-details.md`](references/quick-reference-details.md#criterion-benchmarking-setup). For the full `benches/benchmark.rs` scaffold, see [`templates/criterion_bench.rs`](templates/criterion_bench.rs).
 
 ## Type checking patterns
 
-```rust
-// Newtype pattern for type safety
-struct UserId(u64);
-struct OrderId(u64);
-
-// Enums for state machines
-enum ConnectionState {
-    Disconnected,
-    Connecting,
-    Connected { session_id: String },
-}
-
-// Prefer Result/Option over panicking
-fn parse_config(path: &str) -> Result<Config, ConfigError> { /* ... */ }
-fn find_user(id: u64) -> Option<User> { /* ... */ }
-```
-
-Key compiler flags to add for stricter checks:
-
-```rust
-// At crate root
-#![deny(missing_docs)]
-#![deny(unsafe_code)]          // for safe-only crates
-#![warn(clippy::all)]
-```
+Use newtype wrappers (e.g., `UserId(u64)`), state-machine enums, `Result`/`Option` over panicking, and crate-root attributes (`#![deny(missing_docs)]`, `#![deny(unsafe_code)]`, `#![warn(clippy::all)]`). See [`references/quick-reference-details.md`](references/quick-reference-details.md#type-checking-patterns) for code examples.
 
 ## Unsafe code
 
@@ -400,39 +249,9 @@ cargo test
 
 For complete GitHub Actions and GitLab CI YAML, see [`references/ci-templates.md`](references/ci-templates.md).
 
-## Security checks
+## Security checks and testing crates
 
-```bash
-cargo install cargo-audit && cargo audit
-cargo install cargo-outdated && cargo outdated
-cargo install cargo-deny && cargo deny check
-```
-
-## Common testing crates
-
-| Crate | Purpose |
-|-------|---------|
-| **proptest** | Property-based testing |
-| **mockall** | Mocking framework |
-| **wiremock** | HTTP mocking |
-| **tempfile** | Temporary files/directories |
-| **rstest** | Fixture-based testing |
-| **criterion** | Benchmarking |
-| **tokio-test** | Async testing utilities |
-| `pretty_assertions` | Better assertion output |
-
-Typical `[dev-dependencies]`:
-
-```toml
-proptest = "1.4"
-mockall = "0.12"
-wiremock = "0.6"
-tempfile = "3.8"
-rstest = "0.18"
-criterion = "0.5"
-tokio-test = "0.4"
-pretty_assertions = "1.4"
-```
+Run `cargo-audit`, `cargo-outdated`, and `cargo-deny` for supply-chain checks. Common `[dev-dependencies]` include `proptest`, `mockall`, `wiremock`, `tempfile`, `rstest`, `criterion`, `tokio-test`, and `pretty_assertions`. See [`references/quick-reference-details.md`](references/quick-reference-details.md#security-checks) for commands, crate table, and pinned versions.
 
 ## Quality checklist
 
