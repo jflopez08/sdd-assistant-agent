@@ -12,7 +12,7 @@ description: >-
   "write the next phase plan", "plan after phase rotation",
   or any request to define Phase N+1 content for a SDD project.
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: SDD Plan Next Phase
   short_description: Guides you through drafting the next phase section in specs/plan.md by reading current exit status and open requirements.
@@ -53,6 +53,15 @@ Do **not** use this skill to populate `specs/tasks.md` itself — that requires 
 separate workflow once the phase section is approved.
 
 ---
+
+## Position in the Workflow
+
+| Aspect | Description |
+|--------|-------------|
+| Stage | Phase Planning — drafts `## Phase N+1` in `specs/plan.md` |
+| Runs after | sdd-docs or sdd-rotate-phase |
+| Runs before | sdd-validate and sdd-populate-tasks |
+| Inputs expected | `specs/plan.md`, `specs/requirements.md`, and current phase exit status |
 
 ## Operating Assumptions
 
@@ -98,7 +107,7 @@ Then read `specs/validation.md` to determine which gates are `✅ PASS`, which a
 
 Summarise:
 
-```
+```text
 Current phase: N
 Tasks: X / Y complete
 Gates: A pass, B pending, C fail
@@ -214,7 +223,7 @@ On user acceptance:
 
 Report:
 
-```
+```text
 ✅ Phase N+1 section written to specs/plan.md
    Section starts at line <N>
    Next step: run sdd-validate to confirm plan.md structure, then populate specs/tasks.md
@@ -256,6 +265,14 @@ When incomplete tasks or requirements are carried into Phase N+1:
   `- [ ] Gate <V<N>-XX> equivalents pass for Phase N+1 deliverables`
 
 ---
+
+## Hand-off
+
+| Aspect | Description |
+|--------|-------------|
+| Produces | Accepted `## Phase N+1` section appended to `specs/plan.md` |
+| Next skill | sdd-validate, then sdd-populate-tasks |
+| Hand-off condition | User explicitly accepted the draft and all five required subsections exist |
 
 ## Subagent Delegation
 

@@ -6,8 +6,7 @@ description: >-
   release pipeline for v1.9.0", "publish the release", "/release-publish v1.9.0", or "push the
   release tag". Also use after /release-prepare has produced release-notes/RELEASE_NOTES.md.
 metadata:
-  argument-hint: "[version, e.g. v1.9.0]"
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: Release Publish
   short_description: Executes the full release pipeline — git tag, build, package, GitHub release, and changelog update — using build-release.sh when available.
@@ -19,6 +18,7 @@ metadata:
     - "Run the release pipeline for v1.9.0"
     - "Publish the release to GitHub"
   uses_subagents: true
+  argument-hint: "[version, e.g. v1.9.0]"
 ---
 
 # Release Publish
@@ -32,6 +32,21 @@ If it does not exist, stop and tell the user to run `/release-prepare` first.
 > `release/` = generated archives (gitignored, created by `scripts/release.sh`).
 
 ---
+
+## Position in the Workflow
+
+| Aspect | Description |
+|--------|-------------|
+| Stage | Release Publish — final release execution step |
+| Runs after | release-prepare |
+| Runs before | sdd-rotate-phase (if closing a phase) or end of flow |
+| Inputs expected | Validated `release-notes/RELEASE_NOTES.md`, clean tree, and target version `vX.Y.Z` |
+
+## Operating Assumptions
+
+- Commands run at the repository root with Git remote access (and `gh` for GitHub Releases).
+- `release-notes/RELEASE_NOTES.md` already exists and passed validation.
+- Manual preflight checks are delegated to the three `release-preflight-*` personas.
 
 ## ⚠️ Mandatory Rules
 
@@ -81,7 +96,7 @@ Validate the format matches `^v[0-9]+\.[0-9]+\.[0-9]+$`.
 
 Present a summary before running:
 
-```
+```text
 Ready to release:
   Version:       <VERSION>
   Script:        scripts/build-release.sh
@@ -122,7 +137,7 @@ and removes any generated build artifacts. The `release-notes/RELEASE_NOTES.md` 
 
 ### Step A5 — Report Completion
 
-```
+```text
 ✅ Release <VERSION> published via build-release.sh
 
   Tag:       <VERSION>
@@ -322,7 +337,15 @@ Add an `## Installation` heading that includes the release download URL or
   per-script interfaces, and cleanup behavior.
 - [`references/install-script-guide.md`](references/install-script-guide.md) — Installer patterns,
   archive naming conventions, configurable variables, and per-project-type adaptation.
-- Root [`install.sh`](../../install.sh) / [`install.ps1`](../../install.ps1) — Reference implementations of installer patterns for skill and binary projects.
+- Root `install.sh` / `install.ps1` — Reference implementations of installer patterns for skill and binary projects.
+
+## Hand-off
+
+| Aspect | Description |
+|--------|-------------|
+| Produces | Annotated git tag, published GitHub Release, and updated `CHANGELOG.md` |
+| Next skill | sdd-rotate-phase (at phase boundary) or none — end of flow |
+| Hand-off condition | Tag pushed, release created, and post-release cleanup completed |
 
 ## Subagent Delegation
 

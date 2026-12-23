@@ -7,9 +7,7 @@ description: >-
   Also trigger for "/sdd-status", "update the project status and commit progress", "sync SDD
   docs and push a status commit", "commit my SDD progress", or "checkpoint the current work".
 metadata:
-  user-invocable: true
-  disable-model-invocation: false
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: Status (SDD)
   short_description: Updates project status, syncs SDD documentation, and commits progress in a spec-driven development project.
@@ -21,6 +19,8 @@ metadata:
     - "/sdd-status \"feat(utils): implement network utilities\""
     - "Commit my SDD progress with a status update"
   uses_subagents: true
+  user-invocable: true
+  disable-model-invocation: false
 ---
 
 # Status Update (SDD)
@@ -35,6 +35,21 @@ For subagent delegation with large task lists, see
 
 ---
 
+## Position in the Workflow
+
+| Aspect | Description |
+|--------|-------------|
+| Stage | Mid-Phase Checkpoint — syncs `specs/tasks.md` and `CHANGELOG.md` with Git |
+| Runs after | task-implement or in-progress work |
+| Runs before | task-commit (when finished) or sdd-rotate-phase (at phase close) |
+| Inputs expected | Active `specs/tasks.md`, working tree changes, and optional commit message |
+
+## Operating Assumptions
+
+- Commands run at the repository root with `specs/tasks.md` and `CHANGELOG.md` present.
+- Tasks are marked `[x]` only after explicit user confirmation.
+- Large task-list analysis (> 30 tasks), commits, and remote checks are delegated via `spawn_subagent`.
+
 ## ⚠️ Mandatory Rules
 
 | Rule | ❌ Never do this |
@@ -47,13 +62,13 @@ For subagent delegation with large task lists, see
 
 ## Usage
 
-```
+```text
 /sdd-status
 ```
 
 Or with an optional commit message:
 
-```
+```text
 /sdd-status "feat(utils): implement network utilities"
 ```
 
@@ -113,7 +128,7 @@ Or with an optional commit message:
 ## Step 4 — Report Summary
 
 Print:
-```
+```text
 ✅ Status committed
 
 Branch:   <branch>
@@ -141,6 +156,14 @@ For multi-scope commits and workstream-specific examples, see
 [`references/commit-patterns.md`](references/commit-patterns.md).
 
 ---
+
+## Hand-off
+
+| Aspect | Description |
+|--------|-------------|
+| Produces | Synced `specs/tasks.md`, updated `CHANGELOG.md`, and committed status checkpoint |
+| Next skill | task-implement, task-commit, or sdd-rotate-phase |
+| Hand-off condition | Status commit pushed and task counts reported accurately |
 
 ## Subagent Delegation
 

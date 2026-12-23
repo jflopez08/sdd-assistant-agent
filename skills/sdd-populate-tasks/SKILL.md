@@ -9,7 +9,7 @@ description: >-
   "generate tasks.md from plan", "create task list from phase", "break down phase into tasks",
   "translate plan deliverables to tasks", "fill in tasks.md", or "create tasks for phase N".
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: SDD Populate Tasks
   short_description: Reads a plan.md phase section and generates a fully populated specs/tasks.md with task IDs, steps, verification blocks, and dependency chains.
@@ -35,6 +35,15 @@ For companion skills and agent runners, see [`references/companion-skills.md`](r
 For troubleshooting common issues, see [`references/troubleshooting.md`](references/troubleshooting.md).
 
 ---
+
+## Position in the Workflow
+
+| Aspect | Description |
+|--------|-------------|
+| Stage | Task Decomposition — translates a `specs/plan.md` phase into `specs/tasks.md` |
+| Runs after | sdd-plan-next-phase or sdd-validate |
+| Runs before | task-implement |
+| Inputs expected | Completed `## Phase N` section in `specs/plan.md` |
 
 ## Operating Assumptions
 
@@ -156,7 +165,7 @@ If a deliverable has no prerequisites from these sources, set `Dependencies: Non
 
 For every task, produce a complete block following the template in [`templates/task-block.md`](templates/task-block.md):
 
-```markdown
+````markdown
 ### T<N>-XX — <Task Title>
 
 **Objective:** <One sentence describing what this task produces and why.>
@@ -179,7 +188,7 @@ For every task, produce a complete block following the template in [`templates/t
 ```
 
 **Gate:** <One-sentence binary pass/fail criterion.>
-```
+````
 
 Rules for filling each field:
 - **Objective**: one sentence, starts with a verb, describes the artifact and its purpose.
@@ -214,8 +223,7 @@ Compose the complete file following [`templates/tasks-populated.md`](templates/t
 > **At Phase <N> close:** This file will be snapshotted verbatim to
 > `specs/phases/phase-<NN>/tasks.md` before any changes are made to the root file.
 >
-> **Phase <N-1> tasks** are archived in
-> [`specs/phases/phase-<prev>/tasks.md`](phases/phase-<prev>/tasks.md).
+> **Phase <N-1> tasks** are archived in `specs/phases/phase-<prev>/tasks.md`.
 
 ---
 
@@ -268,6 +276,14 @@ Objectives section.>
 | Skill activation required (constitution §7.5) | Include `use_skill("<skill-name>")` as an explicit step |
 
 ---
+
+## Hand-off
+
+| Aspect | Description |
+|--------|-------------|
+| Produces | Dependency-ordered `specs/tasks.md` with task blocks and verification commands |
+| Next skill | task-implement |
+| Hand-off condition | User approved the generated task list and tasks are ordered by dependency tier |
 
 ## Subagent Delegation
 

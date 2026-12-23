@@ -12,7 +12,7 @@ description: >-
   persona", "make a specialist agent", "build a sub-agent", "create a role for an agent", or any
   request to define a focused AI agent identity and behaviour.
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: Persona Creator
   short_description: >-
@@ -35,6 +35,12 @@ A guided workflow for designing and deploying agent personas as `.md` files in `
 > **Note:** If you read this file directly rather than via `use_skill`, call `use_skill("persona-creator")` first for proper context loading.
 
 Bob agents are standalone `.md` files (with YAML frontmatter) defining a specialist sub-agent — its identity, system prompt, and permitted tools. A great agent has a narrow purpose, defines both what it does *and* refuses to do, uses a minimal tool list, and returns a canonical output schema so responses stay predictable and composable.
+
+## Operating Assumptions
+
+- Target agent files are standalone Markdown documents in `~/.bob/agents/` or `.bob/agents/`.
+- Only allowed `tools` values (`read`, `edit`, `execute`, `browser`, `mcp`) are used.
+- Check for existing agent files and obtain confirmation before overwriting.
 
 ## ⚠️ Mandatory Rules
 
@@ -112,11 +118,11 @@ Map the agent's needs to the allowed `tools` values. Keep the list as short as p
 
 | What the agent needs | tools value |
 |---|---|
-| Read files, grep source code, look up symbols | `read` |
-| Edit, create, or update files | `edit` |
-| Run shell commands | `execute` |
-| Web browsing and page interaction | `browser` |
-| Use MCP servers (Jira, product-knowledge, Tavily, etc.) | `mcp` |
+| Read files, grep source code, look up symbols | **read** |
+| Edit, create, or update files | **edit** |
+| Run shell commands | **execute** |
+| Web browsing and page interaction | **browser** |
+| Use MCP servers (Jira, product-knowledge, Tavily, etc.) | **mcp** |
 
 Real examples from `~/.bob/agents/`:
 - `qradar-codebase-detective` — `[read]` only; it never edits files, never calls MCP
@@ -358,7 +364,7 @@ read `references/persona-design-patterns.md`.
 ## Quick Reference
 
 ### tools values
-```
+```text
 read      → read files, grep, symbol lookup
 edit      → edit, create, or modify files
 execute   → shell commands
@@ -367,7 +373,7 @@ mcp       → MCP server tools (Jira, Tavily, product-knowledge, etc.)
 ```
 
 ### System prompt section order
-```
+```text
 1. Identity opener     (required)   "You are the X — Y."
 2. Your task           (required)   What it does step-by-step
 3. Canonical schema    (required)   Fixed output sections; all must always be present
@@ -376,7 +382,7 @@ mcp       → MCP server tools (Jira, Tavily, product-knowledge, etc.)
 ```
 
 ### Common mistakes
-```
+```text
 - tools value not in [read, edit, execute, browser, mcp] → silently ignored
 - No output schema → inconsistent responses, hard to orchestrate
 - No "never" constraints → agent behaves unpredictably
@@ -385,7 +391,7 @@ mcp       → MCP server tools (Jira, Tavily, product-knowledge, etc.)
 ```
 
 ### File location
-```
+```text
 Global:    ~/.bob/agents/<name>.md
 Workspace: .bob/agents/<name>.md   (no settings/ subdirectory)
 ```
@@ -419,7 +425,7 @@ Read them when you want to run the eval loop, improve the skill instructions, or
 
 - `scripts/init_agent.py` — Scaffolds a new agent `.md` file with all required sections stubbed. Fastest
   way to start a new agent without making format mistakes.
-  ```
+  ```bash
   python scripts/init_agent.py <agent-name>               # writes to ~/.bob/agents/
   python scripts/init_agent.py <agent-name> --workspace   # writes to .bob/agents/ in cwd
   ```
@@ -427,7 +433,7 @@ Read them when you want to run the eval loop, improve the skill instructions, or
 - `scripts/validate_agent.py` — Validates an agent `.md` file against the agent file schema (distinct
   from SKILL.md validation). Catches name/filename mismatches, unknown tools values, colons in
   description, missing output schema and behaviour-rules sections.
-  ```
+  ```bash
   python scripts/validate_agent.py ~/.bob/agents/<name>.md
   ```
 
@@ -436,7 +442,7 @@ Read them when you want to run the eval loop, improve the skill instructions, or
   Never constraint count, bold section headings), and writes a `grading.json` in the format the
   eval-viewer understands. Run after any eval execution to get objective pass/fail scores before
   opening the visual review.
-  ```
+  ```bash
   python scripts/grade_run.py <workspace>/eval-1/with_skill/run-1/
   python scripts/grade_run.py <workspace>/eval-1/with_skill/run-1/ --eval-id 1
   python scripts/grade_run.py <workspace>/eval-1/with_skill/run-1/ --dry-run
@@ -446,7 +452,7 @@ Read them when you want to run the eval loop, improve the skill instructions, or
 
 - `evals/train.json` — 24-query trigger/no-trigger eval set for the persona-creator skill
   description. Use with the skill-creator scripts to measure and improve description triggering:
-  ```
+  ```bash
   cd ~/.bob/skills
   python -m skill-creator.scripts.run_loop \
     --skill-path persona-creator \
@@ -466,7 +472,7 @@ Read them when you want to run the eval loop, improve the skill instructions, or
   embeds all files (text, images, YAML, PDF) into a self-contained HTML page, and serves it
   locally with feedback auto-saved to `feedback.json`. Supports previous-iteration comparison and
   benchmark data overlay. Run against any workspace produced by executing the evals:
-  ```
+  ```bash
   python eval-viewer/generate_review.py <persona-creator-workspace>/
   python eval-viewer/generate_review.py <workspace>/ --skill-name persona-creator
   python eval-viewer/generate_review.py <workspace>/ --static review.html
@@ -477,6 +483,16 @@ Read them when you want to run the eval loop, improve the skill instructions, or
 ---
 
 ## Companion Skills and Agent Personas
+
+Use these skills alongside `persona-creator` when authoring or validating extensions.
+
+### Companion Skills
+
+| Skill | When to invoke |
+|-------|---------------|
+| skill-creator | Creating or iterating on a `SKILL.md` that delegates to the new persona |
+| sdd-docs | Documenting persona governance or delegation decisions in `specs/` |
+| git-workflows | Committing new agent definitions with Conventional Commits |
 
 ### Subagent Usage Patterns
 

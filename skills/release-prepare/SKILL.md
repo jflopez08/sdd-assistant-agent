@@ -7,7 +7,7 @@ description: >-
   time to tag", "what's changed since the last tag", or "/release-prepare". Also use when the
   user needs to write release-notes/RELEASE_NOTES.md before running /release-publish.
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: Release Prepare
   short_description: Analyzes git history since the last tag, proposes the next version bump, and drafts release-notes/RELEASE_NOTES.md in Keep a Changelog format.
@@ -27,6 +27,21 @@ Guide the user through deciding the next version and producing a `release-notes/
 ready for `release-publish` to consume.
 
 ---
+
+## Position in the Workflow
+
+| Aspect | Description |
+|--------|-------------|
+| Stage | Release Preparation — before tagging and publishing |
+| Runs after | task-merge or sdd-rotate-phase |
+| Runs before | release-publish |
+| Inputs expected | Git tag history, recent commits, and current `VERSION` / project docs |
+
+## Operating Assumptions
+
+- Commands run at the repository root inside an initialized Git repository.
+- Release notes are written to `release-notes/RELEASE_NOTES.md` in Keep a Changelog format.
+- Format validation is delegated to `release-changelog-validator` via `spawn_subagent`.
 
 ## ⚠️ Mandatory Rules
 
@@ -120,11 +135,11 @@ The source of truth for the current version depends on `PROJECT_TYPE`
 
 | PROJECT_TYPE | Version source |
 |---|---|
-| `skill-repo` | `VERSION` file (plain text, repo root) |
-| `go` | `VERSION` file if present; otherwise latest `git tag` |
-| `node` | `VERSION` file if present; otherwise `package.json` `.version` |
-| `python` | `VERSION` file if present; otherwise `pyproject.toml` `[project] version` |
-| `docs-only` | `VERSION` file if present; otherwise latest `git tag` |
+| **skill-repo** | `VERSION` file (plain text, repo root) |
+| **go** | `VERSION` file if present; otherwise latest `git tag` |
+| **node** | `VERSION` file if present; otherwise `package.json` `.version` |
+| **python** | `VERSION` file if present; otherwise `pyproject.toml` `[project] version` |
+| **docs-only** | `VERSION` file if present; otherwise latest `git tag` |
 
 ```bash
 cat VERSION 2>/dev/null || git describe --tags --abbrev=0
@@ -203,7 +218,7 @@ new version. Use today's date. Populate bullets from git log commits and `specs/
 [`references/changelog-format.md`](references/changelog-format.md). Key constraints:
 
 - The file must begin with a conforming version heading — no preamble, no `# Changelog` header:
-  ```
+  ```text
   ## [vX.Y.Z] - YYYY-MM-DD
   ```
 - Only these six `### <Section>` headings are permitted: `Added`, `Changed`, `Deprecated`,
@@ -257,11 +272,11 @@ Update the version before tagging. The correct target depends on `PROJECT_TYPE`:
 
 | PROJECT_TYPE | Action |
 |---|---|
-| `skill-repo` | `echo "<VERSION>" > VERSION` |
-| `go` | `echo "<VERSION>" > VERSION` (if present); ensure the tag itself is the Go version |
-| `node` | `echo "<VERSION>" > VERSION` (if present) **and** update `package.json` `.version` to keep them in sync |
-| `python` | `echo "<VERSION>" > VERSION` (if present) **and** update `pyproject.toml` `[project] version` |
-| `docs-only` | `echo "<VERSION>" > VERSION` (if present); otherwise the tag alone is sufficient |
+| **skill-repo** | `echo "<VERSION>" > VERSION` |
+| **go** | `echo "<VERSION>" > VERSION` (if present); ensure the tag itself is the Go version |
+| **node** | `echo "<VERSION>" > VERSION` (if present) **and** update `package.json` `.version` to keep them in sync |
+| **python** | `echo "<VERSION>" > VERSION` (if present) **and** update `pyproject.toml` `[project] version` |
+| **docs-only** | `echo "<VERSION>" > VERSION` (if present); otherwise the tag alone is sufficient |
 
 ```bash
 echo "<NEW_VERSION_WITHOUT_V>" > VERSION
@@ -287,7 +302,7 @@ If `scripts/sync-skill-versions.sh` is present, run it (it reads `VERSION` autom
 ```
 
 Otherwise use `search_and_replace` across all `*/SKILL.md` files:
-```
+```text
 search:  version: "1.8"
 replace: version: "1.9"
 ```
@@ -308,13 +323,21 @@ Include a `PROJECT_TYPE`-specific note:
 
 | PROJECT_TYPE | Note for the user |
 |---|---|
-| `skill-repo` | `release.sh` handles everything including `sync-skill-versions.sh` and `ci-validate.sh`. |
-| `go` | The publish step will need `go build` / `goreleaser` — confirm the build step before tagging. |
-| `node` | Confirm `npm run build` (if applicable) and `npm publish` (if publishing to a registry) before tagging. |
-| `python` | Confirm `hatch build` / `python -m build` and any registry publish step before tagging. |
-| `docs-only` | No build step required; the tag + GitHub release with notes is the full publish. |
+| **skill-repo** | `release.sh` handles everything including `sync-skill-versions.sh` and `ci-validate.sh`. |
+| **go** | The publish step will need `go build` / `goreleaser` — confirm the build step before tagging. |
+| **node** | Confirm `npm run build` (if applicable) and `npm publish` (if publishing to a registry) before tagging. |
+| **python** | Confirm `hatch build` / `python -m build` and any registry publish step before tagging. |
+| **docs-only** | No build step required; the tag + GitHub release with notes is the full publish. |
 
 Print the proposed version prominently so it is easy to copy.
+
+## Hand-off
+
+| Aspect | Description |
+|--------|-------------|
+| Produces | Approved `release-notes/RELEASE_NOTES.md`, updated `VERSION`, and synced metadata |
+| Next skill | release-publish |
+| Hand-off condition | User approved the version bump and `release-changelog-validator` returned `PASS` |
 
 ## References
 

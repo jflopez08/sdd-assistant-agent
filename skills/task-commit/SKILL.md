@@ -6,7 +6,7 @@ description: >
   "git commit for this task"). Stages changed files, writes a conventional commit message, pushes,
   and opens a PR against main/master.
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: Task Commit
   short_description: Stages, commits, pushes, and opens a PR for a completed and verified task from tasks.md.
@@ -27,6 +27,21 @@ Follow these nine steps to commit and publish a completed, verified task from a 
 ⚠️ **Only run this skill after `task-verify` has passed.** Never commit code with failing tests.
 
 ---
+
+## Position in the Workflow
+
+| Aspect | Description |
+|--------|-------------|
+| Stage | Task Delivery — stages, commits, pushes, and opens a PR for a verified task |
+| Runs after | task-verify |
+| Runs before | task-merge |
+| Inputs expected | Passed `task-verify` result, clean diff of task changes, and task ID from `specs/tasks.md` |
+
+## Operating Assumptions
+
+- Commands run inside an initialized Git repository on a feature branch (or ready to create one).
+- `task-verify` has already passed for the target task.
+- Remote push access (and `gh` or native PR tooling) is available for opening the PR.
 
 ## ⚠️ Mandatory Rules
 
@@ -130,6 +145,14 @@ Confirm:
 - Next task ID to work on (if listed in `tasks.md`)
 
 ---
+
+## Hand-off
+
+| Aspect | Description |
+|--------|-------------|
+| Produces | Committed feature branch, pushed remote ref, and opened pull request |
+| Next skill | task-merge |
+| Hand-off condition | Commit pushed and PR URL (or fallback `gh pr create` command) reported |
 
 ## Companion Skills and Agent Personas
 

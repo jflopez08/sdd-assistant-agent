@@ -9,7 +9,7 @@ description: >-
   triggering workflows, searching GitHub, managing labels and milestones, code reviews, releases,
   gists, codespaces, organizations, extensions, and all gh CLI operations.
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: GitHub CLI
   short_description: GitHub CLI (gh) reference for repositories, PRs, issues, workflows, and all GitHub operations.
@@ -28,6 +28,31 @@ metadata:
 Comprehensive reference for GitHub CLI (gh) - work seamlessly with GitHub from the command line.
 
 **Version:** 2.85.0 (current as of January 2026)
+
+## Use When
+
+- Working with GitHub repositories, PRs, issues, Actions workflows, or releases via `gh`.
+- Inspecting CI runs, reviewing PRs, or querying GitHub API endpoints from the terminal.
+
+## Do Not Use When
+
+- Local-only Git operations (branching, rebasing, stashing, conflict resolution) — use `git-workflows`.
+- Committing a tracked task end-to-end — use `task-commit`; merging with review — use `task-merge`.
+
+## Routed From
+
+| Upstream | Why it routes here |
+|----------|--------------------|
+| task-commit | PR creation via `gh` when native tooling is unavailable |
+| task-merge | PR lookup, `gh pr merge`, and post-merge status verification |
+| release-publish | Creating GitHub Releases and uploading release assets |
+| User request | Direct GitHub CLI or `github.com` workflow help |
+
+## Operating Assumptions
+
+- The `gh` CLI is installed and authenticated (`gh auth status` succeeds).
+- Target repository is accessible from the current remote or `--repo OWNER/REPO`.
+- Credentials remain in environment variables or keyring — never printed or committed.
 
 ## ⚠️ Mandatory Rules
 
@@ -138,17 +163,17 @@ GitHub CLI organizes commands into these main categories:
 - **Pull Requests** (`gh pr`): Create, review, merge, manage PRs → See [references/pull-requests.md](references/pull-requests.md)
 - **Issues** (`gh issue`): Create, list, edit, close issues → See [references/issues.md](references/issues.md)
 - **Workflows** (`gh workflow`, `gh run`): Trigger, view, manage Actions → See [references/workflows.md](references/workflows.md)
-- **Releases** (`gh release`): Create, manage releases → See [references/releases.md](references/releases.md)
+- **Releases** (`gh release`): Create, manage releases (reference doc not bundled locally; use `gh release --help`)
 
 ### Additional Features
-- **Projects** (`gh project`): Manage GitHub Projects → See [references/projects.md](references/projects.md)
-- **Gists** (`gh gist`): Create, manage gists → See [references/gists.md](references/gists.md)
-- **Codespaces** (`gh codespace`): Manage codespaces → See [references/codespaces.md](references/codespaces.md)
-- **Search** (`gh search`): Search repos, code, issues, PRs → See [references/search.md](references/search.md)
-- **Secrets & Variables** (`gh secret`, `gh variable`): Manage secrets/variables → See [references/secrets-variables.md](references/secrets-variables.md)
-- **Labels** (`gh label`): Manage issue labels → See [references/labels.md](references/labels.md)
-- **Extensions** (`gh extension`): Install, manage extensions → See [references/extensions.md](references/extensions.md)
-- **API** (`gh api`): Make direct API requests → See [references/api.md](references/api.md)
+- **Projects** (`gh project`): Manage GitHub Projects (reference doc not bundled locally; use `gh project --help`)
+- **Gists** (`gh gist`): Create, manage gists (reference doc not bundled locally; use `gh gist --help`)
+- **Codespaces** (`gh codespace`): Manage codespaces (reference doc not bundled locally; use `gh codespace --help`)
+- **Search** (`gh search`): Search repos, code, issues, PRs (reference doc not bundled locally; use `gh search --help`)
+- **Secrets & Variables** (`gh secret`, `gh variable`): Manage secrets/variables (reference doc not bundled locally; use `gh secret --help`)
+- **Labels** (`gh label`): Manage issue labels (reference doc not bundled locally; use `gh label --help`)
+- **Extensions** (`gh extension`): Install, manage extensions (reference doc not bundled locally; use `gh extension --help`)
+- **API** (`gh api`): Make direct API requests (reference doc not bundled locally; use `gh api --help`)
 
 ## Common Workflows
 
@@ -258,15 +283,15 @@ State: {{.state}}
 | Flag | Description |
 |------|-------------|
 | `--help` / `-h` | Show help for command |
-| `--version` | Show gh version |
+| **--version** | Show gh version |
 | `--repo [HOST/]OWNER/REPO` | Select another repository |
 | `--hostname HOST` | GitHub hostname |
 | `--jq EXPRESSION` | Filter JSON output |
 | `--json FIELDS` | Output JSON with specified fields |
 | `--template STRING` | Format JSON using Go template |
-| `--web` | Open in browser |
-| `--paginate` | Make additional API calls |
-| `--verbose` | Show verbose output |
+| **--web** | Open in browser |
+| **--paginate** | Make additional API calls |
+| **--verbose** | Show verbose output |
 
 ## Best Practices
 
@@ -411,6 +436,17 @@ gh help exit-codes
 ---
 
 ## Companion Skills and Agent Personas
+
+Use these skills alongside `github-cli` for complete Git and GitHub workflows.
+
+### Companion Skills
+
+| Skill | When to invoke |
+|-------|---------------|
+| git-workflows | Local Git branching, commits, rebasing, and conflict resolution |
+| task-commit | Committing a verified task and opening a pull request |
+| task-merge | Reviewing, rebasing, and merging an open pull request |
+| release-publish | Tagging and publishing a release after notes are approved |
 
 ### Subagent Usage Patterns
 

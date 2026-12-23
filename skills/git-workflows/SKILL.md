@@ -7,7 +7,7 @@ description: >-
   "create a branch", "write a commit message", "rebase", "resolve merge conflict", "cherry-pick",
   "stash changes", "clean up branches", or "squash commits".
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: Git Workflows
   short_description: Guides Git operations — branching, commits, rebasing, conflict resolution, and repo maintenance — with safe defaults.
@@ -23,7 +23,7 @@ metadata:
 
 Guide Git operations with safe defaults and clear workflow recommendations. Prefer focused, reversible steps over broad Git changes.
 
-## When to use
+## Use When
 
 Use this skill when the user:
 - asks for Git operations like branch, commit, merge, rebase, stash, or cherry-pick
@@ -31,6 +31,27 @@ Use this skill when the user:
 - needs help with pull requests or code reviews
 - wants branch cleanup or repository maintenance guidance
 - needs help with Git history management or troubleshooting
+
+## Do Not Use When
+
+- Committing a verified task with a PR — use `task-commit`.
+- Ad-hoc commits without a PR — use `quick-commit`.
+- Remote GitHub API, PR, or Actions operations — use `github-cli`.
+
+## Routed From
+
+| Upstream | Why it routes here |
+|----------|--------------------|
+| task-commit | Branching, commit conventions, and push troubleshooting |
+| task-merge | Rebase, conflict resolution, and `--force-with-lease` guidance |
+| quick-commit | Branch-naming and Conventional Commits rules |
+| User request | Direct local Git workflow or history-recovery help |
+
+## Operating Assumptions
+
+- Commands run inside an initialized Git repository with `git` installed.
+- Remote URLs and authentication are already configured when pushing or fetching.
+- Destructive history or branch operations require explicit user confirmation.
 
 ---
 

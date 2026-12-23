@@ -11,7 +11,7 @@ description: >-
   "spec compliance check", "are my SDD documents correct", "check my specs folder",
   "validate specs/", or any request to confirm that SDD documents are structurally sound.
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: SDD Validate
   short_description: Validates all SDD documents in specs/ against constitution.md and reports gaps, missing sections, and policy violations.
@@ -41,6 +41,15 @@ sound — after initial creation, after manual edits, before a phase rotation, o
 a PR review.
 
 ---
+
+## Position in the Workflow
+
+| Aspect | Description |
+|--------|-------------|
+| Stage | SDD Structural Gate — validates `specs/` compliance against `specs/constitution.md` |
+| Runs after | sdd-docs, sdd-plan-next-phase, or manual edits to `specs/` |
+| Runs before | sdd-populate-tasks or sdd-rotate-phase |
+| Inputs expected | `specs/` folder containing `constitution.md` and core SDD documents |
 
 ## Operating Assumptions
 
@@ -72,7 +81,7 @@ a PR review.
 
 Confirm `specs/` exists at the project root. If not:
 
-```
+```text
 ❌ FAIL — specs/ directory not found at <project-root>/specs/
    Remediation: Run sdd-docs to initialize the specs/ folder.
 ```
@@ -94,19 +103,19 @@ rule table in [`references/validation-rules.md`](references/validation-rules.md)
 
 Record for each missing required section:
 
-```
+```text
 ❌ <filename> — missing section: "<section heading>"  [rule: VR-<DOC>-NN]
 ```
 
 For each document that passes all section checks:
 
-```
+```text
 ✅ <filename> — all required sections present
 ```
 
 If a core document is entirely absent:
 
-```
+```text
 ❌ <filename> — FILE MISSING
    Remediation: Run sdd-docs to create this document.
 ```
@@ -145,7 +154,7 @@ Verify that none of these filenames appear outside `specs/`:
 
 If found outside `specs/`:
 
-```
+```text
 ❌ PLACEMENT VIOLATION — <filename> found at <path> (must be in specs/)
    Remediation: Move the file to specs/<filename>.
 ```
@@ -155,7 +164,7 @@ If found outside `specs/`:
 Output the structured report using the template in
 [`templates/validation-report.md`](templates/validation-report.md):
 
-```
+```markdown
 ## SDD Validation Report
 **Project root:** <path>
 **Checked at:** <timestamp or "now">
@@ -260,6 +269,14 @@ For common failure modes and diagnostic steps, see
 [`references/troubleshooting.md`](references/troubleshooting.md).
 
 ---
+
+## Hand-off
+
+| Aspect | Description |
+|--------|-------------|
+| Produces | Structured SDD Validation Report with pass/fail status and remediation steps |
+| Next skill | sdd-docs (to repair gaps), sdd-populate-tasks, or sdd-rotate-phase |
+| Hand-off condition | Report delivered; any blocking errors resolved before phase rotation |
 
 ## Subagent Delegation
 

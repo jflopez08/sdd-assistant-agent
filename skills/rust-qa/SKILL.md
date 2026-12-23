@@ -7,7 +7,7 @@ description: >-
   Also trigger for phrases like "write a Rust test", "run clippy", "add property tests",
   "configure rustfmt", "add criterion benchmarks", "check unsafe code", or "Rust coverage".
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: Rust QA
   short_description: Comprehensive Rust QA — cargo test, clippy, rustfmt, criterion benchmarks, property tests, and CI/CD integration.
@@ -42,7 +42,7 @@ Comprehensive Rust quality assurance covering testing, linting, type checking, a
 | Never weaken, skip, or delete existing tests, or add `unsafe` without a safety comment. | Do not mask failures with `#[ignore]`, blanket `#[allow(...)]`, or undocumented `unsafe`. |
 | Never modify source files or run git commands during read-only QA runs. | Do not mutate production code or stage/commit files while running checks. |
 
-## When to use
+## Use When
 
 Use this skill when the user:
 - asks for test creation, coverage improvements, or test-driven development (TDD)
@@ -55,15 +55,35 @@ Use this skill when the user:
 - requests help with test fixtures, mocking, or property-based testing
 - mentions benchmarking or performance testing
 
+## Do Not Use When
+
+- Go or Python quality assurance — use `go-qa` or `python-qa`.
+- Full task verification orchestration across toolchains — use `task-verify`.
+
+## Routed From
+
+| Upstream | Why it routes here |
+|----------|--------------------|
+| task-verify | Step 4 Rust test, clippy, and rustfmt verification |
+| task-implement | Writing Rust tests or running QA checks during implementation |
+| task-merge | Re-running Rust tests during Phase 2 code review |
+| User request | Direct Rust testing, linting, formatting, or CI QA setup |
+
+## Operating Assumptions
+
+- The target project contains a `Cargo.toml` and a working Rust toolchain (`cargo`, `rustc`).
+- Optional components (`clippy`, `rustfmt`, `cargo-tarpaulin`/`cargo-llvm-cov`) are installed when used.
+- Read-only QA runs do not modify production files or execute Git commands.
+
 ## Quality assurance tools
 
 | Tool | Purpose |
 |------|---------|
 | `cargo test` | Built-in testing — unit, integration, doc tests, benchmarks |
-| `clippy` | Official linter; catches common mistakes and suggests idiomatic style |
-| `rustfmt` | Official formatter; enforces consistent style |
-| `rustc` | Compiler; strong static types, ownership, lifetimes |
-| `criterion` | Benchmarking framework (de facto standard) |
+| **clippy** | Official linter; catches common mistakes and suggests idiomatic style |
+| **rustfmt** | Official formatter; enforces consistent style |
+| **rustc** | Compiler; strong static types, ownership, lifetimes |
+| **criterion** | Benchmarking framework (de facto standard) |
 | `tarpaulin` / `llvm-cov` | Code coverage reporting |
 
 ## Testing with cargo test
@@ -392,13 +412,13 @@ cargo install cargo-deny && cargo deny check
 
 | Crate | Purpose |
 |-------|---------|
-| `proptest` | Property-based testing |
-| `mockall` | Mocking framework |
-| `wiremock` | HTTP mocking |
-| `tempfile` | Temporary files/directories |
-| `rstest` | Fixture-based testing |
-| `criterion` | Benchmarking |
-| `tokio-test` | Async testing utilities |
+| **proptest** | Property-based testing |
+| **mockall** | Mocking framework |
+| **wiremock** | HTTP mocking |
+| **tempfile** | Temporary files/directories |
+| **rstest** | Fixture-based testing |
+| **criterion** | Benchmarking |
+| **tokio-test** | Async testing utilities |
 | `pretty_assertions` | Better assertion output |
 
 Typical `[dev-dependencies]`:

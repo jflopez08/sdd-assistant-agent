@@ -8,9 +8,7 @@ description: >-
   current phase", "snapshot phase and start next phase", "rotate phase", or "finish phase and
   prepare phase N+1".
 metadata:
-  user-invocable: true
-  disable-model-invocation: false
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: Rotate Phase (SDD)
   short_description: Completes the current SDD phase, snapshots specs/ artifacts into phases/phase-XX/, and prepares for the next phase.
@@ -21,9 +19,9 @@ metadata:
     - "Rotate phase 01 of the SDD project"
     - "/sdd-rotate-phase 02"
     - "Snapshot phase 01 and prepare phase 02"
-    - "Finish phase and prepare phase N+1"
-    - "snapshot phase and start next phase"
   uses_subagents: true
+  user-invocable: true
+  disable-model-invocation: false
 ---
 
 # Rotate Phase (SDD)
@@ -37,6 +35,21 @@ see [`references/phase-rotation-patterns.md`](references/phase-rotation-patterns
 For subagent delegation patterns, see [`references/subagent-guide.md`](references/subagent-guide.md).
 
 ---
+
+## Position in the Workflow
+
+| Aspect | Description |
+|--------|-------------|
+| Stage | Phase Closeout — snapshots completed phase artifacts and rotates root `specs/` |
+| Runs after | task-merge, sdd-validate, and (when releasing) release-publish |
+| Runs before | sdd-plan-next-phase or sdd-populate-tasks |
+| Inputs expected | Completed `specs/tasks.md`, verified `specs/validation.md`, and `specs/plan.md` |
+
+## Operating Assumptions
+
+- All SDD artifacts and snapshots live under `specs/` (never at project root).
+- Snapshot writes, local Git, and remote PR/CI actions are delegated via `spawn_subagent`.
+- Living documents (`requirements.md`, `constitution.md`, `decisions.md`, `risk-register.md`, `spec-index.md`) are never cleared.
 
 ## ⚠️ Mandatory Rules
 
@@ -94,7 +107,7 @@ Files legitimately outside `specs/` during rotation: `CHANGELOG.md` (root) and g
    - <key deliverable>
    ```
    Insert after the file header, before the first existing `## [` entry.
-   For drafting richer release notes, use `release-notes`.
+   For drafting richer release notes, use `release-prepare`.
 
 2. **`specs/plan.md`** — two sub-steps:
    - **2a. Mark complete:** Update the Roadmap Overview table row for Phase XX from
@@ -134,7 +147,7 @@ Files legitimately outside `specs/` during rotation: `CHANGELOG.md` (root) and g
    - `specs/validation.md` → `specs/phases/phase-XX/validation.md`
 3. **Compose `specs/phases/phase-XX/plan.md`** in the canonical snapshot format using
    [`templates/plan-snapshot.md`](templates/plan-snapshot.md) as the template and
-   [`specs/phases/phase-17/plan.md`](../specs/phases/phase-17/plan.md) as the reference
+   `specs/phases/phase-17/plan.md` as the reference
    example. The snapshot must contain:
    - **Roadmap Overview table**: completed phases only (Phase 1 through Phase XX, all `✅ Complete`).
    - **Phase Dependencies**: entries for completed phases only.
@@ -209,7 +222,7 @@ Files legitimately outside `specs/` during rotation: `CHANGELOG.md` (root) and g
 
 ## Step 6 — Report Summary
 
-```
+```text
 ✅ Phase XX complete
 
 Snapshot created:  specs/phases/phase-XX/
@@ -238,6 +251,14 @@ Next steps:
 - ✅ Phase completion commit pushed
 
 ---
+
+## Hand-off
+
+| Aspect | Description |
+|--------|-------------|
+| Produces | Frozen `specs/phases/phase-XX/` snapshot, trimmed `specs/plan.md`, and rotated root files |
+| Next skill | sdd-plan-next-phase or sdd-populate-tasks |
+| Hand-off condition | Snapshot contains all four files, root files are reset, and rotation commit is pushed |
 
 ## Subagent Delegation
 
@@ -287,9 +308,8 @@ Use these skills and agent personas alongside `sdd-rotate-phase` throughout the 
 | sdd-docs | Understand or set up the full SDD document layout |
 | sdd-status | Commit in-progress state mid-phase without rotating |
 | task-implement | Implement remaining tasks before rotation |
-| release-prepare | Draft `RELEASE_NOTES.md` before tagging at rotation |
+| release-prepare | Draft `RELEASE_NOTES.md` and human-readable changelogs before tagging at rotation |
 | release-publish | Tag + publish a version when the phase carries a release |
-| release-notes | Draft human-readable changelogs before the version tag |
 | git-workflows | Commit message format and tag conventions at phase boundaries |
 | github-cli | Create a phase-completion PR or GitHub Release after the tag |
 
@@ -308,7 +328,7 @@ For invocation examples covering phase snapshot delegation, local git automation
 ## Phase plan.md Snapshot Format Rule
 
 When composing `specs/phases/phase-XX/plan.md`, follow this canonical structure (reference:
-[`specs/phases/phase-17/plan.md`](../specs/phases/phase-17/plan.md)):
+`specs/phases/phase-17/plan.md`):
 
 | Section | Rule |
 |---------|------|

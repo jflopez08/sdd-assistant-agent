@@ -10,7 +10,7 @@ description: >-
   set up requirements", "create SDD documentation", "add a decision register", "add a risk register",
   or "create spec-index".
 metadata:
-  author: Product Excellence Office
+  author: "Product Excellence Office"
   version: "1.22.2"
   display_name: SDD Docs
   short_description: Creates and maintains spec-driven development documents — requirements, plan, tasks, validation, constitution — with specs/ layout and phase snapshots.
@@ -36,6 +36,15 @@ For task ordering guidelines, see [`references/task-ordering-guide.md`](referenc
 For troubleshooting common issues, see [`references/troubleshooting.md`](references/troubleshooting.md).
 
 ---
+
+## Position in the Workflow
+
+| Aspect | Description |
+|--------|-------------|
+| Stage | SDD Setup & Governance — initializes or updates `specs/` documentation |
+| Runs after | — (entry point for new SDD workspaces) |
+| Runs before | sdd-plan-next-phase, sdd-populate-tasks, or sdd-validate |
+| Inputs expected | Project scope, goals, and target repository root |
 
 ## Operating Assumptions
 
@@ -258,6 +267,14 @@ Starter templates for SDD documents are in the `templates/` folder:
 
 ---
 
+## Hand-off
+
+| Aspect | Description |
+|--------|-------------|
+| Produces | Canonical `specs/` documentation set (core and optional governance files) |
+| Next skill | sdd-validate or sdd-populate-tasks |
+| Hand-off condition | Required core documents exist inside `specs/` with valid structure |
+
 ## Subagent Delegation
 
 `uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**,
@@ -313,9 +330,8 @@ Use these skills and agent personas alongside `sdd-docs` throughout the SDD life
 | task-commit | Stage and commit a completed task with a conventional commit message |
 | task-merge | Review and merge a task PR into main |
 | quick-commit | Commit miscellaneous doc changes directly to main (no PR) |
-| release-prepare | Draft `release-notes/RELEASE_NOTES.md` before cutting a version |
+| release-prepare | Draft `release-notes/RELEASE_NOTES.md` and human-readable changelogs at phase close or before cutting a version |
 | release-publish | Tag and publish a version; invoked at phase-close when the phase carries a release |
-| release-notes | Draft human-readable changelogs at phase close or before a version tag |
 
 ### Delegatable Agent Personas
 
