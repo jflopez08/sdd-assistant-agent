@@ -7,22 +7,23 @@ personas with the `subagent-creator` skill, with diagnostic steps and remediatio
 
 ## Contents
 
-- [Failure Mode 1 — `validate_agent.py` Rejects Frontmatter or Unknown Tool Values](#failure-mode-1--validate_agentpy-rejects-frontmatter-or-unknown-tool-values)
-- [Failure Mode 2 — Name/Filename Mismatch or Existing Agent Collision](#failure-mode-2--namefilename-mismatch-or-existing-agent-collision)
-- [Failure Mode 3 — Smoke Test Returns Shallow or Incomplete Schema Sections](#failure-mode-3--smoke-test-returns-shallow-or-incomplete-schema-sections)
-- [Failure Mode 4 — Non-ASCII Punctuation or Colons Break YAML Parsing](#failure-mode-4--non-ascii-punctuation-or-colons-break-yaml-parsing)
+- [Failure Mode 1 — `validate_agent.py` Rejects Frontmatter, Legacy `tools:`, `model:`, or Invalid `groups`](#failure-mode-1--validate_agentpy-rejects-frontmatter-legacy-tools-model-or-invalid-groups)
+- [Failure Mode 2 — Name/Filename Mismatch, Reserved Built-in Name, or Existing Agent Collision](#failure-mode-2--namefilename-mismatch-reserved-built-in-name-or-existing-agent-collision)
+- [Failure Mode 3 — Smoke Test Returns Shallow Sections or Uses Legacy `## Canonical output schema`](#failure-mode-3--smoke-test-returns-shallow-sections-or-uses-legacy--canonical-output-schema)
+- [Failure Mode 4 — Non-ASCII Punctuation or Unquoted Colons Break YAML Parsing](#failure-mode-4--non-ascii-punctuation-or-unquoted-colons-break-yaml-parsing)
 - [Failure Mode 5 — Eval Grader or Review Viewer Fails to Run](#failure-mode-5--eval-grader-or-review-viewer-fails-to-run)
 - [See Also](#see-also)
 
 ---
 
-## Failure Mode 1 — `validate_agent.py` Rejects Frontmatter or Unknown Tool Values
+## Failure Mode 1 — `validate_agent.py` Rejects Frontmatter, Legacy `tools:`, `model:`, or Invalid `groups`
 
 **Symptom**
 
-`scripts/validate_agent.py` exits non-zero reporting missing required keys (`name`,
-`description`, `tools`), invalid tool names (such as `shell`, `bash`, `fs`, or `web`), or
-missing prompt sections.
+Bob ignores your tool restrictions (falling back to defaults `read`, `edit`, `execute`), rejects
+the agent definition, or `scripts/validate_agent.py` exits non-zero reporting legacy `tools:`,
+unsupported `model:`, inline YAML arrays (`groups: [read]`), unknown group names (such as
+`browser`, `shell`, `bash`, `fs`, or `web`), or invalid `modelTier` / `maxTurns` values.
 
 **Diagnosis**
 
@@ -32,24 +33,34 @@ missing prompt sections.
    ```
 2. Inspect the YAML frontmatter block between the opening and closing `---` markers:
    ```bash
-   sed -n '1,20p' path/to/my-agent.md
+   sed -n '1,25p' path/to/my-agent.md
    ```
+3. Check for common Bob custom-agent pitfalls:
+   - Using `tools:` instead of `groups:`
+   - Writing inline arrays like `groups: [read]` instead of multi-line block lists (`- read`)
+   - Writing `model:` instead of `modelTier:` (`fast`, `premium`, or `ultra`)
+   - Including undocumented `browser` or other unknown group names
 
 **Remediation**
 
-- Ensure `tools` contains only allowed values: `read`, `edit`, `execute`, `browser`, `mcp`.
-- Ensure `name`, `description`, and `tools` are all present and properly indented.
+- Rename `tools:` to `groups:` and use only the 10 valid values: `read`, `edit`, `execute`,
+  `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`.
+- Format `groups`, `allowTools`, and `denyTools` strictly as **multi-line YAML block lists**
+  (one `- item` per line). Never use inline arrays (`[a, b]`), which Bob silently ignores.
+- Replace `model:` with `modelTier:` (`fast`, `premium`, or `ultra`); Bob rejects `model`.
+- Ensure `maxTurns` (if set) is a whole number `> 0`.
 - Trim excessive tool permissions so read-only analysts do not carry `edit` or `execute`.
 - Re-run `validate_agent.py` until it exits `0`.
 
 ---
 
-## Failure Mode 2 — Name/Filename Mismatch or Existing Agent Collision
+## Failure Mode 2 — Name/Filename Mismatch, Reserved Built-in Name, or Existing Agent Collision
 
 **Symptom**
 
-The agent fails to resolve by name, `validate_agent.py` flags a naming error, or writing to
-`~/.bob/agents/` or `.bob/agents/` risks overwriting an existing persona file.
+The agent fails to resolve by name, collides with Bob's built-in agents, `validate_agent.py` flags
+a naming error, or writing to `~/.bob/agents/` or `.bob/agents/` risks overwriting an existing
+persona file.
 
 **Diagnosis**
 
@@ -62,46 +73,57 @@ The agent fails to resolve by name, `validate_agent.py` flags a naming error, or
    ```bash
    grep -m1 '^name:' path/to/my-agent.md
    ```
+3. Verify `name` is not one of the reserved built-in names (`explore` or `general`).
 
 **Remediation**
 
 - Rename the file or update `name:` so both use identical lowercase kebab-case (for example, `name: code-auditor` in `code-auditor.md`).
+- Never name a custom agent `explore` or `general` — both are reserved by IBM Bob.
+- Remember workspace-local `.bob/agents/<name>.md` overrides global `~/.bob/agents/<name>.md` when the workspace is trusted.
 - If a file with the same name already exists, stop and ask the user via `ask_followup_question` before overwriting, renaming, or aborting.
 - Create the target directory before writing if missing (`mkdir -p "$HOME/.bob/agents"` or `mkdir -p .bob/agents`).
 
 ---
 
-## Failure Mode 3 — Smoke Test Returns Shallow or Incomplete Schema Sections
+## Failure Mode 3 — Smoke Test Returns Shallow Sections or Uses Legacy `## Canonical output schema`
 
 **Symptom**
 
-During Step 5 smoke testing, the spawned persona omits declared `## Canonical output schema`
-sections, fills them with `N/A` placeholders, or ignores explicit refusal rules.
+During Step 5 smoke testing, the spawned persona omits declared `## Output Constraints` sections,
+fills them with `N/A` placeholders, ignores explicit refusal rules, or `validate_agent.py` emits a
+soft deprecation warning for `## Canonical output schema`.
 
 **Diagnosis**
 
-1. Compare the persona's smoke-test response headings against its declared `## Canonical output schema`.
-2. Check whether the system prompt clearly states:
+1. Compare the persona's smoke-test response headings against its declared `## Output Constraints`.
+2. Check whether the prompt still uses legacy `## Canonical output schema` (per `DEC-P30-01`, Bob's
+   `Settings → Agents` editor expects and preserves `## Output Constraints` as the final heading).
+3. Check whether the system prompt clearly states:
    - the identity opener (`You are the ...`),
-   - whether the schema contract is strict (every section required even when empty) or flexible,
+   - whether the output contract is strict (every section required even when empty) or flexible,
    - concrete fallback text for empty sections (for example, `No findings` with what was checked),
    - at least two explicit `Never ...` behaviour rules.
 
 **Remediation**
 
-- Explain *why* each schema section exists so the agent produces actionable content rather than surface compliance.
+- Rename legacy `## Canonical output schema` to `## Output Constraints` and keep it as the final
+  `##` heading in the prompt body (preserving any structured JSON or section contract inside it).
+- Explain *why* each section exists so the agent produces actionable content rather than surface
+  compliance.
 - Add explicit empty-section fallback guidance and tighten `## Behaviour rules`.
-- If the agent wanders out of scope, narrow `## Your task` and verify `tools` grants only the minimum needed access.
+- If the agent wanders out of scope, narrow `## Your task` and verify `groups` (and optional
+  `allowTools`/`denyTools`) grant only the minimum needed access.
 - Re-run the smoke test on two varied inputs before declaring the persona ready.
 
 ---
 
-## Failure Mode 4 — Non-ASCII Punctuation or Colons Break YAML Parsing
+## Failure Mode 4 — Non-ASCII Punctuation or Unquoted Colons Break YAML Parsing
 
 **Symptom**
 
-YAML frontmatter parsers raise mapping errors on `description`, or downstream consumers choke
-on curly quotes or em-dashes inside the prompt body.
+YAML frontmatter parsers raise mapping errors on `description`, `validate_agent.py` warns on a raw
+unquoted single-line colon in `description`, or downstream consumers choke on curly quotes or
+em-dashes inside the prompt body.
 
 **Diagnosis**
 
@@ -116,7 +138,9 @@ on curly quotes or em-dashes inside the prompt body.
 
 **Remediation**
 
-- Rephrase `description` as a single plain-ASCII sentence with no colons (`:`). Use semicolons, commas, or dashes instead.
+- Per `DEC-P30-02`, colons (`:`) in `description` are valid when wrapped in quotes (`"..."`) or a
+  YAML block scalar (`>-`, `>`, `|`). Avoid raw unquoted single-line colons, which trigger a soft
+  warning because naive parsers can misparse them.
 - Replace curly quotes and non-ASCII dashes with straight ASCII quotes and hyphens (`-`) where parsers require plain ASCII.
 - Re-run `validate_agent.py` to confirm clean parsing.
 

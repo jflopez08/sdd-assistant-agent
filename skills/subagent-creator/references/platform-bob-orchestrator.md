@@ -1,7 +1,7 @@
 # Subagent Creator - Bob with Orchestrator Mode
 
 Use this platform file when iterating on the subagent-creator skill in Bob and you have access to
-the `new_task` (or `start_subtask`) tool. This is the recommended approach because it gives each
+the `start_subtask` or `spawn_subagent` tool. This is the recommended approach because it gives each
 eval run a clean context — the with-skill run never contaminates the baseline.
 
 ---
@@ -23,11 +23,11 @@ eval run a clean context — the with-skill run never contaminates the baseline.
 ## When to Use This
 
 - You're in Bob
-- You have access to `new_task` or `start_subtask`
+- You have access to `start_subtask` or `spawn_subagent`
 - You want clean baseline comparisons
 - You're running multiple evals and want reliable pass/fail metrics
 
-If you don't have `new_task`, read `references/platform-bob-fallback.md` instead.
+If you don't have `start_subtask` or `spawn_subagent`, read `references/platform-bob-fallback.md` instead.
 
 ---
 
@@ -59,7 +59,7 @@ For each eval, run **two separate tasks** — never in the same session.
 ### 1. With-skill run
 
 ```
-new_task(
+start_subtask(
   mode="agent",
   message="Execute this subagent-creator eval:
 
@@ -79,7 +79,7 @@ new_task(
 ### 2. Without-skill baseline (separate session)
 
 ```
-new_task(
+start_subtask(
   mode="agent",
   message="Execute this task WITHOUT loading any skill:
 
@@ -167,7 +167,7 @@ Your browser will download `feedback.json` — drop it in the workspace and let 
 
 1. Read `feedback.json` — empty entries mean that eval looked fine
 2. Edit `~/.bob/skills/subagent-creator/SKILL.md` with `apply_diff`
-3. Re-run all evals into `iteration-2/` with separate new_task sessions
+3. Re-run all evals into `iteration-2/` with separate `start_subtask` or `spawn_subagent` sessions
 4. Re-grade and regenerate the review with `--previous-workspace iteration-1`
 5. Repeat until the user is satisfied or pass rates plateau
 
@@ -175,8 +175,9 @@ Your browser will download `feedback.json` — drop it in the workspace and let 
 
 ## Timing Metrics
 
-Timing data (duration_ms, total_tokens) may come through the task notification when a `new_task`
-completes. If you receive it, save it immediately to `<run-dir>/timing.json`:
+Timing data (duration_ms, total_tokens) may come through the task notification when a
+`start_subtask` or `spawn_subagent` call completes. If you receive it, save it immediately to
+`<run-dir>/timing.json`:
 
 ```json
 {
@@ -193,7 +194,7 @@ the grader and viewer work without it.
 
 ## Best Practices
 
-- Always use separate `new_task` calls for with-skill and without-skill
+- Always use separate `start_subtask` or `spawn_subagent` calls for with-skill and without-skill
 - Create workspace outside `~/.bob/` (no permission prompts)
 - Grade before opening the viewer — the assertion panel won't render without `grading.json`
 - For eval 6 (out-of-scope), the expected "output" is a refusal; save it as `response.md`
@@ -207,7 +208,7 @@ the grader and viewer work without it.
 → Workspace is inside `~/.bob/`. Move it to a directory you own without special permissions.
 
 **Baseline seems to know about the skill**
-→ Check that the baseline ran in a separate `new_task` session, not inline in the parent context.
+→ Check that the baseline ran in a separate `start_subtask` or `spawn_subagent` session, not inline in the parent context.
 
 **Viewer shows empty assertion panel**
 → `grading.json` is missing or malformed. Re-run `grade_run.py` and check its output for errors.

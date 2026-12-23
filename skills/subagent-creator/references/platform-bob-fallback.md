@@ -1,7 +1,8 @@
 # Subagent Creator - Bob Fallback Mode
 
 Use this platform file when iterating on the subagent-creator skill in Bob and you do **not** have
-access to `new_task`. Without clean task isolation, baseline runs are contaminated — the skill
+access to `start_subtask` or `spawn_subagent`. Without clean task isolation, baseline runs are
+contaminated — the skill
 instructions are already in context when you attempt the without-skill run. This is a real
 limitation, but the workflow is still useful for identifying issues and collecting feedback.
 
@@ -27,10 +28,10 @@ limitation, but the workflow is still useful for identifying issues and collecti
 ## When to Use This
 
 - You're in Bob
-- You don't have access to `new_task` or `start_subtask`
+- You don't have access to `start_subtask` or `spawn_subagent`
 - You're willing to work with qualitative feedback rather than clean quantitative comparisons
 
-If you have `new_task`, read `references/platform-bob-orchestrator.md` instead.
+If you have `start_subtask` or `spawn_subagent`, read `references/platform-bob-orchestrator.md` instead.
 
 ---
 
@@ -143,10 +144,10 @@ Example format:
 
 **Grader results**:
 ✅ name is kebab-case
-✅ description has no colons
-✅ tools contains only 'read'
+✅ description is valid YAML (DEC-P30-02)
+✅ groups contains only 'read' (multi-line block list)
 ✅ identity opener present
-❌ canonical output schema defines only 2 sections (expected 3+)
+❌ Output Constraints defines only 2 sections (expected 3+)
 ✅ behaviour rules contain a Never constraint
 
 **Your feedback?**
@@ -220,7 +221,7 @@ Document findings in `<workspace>/iteration-1/feedback.md`:
 
 ## When to Upgrade
 
-Switch to `platform-bob-orchestrator.md` if you gain access to `new_task`. Clean isolation makes
+Switch to `platform-bob-orchestrator.md` if you gain access to `start_subtask` or `spawn_subagent`. Clean isolation makes
 a meaningful difference when diagnosing subtle issues — the contaminated baseline can mask
 regressions or make improvements look larger than they are.
 
