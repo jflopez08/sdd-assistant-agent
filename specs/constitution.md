@@ -1,6 +1,6 @@
 # sdd-workflower Agent for Bob — Project Constitution
 
-**Version:** 1.11 (Phase 29 — v1.23.0)
+**Version:** 1.13 (Phase 30 — v1.24.0)
 **Applies to:** All contributors, agents, and automated tooling working in this repository.
 
 ---
@@ -183,7 +183,7 @@ to sibling skills) are allowed.
 | `*/SKILL.md` | Each SKILL.md is self-contained. |
 | `*/README.md` | Human-facing documentation for the skill directory. |
 | `release-notes/` | Release notes only (`RELEASE_NOTES.md`). Not committed permanently. |
-| `agent_personas/` | Agent persona YAML files only. One YAML file per agent. See §7.6. |
+| `agent_personas/` | Custom-agent persona Markdown (`.md`) files with YAML frontmatter. One `.md` file per agent. See §7.6. |
 | `install.sh` | Repository-root installer for macOS/Linux. See §1.4. |
 | `install.ps1` | Repository-root installer for Windows. See §1.4. |
 | `docs/` | User-facing documentation (e.g. `INSTALL.md`). No SDD specs here. |
@@ -471,23 +471,49 @@ go through those checks.
 
 ### 7.6 Subagent-Creator Consultation (Agent Personas Directory)
 
-When any agent persona YAML file inside `agent_personas/` is **created or modified**, the agent
-**must** activate the `subagent-creator` skill before applying changes.
+When any custom-agent persona Markdown (`.md`) file inside `agent_personas/` is **created or
+modified**, the agent **must** activate the `subagent-creator` skill before applying changes.
 
 **Why:** The `subagent-creator` skill enforces correct identity design, system prompt
-structure, tool selection, canonical output schema, and behavior constraint conventions
-for agent persona YAML files. Activating it ensures that any subagent persona added to
-support enhanced skills is well-defined, purposeful, and consistent.
+structure, Bob custom-agent schema compliance, least-privilege tool-group selection, output
+constraints, and behavior constraint conventions for agent persona Markdown files. Activating
+it ensures that any subagent persona added to support enhanced skills is well-defined,
+purposeful, and consistent with the official IBM Bob custom-agent schema.
 
-**Scope:** All files in `agent_personas/`. This directory is the canonical location for agent
-persona YAML files used by skills in this repository that leverage subagents.
+**Scope:** All `.md` files in `agent_personas/` (excluding `AGENTS.md`). This directory is the
+canonical location for custom-agent persona Markdown files (with YAML frontmatter) used by
+skills in this repository that leverage subagents.
+
+**Official IBM Bob Custom-Agent Schema:**
+
+- **Frontmatter fields (all 7 optional):**
+  - `name` — kebab-case identifier matching the filename stem; reserved built-in names
+    `explore` and `general` are forbidden.
+  - `description` — concise summary shown in delegation / `@` menu (quote or use block scalar
+    `>-` when containing colons).
+  - `groups` — tool groups granted to the agent; valid values (10 total): `read`, `edit`,
+    `execute`, `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`. `browser`
+    and legacy `tools:` are rejected.
+  - `modelTier` — `fast` | `premium` | `ultra` (Bob rejects `model:`).
+  - `maxTurns` — positive integer (`int > 0`).
+  - `allowTools` — optional allow-list of tools within declared `groups`.
+  - `denyTools` — optional deny-list of individual tools.
+- **YAML list format:** `groups`, `allowTools`, and `denyTools` **must** use multi-line YAML
+  block-list syntax (`- item`); inline arrays (e.g. `groups: [read]`) are ignored by Bob at
+  runtime.
+- **Skill-leveraging personas:** Any persona whose body instructs calling
+  `use_skill("<skill-name>")` **must** declare `skill` in its `groups:` block list.
+- **Prompt structure (`DEC-P30-01`):** Place `## Output Constraints` as the final section of
+  the persona Markdown body (replacing the deprecated `## Canonical output schema` heading).
 
 **Consultation procedure:**
 
 1. Use `use_skill("subagent-creator")` to load the subagent-creator instructions into context.
-2. Follow its guided workflow: identity design → system prompt → tool selection →
-   output schema definition → behavior constraints.
-3. After authoring, confirm the YAML file is valid and the agent persona is coherent.
+2. Follow its guided workflow: identity design → system prompt → tool-group selection →
+   output constraints → behavior constraints.
+3. After authoring, validate the `.md` file with `scripts/validate_agent.py` (or
+   `scripts/ci-validate-personas.sh` for full parity, schema, and `use_skill()` checks) and
+   confirm the agent persona is coherent.
 
 **Versioning:** New or modified agent personas are a `MINOR` version bump (see §8.1).
 
@@ -586,3 +612,4 @@ This rule applies to all contributors, agents, and automated tooling.
 | 1.10 | Patch v1.22.2 | §2.5: added note that Bob mode YAML must reference the full numbered rule filenames, and that references were corrected in `modes/sdd-workflower.yaml` |
 | 1.11 | Phase 29 — v1.23.0 | Codified Phase 29 skill standards: §1.1 quoted `author` / native boolean `uses_subagents` / optional fields strictly after `uses_subagents`; §1.3 `templates/skills/` flat-layout adaptation (`DEC-P29-03`), `## ⚠️ Mandatory Rules`, `## Subagent Delegation` vs. `uses_subagents: false` prohibition (`DEC-P29-01`, `DEC-P29-02`), `## Operating Assumptions`, `## Companion Skills and Agent Personas`, skill `README.md`, and `references/*.md` `## Contents` TOCs; §7.5 updated managed directories to all 20 active skills with `skill-creator` loop-prevention exception (T29-13) |
 | 1.12 | Post-Phase 29 | Renamed scoped `AGENT.md` files to `AGENTS.md` in §9.3 |
+| 1.13 | Phase 30 — v1.24.0 | Codified official IBM Bob custom-agent schema and Markdown (`.md`) persona format in §2.3 and §7.6: all 7 optional frontmatter fields (`name`, `description`, `groups`, `modelTier`, `maxTurns`, `allowTools`, `denyTools`), 10 valid `groups` values (no `browser`, no legacy `tools:`), multi-line block-list requirement, reserved names (`explore`, `general`), `skill` group + `use_skill("<skill-name>")` pairing, `## Output Constraints` final section (`DEC-P30-01`), and `subagent-creator` / `scripts/ci-validate-personas.sh` gate (T30-12) |

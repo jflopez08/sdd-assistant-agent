@@ -55,8 +55,9 @@ phase management through task execution, QA, and release automation.
   `specs/constitution.md §7.5` require activating the `skill-creator` skill first (except when
   editing `skills/skill-creator/` itself — loop-prevention exception; validate directly with
   `scripts/validate-skill.sh skills/skill-creator`).
-- **Agent persona edits:** Modifications to `agent_personas/` require activating the
-  `subagent-creator` skill first (see `specs/constitution.md §7.6`).
+- **Agent persona edits:** Modifications to `agent_personas/` (custom-agent Markdown `.md`
+  files with YAML frontmatter) require activating the `subagent-creator` skill first (see
+  `specs/constitution.md §7.6`) and passing `scripts/ci-validate-personas.sh`.
 
 ## Primary Workflow Scripts
 
@@ -64,7 +65,8 @@ phase management through task execution, QA, and release automation.
 |--------|---------|
 | `scripts/sync-skill-versions.sh` | Patch `metadata.version` in all SKILL.md files |
 | `scripts/validate-skill.sh` | Validate a single skill directory (Checks 1–13) |
-| `scripts/validate_agent.py` | Validate an agent persona Markdown file |
+| `scripts/validate_agent.py` | Validate an agent persona Markdown file (official Bob schema) |
+| `scripts/ci-validate-personas.sh` | Validate all agent personas (parity, Bob schema, `skill` group) |
 | `scripts/ci-validate.sh` | Full CI validation suite |
 | `scripts/release.sh` | End-to-end release automation |
 

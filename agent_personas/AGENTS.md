@@ -5,9 +5,10 @@ or maintenance. Read this before creating or modifying any persona file here.
 
 ## Directory Purpose
 
-`agent_personas/` is the canonical location for **declarative agent persona Markdown files**
-used by skills that spawn subagents via `spawn_subagent`. Each file describes one subagent's
-identity, tools, canonical output schema, and behaviour constraints.
+`agent_personas/` is the canonical location for **declarative custom-agent persona Markdown
+files** (`.md` with YAML frontmatter) used by skills that spawn subagents via `spawn_subagent`.
+Each file describes one subagent's identity, tool groups, behaviour constraints, and output
+constraints using the official IBM Bob custom-agent schema.
 
 ## File Format
 
@@ -17,23 +18,43 @@ by a freeform Markdown body:
 ```yaml
 ---
 name: <kebab-case-identifier>
-description: >
+description: >-
   <multi-line description of what this persona does and when it is invoked>
-tools:
-  - read          # Bob tool group: read_file, grep, glob, etc.
+groups:
+  - read          # Bob tool group: read_file, glob, grep, etc.
   - edit          # Bob tool group: write_file, apply_diff, etc.
   - execute       # Bob tool group: execute_command
-  - browser       # Bob tool group: web tools (if needed)
+  - skill         # Required when the body instructs calling use_skill("<skill-name>")
+# modelTier: fast         # optional: fast | premium | ultra (Bob rejects `model:`)
+# maxTurns: 25            # optional: positive integer (> 0)
+# allowTools:             # optional: allow-list within declared groups (block list)
+#   - read_file
+# denyTools:              # optional: deny-list of individual tools (block list)
+#   - use_skill
 ---
 ```
 
-**Required frontmatter fields:** `name`, `description`, `tools`.
+**Official frontmatter fields (all 7 optional):** `name`, `description`, `groups`,
+`modelTier`, `maxTurns`, `allowTools`, `denyTools`.
+
+**Valid `groups` values (10 total):** `read`, `edit`, `execute`, `mcp`, `skill`, `workflow`,
+`todo`, `subtask`, `subagent`, `mode`.
+
+**Rejected by Bob / validator:**
+- Inline YAML lists (e.g. `groups: [read]`) — ignored by Bob at runtime; always use
+  multi-line block lists (`- item`).
+- Legacy `tools:` key — migrate to multi-line `groups:`.
+- `model:` key — use `modelTier` (`fast` | `premium` | `ultra`).
+- `browser` group value — not a valid Bob tool group.
+- Reserved built-in names: `explore`, `general`.
 
 The Markdown body must include:
-- A short identity statement (who you are and your primary task).
-- An invocation mode section (how the parent skill calls this persona).
-- A **Canonical Output Schema** section with the exact JSON the persona must return.
+- A short identity statement (`You are the [Name] — [description].`).
+- A **Your task** section (including invocation mode and explicit
+  `use_skill("<skill-name>")` instructions when the persona leverages a skill).
 - A **Behaviour rules** section listing hard constraints.
+- **`## Output Constraints`** as the **final section heading** of the prompt (`DEC-P30-01`),
+  defining the exact output structure/JSON schema the persona must return.
 
 ## Current Persona Inventory (13 files)
 
@@ -60,16 +81,20 @@ The Markdown body must include:
 
 Procedure:
 1. `use_skill("subagent-creator")` — load subagent-creator into context.
-2. Follow its guided workflow: identity → system prompt → tool selection →
-   output schema → behaviour constraints.
-3. Confirm the resulting YAML is valid and the persona is coherent.
+2. Follow its guided workflow: identity → system prompt → tool-group selection →
+   output constraints → behaviour constraints.
+3. Validate with `scripts/validate_agent.py` (or `scripts/ci-validate-personas.sh`) and
+   confirm the persona is coherent.
 
 ## Key Constraints
 
 - File extension: always `.md` (never `.yaml` or `.yml`).
-- `name` in frontmatter must match the filename (without extension), kebab-case.
-- Each persona must declare a **Canonical Output Schema** — a JSON object the parent skill
-  can parse deterministically.
+- `name` in frontmatter must match the filename (without extension), kebab-case, and must not
+  be a reserved Bob name (`explore` or `general`).
+- Skill-leveraging personas whose body contains `use_skill("<skill-name>")` must include
+  `skill` in their frontmatter `groups:` block list.
+- Each persona must end with **`## Output Constraints`** as its final section heading
+  (`DEC-P30-01`) specifying the exact output contract / JSON schema the parent skill parses.
 - Never reference skills or personas by absolute path; use `spawn_subagent` description
   conventions only.
 - Adding or modifying a persona is a `MINOR` version bump (see `specs/constitution.md §8.1`).

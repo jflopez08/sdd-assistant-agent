@@ -25,17 +25,19 @@ skill/persona verification. No skill bodies or SDD specification files live here
 |--------|---------|
 | `ci-validate.sh` | Full CI validation suite — runs all checks |
 | `ci-validate-openers.sh` | Validates that PR opener lines conform to convention |
+| `ci-validate-personas.sh` | Validates all `agent_personas/*.md` files (validator parity, Bob schema, `use_skill(` ↔ `skill` group consistency) |
 | `ci-lint.sh` | Linting checks for skill and script files |
-| `ci-test.sh` | Test runner — invokes `tests/` suites |
+| `ci-test.sh` | Test runner — modes: `validate`, `personas` (runs `ci-validate-personas.sh` + `test_validate_agent.py`), `syntax`, `all` |
 | `validate-skill.sh` | Validates a single SKILL.md frontmatter against the schema |
 | `validate-changelog.sh` | Validates `CHANGELOG.md` format (Keep a Changelog) |
-| `validate_agent.py` | Validates an agent persona Markdown file |
+| `validate_agent.py` | Validates an agent persona `.md` file against the official IBM Bob custom-agent schema (7 optional fields, 10 valid `groups`, multi-line block lists, no `tools:`/`model:`/`browser`, no reserved names `explore`/`general`, `## Output Constraints`); kept in exact parity with `skills/subagent-creator/scripts/validate_agent.py` |
 
 ### Test Support
 
 | Script | Purpose |
 |--------|---------|
 | `test-sync-skill-versions.sh` | Test suite for `sync-skill-versions.sh` |
+| `tests/test_validate_agent.py` | Unit test suite for `validate_agent.py` (invoked by `ci-test.sh personas`) |
 | `tests/` | Additional test scripts for CI validation |
 
 ### Utilities
@@ -84,6 +86,12 @@ Clean up the venv after every use.
 ```bash
 # Validate all SKILL.md files
 bash scripts/ci-validate.sh
+
+# Validate all agent personas (parity, Bob schema, skill-group consistency)
+bash scripts/ci-validate-personas.sh
+
+# Run persona validation + validate_agent.py unit tests
+bash scripts/ci-test.sh personas
 
 # Validate a single skill
 bash scripts/validate-skill.sh skills/task-implement/SKILL.md

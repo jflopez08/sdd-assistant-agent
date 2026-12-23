@@ -47,7 +47,7 @@
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| `specs/constitution.md` and scoped `AGENTS.md` files (`AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`) reflect `subagent-creator`, Bob custom-agent schema, and `ci-validate-personas.sh` | T30-12 | ✅ Yes | [ ] | `grep -q "subagent-creator" specs/constitution.md AGENTS.md skills/AGENTS.md agent_personas/AGENTS.md && grep -q "ci-validate-personas.sh" AGENTS.md scripts/AGENTS.md` |
+| `specs/constitution.md` and scoped `AGENTS.md` files (`AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`) reflect `subagent-creator`, Bob custom-agent schema, and `ci-validate-personas.sh` | T30-12 | ✅ Yes | [x] | `grep -q "subagent-creator" specs/constitution.md AGENTS.md skills/AGENTS.md agent_personas/AGENTS.md && grep -q "ci-validate-personas.sh" AGENTS.md scripts/AGENTS.md` — pass (`SUBAGENT_CREATOR OK`, `CI_SCRIPT OK`, `GROUPS OK`, constitution v1.13) |
 | `README.md`, `docs/ARCHITECTURE.md`, `rules/04-documentation.md`, `specs/requirements.md`, `specs/spec-index.md`, and `specs/risk-register.md` reflect the post-Phase-30 state | T30-13 | ✅ Yes | [ ] | `grep -q "subagent-creator" README.md docs/ARCHITECTURE.md specs/requirements.md specs/spec-index.md && grep -q "agent-persona-lint.yml" README.md docs/ARCHITECTURE.md` |
 
 ### Workstream F & Phase Governance — Pull Request, Release Rotation & `v1.24.0` Tag
