@@ -36,6 +36,7 @@ following phase.
 **Reference files:**
 
 - [`references/companion-skills.md`](references/companion-skills.md) — Git and GitHub companion skills and subagent personas.
+- [`references/file-output.md`](references/file-output.md) — output rules, duplicate guards, and redaction for `specs/plan.md`.
 - [`references/phase-structure-guide.md`](references/phase-structure-guide.md) — required phase section structure and quality checklist.
 - [`references/troubleshooting.md`](references/troubleshooting.md) — common failure modes and remediation steps.
 
@@ -230,8 +231,8 @@ Report:
 ```
 
 After writing, delegate local Git operations (branch creation, commit) to
-[`git-workflows-runner`](references/companion-skills.md#git-workflows-runner) and remote
-push / PR opening to [`gh-workflows-runner`](references/companion-skills.md#gh-workflows-runner)
+[`git-workflows-runner`](references/subagent-guide.md#git-workflows-runner) and remote
+push / PR opening to [`gh-workflows-runner`](references/subagent-guide.md#gh-workflows-runner)
 or invoke [`git-workflows`](references/companion-skills.md#git-workflows) and
 [`github-cli`](references/companion-skills.md#github-cli) directly.
 

@@ -29,6 +29,7 @@ Comprehensive Rust quality assurance covering testing, linting, type checking, a
 > - [`references/ci-templates.md`](references/ci-templates.md) — GitHub Actions and GitLab CI YAML
 > - [`references/unsafe-guidelines.md`](references/unsafe-guidelines.md) — unsafe rules, safety comments, deny patterns
 > - [`references/quick-reference-details.md`](references/quick-reference-details.md) — core test snippets, CLI commands, clippy/criterion/type/security snippets, testing crates
+> - [`references/troubleshooting.md`](references/troubleshooting.md) — common failure modes, diagnostics, and remediation steps
 > - [`templates/unit_test.rs`](templates/unit_test.rs) — copy-paste unit test scaffold
 > - [`templates/criterion_bench.rs`](templates/criterion_bench.rs) — criterion benchmark scaffold
 > - [`templates/clippy.toml`](templates/clippy.toml) — ready-to-use clippy configuration

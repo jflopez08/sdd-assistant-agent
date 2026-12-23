@@ -31,6 +31,7 @@ For detailed examples and full config blocks, read these files as needed:
 - [`references/linting-config.md`](references/linting-config.md) — full `.golangci.yml` with all linter entries explained
 - [`references/ci-templates.md`](references/ci-templates.md) — GitHub Actions, GitLab CI, pre-commit, and Makefile templates
 - [`references/quick-reference-details.md`](references/quick-reference-details.md) — table-driven/mock/HTTP test snippets, CLI flags, benchmark example, starter `.golangci.yml` and linters table
+- [`references/troubleshooting.md`](references/troubleshooting.md) — common failure modes, diagnostics, and remediation steps
 
 ## ⚠️ Mandatory Rules
 

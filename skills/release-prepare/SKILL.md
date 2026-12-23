@@ -26,6 +26,9 @@ metadata:
 Guide the user through deciding the next version and producing a `release-notes/RELEASE_NOTES.md`
 ready for `release-publish` to consume.
 
+For file-output, overwrite, and redaction rules, see [`references/file-output.md`](references/file-output.md).
+For common failure modes and remediation, see [`references/troubleshooting.md`](references/troubleshooting.md).
+
 ---
 
 ## Position in the Workflow

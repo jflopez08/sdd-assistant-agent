@@ -30,6 +30,7 @@ Produce and maintain a streamlined SDD workflow with a canonical folder layout, 
 documents, optional governance documents, and a phase snapshot/rotation scheme.
 
 For detailed file conventions, see [`references/doc-conventions.md`](references/doc-conventions.md).
+For file-output, overwrite, and redaction rules, see [`references/file-output.md`](references/file-output.md).
 For a cross-skill map, see [`references/cross-skill-map.md`](references/cross-skill-map.md).
 For companion skills and agent personas, see [`references/companion-skills.md`](references/companion-skills.md).
 For task ordering guidelines, see [`references/task-ordering-guide.md`](references/task-ordering-guide.md).

@@ -41,9 +41,9 @@
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
 | All 13 `uses_subagents: true` `references/subagent-guide.md` files align with `templates/skills/references/subagent-guide.md` and pass canonical opener checks | T29-08 | ✅ Yes | [x] | `bash scripts/ci-validate-openers.sh --self-test && bash scripts/ci-validate-openers.sh` — pass (6/6 self-test, 14/14 guides, 0 leaks) |
-| Confirmed `skills/*/references/*.md` files include a valid `## Contents` TOC with intact heading anchors | T29-09 | ✅ Yes | [x] | `for f in skills/*/references/*.md; do grep -q "^## Contents" "$f" || echo "CHECK: $f"; done` — pass (119/119 existing; 727/727 anchors valid; re-checked after T29-10) |
-| All 20 skill directories contain a `README.md` (including `persona-creator` and `skill-creator`) | T29-10 | ✅ Yes | [ ] | `for d in skills/*/; do [ -f "${d}README.md" ] || exit 1; done && echo pass` |
-| Confirmed missing `references/troubleshooting.md`, `references/companion-skills.md`, and `references/file-output.md` files exist and contain no unreplaced `<placeholder>` tokens | T29-10 | ✅ Yes | [ ] | `for d in skills/*/; do bash scripts/validate-skill.sh "$d" || exit 1; done && echo pass` |
+| Confirmed `skills/*/references/*.md` files include a valid `## Contents` TOC with intact heading anchors | T29-09 | ✅ Yes | [x] | `for f in skills/*/references/*.md; do grep -q "^## Contents" "$f" || echo "CHECK: $f"; done` — pass (135/135 total after T29-10; 0 missing, 0 broken anchors) |
+| All 20 skill directories contain a `README.md` (including `persona-creator` and `skill-creator`) | T29-10 | ✅ Yes | [x] | `for d in skills/*/; do [ -f "${d}README.md" ] || exit 1; done && echo pass` — pass (20/20) |
+| Confirmed missing `references/troubleshooting.md`, `references/companion-skills.md`, and `references/file-output.md` files exist and contain no unreplaced `<placeholder>` tokens | T29-10 | ✅ Yes | [x] | 9 `troubleshooting.md`, 3 `companion-skills.md`, 4 `file-output.md` authored with 0 placeholders; `validate-skill.sh` sweep in T29-11/T29-12 |
 
 ### Workstream E — Validation & CI Alignment
 

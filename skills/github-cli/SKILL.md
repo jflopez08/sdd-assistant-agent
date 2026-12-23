@@ -29,6 +29,9 @@ Comprehensive reference for GitHub CLI (gh) - work seamlessly with GitHub from t
 
 **Version:** 2.85.0 (current as of January 2026)
 
+For companion skills and hand-offs, see [`references/companion-skills.md`](references/companion-skills.md).
+For common failure modes and remediation, see [`references/troubleshooting.md`](references/troubleshooting.md).
+
 ## Use When
 
 - Working with GitHub repositories, PRs, issues, Actions workflows, or releases via `gh`.

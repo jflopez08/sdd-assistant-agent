@@ -30,6 +30,7 @@ Commit and push miscellaneous changes directly from the current branch. No PR, n
 
 > **Scope:** Use this skill for ad-hoc, out-of-band changes (typos, config tweaks, version bumps)
 > that don't belong to a tracked task. For task-scoped work use the `sdd-workflower` mode (full pipeline) or `task-commit` (commit step only).
+> For common failure modes and recovery steps, see [`references/troubleshooting.md`](references/troubleshooting.md).
 
 ---
 

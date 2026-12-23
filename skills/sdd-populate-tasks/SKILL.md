@@ -32,6 +32,7 @@ For output format rules and templates, see [`references/quick-reference.md`](ref
 [`templates/task-block.md`](templates/task-block.md), and [`templates/tasks-populated.md`](templates/tasks-populated.md).
 For detailed ordering rules, see [`references/task-ordering-guide.md`](references/task-ordering-guide.md).
 For companion skills and agent runners, see [`references/companion-skills.md`](references/companion-skills.md).
+For file-output, overwrite, and redaction rules, see [`references/file-output.md`](references/file-output.md).
 For troubleshooting common issues, see [`references/troubleshooting.md`](references/troubleshooting.md).
 
 ---
