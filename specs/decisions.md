@@ -3516,7 +3516,7 @@ Standardize on `## Output Constraints` as the final section heading in every cus
 
 - [x] Decision recorded in specs/decisions.md (T30-03)
 - [x] subagent-creator docs and templates updated to ## Output Constraints (T30-04, T30-05)
-- [ ] All 13 agent_personas/*.md files migrated to ## Output Constraints (T30-07, T30-08)
+- [x] All 13 agent_personas/*.md files migrated to ## Output Constraints (T30-07, T30-08)
 - [x] validate_agent.py expects ## Output Constraints and warns on legacy ## Canonical output schema (T30-05, T30-09)
 
 ---

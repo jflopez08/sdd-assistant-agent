@@ -31,8 +31,8 @@
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
 | `DEC-P30-03` (skill usage in `release-qa-reviewer.md` and `sdd-snapshot-agent.md`) recorded in `specs/decisions.md` | T30-06 | ✅ Yes | [x] | `grep -q "DEC-P30-03" specs/decisions.md` — pass (`DEC-P30-03 OK`; both confirmed standalone) |
-| All 13 `agent_personas/*.md` files use multi-line `groups:` (zero `tools:` keys), contain zero stale `external-references/` paths, and align `## Output Constraints` | T30-07, T30-08 | ✅ Yes | [ ] | `test -z "$(grep -rn '^tools:' agent_personas/*.md)" && test -z "$(grep -rn 'external-references/' agent_personas/*.md)"` |
-| Every skill-leveraging custom agent in `agent_personas/` includes `skill` in `groups:` and explicitly identifies the skill via `use_skill("<skill-name>")` in its body | T30-07, T30-08 | ✅ Yes | [ ] | Verified by `scripts/ci-validate-personas.sh` across all skill-leveraging personas |
+| All 13 `agent_personas/*.md` files use multi-line `groups:` (zero `tools:` keys), contain zero stale `external-references/` paths, and align `## Output Constraints` | T30-07, T30-08 | ✅ Yes | [x] | `test -z "$(grep -rn '^tools:' agent_personas/*.md)" && test -z "$(grep -rn 'external-references/' agent_personas/*.md)"` — pass (`NO_TOOLS_OK`, `NO_EXT_REFS_OK`, `ALL 13 PERSONAS OK`, 0 warnings) |
+| Every skill-leveraging custom agent in `agent_personas/` includes `skill` in `groups:` and explicitly identifies the skill via `use_skill("<skill-name>")` in its body | T30-07, T30-08 | ✅ Yes | [x] | Verified by `scripts/ci-validate-personas.sh` across all skill-leveraging personas — pass (7/7 `use_skill(` + `skill` group; 13/13 consistent) |
 
 ### Workstream D — Update `scripts/` & Add `.github/workflows/` Agent Persona Validation Workflow
 
