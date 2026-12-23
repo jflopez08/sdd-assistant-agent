@@ -8,7 +8,7 @@
 - Merge strategy: rebase (no merge commits). (D-06)
 - All validation gates in `specs/validation.md` for the current phase must be `✅ PASS` before the phase is closed. (D-07)
 - When any file in a managed skill directory is created, modified, or enhanced, activate the `skill-creator` skill before applying changes. (D-08)
-- When any agent persona YAML file in `agent_personas/` is created or modified, activate the `subagent-creator` skill before applying changes. (D-09)
+- When any custom-agent Markdown (`.md`) file in `agent_personas/` is created or modified, activate the `subagent-creator` skill before applying changes. (D-09)
 - Keep `specs/` documents (plan.md, tasks.md, validation.md) accurate and up to date. (D-10)
 - All project work is governed by `specs/tasks.md`; never start work outside the task list without explicit user instruction. (D-11)
 - Always read `specs/tasks.md` before starting any implementation to confirm the task ID is valid, dependencies are complete, and the task is not already marked `[x]`. (D-12)

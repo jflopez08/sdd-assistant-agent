@@ -193,12 +193,12 @@ Use this file to quickly answer:
 | SPEC-155 | `SKILL.md` frontmatter order, body structure, portability, and ≤ 500-line budget alignment with `templates/skills/` | Implemented | Phase 29 (v1.23.0) | [`plan.md §Phase 29 WS-C`](plan.md), [`tasks.md T29-06–T29-07`](tasks.md) |
 | SPEC-156 | `skills/*/references/` template alignment (`subagent-guide.md`, `companion-skills.md`, `troubleshooting.md`, `file-output.md`, `## Contents` TOCs) and missing skill `README.md` completion | Implemented | Phase 29 (v1.23.0) | [`plan.md §Phase 29 WS-D`](plan.md), [`tasks.md T29-08–T29-10`](tasks.md) |
 | SPEC-157 | Skill validation script alignment (`validate-skill.sh`, `ci-lint.sh`) and Phase 29 documentation/governance refresh | Implemented | Phase 29 (v1.23.0) | [`plan.md §Phase 29 WS-E+F`](plan.md), [`tasks.md T29-11–T29-14`](tasks.md) |
-| SPEC-158 | `skills/persona-creator` → `skills/subagent-creator` rename and active repository reference migration | Planned | Phase 30 (v1.24.0) | [`plan.md §Phase 30 WS-A`](plan.md), [`tasks.md T30-01–T30-02`](tasks.md) |
-| SPEC-159 | `skills/subagent-creator` alignment with official IBM Bob custom-agent documentation (`groups:`, 10 tool groups, 7 optional fields, `core-concepts/tools`, `## Output Constraints`) | Planned | Phase 30 (v1.24.0) | [`plan.md §Phase 30 WS-B`](plan.md), [`tasks.md T30-03–T30-05`](tasks.md) |
-| SPEC-160 | All 13 `agent_personas/*.md` migrated to Bob `groups:` schema with `skill` group and explicit `use_skill(...)` body guidance for skill-leveraging personas | Planned | Phase 30 (v1.24.0) | [`plan.md §Phase 30 WS-C`](plan.md), [`tasks.md T30-06–T30-08`](tasks.md) |
-| SPEC-161 | Bob custom-agent schema validator (`scripts/validate_agent.py` parity, `scripts/tests/test_validate_agent.py`, `scripts/ci-validate-personas.sh`, `ci-test.sh` integration) | Planned | Phase 30 (v1.24.0) | [`plan.md §Phase 30 WS-D`](plan.md), [`tasks.md T30-09–T30-10`](tasks.md) |
-| SPEC-162 | Automated agent persona PR CI workflow (`.github/workflows/agent-persona-lint.yml`) | Planned | Phase 30 (v1.24.0) | [`plan.md §Phase 30 WS-D`](plan.md), [`tasks.md T30-11`](tasks.md) |
-| SPEC-163 | Phase 30 governance & documentation refresh (`constitution.md`, scoped `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`) and `v1.24.0` release | Planned | Phase 30 (v1.24.0) | [`plan.md §Phase 30 WS-E+F`](plan.md), [`tasks.md T30-12–T30-14`](tasks.md) |
+| SPEC-158 | `skills/persona-creator` → `skills/subagent-creator` rename and active repository reference migration | Implemented | Phase 30 (v1.24.0) | [`plan.md §Phase 30 WS-A`](plan.md), [`tasks.md T30-01–T30-02`](tasks.md) |
+| SPEC-159 | `skills/subagent-creator` alignment with official IBM Bob custom-agent documentation (`groups:`, 10 tool groups, 7 optional fields, `core-concepts/tools`, `## Output Constraints`) | Implemented | Phase 30 (v1.24.0) | [`plan.md §Phase 30 WS-B`](plan.md), [`tasks.md T30-03–T30-05`](tasks.md) |
+| SPEC-160 | All 13 `agent_personas/*.md` migrated to Bob `groups:` schema with `skill` group and explicit `use_skill(...)` body guidance for skill-leveraging personas | Implemented | Phase 30 (v1.24.0) | [`plan.md §Phase 30 WS-C`](plan.md), [`tasks.md T30-06–T30-08`](tasks.md) |
+| SPEC-161 | Bob custom-agent schema validator (`scripts/validate_agent.py` parity, `scripts/tests/test_validate_agent.py`, `scripts/ci-validate-personas.sh`, `ci-test.sh` integration) | Implemented | Phase 30 (v1.24.0) | [`plan.md §Phase 30 WS-D`](plan.md), [`tasks.md T30-09–T30-10`](tasks.md) |
+| SPEC-162 | Automated agent persona PR CI workflow (`.github/workflows/agent-persona-lint.yml`) | Implemented | Phase 30 (v1.24.0) | [`plan.md §Phase 30 WS-D`](plan.md), [`tasks.md T30-11`](tasks.md) |
+| SPEC-163 | Phase 30 governance & documentation refresh (`constitution.md`, scoped `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`) and `v1.24.0` release | Implemented | Phase 30 (v1.24.0) | [`plan.md §Phase 30 WS-E+F`](plan.md), [`tasks.md T30-12–T30-14`](tasks.md) |
 
 ---
 
@@ -311,15 +311,16 @@ This file should remain concise and index-oriented. Detailed design belongs in l
 ### SPEC-023: Subagent-creator consultation for `agent_personas/` directory
 
 - **Status:** Maintained
-- **Summary:** Any agent or human contributor creating or modifying a persona YAML file in
+- **Summary:** Any agent or human contributor creating or modifying a custom-agent Markdown (`.md`) file in
   `agent_personas/` must activate the `subagent-creator` skill before applying changes. The
-  `agent_personas/` directory is the canonical location for agent persona YAML files used by
+  `agent_personas/` directory is the canonical location for custom-agent Markdown (`.md`) files used by
   skills in this repository that leverage subagents. This procedural control ensures
-  personas are well-defined, with correct identity design, system prompts, minimal tool
-  selection, canonical output schemas, and behavior constraints. Defined by DEC-008 and
+  personas are well-defined, with correct identity design, system prompts, minimal `groups:`
+  selection, `## Output Constraints`, and behavior constraints. Defined by DEC-008 and
   codified in `constitution.md` §7.6.
-- **Current State:** Active procedural rule. The `agent_personas/` directory holds all current
-  persona YAML files; the rule applies whenever any skill introduces a new persona file.
+- **Current State:** Active procedural rule backed by `scripts/ci-validate-personas.sh` and
+  `.github/workflows/agent-persona-lint.yml`. The `agent_personas/` directory holds all current
+  custom-agent Markdown (`.md`) files; the rule applies whenever any skill introduces a new persona file.
 - **Risk coverage:** R-07 in `risk-register.md`.
 
 ---
@@ -472,3 +473,4 @@ This file should remain concise and index-oriented. Detailed design belongs in l
 - **v4.5** (Phase 29 baseline): Registered SPEC-151 (`templates/skills/` and `templates/modes/`) and SPEC-152 (`github-cli`, `persona-creator`, `skill-creator`) as Implemented post-Phase-28 additions on `main`. Added SPEC-153–SPEC-157 (Phase 29 skill template audit, mandatory rules & subagent delegation standardization, `SKILL.md` structure/line-budget alignment, `references/` & `README.md` alignment, and CI/documentation refresh) as Planned Phase 29 (`v1.23.0`) items.
 - **v4.6** (Phase 29 close — v1.23.0): Promoted SPEC-153–SPEC-157 from Planned to Implemented. Updated SPEC-022 managed directories list to all 20 active skills (removed stale `release-notes`, `release-run`, `task-run` and documented the `skill-creator` loop-prevention exception).
 - **v4.7** (Phase 30 baseline — v1.24.0 target): Registered SPEC-158 (`persona-creator` → `subagent-creator` rename), SPEC-159 (`subagent-creator` alignment with official Bob custom-agent docs), SPEC-160 (13 `agent_personas/*.md` migration to `groups:` + `skill` group & `use_skill(...)` clarification), SPEC-161 (`validate_agent.py` parity, unit tests, `ci-validate-personas.sh`), SPEC-162 (`.github/workflows/agent-persona-lint.yml`), and SPEC-163 (Phase 30 governance/docs refresh & `v1.24.0` release) as Planned Phase 30 items.
+- **v4.8** (Phase 30 close — v1.24.0): Promoted SPEC-158–SPEC-163 from Planned to Implemented following completion of `T30-01`–`T30-13` (release bump and notes handled in `T30-14`). Updated SPEC-023 wording from legacy YAML file references to custom-agent Markdown (`.md`) files aligned with `subagent-creator` and automated persona CI checks.

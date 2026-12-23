@@ -8,7 +8,7 @@ bundle consisting of a custom mode (`sdd-workflower`), a curated collection of 2
 (`templates/skills/`, `templates/modes/`) — providing end-to-end guidance for
 spec-driven development (SDD) workflows.
 
-Over successive development phases (Phases 1 through 29, currently at `v1.23.0`), the repository has evolved from an
+Over successive development phases (Phases 1 through 30, targeting `v1.24.0`), the repository has evolved from an
 ad-hoc skill collection into a mature, rigorously tested, and fully automated agent bundle.
 
 ### Core Problems Addressed & Current Status
@@ -39,7 +39,7 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
 6. **Continuous Quality & Schema Enforcement** — All skills, agent personas, rule files, documentation, and
    openers must be guarded by strict CI linting and evaluation scripts before PR merges or version tagging.
    ✅ **Resolved** via `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, `scripts/ci-validate-openers.sh`,
-   `scripts/validate-skill.sh`, `scripts/validate_agent.py`, and GitHub Actions workflows.
+   `scripts/validate-skill.sh`, `scripts/validate_agent.py`, `scripts/ci-validate-personas.sh`, and GitHub Actions workflows (including `agent-persona-lint.yml`).
 
 7. **Skill Template Conformance & Mandatory Delegation Rules** — Existing and newly added skills in `skills/`
    must conform to the canonical authoring templates in `templates/skills/` — specifically enforcing the
@@ -48,13 +48,15 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
    full `README.md` coverage across all 20 skills, and the ≤ 500-line `SKILL.md` budget.
    ✅ **Resolved in Phase 29 (v1.23.0)**.
 
-8. **Official Bob Custom Agent Alignment & Persona CI Validation** — `skills/subagent-creator/` and all 13
-   `agent_personas/*.md` files currently use legacy `tools:` frontmatter and omit documented Bob custom-agent
-   fields (`groups:` with all 10 tool groups including `skill`, `modelTier`, `maxTurns`, `allowTools`, `denyTools`,
-   strict multi-line YAML lists, and `## Output Constraints`), and no GitHub Actions workflow validates
-   `agent_personas/*.md` on PRs. 🔄 **Planned for Phase 30 (v1.24.0)** — align `subagent-creator` (renamed in
-   T30-01) and all 13 personas (adding `skill` + explicit `use_skill(...)` body guidance where
-   skills are leveraged), update `scripts/validate_agent.py`, and add `.github/workflows/agent-persona-lint.yml`.
+8. **Official Bob Custom Agent Alignment & Persona CI Validation** — `skills/subagent-creator/` (renamed
+   from `persona-creator` in `T30-01`) and all 13 `agent_personas/*.md` files now conform to the documented
+   IBM Bob custom-agent schema (`groups:` across all 10 tool groups including `skill`, optional fields
+   `name`, `description`, `groups`, `modelTier`, `maxTurns`, `allowTools`, `denyTools`, strict multi-line YAML
+   block lists, explicit `use_skill(...)` body guidance where skills are leveraged, and `## Output Constraints`
+   per `DEC-P30-01`), validated by `scripts/validate_agent.py` (parity-checked with
+   `skills/subagent-creator/scripts/validate_agent.py`), `scripts/tests/test_validate_agent.py`,
+   `scripts/ci-validate-personas.sh`, and `.github/workflows/agent-persona-lint.yml`.
+   ✅ **Resolved in Phase 30 (v1.24.0)**.
 
 ---
 
@@ -180,7 +182,7 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
 ### Skill & Agent Modification Constraints
 
 - **Skill Authoring Standard:** Any modifications to files in `skills/` must conform to `specs/constitution.md` (§1.1) and the canonical templates in `templates/skills/` (retaining the flat `skills/<name>/` directory layout), include all mandatory frontmatter fields (including `uses_subagents: true|false`), include `## ⚠️ Mandatory Rules` (`ask_followup_question` and, when `uses_subagents: true`, bold `spawn_subagent` offload plus `## Subagent Delegation`), maintain `SKILL.md` line bounds (≤ 500 lines), include `## Contents` TOCs in `references/*.md`, and include a `README.md`.
-- **Agent Persona Standard:** Any persona added to `agent_personas/` must be a `.md` file with valid YAML frontmatter, focused description, system prompt, minimal tool list, and structured output schema (`specs/constitution.md` §1.3).
+- **Agent Persona Standard:** Any persona added to `agent_personas/` must be a custom-agent `.md` file conforming to the official IBM Bob schema (`groups:` with multi-line YAML lists, optional `name`/`description`/`modelTier`/`maxTurns`/`allowTools`/`denyTools`, `skill` group + `use_skill(...)` guidance when invoking skills, and `## Output Constraints` per `DEC-P30-01`) with a focused system prompt and structured output schema (`specs/constitution.md` §1.3).
 - **Rule File Standard:** Rule files in `rules/` must carry zero-padded numeric prefixes (`01-` through `04-`), follow strict markdown styling, and avoid duplicate rule identifiers (`specs/constitution.md` §2.5).
 
 ### Platform & Environment Constraints
@@ -192,18 +194,18 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
 
 ## Current Status & Success Criteria
 
-### Operational Status (`v1.23.0`)
+### Operational Status (`v1.24.0`)
 
 | Area | Current Status | Verification Gate |
 |------|----------------|-------------------|
-| **Skills Collection** | 20 validated, template-aligned skills in `skills/` (all `SKILL.md` ≤ 456 lines; `## ⚠️ Mandatory Rules`, `## Subagent Delegation` when `uses_subagents: true`, and `## Contents` TOCs across all 135 `references/*.md` files) | Validated by `scripts/validate-skill.sh` (Checks 1–13, 20/20 pass) and `ci-lint.sh` |
+| **Skills Collection** | 20 validated, template-aligned skills in `skills/` (incl. `subagent-creator`; all `SKILL.md` ≤ 456 lines; `## ⚠️ Mandatory Rules`, `## Subagent Delegation` when `uses_subagents: true`, and `## Contents` TOCs across all 135 `references/*.md` files) | Validated by `scripts/validate-skill.sh` (Checks 1–13, 20/20 pass) and `ci-lint.sh` |
 | **Authoring Templates** | Canonical templates in `templates/skills/` and `templates/modes/`; all 20 skills aligned with flat `skills/<name>/` layout and zero per-skill exemptions (`DEC-P29-02`, `DEC-P29-03`) | Validated by `specs/t29-01-skill-template-audit.md` and `scripts/validate-skill.sh` (Checks 1–13) |
-| **Agent Personas** | 13 headless subagents in `agent_personas/` | Validated by `scripts/validate_agent.py` (13/13 pass) and `ci-validate.sh` |
+| **Agent Personas** | 13 headless custom-agent `.md` files in `agent_personas/` aligned to official Bob `groups:` schema, `skill` + `use_skill(...)` guidance where applicable, and `## Output Constraints` (`DEC-P30-01`) | Validated by `scripts/ci-validate-personas.sh` (parity, Bob schema 13/13 pass, `use_skill()` check), `test_validate_agent.py` (21/21 pass), and `ci-validate.sh` |
 | **Custom Mode** | `modes/sdd-workflower.yaml` with 10 tool groups | Validated by custom mode schema tests and installer merge checks |
 | **Rule Files** | 4 ordered files in `rules/` (`01-` to `04-`); `modes/sdd-workflower.yaml` references the numbered filenames | Verified lexical load order and reference integrity |
 | **Installers** | `install.sh` and `install.ps1` with flags (`--version`, `--clean`, `--dry-run`) | Validated across 14 test matrices |
-| **CI Automation** | Full GitHub Actions workflows (`ci-lint`, `ci-validate`, `ci-validate-openers`) | Verified green across all 20 skills and 13 personas |
-| **Documentation & Scaffolding** | Complete `docs/`, `specs/`, and 6 scoped `AGENTS.md` files synchronized at `v1.23.0` | Synchronized at `v1.23.0` |
+| **CI Automation** | Full GitHub Actions workflows (`ci-lint`, `ci-validate`, `ci-validate-openers`, `ci-validate-personas`, `agent-persona-lint.yml`) | Verified green across all 20 skills and 13 personas |
+| **Documentation & Scaffolding** | Complete `docs/`, `specs/`, and scoped `AGENTS.md` files synchronized for `v1.24.0` | Synchronized for `v1.24.0` (`T30-12`–`T30-13`) |
 
 ---
 
@@ -229,3 +231,4 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
 - **Phase 28 baseline**: Numeric rule file ordering (`01-`…`04-`), `uses_subagents` boolean metadata across all 17 skills, CI canonical opener enforcement, full skill `README.md` coverage, installer redesign with dynamic discovery and flags, and scoped `AGENT.md` scaffolding (v1.22.0).
 - **Post-Phase-28 patches**: v1.22.1 (installer and `sdd-populate-tasks` fixes, `external-references/` removed); v1.22.2 (`modes/sdd-workflower.yaml` rule file paths corrected to `01-critical.md` … `04-documentation.md`); post-v1.22.2 `main` additions (`templates/skills/`, `templates/modes/`, `github-cli`, `persona-creator`, `skill-creator`).
 - **Phase 29 (v1.23.0)**: Audited and aligned all 20 skills in `skills/` against `templates/skills/`, standardized `## ⚠️ Mandatory Rules` (`ask_followup_question` and bold mandatory `spawn_subagent` offload) and `## Subagent Delegation`, extracted prose so all 20 `SKILL.md` files are ≤ 456 lines, completed `references/` (`subagent-guide.md`, `companion-skills.md`, `troubleshooting.md`, `file-output.md`, `## Contents` TOCs across 135/135 reference files) and missing skill `README.md`s, extended `scripts/validate-skill.sh` to Checks 1–13, and refreshed governance/architecture documentation for `v1.23.0`.
+- **Phase 30 (v1.24.0)**: Renamed `skills/persona-creator/` to `skills/subagent-creator/` and migrated active repository references; aligned `subagent-creator` and all 13 `agent_personas/*.md` files to the official IBM Bob custom-agent schema (`groups:` across 10 valid tool groups, 7 optional fields, multi-line YAML lists, `skill` group + `use_skill(...)` guidance, and `## Output Constraints` per `DEC-P30-01`); updated and parity-checked `scripts/validate_agent.py` with `scripts/tests/test_validate_agent.py` (21/21 pass), added `scripts/ci-validate-personas.sh` and `.github/workflows/agent-persona-lint.yml`, and refreshed governance/architecture documentation for `v1.24.0`.
