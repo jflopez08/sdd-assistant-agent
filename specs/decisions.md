@@ -3553,3 +3553,45 @@ Relax the legacy hard error on any `:` in `description`. Rely on `yaml.safe_load
 - [x] Decision recorded in specs/decisions.md (T30-03)
 - [ ] validate_agent.py accepts valid YAML descriptions containing colons and warns only on raw unquoted single-line colons (T30-05, T30-09)
 - [ ] Unit tests in scripts/tests/test_validate_agent.py cover quoted/block colons and unquoted colon warnings (T30-09)
+
+---
+
+## DEC-P30-03: Keep `release-qa-reviewer.md` and `sdd-snapshot-agent.md` standalone (no `skill` group)
+
+- **Date:** Phase 30
+- **Status:** Accepted
+- **Scope:** Custom-Agent Personas (`release-qa-reviewer.md`, `sdd-snapshot-agent.md`) & Tool Groups
+- **Related Docs:** [`plan.md`](plan.md), [`tasks.md`](tasks.md) T30-06, T30-08
+
+### Context
+
+During Phase 30 planning, `DEC-NEEDED-P30-03` flagged `agent_personas/release-qa-reviewer.md` and `agent_personas/sdd-snapshot-agent.md` for verification of whether either persona invokes its parent/calling skill (`release-publish`, `github-cli`, or `sdd-rotate-phase`) or depends on skill templates/rules, and therefore whether either should add `skill` to its migrated `groups:` list.
+
+An inspection of both persona definitions alongside `skills/release-publish/SKILL.md` (and `references/subagent-guide.md`), `skills/sdd-rotate-phase/SKILL.md` (and `references/subagent-guide.md`), and `skills/sdd-rotate-phase/templates/` (`notes.md.template`, `phase-snapshot-manifest.md`, `plan-snapshot.md`, `rotation-commit-message.md`) found:
+
+- **`release-qa-reviewer.md`** runs four self-contained shell checks (`git ls-remote --tags origin refs/tags/<VERSION>`, `gh release view <VERSION> --json tagName,publishedAt,url 2>&1`, `grep -m1 '^## \[' CHANGELOG.md`, and `grep -c '<VERSION>'` on `install.sh`/`install.ps1`) using the target `<VERSION>` and project context passed inline by the caller. It never invokes any skill script, template, or reference file. (In addition, `skills/release-publish/SKILL.md` and its `references/subagent-guide.md` currently only delegate to the three `release-preflight-*` personas and do not spawn `release-qa-reviewer`.)
+- **`sdd-snapshot-agent.md`** writes four frozen snapshot files (`plan.md`, `tasks.md`, `validation.md`, `notes.md`) into `specs/phases/phase-<NN>/` from inline content in Mode A (primary — zero file reads) or from root `specs/` files in Mode B (interactive). It never reads or invokes any skill template, script, or reference file; `skills/sdd-rotate-phase` owns `templates/` and handles orchestration, plan trimming, and `CHANGELOG.md` updates on the parent thread.
+
+### Decision
+
+Keep both `release-qa-reviewer.md` and `sdd-snapshot-agent.md` **standalone** without adding `skill` to their `groups:` frontmatter during the Phase 30 migration (T30-08):
+
+- `agent_personas/release-qa-reviewer.md` → multi-line `groups:` containing `read` and `execute` only (no `skill` group, no `use_skill(...)` guidance).
+- `agent_personas/sdd-snapshot-agent.md` → multi-line `groups:` containing `read` and `edit` only (no `skill` group, no `use_skill(...)` guidance).
+
+### Alternatives Considered
+
+- **Add `skill` to `groups:` for `release-qa-reviewer.md` (invoking `release-publish` or `github-cli`)** -- Rejected. The persona executes four fixed, self-contained shell commands on inline caller context and has no need for skill workflows, expanding its tool surface without benefit.
+- **Add `skill` to `groups:` for `sdd-snapshot-agent.md` (invoking `sdd-rotate-phase` templates/rules)** -- Rejected. In its primary Mode A (`spawn_subagent`), the persona performs no reads and writes caller-supplied content directly into `specs/phases/phase-<NN>/`. Template assembly and rotation orchestration belong strictly to the calling `sdd-rotate-phase` skill.
+
+### Consequences
+
+- Both personas migrate in T30-08 with minimal, least-privilege multi-line `groups:` (`[read, execute]` and `[read, edit]`, respectively).
+- Neither persona adds `use_skill(...)` instructions or couples its execution context to parent skill bodies.
+- Parent skills retain ownership of templates (`skills/sdd-rotate-phase/templates/`), workflow orchestration, and post-return verification.
+- Separate note (out of scope for T30-06/T30-08): `skills/release-publish/SKILL.md` and its `references/subagent-guide.md` do not currently reference `release-qa-reviewer`; wiring it into a post-publish verification step can be tracked separately if desired.
+
+### Verification & Exit Gates
+
+- [x] Audited release-qa-reviewer.md, sdd-snapshot-agent.md, and calling skills; decision recorded (T30-06)
+- [ ] release-qa-reviewer.md and sdd-snapshot-agent.md migrated to standalone multi-line groups per DEC-P30-03 (T30-08)
