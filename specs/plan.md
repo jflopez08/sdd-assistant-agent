@@ -770,8 +770,8 @@ bash -n scripts/ci-validate-personas.sh
 - [x] Every custom agent in `agent_personas/` that leverages a skill in `skills/` includes `skill` in `groups:` and explicitly identifies the skill to invoke in its main body.
 - [x] `scripts/validate_agent.py` (and `skills/subagent-creator/scripts/validate_agent.py`) validates the full official Bob custom-agent schema, rejects legacy `tools:`, `model:`, `browser`, reserved names (`explore`, `general`), and inline YAML lists, and passes unit tests.
 - [x] `scripts/ci-validate-personas.sh` exists, is wired into `scripts/ci-test.sh`, and exits 0 across all 13 `agent_personas/*.md` files.
-- [ ] `.github/workflows/agent-persona-lint.yml` exists and runs persona validation on PRs touching `agent_personas/**`, `scripts/`, or `skills/subagent-creator/**`.
-- [ ] `scripts/validate-skill.sh` passes for all 20 skills (including `skills/subagent-creator`); `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, `scripts/ci-validate-openers.sh`, `scripts/ci-validate-personas.sh`, and `scripts/ci-test.sh all` exit 0.
+- [x] `.github/workflows/agent-persona-lint.yml` exists and runs persona validation on PRs touching `agent_personas/**`, `scripts/`, or `skills/subagent-creator/**`.
+- [x] `scripts/validate-skill.sh` passes for all 20 skills (including `skills/subagent-creator`); `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, `scripts/ci-validate-openers.sh`, `scripts/ci-validate-personas.sh`, and `scripts/ci-test.sh all` exit 0.
 - [ ] `AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `rules/04-documentation.md`, `specs/constitution.md`, and `specs/spec-index.md` reflect the post-Phase-30 state.
 - [ ] `VERSION` → `1.24.0`; all 20 `SKILL.md` files synced via `scripts/sync-skill-versions.sh`; `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` updated.
 - [ ] Phase 30 snapshot committed to `specs/phases/phase-30/`.
