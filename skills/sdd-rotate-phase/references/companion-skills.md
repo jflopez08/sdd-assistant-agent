@@ -5,6 +5,14 @@ depends on during phase rotation.
 
 ---
 
+## Contents
+
+- [1 — `git-workflows`](#1--git-workflows)
+- [2 — `github-cli`](#2--github-cli)
+- [Quick-reference table](#quick-reference-table)
+
+---
+
 ## 1 — `git-workflows`
 
 **What it is:** Skill that encodes commit-message conventions, branch-naming rules, and tagging

@@ -4,6 +4,16 @@
 
 ---
 
+## Contents
+
+- [Section 1 — Remote Branch Protection Is the Authoritative Gate](#section-1--remote-branch-protection-is-the-authoritative-gate)
+- [Section 2 — Advisory-Warning Branches](#section-2--advisory-warning-branches)
+- [Section 3 — Branches Safe for Direct Push](#section-3--branches-safe-for-direct-push)
+- [Section 4 — Bypass Guidance](#section-4--bypass-guidance)
+- [Section 5 — Team Convention Notes](#section-5--team-convention-notes)
+
+---
+
 ## Section 1 — Remote Branch Protection Is the Authoritative Gate
 
 Remote branch protection rules are the authoritative gate. The advisory warning surfaced by

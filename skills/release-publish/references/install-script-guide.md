@@ -6,6 +6,16 @@ and per-project-type adaptation guidance.
 
 ---
 
+## Contents
+
+- [Placement Rule](#placement-rule)
+- [Two Canonical Installer Patterns](#two-canonical-installer-patterns)
+- [Per-Project-Type Adaptation Table](#per-project-type-adaptation-table)
+- [When No Install Scripts Exist](#when-no-install-scripts-exist)
+- [Authentication Notes](#authentication-notes)
+
+---
+
 ## Placement Rule
 
 **Both `install.sh` and `install.ps1` must always be placed at the repository root.**

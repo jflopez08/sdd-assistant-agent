@@ -9,6 +9,17 @@ list from a `specs/plan.md` phase section.
 
 ---
 
+## Contents
+
+- [What Is a Dependency (in the populate-tasks context)?](#what-is-a-dependency-in-the-populate-tasks-context)
+- [Dependency-Order Algorithm](#dependency-order-algorithm)
+- [Worked Example A — Two Deliverables, Linear Chain](#worked-example-a--two-deliverables-linear-chain)
+- [Worked Example B — Diamond Dependency](#worked-example-b--diamond-dependency)
+- [Populate-Tasks-Specific Notes](#populate-tasks-specific-notes)
+- [Summary](#summary)
+
+---
+
 ## What Is a Dependency (in the populate-tasks context)?
 
 When translating a `plan.md` phase section into tasks, a dependency exists when:

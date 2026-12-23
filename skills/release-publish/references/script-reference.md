@@ -6,6 +6,14 @@ post-release cleanup behavior specific to this repository.
 
 ---
 
+## Contents
+
+- [Execution Path Decision Tree](#execution-path-decision-tree)
+- [Scripts](#scripts)
+- [Project-Type Adaptation Table](#project-type-adaptation-table)
+
+---
+
 ## Execution Path Decision Tree
 
 The publish phase has two paths: the **automated path** via `release.sh`, and the

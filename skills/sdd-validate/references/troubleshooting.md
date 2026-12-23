@@ -5,6 +5,17 @@ remediation paths for each.
 
 ---
 
+## Contents
+
+- [Failure Mode 1 — `constitution.md` Not Found](#failure-mode-1--constitutionmd-not-found)
+- [Failure Mode 2 — Unknown Document Type](#failure-mode-2--unknown-document-type)
+- [Failure Mode 3 — Rule-Match False Positive](#failure-mode-3--rule-match-false-positive)
+- [Failure Mode 4 — Partial `specs/` Folder (Missing Documents)](#failure-mode-4--partial-specs-folder-missing-documents)
+- [Failure Mode 5 — Validation Run on a Snapshot Folder Instead of Root](#failure-mode-5--validation-run-on-a-snapshot-folder-instead-of-root)
+- [See Also](#see-also)
+
+---
+
 ## Failure Mode 1 — `constitution.md` Not Found
 
 ### Symptom

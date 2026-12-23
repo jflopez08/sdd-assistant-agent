@@ -8,7 +8,7 @@ This platform file provides guidance for AI assistants without subagent/parallel
 - [When to Use This Platform](#when-to-use-this-platform)
 - [Workspace Setup](#workspace-setup)
 - [Testing Workflow Adaptations](#testing-workflow-adaptations)
-  - [Baseline Contamination Warning](#️-baseline-contamination-warning)
+  - [Baseline Contamination Warning](#baseline-contamination-warning)
   - [Running Test Cases Manually](#running-test-cases-manually)
   - [Presenting Results](#presenting-results)
   - [Grading](#grading)

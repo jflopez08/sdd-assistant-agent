@@ -5,17 +5,17 @@ TypeVar and generics, overload signatures, and `typing_extensions` backward-comp
 
 ---
 
-## Table of contents
+## Contents
 
-1. [Basic annotations](#1--basic-annotations)
-2. [Protocol — structural subtyping](#2--protocol--structural-subtyping)
-3. [TypeVar — generic functions and classes](#3--typevar--generic-functions-and-classes)
-4. [ParamSpec and Concatenate — higher-order functions](#4--paramspec-and-concatenate--higher-order-functions)
-5. [overload — multiple call signatures](#5--overload--multiple-call-signatures)
-6. [TypedDict — typed dictionaries](#6--typeddict--typed-dictionaries)
-7. [Literal, Final, and ClassVar](#7--literal-final-and-classvar)
-8. [typing_extensions backward-compatibility guide](#8--typing_extensions-backward-compatibility-guide)
-9. [Quick reference — when to use which construct](#9--quick-reference--when-to-use-which-construct)
+- [1 — Basic annotations](#1--basic-annotations)
+- [2 — Protocol — structural subtyping](#2--protocol--structural-subtyping)
+- [3 — TypeVar — generic functions and classes](#3--typevar--generic-functions-and-classes)
+- [4 — ParamSpec and Concatenate — higher-order functions](#4--paramspec-and-concatenate--higher-order-functions)
+- [5 — overload — multiple call signatures](#5--overload--multiple-call-signatures)
+- [6 — TypedDict — typed dictionaries](#6--typeddict--typed-dictionaries)
+- [7 — Literal, Final, and ClassVar](#7--literal-final-and-classvar)
+- [8 — `typing_extensions` backward-compatibility guide](#8--typing_extensions-backward-compatibility-guide)
+- [9 — Quick reference — when to use which construct](#9--quick-reference--when-to-use-which-construct)
 
 ---
 

@@ -5,6 +5,17 @@ cause, and resolution.
 
 ---
 
+## Contents
+
+- [1. Rebase conflicts during Phase 3 rebase](#1-rebase-conflicts-during-phase-3-rebase)
+- [2. `--force-with-lease` rejection (remote diverged)](#2---force-with-lease-rejection-remote-diverged)
+- [3. `gh` CLI unavailable — PR create/merge blocked](#3-gh-cli-unavailable--pr-createmerge-blocked)
+- [4. Local branch already deleted before Step 6 cleanup](#4-local-branch-already-deleted-before-step-6-cleanup)
+- [5. PR not found by `gh pr view`](#5-pr-not-found-by-gh-pr-view)
+- [6. GitHub Enterprise records PR as closed vs. merged](#6-github-enterprise-records-pr-as-closed-vs-merged)
+
+---
+
 ## 1. Rebase conflicts during Phase 3 rebase
 
 **Symptom**

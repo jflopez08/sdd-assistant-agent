@@ -6,6 +6,13 @@ that arise during or after drafting a new phase section.
 
 ---
 
+## Contents
+
+- [git-workflows](#git-workflows)
+- [github-cli](#github-cli)
+
+---
+
 ## git-workflows
 
 **Type:** Skill  

@@ -2,6 +2,13 @@
 
 Choose a merge method that preserves the history the repository needs while keeping the target branch safe and understandable. Confirm the pull request is approved and its required checks pass before applying any strategy.
 
+## Contents
+
+- [Rebase, merge, and squash](#rebase-merge-and-squash)
+- [Safe force updates](#safe-force-updates)
+- [GitHub Enterprise merge semantics](#github-enterprise-merge-semantics)
+- [Manual fallback when `gh` is unavailable](#manual-fallback-when-gh-is-unavailable)
+
 ## Rebase, merge, and squash
 
 ### Rebase

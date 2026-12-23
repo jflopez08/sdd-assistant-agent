@@ -5,6 +5,15 @@ remediation actions for each.
 
 ---
 
+## Contents
+
+- [Failure Mode 1 — `plan.md` Not Found](#failure-mode-1--planmd-not-found)
+- [Failure Mode 2 — Current Phase Exit Criteria Incomplete](#failure-mode-2--current-phase-exit-criteria-incomplete)
+- [Failure Mode 3 — Deferred Tasks Missing from Next Phase](#failure-mode-3--deferred-tasks-missing-from-next-phase)
+- [Failure Mode 4 — Conflicting Version Numbers Between `plan.md` and `VERSION` File](#failure-mode-4--conflicting-version-numbers-between-planmd-and-version-file)
+
+---
+
 ## Failure Mode 1 — `plan.md` Not Found
 
 **Symptom:** `read_file` on `specs/plan.md` returns an error or the skill cannot locate the file.

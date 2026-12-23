@@ -5,13 +5,14 @@ and cleanup patterns.
 
 ---
 
-## Table of Contents
+## Contents
 
-1. [Naming Conventions](#naming-conventions)
-2. [Trunk-Based Development vs. GitFlow](#trunk-based-development-vs-gitflow)
-3. [Branch Lifetime Policies](#branch-lifetime-policies)
-4. [Stale-Branch Detection](#stale-branch-detection)
-5. [Local and Remote Cleanup Patterns](#local-and-remote-cleanup-patterns)
+- [Naming Conventions](#naming-conventions)
+- [Trunk-Based Development vs. GitFlow](#trunk-based-development-vs-gitflow)
+- [Branch Lifetime Policies](#branch-lifetime-policies)
+- [Stale-Branch Detection](#stale-branch-detection)
+- [Local and Remote Cleanup Patterns](#local-and-remote-cleanup-patterns)
+- [Quick Reference](#quick-reference)
 
 ---
 

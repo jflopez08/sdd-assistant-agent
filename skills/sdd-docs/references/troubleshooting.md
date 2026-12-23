@@ -5,6 +5,17 @@ and remediation actions for each.
 
 ---
 
+## Contents
+
+- [Failure Mode 1 — Missing `specs/` Folder](#failure-mode-1--missing-specs-folder)
+- [Failure Mode 2 — `constitution.md` Not Found](#failure-mode-2--constitutionmd-not-found)
+- [Failure Mode 3 — Circular Task Dependency Detected](#failure-mode-3--circular-task-dependency-detected)
+- [Failure Mode 4 — `plan.md` Phase Section Incomplete](#failure-mode-4--planmd-phase-section-incomplete)
+- [Failure Mode 5 — Rotation Attempted Before Snapshot](#failure-mode-5--rotation-attempted-before-snapshot)
+- [See Also](#see-also)
+
+---
+
 ## Failure Mode 1 — Missing `specs/` Folder
 
 **Symptom**

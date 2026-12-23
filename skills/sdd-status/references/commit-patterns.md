@@ -4,6 +4,16 @@ Reference for generating conventional commit messages during SDD status updates.
 
 ---
 
+## Contents
+
+- [Conventional Commit Format](#conventional-commit-format)
+- [Scope Examples per SDD Workstream](#scope-examples-per-sdd-workstream)
+- [feat vs docs vs chore](#feat-vs-docs-vs-chore)
+- [Multi-Scope Commits](#multi-scope-commits)
+- [Status Commit vs Task Commit](#status-commit-vs-task-commit)
+
+---
+
 ## Conventional Commit Format
 
 ```

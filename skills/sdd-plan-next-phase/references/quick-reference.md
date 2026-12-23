@@ -4,6 +4,19 @@ Checklists and templates used during the SDD Plan Next Phase workflow.
 
 ---
 
+## Contents
+
+- [Pre-Planning Checklist](#pre-planning-checklist)
+- [Canonical Phase Section Template](#canonical-phase-section-template)
+- [Five Required Subsections](#five-required-subsections)
+- [Carry-Forward Reference Format](#carry-forward-reference-format)
+- [Naming Guidelines](#naming-guidelines)
+- [Workstream Grouping Rules](#workstream-grouping-rules)
+- [Insertion Point in specs/plan.md](#insertion-point-in-specsplanmd)
+- [Step Summary](#step-summary)
+
+---
+
 ## Pre-Planning Checklist
 
 Before drafting the Phase N+1 section, confirm all of the following:

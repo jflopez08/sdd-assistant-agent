@@ -6,6 +6,20 @@ serves, and a concrete invocation pattern.
 
 ---
 
+## Contents
+
+- [Overview](#overview)
+- [1. `git-workflows`](#1-git-workflows)
+- [2. `github-cli`](#2-github-cli)
+- [3. `qa-go`](#3-qa-go)
+- [4. `qa-rust`](#4-qa-rust)
+- [5. `qa-python`](#5-qa-python)
+- [6. `release-prepare`](#6-release-prepare)
+- [7. `release-publish`](#7-release-publish)
+- [Selecting the Right Companion](#selecting-the-right-companion)
+
+---
+
 ## Overview
 
 | Skill | Phase | Primary purpose |

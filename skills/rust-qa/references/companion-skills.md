@@ -5,6 +5,16 @@ describes when the companion is relevant and provides example invocation pattern
 
 ---
 
+## Contents
+
+- [`task-verify`](#task-verify)
+- [`task-implement`](#task-implement)
+- [`task-commit`](#task-commit)
+- [`task-merge`](#task-merge)
+- [Quick Reference](#quick-reference)
+
+---
+
 ## `task-verify`
 
 **Purpose:** Orchestrates the full task verification pipeline, including running the test suite

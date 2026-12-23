@@ -2,6 +2,12 @@
 
 This directory contains detailed command references for GitHub CLI operations. These files are loaded on-demand when you need specific command details.
 
+## Contents
+
+- [Available References](#available-references)
+- [How to Use](#how-to-use)
+- [Quick Command Lookup](#quick-command-lookup)
+
 ## Available References
 
 ### Core Operations

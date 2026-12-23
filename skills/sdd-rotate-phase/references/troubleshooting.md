@@ -5,6 +5,19 @@ symptoms, likely cause, safe remediation, and a verification check.
 
 ---
 
+## Contents
+
+- [1 — Snapshot Folder Already Exists](#1--snapshot-folder-already-exists)
+- [2 — Root `tasks.md` Not Yet Completed](#2--root-tasksmd-not-yet-completed)
+- [3 — Exit Criteria Unchecked Before Rotation](#3--exit-criteria-unchecked-before-rotation)
+- [4 — `plan.md` Phase Status Not Updated](#4--planmd-phase-status-not-updated)
+- [5 — `VERSION` File Not Incremented](#5--version-file-not-incremented)
+- [6 — Root `plan.md` Not Trimmed (Completed Detail Section Still Present)](#6--root-planmd-not-trimmed-completed-detail-section-still-present)
+- [Quick Reference Table](#quick-reference-table)
+- [General Debugging Tips](#general-debugging-tips)
+
+---
+
 ## 1 — Snapshot Folder Already Exists
 
 ### Symptoms

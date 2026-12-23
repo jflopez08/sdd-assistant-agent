@@ -5,16 +5,16 @@ GitHub Actions and GitLab CI templates for `pytest`, `ruff check`, `ruff format 
 
 ---
 
-## Table of contents
+## Contents
 
-1. [GitHub Actions — single-version workflow](#1--github-actions--single-version-workflow)
-2. [GitHub Actions — matrix strategy (multiple Python versions)](#2--github-actions--matrix-strategy-multiple-python-versions)
-3. [GitHub Actions — reusable workflow](#3--github-actions--reusable-workflow)
-4. [GitLab CI — single-version pipeline](#4--gitlab-ci--single-version-pipeline)
-5. [GitLab CI — matrix strategy (parallel jobs)](#5--gitlab-ci--matrix-strategy-parallel-jobs)
-6. [Job ordering and dependency patterns](#6--job-ordering-and-dependency-patterns)
-7. [Caching strategies](#7--caching-strategies)
-8. [Quick reference — command flags](#8--quick-reference--command-flags)
+- [1 — GitHub Actions — single-version workflow](#1--github-actions--single-version-workflow)
+- [2 — GitHub Actions — matrix strategy (multiple Python versions)](#2--github-actions--matrix-strategy-multiple-python-versions)
+- [3 — GitHub Actions — reusable workflow](#3--github-actions--reusable-workflow)
+- [4 — GitLab CI — single-version pipeline](#4--gitlab-ci--single-version-pipeline)
+- [5 — GitLab CI — matrix strategy (parallel jobs)](#5--gitlab-ci--matrix-strategy-parallel-jobs)
+- [6 — Job ordering and dependency patterns](#6--job-ordering-and-dependency-patterns)
+- [7 — Caching strategies](#7--caching-strategies)
+- [8 — Quick reference — command flags](#8--quick-reference--command-flags)
 
 ---
 

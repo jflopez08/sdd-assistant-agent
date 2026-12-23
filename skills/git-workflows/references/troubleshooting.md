@@ -4,14 +4,15 @@ A practical guide to diagnosing and recovering from common Git failure modes wit
 
 ---
 
-## Table of Contents
+## Contents
 
-1. [Detached HEAD Recovery](#detached-head-recovery)
-2. [Undoing Commits (`--soft`, `--mixed`, `--hard`)](#undoing-commits---soft---mixed---hard)
-3. [Reflog-Based Branch and Commit Recovery](#reflog-based-branch-and-commit-recovery)
-4. [Conflict Resolution (Rebase and Merge)](#conflict-resolution-rebase-and-merge)
-5. [Lost Stash Recovery](#lost-stash-recovery)
-6. [Submodule Sync and Troubleshooting](#submodule-sync-and-troubleshooting)
+- [Detached HEAD Recovery](#detached-head-recovery)
+- [Undoing Commits (`--soft`, `--mixed`, `--hard`)](#undoing-commits---soft---mixed---hard)
+- [Reflog-Based Branch and Commit Recovery](#reflog-based-branch-and-commit-recovery)
+- [Conflict Resolution (Rebase and Merge)](#conflict-resolution-rebase-and-merge)
+- [Lost Stash Recovery](#lost-stash-recovery)
+- [Submodule Sync and Troubleshooting](#submodule-sync-and-troubleshooting)
+- [Quick Reference Summary Table](#quick-reference-summary-table)
 
 ---
 

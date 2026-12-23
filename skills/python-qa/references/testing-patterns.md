@@ -5,6 +5,18 @@ mock patterns, async testing, and snapshot testing.
 
 ---
 
+## Contents
+
+- [1 — Parametrized Tests](#1--parametrized-tests)
+- [2 — Fixture Scopes](#2--fixture-scopes)
+- [3 — Mock Patterns](#3--mock-patterns)
+- [4 — Async Testing](#4--async-testing)
+- [5 — Snapshot Testing](#5--snapshot-testing)
+- [Cross-pattern example — combining parametrize, fixtures, and mocks](#cross-pattern-example--combining-parametrize-fixtures-and-mocks)
+- [Quick reference — when to use which pattern](#quick-reference--when-to-use-which-pattern)
+
+---
+
 ## 1 — Parametrized Tests
 
 Parametrize a test to run the same logic against multiple inputs without duplicating code.

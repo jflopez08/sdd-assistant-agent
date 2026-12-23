@@ -6,6 +6,15 @@ the user to intervene.
 
 ---
 
+## Contents
+
+- [Detection Heuristics](#detection-heuristics)
+- [Fallback Order When Multiple Toolchains Are Present](#fallback-order-when-multiple-toolchains-are-present)
+- [Ambiguity Reporting](#ambiguity-reporting)
+- [Quick-Reference Checklist](#quick-reference-checklist)
+
+---
+
 ## Detection Heuristics
 
 ### Go

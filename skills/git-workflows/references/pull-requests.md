@@ -5,15 +5,16 @@ review etiquette, force-push safety, merge strategy trade-offs, draft PRs, and p
 
 ---
 
-## Table of Contents
+## Contents
 
-1. [PR Title Format](#pr-title-format)
-2. [Description Templates](#description-templates)
-3. [Draft Pull Requests](#draft-pull-requests)
-4. [Review Etiquette](#review-etiquette)
-5. [`--force-with-lease` vs `--force`](#--force-with-lease-vs---force)
-6. [Merge Strategy Trade-offs](#merge-strategy-trade-offs)
-7. [Post-Merge Cleanup](#post-merge-cleanup)
+- [PR Title Format](#pr-title-format)
+- [Description Templates](#description-templates)
+- [Draft Pull Requests](#draft-pull-requests)
+- [Review Etiquette](#review-etiquette)
+- [`--force-with-lease` vs `--force`](#--force-with-lease-vs---force)
+- [Merge Strategy Trade-offs](#merge-strategy-trade-offs)
+- [Post-Merge Cleanup](#post-merge-cleanup)
+- [Quick Reference](#quick-reference)
 
 ---
 

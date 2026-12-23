@@ -6,13 +6,13 @@ and how the result adapts subsequent pipeline steps.
 
 ---
 
-## Table of contents
+## Contents
 
-1. [Detection signals by project type](#detection-signals-by-project-type)
-2. [Detection algorithm](#detection-algorithm)
-3. [Adaptation table](#adaptation-table)
-4. [Version file priority rules](#version-file-priority-rules)
-5. [Fallback for unknown/mixed projects](#fallback-for-unknownmixed-projects)
+- [Detection signals by project type](#detection-signals-by-project-type)
+- [Detection algorithm](#detection-algorithm)
+- [Adaptation table](#adaptation-table)
+- [Version file priority rules](#version-file-priority-rules)
+- [Fallback for unknown/mixed projects](#fallback-for-unknownmixed-projects)
 
 ---
 

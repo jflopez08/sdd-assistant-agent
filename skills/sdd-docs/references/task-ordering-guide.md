@@ -5,6 +5,16 @@ Authoritative reference for the dependency-order rule applied when generating or
 
 ---
 
+## Contents
+
+- [What Is a Dependency?](#what-is-a-dependency)
+- [Ordering Algorithm — Leveled BFS](#ordering-algorithm--leveled-bfs)
+- [Before / After Reordering Example](#before--after-reordering-example)
+- [Edge Cases](#edge-cases)
+- [Summary](#summary)
+
+---
+
 ## What Is a Dependency?
 
 A **dependency** is an explicit reference in the `Deps` column of the `specs/tasks.md` task table.

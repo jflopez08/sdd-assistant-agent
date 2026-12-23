@@ -9,6 +9,20 @@
 
 ---
 
+## Contents
+
+- [Section 1 — Commit Types](#section-1--commit-types)
+- [Section 2 — Scope Syntax](#section-2--scope-syntax)
+- [Section 3 — Breaking Change Syntax](#section-3--breaking-change-syntax)
+- [Section 4 — Subject Line Rules](#section-4--subject-line-rules)
+- [Section 5 — Body Rules](#section-5--body-rules)
+- [Section 6 — Footer Rules](#section-6--footer-rules)
+- [Section 7 — Full Format Summary](#section-7--full-format-summary)
+- [Section 8 — Annotated Examples](#section-8--annotated-examples)
+- [Section 9 — Canonical Type List and Validator Alignment](#section-9--canonical-type-list-and-validator-alignment)
+
+---
+
 ## Section 1 — Commit Types
 
 Every conventional commit message begins with a type that describes the nature of the change.

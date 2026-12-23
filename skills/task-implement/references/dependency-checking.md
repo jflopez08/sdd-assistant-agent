@@ -6,6 +6,16 @@ a blocking dependency is found.
 
 ---
 
+## Contents
+
+- [1. Reading the `Depends on:` Field](#1-reading-the-depends-on-field)
+- [2. Locating Predecessor Tasks in `tasks.md`](#2-locating-predecessor-tasks-in-tasksmd)
+- [3. Detecting an Incomplete Predecessor](#3-detecting-an-incomplete-predecessor)
+- [4. Escalation Paths — What to Do When a Blocking Dependency Is Found](#4-escalation-paths--what-to-do-when-a-blocking-dependency-is-found)
+- [5. Quick-Reference Checklist](#5-quick-reference-checklist)
+
+---
+
 ## 1. Reading the `Depends on:` Field
 
 Every task block in `tasks.md` (or the equivalent spec file) contains a **Depends on:** line

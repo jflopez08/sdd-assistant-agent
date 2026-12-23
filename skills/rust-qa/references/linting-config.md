@@ -10,6 +10,16 @@ and known false-positive workarounds.
 
 ---
 
+## Contents
+
+- [1. `clippy.toml` Reference](#1-clippytoml-reference)
+- [2. `rustfmt.toml` Reference](#2-rustfmttoml-reference)
+- [3. CI Integration](#3-ci-integration)
+- [4. `deny.toml` (cargo-deny)](#4-denytoml-cargo-deny)
+- [5. Quick Reference](#5-quick-reference)
+
+---
+
 ## 1. `clippy.toml` Reference
 
 `clippy.toml` (or `.clippy.toml`) lives at the crate root and configures Clippy's built-in

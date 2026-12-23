@@ -5,6 +5,15 @@ Each entry describes when the companion is relevant and provides example invocat
 
 ---
 
+## Contents
+
+- [`git-workflows`](#git-workflows)
+- [`task-commit`](#task-commit)
+- [`github-cli`](#github-cli)
+- [Quick Reference](#quick-reference)
+
+---
+
 ## `git-workflows`
 
 **Purpose:** Provides Conventional Commits conventions, branch-naming rules, rebase guidance,

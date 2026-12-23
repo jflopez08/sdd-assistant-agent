@@ -5,6 +5,17 @@ to invoke each relative to the SDD lifecycle.
 
 ---
 
+## Contents
+
+- [Core SDD Companion Skills](#core-sdd-companion-skills)
+- [Task Lifecycle Skills](#task-lifecycle-skills)
+- [Release Skills](#release-skills)
+- [Utility Skills](#utility-skills)
+- [SDD Lifecycle → Skill Matrix](#sdd-lifecycle--skill-matrix)
+- [Skill Selection Quick Reference](#skill-selection-quick-reference)
+
+---
+
 ## Core SDD Companion Skills
 
 | Skill | Trigger phrase(s) | When to invoke |

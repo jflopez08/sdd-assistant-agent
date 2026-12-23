@@ -6,17 +6,18 @@ patterns, interactive rebase workflows, and `git log` query recipes.
 
 ---
 
-## Table of Contents
+## Contents
 
-1. [Conventional Commits Overview](#conventional-commits-overview)
-2. [Type Taxonomy](#type-taxonomy)
-3. [Scope Guidelines](#scope-guidelines)
-4. [Subject-Line Rules](#subject-line-rules)
-5. [Body and Footer Conventions](#body-and-footer-conventions)
-6. [git commit --amend Patterns](#git-commit---amend-patterns)
-7. [Multi-Commit Squash Strategies](#multi-commit-squash-strategies)
-8. [Interactive Rebase Workflows](#interactive-rebase-workflows)
-9. [git log Query Recipes](#git-log-query-recipes)
+- [Conventional Commits Overview](#conventional-commits-overview)
+- [Type Taxonomy](#type-taxonomy)
+- [Scope Guidelines](#scope-guidelines)
+- [Subject-Line Rules](#subject-line-rules)
+- [Body and Footer Conventions](#body-and-footer-conventions)
+- [git commit --amend Patterns](#git-commit---amend-patterns)
+- [Multi-Commit Squash Strategies](#multi-commit-squash-strategies)
+- [Interactive Rebase Workflows](#interactive-rebase-workflows)
+- [git log Query Recipes](#git-log-query-recipes)
+- [Quick Reference](#quick-reference)
 
 ---
 

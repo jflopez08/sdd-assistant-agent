@@ -7,6 +7,16 @@ authoritative pipeline templates.
 
 ---
 
+## Contents
+
+- [Parameters](#parameters)
+- [1. GitHub Actions](#1-github-actions)
+- [2. GitLab CI](#2-gitlab-ci)
+- [3. Quick-reference: common `go test` flags](#3-quick-reference-common-go-test-flags)
+- [4. Caching strategy cheat sheet](#4-caching-strategy-cheat-sheet)
+
+---
+
 ## Parameters
 
 All snippets use two placeholder values — substitute them before committing:
