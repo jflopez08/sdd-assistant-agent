@@ -1,0 +1,42 @@
+name: Agent Persona Lint
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "agent_personas/**"
+      - "scripts/validate_agent.py"
+      - "scripts/ci-validate-personas.sh"
+      - "scripts/tests/test_validate_agent.py"
+      - "skills/subagent-creator/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Run agent persona validation
+        run: ./scripts/ci-validate-personas.sh
+
+      - name: Run validate_agent.py unit tests
+        run: |
+          set -euo pipefail
+          VENV_DIR="$(mktemp -d)"
+          trap 'rm -rf "${VENV_DIR}"' EXIT
+          python3 -m venv --system-site-packages "${VENV_DIR}"
+          if ! "${VENV_DIR}/bin/python3" -c "import yaml" >/dev/null 2>&1; then
+            "${VENV_DIR}/bin/pip" install --quiet pyyaml
+          fi
+          "${VENV_DIR}/bin/python3" -m unittest discover -s scripts/tests -p "test_validate_agent.py" -v
