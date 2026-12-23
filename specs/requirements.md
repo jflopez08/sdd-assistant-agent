@@ -48,6 +48,14 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
    full `README.md` coverage across all 20 skills, and the ≤ 500-line `SKILL.md` budget.
    ✅ **Resolved in Phase 29 (v1.23.0)**.
 
+8. **Official Bob Custom Agent Alignment & Persona CI Validation** — `skills/persona-creator/` and all 13
+   `agent_personas/*.md` files currently use legacy `tools:` frontmatter and omit documented Bob custom-agent
+   fields (`groups:` with all 10 tool groups including `skill`, `modelTier`, `maxTurns`, `allowTools`, `denyTools`,
+   strict multi-line YAML lists, and `## Output Constraints`), and no GitHub Actions workflow validates
+   `agent_personas/*.md` on PRs. 🔄 **Planned for Phase 30 (v1.24.0)** — rename `persona-creator` →
+   `subagent-creator`, align all 13 personas (adding `skill` + explicit `use_skill(...)` body guidance where
+   skills are leveraged), update `scripts/validate_agent.py`, and add `.github/workflows/agent-persona-lint.yml`.
+
 ---
 
 ## Users & Personas
@@ -95,7 +103,7 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
 7. **CI Quality Gates & Template Alignment** — Enforce metadata completeness, YAML frontmatter syntax, `uses_subagents` consistency, canonical
    subagent openers, `templates/skills/` mandatory rules (`ask_followup_question` and `spawn_subagent` delegation), `references/` `## Contents` TOCs, changelog formatting, and evaluation suites on every PR and commit.
 
-8. **Scoped Repository Scaffolding** — Provide contextual `AGENT.md` files at repository root and throughout subdirectories
+8. **Scoped Repository Scaffolding** — Provide contextual `AGENTS.md` files at repository root and throughout subdirectories
    (`specs/`, `rules/`, `agent_personas/`, `skills/`, `scripts/`) to orient agents working in those scopes.
 
 ### Non-Functional Goals
@@ -195,7 +203,7 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
 | **Rule Files** | 4 ordered files in `rules/` (`01-` to `04-`); `modes/sdd-workflower.yaml` references the numbered filenames | Verified lexical load order and reference integrity |
 | **Installers** | `install.sh` and `install.ps1` with flags (`--version`, `--clean`, `--dry-run`) | Validated across 14 test matrices |
 | **CI Automation** | Full GitHub Actions workflows (`ci-lint`, `ci-validate`, `ci-validate-openers`) | Verified green across all 20 skills and 13 personas |
-| **Documentation & Scaffolding** | Complete `docs/`, `specs/`, and 6 scoped `AGENT.md` files synchronized at `v1.23.0` | Synchronized at `v1.23.0` |
+| **Documentation & Scaffolding** | Complete `docs/`, `specs/`, and 6 scoped `AGENTS.md` files synchronized at `v1.23.0` | Synchronized at `v1.23.0` |
 
 ---
 

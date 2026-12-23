@@ -1,7 +1,7 @@
 # SDD Workflow Skills — Risk Register
 
-**Version:** 1.6 (Phase 29 close — v1.23.0)
-**Scope:** Phases 1–29 — Skill Metadata, Tooling, Mode Orchestration & Skill Template Alignment
+**Version:** 1.7 (Phase 30 baseline — v1.24.0 target)
+**Scope:** Phases 1–30 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment & Bob Custom Agent Alignment
 **Review cycle:** At each phase boundary, or after any release incident.
 
 > Cross-reference: [`plan.md` — Risks & Tradeoffs](plan.md#risks--tradeoffs) contains
@@ -59,6 +59,12 @@
 | [R-21](#r-21-blind-template-restructuring-degrades-external-origin-skills) | Blind template restructuring degrades workflows in external-origin skills (`persona-creator`, `skill-creator`, `github-cli`) | M | M | 🟢 Mitigated | T29-02 confirmation gate (`DEC-P29-02`) selects full vs. targeted alignment per skill | [V-R21](#validation-gate-v-r21) |
 | [R-22](#r-22-upstream-template-placeholders-or-tiered-paths-leak-into-skills) | Upstream `support-troubleshooter-agent` personas or tiered `skills/<tier>/` paths leak from `templates/skills/` into `skills/` | H | M | 🟢 Mitigated | T29-06 portability grep checks and T29-08 / T29-12 `ci-validate-openers.sh` enforcement | [V-R22](#validation-gate-v-r22) |
 | [R-23](#r-23-subagent-guidemd-opener-or-referencesmd-toc-anchor-regressions) | Bulk edits to `references/subagent-guide.md` and `references/*.md` `## Contents` TOCs introduce opener failures or broken anchors | M | M | 🟢 Mitigated | T29-08 runs `ci-validate-openers.sh` per batch; T29-09 verifies `#anchor` targets mechanically | [V-R23](#validation-gate-v-r23) |
+| [R-24](#r-24-dangling-persona-creator-references-after-rename-to-subagent-creator) | Renaming `skills/persona-creator` → `skills/subagent-creator` leaves dangling references in skills, rules, `AGENTS.md`, or `specs/constitution.md` | M | M | 🟡 Monitored | T30-01/T30-02 run repo-wide exclusion grep; T30-12 updates all scoped `AGENTS.md` files in same PR | [V-R24](#validation-gate-v-r24) |
+| [R-25](#r-25-inline-yaml-lists-silently-ignored-by-bob-at-runtime) | Inline YAML lists (`groups: [read]`) slip into `agent_personas/*.md` or `subagent-creator` examples and are silently ignored by Bob at runtime | H | M | 🟡 Monitored | T30-05/T30-09 enforce raw-text block-list detection in `validate_agent.py` with unit tests | [V-R25](#validation-gate-v-r25) |
+| [R-26](#r-26-drift-between-scriptsvalidate_agentpy-and-skillssubagent-creatorscriptsvalidate_agentpy) | Drift between `scripts/validate_agent.py` and `skills/subagent-creator/scripts/validate_agent.py` | M | M | 🟡 Monitored | T30-09 synchronizes both copies; T30-10 enforces diff parity in `scripts/ci-validate-personas.sh` | [V-R26](#validation-gate-v-r26) |
+| [R-27](#r-27-expanding-skillssubagent-creatorskillmd-exceeds-500-line-cap) | Expanding `skills/subagent-creator/SKILL.md` with all 10 groups, 7 frontmatter fields, and full tool catalogue exceeds the 500-line cap | H | H | 🟡 Monitored | T30-04 keeps `SKILL.md` concise and places exhaustive `groups`/`allowTools`/`denyTools` tables in `references/tooling-and-evals.md` | [V-R27](#validation-gate-v-r27) |
+| [R-28](#r-28-stale-bobskillspersona-creator-left-on-user-machines-after-upgrade) | Existing users with `~/.bob/skills/persona-creator/` installed retain a stale copy alongside `subagent-creator` after upgrading to `v1.24.0` | L | M | 🟡 Monitored | T30-14 documents rename and manual cleanup note in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` | [V-R28](#validation-gate-v-r28) |
+| [R-29](#r-29-overly-strict-allowtools--denytools-validation-rejects-mcp-server-tool-names) | Overly strict `allowTools` / `denyTools` validation rejects valid MCP server tool names | M | M | 🟡 Monitored | T30-05/T30-09 validate built-in names against `core-concepts/tools` and allow MCP tool names when `mcp` is in `groups` | [V-R29](#validation-gate-v-r29) |
 
 ---
 
@@ -570,3 +576,99 @@
 |-------|----------|--------|----------|
 | `scripts/ci-validate-openers.sh` exits 0 after `subagent-guide.md` alignment | Exit 0 | ✅ PASS | `ci-validate-openers.sh` exits 0 (`T29-08`, `T29-12`). |
 | All `## Contents` links in `skills/*/references/*.md` resolve to valid headings | Zero broken anchors reported | ✅ PASS | 135/135 `skills/*/references/*.md` contain `^## Contents` with 0 broken `#anchor` links (`T29-09`, `T29-10`). |
+
+---
+
+### R-24: Dangling `persona-creator` references after rename to `subagent-creator`
+
+- **Severity:** M | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** Renaming `skills/persona-creator/` to `skills/subagent-creator/` affects references across root and scoped `AGENTS.md` files, `README.md`, `docs/ARCHITECTURE.md`, `rules/04-documentation.md`, companion skills (`skill-creator`, `sdd-plan-next-phase`, `sdd-rotate-phase`), and `specs/constitution.md`. Missing any active reference breaks governance and onboarding consistency.
+- **Mitigation:** `T30-01` and `T30-02` run a repo-wide exclusion grep (`--exclude-dir=.git --exclude-dir=phases --exclude="CHANGELOG.md" --exclude="decisions.md" --exclude="plan.md" --exclude="RELEASE_NOTES.md"`) verifying zero active `persona-creator` hits, and `T30-12` updates all affected `AGENTS.md` files in the same PR per `constitution.md` §9.
+- **Residual risk:** Low; frozen snapshots under `specs/phases/` intentionally retain historical names (`ASSUMPTION-P30-04`).
+- **Introduced:** Phase 30 (maps to `R-P30-01` in `specs/plan.md`)
+
+#### Validation Gate V-R24
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| Zero active `persona-creator` references across repo | Exclusion grep returns empty | ⬜ PENDING | |
+
+---
+
+### R-25: Inline YAML lists silently ignored by Bob at runtime
+
+- **Severity:** H | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** Official IBM Bob documentation specifies that `groups`, `allowTools`, and `denyTools` must use multi-line YAML block lists (one `- item` per line). Inline YAML arrays (e.g. `groups: [read]`) are valid YAML to `yaml.safe_load` but are silently ignored by Bob at runtime, causing the agent to fall back to default groups (`read`, `edit`, `execute`).
+- **Mitigation:** `T30-05` and `T30-09` enforce raw-text block-list detection in `validate_agent.py` before YAML parsing, and `scripts/tests/test_validate_agent.py` includes negative unit tests for inline lists in `groups`, `allowTools`, and `denyTools`.
+- **Residual risk:** Low once enforced in `.github/workflows/agent-persona-lint.yml` (`T30-11`).
+- **Introduced:** Phase 30 (maps to `R-P30-02` in `specs/plan.md`)
+
+#### Validation Gate V-R25
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `validate_agent.py` rejects inline YAML lists in `groups`, `allowTools`, `denyTools` | Unit tests in `test_validate_agent.py` pass | ⬜ PENDING | |
+
+---
+
+### R-26: Drift between `scripts/validate_agent.py` and `skills/subagent-creator/scripts/validate_agent.py`
+
+- **Severity:** M | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** Both `scripts/validate_agent.py` (used by repo CI) and `skills/subagent-creator/scripts/validate_agent.py` (bundled with the skill) validate custom-agent personas. Updating only one copy would cause local skill checks and CI checks to diverge.
+- **Mitigation:** `T30-09` synchronizes both copies identically (`ASSUMPTION-P30-01`), and `T30-10` includes a `diff` parity check inside `scripts/ci-validate-personas.sh` so any future drift fails CI immediately.
+- **Residual risk:** Low; mechanically enforced on every PR touching `scripts/` or `skills/subagent-creator/`.
+- **Introduced:** Phase 30 (maps to `R-P30-03` in `specs/plan.md`)
+
+#### Validation Gate V-R26
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `scripts/validate_agent.py` and `skills/subagent-creator/scripts/validate_agent.py` are identical | `diff -u` exits 0 | ⬜ PENDING | |
+
+---
+
+### R-27: Expanding `skills/subagent-creator/SKILL.md` exceeds 500-line cap
+
+- **Severity:** H | **Probability:** H | **Status:** 🟡 Monitored
+- **Description:** `skills/persona-creator/SKILL.md` is already near the 500-line ceiling enforced by `constitution.md` §1.3 and `scripts/validate-skill.sh`. Adding documentation for all 10 `groups`, 7 optional frontmatter fields, individual Bob tool names, `## Output Constraints`, and runtime behavior directly into `SKILL.md` would breach the 500-line cap.
+- **Mitigation:** `T30-04` keeps `skills/subagent-creator/SKILL.md` concise and places the exhaustive `groups` / `allowTools` / `denyTools` reference tables and tool catalogue in `skills/subagent-creator/references/tooling-and-evals.md`.
+- **Residual risk:** Low; deterministically checked by `wc -l` and `scripts/validate-skill.sh`.
+- **Introduced:** Phase 30 (maps to `R-P30-04` in `specs/plan.md`)
+
+#### Validation Gate V-R27
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `skills/subagent-creator/SKILL.md` is ≤ 500 lines | `wc -l` ≤ 500 and `validate-skill.sh` exits 0 | ⬜ PENDING | |
+
+---
+
+### R-28: Stale `~/.bob/skills/persona-creator/` left on user machines after upgrade
+
+- **Severity:** L | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** Existing users who installed v1.23.0 or earlier without `--clean` will retain `~/.bob/skills/persona-creator/` alongside the newly installed `~/.bob/skills/subagent-creator/` after upgrading to `v1.24.0`, potentially triggering duplicate skill matches.
+- **Mitigation:** `T30-14` documents the `persona-creator` → `subagent-creator` rename and explicit cleanup instruction (`rm -rf ~/.bob/skills/persona-creator` or reinstall with `--clean`) in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`.
+- **Residual risk:** Low; non-destructive and easily resolved by users running `--clean` or removing the old directory.
+- **Introduced:** Phase 30 (maps to `R-P30-05` in `specs/plan.md`)
+
+#### Validation Gate V-R28
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` document `persona-creator` cleanup | Migration note present in `1.24.0` release notes | ⬜ PENDING | |
+
+---
+
+### R-29: Overly strict `allowTools` / `denyTools` validation rejects MCP server tool names
+
+- **Severity:** M | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** Individual built-in Bob tool names are fixed (`core-concepts/tools`), but MCP server tool names vary dynamically depending on which MCP servers a user connects. A hard allowlist that rejects all unrecognized tool names would break valid custom agents using `mcp`.
+- **Mitigation:** `T30-05` and `T30-09` validate built-in tool names against the documented `core-concepts/tools` catalogue while permitting MCP/custom tool names when `mcp` is declared in `groups:` (and warning rather than hard-failing on unrecognized tool names when `mcp` is present, per `ASSUMPTION-P30-02`).
+- **Residual risk:** Low; covered by positive and negative fixtures in `scripts/tests/test_validate_agent.py`.
+- **Introduced:** Phase 30 (maps to `R-P30-06` in `specs/plan.md`)
+
+#### Validation Gate V-R29
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `validate_agent.py` accepts MCP tool names in `allowTools` when `mcp` is in `groups` | Unit test in `test_validate_agent.py` passes | ⬜ PENDING | |
