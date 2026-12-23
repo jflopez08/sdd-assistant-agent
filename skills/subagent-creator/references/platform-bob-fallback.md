@@ -1,6 +1,6 @@
-# Persona Creator - Bob Fallback Mode
+# Subagent Creator - Bob Fallback Mode
 
-Use this platform file when iterating on the persona-creator skill in Bob and you do **not** have
+Use this platform file when iterating on the subagent-creator skill in Bob and you do **not** have
 access to `new_task`. Without clean task isolation, baseline runs are contaminated — the skill
 instructions are already in context when you attempt the without-skill run. This is a real
 limitation, but the workflow is still useful for identifying issues and collecting feedback.
@@ -36,7 +36,7 @@ If you have `new_task`, read `references/platform-bob-orchestrator.md` instead.
 
 ## ⚠️ Baseline Contamination
 
-When you run a without-skill baseline in the same context that already loaded persona-creator,
+When you run a without-skill baseline in the same context that already loaded subagent-creator,
 the skill instructions are still in your context. The baseline isn't truly independent — you may
 unconsciously apply the skill's patterns even when trying not to.
 
@@ -61,7 +61,7 @@ Create the workspace **outside** `~/.bob/` to avoid permission prompts:
 
 ```
 ~/projects/
-├── persona-creator-workspace/
+├── subagent-creator-workspace/
 │   └── iteration-1/
 │       ├── eval-1-read-only-codebase/
 │       │   ├── with_skill/
@@ -78,7 +78,7 @@ Create the workspace **outside** `~/.bob/` to avoid permission prompts:
 
 ### 1. With-skill run
 
-1. Call `use_skill("persona-creator")` to load the instructions
+1. Call `use_skill("subagent-creator")` to load the instructions
 2. Follow the skill to complete the eval prompt from `evals/evals.json`
 3. Write the produced agent Markdown file to:
    `<workspace>/iteration-1/eval-<id>-<name>/with_skill/outputs/<agent-name>.md`
@@ -109,7 +109,7 @@ Create the workspace **outside** `~/.bob/` to avoid permission prompts:
 Run `grade_run.py` on the with-skill output:
 
 ```bash
-python ~/.bob/skills/persona-creator/scripts/grade_run.py \
+python ~/.bob/skills/subagent-creator/scripts/grade_run.py \
   <workspace>/iteration-1/eval-1-read-only-codebase/with_skill/ \
   --eval-id 1
 ```
@@ -159,9 +159,9 @@ Example format:
 If the user wants a visual review rather than inline presentation, use the static HTML generator:
 
 ```bash
-python ~/.bob/skills/persona-creator/eval-viewer/generate_review.py \
+python ~/.bob/skills/subagent-creator/eval-viewer/generate_review.py \
   <workspace>/iteration-1 \
-  --skill-name persona-creator \
+  --skill-name subagent-creator \
   --static <workspace>/iteration-1/review.html
 ```
 
@@ -203,7 +203,7 @@ Document findings in `<workspace>/iteration-1/feedback.md`:
 ## Iteration Loop
 
 1. Note which evals failed and what the complaints were
-2. Edit `~/.bob/skills/persona-creator/SKILL.md` with `apply_diff`
+2. Edit `~/.bob/skills/subagent-creator/SKILL.md` with `apply_diff`
 3. Re-run the same evals inline into `iteration-2/`
 4. Compare results to iteration-1 by re-presenting them and asking for updated feedback
 5. Repeat until the user is satisfied

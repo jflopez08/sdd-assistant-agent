@@ -14,7 +14,7 @@
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| `skills/persona-creator/` is renamed to `skills/subagent-creator/` with zero internal `persona-creator` references | T30-01 | ✅ Yes | [ ] | `test -d skills/subagent-creator && test ! -d skills/persona-creator && test -z "$(grep -rn 'persona-creator' skills/subagent-creator/)"` |
+| `skills/persona-creator/` is renamed to `skills/subagent-creator/` with zero internal `persona-creator` references | T30-01 | ✅ Yes | [x] | `test -d skills/subagent-creator && test ! -d skills/persona-creator && test -z "$(grep -rn 'persona-creator' skills/subagent-creator/)"` — pass (`DIR OK`, `GREP OK`, `PASS: subagent-creator`, 428L) |
 | Zero stale active references to `persona-creator` across repository (excluding frozen `specs/phases/`, `CHANGELOG.md`, `specs/decisions.md`, `specs/plan.md`, `RELEASE_NOTES.md`) | T30-02 | ✅ Yes | [ ] | `test -z "$(grep -rn 'persona-creator' --exclude-dir=.git --exclude-dir=phases --exclude='CHANGELOG.md' --exclude='decisions.md' --exclude='plan.md' --exclude='RELEASE_NOTES.md' .)"` |
 
 ### Workstream B — Enhance & Align `skills/subagent-creator` with Official Bob Documentation

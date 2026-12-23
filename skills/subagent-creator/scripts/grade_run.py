@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Grade a persona-creator eval run by validating the produced agent Markdown file.
+"""Grade a subagent-creator eval run by validating the produced agent Markdown file.
 
 Combines deterministic structural checks (via validate_agent.py) with
 expectation matching against the grading.json schema expected by the
@@ -229,7 +229,7 @@ def grade_run(run_dir: Path, eval_id: int | None = None) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Grade a persona-creator eval run by validating the produced agent Markdown file."
+        description="Grade a subagent-creator eval run by validating the produced agent Markdown file."
     )
     parser.add_argument("run_dir", type=Path, help="Path to the run directory (must contain outputs/)")
     parser.add_argument("--eval-id", type=int, default=None, help="Eval id to embed in grading.json")

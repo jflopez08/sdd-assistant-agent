@@ -1,7 +1,7 @@
-# Persona Creator Quick Reference, Scripts, and Evals
+# Subagent Creator Quick Reference, Scripts, and Evals
 
 Extracted quick reference tables, script CLI examples, eval set descriptions, and eval viewer
-usage for `persona-creator`. See [`../SKILL.md`](../SKILL.md) for the guided `STEP 0`–`STEP 6`
+usage for `subagent-creator`. See [`../SKILL.md`](../SKILL.md) for the guided `STEP 0`–`STEP 6`
 workflow and mandatory rules.
 
 ## Contents
@@ -85,13 +85,13 @@ Workspace: .bob/agents/<name>.md   (no settings/ subdirectory)
 
 ## Eval Sets
 
-- `evals/train.json` — 24-query trigger/no-trigger eval set for the persona-creator skill
+- `evals/train.json` — 24-query trigger/no-trigger eval set for the subagent-creator skill
   description. Use with the skill-creator scripts to measure and improve description triggering:
   ```bash
   cd ~/.bob/skills
   python -m skill-creator.scripts.run_loop \
-    --skill-path persona-creator \
-    --eval-set persona-creator/evals/train.json \
+    --skill-path subagent-creator \
+    --eval-set subagent-creator/evals/train.json \
     --max-iterations 5
   ```
 
@@ -110,8 +110,8 @@ Workspace: .bob/agents/<name>.md   (no settings/ subdirectory)
   locally with feedback auto-saved to `feedback.json`. Supports previous-iteration comparison and
   benchmark data overlay. Run against any workspace produced by executing the evals:
   ```bash
-  python eval-viewer/generate_review.py <persona-creator-workspace>/
-  python eval-viewer/generate_review.py <workspace>/ --skill-name persona-creator
+  python eval-viewer/generate_review.py <subagent-creator-workspace>/
+  python eval-viewer/generate_review.py <workspace>/ --skill-name subagent-creator
   python eval-viewer/generate_review.py <workspace>/ --static review.html
   ```
 

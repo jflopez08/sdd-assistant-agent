@@ -1,4 +1,4 @@
-# Persona Creator - Data Schemas
+# Subagent Creator - Data Schemas
 
 Describes the file formats used by `scripts/grade_run.py`, `eval-viewer/generate_review.py`,
 and the `evals/` directory. Use this as a reference when reading or writing these files manually,
@@ -15,11 +15,11 @@ or when debugging unexpected viewer behaviour.
 
 ## evals/evals.json
 
-The canonical eval set for persona-creator. Contains 6 prompts covering the main agent archetypes.
+The canonical eval set for subagent-creator. Contains 6 prompts covering the main agent archetypes.
 
 ```json
 {
-  "skill_name": "persona-creator",
+  "skill_name": "subagent-creator",
   "evals": [
     {
       "id": 1,
@@ -67,7 +67,7 @@ Used by `skill-creator`'s `run_loop` script — see `references/testing-workflow
 
 **Fields:**
 - `query` — a sample user message
-- `should_trigger` — `true` if persona-creator should activate, `false` if it should not
+- `should_trigger` — `true` if subagent-creator should activate, `false` if it should not
 
 This file is not used by `grade_run.py` or the eval-viewer. It is only consumed by the
 skill-creator trigger-optimisation tooling.

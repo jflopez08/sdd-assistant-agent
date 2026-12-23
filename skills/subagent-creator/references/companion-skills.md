@@ -1,6 +1,6 @@
-# Companion Skills — `persona-creator`
+# Companion Skills — `subagent-creator`
 
-A concise catalogue of the companion skills relevant to `persona-creator` workflows. Each entry
+A concise catalogue of the companion skills relevant to `subagent-creator` workflows. Each entry
 says when the companion is relevant, what it hands back or receives, and how to invoke it.
 
 ---
@@ -17,7 +17,7 @@ says when the companion is relevant, what it hands back or receives, and how to 
 ## Companion linkage rules
 
 - Companion skills are referenced **by name only**. Never link to a path or a directory.
-- No skill requires another skill to run. Every companion is optional; `persona-creator` must
+- No skill requires another skill to run. Every companion is optional; `subagent-creator` must
   complete its own workflow when no companion is available.
 - Activate a companion only when the situation calls for it. Do not activate companions
   speculatively.
@@ -30,7 +30,7 @@ says when the companion is relevant, what it hands back or receives, and how to 
 
 ## Core companion skills
 
-Core skills own a stage of the workflow. Use them before or after `persona-creator`.
+Core skills own a stage of the workflow. Use them before or after `subagent-creator`.
 
 | Skill | Domain | Lifecycle moment | Hand-off artifact |
 |-------|--------|------------------|-------------------|
@@ -42,7 +42,7 @@ Core skills own a stage of the workflow. Use them before or after `persona-creat
 **Purpose:** Guides creation, improvement, evaluation, and packaging of skills (`SKILL.md`),
 including documenting subagent delegation rules and companion guides.
 
-**When relevant to `persona-creator` workflows:**
+**When relevant to `subagent-creator` workflows:**
 - A new persona will be invoked by a skill with `uses_subagents: true`.
 - You need to scaffold or update a skill's `SKILL.md` and `references/subagent-guide.md` to match the persona's required inputs and canonical output schema.
 
@@ -59,7 +59,7 @@ Create a skill that delegates read-only code auditing to the code-auditor person
 **Purpose:** Maintains canonical SDD documents under `specs/`, including `decisions.md`,
 `constitution.md`, and `spec-index.md`.
 
-**When relevant to `persona-creator` workflows:**
+**When relevant to `subagent-creator` workflows:**
 - Adding a repository-wide delegation contract requires an ADR in `specs/decisions.md`.
 - Documenting persona governance rules or tool-access policies across phases.
 

@@ -1,4 +1,4 @@
-# persona-creator
+# subagent-creator
 
 Design, validate, smoke-test, and deploy standalone specialist agent personas (`.md`) with YAML
 frontmatter.
