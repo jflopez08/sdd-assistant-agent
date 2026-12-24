@@ -25,7 +25,7 @@ All phase-aware SDD skills resolve the target phase directory in strict priority
 | Step | Rule | Outcome |
 |------|------|---------|
 | **1** | Explicit `--phase <NN>` argument, or task-ID prefix (`T<N>-XX` → zero-padded `phase-<NN>`) | Use `specs/phases/phase-<NN>/` directly. Verify directory exists for `Update`/`Validate`; for `Plan-Next-Phase` confirm it does not already exist unless updating. |
-| **1.5** | Branch-name inference: inspect `git branch --show-current` against `^(feature/)?phase-?0*([0-9]+)` | If Step 1 is omitted and the branch matches (e.g., `phase/33-*`, `feature/phase-33`, `phase-09-*`), zero-pad the captured number and resolve `specs/phases/phase-<NN>/` automatically before running Step 2. Disambiguates concurrent `Status: 🔵 Active` phase branches cleanly. |
+| **1.5** | Branch-name inference: inspect `git branch --show-current` against `^(feature/)?phase[-/]?0*([0-9]+)` | If Step 1 is omitted and the branch matches (e.g., `phase/33-*`, `feature/phase-33`, `phase-09-*`), zero-pad the captured number and resolve `specs/phases/phase-<NN>/` automatically before running Step 2. Disambiguates concurrent `Status: 🔵 Active` phase branches cleanly. |
 | **2** | Scan `specs/phases/phase-*/plan.md` (and `tasks.md` if present) for `Status: 🔵 Active` or `Status: 🔵 In Progress` | If **1** match → use it. If **> 1** matches → **halt** and ask the user via `ask_followup_question` which phase to target. |
 | **3** | Legacy fallback: no active phase directory found | Check root `specs/plan.md` for inline `## Phase N` sections (or root `specs/tasks.md`). Read read-only and emit a migration hint recommending permanent `specs/phases/phase-<NN>/` directories. |
 
@@ -34,7 +34,7 @@ All phase-aware SDD skills resolve the target phase directory in strict priority
 ```bash
 # Step 1.5: branch-name inference
 BRANCH=$(git branch --show-current 2>/dev/null || true)
-if [[ "$BRANCH" =~ ^(feature/)?phase-?0*([0-9]+) ]]; then
+if [[ "$BRANCH" =~ ^(feature/)?phase[-/]?0*([0-9]+) ]]; then
   printf 'specs/phases/phase-%02d/\n' "$((10#${BASH_REMATCH[2]}))"
 fi
 
@@ -47,7 +47,7 @@ grep -rnE "^\*\*Status:\*\*.*(🔵 Active|🔵 In Progress)" specs/phases/phase-
 ```powershell
 # Step 1.5: branch-name inference
 $branch = git branch --show-current 2>$null
-if ($branch -match '^(feature/)?phase-?0*([0-9]+)') {
+if ($branch -match '^(feature/)?phase[-/]?0*([0-9]+)') {
   "specs/phases/phase-{0:D2}/" -f [int]$Matches[2]
 }
 

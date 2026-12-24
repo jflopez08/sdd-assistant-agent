@@ -188,7 +188,7 @@ active `specs/phases/phase-<NN>/` directory.
 shared root living files on a phase PR would cause merge conflicts with other open phases.
 
 **Branch-name inference (Step 1.5):** When `--phase <NN>` is omitted, inspect
-`git branch --show-current`. If it matches `^(feature/)?phase-?0*([0-9]+)`, zero-pad the
+`git branch --show-current`. If it matches `^(feature/)?phase[-/]?0*([0-9]+)`, zero-pad the
 captured number and resolve `specs/phases/phase-<NN>/` automatically before falling back to
 active-header scanning.
 

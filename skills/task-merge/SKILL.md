@@ -51,7 +51,7 @@ Never override the default strategy without explicit user instruction.
 - Commands run inside an initialized Git repository with remote `origin` configured.
 - The `gh` CLI is available on `PATH` and authenticated (or manual fallback is used).
 - Target `<base-branch>` resolves via `--base <branch>` → `gh pr view --json baseRefName` → detected remote default (`origin/main` or `origin/master`).
-- When resolving `specs/phases/phase-<NN>/tasks.md` (and `validation.md` for phase PRs), use the phase resolution rule with Step 1.5 branch-name inference (`^(feature/)?phase-?0*([0-9]+)`), with legacy root `specs/tasks.md` fallback.
+- When resolving `specs/phases/phase-<NN>/tasks.md` (and `validation.md` for phase PRs), use the phase resolution rule with Step 1.5 branch-name inference (`^(feature/)?phase[-/]?0*([0-9]+)`), with legacy root `specs/tasks.md` fallback.
 - Single-task PRs default to local rebase + `--force-with-lease` + `gh pr merge --rebase`; phase-branch PRs support `--strategy merge` or `--strategy squash` to resolve conflicts once rather than per-commit.
 
 ## ⚠️ Mandatory Rules
@@ -77,7 +77,7 @@ Never override the default strategy without explicit user instruction.
 2. Classify `<branch>`:
    - **Single-task branch:** `feature/<task-id>` (e.g. `feature/t33-06`)
    - **Phase branch:** `phase/<NN>-<slug>` or `feature/phase-<NN>` matching
-     `^(feature/)?phase-?0*([0-9]+)` (e.g. `phase/33-consolidation`, `feature/phase-33`)
+     `^(feature/)?phase[-/]?0*([0-9]+)` (e.g. `phase/33-consolidation`, `feature/phase-33`)
    If `<branch>` matches neither pattern, confirm with the user via `ask_followup_question` before
    continuing.
 
@@ -111,7 +111,7 @@ Never override the default strategy without explicit user instruction.
      `squash` via `ask_followup_question` so conflicts are resolved once rather than per-commit.
 
 7. **Phase-branch PR pre-merge verification gate** (only when `<branch>` matches
-   `^(feature/)?phase-?0*([0-9]+)`):
+   `^(feature/)?phase[-/]?0*([0-9]+)`):
    - Infer `<NN>` from `--phase <NN>` if provided, otherwise from the branch-name regex capture
      group (Step 1.5), zero-padded to two digits (e.g. `phase/33-consolidation` → `33`).
    - Check `specs/phases/phase-<NN>/tasks.md`: confirm every task is marked `[x]` (no unchecked
@@ -295,7 +295,7 @@ Summarise:
 - Branch deleted: remote `origin/<branch>` (by `--delete-branch`) and local `<branch>` (or note if already absent)
 - Suggested next step: next task ID from `<TASKS_FILE>` (or `sdd-rotate-phase --stage post-merge` after a phase-branch PR merges, to update shared root living files), resolved via the **phase resolution rule (with Step 1.5 branch-name inference)**:
   1. **Step 1:** Explicit `--phase <NN>` or task-ID prefix (`T<N>-XX` → `specs/phases/phase-<NN>/tasks.md`, zero-padded two digits).
-  2. **Step 1.5:** Branch-name inference — if the merged/current branch matches `^(feature/)?phase-?0*([0-9]+)` (e.g. `phase/33-consolidation`, `feature/phase-33`), target `specs/phases/phase-<NN>/tasks.md`.
+  2. **Step 1.5:** Branch-name inference — if the merged/current branch matches `^(feature/)?phase[-/]?0*([0-9]+)` (e.g. `phase/33-consolidation`, `feature/phase-33`), target `specs/phases/phase-<NN>/tasks.md`.
   3. **Step 2:** Active status header scan across `specs/phases/phase-*/tasks.md` for `Status: 🔵 Active` or `Status: 🔵 In Progress` (halt and call `ask_followup_question` if > 1 match).
   4. **Step 3:** Legacy fallback to root `specs/tasks.md` (with migration hint pointing to `specs/phases/phase-<NN>/`).
 

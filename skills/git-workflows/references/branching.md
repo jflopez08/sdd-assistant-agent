@@ -60,7 +60,7 @@ In SDD workflows (per `rules/sdd-rules.md` `S-25` / `D-23`), teams may choose be
 When resolving the active `specs/phases/phase-<NN>/tasks.md`, the branch name provides Step 1.5
 inference (after explicit `--phase <NN>` or `T<N>-XX` task-ID prefix, before active-status scan):
 
-- Regex: `^(feature/)?phase-?0*([0-9]+)`
+- Regex: `^(feature/)?phase[-/]?0*([0-9]+)`
 - Examples:
   - `phase/33-consolidation` → `phase-33` → `specs/phases/phase-33/`
   - `phase/7-auth` → `phase-07` → `specs/phases/phase-07/`

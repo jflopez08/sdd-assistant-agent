@@ -84,7 +84,7 @@ explicit file path, resolve `specs/phases/phase-<NN>/` in this strict priority o
 1. **Explicit target:** Use the `--phase <NN>` argument, or derive `<NN>` from a task-ID prefix
    (`T<N>-XX` → zero-padded `specs/phases/phase-<NN>/`).
 1.5. **Branch-name inference:** If Step 1 is not supplied, inspect `git branch --show-current`.
-   If it matches `^(feature/)?phase-?0*([0-9]+)` (e.g., `phase/33-multi-branch`,
+   If it matches `^(feature/)?phase[-/]?0*([0-9]+)` (e.g., `phase/33-multi-branch`,
    `feature/phase-33`, or `phase-09-core`), zero-pad the captured number and resolve
    `specs/phases/phase-<NN>/` automatically before falling back to Step 2.
 2. **Active status header scan:** Scan `specs/phases/phase-*/plan.md` (and `tasks.md` if

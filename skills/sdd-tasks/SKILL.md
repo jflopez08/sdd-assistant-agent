@@ -91,7 +91,7 @@ Whenever an operation targets a phase without an explicit file path, resolve
 1. **Explicit target:** Use `--phase <NN>`, or derive `<NN>` from a task-ID prefix
    (`T<N>-XX` → zero-padded `specs/phases/phase-<NN>/`).
 1.5. **Branch-name inference:** If Step 1 is not supplied, inspect `git branch --show-current`.
-   If it matches `^(feature/)?phase-?0*([0-9]+)` (e.g., `phase/33-multi-branch`,
+   If it matches `^(feature/)?phase[-/]?0*([0-9]+)` (e.g., `phase/33-multi-branch`,
    `feature/phase-33`, or `phase-09-core`), zero-pad the captured number and resolve
    `specs/phases/phase-<NN>/` automatically before falling back to Step 2.
 2. **Active status header scan:** Scan `specs/phases/phase-*/tasks.md` (and `plan.md` if

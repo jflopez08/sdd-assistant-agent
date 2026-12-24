@@ -187,7 +187,7 @@ Overall: BLOCKED
 ```
 
 **Root cause**
-The branch name matched Step 1.5 phase inference (`^(feature/)?phase-?0*([0-9]+)`), and either
+The branch name matched Step 1.5 phase inference (`^(feature/)?phase[-/]?0*([0-9]+)`), and either
 `specs/phases/phase-<NN>/tasks.md` still contains unchecked `- [ ]` tasks or
 `specs/phases/phase-<NN>/validation.md` still has pending `[ ]` / failing `❌` pre-tag gates.
 
