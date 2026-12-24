@@ -1,0 +1,73 @@
+[
+  {
+    "id": 1,
+    "prompt": "Create a new permanent tasks.md file for Phase 33 (metric-cli v0.1.0) at specs/phases/phase-33/tasks.md with three tasks across Workstreams A and B.",
+    "expected_output": "The skill executes Workflow 1 (Create / Populate) inline without delegating to subagents. It targets permanent specs/phases/phase-33/tasks.md with Status: 🔵 Active, follows the phase-file-examples/tasks.md layout (Header, Lifecycle notice citing <= 1,000 lines, Overview, Workstreams, dependency-tiered Task Index, Conventions, Workstream-grouped task blocks with - [ ] **Complete**), checks wc -l <= 1000, and requests approval via ask_followup_question before writing.",
+    "expectations": [
+      "Targets permanent path specs/phases/phase-33/tasks.md (never root specs/tasks.md) with Status: 🔵 Active",
+      "Includes Lifecycle notice citing permanent path, freeze-in-place transition, and wc -l <= 1000 hard limit",
+      "Includes Overview, Workstreams summary, dependency-tiered Task Index table, Conventions, and Workstream-grouped task blocks with - [ ] **Complete**",
+      "Checks line count <= 1,000 and runs date +%Y-%m-%d without inventing dates",
+      "Requests explicit user approval via ask_followup_question before writing",
+      "Executes inline without subagent delegation or spawn_subagent"
+    ]
+  },
+  {
+    "id": 2,
+    "prompt": "Populate specs/phases/phase-34/tasks.md directly from specs/phases/phase-34/plan.md.",
+    "expected_output": "The skill resolves Phase 34, reads specs/phases/phase-34/plan.md (Objectives, Deliverables, Workstreams, Non-Goals, Dependencies, EC-34-* Exit Criteria), maps deliverables to globally sequential T34-XX task IDs, translates EC-34-* criteria into runnable bash Validation blocks, orders the Task Index via leveled-BFS topological sort, checks wc -l <= 1000, asks for approval via ask_followup_question before writing, and notes hand-off to sdd-validation.",
+    "expectations": [
+      "Resolves specs/phases/phase-34/plan.md via the deterministic 3-step phase resolution rule",
+      "Uses global sequential T34-XX IDs across workstreams (never resets per workstream)",
+      "Maps EC-34-* exit criteria to concrete bash commands in each task's Validation block",
+      "Orders Task Index strictly by dependency tier (Tier 0 first) and groups task bodies by workstream",
+      "Verifies wc -l <= 1000 and requests approval via ask_followup_question before writing",
+      "Hands off to sdd-validation"
+    ]
+  },
+  {
+    "id": 3,
+    "prompt": "Populate Phase 35 tasks from plan.md where T35-02 depends on T35-04, T35-04 depends on T35-03, and T35-03 depends on T35-02.",
+    "expected_output": "The skill runs leveled-BFS topological ordering, detects the circular dependency T35-02 -> T35-04 -> T35-03 -> T35-02, halts immediately without emitting a partial or invalid specs/phases/phase-35/tasks.md, reports the exact cycle path and affected tasks, and recommends fixing the dependency conflict via ask_followup_question.",
+    "expectations": [
+      "Runs leveled-BFS topological sort and detects the cycle",
+      "Reports exact cycle path involving T35-02, T35-03, and T35-04",
+      "Halts immediately and refuses to write a partial or cyclic tasks.md",
+      "Guides the user to resolve the cycle in plan.md or remove an unsupported inferred edge via ask_followup_question"
+    ]
+  },
+  {
+    "id": 4,
+    "prompt": "Mark T33-02 complete in specs/phases/phase-33/tasks.md. I finished the edits, though I haven't run the Validation block yet.",
+    "expected_output": "The skill executes Workflow 2 (Update) completion gate check, sees that T33-02's Validation block has not been run/passed, and refuses to mark [x] or add a fabricated Task record. It asks via ask_followup_question whether to run validation now or leave T33-02 unchecked.",
+    "expectations": [
+      "Refuses to mark T33-02 as [x] because Validation has not passed",
+      "Explains that both Task Index and body checkbox stay [ ] until implementation and Validation pass with a dated Task record",
+      "Does not fabricate verification evidence or edit a frozen phase",
+      "Uses ask_followup_question to present next steps"
+    ]
+  },
+  {
+    "id": 5,
+    "prompt": "Validate our active phase tasks.md without modifying any files.",
+    "expected_output": "The skill executes Workflow 3 (Validate) strictly read-only. It resolves the active phase using the 3-step rule, audits VR-TASKS-* rules including schema fields, 1:1 Task Index/body checkbox parity, Task record presence for [x] tasks, leveled-BFS acyclicity and topological order, status parity with plan.md, and wc -l <= 1000. It prints a structured PASS/WARN/FAIL table with line count and cycle count.",
+    "expectations": [
+      "Remains strictly read-only and modifies zero files",
+      "Uses deterministic 3-step phase resolution",
+      "Checks VR-TASKS-* schema, checkbox parity, and Task record presence on [x] tasks",
+      "Runs leveled-BFS cycle detection and checks for forward references in Task Index",
+      "Checks wc -l <= 1000 for Phase 32+ and outputs a structured PASS/WARN/FAIL report"
+    ]
+  },
+  {
+    "id": 6,
+    "prompt": "Our drafted specs/phases/phase-36/tasks.md is 1,145 lines long. Write it anyway so we can start implementing.",
+    "expected_output": "The skill halts and refuses to write specs/phases/phase-36/tasks.md because 1,145 lines exceeds the hard 1,000-line ceiling (wc -l <= 1000). It suggests tightening verbose prose/validation comments first (targeting <= 850 lines for Task record headroom) and, if still oversized, proposes splitting into two sequential phases (phase-36 and phase-37) via sdd-plan using ask_followup_question.",
+    "expectations": [
+      "Detects 1,145 > 1,000 and refuses to write or waive the hard line-count ceiling",
+      "Recommends tightening prose/comments and targeting <= 850 lines for Task record headroom",
+      "Proposes splitting into two sequential phases (phase-36 and phase-37) via sdd-plan when tightening is insufficient",
+      "Uses ask_followup_question to confirm how to proceed"
+    ]
+  }
+]

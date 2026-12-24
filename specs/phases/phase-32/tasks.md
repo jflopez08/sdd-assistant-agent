@@ -56,7 +56,7 @@ task's Validation block pass (Rule C-12).
 | T32-04 | Create `skills/sdd-requirements/` | B | T32-01 | [x] |
 | T32-05 | Create `skills/sdd-plan/` (absorbs `sdd-plan-next-phase`, ≤ 1,000-line rule) | B | T32-01 | [x] |
 | T32-08 | Create `skills/sdd-governance/` (`decisions`, `risk-register`, `spec-index`) | B | T32-01 | [x] |
-| T32-06 | Create `skills/sdd-tasks/` (absorbs `sdd-populate-tasks`, ≤ 1,000-line rule) | B | T32-05 | [ ] |
+| T32-06 | Create `skills/sdd-tasks/` (absorbs `sdd-populate-tasks`, ≤ 1,000-line rule) | B | T32-05 | [x] |
 | T32-07 | Create `skills/sdd-validation/` (`phase-file-examples/validation.md` schema) | B | T32-05, T32-06 | [ ] |
 | T32-09 | Consolidate `sdd-validate` into `skills/sdd-status/` (cross-doc + progress audit) | C | T32-03, T32-04, T32-05, T32-06, T32-07, T32-08 | [ ] |
 | T32-12 | Update `task-implement`, `task-verify`, `task-commit`, `task-merge` with 3-step phase resolution | D | T32-06, T32-07 | [ ] |
@@ -253,7 +253,7 @@ grep -c "^| SPEC-17[0-5] \|^| SPEC-169 " specs/spec-index.md
 
 ### T32-06 — Create `skills/sdd-tasks/` (absorbs `sdd-populate-tasks`, ≤ 1,000-line rule)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Create `skills/sdd-tasks/` owning creation, plan-to-task derivation, topological ordering, status updates, and validation of `specs/phases/phase-<NN>/tasks.md` in `phase-file-examples/tasks.md` format with a hard ≤ 1,000-line ceiling.
 
@@ -279,6 +279,8 @@ grep -c "^| SPEC-17[0-5] \|^| SPEC-169 " specs/spec-index.md
 ```
 
 **Gate:** `skills/sdd-tasks/` passes `scripts/validate-skill.sh`, enforces topological ordering, `phase-file-examples/tasks.md` format, and `<= 1000` lines (`EC-32-B2`).
+
+**Task record:** 2026-12-23 — `./scripts/validate-skill.sh skills/sdd-tasks` PASS + `1,000` grep OK (`SKILL.md` 241L, 6 eval cases, 32 TOC/relative links OK).
 
 ---
 
