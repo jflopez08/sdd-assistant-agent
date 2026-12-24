@@ -3697,7 +3697,7 @@ Adopt a **subagent-free skill architecture** across all 20 skills under `skills/
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T31-03)
-- [ ] All 14 subagent-guide.md and 20 companion-skills.md files deleted and skills/skill-creator/ updated (T31-04)
+- [x] All 14 subagent-guide.md and 20 companion-skills.md files deleted and skills/skill-creator/ updated (T31-04)
 - [ ] All 19 remaining skills cleaned of uses_subagents, delegation, and companion sections (T31-05, T31-06, T31-07)
 - [ ] specs/constitution.md, skills/AGENTS.md, README.md, and docs/ARCHITECTURE.md updated to reflect subagent-free skills (T31-10, T31-11)
 
