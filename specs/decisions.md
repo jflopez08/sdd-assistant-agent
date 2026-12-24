@@ -953,7 +953,7 @@ the publish subagent path directly).
 ## DEC-021: `quick-commit` main-branch guard — advisory warning vs. hard stop
 
 - **Date:** Phase 9
-- **Status:** Proposed
+- **Status:** Superseded (Phase 33, DEC-P33-05 — advisory warning retained inside unified `skills/git-workflows/`)
 - **Scope:** Architecture — `quick-commit` SKILL.md behaviour on protected branches
 - **Related Docs:** [`plan.md §Phase 9 Workstream A`](plan.md), [`tasks.md T9-01`](tasks.md)
 
@@ -1010,7 +1010,7 @@ are the authoritative gate; the advisory in the skill is a best-effort guardrail
 ## DEC-022: `quick-commit-agent` persona — headless commit delegate
 
 - **Date:** Phase 9
-- **Status:** Proposed
+- **Status:** Superseded (Phase 33, DEC-P33-05 — `quick-commit-agent.md` deprecated; subagent-free skills per DEC-P31-01)
 - **Scope:** Architecture — agent persona creation
 - **Related Docs:** [`plan.md §Phase 9 Workstream E`](plan.md), [`tasks.md T9-05`](tasks.md), [`DEC-008`](#dec-008-mandatory-persona-creator-consultation-for-agent-persona-files)
 
@@ -1284,7 +1284,7 @@ Create two dedicated agent personas with a hard boundary:
 ## DEC-027: `quick-commit` delegation strategy — when to spawn `quick-commit-agent`
 
 - **Date:** Phase 13
-- **Status:** Accepted
+- **Status:** Superseded (Phase 33, DEC-P33-05 — `quick-commit` skill and `quick-commit-agent.md` retired; subagent-free skills per DEC-P31-01)
 - **Scope:** Architecture — skill-to-agent delegation
 - **Related Docs:** [`tasks.md T13-11`](tasks.md), [`DEC-022`](#dec-022-quick-commit-agent-persona-headless-commit-delegate), [`quick-commit/SKILL.md`](../skills/quick-commit/SKILL.md)
 
@@ -1555,7 +1555,7 @@ The three-criterion framework from DEC-017 was applied to each candidate and to 
 ## DEC-030: `task-commit` persona reuse evaluation — commit delegate strategy
 
 - **Date:** Phase 16
-- **Status:** Accepted
+- **Status:** Superseded (Phase 33, DEC-P33-05 — `task-commit` skill and `quick-commit-agent.md` retired; subagent-free skills per DEC-P31-01)
 - **Scope:** Architecture — agent persona evaluation for `task-commit` pipeline
 - **Related Docs:** [`plan.md §Phase 16 Workstream D`](plan.md), [`tasks.md T16-10`](tasks.md), [`tasks.md T16-12`](tasks.md), [`tasks.md T16-16`](tasks.md), [`DEC-017`](#dec-017-subagent-delegation-strategy-for-sdd-skills), [`DEC-026`](#dec-026-persona-architecture-decision--two-focused-gitgh-personas), [`DEC-028`](#dec-028-task-run-persona-reuse-evaluation--orchestrator-vs-delegate-strategy), [`DEC-029`](#dec-029-task-merge-persona-reuse-evaluation--reviewer-vs-delegate-strategy)
 
@@ -4055,3 +4055,246 @@ Publish Phase 32 as **`v1.26.0` (`1.25.0` → `1.26.0`, `MINOR` bump)** with exp
 - [x] install.sh and install.ps1 --clean behavior verified for the 4 retired skills (T32-13, T32-15)
 - [x] VERSION set to 1.26.0, 22 skills synced, and CHANGELOG.md / RELEASE_NOTES.md validated (T32-17)
 - [x] Tag v1.26.0 and GitHub release published (T32-18)
+
+---
+
+## DEC-P33-01: Branch-per-Phase Execution, Configurable `--base <branch>`, and Merge Strategy Override
+
+- **Date:** 2026-12-24 (Phase 33)
+- **Status:** Accepted
+- **Scope:** Git Workflow Model, Branching & PR Merge Strategy
+- **Related Docs:** [`phases/phase-33/plan.md`](phases/phase-33/plan.md), [`phases/phase-33/tasks.md`](phases/phase-33/tasks.md) T33-01, T33-02, T33-04, T33-06, [`spec-index.md`](spec-index.md) SPEC-176, [`risk-register.md`](risk-register.md) RSK-P33-04
+
+### Context
+
+Prior SDD workflows assumed single-branch, task-per-PR execution targeting a hardcoded `main` / `origin/main` branch with rebase-only merges. While suitable for linear solo work, that model forces premature PRs for tightly coupled tasks in a phase, blocks teams using `develop` or release integration branches, and causes repeated rebase conflicts on divergent multi-commit phase branches.
+
+### Decision
+
+Support both per-task PRs (default) and **branch-per-phase execution** across the SDD workflow:
+
+- **Branch naming:** Permit `feature/<task-id-lowercase>` (per-task PR) alongside `phase/<NN>-<slug>` and `feature/phase-<NN>` (branch-per-phase PR).
+- **Commit-only task commits (`--no-pr`):** Allow `skills/git-workflows/` to commit and push completed tasks onto a shared phase branch without opening a PR per task.
+- **Configurable base branch (`--base <branch>`):** Replace hardcoded `main` / `origin/main` targets across `skills/git-workflows/` and `skills/task-merge/` with `--base <branch>` (defaulting to the repository's default branch / `main` when omitted).
+- **Merge strategy override (`--strategy rebase|squash|merge`):** Keep `rebase` as the default for short-lived task PRs, while supporting explicit `squash` or `merge` overrides — recommending `squash` or `merge` for multi-commit phase PRs.
+- **Phase-completion PR gate:** Before merging a phase-branch PR, `skills/task-merge/` verifies that all phase tasks are marked `[x]` and pre-merge validation gates pass.
+
+### Alternatives Considered
+
+- **Retain task-per-PR targeting `main` only** — Rejected. Prevents parallel phase development on non-`main` integration branches and adds review churn for cohesive multi-task phases.
+- **Force `squash` or `merge` globally for all PRs** — Rejected. Short-lived task PRs benefit from linear `rebase` history; an explicit `--strategy` override handles both workflows cleanly.
+
+### Consequences
+
+- Teams can run concurrent phase branches against any integration branch without fighting hardcoded `main` assumptions.
+- `rules/sdd-rules.md` (`S-25`, `D-03`, `D-06`, `D-23`) and `specs/constitution.md` must update to authorize both branching and merge-strategy models.
+- `skills/git-workflows/` and `skills/task-merge/` must document and implement `--no-pr`, `--base <branch>`, and `--strategy rebase|squash|merge`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T33-01)
+- [ ] `rules/sdd-rules.md` and `specs/constitution.md` authorize branch-per-phase, `--base`, and `--strategy` (T33-02, T33-03)
+- [ ] `skills/git-workflows/` implements `--no-pr`, `--base <branch>`, and `phase/<NN>-*` support (T33-04)
+- [ ] `skills/task-merge/` implements `--base <branch>`, `--strategy rebase|squash|merge`, and phase-PR verification (T33-06)
+
+---
+
+## DEC-P33-02: Branch-Name Phase Inference (Step 1.5) & Two-Stage `sdd-rotate-phase` Closeout
+
+- **Date:** 2026-12-24 (Phase 33)
+- **Status:** Accepted
+- **Scope:** Phase Resolution Protocol & Freeze-in-Place Rotation Lifecycle
+- **Related Docs:** [`constitution.md`](constitution.md) §2.6, [`phases/phase-33/plan.md`](phases/phase-33/plan.md), [`phases/phase-33/tasks.md`](phases/phase-33/tasks.md) T33-01, T33-07, T33-08, [`DEC-P32-02`](#dec-p32-02-permanent-specsphasesphase-nn-freeze-in-place-layout--3-step-phase-resolution), [`spec-index.md`](spec-index.md) SPEC-178
+
+### Context
+
+Under `DEC-P32-02`, phase-aware skills resolve the active phase via (1) explicit `--phase <NN>` / `T<N>-XX`, (2) active status header scan, and (3) legacy root `specs/tasks.md` fallback. When multiple phase branches are active concurrently, Step 2 header scanning risks ambiguity if two phases carry `Status: 🔵 Active`. In addition, single-stage `sdd-rotate-phase` writes to shared root living files (`CHANGELOG.md`, `specs/plan.md`, `specs/phases/README.md`) at the same time as phase-local freeze edits, creating guaranteed merge conflicts when two phase PRs close concurrently.
+
+### Decision
+
+Extend `DEC-P32-02` with **branch-name phase inference (Step 1.5)** and **two-stage `sdd-rotate-phase` closeout**:
+
+- **Step 1.5 — Branch-name inference:** Insert branch inspection between Step 1 (explicit `--phase <NN>` / `T<N>-XX`) and Step 2 (status header scan). When the current git branch matches `phase/<NN>-*` or `feature/phase-<NN>*`, resolve directly to `specs/phases/phase-<NN>/`. Explicit arguments always take precedence; ambiguous Step 2 scans still halt and ask via `ask_followup_question`.
+- **Two-stage `sdd-rotate-phase` closeout:**
+  1. `--stage phase-branch` (pre-PR, executed on the phase branch): validates completion, freezes `specs/phases/phase-<NN>/{plan,tasks,validation}.md` in place (`Status: 🔒 Frozen`), and writes the 7-section `specs/phases/phase-<NN>/notes.md` — touching **zero** shared root living files.
+  2. `--stage post-merge` (post-PR, executed on the base/integration branch after merge): updates shared root living files (`specs/plan.md`, `specs/phases/README.md`, and `CHANGELOG.md` entry notes as applicable) and confirms clean integration.
+- **Backward compatibility:** Running `sdd-rotate-phase` with no `--stage` flag retains the existing single-stage closeout as the default for linear single-branch workflows.
+
+### Alternatives Considered
+
+- **Require `--phase <NN>` on every command on phase branches** — Rejected. Error-prone and repetitive when the branch name (`phase/33-...`) unambiguously encodes the phase number.
+- **Replace single-stage rotation outright** — Rejected. Solo linear workflows benefit from one-shot closeout when concurrent phase PRs are not in flight.
+
+### Consequences
+
+- Phase-aware SDD skills (`sdd-plan`, `sdd-tasks`, `sdd-validation`, `sdd-governance`, `sdd-status`, `sdd-rotate-phase`) and `skills/git-workflows/` resolve phases deterministically on `phase/<NN>-*` / `feature/phase-<NN>*` branches.
+- Concurrent phase PRs can freeze their own `specs/phases/phase-<NN>/` directory before merge without conflicting on root living documents.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T33-01)
+- [ ] Branch-name phase inference (Step 1.5) documented in `git-workflows`, `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status`, and aligned personas (T33-04, T33-07)
+- [ ] `sdd-rotate-phase` and `sdd-snapshot-agent.md` implement `--stage phase-branch` and `--stage post-merge` with single-stage default preserved (T33-08)
+
+---
+
+## DEC-P33-03: Branch-per-Phase Conflict-Avoidance Guardrails & `git worktree` Recipes
+
+- **Date:** 2026-12-24 (Phase 33)
+- **Status:** Accepted
+- **Scope:** Multi-Branch Collaboration Guardrails & Local Worktree Isolation
+- **Related Docs:** [`phases/phase-33/plan.md`](phases/phase-33/plan.md), [`phases/phase-33/tasks.md`](phases/phase-33/tasks.md) T33-01, T33-02, T33-03, T33-04, T33-07, [`spec-index.md`](spec-index.md) SPEC-177, [`risk-register.md`](risk-register.md) RSK-P33-05
+
+### Context
+
+Allowing concurrent phase branches without clear collaboration guardrails trades premature PR overhead for expensive merge conflicts — especially on shared root living files, colliding task/decision IDs, overlapping module edits, and long-lived divergent branch histories.
+
+### Decision
+
+Codify **six mandatory branch-per-phase conflict-avoidance guardrails** across `specs/constitution.md`, `rules/sdd-rules.md`, `skills/git-workflows/`, `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status`, and `task-merge`:
+
+1. **Disjoint file/module ownership planning:** During `sdd-plan`, identify files and modules owned by concurrent phases and extract shared prerequisites onto the base branch early.
+2. **Pre-allocated phase-scoped IDs:** Reserve unique phase numbers before branching and namespace all phase records (`T<NN>-XX`, `V<NN>-XX`, `DEC-P<NN>-<XX>`, `RSK-P<NN>-<XX>`).
+3. **Shared-root-file deferral:** Defer edits to shared root living files (`CHANGELOG.md`, `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`, `VERSION`) until post-merge closeout or integration whenever multiple phases run concurrently.
+4. **Periodic base sync:** Periodically merge or rebase updates from `--base <branch>` into active long-lived phase branches to prevent late-stage divergence.
+5. **Merge/squash for divergent multi-commit phase PRs:** Prefer `merge` or `squash` over repeating full-history `rebase` when integrating multi-commit phase PRs that have diverged from the base branch.
+6. **`git worktree` recipes:** Provide safe, copy-pasteable `git worktree` recipes in `skills/git-workflows/` for isolating simultaneous local multi-branch/multi-phase work without destructive branch switching.
+
+### Alternatives Considered
+
+- **Introduce a custom multi-repo worktree orchestrator daemon** — Rejected (Phase 33 Non-Goal). Lightweight `git worktree` documentation and procedural guardrails deliver immediate value with zero new runtime dependencies.
+- **Rely strictly on ad-hoc conflict resolution after PR creation** — Rejected. Preventing predictable conflicts in shared files and ID spaces is dramatically cheaper than resolving them at merge time.
+
+### Consequences
+
+- Phase planning (`sdd-plan`) explicitly checks module overlap and shared-root deferral up front.
+- Governance registers use phase-scoped identifiers and avoid concurrent root edits where feasible.
+- Engineers switching between active phases locally have documented `git worktree` isolation patterns in `skills/git-workflows/`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T33-01)
+- [ ] All 6 guardrails codified across `rules/sdd-rules.md` and `specs/constitution.md` (T33-02, T33-03)
+- [ ] `git worktree` recipes and periodic sync guidance added to `skills/git-workflows/` (T33-04)
+- [ ] Guardrails added to `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status`, and `task-merge` (T33-06, T33-07)
+
+---
+
+## DEC-P33-04: Consolidation of `rules/01-critical.md`–`04-documentation.md` into Single `rules/sdd-rules.md`
+
+- **Date:** 2026-12-24 (Phase 33)
+- **Status:** Accepted
+- **Scope:** Rules Architecture, File Layout & `specs/constitution.md` §2.5 Amendment
+- **Related Docs:** [`constitution.md`](constitution.md) §2.5, [`phases/phase-33/plan.md`](phases/phase-33/plan.md), [`phases/phase-33/tasks.md`](phases/phase-33/tasks.md) T33-01, T33-02, T33-03, T33-09, [`spec-index.md`](spec-index.md) SPEC-179, [`risk-register.md`](risk-register.md) RSK-P33-01
+
+### Context
+
+The repository currently splits normative rules across four numbered files under `rules/` (`01-critical.md`, `02-code-style.md`, `03-testing.md`, `04-documentation.md`). Maintaining four files requires keeping cross-file links, mode loading lists, installer loops, and documentation synchronized, and increases the chance of stale paths (such as root `specs/tasks.md` / `specs/validation.md` surviving Phase 32) lingering across separate files.
+
+### Decision
+
+Consolidate all four numbered rule files into a **single canonical `rules/sdd-rules.md`**, amending `specs/constitution.md` §2.5:
+
+- Preserve every existing rule ID without renumbering across four ordered sections: `## Critical Rules (Highest Precedence)` (`C-00`–`C-19`), `## Code Style Rules` (`S-01`–`S-33`), `## Testing Rules` (`T-01`–`T-15`), and `## Documentation & Process Rules` (`D-01`–`D-23`).
+- Update `C-00` to encode **intra-file section precedence** (Critical Rules override Code Style, Testing, and Documentation rules on conflict).
+- Refresh stale rule wordings to reflect permanent `specs/phases/phase-<NN>/{tasks,validation}.md` paths (`C-12`, `D-07`, `D-10`, `D-11`, `D-12`, `D-14`), branch-per-phase naming (`S-25`, `D-23`), configurable `<base-branch>` and merge strategies (`D-03`, `D-06`), and unified `git-workflows`.
+- Delete `rules/01-critical.md`, `rules/02-code-style.md`, `rules/03-testing.md`, and `rules/04-documentation.md`; update `rules/AGENTS.md` and `modes/sdd-workflower.yaml` to reference only `rules/sdd-rules.md`.
+- Update `install.sh --clean` and `install.ps1 -Clean` to detect and remove the 4 retired numbered rule files from existing user installs (`RSK-P33-01`).
+
+### Alternatives Considered
+
+- **Keep 4 numbered rule files and patch stale paths in place** — Rejected. Leaves unnecessary fragmentation across mode config, installers, and docs without improving readability or precedence enforcement.
+- **Renumber all rules into a single sequential `R-01`–`R-91` series** — Rejected. Breaks every existing citation (`C-05`, `C-12`, `D-06`, etc.) across specs, skills, and historical frozen phases.
+
+### Consequences
+
+- `rules/` contains exactly two files: `sdd-rules.md` and `AGENTS.md`.
+- All existing rule ID citations remain valid across the entire repository and historical snapshots.
+- Users upgrading from `v1.26.0` must use `--clean` / `-Clean` (or remove the 4 numbered rule files manually) to prevent duplicate rule loading (`RSK-P33-01`).
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T33-01)
+- [ ] `rules/sdd-rules.md` created with all `C-*`/`S-*`/`T-*`/`D-*` IDs preserved; 4 numbered files deleted; `rules/AGENTS.md` updated (T33-02)
+- [ ] `specs/constitution.md` §2.5 amended to codify single `rules/sdd-rules.md` (T33-03)
+- [ ] `modes/sdd-workflower.yaml` and `install.sh`/`install.ps1` `--clean` updated for `sdd-rules.md` and retired file cleanup (T33-09)
+
+---
+
+## DEC-P33-05: Unification of `quick-commit`, `task-commit`, and `git-workflows` into `skills/git-workflows/`
+
+- **Date:** 2026-12-24 (Phase 33)
+- **Status:** Accepted
+- **Scope:** Skill & Persona Consolidation (`skills/git-workflows/`, 20 Skills, 15 Personas)
+- **Related Docs:** [`phases/phase-33/plan.md`](phases/phase-33/plan.md), [`phases/phase-33/tasks.md`](phases/phase-33/tasks.md) T33-01, T33-04, T33-05, T33-06, T33-09, [`DEC-P31-01`](#dec-p31-01-subagent-free-skill-architecture), [`spec-index.md`](spec-index.md) SPEC-180, [`risk-register.md`](risk-register.md) RSK-P33-02, RSK-P33-03, RSK-P33-06
+
+### Context
+
+Git commit, PR creation, branching, syncing, and conflict-resolution workflows were fragmented across three overlapping skills (`quick-commit`, `task-commit`, `git-workflows`), with `git-workflows` also carrying duplicate `reference/` and `references/` directories. Meanwhile, `agent_personas/quick-commit-agent.md` remained a relic of pre-Phase-31 subagent delegation (`DEC-P31-01`), overlapping with `git-workflows-runner.md`. Consolidating these artifacts eliminates duplicate commit validation guidance, ambiguous skill triggers, and stale persona maintenance.
+
+### Decision
+
+Unify `quick-commit`, `task-commit`, and `git-workflows` into **`skills/git-workflows/`** and retire the superseded artifacts:
+
+- **Unified `skills/git-workflows/`:** Absorb tracked task/phase commit & PR workflows (from `task-commit`, plus `--no-pr`, `--base <branch>`, `phase/<NN>-*`, and Step 1.5 phase inference) and ad-hoc commit workflows (from `quick-commit`, retaining `/quick-commit` trigger phrasing, detached-HEAD guard, protected-branch advisory warning, and commit-message validator). Merge duplicate `reference/` into `references/`, keep `SKILL.md` `<= 500` lines (`RSK-P33-03`), and keep it strictly subagent-free (`DEC-P31-01`).
+- **Deprecations & removals:** Delete `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md` after `skills/git-workflows/` passes `scripts/validate-skill.sh` Checks 1–10.
+- **Net repository inventory:** **20 managed skills** (`22 − 2 = 20`) and **15 custom-agent personas** (`16 − 1 = 15`), aligning `agent_personas/git-workflows-runner.md`, `specs/constitution.md` §7.5–§7.6, `modes/sdd-workflower.yaml`, scoped `AGENTS.md` files, and docs.
+- **Supersede prior decisions:** Mark [`DEC-021`](#dec-021-quick-commit-main-branch-guard--advisory-warning-vs-hard-stop), [`DEC-022`](#dec-022-quick-commit-agent-persona--headless-commit-delegate), [`DEC-027`](#dec-027-quick-commit-delegation-strategy--when-to-spawn-quick-commit-agent), and [`DEC-030`](#dec-030-task-commit-persona-reuse-evaluation--commit-delegate-strategy) as `Superseded (Phase 33, DEC-P33-05)`.
+- **Installer cleanup:** Teach `install.sh --clean` / `install.ps1 -Clean` to detect and remove stale `quick-commit`, `task-commit`, and `quick-commit-agent.md` installs (`RSK-P33-02`).
+
+### Alternatives Considered
+
+- **Retain `quick-commit` and `task-commit` as thin redirect wrapper skills** — Rejected. Keeps overlapping skill triggers, inflates skill count, and repeats the pattern already rejected in `DEC-P32-01`.
+- **Keep `agent_personas/quick-commit-agent.md` alongside `git-workflows-runner.md`** — Rejected. Creates redundant local-Git persona overlap once all commit workflows live in `skills/git-workflows/`.
+
+### Consequences
+
+- Exactly one Git workflow skill (`skills/git-workflows/`) owns commits, PRs, branching, syncing, conflict avoidance, and `git worktree` recipes.
+- Repository inventory decreases from 22 → 20 skills and 16 → 15 personas.
+- All cross-skill references (`task-merge`, `task-implement`, `task-verify`, `github-cli`, `subagent-creator`), eval fixtures, mode config, and docs must remove dangling references to retired artifacts (`RSK-P33-06`).
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T33-01)
+- [ ] `skills/git-workflows/` consolidated, `reference/` merged into `references/`, `SKILL.md <= 500` lines, Checks 1–10 passing (T33-04)
+- [ ] `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md` removed; 20 skills & 15 personas pass CI (T33-05)
+- [ ] Cross-skill refs, `modes/sdd-workflower.yaml`, and docs updated with zero dangling retired references (T33-06, T33-09, T33-10)
+
+---
+
+## DEC-P33-06: `MINOR` Release `v1.27.0` (`1.26.0` → `1.27.0`) with `--clean` Upgrade Notes
+
+- **Date:** 2026-12-24 (Phase 33)
+- **Status:** Accepted
+- **Scope:** Release Versioning & Upgrade Communication (`v1.27.0`)
+- **Related Docs:** [`phases/phase-33/plan.md`](phases/phase-33/plan.md), [`phases/phase-33/tasks.md`](phases/phase-33/tasks.md) T33-01, T33-09, T33-13, T33-14, [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`risk-register.md`](risk-register.md) RSK-P33-01, RSK-P33-02
+
+### Context
+
+Phase 33 adds branch-per-phase workflows, configurable `--base` / `--strategy`, branch-name phase inference, two-stage `sdd-rotate-phase`, and conflict-avoidance guardrails while consolidating 4 rule files into `rules/sdd-rules.md` and retiring 2 skills (`quick-commit`, `task-commit`) plus 1 persona (`quick-commit-agent.md`). Existing users upgrading from `v1.26.0` without `--clean` would retain stale rule files, skills, and persona copies.
+
+### Decision
+
+Publish Phase 33 as **`v1.27.0` (`1.26.0` → `1.27.0`, `MINOR` bump)** with explicit `--clean` upgrade guidance:
+
+- Follow the repository's established `1.x` minor cadence for skill/asset consolidations (consistent with `v1.19.0`, `v1.24.0`, and `v1.26.0`), keeping existing single-branch and single-stage closeout defaults backward compatible.
+- Update `install.sh --clean` and `install.ps1 -Clean` to detect and remove all 7 retired artifacts (4 numbered rule files, 2 skills, 1 persona) with replacement hints, and absorb the Phase 32 carryover installer fixes (`install.ps1` `$pyExe` → `$py.Source`; `install.sh` `--system-site-packages`).
+- Document the retired assets and recommended `--clean` / `-Clean` reinstall (plus manual removal commands) prominently in `CHANGELOG.md` (`[v1.27.0]`) and `release-notes/RELEASE_NOTES.md`.
+
+### Alternatives Considered
+
+- **`MAJOR` bump to `v2.0.0`** — Rejected. Consistent with `DEC-P32-06` and earlier consolidations, linear task-PR and single-stage rotation defaults remain intact and users get automated `--clean` migration.
+- **`PATCH` bump to `v1.26.1`** — Rejected. Phase 33 delivers substantial new multi-branch capabilities and consolidates rules, skills, and personas beyond patch scope.
+
+### Consequences
+
+- `VERSION` bumps `1.26.0` → `1.27.0` and all 20 `skills/*/SKILL.md` files sync to `"1.27.0"` in `T33-13`.
+- Upgrade guidance in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` directly mitigates `RSK-P33-01` and `RSK-P33-02`.
+- Tag `v1.27.0` is created only after all 12 pre-tag gates (`V33-01`–`V33-12`) pass.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T33-01)
+- [ ] `install.sh` and `install.ps1` `--clean` / `-Clean` handling verified for all 7 retired artifacts + Phase 32 fixes (T33-09, T33-11)
+- [ ] `VERSION` set to `1.27.0`, 20 skills synced, and `CHANGELOG.md` / `RELEASE_NOTES.md` validated (T33-13)
+- [ ] Tag `v1.27.0` and GitHub release published (T33-14)
