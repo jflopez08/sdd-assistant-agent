@@ -125,7 +125,7 @@ Both `install.sh` and `install.ps1` support the following flags:
 |---|---|---|
 | `--version <tag>` | `-Version <tag>` | Download and install a specific release tag (e.g. `v1.22.2`). Without this flag the installer uses the local working tree. |
 | `--dry-run` | `-DryRun` | Print all intended actions without modifying any destination files. Exit 0. |
-| `--clean` | `-Clean` | Remove stale unordered rule filenames (`critical.md`, `code-style.md`, etc.) and warn about orphaned skill directories not present in the current release. |
+| `--clean` | `-Clean` | Remove stale unordered rule filenames (`critical.md`, `code-style.md`, etc.) and retired skill directories (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`); warn about other orphaned skill directories not present in the current release. |
 | `--help` | `-Help` | Print usage text and exit 0. |
 
 ---
@@ -250,33 +250,39 @@ bash install.sh
 
 ### Skills (`~/.bob/skills/`)
 
-Each skill corresponds to a subdirectory under `skills/` in the repository
+Each of the **22 skills** corresponds to a subdirectory under `skills/` in the repository
 (e.g. `skills/task-implement/SKILL.md`).
 
 | Skill                  | Description                                                              |
 |------------------------|--------------------------------------------------------------------------|
 | `git-workflows`        | Git operations: branching, commits, rebases, and repository maintenance   |
+| `github-cli`           | GitHub CLI (`gh`) reference for repositories, PRs, issues, Actions, and releases |
 | `qa-go`                | Go code quality: `go test`, `go vet`, `golangci-lint`, and `gofmt`      |
 | `qa-python`            | Python code quality: `pytest`, `ruff`, `mypy`/`pyright`, and fixtures    |
+| `qa-rust`              | Rust code quality: `cargo test`, `clippy`, `rustfmt`, and `cargo audit`  |
 | `quick-commit`         | Commit and push miscellaneous changes directly to main                   |
 | `release-prepare`      | Analyze git log, propose version bump, and write release notes           |
 | `release-publish`      | Tag the repo, run sync script, create GitHub release                     |
-| `qa-rust`              | Rust code quality: `cargo test`, `clippy`, `rustfmt`, and `cargo audit`  |
-| `sdd-docs`             | Create and maintain spec-driven development documents                    |
-| `sdd-plan-next-phase`  | Draft the next phase section in `specs/plan.md` from current exit status  |
-| `sdd-populate-tasks`   | Generate `specs/tasks.md` task blocks from a phase plan in `specs/plan.md` |
-| `sdd-rotate-phase`     | Complete current SDD phase, snapshot docs, prepare for next phase        |
-| `sdd-status`           | Update project status, commit progress, sync SDD documentation           |
-| `sdd-validate`         | Validate `specs/` documents against structural rules in `constitution.md` |
-| `task-commit`          | Commit and push a completed `tasks.md` task, open a PR                   |
-| `task-implement`       | Implement a task from `tasks.md` step by step                            |
+| `sdd-constitution`     | Create, update, and validate `specs/constitution.md`                     |
+| `sdd-governance`       | Create, update, and validate `decisions.md`, `risk-register.md`, and `spec-index.md` |
+| `sdd-plan`             | Own living `specs/plan.md` roadmap and permanent `specs/phases/phase-<NN>/plan.md` |
+| `sdd-requirements`     | Create, update, and validate `specs/requirements.md`                     |
+| `sdd-rotate-phase`     | Freeze completed `specs/phases/phase-<NN>/` in place and write 7-section `notes.md` |
+| `sdd-status`           | Read-only cross-document integrity audit, progress report, and gated `--sync` |
+| `sdd-tasks`            | Own permanent `specs/phases/phase-<NN>/tasks.md` with topological ordering |
+| `sdd-validation`       | Own permanent `specs/phases/phase-<NN>/validation.md` gate tracking        |
+| `skill-creator`        | Create, modify, evaluate, and optimize Bob skills                        |
+| `subagent-creator`     | Guided workflow for designing and deploying Bob agent personas           |
+| `task-commit`          | Commit and push a completed task from the active phase `tasks.md`, open a PR |
+| `task-implement`       | Implement a task from the active phase `tasks.md` step by step           |
 | `task-merge`           | Review and merge a PR created by `task-commit`                           |
 | `task-verify`          | Verify and test that a completed task is working correctly                |
 
 ### Agents (`~/.bob/agents/`)
 
-Agent persona YAML files in the repository's `agent_personas/` directory are copied to
-`~/.bob/agents/`. These are used by skills that spawn specialist subagents.
+All **16** custom-agent persona Markdown (`.md`) files in the repository's `agent_personas/`
+directory are copied to `~/.bob/agents/`. They are independently invocable via `@agent:<name>`
+or custom modes.
 
 ### Rules (`~/.bob/rules-sdd-workflower/`)
 
@@ -312,7 +318,15 @@ When upgrading from a version prior to v1.22.0, rule files used unordered filena
 (`critical.md`, `code-style.md`, `testing.md`, `documentation.md`). These are replaced
 by zero-padded prefixed names (`01-critical.md`, etc.) starting in v1.22.0.
 
-Run `--clean` after upgrading to remove the old filenames:
+When upgrading from v1.25.0 or earlier to v1.26.0+, four legacy SDD skills were retired and
+replaced by the 8-skill SDD lifecycle:
+
+- `sdd-docs` → `sdd-constitution`, `sdd-requirements`, `sdd-plan`, `sdd-tasks`, `sdd-validation`, `sdd-governance`
+- `sdd-plan-next-phase` → `sdd-plan`
+- `sdd-populate-tasks` → `sdd-tasks`
+- `sdd-validate` → `sdd-status`
+
+Run `--clean` after upgrading to remove old rule filenames and the 4 retired skill directories:
 
 ```bash
 bash install.sh --clean
@@ -394,7 +408,7 @@ SKILLS_DIR="${HOME}/my-bob-skills" bash install.sh
 **Bob does not recognize the installed skills**
 
 - Confirm the skills are in the correct directory: `ls ~/.bob/skills/`
-- Ensure each skill directory contains a `SKILL.md` file: `ls ~/.bob/skills/sdd-docs/`
+- Ensure each skill directory contains a `SKILL.md` file: `ls ~/.bob/skills/sdd-status/`
 - Restart Bob (some hosts require a restart to pick up new skills).
 
 **Windows: execution policy error**

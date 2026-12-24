@@ -7,9 +7,7 @@ and agent personas for subagents.
 It provides a durable map between:
 - project goals in [`requirements.md`](requirements.md)
 - roadmap direction in [`plan.md`](plan.md)
-- current execution state in [`tasks.md`](tasks.md)
-- validation expectations in [`validation.md`](validation.md)
-- historical execution snapshots in [`phases/`](phases/)
+- permanent per-phase execution, validation, and retrospective artifacts in [`phases/`](phases/)
 
 ---
 
@@ -37,7 +35,7 @@ Use this file to quickly answer:
 
 | ID | Capability Area | Status | Introduced In | Primary Docs |
 |----|-----------------|--------|---------------|--------------|
-| SPEC-001 | SDD documentation creation and rotation | Maintained | Phase 1 (v1.0.0) | [`sdd-docs/SKILL.md`](../skills/sdd-docs/SKILL.md), [`requirements.md`](requirements.md) |
+| SPEC-001 | SDD documentation creation and rotation | Superseded (Phase 32, DEC-P32-01) | Phase 1 (v1.0.0) | [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`decisions.md DEC-P32-01`](decisions.md) |
 | SPEC-002 | Phase snapshot and rotation workflow | Maintained | Phase 1 (v1.0.0) | [`sdd-rotate-phase/SKILL.md`](../skills/sdd-rotate-phase/SKILL.md) |
 | SPEC-003 | Project status update and commit | Maintained | Phase 1 (v1.0.0) | [`sdd-status/SKILL.md`](../skills/sdd-status/SKILL.md) |
 | SPEC-004 | Task implementation workflow | Maintained | Phase 1 (v1.0.0) | [`task-implement/SKILL.md`](../skills/task-implement/SKILL.md) |
@@ -68,7 +66,7 @@ Use this file to quickly answer:
 | SPEC-029 | Per-skill eval runner scripts (`scripts/validate_skill.py`) | Implemented | Phase 4 (v1.4.0) | [`phases/phase-04/tasks.md`](phases/phase-04/tasks.md) |
 | SPEC-030 | Shared eval-viewer (`scripts/eval-viewer/`) | Implemented | Phase 4 (v1.4.0) | [`phases/phase-04/tasks.md`](phases/phase-04/tasks.md), [`decisions.md DEC-015`](decisions.md) |
 | SPEC-031 | CI eval gate (`.github/workflows/skill-eval.yml`, `ci-validate.sh` integration) | Implemented | Phase 4 (v1.4.0) | [`phases/phase-04/tasks.md`](phases/phase-04/tasks.md) |
-| SPEC-032 | New SDD skills (`sdd-validate`, `sdd-plan-next-phase`) | Implemented | Phase 5 (v1.5.0) | [`sdd-validate/SKILL.md`](../skills/sdd-validate/SKILL.md), [`sdd-plan-next-phase/SKILL.md`](../skills/sdd-plan-next-phase/SKILL.md) |
+| SPEC-032 | New SDD skills (`sdd-validate`, `sdd-plan-next-phase`) | Superseded (Phase 32, DEC-P32-01) | Phase 5 (v1.5.0) | [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`decisions.md DEC-P32-01`](decisions.md) |
 | SPEC-033 | Subagent integration for sdd-rotate-phase and sdd-status | Implemented | Phase 5 (v1.5.0) | [`sdd-rotate-phase/SKILL.md`](../skills/sdd-rotate-phase/SKILL.md), [`sdd-status/SKILL.md`](../skills/sdd-status/SKILL.md), [`decisions.md DEC-017`](decisions.md) |
 | SPEC-035 | `release-prepare` enhancement (references/, adaptive Step 0, project detection) | Planned | Phase 6 (v1.6.0) | [`tasks.md T6-01–T6-03`](tasks.md), [`plan.md §Phase 6`](plan.md) |
 | SPEC-036 | `release-publish` enhancement (references/, corrected cleanup, language-agnostic paths) | Planned | Phase 6 (v1.6.0) | [`tasks.md T6-04–T6-05`](tasks.md), [`plan.md §Phase 6`](plan.md) |
@@ -79,8 +77,8 @@ Use this file to quickly answer:
 | SPEC-041 | Release skill eval infrastructure (`eval-viewer/`, `validate_skill.py`) | Planned | Phase 7 (v1.7.0) | [`plan.md §Phase 7 Workstream B`](plan.md) |
 | SPEC-042 | Release skill eval reference docs (`testing-workflow.md`, `eval-schemas.md`) | Planned | Phase 7 (v1.7.0) | [`plan.md §Phase 7 Workstream C`](plan.md) |
 | SPEC-043 | Subagent persona disposition framework (DEC-019) | Planned | Phase 8 (v1.8.0) | [`plan.md §Phase 8 Workstream A`](plan.md), [`decisions.md DEC-019`](decisions.md) |
-| SPEC-044 | `sdd-populate-tasks` skill | Planned | Phase 8 (v1.8.0) | [`sdd-populate-tasks/SKILL.md`](../skills/sdd-populate-tasks/SKILL.md), [`plan.md §Phase 8 Workstream B`](plan.md) |
-| SPEC-045 | `sdd-populate-tasks` eval set | Planned | Phase 8 (v1.8.0) | [`sdd-populate-tasks/evals/evals.json`](../skills/sdd-populate-tasks/evals/evals.json), [`plan.md §Phase 8 Workstream B`](plan.md) |
+| SPEC-044 | `sdd-populate-tasks` skill | Superseded (Phase 32, DEC-P32-01) | Phase 8 (v1.8.0) | [`sdd-tasks/SKILL.md`](../skills/sdd-tasks/SKILL.md), [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-045 | `sdd-populate-tasks` eval set | Superseded (Phase 32, DEC-P32-01) | Phase 8 (v1.8.0) | [`sdd-tasks/evals/evals.json`](../skills/sdd-tasks/evals/evals.json), [`decisions.md DEC-P32-01`](decisions.md) |
 | SPEC-046 | Deferred candidate re-evaluation (Phase 8) | Planned | Phase 8 (v1.8.0) | [`plan.md §Phase 8 Workstream C`](plan.md), [`new-skill-candidates.md`](new-skill-candidates.md) |
 | SPEC-047 | Subagent guide reference docs (Phase 8) | Planned | Phase 8 (v1.8.0) | [`plan.md §Phase 8 Workstream A`](plan.md), [`sdd-rotate-phase/references/subagent-guide.md`](../skills/sdd-rotate-phase/references/subagent-guide.md) |
 | SPEC-048 | `quick-commit` SKILL.md rewrite (any-branch, ≤500 lines) | Implemented | Phase 9 (v1.9.0) | [`plan.md §Phase 9 Workstream A`](plan.md), [`quick-commit/SKILL.md`](../skills/quick-commit/SKILL.md), [`decisions.md DEC-021`](decisions.md) |
@@ -135,26 +133,26 @@ Use this file to quickly answer:
 | SPEC-097 | `task-verify` templates (`verification-report.md`) | Implemented | Phase 18 (v1.18.0) | [`plan.md §Phase 18 Workstream C`](plan.md), [`task-verify/templates/`](../skills/task-verify/templates/) |
 | SPEC-098 | `task-verify` agent persona evaluation and optional `task-verify-coordinator` persona (DEC-032) | Implemented | Phase 18 (v1.18.0) | [`plan.md §Phase 18 Workstream D`](plan.md), [`decisions.md DEC-032`](decisions.md) |
 | SPEC-099 | `task-verify` eval infrastructure (`evals.json`, `train.json`, `eval-viewer/`, `validate_skill.py`) | Implemented | Phase 18 (v1.18.0) | [`plan.md §Phase 18 Workstream E`](plan.md), [`task-verify/evals/`](../skills/task-verify/evals/) |
-| SPEC-100 | `sdd-docs/SKILL.md` update (companion skills section, task ordering rule, version 1.18.1) | Implemented | Phase 19 (v1.18.1) | [`plan.md §Phase 19 Workstream A`](plan.md), [`sdd-docs/SKILL.md`](../skills/sdd-docs/SKILL.md) |
-| SPEC-101 | `sdd-docs` reference files (`task-ordering-guide.md`, `companion-skills.md`, `troubleshooting.md`) | Implemented | Phase 19 (v1.18.1) | [`plan.md §Phase 19 Workstream B`](plan.md), [`sdd-docs/references/`](../skills/sdd-docs/references/) |
-| SPEC-102 | `sdd-docs` templates (`tasks-ordered.md`, `phase-notes.md`) | Implemented | Phase 19 (v1.18.1) | [`plan.md §Phase 19 Workstream C`](plan.md), [`sdd-docs/templates/`](../skills/sdd-docs/templates/) |
-| SPEC-103 | `sdd-docs` agent persona evaluation and optional new persona (DEC-033) | Implemented | Phase 19 (v1.18.1) | [`plan.md §Phase 19 Workstream D`](plan.md), [`decisions.md DEC-033`](decisions.md) |
-| SPEC-104 | `sdd-docs` eval infrastructure (`evals.json`, `train.json`, `eval-viewer/`, `validate_skill.py`) | Implemented | Phase 19 (v1.18.1) | [`plan.md §Phase 19 Workstream E`](plan.md), [`sdd-docs/evals/`](../skills/sdd-docs/evals/) |
-| SPEC-105 | `sdd-plan-next-phase/SKILL.md` update (companion skills section, version 1.18.2) | Implemented | Phase 20 (v1.18.2) | [`plan.md §Phase 20 Workstream A`](plan.md), [`sdd-plan-next-phase/SKILL.md`](../skills/sdd-plan-next-phase/SKILL.md) |
-| SPEC-106 | `sdd-plan-next-phase` reference files (`companion-skills.md`, `phase-structure-guide.md`, `troubleshooting.md`) | Implemented | Phase 20 (v1.18.2) | [`plan.md §Phase 20 Workstream B`](plan.md), [`sdd-plan-next-phase/references/`](../skills/sdd-plan-next-phase/references/) |
-| SPEC-107 | `sdd-plan-next-phase` templates (`phase-section.md`, `exit-criteria-checklist.md`) | Implemented | Phase 20 (v1.18.2) | [`plan.md §Phase 20 Workstream C`](plan.md), [`sdd-plan-next-phase/templates/`](../skills/sdd-plan-next-phase/templates/) |
-| SPEC-108 | `sdd-plan-next-phase` agent persona evaluation and optional new persona (DEC-034) | Implemented | Phase 20 (v1.18.2) | [`plan.md §Phase 20 Workstream D`](plan.md), [`decisions.md DEC-034`](decisions.md) |
-| SPEC-109 | `sdd-plan-next-phase` eval infrastructure (`evals.json`, `train.json`, `eval-viewer/`, `validate_skill.py`) | Implemented | Phase 20 (v1.18.2) | [`plan.md §Phase 20 Workstream E`](plan.md), [`sdd-plan-next-phase/evals/`](../skills/sdd-plan-next-phase/evals/) |
-| SPEC-110 | `sdd-populate-tasks/SKILL.md` update (companion skills section, task ordering rule, version 1.18.3) | Implemented | Phase 21 (v1.18.3) | [`plan.md §Phase 21 Workstream A`](plan.md), [`sdd-populate-tasks/SKILL.md`](../skills/sdd-populate-tasks/SKILL.md) |
-| SPEC-111 | `sdd-populate-tasks` reference files (`task-ordering-guide.md`, `companion-skills.md`, `troubleshooting.md`) | Implemented | Phase 21 (v1.18.3) | [`plan.md §Phase 21 Workstream B`](plan.md), [`sdd-populate-tasks/references/`](../skills/sdd-populate-tasks/references/) |
-| SPEC-112 | `sdd-populate-tasks` templates (`task-block.md`, `tasks-populated.md`) | Implemented | Phase 21 (v1.18.3) | [`plan.md §Phase 21 Workstream C`](plan.md), [`sdd-populate-tasks/templates/`](../skills/sdd-populate-tasks/templates/) |
-| SPEC-113 | `sdd-populate-tasks` agent persona evaluation and optional new persona (DEC-035) | Implemented | Phase 21 (v1.18.3) | [`plan.md §Phase 21 Workstream D`](plan.md), [`decisions.md DEC-035`](decisions.md) |
-| SPEC-114 | `sdd-populate-tasks` eval infrastructure (`evals.json`, `train.json`, `eval-viewer/`, `validate_skill.py`) | Implemented | Phase 21 (v1.18.3) | [`plan.md §Phase 21 Workstream E`](plan.md), [`sdd-populate-tasks/evals/`](../skills/sdd-populate-tasks/evals/) |
-| SPEC-115 | `sdd-validate/SKILL.md` update (companion skills section, version 1.18.4) | Implemented | Phase 22 (v1.18.4) | [`plan.md §Phase 22 Workstream A`](plan.md), [`sdd-validate/SKILL.md`](../skills/sdd-validate/SKILL.md) |
-| SPEC-116 | `sdd-validate` reference files (`companion-skills.md`, `validation-rules.md`, `troubleshooting.md`) | Implemented | Phase 22 (v1.18.4) | [`plan.md §Phase 22 Workstream B`](plan.md), [`sdd-validate/references/`](../skills/sdd-validate/references/) |
-| SPEC-117 | `sdd-validate` templates (`validation-report.md`, `fix-checklist.md`) | Implemented | Phase 22 (v1.18.4) | [`plan.md §Phase 22 Workstream C`](plan.md), [`sdd-validate/templates/`](../skills/sdd-validate/templates/) |
-| SPEC-118 | `sdd-validate` agent persona evaluation and optional new persona (DEC-036) | Implemented | Phase 22 (v1.18.4) | [`plan.md §Phase 22 Workstream D`](plan.md), [`decisions.md DEC-036`](decisions.md) |
-| SPEC-119 | `sdd-validate` eval infrastructure (`evals.json`, `train.json`, `eval-viewer/`, `validate_skill.py`) | Implemented | Phase 22 (v1.18.4) | [`plan.md §Phase 22 Workstream E`](plan.md), [`sdd-validate/evals/`](../skills/sdd-validate/evals/) |
+| SPEC-100 | `sdd-docs/SKILL.md` update (companion skills section, task ordering rule, version 1.18.1) | Superseded (Phase 32, DEC-P32-01) | Phase 19 (v1.18.1) | [`phases/phase-19/`](phases/phase-19/), [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-101 | `sdd-docs` reference files (`task-ordering-guide.md`, `companion-skills.md`, `troubleshooting.md`) | Superseded (Phase 32, DEC-P32-01) | Phase 19 (v1.18.1) | [`phases/phase-19/`](phases/phase-19/), [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-102 | `sdd-docs` templates (`tasks-ordered.md`, `phase-notes.md`) | Superseded (Phase 32, DEC-P32-01) | Phase 19 (v1.18.1) | [`phases/phase-19/`](phases/phase-19/), [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-103 | `sdd-docs` agent persona evaluation and optional new persona (DEC-033) | Superseded (Phase 32, DEC-P32-01) | Phase 19 (v1.18.1) | [`phases/phase-19/`](phases/phase-19/), [`decisions.md DEC-033`](decisions.md) |
+| SPEC-104 | `sdd-docs` eval infrastructure (`evals.json`, `train.json`, `eval-viewer/`, `validate_skill.py`) | Superseded (Phase 32, DEC-P32-01) | Phase 19 (v1.18.1) | [`phases/phase-19/`](phases/phase-19/), [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-105 | `sdd-plan-next-phase/SKILL.md` update (companion skills section, version 1.18.2) | Superseded (Phase 32, DEC-P32-01) | Phase 20 (v1.18.2) | [`phases/phase-20/`](phases/phase-20/), [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-106 | `sdd-plan-next-phase` reference files (`companion-skills.md`, `phase-structure-guide.md`, `troubleshooting.md`) | Superseded (Phase 32, DEC-P32-01) | Phase 20 (v1.18.2) | [`phases/phase-20/`](phases/phase-20/), [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-107 | `sdd-plan-next-phase` templates (`phase-section.md`, `exit-criteria-checklist.md`) | Superseded (Phase 32, DEC-P32-01) | Phase 20 (v1.18.2) | [`phases/phase-20/`](phases/phase-20/), [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-108 | `sdd-plan-next-phase` agent persona evaluation and optional new persona (DEC-034) | Superseded (Phase 32, DEC-P32-01) | Phase 20 (v1.18.2) | [`phases/phase-20/`](phases/phase-20/), [`decisions.md DEC-034`](decisions.md) |
+| SPEC-109 | `sdd-plan-next-phase` eval infrastructure (`evals.json`, `train.json`, `eval-viewer/`, `validate_skill.py`) | Superseded (Phase 32, DEC-P32-01) | Phase 20 (v1.18.2) | [`phases/phase-20/`](phases/phase-20/), [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-110 | `sdd-populate-tasks/SKILL.md` update (companion skills section, task ordering rule, version 1.18.3) | Superseded (Phase 32, DEC-P32-01) | Phase 21 (v1.18.3) | [`phases/phase-21/`](phases/phase-21/), [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-111 | `sdd-populate-tasks` reference files (`task-ordering-guide.md`, `companion-skills.md`, `troubleshooting.md`) | Superseded (Phase 32, DEC-P32-01) | Phase 21 (v1.18.3) | [`phases/phase-21/`](phases/phase-21/), [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-112 | `sdd-populate-tasks` templates (`task-block.md`, `tasks-populated.md`) | Superseded (Phase 32, DEC-P32-01) | Phase 21 (v1.18.3) | [`phases/phase-21/`](phases/phase-21/), [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-113 | `sdd-populate-tasks` agent persona evaluation and optional new persona (DEC-035) | Superseded (Phase 32, DEC-P32-01) | Phase 21 (v1.18.3) | [`phases/phase-21/`](phases/phase-21/), [`decisions.md DEC-035`](decisions.md) |
+| SPEC-114 | `sdd-populate-tasks` eval infrastructure (`evals.json`, `train.json`, `eval-viewer/`, `validate_skill.py`) | Superseded (Phase 32, DEC-P32-01) | Phase 21 (v1.18.3) | [`phases/phase-21/`](phases/phase-21/), [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-115 | `sdd-validate/SKILL.md` update (companion skills section, version 1.18.4) | Superseded (Phase 32, DEC-P32-01) | Phase 22 (v1.18.4) | [`phases/phase-22/`](phases/phase-22/), [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-116 | `sdd-validate` reference files (`companion-skills.md`, `validation-rules.md`, `troubleshooting.md`) | Superseded (Phase 32, DEC-P32-01) | Phase 22 (v1.18.4) | [`phases/phase-22/`](phases/phase-22/), [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-117 | `sdd-validate` templates (`validation-report.md`, `fix-checklist.md`) | Superseded (Phase 32, DEC-P32-01) | Phase 22 (v1.18.4) | [`phases/phase-22/`](phases/phase-22/), [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-118 | `sdd-validate` agent persona evaluation and optional new persona (DEC-036) | Superseded (Phase 32, DEC-P32-01) | Phase 22 (v1.18.4) | [`phases/phase-22/`](phases/phase-22/), [`decisions.md DEC-036`](decisions.md) |
+| SPEC-119 | `sdd-validate` eval infrastructure (`evals.json`, `train.json`, `eval-viewer/`, `validate_skill.py`) | Superseded (Phase 32, DEC-P32-01) | Phase 22 (v1.18.4) | [`phases/phase-22/`](phases/phase-22/), [`decisions.md DEC-P32-01`](decisions.md) |
 | SPEC-120 | `status-sdd` → `sdd-status` directory rename and SKILL.md `name` field update (DEC-037) | Implemented | Phase 23 (v1.18.5) | [`plan.md §Phase 23 Workstream A`](plan.md), [`decisions.md DEC-037`](decisions.md) |
 | SPEC-121 | `sdd-status/SKILL.md` update (companion skills section, version 1.18.5) | Implemented | Phase 23 (v1.18.5) | [`plan.md §Phase 23 Workstream B`](plan.md), [`sdd-status/SKILL.md`](../skills/sdd-status/SKILL.md) |
 | SPEC-122 | `sdd-status` reference files (`companion-skills.md`, `status-commit-guide.md`, `troubleshooting.md`) | Implemented | Phase 23 (v1.18.5) | [`plan.md §Phase 23 Workstream C`](plan.md), [`sdd-status/references/`](../skills/sdd-status/references/) |
@@ -204,13 +202,13 @@ Use this file to quickly answer:
 | SPEC-166 | Subagent-free skill validator enforcement in `scripts/validate-skill.sh`, retirement of `scripts/ci-validate-openers.sh`, and CI script/workflow alignment (`skill-lint.yml`, `ci-lint.sh`, `ci-validate.sh`, `ci-test.sh`) | Implemented | Phase 31 (v1.25.0) | [`plan.md §Phase 31 WS-C`](plan.md), [`tasks.md T31-08–T31-09`](tasks.md) |
 | SPEC-167 | Phase 31 governance, mode & documentation alignment (`constitution.md`, `decisions.md`, `requirements.md`, `risk-register.md`, `modes/sdd-workflower.yaml`, scoped `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`) | Implemented | Phase 31 (v1.25.0) | [`plan.md §Phase 31 WS-D`](plan.md), [`tasks.md T31-10–T31-11`](tasks.md) |
 | SPEC-168 | Phase 31 snapshot (`specs/phases/phase-31/`), PR verification/merge, and `v1.25.0` release | Implemented | Phase 31 (v1.25.0) | [`plan.md §Phase 31 WS-E`](plan.md), [`tasks.md T31-12`](tasks.md) |
-| SPEC-169 | Five core SDD spec skills (`sdd-constitution`, `sdd-requirements`, `sdd-plan`, `sdd-tasks`, `sdd-validation`) | Planned | Phase 32 (v1.26.0) | [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-03–T32-07, [`decisions.md DEC-P32-01`](decisions.md) |
-| SPEC-170 | `sdd-governance` skill owning `decisions.md`, `risk-register.md`, and `spec-index.md` | Planned | Phase 32 (v1.26.0) | [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-08, [`decisions.md DEC-P32-01`](decisions.md) |
-| SPEC-171 | Consolidated `sdd-status` (absorbing `sdd-validate`) and freeze-in-place `sdd-rotate-phase` (7-section `notes.md`) | Planned | Phase 32 (v1.26.0) | [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-09–T32-10, [`decisions.md DEC-P32-01`](decisions.md) |
-| SPEC-172 | Deprecation and removal of 4 legacy SDD skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) | Planned | Phase 32 (v1.26.0) | [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-11, [`decisions.md DEC-P32-01`](decisions.md) |
-| SPEC-173 | Permanent `specs/phases/phase-<NN>/` freeze-in-place layout, `phase-file-examples/` schema & 3-step phase resolution | Planned | Phase 32 (v1.26.0) | [`constitution.md §2.6`](constitution.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-05–T32-07, T32-10, T32-12, [`decisions.md DEC-P32-02`](decisions.md), [`DEC-P32-03`](decisions.md) |
-| SPEC-174 | Mandatory ≤ 1,000-line ceiling on Phase 32+ `specs/phases/phase-<NN>/{plan,tasks}.md` with CI enforcement | Planned | Phase 32 (v1.26.0) | [`constitution.md §2.6`](constitution.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-05–T32-06, T32-09, T32-14, [`decisions.md DEC-P32-04`](decisions.md) |
-| SPEC-175 | SDD spec subagent personas (`sdd-spec-author`, `sdd-phase-planner`, `sdd-spec-validator`) & aligned mode/installers | Planned | Phase 32 (v1.26.0) | [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-02, T32-13, [`agent_personas/`](../agent_personas/), [`modes/sdd-workflower.yaml`](../modes/sdd-workflower.yaml), [`decisions.md DEC-P32-05`](decisions.md) |
+| SPEC-169 | Five core SDD spec skills (`sdd-constitution`, `sdd-requirements`, `sdd-plan`, `sdd-tasks`, `sdd-validation`) | Implemented | Phase 32 (v1.26.0) | [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-03–T32-07, [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-170 | `sdd-governance` skill owning `decisions.md`, `risk-register.md`, and `spec-index.md` | Implemented | Phase 32 (v1.26.0) | [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-08, [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-171 | Consolidated `sdd-status` (absorbing `sdd-validate`) and freeze-in-place `sdd-rotate-phase` (7-section `notes.md`) | Implemented | Phase 32 (v1.26.0) | [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-09–T32-10, [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-172 | Deprecation and removal of 4 legacy SDD skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) | Implemented | Phase 32 (v1.26.0) | [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-11, [`decisions.md DEC-P32-01`](decisions.md) |
+| SPEC-173 | Permanent `specs/phases/phase-<NN>/` freeze-in-place layout, `phase-file-examples/` schema & 3-step phase resolution | Implemented | Phase 32 (v1.26.0) | [`constitution.md §2.6`](constitution.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-05–T32-07, T32-10, T32-12, [`decisions.md DEC-P32-02`](decisions.md), [`DEC-P32-03`](decisions.md) |
+| SPEC-174 | Mandatory ≤ 1,000-line ceiling on Phase 32+ `specs/phases/phase-<NN>/{plan,tasks}.md` with CI enforcement | Implemented | Phase 32 (v1.26.0) | [`constitution.md §2.6`](constitution.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-05–T32-06, T32-09, T32-14, [`decisions.md DEC-P32-04`](decisions.md) |
+| SPEC-175 | SDD spec subagent personas (`sdd-spec-author`, `sdd-phase-planner`, `sdd-spec-validator`) & aligned mode/installers | Implemented | Phase 32 (v1.26.0) | [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-02, T32-13, [`agent_personas/`](../agent_personas/), [`modes/sdd-workflower.yaml`](../modes/sdd-workflower.yaml), [`decisions.md DEC-P32-05`](decisions.md) |
 
 ---
 
@@ -218,12 +216,13 @@ Use this file to quickly answer:
 
 ### SPEC-001: SDD documentation creation and rotation
 
-- **Status:** Maintained
+- **Status:** Superseded (Phase 32, DEC-P32-01)
 - **Summary:** Core skill for creating and maintaining the five SDD documents
   (`requirements.md`, `plan.md`, `tasks.md`, `validation.md`, `constitution.md`) and the
   optional governance documents (`decisions.md`, `risk-register.md`, `spec-index.md`).
   Includes the canonical `specs/` layout and phase rotation procedure.
-- **Current State:** Implemented in v1.0.0. Active skill.
+- **Current State:** Superseded in Phase 32 (`v1.26.0`) by `sdd-constitution`,
+  `sdd-requirements`, `sdd-plan`, `sdd-tasks`, `sdd-validation`, and `sdd-governance`.
 
 ---
 
@@ -263,13 +262,11 @@ Use this file to quickly answer:
 - Rules and standards: [`constitution.md`](constitution.md)
 - Product and operational scope: [`requirements.md`](requirements.md)
 - Multi-phase roadmap: [`plan.md`](plan.md)
-- Current execution state: [`tasks.md`](tasks.md)
-- Current validation state: [`validation.md`](validation.md)
 - Durable decision history: [`decisions.md`](decisions.md)
 - Risk tracking: [`risk-register.md`](risk-register.md)
 
-### Historical Execution
-- Phase history and snapshot policy: [`phases/README.md`](phases/README.md)
+### Phase Execution & History
+- Permanent per-phase `plan.md`, `tasks.md`, `validation.md`, and `notes.md`: [`phases/`](phases/) ([`phases/README.md`](phases/README.md))
 
 ---
 
@@ -291,21 +288,23 @@ This file should remain concise and index-oriented. Detailed design belongs in l
 - **Status:** Maintained
 - **Summary:** Any agent or human contributor editing, creating, or enhancing files in the
   managed skill directories must activate the `skill-creator` skill before applying changes.
-  This procedural control prevents metadata schema drift in the 20 managed skill directories
+  This procedural control prevents metadata schema drift in the 22 managed skill directories
   (with a self-referential loop-prevention exception when editing `skills/skill-creator/`
   itself, which is edited directly and validated with `scripts/validate-skill.sh skills/skill-creator`
   plus `skill-quality-checklist.md`). Defined by DEC-007 and codified in
   `constitution.md` §7.5. Enforced at review time via the §6.2 PR checklist item and
   supplemented by automated CI validation (`scripts/validate-skill.sh` Checks 1–10).
 - **Current State:** Active procedural rule backed by automated Checks 1–10 in `scripts/validate-skill.sh`.
-- **Managed directories (20):**
-  `github-cli`, `git-workflows`, `qa-go`, `qa-python`, `quick-commit`,
-  `release-prepare`, `release-publish`, `qa-rust`, `sdd-docs`, `sdd-plan-next-phase`,
-  `sdd-populate-tasks`, `sdd-rotate-phase`, `sdd-status`, `sdd-validate`, `skill-creator`,
-  `subagent-creator`, `task-commit`, `task-implement`, `task-merge`, `task-verify`
+- **Managed directories (22):**
+  `github-cli`, `git-workflows`, `qa-go`, `qa-python`, `qa-rust`, `quick-commit`,
+  `release-prepare`, `release-publish`, `sdd-constitution`, `sdd-governance`, `sdd-plan`,
+  `sdd-requirements`, `sdd-rotate-phase`, `sdd-status`, `sdd-tasks`, `sdd-validation`,
+  `skill-creator`, `subagent-creator`, `task-commit`, `task-implement`, `task-merge`,
+  `task-verify`
 
-> **Note:** `gh-workflows/`, `task-run/`, `release-run/`, and `release-notes/` are not active
-> skill directories in `skills/` and are no longer managed directories.
+> **Note:** `gh-workflows/`, `task-run/`, `release-run/`, `release-notes/`, `sdd-docs/`,
+> `sdd-plan-next-phase/`, `sdd-populate-tasks/`, and `sdd-validate/` are not active skill
+> directories in `skills/` and are no longer managed directories.
 
 ---
 
@@ -339,7 +338,7 @@ This file should remain concise and index-oriented. Detailed design belongs in l
 
 ### SPEC-032: New SDD skills (`sdd-validate`, `sdd-plan-next-phase`)
 
-- **Status:** Implemented
+- **Status:** Superseded (Phase 32, DEC-P32-01)
 - **Summary:** Two new skills identified during the Phase 4 gap analysis (`specs/new-skill-candidates.md`)
   and delivered in Phase 5:
   - **`sdd-validate`** — validates all SDD documents in a `specs/` folder against the structural
@@ -490,3 +489,4 @@ This file should remain concise and index-oriented. Detailed design belongs in l
 - **v5.0** (Phase 31 execution — T31-11): Promoted SPEC-164–SPEC-167 to Implemented; moved SPEC-168 to In Progress (for `T31-12` release & snapshot). Annotated SPEC-143, SPEC-144, SPEC-145, and SPEC-154 as `Superseded (Phase 31, DEC-P31-01)`. Updated SPEC-022 check count from Checks 1–13 to Checks 1–10.
 - **v5.1** (Phase 31 close — v1.25.0, T31-12): Promoted SPEC-168 from In Progress to Implemented following `v1.25.0` release preparation, changelog validation, and `specs/phases/phase-31/` snapshot archival (PR merge and `v1.25.0` tag follow orchestrator handoff).
 - **v5.2** (Phase 32 baseline — v1.26.0 target, T32-01): Registered SPEC-169–SPEC-175 as Planned covering the 5 core SDD spec skills, `sdd-governance`, consolidated `sdd-status` & freeze-in-place `sdd-rotate-phase`, removal of 4 legacy skills, permanent `specs/phases/phase-<NN>/` layout & 3-step resolution, ≤ 1,000-line ceiling with CI enforcement, and SDD spec subagent personas with aligned mode/installers.
+- **v5.3** (2026-12-23, Phase 32 — T32-14): Promoted SPEC-169–SPEC-175 from Planned to Implemented. Marked retired legacy SDD specs (`SPEC-001`, `SPEC-032`, `SPEC-044`, `SPEC-045`, `SPEC-100`–`SPEC-119`) as `Superseded (Phase 32, DEC-P32-01)`. Updated top-of-file and Traceability Map links from removed root `specs/tasks.md` / `specs/validation.md` to `phases/`. Updated SPEC-022 managed directory count and list from 20 to 22 active skills.

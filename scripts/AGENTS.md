@@ -25,7 +25,7 @@ skill/persona verification. No skill bodies or SDD specification files live here
 |--------|---------|
 | `ci-validate.sh` | Full CI validation suite — runs all checks |
 | `ci-validate-personas.sh` | Validates all `agent_personas/*.md` files (validator parity, Bob schema, `use_skill(` ↔ `skill` group consistency) |
-| `ci-lint.sh` | Linting checks for skill and script files |
+| `ci-lint.sh` | Validates `SKILL.md` metadata/YAML (Pass 1), skill structure/subagent-free checks via `validate-skill.sh` (Pass 2), and Phase 32+ `specs/phases/phase-<NN>/{plan,tasks}.md` ≤ 1,000-line cap (Pass 3; `phase-01`..`phase-31` exempt) |
 | `ci-test.sh` | Test runner — modes: `validate`, `personas` (runs `ci-validate-personas.sh` + `test_validate_agent.py`), `syntax`, `all` |
 | `validate-skill.sh` | Validates a single skill directory (Checks 1–10: frontmatter, `≤ 500` lines, `README.md`/`references/`, Phase 31 subagent-free contract, `## ⚠️ Mandatory Rules` + `ask_followup_question`, and `## Contents` TOCs in `references/*.md`) |
 | `validate-changelog.sh` | Validates `CHANGELOG.md` format (Keep a Changelog) |

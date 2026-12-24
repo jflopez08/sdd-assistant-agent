@@ -3893,7 +3893,7 @@ Adopt a **permanent freeze-in-place phase layout** (codified in `specs/constitut
 
 - [x] Decision recorded in specs/decisions.md (T32-01)
 - [x] Phase-aware SDD skills and 4 task-* skills implement 3-step resolution (T32-05–T32-07, T32-09–T32-10, T32-12)
-- [ ] Legacy root specs/tasks.md and specs/validation.md verified absent (T32-14)
+- [x] Legacy root specs/tasks.md and specs/validation.md verified absent (T32-14)
 - [ ] Frozen phases phase-01..phase-31 confirmed unmodified (T32-15)
 
 ---
@@ -3973,7 +3973,7 @@ Enforce a **hard ≤ 1,000-line ceiling (`wc -l <= 1000`)** on both `specs/phase
 
 - [x] Decision recorded in specs/decisions.md (T32-01)
 - [x] sdd-plan, sdd-tasks, and sdd-status document and enforce ≤ 1,000-line cap (T32-05, T32-06, T32-09)
-- [ ] scripts/ci-lint.sh enforces wc -l <= 1000 for phase-32+/{plan,tasks}.md (T32-14)
+- [x] scripts/ci-lint.sh enforces wc -l <= 1000 for phase-32+/{plan,tasks}.md (T32-14)
 - [ ] Phase 32 plan.md and tasks.md verified <= 1000 lines (T32-15)
 
 ---

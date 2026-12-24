@@ -2,7 +2,7 @@
 
 **Phase:** 32 — 8-Skill SDD Lifecycle, Permanent `specs/phases/phase-##/` Layout, Spec Personas & Release 1.26.0
 
-**Status:** 🔵 Active — 10 of 17 gates passed (4 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 11 of 17 gates passed (3 pre-tag pending, 3 release pending)
 
 ---
 
@@ -56,7 +56,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V32-08 | 4 deprecated skills removed (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`); skill count equals 22 | `find skills -maxdepth 2 -name SKILL.md \| wc -l` (`22`) and `./scripts/ci-validate.sh` exits 0 | ✅ PASS (2026-12-23) | T32-11 | EC-32-C3 |
 | V32-09 | `task-implement`, `task-verify`, `task-commit`, `task-merge` support 3-step `specs/phases/phase-##/` resolution and pass `validate-skill.sh` | `for s in task-implement task-verify task-commit task-merge; do ./scripts/validate-skill.sh "skills/$s"; done` | ✅ PASS (2026-12-23) | T32-12 | EC-32-D1 |
 | V32-10 | `modes/sdd-workflower.yaml` parses cleanly (venv PyYAML) and has 0 references to deprecated skills | Venv YAML parse + `grep -cE "sdd-docs\|sdd-plan-next-phase\|sdd-populate-tasks\|sdd-validate" modes/sdd-workflower.yaml` (`0`) | ✅ PASS (2026-12-23) | T32-13 | EC-32-D2 |
-| V32-11 | CI ≤ 1,000-line phase-spec check passes; root `specs/tasks.md` & `specs/validation.md` retired; `constitution.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md` synced | `./scripts/ci-lint.sh && test ! -f specs/tasks.md && test ! -f specs/validation.md` | ⬜ PENDING | T32-14 | EC-32-D3 |
+| V32-11 | CI ≤ 1,000-line phase-spec check passes; root `specs/tasks.md` & `specs/validation.md` retired; `constitution.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md` synced | `./scripts/ci-lint.sh && test ! -f specs/tasks.md && test ! -f specs/validation.md` | ✅ PASS (2026-12-23) | T32-14 | EC-32-D3 |
 | V32-12 | Full CI suite passes with zero errors | `./scripts/ci-test.sh all && ./scripts/ci-lint.sh` exits 0 | ⬜ PENDING | T32-15 | EC-32-E1 |
 | V32-13 | Installer dry run lists 22 skills and 16 personas; `--clean` handles the 4 retired skills | `HOME=$(mktemp -d) bash install.sh --dry-run` (22 skills, 16 personas) | ⬜ PENDING | T32-15 | EC-32-E2 |
 | V32-14 | Phase 32 `plan.md` and `tasks.md` are `<= 1000` lines; `phase-01`..`phase-31` & `phase-file-examples/` unmodified; zero open `🔴` risks | `wc -l specs/phases/phase-32/plan.md specs/phases/phase-32/tasks.md` (both `<= 1000`); `git diff --name-status 98d71a4 -- specs/phases/phase-01 specs/phases/phase-31 phase-file-examples` (empty) | ⬜ PENDING | T32-15, T32-16 | EC-32-E3 |
@@ -88,6 +88,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 - **V32-08 (cited, T32-11, 2026-12-23):** Deleted 4 legacy skill dirs (63 files); `find skills -maxdepth 2 -name SKILL.md | wc -l` = `22`; `./scripts/ci-validate.sh` exit 0 (22/22 YAML & Structure PASS).
 - **V32-09 (cited, T32-12, 2026-12-23):** `validate-skill.sh` 4/4 PASS on `task-implement`, `task-verify`, `task-commit`, `task-merge`; 3-step phase resolution added and `task-verify`/`task-implement` evals refreshed.
 - **V32-10 (cited, T32-13, 2026-12-23):** `modes/sdd-workflower.yaml` parsed via `--system-site-packages` venv PyYAML (8/8 skills, 16/16 personas, `0` deprecated skill refs); `install.sh` / `install.ps1` `--clean` updated for 4 retired skills (`bash -n install.sh` OK).
+- **V32-11 (cited, T32-14, 2026-12-23):** `scripts/ci-lint.sh` Pass 3 added (22/22 skills; `plan.md` 162/1000, `tasks.md` 656/1000; synthetic 1001L FAIL verified); root stubs absent; `constitution.md` v1.17, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `specs/spec-index.md` synced.
 
 ### V32-15 to V32-17 — Release Gates (Pending `T32-18`)
 
@@ -102,7 +103,7 @@ _Pending execution._
 | A — Governance & Personas | V32-01, V32-02 | pre-tag | 2 | 0 |
 | B — Core & Governance Skills | V32-03, V32-04, V32-05 | pre-tag | 3 | 0 |
 | C — Status, Rotate & Deprecation | V32-06, V32-07, V32-08 | pre-tag | 3 | 0 |
-| D — Task Skills, Mode, CI & Docs | V32-09, V32-10, V32-11 | pre-tag | 2 | 1 |
+| D — Task Skills, Mode, CI & Docs | V32-09, V32-10, V32-11 | pre-tag | 3 | 0 |
 | E — Validation & Audit | V32-12, V32-13, V32-14 | pre-tag | 0 | 3 |
 | F — Release `v1.26.0` | V32-15, V32-16, V32-17 | release | 0 | 3 |
-| **Total** | **17** | — | **10** | **7** |
+| **Total** | **17** | — | **11** | **6** |

@@ -63,7 +63,7 @@ task's Validation block pass (Rule C-12).
 | T32-10 | Refactor `skills/sdd-rotate-phase/` for freeze-in-place rotation and 7-section `notes.md` | C | T32-05, T32-06, T32-07, T32-09 | [x] |
 | T32-11 | Deprecate and remove 4 legacy SDD skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) | C | T32-09, T32-10 | [x] |
 | T32-13 | Update `modes/sdd-workflower.yaml` and verify `install.sh` / `install.ps1` `--clean` behavior | D | T32-02, T32-09, T32-10, T32-11, T32-12 | [x] |
-| T32-14 | Add CI ≤ 1,000-line phase-spec check, verify root `tasks.md`/`validation.md` absent, sync constitution & docs | D | T32-11, T32-12, T32-13 | [ ] |
+| T32-14 | Add CI ≤ 1,000-line phase-spec check, verify root `tasks.md`/`validation.md` absent, sync constitution & docs | D | T32-11, T32-12, T32-13 | [x] |
 | T32-15 | Run full CI validation, installer dry runs, line-count & frozen-history audit | E | T32-14 | [ ] |
 | T32-16 | Record pre-tag gates `V32-01`–`V32-14` in `specs/phases/phase-32/validation.md` | E | T32-15 | [ ] |
 | T32-17 | Bump `VERSION` to `1.26.0`, sync 22 skills, draft `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T32-16 | [ ] |
@@ -516,7 +516,7 @@ grep -cE "sdd-docs|sdd-plan-next-phase|sdd-populate-tasks|sdd-validate" modes/sd
 
 ### T32-14 — Add CI ≤ 1,000-line phase-spec check, verify root stubs absent & sync governance docs
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Enforce the ≤ 1,000-line phase-spec limit in CI scripts, verify legacy root `specs/tasks.md` and `specs/validation.md` remain absent, and synchronize all governance/architecture documentation.
 
@@ -539,6 +539,8 @@ grep -cE "sdd-docs|sdd-plan-next-phase|sdd-populate-tasks|sdd-validate" modes/sd
 ```
 
 **Gate:** CI enforces ≤ 1,000 lines on Phase 32+ `plan.md`/`tasks.md`, root stubs are retired, and all governance/architecture docs match 22 skills & 16 personas (`EC-32-D3`).
+
+**Task record:** 2026-12-23 — `./scripts/ci-lint.sh` exit 0 (22/22 skills; Pass 3: `plan.md` 162/1000, `tasks.md` 656/1000; synthetic 1001-line FAIL verified); root stubs absent; constitution v1.17 + docs synced.
 
 ---
 

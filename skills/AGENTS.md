@@ -12,7 +12,7 @@ Each subdirectory in `skills/` holds a self-contained Bob skill (`SKILL.md`, `RE
 `references/`). Skills live in a flat `skills/<skill-name>/` layout and never import or depend
 on one another at runtime.
 
-## Current Skill Inventory (20 skills)
+## Current Skill Inventory (22 skills)
 
 | Directory | Skill Name | Category |
 |-----------|-----------|----------|
@@ -20,16 +20,18 @@ on one another at runtime.
 | `git-workflows/` | git-workflows | Version Control |
 | `qa-go/` | qa-go | Language QA |
 | `qa-python/` | qa-python | Language QA |
+| `qa-rust/` | qa-rust | Language QA |
 | `quick-commit/` | quick-commit | Version Control |
 | `release-prepare/` | release-prepare | Release |
 | `release-publish/` | release-publish | Release |
-| `qa-rust/` | qa-rust | Language QA |
-| `sdd-docs/` | sdd-docs | SDD Lifecycle |
-| `sdd-plan-next-phase/` | sdd-plan-next-phase | SDD Lifecycle |
-| `sdd-populate-tasks/` | sdd-populate-tasks | SDD Lifecycle |
+| `sdd-constitution/` | sdd-constitution | SDD Lifecycle |
+| `sdd-governance/` | sdd-governance | SDD Lifecycle |
+| `sdd-plan/` | sdd-plan | SDD Lifecycle |
+| `sdd-requirements/` | sdd-requirements | SDD Lifecycle |
 | `sdd-rotate-phase/` | sdd-rotate-phase | SDD Lifecycle |
 | `sdd-status/` | sdd-status | SDD Lifecycle |
-| `sdd-validate/` | sdd-validate | SDD Lifecycle |
+| `sdd-tasks/` | sdd-tasks | SDD Lifecycle |
+| `sdd-validation/` | sdd-validation | SDD Lifecycle |
 | `skill-creator/` | skill-creator | Authoring |
 | `subagent-creator/` | subagent-creator | Authoring |
 | `task-commit/` | task-commit | Task Execution |
@@ -61,7 +63,7 @@ See `specs/constitution.md` §1.1 and §1.3 for full requirements. Key checkpoin
   strictly after `example_prompts`.
 - **`## ⚠️ Mandatory Rules`:** Two-column table (`Rule | ❌ Never do this`) with
   `ask_followup_question` required for every skill.
-- **Subagent-free contract (zero exemptions across all 20 skills — `DEC-P31-01`, `DEC-P31-03`):**
+- **Subagent-free contract (zero exemptions across all 22 skills — `DEC-P31-01`, `DEC-P31-03`):**
   - Every skill executes inline as a self-contained procedural workflow; brief inline
     cross-references to sibling skills are allowed where helpful, and standalone custom agents
     remain under `agent_personas/`.
@@ -97,19 +99,20 @@ in non-stub `references/*.md` files.
 Repo-wide CI scripts:
 
 - `scripts/ci-validate.sh` — validates all skills across the repository.
-- `scripts/ci-lint.sh` — lints shell scripts and repository checks.
+- `scripts/ci-lint.sh` — lints `SKILL.md` metadata/structure (Passes 1–2) and enforces the ≤ 1,000-line cap on Phase 32+ `specs/phases/phase-<NN>/{plan,tasks}.md` (Pass 3).
 
 ## Managed Skill Directories
 
-All 20 directories in `skills/` are **managed** — activate `skill-creator` before modifying
+All 22 directories in `skills/` are **managed** — activate `skill-creator` before modifying
 them (see `specs/constitution.md` §7.5):
 
 ```
 github-cli/        git-workflows/     qa-go/              qa-python/
-quick-commit/      release-prepare/   release-publish/    qa-rust/
-sdd-docs/          sdd-plan-next-phase/ sdd-populate-tasks/ sdd-rotate-phase/
-sdd-status/        sdd-validate/      skill-creator/      subagent-creator/
-task-commit/       task-implement/    task-merge/         task-verify/
+qa-rust/           quick-commit/      release-prepare/    release-publish/
+sdd-constitution/  sdd-governance/    sdd-plan/           sdd-requirements/
+sdd-rotate-phase/  sdd-status/        sdd-tasks/          sdd-validation/
+skill-creator/     subagent-creator/  task-commit/        task-implement/
+task-merge/        task-verify/
 ```
 
 **Loop-prevention exception:** Do not invoke `skill-creator` when editing
