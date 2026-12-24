@@ -35,15 +35,13 @@ A checked item means the skill satisfies that criterion; an unchecked item is a 
 - [ ] Mandatory Rules table is present
 - [ ] First row requires `ask_followup_question` when presenting options or needing approval
 - [ ] No option-presenting step proceeds without calling `ask_followup_question`
-- [ ] If `uses_subagents: true`: table contains the bold mandatory delegation row (`**YOU MUST ALWAYS OFFLOAD…**`)
 
-## 5 — `uses_subagents` Consistency
+## 5 — Subagent-Free Compliance
 
-- [ ] `metadata.uses_subagents:` is a boolean (`true` or `false`), not a string
-- [ ] If `true`: `references/subagent-guide.md` exists; `### Subagent Usage Patterns` block present
-- [ ] If `false`: body contains no `spawn_subagent`; block reads `N/A — this skill runs entirely in the main context.`
-- [ ] If `true`: `## Subagent Delegation` section is present in the body
-- [ ] If `true`: `## Subagent Delegation` section contains the mandatory offload instruction (`spawn_subagent` call with the named agent persona)
+- [ ] Frontmatter omits any subagent-flag field (skills execute directly in the main context)
+- [ ] Body contains no subagent-spawning tool calls or delegation instructions
+- [ ] No subagent guide or companion catalogue reference file exists under `references/`
+- [ ] Body contains no subagent-delegation or combined companion skills and agent personas section
 
 ## 6 — Output Contract
 
@@ -69,7 +67,7 @@ A checked item means the skill satisfies that criterion; an unchecked item is a 
 ## 9 — Companion Mentions
 
 - [ ] Companion skills are referenced by name only (no paths, no directory prefixes)
-- [ ] `references/companion-skills.md` is present when the skill lists companions
+- [ ] No separate companion catalogue file is added under `references/` (use `references/cross-skill-map.md` when mapping multiple skills)
 
 ## 10 — Tier-Specific Items
 

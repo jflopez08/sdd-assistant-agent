@@ -167,6 +167,4 @@ or unexpected output that indicates this specific problem.>
 
 ## See Also
 
-- [`companion-skills.md`](companion-skills.md) — skills to invoke alongside `<skill-name>`
-- [`subagent-guide.md`](subagent-guide.md) — guide for subagents spawned by `<skill-name>`
 - [`cross-skill-map.md`](cross-skill-map.md) — full skill selection reference
