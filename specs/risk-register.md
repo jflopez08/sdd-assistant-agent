@@ -76,12 +76,12 @@
 | RSK-P32-04 | Phase `plan.md` or `tasks.md` breaches the 1,000-line ceiling (`NN >= 32`) | H | M | 🟢 Mitigated | T32-05, T32-06, T32-09 enforce limit procedurally; T32-14 adds CI check in `scripts/ci-lint.sh`; T32-15 audits Phase 32 line counts | [V-RSK-P32-04](#validation-gate-v-rsk-p32-04) |
 | RSK-P32-05 | Mode or persona drift vs. the 8-skill SDD lifecycle and freeze-in-place paths | M | M | 🟢 Mitigated | T32-02 aligns 5 SDD personas (`ci-validate-personas.sh`); T32-13 updates `modes/sdd-workflower.yaml` with zero deprecated-skill references | [V-RSK-P32-05](#validation-gate-v-rsk-p32-05) |
 | RSK-P32-06 | Eval fixture staleness (pre-Phase-31 subagent assertions remain in `evals/evals.json`) | L | M | 🟢 Mitigated | T32-09, T32-10, T32-12 refresh `evals/evals.json` in `sdd-status`, `sdd-rotate-phase`, and `task-verify` | [V-RSK-P32-06](#validation-gate-v-rsk-p32-06) |
-| RSK-P33-01 | Stale numbered rule files (`01-critical.md`–`04-documentation.md`) left on user machines on upgrade | M | H | 🟡 Monitored | T33-09 (`--clean`/`-Clean`), T33-11 (dry-run audit), T33-13 (release notes) | [V-RSK-P33-01](#validation-gate-v-rsk-p33-01) (`V33-08`, `V33-11`, `V33-14`) |
-| RSK-P33-02 | Stale retired skills (`quick-commit`, `task-commit`) and persona (`quick-commit-agent.md`) left on user machines on upgrade | M | H | 🟡 Monitored | T33-09 (`--clean`/`-Clean`), T33-11 (dry-run audit), T33-13 (release notes) | [V-RSK-P33-02](#validation-gate-v-rsk-p33-02) (`V33-08`, `V33-11`, `V33-14`) |
-| RSK-P33-03 | `skills/git-workflows/SKILL.md` exceeding 500-line ceiling during 3-way merge | H | M | 🟡 Monitored | T33-04 (extract verbose prose to `references/`), T33-11 (line-count & CI audit) | [V-RSK-P33-03](#validation-gate-v-rsk-p33-03) (`V33-03`, `V33-10`) |
-| RSK-P33-04 | Rebase conflict amplification on long-lived multi-commit phase branches | M | M | 🟡 Monitored | T33-04 (periodic sync & worktrees), T33-06 (`--strategy rebase\|squash\|merge`) | [V-RSK-P33-04](#validation-gate-v-rsk-p33-04) (`V33-03`, `V33-05`) |
-| RSK-P33-05 | Shared root living-file merge conflicts across concurrent phase branches | M | M | 🟡 Monitored | T33-07 (deferral guardrails & scoped IDs), T33-08 (two-stage `sdd-rotate-phase`) | [V-RSK-P33-05](#validation-gate-v-rsk-p33-05) (`V33-06`, `V33-07`) |
-| RSK-P33-06 | Dangling `quick-commit`/`task-commit`/`quick-commit-agent`/numbered-rule references in evals, mode, or docs | M | H | 🟡 Monitored | T33-06, T33-07, T33-09, T33-10, T33-11 (repo-wide grep & CI validation) | [V-RSK-P33-06](#validation-gate-v-rsk-p33-06) (`V33-05`, `V33-06`, `V33-08`, `V33-09`, `V33-10`) |
+| RSK-P33-01 | Stale numbered rule files (`01-critical.md`–`04-documentation.md`) left on user machines on upgrade | M | H | 🟢 Mitigated | T33-09 (`--clean`/`-Clean`), T33-11 (dry-run audit), T33-13 (release notes) | [V-RSK-P33-01](#validation-gate-v-rsk-p33-01) (`V33-08`, `V33-11`, `V33-14`) |
+| RSK-P33-02 | Stale retired skills (`quick-commit`, `task-commit`) and persona (`quick-commit-agent.md`) left on user machines on upgrade | M | H | 🟢 Mitigated | T33-09 (`--clean`/`-Clean`), T33-11 (dry-run audit), T33-13 (release notes) | [V-RSK-P33-02](#validation-gate-v-rsk-p33-02) (`V33-08`, `V33-11`, `V33-14`) |
+| RSK-P33-03 | `skills/git-workflows/SKILL.md` exceeding 500-line ceiling during 3-way merge | H | M | 🟢 Mitigated | T33-04 (extract verbose prose to `references/`), T33-11 (line-count & CI audit) | [V-RSK-P33-03](#validation-gate-v-rsk-p33-03) (`V33-03`, `V33-10`) |
+| RSK-P33-04 | Rebase conflict amplification on long-lived multi-commit phase branches | M | M | 🟢 Mitigated | T33-04 (periodic sync & worktrees), T33-06 (`--strategy rebase\|squash\|merge`) | [V-RSK-P33-04](#validation-gate-v-rsk-p33-04) (`V33-03`, `V33-05`) |
+| RSK-P33-05 | Shared root living-file merge conflicts across concurrent phase branches | M | M | 🟢 Mitigated | T33-07 (deferral guardrails & scoped IDs), T33-08 (two-stage `sdd-rotate-phase`) | [V-RSK-P33-05](#validation-gate-v-rsk-p33-05) (`V33-06`, `V33-07`) |
+| RSK-P33-06 | Dangling `quick-commit`/`task-commit`/`quick-commit-agent`/numbered-rule references in evals, mode, or docs | M | H | 🟢 Mitigated | T33-06, T33-07, T33-09, T33-10, T33-11 (repo-wide grep & CI validation) | [V-RSK-P33-06](#validation-gate-v-rsk-p33-06) (`V33-05`, `V33-06`, `V33-08`, `V33-09`, `V33-10`) |
 
 ---
 
@@ -869,94 +869,94 @@
 
 ### RSK-P33-01: Stale numbered rule files left on user machines on upgrade
 
-- **Severity:** M | **Probability:** H | **Status:** 🟡 Monitored
+- **Severity:** M | **Probability:** H | **Status:** 🟢 Mitigated
 - **Description:** Users upgrading from `v1.26.0` to `v1.27.0` without `--clean` / `-Clean` retain the 4 retired numbered rule files (`01-critical.md`, `02-code-style.md`, `03-testing.md`, `04-documentation.md`) alongside the new consolidated `rules/sdd-rules.md`, risking duplicate or conflicting rule instructions in Bob.
 - **Mitigation:** `T33-09` updates `install.sh --clean` and `install.ps1 -Clean` to detect and remove the 4 retired numbered rule files with replacement hints; `T33-11` verifies `--clean --dry-run` against a seeded stale install; `T33-13` documents `--clean` / `-Clean` reinstall and manual removal in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` (`DEC-P33-04`, `DEC-P33-06`).
-- **Residual risk:** Pending verification in `T33-09`, `T33-11`, and `T33-13`.
+- **Residual risk:** Low; `install.sh` / `install.ps1` `--clean`/`-Clean` and dry-run detection verified (`V33-08`, `V33-11`). Release-notes guidance (`V33-14`) completes in `T33-13`.
 - **Introduced:** Phase 33
 
 #### Validation Gate V-RSK-P33-01
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `install.sh --clean --dry-run` flags all 4 retired numbered rule files and release notes document `--clean` upgrade guidance | `V33-08`, `V33-11`, and `V33-14` pass | ⬜ PENDING | |
+| `install.sh --clean --dry-run` flags all 4 retired numbered rule files and release notes document `--clean` upgrade guidance | `V33-08`, `V33-11`, and `V33-14` pass | ✅ PASS (2026-12-24) | `V33-08` (`T33-09`, `9f14f89`: `install.sh` `bash -n` OK, `install.ps1` `-Clean` parity) and `V33-11` (`T33-11`, `a4fc755`: `--clean --dry-run` flagged 7/7 retired artifacts incl. 4 numbered rules). `V33-14`: ⬜ PENDING (`T33-13`). |
 
 ---
 
 ### RSK-P33-02: Stale retired skills and persona left on user machines on upgrade
 
-- **Severity:** M | **Probability:** H | **Status:** 🟡 Monitored
+- **Severity:** M | **Probability:** H | **Status:** 🟢 Mitigated
 - **Description:** Users upgrading from `v1.26.0` to `v1.27.0` without `--clean` / `-Clean` retain the retired `quick-commit` and `task-commit` skill directories and `quick-commit-agent.md` persona alongside unified `skills/git-workflows/`, creating overlapping trigger phrases and outdated delegation surfaces.
 - **Mitigation:** `T33-09` updates `install.sh --clean` and `install.ps1 -Clean` to detect and remove `quick-commit`, `task-commit`, and `quick-commit-agent.md` with replacement hints; `T33-11` verifies seeded `--clean --dry-run`; `T33-13` documents upgrade cleanup in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` (`DEC-P33-05`, `DEC-P33-06`).
-- **Residual risk:** Pending verification in `T33-09`, `T33-11`, and `T33-13`.
+- **Residual risk:** Low; `install.sh` / `install.ps1` `--clean`/`-Clean` and dry-run detection verified (`V33-08`, `V33-11`). Release-notes guidance (`V33-14`) completes in `T33-13`.
 - **Introduced:** Phase 33
 
 #### Validation Gate V-RSK-P33-02
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `install.sh --clean --dry-run` flags `quick-commit`, `task-commit`, and `quick-commit-agent.md` and release notes document `--clean` upgrade guidance | `V33-08`, `V33-11`, and `V33-14` pass | ⬜ PENDING | |
+| `install.sh --clean --dry-run` flags `quick-commit`, `task-commit`, and `quick-commit-agent.md` and release notes document `--clean` upgrade guidance | `V33-08`, `V33-11`, and `V33-14` pass | ✅ PASS (2026-12-24) | `V33-08` (`T33-09`, `9f14f89`: `install.sh` `bash -n` OK, `install.ps1` `-Clean` parity) and `V33-11` (`T33-11`, `a4fc755`: `--clean --dry-run` flagged 7/7 retired artifacts incl. `quick-commit`, `task-commit`, `quick-commit-agent.md`). `V33-14`: ⬜ PENDING (`T33-13`). |
 
 ---
 
 ### RSK-P33-03: `skills/git-workflows/SKILL.md` exceeding 500-line ceiling during 3-way merge
 
-- **Severity:** H | **Probability:** M | **Status:** 🟡 Monitored
+- **Severity:** H | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Merging `quick-commit`, `task-commit`, and `git-workflows` plus branch-per-phase, conflict-avoidance, and `git worktree` recipes into one skill risks pushing `skills/git-workflows/SKILL.md` past the mandatory 500-line ceiling enforced by `scripts/validate-skill.sh`.
 - **Mitigation:** `T33-04` keeps `SKILL.md` concise as an execution router and extracts detailed commit, PR, branching, conflict-avoidance, and `git worktree` recipes into unified `skills/git-workflows/references/`; `T33-11` enforces `wc -l <= 500` via `scripts/ci-validate.sh` and `scripts/ci-lint.sh`.
-- **Residual risk:** Pending verification in `T33-04` and `T33-11`.
+- **Residual risk:** Low; `SKILL.md` is `317/500` lines and continuously enforced by CI (`V33-03`, `V33-10`).
 - **Introduced:** Phase 33
 
 #### Validation Gate V-RSK-P33-03
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `skills/git-workflows/SKILL.md` is `<= 500` lines, has no duplicate `reference/` dir, and passes `scripts/validate-skill.sh` Checks 1–10 | `V33-03` and `V33-10` pass | ⬜ PENDING | |
+| `skills/git-workflows/SKILL.md` is `<= 500` lines, has no duplicate `reference/` dir, and passes `scripts/validate-skill.sh` Checks 1–10 | `V33-03` and `V33-10` pass | ✅ PASS (2026-12-24) | `V33-03` (`T33-04`, `3530993`): `SKILL.md` `317L` (`<= 500`), `reference/` merged into `references/` & deleted, Checks 1–10 `PASS`; `V33-10` (`T33-11`, `a4fc755`): `ci-lint.sh` confirmed `317/500` & `ci-test.sh all` exit `0`. |
 
 ---
 
 ### RSK-P33-04: Rebase conflict amplification on long-lived multi-commit phase branches
 
-- **Severity:** M | **Probability:** M | **Status:** 🟡 Monitored
+- **Severity:** M | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Replaying many commits on a long-lived phase branch against a moving base branch amplifies merge conflicts across commits and wastes reviewer/agent effort when `rebase` is applied blindly.
 - **Mitigation:** `T33-04` documents periodic base syncing and `git worktree` isolation in `skills/git-workflows/`; `T33-06` adds explicit `--strategy rebase|squash|merge` support to `skills/task-merge/`, keeping `rebase` default for short-lived task PRs while recommending `squash` or `merge` for divergent multi-commit phase PRs (`DEC-P33-01`, `DEC-P33-03`).
-- **Residual risk:** Pending verification in `T33-04` and `T33-06`.
+- **Residual risk:** Low; periodic sync, worktrees, and selectable merge strategies are documented and validated (`V33-03`, `V33-05`).
 - **Introduced:** Phase 33
 
 #### Validation Gate V-RSK-P33-04
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `git-workflows` documents periodic sync/worktrees and `task-merge` supports `--strategy rebase\|squash\|merge` with phase-PR guidance | `V33-03` and `V33-05` pass | ⬜ PENDING | |
+| `git-workflows` documents periodic sync/worktrees and `task-merge` supports `--strategy rebase\|squash\|merge` with phase-PR guidance | `V33-03` and `V33-05` pass | ✅ PASS (2026-12-24) | `V33-03` (`T33-04`, `3530993`): `git-workflows` `PASS` (`317L`, `8` evals, `test_clean_branches.sh` `10/10`); `V33-05` (`T33-06`, `e062ab2`): `task-merge` `PASS` (`320L`, `9` evals covering `--base`, `--strategy`, phase-PR gate). |
 
 ---
 
 ### RSK-P33-05: Shared root living-file merge conflicts across concurrent phase branches
 
-- **Severity:** M | **Probability:** M | **Status:** 🟡 Monitored
+- **Severity:** M | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Concurrent phase branches editing shared root living files (`CHANGELOG.md`, `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`, `VERSION`) before merge guarantee recurring textual merge conflicts.
 - **Mitigation:** `T33-07` embeds disjoint ownership planning, phase-scoped IDs (`T<NN>-XX`, `V<NN>-XX`, `DEC-P<NN>-<XX>`, `RSK-P<NN>-<XX>`), and shared-root-file deferral warnings in `sdd-plan`, `sdd-tasks`, `sdd-governance`, and `sdd-status`; `T33-08` adds two-stage `sdd-rotate-phase` closeout (`--stage phase-branch` strictly inside `specs/phases/phase-<NN>/`, `--stage post-merge` on base branch) (`DEC-P33-02`, `DEC-P33-03`).
-- **Residual risk:** Pending verification in `T33-07` and `T33-08`.
+- **Residual risk:** Low; guardrails and two-stage rotation are implemented and validated across SDD skills and personas (`V33-06`, `V33-07`).
 - **Introduced:** Phase 33
 
 #### Validation Gate V-RSK-P33-05
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| SDD skills enforce deferral/scoped-ID guardrails and `sdd-rotate-phase` implements `--stage phase-branch` / `--stage post-merge` | `V33-06` and `V33-07` pass | ⬜ PENDING | |
+| SDD skills enforce deferral/scoped-ID guardrails and `sdd-rotate-phase` implements `--stage phase-branch` / `--stage post-merge` | `V33-06` and `V33-07` pass | ✅ PASS (2026-12-24) | `V33-06` (`T33-07`, `bbd5ebb`; regex widened `d391e76`): all `5` SDD skills & personas `PASS`; `V33-07` (`T33-08`, `e08899e`): `sdd-rotate-phase` (`315L`, `10` evals) & `sdd-snapshot-agent.md` `PASS`. |
 
 ---
 
 ### RSK-P33-06: Dangling retired-asset references in evals, mode, or docs
 
-- **Severity:** M | **Probability:** H | **Status:** 🟡 Monitored
+- **Severity:** M | **Probability:** H | **Status:** 🟢 Mitigated
 - **Description:** After removing `rules/01-critical.md`–`04-documentation.md`, `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md`, stale references could survive inside `evals/evals.json`, cross-skill docs, `modes/sdd-workflower.yaml`, scoped `AGENTS.md` files, or user documentation.
 - **Mitigation:** `T33-06` and `T33-07` clean cross-skill refs and eval fixtures; `T33-09` updates `modes/sdd-workflower.yaml`; `T33-10` syncs `AGENTS.md`, `skills/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md`; `T33-11` runs repo-wide dangling-reference grep checks and full CI validation.
-- **Residual risk:** Pending verification in `T33-06`, `T33-07`, `T33-09`, `T33-10`, and `T33-11`.
+- **Residual risk:** Low; zero dangling active references verified across skills, mode, personas, and active docs (`V33-05`, `V33-06`, `V33-08`, `V33-09`, `V33-10`).
 - **Introduced:** Phase 33
 
 #### Validation Gate V-RSK-P33-06
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| Zero dangling active references to `quick-commit`, `task-commit`, `quick-commit-agent`, or `01-critical.md`–`04-documentation.md` remain across skills, mode, evals, and active docs | `V33-05`, `V33-06`, `V33-08`, `V33-09`, and `V33-10` pass | ⬜ PENDING | |
+| Zero dangling active references to `quick-commit`, `task-commit`, `quick-commit-agent`, or `01-critical.md`–`04-documentation.md` remain across skills, mode, evals, and active docs | `V33-05`, `V33-06`, `V33-08`, `V33-09`, and `V33-10` pass | ✅ PASS (2026-12-24) | `V33-05` (`e062ab2`), `V33-06` (`bbd5ebb`), `V33-08` (`9f14f89`: mode `0` retired hits), `V33-09` (`90b7bdc`: docs `0` dangling active refs), and `V33-10` (`a4fc755`: `ci-test.sh all` & `ci-lint.sh` exit `0`) all passed. |

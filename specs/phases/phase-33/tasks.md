@@ -63,7 +63,7 @@ task's Validation block pass (Rule C-12).
 | T33-09 | Update `modes/sdd-workflower.yaml` and `install.sh` / `install.ps1` (`--clean` retired assets + Phase 32 venv/`$pyExe` fixes) | C | T33-02, T33-05, T33-06, T33-07, T33-08 | [x] |
 | T33-10 | Synchronize `AGENTS.md`, `skills/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` | D | T33-05, T33-09 | [x] |
 | T33-11 | Run full CI suite, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit | E | T33-10 | [x] |
-| T33-12 | Record pre-tag gates `V33-01`–`V33-12` in `specs/phases/phase-33/validation.md` and mitigate `RSK-P33-*` | E | T33-11 | [ ] |
+| T33-12 | Record pre-tag gates `V33-01`–`V33-12` in `specs/phases/phase-33/validation.md` and mitigate `RSK-P33-*` | E | T33-11 | [x] |
 | T33-13 | Bump `VERSION` to `1.27.0`, sync 20 skills, update `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T33-12 | [ ] |
 | T33-14 | Merge release PR, tag & publish `v1.27.0`, close `V33-13`–`V33-15`, freeze Phase 33 & write `notes.md` | F | T33-13 | [ ] |
 
@@ -504,7 +504,7 @@ git diff --name-status 65811f3 -- specs/phases/phase-01 specs/phases/phase-32 ph
 
 ### T33-12 — Record pre-tag gates `V33-01`–`V33-12` in `specs/phases/phase-33/validation.md` and mitigate `RSK-P33-*`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Sign off all 12 pre-tag gates with dated `re-run` / `cited` evidence in `specs/phases/phase-33/validation.md` and transition `RSK-P33-01`–`RSK-P33-06` to `🟢 Mitigated`.
 
@@ -527,6 +527,8 @@ grep -E "^\|.*🔴 Open" specs/risk-register.md || echo "0 open risks"
 ```
 
 **Gate:** All 12 pre-tag gates show `✅ PASS` with dated evidence and zero `🔴 Open` risks remain (`EC-33-E3`, `V33-12`).
+
+**Task record:** 2026-12-24 — `V33-01`–`V33-12` all `✅ PASS` (`12/15`, `3` release pending) with dated cited/re-run evidence; `RSK-P33-01`–`06` marked `🟢 Mitigated` (`0` open `🔴` data rows).
 
 ---
 
