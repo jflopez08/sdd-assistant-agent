@@ -13,7 +13,6 @@ metadata:
     - "Start the next task in the project"
     - "Do task T-05"
     - "Implement T-02 from tasks.md"
-  uses_subagents: false
 ---
 
 # Task Implement
@@ -112,27 +111,3 @@ Do not run `task-verify` or `task-commit` automatically — leave that to the us
 | Produces | Implemented changes and completion summary with verification output |
 | Next skill | task-verify |
 | Hand-off condition | All task steps completed and task-level verification passed |
-
-## Companion Skills and Agent Personas
-
-Use these skills and agent personas alongside `task-implement`. Activate them when the situation calls for them — do not activate them speculatively. For full invocation patterns and decision tree, see [`references/companion-skills.md`](references/companion-skills.md).
-
-### Companion Skills
-
-| Skill | When to invoke |
-|-------|---------------|
-| git-workflows | Branch management, stash/rebase, merge-conflict resolution (Phase 0 / Phase 3) |
-| github-cli | PR creation and GitHub operations via `gh` CLI (Phase 3) |
-| go-qa | Go project test suite, vet, and lint (Phase 2) |
-| rust-qa | Rust project test suite, clippy, and fmt check (Phase 2) |
-| python-qa | Python project test suite, type-check, and lint (Phase 2) |
-| release-prepare | Changelog and version bump after the final task in a release milestone |
-| release-publish | Tagging, publishing, and distributing a release |
-
-### Delegatable Agent Personas
-
-`task-implement` does not spawn dedicated subagents. It implements tasks inline in the main context. QA subagents (e.g., `qa-runner-go`, `qa-runner-rust`, `qa-runner-python`) are spawned by `task-verify` during Step 5 when independent test targets exist.
-
-### Subagent Usage Patterns
-
-N/A — this skill runs entirely in the main context. No subagent delegation is performed by `task-implement`.

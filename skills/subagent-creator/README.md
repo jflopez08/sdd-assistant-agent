@@ -74,7 +74,7 @@ Normal response:
 
 ## Subagent usage
 
-`uses_subagents: false` — this skill runs entirely in the main context and does not delegate its
+This skill runs entirely in the main context and does not delegate its
 own authoring workflow to subagents (smoke testing spawns the newly created persona directly on
 request).
 

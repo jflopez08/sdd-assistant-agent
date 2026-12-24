@@ -125,7 +125,7 @@ Report each incomplete predecessor clearly:
 ```
 ⛔ Blocked: T17-14 cannot start because the following predecessor tasks are incomplete:
   - T17-02 [ ] — Create task-implement/references/dependency-checking.md
-  - T17-03 [ ] — Create task-implement/references/companion-skills.md
+  - T17-03 [ ] — Create task-implement/references/troubleshooting.md
 
 Complete those tasks first, then re-run this task.
 ```

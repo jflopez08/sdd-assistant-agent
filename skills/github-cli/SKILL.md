@@ -13,7 +13,6 @@ metadata:
     - "Create a GitHub pull request from current branch"
     - "Trigger a GitHub Actions workflow"
     - "Create a GitHub release with notes"
-  uses_subagents: false
 ---
 
 # GitHub CLI (gh)
@@ -22,7 +21,6 @@ Comprehensive reference for GitHub CLI (gh) - work seamlessly with GitHub from t
 
 **Version:** 2.85.0 (current as of January 2026)
 
-For companion skills and hand-offs, see [`references/companion-skills.md`](references/companion-skills.md).
 For common failure modes and remediation, see [`references/troubleshooting.md`](references/troubleshooting.md).
 
 ## Use When
@@ -428,22 +426,3 @@ gh help exit-codes
 - REST API: https://docs.github.com/en/rest
 - GraphQL API: https://docs.github.com/en/graphql
 - GitHub Status: https://www.githubstatus.com/
-
----
-
-## Companion Skills and Agent Personas
-
-Use these skills alongside `github-cli` for complete Git and GitHub workflows.
-
-### Companion Skills
-
-| Skill | When to invoke |
-|-------|---------------|
-| git-workflows | Local Git branching, commits, rebasing, and conflict resolution |
-| task-commit | Committing a verified task and opening a pull request |
-| task-merge | Reviewing, rebasing, and merging an open pull request |
-| release-publish | Tagging and publishing a release after notes are approved |
-
-### Subagent Usage Patterns
-
-N/A — this skill runs entirely in the main context.
