@@ -1,0 +1,164 @@
+# Current Tasks — <Project Name>
+
+**Phase:** <N> — <Phase Title>
+
+**Version:** <prior-version> → <target-version>
+
+**Target Release:** `v<target-version>`
+
+**Status:** 🔵 Active
+
+---
+
+> **Lifecycle notice**
+>
+> **Permanent path (`specs/constitution.md` §2.6):** This file lives permanently at
+> `specs/phases/phase-<NN>/tasks.md` and is never moved on phase rotation. At Phase <N> close,
+> its status transitions from `🔵 Active` to `🔒 Frozen` in place. **Hard limit:** must not
+> exceed 1,000 lines (`wc -l <= 1000`).
+>
+> **Prior phase tasks** are frozen under `specs/phases/phase-01/tasks.md` through
+> [`specs/phases/phase-<prev>/tasks.md`](../phase-<prev>/tasks.md). Never modify frozen phase
+> directories.
+
+---
+
+## Phase <N> — <Phase Title>
+
+### Overview
+
+<2–4 sentence summary derived from `specs/phases/phase-<NN>/plan.md` Objectives explaining
+what this phase delivers, key architectural constraints, and target release bump.>
+
+**Workstreams:**
+- **A — <Workstream A Name>:** <count> tasks (`T<N>-01`–`T<N>-XX`)
+- **B — <Workstream B Name>:** <count> tasks (`T<N>-YY`–`T<N>-ZZ`)
+
+### Task Index
+
+Tasks are ordered strictly by dependency tier (Tier 0 first, ascending; ties sorted by task
+ID). No task depends on a task appearing below it. Mark `[x]` only after implementation and
+the task's Validation block pass.
+
+| Task ID | Title | Workstream | Dependencies | Done |
+|---------|-------|------------|--------------|------|
+| T<N>-01 | <Tier 0 task title> | A | — | [ ] |
+| T<N>-02 | <Tier 0 task title> | B | — | [ ] |
+| T<N>-03 | <Tier 1 task title> | A | T<N>-01 | [ ] |
+| T<N>-04 | <Tier 2 task title> | B | T<N>-02, T<N>-03 | [ ] |
+
+**Parallel opportunities:** `T<N>-01` and `T<N>-02` can run in parallel (Tier 0, disjoint files).
+
+**Conventions for every task:**
+- Branch per task: `feature/<task-id-lowercase>` (e.g. `feature/t<N>-01`). Baseline commit: `<sha>`.
+- Follow repository constitution rules (e.g. activate required authoring skills before editing managed directories).
+- Keep `specs/phases/phase-<NN>/plan.md` and `tasks.md` `<= 1,000` lines (`wc -l <= 1000`).
+- Run `date +%Y-%m-%d` before writing any dated content; never guess dates or commit SHAs.
+- Record evidence in a single concise `**Task record:**` line below each task's **Gate** line once verified.
+
+---
+
+## Workstream A — <Workstream A Name>
+
+### T<N>-01 — <Tier 0 Task Title>
+
+- [ ] **Complete**
+
+**Objective:** <One verb-first sentence stating what this task produces and why.>
+
+**Expected changes:**
+- `<path/to/new-file>` (new file)
+- `<path/to/existing-file>` (modified)
+
+**Dependencies:** None
+
+**Implementation Steps:**
+1. <Concrete imperative step.>
+2. <Concrete imperative step.>
+3. <Verification step.>
+
+**Validation:**
+```bash
+# <What this command verifies>
+<command>
+# Expected: <expected output or exit code>
+```
+
+**Gate:** <One binary pass/fail sentence linked to `EC-<NN>-*`.>
+
+---
+
+### T<N>-03 — <Tier 1 Task Title>
+
+- [ ] **Complete**
+
+**Objective:** <One verb-first sentence stating what this task produces and why.>
+
+**Expected changes:**
+- `<path/to/file>` (modified)
+
+**Dependencies:** `T<N>-01`
+
+**Implementation Steps:**
+1. <Concrete imperative step.>
+2. <Concrete imperative step.>
+
+**Validation:**
+```bash
+<command>
+# Expected: <expected output or exit code>
+```
+
+**Gate:** <One binary pass/fail sentence linked to `EC-<NN>-*`.>
+
+---
+
+## Workstream B — <Workstream B Name>
+
+### T<N>-02 — <Tier 0 Task Title>
+
+- [ ] **Complete**
+
+**Objective:** <One verb-first sentence stating what this task produces and why.>
+
+**Expected changes:**
+- `<path/to/file>` (new file)
+
+**Dependencies:** None
+
+**Implementation Steps:**
+1. <Concrete imperative step.>
+2. <Concrete imperative step.>
+
+**Validation:**
+```bash
+<command>
+# Expected: <expected output or exit code>
+```
+
+**Gate:** <One binary pass/fail sentence linked to `EC-<NN>-*`.>
+
+---
+
+### T<N>-04 — <Tier 2 Task Title>
+
+- [ ] **Complete**
+
+**Objective:** <One verb-first sentence stating what this task produces and why.>
+
+**Expected changes:**
+- `<path/to/file>` (modified)
+
+**Dependencies:** `T<N>-02`, `T<N>-03`
+
+**Implementation Steps:**
+1. <Concrete imperative step.>
+2. <Concrete imperative step.>
+
+**Validation:**
+```bash
+<command>
+# Expected: <expected output or exit code>
+```
+
+**Gate:** <One binary pass/fail sentence linked to `EC-<NN>-*`.>
