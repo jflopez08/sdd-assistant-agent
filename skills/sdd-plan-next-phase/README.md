@@ -75,16 +75,6 @@ Normal response:
 | git-workflows | Commit and branch conventions for `plan.md` changes |
 | github-cli | Open a PR after adding the Phase N+1 section |
 
-## Subagent usage
-
-`sdd-plan-next-phase` can spawn subagents for two tasks:
-
-- **Post-write Git operations** — after writing to `specs/plan.md`, delegates local Git operations
-  (branch creation, commit) to the `git-workflows-runner` persona and remote push / PR opening to
-  the `gh-workflows-runner` persona via `spawn_subagent`.
-
-The draft and write steps run inline in the main context.
-
 ## See also
 
 - [`SKILL.md`](./SKILL.md) — full LLM-facing instructions

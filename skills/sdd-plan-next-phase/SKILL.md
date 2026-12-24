@@ -13,7 +13,6 @@ metadata:
     - "What should the next phase contain?"
     - "Help me write the Phase N+1 section after rotation"
     - "sdd-plan-next-phase — generate next phase objectives and exit criteria"
-  uses_subagents: true
 ---
 
 # SDD Plan Next Phase
@@ -25,7 +24,6 @@ following phase.
 
 **Reference files:**
 
-- [`references/companion-skills.md`](references/companion-skills.md) — Git and GitHub companion skills and subagent personas.
 - [`references/file-output.md`](references/file-output.md) — output rules, duplicate guards, and redaction for `specs/plan.md`.
 - [`references/phase-structure-guide.md`](references/phase-structure-guide.md) — required phase section structure and quality checklist.
 - [`references/troubleshooting.md`](references/troubleshooting.md) — common failure modes and remediation steps.
@@ -70,7 +68,6 @@ separate workflow once the phase section is approved.
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| **YOU MUST ALWAYS OFFLOAD AND DELEGATE LOCAL GIT OPERATIONS AND REMOTE PUSH/PR OPERATIONS TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `git-workflows-runner` and `gh-workflows-runner` agent personas, as a NON-NEGOTIABLE requirement.** | **NEVER do the local git operations or remote push/PR operations inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
 | Do not write to `specs/plan.md` until the user explicitly accepts the drafted Phase N+1 section. | Never overwrite or append to `specs/plan.md` without approval. |
 
 ---
@@ -220,11 +217,11 @@ Report:
    Next step: run sdd-validate to confirm plan.md structure, then populate specs/tasks.md
 ```
 
-After writing, delegate local Git operations (branch creation, commit) to
-[`git-workflows-runner`](references/subagent-guide.md#git-workflows-runner) and remote
-push / PR opening to [`gh-workflows-runner`](references/subagent-guide.md#gh-workflows-runner)
-or invoke [`git-workflows`](references/companion-skills.md#git-workflows) and
-[`github-cli`](references/companion-skills.md#github-cli) directly.
+After writing, run local Git operations (creating a feature branch and committing
+`specs/plan.md` with a Conventional Commits message such as `docs(plan): add Phase N+1 section`)
+inline in the active context after confirming the working tree state with `git status --short`.
+When ready to share the branch, push and open a PR using `git push` / `gh pr create`
+(or invoke `git-workflows` / `github-cli` as needed).
 
 ---
 
@@ -264,65 +261,6 @@ When incomplete tasks or requirements are carried into Phase N+1:
 | Produces | Accepted `## Phase N+1` section appended to `specs/plan.md` |
 | Next skill | sdd-validate, then sdd-populate-tasks |
 | Hand-off condition | User explicitly accepted the draft and all five required subsections exist |
-
-## Subagent Delegation
-
-`uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**,
-on equal footing with the mandatory use of `ask_followup_question`.
-
-**This skill MUST ALWAYS OFFLOAD AND DELEGATE LOCAL GIT OPERATIONS AND REMOTE PUSH/PR
-OPERATIONS TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL.** Run one persona run per git
-or GitHub step using the `git-workflows-runner` and `gh-workflows-runner` agent personas.
-The call pattern, variables, and failure handling are in
-[`references/subagent-guide.md`](references/subagent-guide.md).
-
-Doing the local git operations or remote push/PR operations inline on the parent thread is
-strictly prohibited when the input is valid and the persona is available. The parent thread
-only reads current SDD files, drafts the next phase section, asks questions with
-`ask_followup_question`, writes accepted content to `specs/plan.md`, spawns subagents,
-verifies results, and reports outcomes.
-
-```text
-spawn_subagent(name: "general", description:
-  Act as the git-workflows-runner agent persona.
-  1. Confirm clean working tree with git status --short.
-  2. Create and checkout branch feature/plan-phase-N+1.
-  3. Stage specs/plan.md and commit: "docs(plan): add Phase N+1 section".
-  4. Verify with git log --oneline -1. Do not push.
-  Report each step's result.)
-```
-
-Check that `git-workflows-runner.md` and `gh-workflows-runner.md` exist in `~/.bob/agents/`
-before the spawn. Verify each returned result against the output contract in
-`references/subagent-guide.md` before using it. On a failed check, re-delegate once with the
-specific corrections. The only permitted inline execution is the failure fallback. It applies
-when the persona is not installed, or when a subagent failed or returned a malformed result
-twice. In that case, do the delegated git/GitHub work inline with the same rules and checks,
-and tell the user that delegation did not complete, with the reason. Never make a third
-attempt.
-
----
-
-## Companion Skills and Agent Personas
-
-Use these skills and agent personas alongside `sdd-plan-next-phase` for Git and GitHub operations that arise during or after drafting a new phase section. For comprehensive details, see [`references/companion-skills.md`](references/companion-skills.md) and [`references/subagent-guide.md`](references/subagent-guide.md).
-
-### Companion Skills
-
-| Skill | When to invoke |
-|-------|---------------|
-| git-workflows | Branching, conventional commit messages, rebasing, and merge-conflict resolution for `plan.md` changes |
-| github-cli | Opening PRs, checking CI status, and listing open PRs for `plan.md` phase addition branches |
-
-### Delegatable Agent Personas
-
-Two agent personas can be spawned via `spawn_subagent` to offload work and conserve main context: `git-workflows-runner` (headless local Git delegate for commit-lint, branch-audit, and pre-merge checks) and `gh-workflows-runner` (headless GitHub remote delegate for PR CI status, release readiness checks, and remote health audits).
-
-For detailed call patterns, output schemas, and failure modes, see [`references/subagent-guide.md`](references/subagent-guide.md).
-
-### Subagent Usage Patterns
-
-For invocation examples covering commit delegation after plan.md changes and remote PR/CI monitoring, see [`references/subagent-guide.md`](references/subagent-guide.md) and [`references/companion-skills.md`](references/companion-skills.md).
 
 ---
 

@@ -101,16 +101,16 @@ writing:
 ## Git tracking and ignore handling
 
 `specs/plan.md` is **tracked in Git** as the project's canonical multi-phase roadmap. Verify it
-is not ignored before handing off to commit delegation:
+is not ignored before committing:
 
 ```bash
 git check-ignore -q "specs/plan.md" && echo "WARNING: ignored" || echo "OK: trackable"
 ```
 
 If `git check-ignore` reports `ignored`, warn the user in the hand-off (do not modify
-`.gitignore` automatically). Local branch creation and commit of `specs/plan.md` must be
-delegated to `git-workflows-runner`, and remote push/PR opening to `gh-workflows-runner`, per
-[`subagent-guide.md`](subagent-guide.md).
+`.gitignore` automatically). Local branch creation, commit of `specs/plan.md`, and any remote
+push or PR creation are performed inline in the active context (with Conventional Commits
+hygiene and explicit user confirmation before pushing).
 
 ---
 
@@ -120,9 +120,8 @@ After writing `specs/plan.md`, tell the user:
 
 - the updated path (`specs/plan.md`) and the line number where `## Phase N+1` begins;
 - confirmation that all five required subsections were read back intact;
-- any carried-forward tasks, failing gates, or `.gitignore` warnings;
-- whether Git branch/commit delegation succeeded (or fallback reason).
+- any carried-forward tasks, failing gates, or `.gitignore` warnings.
 
 Then use `ask_followup_question` to offer the next step: run `sdd-validate` to verify
-`specs/plan.md`, run `sdd-populate-tasks` to generate Phase N+1 tasks, or delegate committing the
-plan branch via `git-workflows-runner`.
+`specs/plan.md`, run `sdd-populate-tasks` to generate Phase N+1 tasks, or create a feature
+branch and commit `specs/plan.md`.

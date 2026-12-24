@@ -75,14 +75,6 @@ Normal response:
 | git-workflows | Commit conventions for doc-fix commits after a validation failure |
 | github-cli | Check CI status as part of merge-readiness validation |
 
-## Subagent usage
-
-`sdd-validate` itself reads file content and produces a report inline in the main context — it does
-not spawn subagents. Subagent delegation applies only in **follow-up steps** after remediation:
-
-- **Post-fix commit** — `git-workflows-runner` can be spawned to commit and push doc fixes.
-- **Remote PR check** — `gh-workflows-runner` can be spawned after fixes are pushed to open PRs.
-
 ## See also
 
 - [`SKILL.md`](./SKILL.md) — full LLM-facing instructions

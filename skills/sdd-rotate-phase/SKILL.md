@@ -13,7 +13,6 @@ metadata:
     - "Rotate phase 01 of the SDD project"
     - "/sdd-rotate-phase 02"
     - "Snapshot phase 01 and prepare phase 02"
-  uses_subagents: true
   user-invocable: true
   disable-model-invocation: false
 ---
@@ -25,8 +24,6 @@ prepare `specs/tasks.md` and `specs/validation.md` for the next phase.
 
 For common rotation scenarios (incomplete tasks, version tags, multi-workstream phases),
 see [`references/phase-rotation-patterns.md`](references/phase-rotation-patterns.md).
-
-For subagent delegation patterns, see [`references/subagent-guide.md`](references/subagent-guide.md).
 
 ---
 
@@ -42,7 +39,7 @@ For subagent delegation patterns, see [`references/subagent-guide.md`](reference
 ## Operating Assumptions
 
 - All SDD artifacts and snapshots live under `specs/` (never at project root).
-- Snapshot writes, local Git, and remote PR/CI actions are delegated via `spawn_subagent`.
+- All rotation steps (snapshot writes, root-file updates, and Git operations) execute inline in the active context.
 - Living documents (`requirements.md`, `constitution.md`, `decisions.md`, `risk-register.md`, `spec-index.md`) are never cleared.
 
 ## ⚠️ Mandatory Rules
@@ -50,7 +47,6 @@ For subagent delegation patterns, see [`references/subagent-guide.md`](reference
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| **YOU MUST ALWAYS OFFLOAD AND DELEGATE PHASE SNAPSHOT WRITES, LOCAL GIT OPERATIONS, AND REMOTE PR/CI OPERATIONS TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `sdd-snapshot-agent`, `git-workflows-runner`, and `gh-workflows-runner` agent personas, as a NON-NEGOTIABLE requirement.** | **NEVER do the phase snapshot writes, local git operations, or remote PR/CI operations inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
 | **All snapshot files and rotated spec files MUST be written inside `specs/` — never at the project root.** | Do not create `phases/phase-XX/`, `tasks.md`, or `validation.md` at the project root. |
 
 ### Mandatory File Placement
@@ -129,11 +125,6 @@ Files legitimately outside `specs/` during rotation: `CHANGELOG.md` (root) and g
 ---
 
 ## Step 3 — Create Phase Snapshot
-
-> **Subagent tip:** Delegate all four file writes to `sdd-snapshot-agent` in a single
-> `spawn_subagent` call so they run while the main context handles Steps 2 and 4.
-> See [`references/subagent-guide.md`](references/subagent-guide.md) for the call pattern,
-> output schema, and verification commands.
 
 1. Create `specs/phases/phase-XX/`.
 2. **Freeze executed artifacts** (copy — preserve root files until rotation is confirmed):
@@ -254,69 +245,6 @@ Next steps:
 | Next skill | sdd-plan-next-phase or sdd-populate-tasks |
 | Hand-off condition | Snapshot contains all four files, root files are reset, and rotation commit is pushed |
 
-## Subagent Delegation
-
-`uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**,
-on equal footing with the mandatory use of `ask_followup_question`.
-
-**This skill MUST ALWAYS OFFLOAD AND DELEGATE PHASE SNAPSHOT WRITES, LOCAL GIT OPERATIONS,
-AND REMOTE PR/CI OPERATIONS TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL.** Run one persona
-run per rotation work unit using the `sdd-snapshot-agent`, `git-workflows-runner`, and
-`gh-workflows-runner` agent personas. The call pattern, variables, and failure handling are
-in [`references/subagent-guide.md`](references/subagent-guide.md).
-
-Doing the phase snapshot writes, local git operations, or remote PR/CI operations inline on
-the parent thread is strictly prohibited when the input is valid and the persona is available.
-The parent thread only validates completion, updates `CHANGELOG.md` and root `specs/plan.md`,
-clears rotated root files, asks questions with `ask_followup_question`, spawns subagents,
-verifies results, and reports the summary.
-
-```text
-spawn_subagent(name: "general", description:
-  Act as the sdd-snapshot-agent agent persona.
-  Write exactly four snapshot files for Phase 04 into specs/phases/phase-04/:
-  plan.md, tasks.md, validation.md, and notes.md.
-  Do not modify any file outside specs/phases/phase-04/ and do not run git commands.
-  Return JSON with files_written, notes_summary, and warnings.)
-```
-
-Check that `sdd-snapshot-agent.md`, `git-workflows-runner.md`, and `gh-workflows-runner.md`
-exist in `~/.bob/agents/` before the spawn. Verify each returned result against the output
-contract in `references/subagent-guide.md` before using it. On a failed check, re-delegate
-once with the specific corrections. The only permitted inline execution is the failure
-fallback. It applies when the persona is not installed, or when a subagent failed or returned
-a malformed result twice. In that case, do the delegated snapshot/git/GitHub work inline with
-the same rules and checks, and tell the user that delegation did not complete, with the
-reason. Never make a third attempt.
-
----
-
-## Companion Skills and Agent Personas
-
-Use these skills and agent personas alongside `sdd-rotate-phase` throughout the rotation workflow. For comprehensive details, see [`references/companion-skills.md`](references/companion-skills.md) and [`references/subagent-guide.md`](references/subagent-guide.md).
-
-### Companion Skills
-
-| Skill | When to invoke |
-|-------|---------------|
-| sdd-docs | Understand or set up the full SDD document layout |
-| sdd-status | Commit in-progress state mid-phase without rotating |
-| task-implement | Implement remaining tasks before rotation |
-| release-prepare | Draft `RELEASE_NOTES.md` and human-readable changelogs before tagging at rotation |
-| release-publish | Tag + publish a version when the phase carries a release |
-| git-workflows | Commit message format and tag conventions at phase boundaries |
-| github-cli | Create a phase-completion PR or GitHub Release after the tag |
-
-### Delegatable Agent Personas
-
-Two agent personas can be spawned via `spawn_subagent` to offload work and conserve main context: `git-workflows-runner` (local stage → commit → tag → push) and `gh-workflows-runner` (remote PR creation, CI polling, and merge after push).
-
-For detailed call patterns, output schemas, variable tables, and failure modes, see [`references/subagent-guide.md`](references/subagent-guide.md).
-
-### Subagent Usage Patterns
-
-For invocation examples covering phase snapshot delegation, local git automation, and remote CI operations at rotation time, see [`references/subagent-guide.md`](references/subagent-guide.md) and [`references/companion-skills.md`](references/companion-skills.md).
-
 ---
 
 ## Phase plan.md Snapshot Format Rule
@@ -374,12 +302,10 @@ complete ruleset and idempotency checks.
 
 | Document | Contents |
 |----------|----------|
-| [`references/companion-skills.md`](references/companion-skills.md) | Detailed profiles and invocation patterns for all companion skills and personas |
 | [`references/phase-rotation-patterns.md`](references/phase-rotation-patterns.md) | Common rotation scenarios: clean phase, incomplete tasks, version bump, multi-workstream, no-tag phases |
 | [`references/plan-md-trimming-guide.md`](references/plan-md-trimming-guide.md) | Snapshot composition rules, root trimming rules, verification commands, and edge cases |
 | [`references/rotation-checklist.md`](references/rotation-checklist.md) | Step-by-step rotation checklist for manual verification |
 | [`references/troubleshooting.md`](references/troubleshooting.md) | Troubleshooting guide for common rotation failures |
-| [`references/subagent-guide.md`](references/subagent-guide.md) | `sdd-snapshot-agent` call pattern, output schema, verification, failure modes |
 | [`templates/plan-snapshot.md`](templates/plan-snapshot.md) | Fill-in template for `specs/phases/phase-XX/plan.md` snapshots |
 | [`templates/phase-snapshot-manifest.md`](templates/phase-snapshot-manifest.md) | Manifest template listing all snapshot files for a phase |
 | [`templates/rotation-commit-message.md`](templates/rotation-commit-message.md) | Template for the phase-rotation git commit message |

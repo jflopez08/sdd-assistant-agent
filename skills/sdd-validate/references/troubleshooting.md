@@ -208,4 +208,3 @@ are outdated.
 
 - [`validation-rules.md`](./validation-rules.md) — full normative rule listing with rule IDs and `constitution.md` references
 - [`quick-reference.md`](./quick-reference.md) — per-document section checklists
-- [`companion-skills.md`](./companion-skills.md) — related skills (`sdd-docs`, `sdd-rotate-phase`, `sdd-status`)

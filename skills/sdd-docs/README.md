@@ -88,16 +88,6 @@ dependencies halt with an error — no partial ordering is produced.
 | release-prepare | Draft `RELEASE_NOTES.md` before cutting a version at phase close |
 | release-publish | Tag and publish a version when the phase carries a release |
 
-## Subagent usage
-
-`sdd-docs` can spawn subagents to offload work and conserve main context. Four agent personas
-are available via `spawn_subagent`:
-
-- **`sdd-snapshot-agent`** — delegates all four snapshot file writes in Step 3 of phase rotation
-- **`sdd-status-analyzer`** — analyzes large task lists (> 30 tasks) for status counts and progress
-- **`git-workflows-runner`** — headless local Git delegate (branch creation, commit-lint, stage → commit → push)
-- **`gh-workflows-runner`** — headless GitHub remote delegate (PR creation, CI polling, merge after push)
-
 ## See also
 
 - [`SKILL.md`](./SKILL.md) — full LLM-facing instructions
