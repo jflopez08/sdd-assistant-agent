@@ -55,10 +55,6 @@ Normal response:
 | task-commit | When the change belongs to a tracked task and a PR is required |
 | github-cli | When the push must also open a PR despite the quick-commit context |
 
-## Subagent usage
-
-This skill runs entirely in the main context. No subagent delegation is performed.
-
 ## See also
 
 - [`SKILL.md`](./SKILL.md) — full LLM-facing instructions

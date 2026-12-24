@@ -7,8 +7,7 @@ Comprehensive Go quality assurance covering testing, linting, and code quality.
 Provides complete guidance for Go quality assurance including testing with `go test`, linting
 with `golangci-lint`, static analysis with `go vet`, and formatting with `gofmt`/`goimports`.
 Covers unit tests, integration tests, benchmarks, table-driven tests, mocking, and CI/CD
-integration. Also serves as the knowledge source for the `qa-runner-go` agent persona, which
-`task-verify` spawns to run Go quality checks headlessly in parallel.
+integration.
 
 ## How to invoke
 
@@ -87,20 +86,6 @@ Normal response:
 | task-verify | Run the full test suite and task-specific verification commands after implementation |
 | git-workflows | Conventional commit conventions for test-fix commits |
 | github-cli | Check CI status for Go test and lint pipelines after pushing |
-
-## Subagent usage
-
-`go-qa` runs inline in the main context. It does not spawn subagents itself.
-
-It is the **knowledge source** for the `qa-runner-go` agent persona, which `task-verify`
-(and similar orchestrating skills) spawns via `spawn_subagent` to run Go quality checks
-headlessly when the project has independent test targets. Typical parallel dispatch:
-
-- Subagent 1: `go test ./...`
-- Subagent 2: `go vet ./...`
-- Subagent 3: `golangci-lint run`
-
-All three run concurrently; results are collected before continuing; fail-fast on any non-zero exit.
 
 ## See also
 

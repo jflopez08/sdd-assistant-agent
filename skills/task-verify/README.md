@@ -7,8 +7,7 @@ Validate a completed task by running its Verification block and the broader test
 Runs the two-phase verification gate for a task from `tasks.md`. First confirms that all expected
 files exist, then runs each command from the task's Verification block one at a time, stopping on
 the first failure. After task verification passes, detects the project toolchain and runs the
-full test suite to check for regressions. Supports parallel subagent execution for independent
-test targets (unit, lint, integration). Reports ✅ / ❌ per command and tells the user when
+full test suite to check for regressions. Reports ✅ / ❌ per command and tells the user when
 it is safe to proceed to `task-commit`.
 
 ## How to invoke
@@ -45,7 +44,7 @@ Normal response:
 1. **Locate the Verification block** — `grep` + `read_file` on `specs/tasks.md`; notes Expected changes
 2. **Confirm expected files exist** — `glob` or `read_file` for each listed file; stops if missing
 3. **Run task-specific verification** — each command one at a time; stops on first failure
-4. **Run the broader test suite** — toolchain detected from project root files; parallel subagents for independent targets
+4. **Run the broader test suite** — toolchain detected from project root files; runs each applicable suite inline
 5. **Report results** — ✅/❌ per command, test suite result, lint/vet result, any failure details
 
 ## Toolchain detection
@@ -71,17 +70,6 @@ The project toolchain is detected from root files:
 | github-cli | PR creation and CI status | Post Step 5 — `create_pull_request` unavailable |
 | release-prepare | Next-version decision and release notes | Post Step 5 — last task in a release milestone |
 | release-publish | Tag creation and GitHub release publication | Post Step 5 — after `release-prepare` approved |
-
-## Subagent usage
-
-`task-verify` spawns parallel subagents at Step 4 when the project has **independent test targets**:
-
-- Each independent test target (e.g., unit tests, lint, integration tests) runs as a separate
-  `spawn_subagent` call in the same turn.
-- All subagents run concurrently; results are collected before continuing.
-- **Fail-fast**: if any subagent reports a non-zero exit code, the run stops immediately.
-
-For projects with a single test command (or no test suite), Step 4 runs inline.
 
 ## See also
 

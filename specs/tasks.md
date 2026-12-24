@@ -43,7 +43,7 @@ Tasks are ordered strictly to align with the alphabetical workstream order defin
 | T31-03 | Resolve Phase 31 skill-contract decisions (`DEC-NEEDED-P31-01`–`03`) and record ADRs in `specs/decisions.md` | B | T31-02 | [x] |
 | T31-04 | Delete all 14 `subagent-guide.md` and 20 `companion-skills.md` files under `skills/` and update `skills/skill-creator/` | B | T31-02, T31-03 | [x] |
 | T31-05 | Clean the 6 SDD lifecycle skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-rotate-phase`, `sdd-status`, `sdd-validate`) | B | T31-04 | [x] |
-| T31-06 | Clean the 7 QA, release, and verification skills (`go-qa`, `python-qa`, `rust-qa`, `quick-commit`, `release-prepare`, `release-publish`, `task-verify`) | B | T31-04 | [ ] |
+| T31-06 | Clean the 7 QA, release, and verification skills (`go-qa`, `python-qa`, `rust-qa`, `quick-commit`, `release-prepare`, `release-publish`, `task-verify`) | B | T31-04 | [x] |
 | T31-07 | Clean the 6 remaining skills (`github-cli`, `git-workflows`, `subagent-creator`, `task-commit`, `task-implement`, `task-merge`) | B | T31-03, T31-04 | [x] |
 | T31-08 | Update `scripts/validate-skill.sh` to enforce the subagent-free skill contract and retire `scripts/ci-validate-openers.sh` | C | T31-03 | [x] |
 | T31-09 | Update `.github/workflows/skill-lint.yml`, `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-test.sh` and run full local validation | C | T31-05, T31-06, T31-07, T31-08 | [ ] |

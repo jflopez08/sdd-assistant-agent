@@ -11,7 +11,6 @@ Common failure modes encountered when running ad-hoc commits and pushes through 
 - [Failure Mode 2 — Protected Branch Push Blocked Missing Confirmation](#failure-mode-2--protected-branch-push-blocked-missing-confirmation)
 - [Failure Mode 3 — Commit Message Fails Conventional Commits Validation](#failure-mode-3--commit-message-fails-conventional-commits-validation)
 - [Failure Mode 4 — Non-Fast-Forward Push Rejection or Missing Upstream](#failure-mode-4--non-fast-forward-push-rejection-or-missing-upstream)
-- [Failure Mode 5 — `quick-commit-agent` Persona Missing or Output Malformed](#failure-mode-5--quick-commit-agent-persona-missing-or-output-malformed)
 - [See Also](#see-also)
 
 ---
@@ -46,9 +45,8 @@ target branch to push to.
 
 **Symptom**
 
-`quick-commit-agent` returns `push_outcome: "failed"` citing a protected branch (`main`,
-`master`, or `develop`) because `confirmed_main_push: true` was not supplied, or the remote
-rejects the direct push due to branch-protection rules.
+A push targets a protected branch (`main`, `master`, or `develop`) without explicit user
+confirmation, or the remote rejects the direct push due to branch-protection rules.
 
 **Diagnosis**
 
@@ -56,11 +54,11 @@ rejects the direct push due to branch-protection rules.
    ```bash
    git branch --show-current
    ```
-2. Inspect the JSON `error` field returned by `quick-commit-agent` to distinguish a missing local confirmation from a server-side branch-protection rejection.
+2. Inspect the `git push` error output to distinguish missing local confirmation from a server-side branch-protection rejection.
 
 **Remediation**
 
-- If local confirmation was missing, surface the advisory warning from Step 2 and ask the user explicitly via `ask_followup_question`. Only pass `confirmed_main_push: true` if the user answers **yes** — never set it automatically.
+- If local confirmation was missing, surface the advisory warning from Step 2 and ask the user explicitly via `ask_followup_question`. Only proceed if the user answers **yes** — never push to a protected branch automatically.
 - If the remote rejected the push due to server-side branch protection, do **not** retry with `--force`. Keep the local commit intact and ask whether to create a feature branch and open a PR using `task-commit` or `github-cli`.
 
 ---
@@ -86,7 +84,7 @@ missing colon/space, trailing period, or length exceeding 72 characters.
 **Remediation**
 
 - Revise the subject to match `<type>(<scope>): <imperative summary>`, at most 72 characters, with no trailing period (see [`conventional-commits.md`](conventional-commits.md)).
-- Present the revised message to the user for approval via `ask_followup_question` before re-delegating Step 5 to `quick-commit-agent`.
+- Present the revised message to the user for approval via `ask_followup_question` before re-running Step 5.
 - Never bypass `validate_commit.py` to force a malformed subject through.
 
 ---
@@ -95,7 +93,7 @@ missing colon/space, trailing period, or length exceeding 72 characters.
 
 **Symptom**
 
-`quick-commit-agent` reports `push_outcome: "failed"` with `Updates were rejected because the remote contains work that you do not have locally` (non-fast-forward) or `has no upstream branch`.
+`git push` fails with `Updates were rejected because the remote contains work that you do not have locally` (non-fast-forward) or `has no upstream branch`.
 
 **Diagnosis**
 
@@ -112,38 +110,12 @@ missing colon/space, trailing period, or length exceeding 72 characters.
 
 **Remediation**
 
-- For missing upstream on a new non-protected branch, re-delegate Step 6 using `git push --set-upstream origin feature/my-branch`.
+- For missing upstream on a new non-protected branch, re-run Step 6 using `git push --set-upstream origin feature/my-branch`.
 - For non-fast-forward divergence, stop immediately — **never** force-push (`--force` or `--force-with-lease`). Tell the user to pull/rebase and resolve divergence manually, then re-run once synchronized.
-
----
-
-## Failure Mode 5 — `quick-commit-agent` Persona Missing or Output Malformed
-
-**Symptom**
-
-Delegation fails because `quick-commit-agent.md` is missing from `~/.bob/agents/`, or the
-subagent returns prose missing the required JSON keys (`commit_sha`, `pushed_branch`,
-`push_outcome`, `error`).
-
-**Diagnosis**
-
-1. Confirm whether the persona file is installed:
-   ```bash
-   ls -la "$HOME/.bob/agents/quick-commit-agent.md"
-   ```
-2. Check whether the returned output parses as JSON with all four contract keys documented in [`subagent-guide.md`](subagent-guide.md).
-
-**Remediation**
-
-- On a malformed or failed result, re-delegate **once** with the specific corrections (never auto-setting `confirmed_main_push: true` or retrying with `--force`).
-- If the persona is missing or the second attempt also fails, run Steps 5–6 inline applying the exact same safety rules and validation checks, and tell the user that delegation did not complete along with the reason.
-- Never make a third delegation attempt.
 
 ---
 
 ## See Also
 
-- [`companion-skills.md`](companion-skills.md) — skills to invoke alongside `quick-commit`
-- [`subagent-guide.md`](subagent-guide.md) — `quick-commit-agent` contract, schema, and failure modes
 - [`branch-strategy.md`](branch-strategy.md) — branch detection and protected-branch rules
 - [`conventional-commits.md`](conventional-commits.md) — Conventional Commits summary

@@ -7,40 +7,15 @@ formatting checks through the `go-qa` skill, with diagnostic steps and remediati
 
 ## Contents
 
-- [Failure Mode 1 — `qa-runner-go` Persona Missing or Subagent Output Malformed](#failure-mode-1--qa-runner-go-persona-missing-or-subagent-output-malformed)
-- [Failure Mode 2 — `go.mod` Not Found or Go Toolchain Version Mismatch](#failure-mode-2--gomod-not-found-or-go-toolchain-version-mismatch)
-- [Failure Mode 3 — `golangci-lint` Missing or Config Schema Mismatch](#failure-mode-3--golangci-lint-missing-or-config-schema-mismatch)
-- [Failure Mode 4 — Race Detector Fails Due to Missing CGo or Flaky Concurrency](#failure-mode-4--race-detector-fails-due-to-missing-cgo-or-flaky-concurrency)
-- [Failure Mode 5 — Formatting Drift (`gofmt`) or Stale Coverage Threshold](#failure-mode-5--formatting-drift-gofmt-or-stale-coverage-threshold)
+- [Failure Mode 1 — `go.mod` Not Found or Go Toolchain Version Mismatch](#failure-mode-1--gomod-not-found-or-go-toolchain-version-mismatch)
+- [Failure Mode 2 — `golangci-lint` Missing or Config Schema Mismatch](#failure-mode-2--golangci-lint-missing-or-config-schema-mismatch)
+- [Failure Mode 3 — Race Detector Fails Due to Missing CGo or Flaky Concurrency](#failure-mode-3--race-detector-fails-due-to-missing-cgo-or-flaky-concurrency)
+- [Failure Mode 4 — Formatting Drift (`gofmt`) or Stale Coverage Threshold](#failure-mode-4--formatting-drift-gofmt-or-stale-coverage-threshold)
 - [See Also](#see-also)
 
 ---
 
-## Failure Mode 1 — `qa-runner-go` Persona Missing or Subagent Output Malformed
-
-**Symptom**
-
-Delegation fails because `qa-runner-go.md` is not installed in `~/.bob/agents/`, or the
-spawned subagent returns prose instead of the required JSON summary defined in
-[`subagent-guide.md`](subagent-guide.md).
-
-**Diagnosis**
-
-1. Check whether the persona definition is installed:
-   ```bash
-   ls -la "$HOME/.bob/agents/qa-runner-go.md"
-   ```
-2. Verify the returned payload contains the required fields (`status`, `checks`, `failures`, `summary`) and valid JSON syntax.
-
-**Remediation**
-
-- If the output is malformed on the first attempt, re-delegate **once** with explicit corrections pointing to the missing JSON keys.
-- If the persona is missing or the second delegation attempt also fails, fall back to running `go test`, `go vet`, `golangci-lint`, and `gofmt -l` inline with the same read-only rules, and report to the user that delegation did not complete along with the reason.
-- Never make a third delegation attempt.
-
----
-
-## Failure Mode 2 — `go.mod` Not Found or Go Toolchain Version Mismatch
+## Failure Mode 1 — `go.mod` Not Found or Go Toolchain Version Mismatch
 
 **Symptom**
 
@@ -67,7 +42,7 @@ or `go: module requires Go 1.24 (running Go 1.22)`.
 
 ---
 
-## Failure Mode 3 — `golangci-lint` Missing or Config Schema Mismatch
+## Failure Mode 2 — `golangci-lint` Missing or Config Schema Mismatch
 
 **Symptom**
 
@@ -94,7 +69,7 @@ errors after an upgrade.
 
 ---
 
-## Failure Mode 4 — Race Detector Fails Due to Missing CGo or Flaky Concurrency
+## Failure Mode 3 — Race Detector Fails Due to Missing CGo or Flaky Concurrency
 
 **Symptom**
 
@@ -120,7 +95,7 @@ or reports a `WARNING: DATA RACE` stack trace.
 
 ---
 
-## Failure Mode 5 — Formatting Drift (`gofmt`) or Stale Coverage Threshold
+## Failure Mode 4 — Formatting Drift (`gofmt`) or Stale Coverage Threshold
 
 **Symptom**
 
@@ -149,8 +124,6 @@ coverage below the project threshold or fails because `coverage.out` is stale or
 
 ## See Also
 
-- [`companion-skills.md`](companion-skills.md) — skills to invoke alongside `go-qa`
-- [`subagent-guide.md`](subagent-guide.md) — `qa-runner-go` call pattern, schema, and fallback rules
 - [`testing-patterns.md`](testing-patterns.md) — table-driven, golden file, and concurrent Go test patterns
 - [`linting-config.md`](linting-config.md) — annotated `.golangci.yml` reference
 - [`ci-templates.md`](ci-templates.md) — CI workflow, pre-commit, and Makefile templates

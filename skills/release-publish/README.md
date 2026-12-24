@@ -57,7 +57,7 @@ Normal response:
 **Path B — Manual (no `build-release.sh`):**
 
 1. **Determine version**
-2. **Preflight checks** — clean tree, tag absent, test suite passing (parallel subagents)
+2. **Preflight checks** — clean tree, tag absent, test suite passing
 3. **Confirmation gate**
 4. **Create and push git tag**
 5. **Build / package artifacts** — `scripts/build.sh` or language-specific fallback
@@ -73,19 +73,6 @@ Normal response:
 | git-workflows | Tag naming conventions and commit message format |
 | github-cli | Release creation and asset upload when `build-release.sh` is unavailable |
 | sdd-rotate-phase | When this publish concludes an SDD phase boundary |
-
-## Subagent usage
-
-`release-publish` spawns subagents in Path B only, for **parallel preflight checks**:
-
-- One subagent checks the working tree is clean (`git status --short`)
-- One subagent verifies the tag does not already exist (`git tag --list <VERSION>`)
-- One subagent runs the test suite (`./scripts/ci-test.sh all` or `go test ./...`)
-
-All three run concurrently in the same turn. If any returns a non-zero exit code, the
-pipeline stops before the confirmation gate.
-
-Path A delegates the entire pipeline to the script — no subagents are spawned.
 
 ## See also
 

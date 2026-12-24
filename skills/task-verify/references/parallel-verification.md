@@ -6,7 +6,7 @@ reliable results and clear failure reporting.
 ## Contents
 
 - [Decide What Can Run in Parallel](#decide-what-can-run-in-parallel)
-- [Dispatch QA Runner Agents](#dispatch-qa-runner-agents)
+- [Execute Language-Specific QA Suites](#execute-language-specific-qa-suites)
 - [Collect and Merge Results](#collect-and-merge-results)
 - [Fail-Fast Semantics](#fail-fast-semantics)
 - [Surface Partial Failures](#surface-partial-failures)
@@ -32,26 +32,27 @@ Do not parallelize suites that contend for a shared resource. Run them sequentia
 When uncertain, run the suites sequentially. A small loss in runtime is preferable to flaky or
 misleading verification.
 
-## Dispatch QA Runner Agents
+## Execute Language-Specific QA Suites
 
-After identifying the project toolchain, delegate language-specific checks to the matching QA
-runner when it is available:
+After identifying the project toolchain, run language-specific checks inline using the matching
+QA commands and guidance:
 
-- `qa-runner-go` runs Go unit and lint scopes and returns test, lint, coverage, recommendation,
-  and blocking-issue fields.
-- `qa-runner-rust` runs Rust unit and Clippy scopes and returns test, Clippy, formatting, coverage,
-  unsafe-usage, and blocking-issue fields.
-- `qa-runner-python` runs Python unit, lint, type, or all scopes and returns test, Ruff, type,
-  formatting, coverage, and blocking-issue fields.
+- **Go (`go.mod`):** follow `go-qa` (`go test ./...`, `go vet ./...`, `golangci-lint run`,
+  `gofmt -l .`) and record test, lint, coverage, and blocking-issue results.
+- **Rust (`Cargo.toml`):** follow `rust-qa` (`cargo test`, `cargo clippy --all-targets -- -D warnings`,
+  `cargo fmt -- --check`) and record test, Clippy, formatting, coverage, unsafe-usage, and
+  blocking-issue results.
+- **Python (`pyproject.toml` / `setup.py`):** follow `python-qa` (`pytest`, `ruff check .`,
+  `ruff format --check .`, `mypy`/`pyright`) and record test, Ruff, type, formatting, coverage,
+  and blocking-issue results.
 
-Spawn separate runners for independent toolchains or suites in the same verification round. Pass
-the repository root and the appropriate scope explicitly. The runners must not modify source files;
-a non-zero check result is a QA finding, while a missing runner input or unavailable check script is
-a blocking issue.
+Run each applicable toolchain suite against the repository root without modifying source files;
+a non-zero check result is a QA finding, while a missing input or unavailable tool is a blocking
+issue.
 
 ## Collect and Merge Results
 
-Each parallel subagent returns a structured result containing at least:
+Each suite run records a structured result containing at least:
 
 - The suite or toolchain name and scope.
 - The command(s) executed.
@@ -59,7 +60,7 @@ Each parallel subagent returns a structured result containing at least:
 - A concise stdout/stderr summary.
 - Blocking issues, if the suite could not run.
 
-The coordinator waits for all dispatched suites unless fail-fast policy applies. Merge results into
+The verification run collects results for all scheduled suites unless fail-fast policy applies. Merge results into
 one report grouped by toolchain, preserving each suite's pass/fail status and its blocking issues.
 Do not replace a failure with a later success or collapse distinct failures into one generic message.
 
@@ -82,18 +83,18 @@ Choose the policy before dispatching based on the suites and their side effects:
 
 ### Fail fast
 
-Cancel remaining subagents, or stop collecting new work, on the first failure when:
+Stop running remaining suites on the first failure when:
 
 - The task explicitly requires fail-fast behavior.
 - A prerequisite or environment failure makes remaining suites invalid.
 - Continuing could corrupt shared state, waste significant resources, or produce unsafe results.
 
-Record which suites were cancelled and why. Cancellation does not count as a pass; mark them as
+Record which suites were skipped and why. Skipped suites do not count as a pass; mark them as
 `CANCELLED` or `NOT RUN` in the merged report.
 
 ### Collect all results
 
-Allow all already-dispatched subagents to finish when:
+Run all scheduled suites to completion when:
 
 - Suites are isolated and their independent results help diagnose the change.
 - Failures do not affect the validity of other suites.
