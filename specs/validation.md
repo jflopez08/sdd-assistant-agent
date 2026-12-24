@@ -30,9 +30,9 @@
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| `scripts/validate-skill.sh` enforces the subagent-free skill contract (rejecting `uses_subagents`, `## Subagent Delegation`, `## Companion Skills and Agent Personas`, `subagent-guide.md`, `companion-skills.md`, and `spawn_subagent` calls in `SKILL.md`) and passes on all 20 skills | T31-08, T31-09 | ✅ Yes | [ ] | `bash -n scripts/validate-skill.sh && for s in skills/*/; do ./scripts/validate-skill.sh "$s" || exit 1; done` |
-| `scripts/ci-validate-openers.sh` is retired and `.github/workflows/skill-lint.yml`, `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-test.sh` are updated and exit 0 | T31-08, T31-09 | ✅ Yes | [ ] | `test ! -e scripts/ci-validate-openers.sh && test -z "$(grep -rn 'ci-validate-openers' scripts/ .github/workflows/)" && ./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-test.sh all` |
-| `scripts/ci-validate-personas.sh` and `agent_personas/*.md` remain unaffected and pass | T31-09 | ✅ Yes | [ ] | `./scripts/ci-validate-personas.sh` exits 0 across all 13 personas |
+| `scripts/validate-skill.sh` enforces the subagent-free skill contract (rejecting `uses_subagents`, `## Subagent Delegation`, `## Companion Skills and Agent Personas`, `subagent-guide.md`, `companion-skills.md`, and `spawn_subagent` calls in `SKILL.md`) and passes on all 20 skills | T31-08, T31-09 | ✅ Yes | [x] | `SYNTAX OK`; `validate-skill.sh` Checks 1–10 pass **20/20** skills (zero exemptions, `T31-08`/`T31-09`) |
+| `scripts/ci-validate-openers.sh` is retired and `.github/workflows/skill-lint.yml`, `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-test.sh` are updated and exit 0 | T31-08, T31-09 | ✅ Yes | [x] | `OPENERS RETIRED OK`, `NO OPENERS REFS OK`, `WORKFLOW YAML OK`; `ci-lint.sh` 20/20, `ci-validate.sh` 20/20 YAML + 20/20 Structure, `ci-test.sh all` exit 0 (21/21 unit tests, 11/11 syntax) (`T31-08`/`T31-09`) |
+| `scripts/ci-validate-personas.sh` and `agent_personas/*.md` remain unaffected and pass | T31-09 | ✅ Yes | [x] | `ci-validate-personas.sh` exit 0 (Parity `PASS`, Schema **13/13**, Skill-group **13/13**, `test_validate_agent.py` **21/21** OK) (`T31-09`) |
 
 ### Workstream D — Adapt `specs/`, Governance, Mode & Documentation
 

@@ -1032,9 +1032,9 @@ for s in skills/*/; do ./scripts/validate-skill.sh "$s"; done
 - [x] All 14 `skills/*/references/subagent-guide.md` and all 20 `skills/*/references/companion-skills.md` files are deleted.
 - [x] All 20 `skills/*/SKILL.md` files have `metadata.uses_subagents`, `## Companion Skills and Agent Personas`, `## Subagent Delegation`, the bold mandatory subagent-offload row, and all `spawn_subagent` / subagent-persona delegation references removed, and stay ≤ 500 lines.
 - [x] Zero broken links to `subagent-guide.md` or `companion-skills.md` remain in any `skills/*/SKILL.md`, `skills/*/README.md`, or `skills/*/references/*.md`.
-- [ ] `scripts/validate-skill.sh` enforces the subagent-free skill contract (rejecting `uses_subagents`, `## Subagent Delegation`, `## Companion Skills and Agent Personas`, `subagent-guide.md`, `companion-skills.md`, and `spawn_subagent` calls in `SKILL.md`) and passes on all 20 skills.
-- [ ] `scripts/ci-validate-openers.sh` is retired and `.github/workflows/skill-lint.yml`, `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-test.sh` are updated and exit 0.
-- [ ] `scripts/ci-validate-personas.sh` and `agent_personas/*.md` remain unaffected and pass.
+- [x] `scripts/validate-skill.sh` enforces the subagent-free skill contract (rejecting `uses_subagents`, `## Subagent Delegation`, `## Companion Skills and Agent Personas`, `subagent-guide.md`, `companion-skills.md`, and `spawn_subagent` calls in `SKILL.md`) and passes on all 20 skills.
+- [x] `scripts/ci-validate-openers.sh` is retired and `.github/workflows/skill-lint.yml`, `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-test.sh` are updated and exit 0.
+- [x] `scripts/ci-validate-personas.sh` and `agent_personas/*.md` remain unaffected and pass.
 - [ ] `specs/constitution.md`, `specs/decisions.md`, `specs/requirements.md`, `specs/risk-register.md`, `specs/spec-index.md`, `modes/sdd-workflower.yaml`, `AGENTS.md`, `skills/AGENTS.md`, `scripts/AGENTS.md`, `README.md`, and `docs/ARCHITECTURE.md` reflect the post-Phase-31 state.
 - [ ] `VERSION` → `1.25.0`; all 20 `SKILL.md` files synced via `scripts/sync-skill-versions.sh`; `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` updated.
 - [ ] Phase 31 snapshot committed to `specs/phases/phase-31/`.

@@ -210,7 +210,7 @@ PYEOF
 
     # ─── Structure validation via validate-skill.sh ───────────────────────────
     # All skills are required to meet the full structure standard (references/
-    # dir, ≤500 lines, and Phase 29 template invariants).
+    # dir, ≤500 lines, and the Phase 31 subagent-free skill contract).
     log_info "Running structure validation (validate-skill.sh) for all skills..."
     echo ""
 

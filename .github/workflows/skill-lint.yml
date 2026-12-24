@@ -26,9 +26,3 @@ jobs:
 
       - name: Run skill metadata lint
         run: ./scripts/ci-lint.sh
-
-      - name: Validate canonical subagent openers (self-test)
-        run: ./scripts/ci-validate-openers.sh --self-test
-
-      - name: Validate canonical subagent openers
-        run: ./scripts/ci-validate-openers.sh

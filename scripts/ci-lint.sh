@@ -211,8 +211,8 @@ PYEOF
 
     echo ""
 
-    # ─── Pass 2: uses_subagents structural checks (via validate-skill.sh) ────
-    log_info "Running uses_subagents checks via validate-skill.sh..."
+    # ─── Pass 2: structural and subagent-free skill checks via validate-skill.sh ─
+    log_info "Running structural and subagent-free skill checks via validate-skill.sh..."
     echo ""
 
     local subagent_failed=0
