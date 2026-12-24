@@ -4134,7 +4134,7 @@ Extend `DEC-P32-02` with **branch-name phase inference (Step 1.5)** and **two-st
 
 - [x] Decision recorded in specs/decisions.md (T33-01)
 - [x] Branch-name phase inference (Step 1.5) documented in `git-workflows`, `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status`, and aligned personas (T33-04, T33-07)
-- [ ] `sdd-rotate-phase` and `sdd-snapshot-agent.md` implement `--stage phase-branch` and `--stage post-merge` with single-stage default preserved (T33-08)
+- [x] `sdd-rotate-phase` and `sdd-snapshot-agent.md` implement `--stage phase-branch` and `--stage post-merge` with single-stage default preserved (T33-08)
 
 ---
 
