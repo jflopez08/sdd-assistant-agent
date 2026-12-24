@@ -31,13 +31,13 @@ For common failure modes and remediation, see [`references/troubleshooting.md`](
 ## Do Not Use When
 
 - Local-only Git operations (branching, rebasing, stashing, conflict resolution) — use `git-workflows`.
-- Committing a tracked task end-to-end — use `task-commit`; merging with review — use `task-merge`.
+- Committing a tracked task, phase, or ad-hoc out-of-band change end-to-end — use `git-workflows`; merging with review — use `task-merge`.
 
 ## Routed From
 
 | Upstream | Why it routes here |
 |----------|--------------------|
-| task-commit | PR creation via `gh` when native tooling is unavailable |
+| git-workflows | PR creation via `gh` when native tooling is unavailable |
 | task-merge | PR lookup, `gh pr merge`, and post-merge status verification |
 | release-publish | Creating GitHub Releases and uploading release assets |
 | User request | Direct GitHub CLI or `github.com` workflow help |

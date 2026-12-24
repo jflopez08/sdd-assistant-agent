@@ -110,11 +110,11 @@ Summarise what was done:
 - Files created or modified (with links)
 - Verification output (pass/fail per command)
 - Any deviations from the task spec and why
-- Suggested next step (e.g. "run task-verify, then task-commit")
+- Suggested next step (e.g. "run task-verify, then git-workflows (Workflow 1)")
 
 Use the template at [`task-implement/templates/completion-report.md`](templates/completion-report.md).
 
-Do not run `task-verify` or `task-commit` automatically — leave that to the user.
+Do not run `task-verify` or `git-workflows` automatically — leave that to the user.
 
 ---
 

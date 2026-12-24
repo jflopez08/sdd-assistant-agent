@@ -4095,7 +4095,7 @@ Support both per-task PRs (default) and **branch-per-phase execution** across th
 - [x] Decision recorded in specs/decisions.md (T33-01)
 - [x] `rules/sdd-rules.md` and `specs/constitution.md` authorize branch-per-phase, `--base`, and `--strategy` (T33-02, T33-03)
 - [x] `skills/git-workflows/` implements `--no-pr`, `--base <branch>`, and `phase/<NN>-*` support (T33-04)
-- [ ] `skills/task-merge/` implements `--base <branch>`, `--strategy rebase|squash|merge`, and phase-PR verification (T33-06)
+- [x] `skills/task-merge/` implements `--base <branch>`, `--strategy rebase|squash|merge`, and phase-PR verification (T33-06)
 
 ---
 

@@ -5,6 +5,7 @@ Choose a merge method that preserves the history the repository needs while keep
 ## Contents
 
 - [Rebase, merge, and squash](#rebase-merge-and-squash)
+- [Choosing a strategy (`--strategy`) for task vs. phase PRs](#choosing-a-strategy---strategy-for-task-vs-phase-prs)
 - [Safe force updates](#safe-force-updates)
 - [GitHub Enterprise merge semantics](#github-enterprise-merge-semantics)
 - [Manual fallback when `gh` is unavailable](#manual-fallback-when-gh-is-unavailable)
@@ -25,9 +26,20 @@ Use it when preserving the complete development history matters, when the branch
 
 ### Squash merge
 
-A squash merge combines all feature-branch changes into one new commit on the target branch.
+A squash merge combines all branch changes into one new commit on `<base-branch>`.
 
-Use it for small or noisy feature histories where one reviewed change is easier to understand, revert, and bisect. Individual feature commits are not preserved in the target branch, so the final commit message must describe the complete change and reference the pull request or task.
+Use it for small or noisy branch histories, or for multi-commit phase PRs where one cohesive reviewed change is easier to understand, revert, and bisect. Individual branch commits are not preserved in `<base-branch>`, so the final commit message must describe the complete change and reference the pull request, phase, or task.
+
+## Choosing a strategy (`--strategy`) for task vs. phase PRs
+
+Pass `--strategy rebase|squash|merge` to `task-merge` (applied as `gh pr merge <pr-number> --<strategy> --delete-branch`):
+
+| PR type | Recommended default | When to override |
+|---------|---------------------|------------------|
+| Single-task PR (`feature/<task-id>`) | `rebase` | Use `squash` if the branch accumulated fixup commits; use `merge` if repository policy forbids rebasing |
+| Phase-branch PR (`phase/<NN>-<slug>` or `feature/phase-<NN>`) | `merge` or `squash` | Only use `rebase` if the phase branch is strictly linear and has not diverged from `origin/<base-branch>` |
+
+Rebasing a multi-commit divergent phase branch forces conflicts to be resolved **per commit** and rewrites commit SHAs that collaborators may reference. Syncing once with `git merge origin/<base-branch>` and finishing via `--strategy merge` or `--strategy squash` resolves conflicts **once** while keeping shared phase history intact.
 
 ## Safe force updates
 
@@ -35,7 +47,7 @@ Prefer `git push --force-with-lease` when a rewritten feature branch must be pub
 
 Avoid `git push --force` in normal pull-request work. It replaces the remote branch regardless of intervening changes and can discard collaborators' commits. Use `--force` only when an authorized owner has confirmed that overwriting the remote branch is intentional and no safer option is available.
 
-Before force-updating, fetch the remote state, confirm the branch is yours to rewrite, and tell affected collaborators. Never force-push a protected target branch such as `main`.
+Before force-updating, fetch the remote state, confirm the branch is yours to rewrite, and tell affected collaborators. Never force-push a protected base branch such as `main`, `master`, or `develop`.
 
 ## GitHub Enterprise merge semantics
 
@@ -51,28 +63,35 @@ Use this fallback when the GitHub CLI is unavailable but the repository permits 
    ```bash
    git fetch origin
    ```
-2. Check out the target branch and update it:
+2. Check out `<base-branch>` and update it:
    ```bash
-   git checkout main
-   git pull --ff-only origin main
+   git checkout <base-branch>
+   git pull --ff-only origin <base-branch>
    ```
 3. Create a local safety branch before merging:
    ```bash
-   git branch backup/main-before-merge
+   git branch backup/<base-branch>-before-merge
    ```
-4. Merge the reviewed feature branch using the approved strategy. For a merge commit:
+4. Merge the reviewed branch (`feature/<task-id>`, `phase/<NN>-<slug>`, or `feature/phase-<NN>`) using the approved strategy. For a merge commit:
    ```bash
-   git merge --no-ff origin/feature/<task-id>
+   git merge --no-ff origin/<branch>
    ```
    For a squash merge:
    ```bash
-   git merge --squash origin/feature/<task-id>
+   git merge --squash origin/<branch>
    git commit -m "<approved summary>"
+   ```
+   For a rebase integration (single-task PRs only):
+   ```bash
+   git checkout <branch>
+   git rebase origin/<base-branch>
+   git checkout <base-branch>
+   git merge --ff-only <branch>
    ```
 5. Run the required validation commands against the merged result.
 6. Push only if validation succeeds:
    ```bash
-   git push origin main
+   git push origin <base-branch>
    ```
 7. Open the pull request in GitHub Enterprise and confirm its recorded state is **merged**. If the server does not associate the manual integration with the pull request, retain the merge commit and validation evidence, then follow the repository's documented process to close or annotate the pull request. Do not represent a closed pull request as merged.
 

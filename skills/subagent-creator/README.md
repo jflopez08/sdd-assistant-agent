@@ -68,9 +68,8 @@ Normal response:
 |-------|---------------|
 | skill-creator | Creating or iterating on a `SKILL.md` that delegates to the new persona |
 | sdd-docs | Recording persona governance or delegation decisions in `specs/` |
-| git-workflows | Committing new or updated agent definitions with Conventional Commits |
+| git-workflows | Committing new or updated agent definitions with Conventional Commits, including out-of-band doc fixes |
 | qa-python | Testing or linting bundled Python tooling scripts |
-| quick-commit | Out-of-band commits for minor persona documentation fixes |
 
 ## Subagent usage
 

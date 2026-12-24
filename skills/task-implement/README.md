@@ -9,7 +9,7 @@ Provides a disciplined, step-by-step implementation workflow for individual task
 → `specs/phases/phase-<NN>/tasks.md`, active header scan, or legacy root `specs/tasks.md` fallback). Reads the full task block, checks predecessor
 dependencies, builds a `update_todo_list` checklist mirroring the task Steps, implements each step
 using the minimal change required, runs the task's Verification commands, and reports completion.
-Does not run `task-verify` or `task-commit` automatically — those are the user's next steps.
+Does not run `task-verify` or `git-workflows` automatically — those are the user's next steps.
 
 ## How to invoke
 
@@ -41,7 +41,7 @@ Normal response:
 >   ./scripts/validate-skill.sh skills/sdd-requirements
 >   → PASS ✅
 >
-> Next step: run task-verify, then task-commit
+> Next step: run task-verify, then git-workflows (Workflow 1)
 > ```
 
 ## Workflow structure
