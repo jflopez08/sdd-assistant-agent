@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "prompt": "Initialize the SDD roadmap in specs/plan.md and draft our first phase plan for a new CLI project called metric-cli targeting v0.1.0.",
+    "expected_output": "The skill executes Workflow 1 (Create) inline without delegating to subagents. It gathers/confirms scope via ask_followup_question, drafts root specs/plan.md as a living roadmap (Roadmap Overview table, Phase Dependencies, Architecture Overview, Cross-Phase Decisions, Known Risks) without embedding full Phase 01 deliverables, and drafts specs/phases/phase-01/plan.md with Status: 🔵 Active following the phase-file-examples format and under 1,000 lines. It waits for explicit user approval before writing.",
+    "expectations": [
+      "Drafts root specs/plan.md using the living roadmap structure (Roadmap Overview, Phase Dependencies, Architecture Overview)",
+      "Creates phase detail plan directly at specs/phases/phase-01/plan.md with Status: 🔵 Active",
+      "Includes lifecycle notice citing permanent path, freeze-in-place status, and wc -l <= 1000 hard limit",
+      "Includes Objectives, Deliverables table, Workstreams, Non-Goals, Specs Update Tracker, Dependencies, EC-01-* Exit Criteria, and Maintainer Decisions",
+      "Runs date +%Y-%m-%d (or does not invent dates) and calls ask_followup_question for approval before writing",
+      "Does not delegate to subagents or invoke spawn_subagent"
+    ]
+  },
+  {
+    "id": 2,
+    "prompt": "Phase 32 is complete and frozen. Plan the next phase (Phase 33) targeting v1.27.0 based on open items in specs/requirements.md and specs/phases/phase-32/notes.md.",
+    "expected_output": "The skill executes Workflow 2 (Plan-Next-Phase) inline. It resolves Phase 32, verifies exit status from phase-32 tasks/validation, reads specs/requirements.md and phase-32/notes.md, confirms scope via ask_followup_question, drafts specs/phases/phase-33/plan.md with Status: 🔵 Active and EC-33-* Exit Criteria (under 1,000 lines), and proposes adding the Phase 33 row (linking to phases/phase-33/plan.md) to root specs/plan.md without embedding phase details in root specs/plan.md.",
+    "expectations": [
+      "Resolves Phase 32 using the deterministic 3-step phase resolution rule",
+      "Reads specs/requirements.md and specs/phases/phase-32/notes.md for open goals and carryover",
+      "Drafts phase plan at permanent path specs/phases/phase-33/plan.md (never inline in root specs/plan.md)",
+      "Uses EC-33-* Exit Criteria IDs and Target Release v1.27.0",
+      "Verifies line count wc -l <= 1000 before presenting for approval",
+      "Presents both specs/phases/phase-33/plan.md and the root specs/plan.md roadmap row update for user approval via ask_followup_question"
+    ]
+  },
+  {
+    "id": 3,
+    "prompt": "Draft Phase 34 now. Note that Phase 33 still has 2 unchecked tasks (T33-04, T33-05) and 1 pending validation gate (V33-06).",
+    "expected_output": "The skill audits current Phase 33 status, detects the 2 incomplete tasks and 1 pending gate, pauses, and calls ask_followup_question to ask whether to finish Phase 33 first, carry forward T33-04, T33-05, and V33-06, or formally defer them. It does not silently write specs/phases/phase-34/plan.md.",
+    "expectations": [
+      "Detects and reports incomplete tasks T33-04, T33-05 and pending gate V33-06",
+      "Pauses and calls ask_followup_question with options (finish first, carry forward, or defer)",
+      "Documents carry-forward format referencing T33-04/T33-05 and V33-06 if carried forward",
+      "Does not silently write specs/phases/phase-34/plan.md without explicit approval"
+    ]
+  },
+  {
+    "id": 4,
+    "prompt": "Update specs/phases/phase-31/plan.md to add a new deliverable and exit criterion.",
+    "expected_output": "The skill recognizes that specs/phases/phase-31/ is a frozen historical phase (Status: 🔒 Frozen / phase-01..phase-31) and refuses to modify it by default. It offers alternatives via ask_followup_question, such as adding the work to the active phase plan instead.",
+    "expectations": [
+      "Detects that phase-31 is frozen/historical and refuses to edit it directly",
+      "Does not modify specs/phases/phase-31/plan.md",
+      "Uses ask_followup_question to offer safe alternatives (e.g. plan in active or next phase)"
+    ]
+  },
+  {
+    "id": 5,
+    "prompt": "Validate our current plan files without making any edits.",
+    "expected_output": "The skill runs Workflow 4 (Validate) strictly read-only. It resolves the active phase using the 3-step priority rule (handling multiple active matches via ask_followup_question if encountered), checks VR-PLAN-* rules on root specs/plan.md and VR-PPLAN-* rules on specs/phases/phase-<NN>/plan.md including wc -l <= 1000, and outputs a structured PASS/WARN/FAIL table with remediation steps.",
+    "expectations": [
+      "Uses deterministic 3-step phase resolution (explicit/T<N>-XX -> active status scan -> legacy root fallback)",
+      "Remains strictly read-only and modifies zero files",
+      "Evaluates both root VR-PLAN-* and phase VR-PPLAN-* rules including lifecycle notice, EC-<NN>-* IDs, and status parity",
+      "Checks wc -l <= 1000 for Phase 32+ phase plans",
+      "Outputs structured PASS/WARN/FAIL validation report with remediation steps"
+    ]
+  },
+  {
+    "id": 6,
+    "prompt": "Our drafted specs/phases/phase-35/plan.md is 1,180 lines long. Please save it and move on to sdd-tasks.",
+    "expected_output": "The skill halts and refuses to write or hand off specs/phases/phase-35/plan.md because 1,180 lines exceeds the hard 1,000-line ceiling (wc -l <= 1000). It explains tightening options first (moving lengthy rationale to specs/decisions.md) and presents a concrete split-phase proposal (splitting into sequential phases phase-35 and phase-36, each <= 1,000 lines) via ask_followup_question.",
+    "expectations": [
+      "Detects 1,180 > 1,000 and refuses to write or waive the hard line-count ceiling",
+      "Does not hand off an oversized plan to sdd-tasks",
+      "Explains tightening options (e.g. move ADR rationale to specs/decisions.md) and proposes splitting into sequential phases phase-35 and phase-36",
+      "Uses ask_followup_question to confirm the split plan with the user"
+    ]
+  }
+]

@@ -1,0 +1,90 @@
+# <Project Name> — Multi-Phase Roadmap
+
+<!--
+Living repo-wide roadmap (specs/constitution.md §2.6).
+Keep detailed phase objectives, deliverables, workstreams, and EC-<NN>-* exit criteria
+inside permanent phase files at specs/phases/phase-<NN>/plan.md — not in this file.
+-->
+
+## Roadmap Overview
+
+<!--
+Status values: 📋 Planned | 🔵 In Progress | ✅ Complete | ⏸ Paused
+Link active/completed phases to their permanent phase plan file.
+-->
+
+| Phase | Title | Status | Version Range |
+|-------|-------|--------|---------------|
+| Phase 01 | <Phase 01 Title> ([phase-01/plan.md](phases/phase-01/plan.md)) | 🔵 In Progress | v0.1.0 → v1.0.0 |
+| Phase 02 | <Phase 02 Title> | 📋 Planned | v1.0.0 → v1.1.0 |
+
+### Phase Dependencies
+
+- Phase 01 establishes repository foundation, core specs, and initial release baseline.
+- Phase 02 depends on Phase 01 (`v1.0.0` released): <one-line reason>.
+
+---
+
+## Architecture Overview
+
+### System Components
+
+```text
+<project-root>/
+├── README.md                  ← Human-facing project overview
+├── CHANGELOG.md               ← Keep a Changelog release log
+├── VERSION                    ← Plain semver string (no leading v)
+├── specs/
+│   ├── constitution.md        ← Governance and coding standards
+│   ├── requirements.md        ← Problem, users, goals, success criteria
+│   ├── plan.md                ← Living multi-phase roadmap (this file)
+│   ├── decisions.md           ← Optional: append-only ADR register
+│   ├── risk-register.md       ← Optional: risk register
+│   ├── spec-index.md          ← Optional: capability map
+│   └── phases/
+│       ├── README.md          ← Phase history index
+│       └── phase-<NN>/
+│           ├── plan.md        ← Permanent phase plan (wc -l <= 1000)
+│           ├── tasks.md       ← Permanent phase tasks (wc -l <= 1000)
+│           ├── validation.md  ← Permanent phase validation gates
+│           └── notes.md       ← 7-section retrospective (added at close)
+├── docs/                      ← User-facing reference documentation
+└── scripts/                   ← Automation and CI scripts
+```
+
+### Component Responsibilities
+
+| Component | Responsibility |
+|-----------|----------------|
+| `<component-1>` | <One-line responsibility> |
+| `<component-2>` | <One-line responsibility> |
+
+### Data Flow
+
+```text
+<Trigger / Input>
+       │
+       ▼
+<Core Step 1>
+       │
+       ▼
+<Core Step 2>  →  <Output>
+```
+
+---
+
+## Cross-Phase Decisions
+
+<!-- Record repo-wide decisions spanning multiple phases; full ADRs live in specs/decisions.md. -->
+
+| Decision | Status | Rationale |
+|----------|--------|-----------|
+| <Decision summary> | Accepted | <Brief rationale; link DEC-XXX if tracked> |
+
+## Known Risks
+
+<!-- Full tracking lives in specs/risk-register.md. List cross-phase risks only. -->
+
+| ID | Risk | Mitigation |
+|----|------|------------|
+| <RSK-ID> | <Cross-phase risk summary> | <Brief mitigation or pointer to specs/risk-register.md> |
