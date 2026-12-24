@@ -58,6 +58,15 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
    `scripts/ci-validate-personas.sh`, and `.github/workflows/agent-persona-lint.yml`.
    ✅ **Resolved in Phase 30 (v1.24.0)**.
 
+9. **Subagent-Free Skills Architecture** — Official IBM Bob documentation defines skills as self-contained
+   workflows and custom agents (`agent_personas/*.md`) as independently invocable agents that can invoke skills
+   via `use_skill`. Currently all 20 skills still carry `metadata.uses_subagents`, `## Companion Skills and Agent Personas`,
+   `references/companion-skills.md`, and (across 13–14 skills) `## Subagent Delegation`, `spawn_subagent` calls, and
+   `references/subagent-guide.md`. 🔄 **Planned for Phase 31 (v1.25.0)** — remove `uses_subagents`, subagent delegation
+   and companion-skills sections/files from all 20 skills and `templates/skills/`, retire `scripts/ci-validate-openers.sh`,
+   enforce the subagent-free skill contract in `scripts/validate-skill.sh`, and refresh governance/docs while keeping
+   `agent_personas/*.md` and `scripts/ci-validate-personas.sh` intact.
+
 ---
 
 ## Users & Personas
