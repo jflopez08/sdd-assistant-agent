@@ -54,7 +54,7 @@ preserved strictly as an **opt-in gated `--sync` mode**.
 |--------|-------------|
 | Stage | Cross-Document Audit & Progress Gate — default read-only check; opt-in `--sync` checkpoint |
 | Runs after | `sdd-constitution`, `sdd-requirements`, `sdd-plan`, `sdd-tasks`, `sdd-validation`, `sdd-governance`, or `task-implement` |
-| Runs before | `task-commit`, release preparation, or `sdd-rotate-phase` |
+| Runs before | `git-workflows`, release preparation, or `sdd-rotate-phase` |
 | Inputs expected | `specs/` root with `constitution.md`, living specs, active `specs/phases/phase-<NN>/` (or legacy root `specs/tasks.md`) |
 
 ---
@@ -70,8 +70,8 @@ preserved strictly as an **opt-in gated `--sync` mode**.
 - Historical frozen phases (`phase-01` through `phase-31`) are immutable and grandfathered from
   the `<= 1,000`-line ceiling.
 - Default execution is **strictly read-only**: it runs only read-only checks (`date +%Y-%m-%d`,
-  `git status --short`, `wc -l`, `grep`, `find`) and never edits files, stages, commits, or
-  pushes.
+  `git branch --show-current`, `git status --short`, `wc -l`, `grep`, `find`) and never edits
+  files, stages, commits, or pushes.
 - Never guess dates, commit SHAs, line counts, task totals, or gate statuses.
 
 ---
@@ -86,6 +86,7 @@ preserved strictly as an **opt-in gated `--sync` mode**.
 | Enforce `wc -l <= 1000` on `specs/phases/phase-<NN>/{plan,tasks}.md` for Phase 32+ (`NN >= 32`); exempt frozen `phase-01`–`phase-31`. | Do not waive, omit, or silently pass a Phase 32+ plan or tasks file exceeding 1,000 lines. |
 | Always use the bracket form **`"✅ PAS[S]"`** in automated gate-counting greps against `validation.md` so self-quoting gate rows never skew totals. | Do not use plain `"✅ PASS"` in automated gate-counting grep commands. |
 | Never mark a task `[x]` complete in `--sync` mode without explicit user confirmation and verified evidence, and never modify a `Status: 🔒 Frozen` phase. | Do not infer task completion from git log/prose alone or mutate frozen phase history. |
+| **Parallel phase branches:** Warn before running `--sync` concurrently on parallel phase branches because shared `CHANGELOG.md` edits cause merge conflicts; defer shared-root updates until post-merge integration. | Do not run `--sync` concurrently across parallel phase branches to mutate `CHANGELOG.md` without explicit user acknowledgment. |
 
 ---
 
@@ -104,16 +105,20 @@ Resolve the target `specs/phases/phase-<NN>/` directory in strict priority order
 
 1. **Explicit target:** Use `--phase <NN>`, or derive zero-padded `<NN>` from a task-ID prefix
    (`T<N>-XX`) or gate-ID prefix (`V<NN>-XX`).
+1.5. **Branch-name inference:** If Step 1 is not supplied, inspect `git branch --show-current`.
+   If it matches `^(feature/)?phase-?0*([0-9]+)` (e.g., `phase/33-multi-branch`,
+   `feature/phase-33`, or `phase-09-core`), zero-pad the captured number and resolve
+   `specs/phases/phase-<NN>/` automatically before falling back to Step 2.
 2. **Active status header scan:** Scan `specs/phases/phase-*/tasks.md` and
    `specs/phases/phase-*/plan.md` for `Status: 🔵 Active` or `Status: 🔵 In Progress`.
    - Exactly **1** match → select that phase directory.
    - **> 1** matches → **halt** and ask the user via `ask_followup_question` which phase to
-     target.
+     target (Step 1 or Step 1.5 disambiguates concurrent `Status: 🔵 Active` phase branches cleanly).
 3. **Legacy fallback:** When no active phase directory exists, check root `specs/tasks.md`
    (and root `specs/validation.md` if present). Audit read-only and emit a **migration hint**
    recommending permanent `specs/phases/phase-<NN>/` directories.
 
-Record both the resolved path and the step (`Step 1`, `Step 2`, or `Step 3 legacy fallback`) in
+Record both the resolved path and the step (`Step 1`, `Step 1.5`, `Step 2`, or `Step 3 legacy fallback`) in
 the report header. Full bash helpers are in
 [`references/cross-doc-validation.md`](references/cross-doc-validation.md#3-step-phase-resolution).
 
@@ -229,6 +234,12 @@ Conclude with the exact verdict line and make **zero** file or git mutations.
 Run **only** when the user invokes `/sdd-status --sync` (or explicitly requests syncing,
 updating `CHANGELOG.md`, or committing/pushing progress). Execute Steps 1–7 above first, then:
 
+> **Advisory warning (parallel phase branches):** Avoid running `--sync` concurrently on
+> parallel phase branches (`phase/<NN>-*` / `feature/phase-<NN>`). Because `--sync` writes to
+> shared `CHANGELOG.md`, concurrent runs risk merge conflicts — prefer keeping checkpoints
+> phase-local and deferring `CHANGELOG.md` and shared root living-file updates until post-merge
+> integration (`sdd-rotate-phase --stage post-merge`).
+
 1. **Inspect working tree:** Run `git status --short`. If the working tree is clean, report
    that nothing has changed since the last commit and stop — do not run `git add`, `git commit`,
    or `git push`.
@@ -259,7 +270,7 @@ updating `CHANGELOG.md`, or committing/pushing progress). Execute Steps 1–7 ab
 | Aspect | Description |
 |--------|-------------|
 | Produces | Read-only cross-document audit & progress report (or, in `--sync` mode, approved checkpoint commit + summary) |
-| Next skill | `sdd-constitution` / `sdd-requirements` / `sdd-plan` / `sdd-tasks` / `sdd-validation` / `sdd-governance` (to fix findings), `task-implement` / `task-commit` (to continue tasks), or `sdd-rotate-phase` (when all tasks and gates pass) |
+| Next skill | `sdd-constitution` / `sdd-requirements` / `sdd-plan` / `sdd-tasks` / `sdd-validation` / `sdd-governance` (to fix findings), `task-implement` / `git-workflows` (to continue tasks), or `sdd-rotate-phase` (when all tasks and gates pass) |
 | Hand-off condition | Report delivered cleanly; resolve all `❌ FAIL` findings before phase rotation or release tagging |
 
 ---

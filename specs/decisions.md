@@ -4133,7 +4133,7 @@ Extend `DEC-P32-02` with **branch-name phase inference (Step 1.5)** and **two-st
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T33-01)
-- [ ] Branch-name phase inference (Step 1.5) documented in `git-workflows`, `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status`, and aligned personas (T33-04, T33-07)
+- [x] Branch-name phase inference (Step 1.5) documented in `git-workflows`, `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status`, and aligned personas (T33-04, T33-07)
 - [ ] `sdd-rotate-phase` and `sdd-snapshot-agent.md` implement `--stage phase-branch` and `--stage post-merge` with single-stage default preserved (T33-08)
 
 ---
@@ -4176,7 +4176,7 @@ Codify **six mandatory branch-per-phase conflict-avoidance guardrails** across `
 - [x] Decision recorded in specs/decisions.md (T33-01)
 - [x] All 6 guardrails codified across `rules/sdd-rules.md` and `specs/constitution.md` (T33-02, T33-03)
 - [x] `git worktree` recipes and periodic sync guidance added to `skills/git-workflows/` (T33-04)
-- [ ] Guardrails added to `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status`, and `task-merge` (T33-06, T33-07)
+- [x] Guardrails added to `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status`, and `task-merge` (T33-06, T33-07)
 
 ---
 

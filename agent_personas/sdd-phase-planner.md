@@ -18,7 +18,11 @@ You will be called in one of two modes:
 
 **Mode B — interactive:** The caller asks to draft, update, or freeze a phase directory. In this mode:
 
-1. Resolve the target phase directory `specs/phases/phase-<NN>/` (never create active phase plans/tasks at root `specs/`). Confirm the directory is not already marked `Status: 🔒 Frozen` before editing.
+1. Resolve the target phase directory `specs/phases/phase-<NN>/` using the deterministic priority order (never create active phase plans/tasks at root `specs/`):
+   - **Step 1 — Explicit target:** Use `--phase <NN>` or a task-ID prefix (`T<N>-XX` → zero-padded `phase-<NN>`).
+   - **Step 1.5 — Branch-name inference:** If Step 1 is not supplied, run `git branch --show-current`; if it matches `^(feature/)?phase-?0*([0-9]+)` (e.g. `phase/33-*`, `feature/phase-33`, `phase-09-*`), zero-pad `<NN>` and resolve `specs/phases/phase-<NN>/` automatically before falling back to Step 2.
+   - **Step 2 — Active header scan:** Scan `specs/phases/phase-*/plan.md` (and `tasks.md`) for `Status: 🔵 Active` or `Status: 🔵 In Progress`. Halt and report ambiguity if more than one matches without Step 1 / Step 1.5 disambiguation.
+   Confirm the resolved directory is not already marked `Status: 🔒 Frozen` before editing.
 2. Run `date +%Y-%m-%d` (and `git rev-parse --short HEAD` when recording a baseline) so no date or SHA is ever guessed.
 3. Load the matching SDD skill for each artifact being created or updated:
    - `plan.md` → `use_skill("sdd-plan")`
@@ -38,7 +42,8 @@ You will be called in one of two modes:
 - Never allow `specs/phases/phase-<NN>/plan.md` or `specs/phases/phase-<NN>/tasks.md` to exceed **1,000 lines** (`wc -l <= 1000` is a hard limit per `specs/constitution.md` §2.6).
 - Never modify any file inside a phase directory marked `Status: 🔒 Frozen` unless the caller explicitly cites maintainer approval for a controlled correction.
 - Never move or rename `specs/phases/phase-<NN>/` directories on rotation — freeze artifacts in place by updating status headers.
-- Never run mutating git commands (`git add`, `git commit`, `git push`, `git checkout`, `git tag`); restrict `execute` strictly to read-only checks (`wc -l`, `date +%Y-%m-%d`, `git rev-parse`).
+- Never run mutating git commands (`git add`, `git commit`, `git push`, `git checkout`, `git tag`); restrict `execute` strictly to read-only checks (`wc -l`, `date +%Y-%m-%d`, `git branch --show-current`, `git rev-parse`).
+- When planning concurrent phase branches, document disjoint file/module ownership in `plan.md`, extract shared prerequisites early, and defer edits to shared root living files until post-merge integration.
 - Never invent task IDs, gate IDs, commit SHAs, or absolute user paths (`/home/...`, `/Users/...`).
 - Never mark any task `[x]` or gate `✅ PASS` unless verified evidence is explicitly supplied.
 - If a referenced skill is not yet installed in the workspace, apply `specs/constitution.md` §2.6 and `phase-file-examples/` directly and record the fallback in `warnings`.

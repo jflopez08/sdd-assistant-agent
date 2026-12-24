@@ -59,8 +59,8 @@ aligned with the `phase-file-examples/validation.md` schema. Provides three inli
   `specs/phases/phase-<NN>/plan.md` and one or more owning `T<N>-*` tasks in
   `specs/phases/phase-<NN>/tasks.md`.
 - Shell checks used by this skill are read-only (`date +%Y-%m-%d`,
-  `git rev-parse --short HEAD`, `grep`, `wc -l`). Never guess dates, commit SHAs, or command
-  outputs.
+  `git branch --show-current`, `git rev-parse --short HEAD`, `grep`, `wc -l`). Never guess
+  dates, commit SHAs, or command outputs.
 
 ---
 
@@ -84,12 +84,16 @@ Whenever an operation targets a phase without an explicit file path, resolve
 
 1. **Explicit target:** Use `--phase <NN>`, or derive `<NN>` from a gate ID (`V<NN>-XX`) or
    task-ID prefix (`T<N>-XX` → zero-padded `specs/phases/phase-<NN>/`).
+1.5. **Branch-name inference:** If Step 1 is not supplied, inspect `git branch --show-current`.
+   If it matches `^(feature/)?phase-?0*([0-9]+)` (e.g., `phase/33-multi-branch`,
+   `feature/phase-33`, or `phase-09-core`), zero-pad the captured number and resolve
+   `specs/phases/phase-<NN>/` automatically before falling back to Step 2.
 2. **Active status header scan:** Scan `specs/phases/phase-*/validation.md` (or `plan.md` /
    `tasks.md` when `validation.md` does not yet exist) for `Status: 🔵 Active` or
    `Status: 🔵 In Progress`.
    - Exactly **1** match → use that phase directory.
    - **> 1** match → **halt** and ask the user via `ask_followup_question` which phase to
-     target.
+     target (Step 1 or Step 1.5 disambiguates concurrent `Status: 🔵 Active` phase branches cleanly).
 3. **Legacy fallback:** If no active phase directory exists, check root `specs/validation.md`.
    Read it read-only and emit a migration hint recommending permanent
    `specs/phases/phase-<NN>/` directories.
