@@ -32,7 +32,7 @@ Follow these steps to validate a completed task from a `tasks.md` file.
 |--------|-------------|
 | Stage | Task Verification — runs task checks and broader regression suites |
 | Runs after | task-implement |
-| Runs before | task-commit |
+| Runs before | git-workflows (Workflow 1) |
 | Inputs expected | Task ID, **Validation** / **Verification** block, and **Expected changes** from the resolved `tasks.md` |
 
 ## Operating Assumptions
@@ -114,7 +114,7 @@ Summarise verification outcome using the template in
 - List any test failures with file paths and line numbers
 - Coverage delta if the test runner reported it
 
-If everything passes, tell the user: **"Verification complete — ready for task-commit."**
+If everything passes, tell the user: **"Verification complete — ready for git-workflows."**
 If anything fails, do not suggest committing — fix the failures first.
 
 ---
@@ -124,5 +124,5 @@ If anything fails, do not suggest committing — fix the failures first.
 | Aspect | Description |
 |--------|-------------|
 | Produces | Verification report covering task commands, regression suites, and lint/vet status |
-| Next skill | task-commit (on full pass) or task-implement (to fix failures) |
+| Next skill | git-workflows (Workflow 1, on full pass) or task-implement (to fix failures) |
 | Hand-off condition | Every required verification command and Step 4 suite reports `PASS` |

@@ -57,7 +57,7 @@ task's Validation block pass (Rule C-12).
 | T33-03 | Amend `specs/constitution.md` (§1.4, §2.2, §2.5, §2.6, §6.3, §7.5, §7.6 + Phase 32 legacy path cleanup) | A | T33-01 | [x] |
 | T33-04 | Consolidate `quick-commit`, `task-commit`, and `git-workflows` into `skills/git-workflows/` | B | T33-01, T33-02, T33-03 | [x] |
 | T33-05 | Remove deprecated `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md`; align `git-workflows-runner.md` | B | T33-04 | [x] |
-| T33-06 | Enhance `skills/task-merge/` (`--base`, `--strategy`, phase-PR gate) and update cross-skill refs | B | T33-04 | [ ] |
+| T33-06 | Enhance `skills/task-merge/` (`--base`, `--strategy`, phase-PR gate) and update cross-skill refs | B | T33-04 | [x] |
 | T33-07 | Add branch-name phase inference & conflict-avoidance guardrails across `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status` & personas | C | T33-03, T33-04 | [ ] |
 | T33-08 | Add two-stage closeout (`--stage phase-branch` / `--stage post-merge`) to `skills/sdd-rotate-phase/` & `sdd-snapshot-agent.md` | C | T33-07 | [ ] |
 | T33-09 | Update `modes/sdd-workflower.yaml` and `install.sh` / `install.ps1` (`--clean` retired assets + Phase 32 venv/`$pyExe` fixes) | C | T33-02, T33-05, T33-06, T33-07, T33-08 | [ ] |
@@ -279,7 +279,7 @@ find agent_personas -maxdepth 1 -name '*.md' ! -name 'AGENTS.md' | wc -l
 
 ### T33-06 — Enhance `skills/task-merge/` (`--base`, `--strategy`, phase-PR gate) and update cross-skill refs
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Lift `task-merge`'s hardcoded `main`-only and rebase-only constraints so it supports configurable base branches, phase-branch PRs, and merge strategy overrides, and remove all cross-skill references to retired `quick-commit` / `task-commit`.
 
@@ -311,6 +311,8 @@ grep -rnE "task-commit|quick-commit" skills/task-merge/SKILL.md skills/task-impl
 ```
 
 **Gate:** `task-merge` supports `--base`, `--strategy`, and phase-PR verification; all 5 skills pass `validate-skill.sh` with zero dangling refs to retired skills (`EC-33-B3`, `V33-05`).
+
+**Task record:** 2026-12-24 — `skills/task-merge/` (`320L`, `9` evals) supports `--base`, `--strategy rebase|squash|merge`, Step 1.5, & phase-PR gate; all 5 skills `PASS`, `0` dangling refs in SKILL/README/refs/evals.
 
 ---
 

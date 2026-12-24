@@ -7,34 +7,37 @@ cause, and resolution.
 
 ## Contents
 
-- [1. Rebase conflicts during Phase 3 rebase](#1-rebase-conflicts-during-phase-3-rebase)
+- [1. Rebase conflicts during Phase 4 rebase](#1-rebase-conflicts-during-phase-4-rebase)
 - [2. `--force-with-lease` rejection (remote diverged)](#2---force-with-lease-rejection-remote-diverged)
 - [3. `gh` CLI unavailable — PR create/merge blocked](#3-gh-cli-unavailable--pr-createmerge-blocked)
-- [4. Local branch already deleted before Step 6 cleanup](#4-local-branch-already-deleted-before-step-6-cleanup)
+- [4. Local branch already deleted before Step 7 cleanup](#4-local-branch-already-deleted-before-step-7-cleanup)
 - [5. PR not found by `gh pr view`](#5-pr-not-found-by-gh-pr-view)
 - [6. GitHub Enterprise records PR as closed vs. merged](#6-github-enterprise-records-pr-as-closed-vs-merged)
+- [7. Phase-branch PR blocked by incomplete tasks or pending validation gates](#7-phase-branch-pr-blocked-by-incomplete-tasks-or-pending-validation-gates)
+- [8. Repeated per-commit conflicts when rebasing a divergent phase branch](#8-repeated-per-commit-conflicts-when-rebasing-a-divergent-phase-branch)
 
 ---
 
-## 1. Rebase conflicts during Phase 3 rebase
+## 1. Rebase conflicts during Phase 4 rebase
 
 **Symptom**
-`git rebase main` halts with conflict markers in one or more files. The terminal shows:
+`git rebase origin/<base-branch>` halts with conflict markers in one or more files. The terminal shows:
 ```
 CONFLICT (content): Merge conflict in <file>
 error: could not apply <sha>... <message>
 ```
 
 **Root cause**
-The feature branch diverged from `main` — changes were made to the same lines in both branches
-since the feature branch was cut. This is normal when `main` advances while a PR is in review.
+The branch diverged from `<base-branch>` — changes were made to the same lines in both branches
+since the branch was cut. This is normal when `<base-branch>` advances while a PR is in review.
 
 **Resolution**
 1. Open each conflicting file and resolve the markers (`<<<<<<<`, `=======`, `>>>>>>>`).
 2. Stage the resolved files: `git add <file>`.
 3. Continue the rebase: `git rebase --continue`.
 4. If the conflict cannot be cleanly resolved, abort with `git rebase --abort` and coordinate with
-   the author of the conflicting commits before retrying.
+   the author of the conflicting commits before retrying (for divergent multi-commit phase branches,
+   see [Section 8](#8-repeated-per-commit-conflicts-when-rebasing-a-divergent-phase-branch)).
 5. Once the rebase succeeds, re-run the full verification suite before proceeding to merge.
 
 ---
@@ -58,7 +61,7 @@ the push to prevent overwriting unmerged work.
 2. Inspect the new commits: `git log HEAD..origin/<branch> --oneline`.
 3. If the commits are expected (e.g., co-author changes), incorporate them:
    `git rebase origin/<branch>` or `git cherry-pick <sha>` as appropriate.
-4. Re-run the rebase onto `main`, verify, then push again.
+4. Re-run the rebase onto `origin/<base-branch>`, verify, then push again.
 5. If the remote commits are erroneous (e.g., an accidental push), coordinate with the team
    before overwriting — never force-push without agreement.
 
@@ -91,17 +94,17 @@ instance (may be GitHub.com or a GitHub Enterprise host).
 
 ---
 
-## 4. Local branch already deleted before Step 6 cleanup
+## 4. Local branch already deleted before Step 7 cleanup
 
 **Symptom**
-The pipeline's cleanup step (`git branch -d feature/<task-id>`) fails with:
+The pipeline's cleanup step (`git branch -d <branch>`) fails with:
 ```
-error: branch 'feature/<task-id>' not found
+error: branch '<branch>' not found
 ```
 
 **Root cause**
-The local feature branch was deleted before the automated cleanup ran — either manually by the
-engineer, by an earlier pipeline invocation, or by an IDE branch-management tool.
+The local feature or phase branch was deleted before the automated cleanup ran — either manually
+by the engineer, by an earlier pipeline invocation, or by an IDE branch-management tool.
 
 **Resolution**
 This is a benign error — if the merge already completed successfully on the remote, the local
@@ -120,7 +123,7 @@ branch is safe to ignore. Proceed as follows:
 **Symptom**
 `gh pr view` returns:
 ```
-no open pull requests found for branch 'feature/<task-id>'
+no open pull requests found for branch '<branch>'
 ```
 or a 404/422 error.
 
@@ -130,11 +133,12 @@ Several possible causes:
   step).
 - The PR was closed (not merged) and is no longer in the `open` state.
 - The `gh` client is pointing at a different remote or GitHub host than where the PR was created.
-- The feature branch name used locally does not match the remote tracking branch name.
+- The local branch name (`feature/<task-id>`, `phase/<NN>-<slug>`, or `feature/phase-<NN>`) does
+  not match the remote tracking branch name.
 
 **Resolution**
-1. Check all PR states: `gh pr list --state all --head feature/<task-id>`.
-2. If no PR exists, create one: `gh pr create --base main --head feature/<task-id> --fill`.
+1. Check all PR states: `gh pr list --state all --head <branch>`.
+2. If no PR exists, create one: `gh pr create --base <base-branch> --head <branch> --fill`.
 3. If the PR was closed by mistake, reopen it from the GitHub UI or with
    `gh pr reopen <number>`.
 4. If pointing at the wrong remote, set the correct host:
@@ -161,11 +165,57 @@ issue.
 
 **Resolution**
 1. Verify the merge actually happened by checking the target branch:
-   `git log origin/main --oneline | grep <commit-sha>`.
+   `git log origin/<base-branch> --oneline | grep <commit-sha>`.
 2. Check the PR web URL directly — the UI often shows "Merged" even when the API returns
    "closed".
-3. If the commit is present on `main`, the merge succeeded — treat the PR as complete and
+3. If the commit is present on `<base-branch>`, the merge succeeded — treat the PR as complete and
    proceed with post-merge cleanup.
 4. Report the inconsistency to your GHE administrator; upgrading to a more recent GHE version
    typically resolves it.
 5. Do not re-merge or reopen the PR — doing so may create a duplicate merge commit.
+
+---
+
+## 7. Phase-branch PR blocked by incomplete tasks or pending validation gates
+
+**Symptom**
+For a `phase/<NN>-<slug>` or `feature/phase-<NN>` PR, Phase 3 reports:
+```
+### ❌ Phase Completion Gate (phase-<NN>)
+Unchecked tasks or pending pre-tag gates found.
+Overall: BLOCKED
+```
+
+**Root cause**
+The branch name matched Step 1.5 phase inference (`^(feature/)?phase-?0*([0-9]+)`), and either
+`specs/phases/phase-<NN>/tasks.md` still contains unchecked `- [ ]` tasks or
+`specs/phases/phase-<NN>/validation.md` still has pending `[ ]` / failing `❌` pre-tag gates.
+
+**Resolution**
+1. Complete any remaining tasks on the phase branch (commit via `git-workflows --no-pr`) and mark
+   them `[x]` in `specs/phases/phase-<NN>/tasks.md`.
+2. Re-run the failing or pending checks and record passing evidence in
+   `specs/phases/phase-<NN>/validation.md`.
+3. If the wrong phase number was inferred from a non-standard branch name, re-run `task-merge` with
+   an explicit `--phase <NN>` override.
+4. Re-run `task-merge` once all phase tasks are `[x]` and all pre-tag gates pass.
+
+---
+
+## 8. Repeated per-commit conflicts when rebasing a divergent phase branch
+
+**Symptom**
+A phase branch (`phase/<NN>-<slug>` or `feature/phase-<NN>`) with many commits hits similar
+conflicts on commit after commit during `git rebase origin/<base-branch>`.
+
+**Root cause**
+Rebase replays each commit individually onto `origin/<base-branch>`. When multiple commits touch
+files that also changed on `<base-branch>`, conflicts resurface repeatedly and history is rewritten.
+
+**Resolution**
+1. Abort the in-progress rebase: `git rebase --abort`.
+2. Re-run `task-merge` with `--strategy merge` (preserves branch history) or `--strategy squash`
+   (produces a single clean commit on `<base-branch>`).
+3. Sync once against the base branch: `git merge origin/<base-branch>`, resolve conflicts once,
+   commit, and push normally with `git push origin <branch>`.
+4. Complete the PR merge with `gh pr merge <pr-number> --merge --delete-branch` (or `--squash`).

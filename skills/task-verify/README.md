@@ -8,7 +8,7 @@ Runs the two-phase verification gate for a task from `tasks.md`. First confirms 
 files exist, then runs each command from the task's Verification block one at a time, stopping on
 the first failure. After task verification passes, detects the project toolchain and runs the
 full test suite to check for regressions. Reports ✅ / ❌ per command and tells the user when
-it is safe to proceed to `task-commit`.
+it is safe to proceed to `git-workflows`.
 
 ## How to invoke
 
@@ -27,7 +27,7 @@ Question: `Verify task T28-10`
 Normal response:
 > ```
 > Confirming expected files exist…
->   ✅ skills/quick-commit/README.md
+>   ✅ skills/git-workflows/README.md
 >   ✅ skills/release-prepare/README.md
 >   ... (12 total) — all present
 >
@@ -36,7 +36,7 @@ Normal response:
 >   Result:  (no output) ✅
 >
 > No project test suite detected (skill-repo — docs only).
->   Verification complete — ready for task-commit.
+>   Verification complete — ready for git-workflows.
 > ```
 
 ## Workflow structure
