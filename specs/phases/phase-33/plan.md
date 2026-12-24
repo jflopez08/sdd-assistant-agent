@@ -2,7 +2,7 @@
 
 **Project:** `sdd-workflower-agent`  
 **Phase:** 33 — Branch-per-Phase Workflow, Conflict-Avoidance Guardrails, Single `rules/sdd-rules.md`, Unified `git-workflows` Skill & Release 1.27.0  
-**Status:** 🔵 Active  
+**Status:** 🔒 Frozen  
 **Target Release:** Git tag `v1.27.0` (`1.26.0` → `1.27.0`, MINOR)  
 **Planned On:** 2026-12-23  
 **Baseline:** `VERSION` `1.26.0`; planning baseline commit `65811f390a5e44a4917ab9931797623182c3b18d` (`65811f3`); prior frozen phase `specs/phases/phase-32/`
@@ -144,7 +144,7 @@
 - [x] **EC-33-E3:** `specs/phases/phase-33/plan.md` and `tasks.md` are both `<= 1000` lines; `specs/phases/phase-01`–`phase-32` unmodified; zero open `🔴` risks.
 - [x] **EC-33-F1:** `VERSION` is `1.27.0` and all 20 `skills/*/SKILL.md` `metadata.version` values equal `"1.27.0"`.
 - [x] **EC-33-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh` and `CHANGELOG.md` contains `[v1.27.0]`.
-- [ ] **EC-33-F3:** Tag `v1.27.0` and GitHub release published; Phase 33 artifacts frozen in place with 7-section `specs/phases/phase-33/notes.md`.
+- [x] **EC-33-F3:** Tag `v1.27.0` and GitHub release published; Phase 33 artifacts frozen in place with 7-section `specs/phases/phase-33/notes.md`.
 
 ### Maintainer Decisions Resolved (Planning)
 
