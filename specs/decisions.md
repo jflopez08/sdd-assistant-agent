@@ -3799,4 +3799,4 @@ Resolve `DEC-NEEDED-P31-03` by **removing the `uses_subagents` metadata inspecti
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T31-03)
-- [ ] uses_subagents inspection clause removed from modes/sdd-workflower.yaml while preserving agent_personas/ awareness (T31-10)
+- [x] uses_subagents inspection clause removed from modes/sdd-workflower.yaml while preserving agent_personas/ awareness (T31-10)

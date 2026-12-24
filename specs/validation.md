@@ -38,7 +38,7 @@
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| `specs/constitution.md`, `modes/sdd-workflower.yaml`, `AGENTS.md`, `skills/AGENTS.md`, and `scripts/AGENTS.md` reflect the post-Phase-31 subagent-free skill contract | T31-10 | ✅ Yes | [ ] | `test -z "$(grep -rn 'ci-validate-openers' specs/constitution.md modes/sdd-workflower.yaml AGENTS.md skills/AGENTS.md scripts/AGENTS.md)"` and `uses_subagents` removed from `modes/sdd-workflower.yaml` and normative frontmatter rules |
+| `specs/constitution.md`, `modes/sdd-workflower.yaml`, `AGENTS.md`, `skills/AGENTS.md`, and `scripts/AGENTS.md` reflect the post-Phase-31 subagent-free skill contract | T31-10 | ✅ Yes | [x] | `NO OPENERS OK`, `MODE+AGENTS CLEAN OK`, `constitution.md` v1.15, `modes/sdd-workflower.yaml` valid YAML (`T31-10`) |
 | `README.md`, `docs/ARCHITECTURE.md`, `specs/requirements.md`, `specs/spec-index.md`, and `specs/risk-register.md` reflect the post-Phase-31 state | T31-11 | ✅ Yes | [ ] | `test -z "$(grep -rn 'ci-validate-openers\|uses_subagents' README.md docs/ARCHITECTURE.md)"` and `SPEC-164`–`SPEC-168` / `R-30`–`R-34` updated |
 
 ### Workstream E & Phase Governance — Pull Request, Release Rotation & `v1.25.0` Tag

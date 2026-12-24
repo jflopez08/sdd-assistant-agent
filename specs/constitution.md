@@ -1,6 +1,6 @@
 # sdd-workflower Agent for Bob — Project Constitution
 
-**Version:** 1.14 (Post-Phase 30)
+**Version:** 1.15 (Phase 31 — v1.25.0)
 **Applies to:** All contributors, agents, and automated tooling working in this repository.
 
 ---
@@ -27,7 +27,6 @@ metadata:
     - "<prompt 1>"
     - "<prompt 2>"
     - "<prompt 3>"
-  uses_subagents: <true|false>
 ---
 ```
 
@@ -43,11 +42,10 @@ metadata:
 | `metadata.short_description` | Single sentence; ends with a period; no markdown |
 | `metadata.iconName` | Non-empty string; use existing icon names from the platform |
 | `metadata.example_prompts` | List of 3–5 realistic invocations |
-| `metadata.uses_subagents` | Boolean (`true` or `false`, native YAML boolean — never a quoted string); declares whether this skill spawns subagents via `spawn_subagent` |
 
 #### Allowed Optional Fields
 
-Optional fields may appear strictly after `uses_subagents`. Permitted optional fields:
+Optional fields may appear strictly after `example_prompts`. Permitted optional fields:
 
 - `argument-hint` — Short hint for command palette (e.g. `"[version, e.g. v1.9.0]"`)
 - `user-invocable` — Boolean (defaults to `true`)
@@ -103,46 +101,33 @@ All scripts in `scripts/` must:
   flat `skills/<skill-name>/` directory layout. Never introduce `skills/core/` or
   `skills/specialized/` subdirectories.
 
-#### Required Body Sections, Subagent Delegation & Companion Files
+#### Required Body Sections & Subagent-Free Skill Invariant
 
 Every skill under `skills/<skill-name>/` must satisfy these structural invariants (with zero
-per-skill exemptions per `DEC-P29-02`; enforced by `scripts/validate-skill.sh` Checks 1–13):
+per-skill exemptions per `DEC-P31-01` and `DEC-P31-03`; enforced by
+`scripts/validate-skill.sh` Checks 1–10):
 
 - **Frontmatter order & values (§1.1):** `author: "Product Excellence Office"`, 3–5
-  `example_prompts`, native YAML boolean `uses_subagents`, and allowed optional fields strictly
-  after `uses_subagents`.
+  `example_prompts`, and allowed optional fields strictly after `example_prompts`.
 - **`## Operating Assumptions`:** Documents preconditions, required directories/files, and
   tooling assumptions before execution begins.
-- **`## ⚠️ Mandatory Rules`:** Two-column Markdown table (`Rule | ❌ Never do this`):
-  - **Row 1 (all skills):** Mandate calling `ask_followup_question` when presenting options or
-    requiring approval before the next step (never ask in plain prose or proceed without an
-    explicit answer).
-  - **Row 2 (conditional, required when `uses_subagents: true`):** Bold row mandating
-    offloading delegated work through `spawn_subagent` using the designated `<persona-name>`
-    agent persona and prohibiting inline execution when input is valid and the persona is
-    available.
-- **`## Subagent Delegation` (conditional — `DEC-P29-01`, `DEC-P29-02`):**
-  - When `uses_subagents: true`, the body **must** include `## Subagent Delegation` containing:
-    1. Explicit inline-execution prohibition stating `YOU MUST ALWAYS OFFLOAD AND DELEGATE`
-       via `spawn_subagent` when input is valid and the persona is available.
-    2. Canonical call block whose first non-blank line in `description` is
-       `Act as the <persona> agent persona.` (matching an existing
-       `agent_personas/<persona>.md` file).
-    3. Pre-spawn persona existence check and post-return output verification against the
-       persona's output contract.
-    4. Single retry with specific corrections on a failed check.
-    5. Max-2-attempts failure fallback: inline execution is permitted **only** if the persona
-       is not installed or delegation failed/returned malformed output twice; report the reason
-       to the user and never make a third attempt.
-    6. Accompanying `references/subagent-guide.md` file documenting call patterns, variables,
-       and failure modes.
-  - When `uses_subagents: false`, `## Subagent Delegation` and any mention of `spawn_subagent`
-    are **forbidden** in the `SKILL.md` body.
-- **`## Companion Skills and Agent Personas`:** Placed at the bottom of the `SKILL.md` body,
-  referencing companion skills by plain skill name only (no directory paths or absolute paths).
+- **`## ⚠️ Mandatory Rules`:** Two-column Markdown table (`Rule | ❌ Never do this`) mandating
+  calling `ask_followup_question` when presenting options or requiring approval before the next
+  step (never ask in plain prose or proceed without an explicit answer).
 - **Skill `README.md`:** Every skill directory must include a human-facing `README.md`.
 - **`references/` `## Contents` TOC:** Every non-stub `references/*.md` file must include a
   valid `## Contents` heading (standalone `Not applicable` stub files are excluded).
+- **Subagent-free contract (uniform across all 20 skills; zero exemptions):**
+  - The following are **forbidden** in every skill directory:
+    1. `metadata.uses_subagents` in `SKILL.md` frontmatter.
+    2. `references/subagent-guide.md` and `references/companion-skills.md`.
+    3. `## Subagent Delegation`, `## Companion Skills and Agent Personas`,
+       `YOU MUST ALWAYS OFFLOAD AND DELEGATE`, and `spawn_subagent` in `SKILL.md` bodies.
+  - `skills/subagent-creator/references/tooling-and-evals.md` retains Bob's built-in tool
+    catalogue (including `spawn_subagent`) per `DEC-P31-03`.
+  - Brief inline cross-references to sibling skills are permitted at the relevant workflow step,
+    provided no subagent/persona delegation is introduced (`DEC-P31-01`). Custom agents remain
+    independently invocable assets under `agent_personas/` (see §7.6).
 
 ---
 
@@ -464,7 +449,7 @@ go through those checks.
    (skipped **only** when editing `skills/skill-creator/` itself per the exception above).
 2. Follow its guidance for the specific operation (create / modify / enhance).
 3. After the edit, confirm that the skill passes `scripts/validate-skill.sh skills/<skill-name>`
-   (Checks 1–13) and the V-01 metadata completeness check (see `validation.md` Gate V-01).
+   (Checks 1–10) and the V-01 metadata completeness check (see `validation.md` Gate V-01).
 
 **This rule applies to ALL agents and humans editing files in those directories.**
 
@@ -613,3 +598,4 @@ This rule applies to all contributors, agents, and automated tooling.
 | 1.12 | Post-Phase 29 | Renamed scoped `AGENT.md` files to `AGENTS.md` in §9.3 |
 | 1.13 | Phase 30 — v1.24.0 | Codified official IBM Bob custom-agent schema and Markdown (`.md`) persona format in §2.3 and §7.6: all 7 optional frontmatter fields (`name`, `description`, `groups`, `modelTier`, `maxTurns`, `allowTools`, `denyTools`), 10 valid `groups` values (no `browser`, no legacy `tools:`), multi-line block-list requirement, reserved names (`explore`, `general`), `skill` group + `use_skill("<skill-name>")` pairing, `## Output Constraints` final section (`DEC-P30-01`), and `subagent-creator` / `scripts/ci-validate-personas.sh` gate (T30-12) |
 | 1.14 | Post-Phase 30 | §1.1 and §2.3/§7.6 persona schema: `description` (and other frontmatter string values) must be single-line inline strings, aligned with IBM Bob docs; `>-` / `>` / `\|` block scalars no longer used (`DEC-047`) |
+| 1.15 | Phase 31 — v1.25.0 | Adopted subagent-free skill architecture (`DEC-P31-01`, `DEC-P31-03`): removed `metadata.uses_subagents` from §1.1 and ordered allowed optional fields strictly after `example_prompts`; replaced §1.3 delegation/companion mandates with uniform zero-exemption subagent-free invariant (forbidding `uses_subagents`, `references/subagent-guide.md`, `references/companion-skills.md`, `## Subagent Delegation`, `## Companion Skills and Agent Personas`, `YOU MUST ALWAYS OFFLOAD AND DELEGATE`, and `spawn_subagent` in `SKILL.md` bodies while retaining Bob's tool catalogue in `skills/subagent-creator/references/tooling-and-evals.md`); updated §1.3 and §7.5 validator references to `scripts/validate-skill.sh` Checks 1–10 (T31-10) |
