@@ -1,285 +1,203 @@
 # Troubleshooting Guide
 
-Diagnostics and remediation for common `sdd-rotate-phase` failures. Each entry includes observable
-symptoms, likely cause, safe remediation, and a verification check.
+Diagnostics and remediation for common `sdd-rotate-phase` failures during freeze-in-place
+rotation. Each entry lists symptoms, likely cause, safe remediation, and a verification check.
 
 ---
 
 ## Contents
 
-- [1 — Snapshot Folder Already Exists](#1--snapshot-folder-already-exists)
-- [2 — Root `tasks.md` Not Yet Completed](#2--root-tasksmd-not-yet-completed)
-- [3 — Exit Criteria Unchecked Before Rotation](#3--exit-criteria-unchecked-before-rotation)
-- [4 — `plan.md` Phase Status Not Updated](#4--planmd-phase-status-not-updated)
-- [5 — `VERSION` File Not Incremented](#5--version-file-not-incremented)
-- [6 — Root `plan.md` Not Trimmed (Completed Detail Section Still Present)](#6--root-planmd-not-trimmed-completed-detail-section-still-present)
+- [1 — Phase Already Frozen or `notes.md` Already Exists](#1--phase-already-frozen-or-notesmd-already-exists)
+- [2 — Multiple Active Phases or Legacy Root Layout](#2--multiple-active-phases-or-legacy-root-layout)
+- [3 — Incomplete Tasks in `tasks.md`](#3--incomplete-tasks-in-tasksmd)
+- [4 — Pending or Failing Gates in `validation.md`](#4--pending-or-failing-gates-in-validationmd)
+- [5 — Phase 32+ Spec Exceeds 1,000 Lines](#5--phase-32-spec-exceeds-1000-lines)
+- [6 — Living Docs (`specs/plan.md`, `specs/phases/README.md`) Not Updated](#6--living-docs-specsplanmd-specsphasesreadmemd-not-updated)
+- [7 — `VERSION` or Tag Mismatch on a Release Phase](#7--version-or-tag-mismatch-on-a-release-phase)
 - [Quick Reference Table](#quick-reference-table)
 - [General Debugging Tips](#general-debugging-tips)
 
 ---
 
-## 1 — Snapshot Folder Already Exists
+## 1 — Phase Already Frozen or `notes.md` Already Exists
 
 ### Symptoms
-- `mkdir -p specs/phases/phase-XX` succeeds but subsequent file writes fail with "File exists"
-- `specs/phases/phase-XX/` already contains `plan.md`, `tasks.md`, or `validation.md` from a prior
-  incomplete rotation attempt
-- Running the snapshot completeness check (Section 4 of `rotation-checklist.md`) shows `OK` for
-  some files but the phase is not marked complete in `specs/plan.md`
+- Step 1 halts reporting `Status: 🔒 Frozen` on one or more files in
+  `specs/phases/phase-<NN>/`, or reporting that `specs/phases/phase-<NN>/notes.md` already
+  exists.
 
 ### Likely Cause
-A previous rotation was started but interrupted before completion — the snapshot directory was
-created and partially populated, but the root files were never cleared and the rotation commit was
-never made.
+- The phase was already closed in an earlier run.
+- A prior closeout was interrupted after freezing headers or writing `notes.md`, before living
+  docs were updated.
 
 ### Safe Remediation
-1. **Verify the incomplete snapshot is not needed** — check `specs/plan.md` to confirm the phase
-   is still marked `🔵 In Progress` (not `✅ Complete`).
-2. **Remove the stale directory**:
-   ```bash
-   rm -rf specs/phases/phase-XX/
-   ```
-3. **Re-run the rotation** from the beginning (Snapshot Artifacts → Rotation Steps).
+1. Inspect `specs/phases/phase-<NN>/{plan,tasks,validation,notes}.md`, `specs/plan.md`, and
+   `specs/phases/README.md` to confirm whether closeout finished.
+2. Call `ask_followup_question` before modifying anything:
+   - If closeout already completed, stop and do not overwrite historical records.
+   - If only living-doc updates (Step 6) were skipped, finish Step 6 only.
+   - Do **not** delete `specs/phases/phase-<NN>/` — the directory is permanent.
 
 ### Verification Check
 ```bash
-test ! -d specs/phases/phase-XX && echo "PASS: No stale snapshot directory" || echo "FAIL: Stale directory exists"
+PHASE=XX
+grep -H "Status:" "specs/phases/phase-${PHASE}/plan.md" \
+  "specs/phases/phase-${PHASE}/tasks.md" \
+  "specs/phases/phase-${PHASE}/validation.md"
+test -s "specs/phases/phase-${PHASE}/notes.md" && echo "OK: notes.md exists"
 ```
 
 ---
 
-## 2 — Root `tasks.md` Not Yet Completed
+## 2 — Multiple Active Phases or Legacy Root Layout
 
 ### Symptoms
-- Attempting to rotate shows incomplete tasks (`[ ]` or `[-]`) in `specs/tasks.md`
-- The rotation checklist Step 1 (Snapshot Artifacts) passes but Step 2 (Rotation Steps) feels
-  premature
-- `grep -c "\[x\]" specs/tasks.md` returns fewer matches than `grep -c "^- \[.\]" specs/tasks.md`
+- Resolution Step 2 finds more than one `specs/phases/phase-*/` directory marked
+  `Status: 🔵 Active` or `🔵 In Progress`.
+- Or Step 3 finds no active phase directory and detects root `specs/tasks.md` /
+  `specs/validation.md`.
 
 ### Likely Cause
-The user initiated rotation before all tasks in the current phase reached `[x]`. This can happen
-when:
-- A task was implicitly assumed complete but never marked
-- Work was done but the checkbox wasn't updated
-- A task was descoped but not explicitly documented as such
+- An overlapping phase was scaffolded as `🔵 Active` instead of `🔲 Planned`.
+- Or the repository has not yet migrated from the pre-Phase-32 root layout.
 
 ### Safe Remediation
-1. **Audit incomplete tasks**:
-   ```bash
-   grep -n "\[ \]\|\[-\]" specs/tasks.md
-   ```
-2. **For each incomplete task, decide**:
-   - **Complete it now** — do the work, mark `[x]`
-   - **Descope explicitly** — change to `[ ]` and add a note in `specs/phases/phase-XX/notes.md`
-     under "Carryover Items" explaining why
-   - **Carry over** — keep as `[-]` with a progress note, add to next phase's `tasks.md`
-3. **Do not rotate** until every task shows `[x]` or has an explicit carryover/descope decision
-   recorded in `notes.md`.
+1. **Multiple active phases:** Call `ask_followup_question` to confirm which phase to close
+   (or re-run with `--phase <NN>`). Set any future phase back to `Status: 🔲 Planned`.
+2. **Legacy root layout:** Do **not** silently copy-and-wipe root files. Ask the user via
+   `ask_followup_question` to approve migrating to permanent `specs/phases/phase-<NN>/` paths
+   first.
 
 ### Verification Check
 ```bash
-# No unchecked or in-progress tasks should remain without explicit carryover note
-INCOMPLETE=$(grep -c "\[ \]\|\[-\]" specs/tasks.md)
-if [ "$INCOMPLETE" -eq 0 ]; then
-  echo "PASS: All tasks complete"
-else
-  echo "FAIL: $INCOMPLETE incomplete tasks — resolve before rotation"
-fi
+grep -rnE "^\*\*Status:\*\*.*(🔵 Active|🔵 In Progress)" specs/phases/phase-*/tasks.md
 ```
 
 ---
 
-## 3 — Exit Criteria Unchecked Before Rotation
+## 3 — Incomplete Tasks in `tasks.md`
 
 ### Symptoms
-- `specs/validation.md` contains unchecked acceptance criteria (`[ ]`) for the current phase
-- Running the validation commands manually passes, but the checkboxes in `validation.md` are
-  still empty
-- The snapshot completeness check (Section 4 of `rotation-checklist.md`) shows `FAIL` for
-  `validation.md` because it "contains the acceptance criteria that were active at phase close
-  (not a blank template)"
+- Step 2 finds `[ ]` or `[-]` tasks in `specs/phases/phase-<NN>/tasks.md`.
+- Task Index checkboxes and `### T<N>-XX` body checkboxes disagree.
 
 ### Likely Cause
-The verification commands were run successfully but the results were not recorded in
-`specs/validation.md`. The file still shows the pre-verification state.
+- Work is still unfinished, a completed task checkbox was missed, or a task was descoped
+  without recording the decision.
 
 ### Safe Remediation
-1. **Run each verification command** from `specs/validation.md` and confirm it passes.
-2. **Update `specs/validation.md`** — change each `[ ]` to `[x]` for criteria that pass.
-3. **Re-verify** by running the automated check:
+1. List all incomplete task IDs:
    ```bash
-   PHASE=XX
-   for f in specs/phases/phase-${PHASE}/validation.md; do
-     [ -s "$f" ] && echo "OK: $f" || echo "FAIL: $f"
-   done
+   grep -nE "\[ \]|\[-\]" specs/phases/phase-<NN>/tasks.md
    ```
+2. Complete unfinished work with `task-implement` and mark `[x]` only with verified evidence.
+3. For explicitly descoped or carried-over tasks, record the decision in `specs/decisions.md`
+   and document it in `notes.md` §5 and §7 — never fake `[x]`.
 
 ### Verification Check
 ```bash
-# All validation criteria for current phase must be checked
-UNCHECKED=$(grep -c "\[ \]" specs/validation.md)
-if [ "$UNCHECKED" -eq 0 ]; then
-  echo "PASS: All validation criteria checked"
-else
-  echo "FAIL: $UNCHECKED unchecked criteria — run verification and update validation.md"
-fi
+grep -E "^\| T[0-9]+-" specs/phases/phase-<NN>/tasks.md | grep -vc "\[x\]"
+# Expected: 0 (or confirmed descopes documented)
 ```
 
 ---
 
-## 4 — `plan.md` Phase Status Not Updated
+## 4 — Pending or Failing Gates in `validation.md`
 
 ### Symptoms
-- After rotation commit, `specs/plan.md` still shows the phase as `🔵 In Progress` in the
-  Roadmap Overview table
-- `specs/phases/README.md` was not updated with the completed phase row
-- `grep "🔵 In Progress" specs/plan.md` returns the just-rotated phase
+- The bracket-form gate count returns a non-zero number of pending/failing rows.
+- A self-quoting gate check (e.g., referencing `"✅ PASS"`) reports misleading counts when
+  plain `"✅ PASS"` grep is used.
 
 ### Likely Cause
-The rotation steps (Section 2 of `rotation-checklist.md`) were executed out of order or skipped:
-- The snapshot was created but the root `plan.md` status row was never updated
-- The phase detail section was not annotated with a completion note
-- `specs/phases/README.md` append was omitted
+- Pre-tag or release gates have not yet been verified and recorded with dated evidence.
+- Or plain `"✅ PASS"` was used instead of bracket form `"✅ PAS[S]"`.
 
 ### Safe Remediation
-1. **Update the Roadmap Overview table** in `specs/plan.md` — change the phase status from
-   `🔵 In Progress` to `✅ Complete` and add the completion date.
-2. **Annotate the phase detail section** — add a completion note after the `### Phase XX —`
-   heading:
-   ```markdown
-   ### Phase XX — <Name> ✅ Complete (YYYY-MM-DD)
+1. Always count with the bracket form:
+   ```bash
+   grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -vc "✅ PAS[S]"
    ```
-3. **Append to `specs/phases/README.md`**:
-   ```markdown
-   | Phase XX | YYYY-MM-DD | <summary of deliverables> |
-   ```
-4. **Verify** the status change is reflected.
+2. List pending gate IDs, run their verification commands, and record dated `re-run` / `cited`
+   evidence via `sdd-validation` before retrying rotation.
 
 ### Verification Check
 ```bash
-# Phase must show as Complete in Roadmap Overview
-PHASE_NUM=XX  # zero-padded, e.g. 24
-if grep -q "| Phase ${PHASE_NUM} |.*✅ Complete" specs/plan.md; then
-  echo "PASS: Phase status updated to Complete"
-else
-  echo "FAIL: Phase status not updated in plan.md"
-fi
-
-# Phase detail section must have completion annotation
-if grep -q "^### Phase ${PHASE_NUM} —.*✅ Complete" specs/plan.md; then
-  echo "PASS: Phase detail annotated"
-else
-  echo "FAIL: Phase detail missing completion annotation"
-fi
-
-# README must have the phase row
-if grep -q "| Phase ${PHASE_NUM} |" specs/phases/README.md; then
-  echo "PASS: README updated"
-else
-  echo "FAIL: README missing phase row"
-fi
+grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -vc "✅ PAS[S]"
+# Expected: 0
 ```
 
 ---
 
-## 5 — `VERSION` File Not Incremented
+## 5 — Phase 32+ Spec Exceeds 1,000 Lines
 
 ### Symptoms
-- `specs/plan.md` Roadmap Overview specifies a version for the phase (e.g. `v1.2.0`)
-- After rotation, `cat VERSION` (or `cat specs/VERSION`) shows the old version
-- The git tag `v<new-version>` was not created or pushed
-- Downstream consumers report version mismatch
+- `wc -l specs/phases/phase-<NN>/plan.md` or `tasks.md` reports `> 1000` for `NN >= 32`.
 
 ### Likely Cause
-The version bump step was skipped during rotation. This happens when:
-- The phase specifies a version in `plan.md` but the rotation workflow didn't execute the tag
-  steps (Pattern 3 in `phase-rotation-patterns.md`)
-- The `VERSION` file update was separated from the rotation commit
-- A manual version bump was done but not committed as part of the rotation
+- Verbose prose, duplicated verification scripts, or oversized phase scope violated
+  `specs/constitution.md` §2.6.
 
 ### Safe Remediation
-1. **Read the target version** from `specs/plan.md` Roadmap Overview for the completed phase.
-2. **Update the `VERSION` file**:
-   ```bash
-   echo "v1.2.0" > VERSION  # replace with actual version from plan.md
-   ```
-3. **Stage and commit** the version change as part of the rotation commit (or as a follow-up
-   commit if rotation is already pushed).
-4. **Create and push the annotated tag** (if this is a tagged phase):
-   ```bash
-   git tag -a v1.2.0 -m "Phase XX complete — v1.2.0"
-   git push origin v1.2.0
-   ```
+1. Tighten redundant prose and move long reference material to concise links via `sdd-plan`
+   or `sdd-tasks`, or split remaining work into a follow-on phase.
+2. Phases `01`–`31` are grandfathered and exempt from this check.
 
 ### Verification Check
 ```bash
-# VERSION file matches plan.md for completed phase
-TARGET_VERSION=$(grep "| Phase XX |" specs/plan.md | sed -n 's/.*| \(v[0-9.]*\) |.*/\1/p')
-CURRENT_VERSION=$(cat VERSION 2>/dev/null || echo "missing")
-if [ "$TARGET_VERSION" = "$CURRENT_VERSION" ]; then
-  echo "PASS: VERSION matches plan.md ($CURRENT_VERSION)"
-else
-  echo "FAIL: VERSION ($CURRENT_VERSION) != plan.md ($TARGET_VERSION)"
-fi
-
-# Tag exists if phase specifies a version
-if [ -n "$TARGET_VERSION" ] && [ "$TARGET_VERSION" != "—" ]; then
-  git rev-parse "$TARGET_VERSION" >/dev/null 2>&1 && echo "PASS: Tag exists" || echo "FAIL: Tag missing"
-fi
+wc -l specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md
+# Expected: both <= 1000 for NN >= 32
 ```
 
 ---
 
-## 6 — Root `plan.md` Not Trimmed (Completed Detail Section Still Present)
+## 6 — Living Docs (`specs/plan.md`, `specs/phases/README.md`) Not Updated
 
 ### Symptoms
-- After rotation, `grep "^### Phase" specs/plan.md` still shows the detail section for the
-  just-completed phase
-- The idempotency check in Section 6 of `rotation-checklist.md` fails:
-  ```bash
-  grep -n "^### Phase" specs/plan.md
-  ```
-  Output includes the completed phase's `### Phase XX —` block
-- Snapshot `specs/phases/phase-XX/plan.md` correctly contains only the completed phase detail,
-  but root `specs/plan.md` still has it too (duplication)
+- `specs/plan.md` Roadmap Overview still shows Phase `<NN>` as `🔵 In Progress` / `🔵 Active`.
+- `specs/phases/README.md` is missing the Phase `<NN>` table row or Frozen Snapshots entry.
+- Completed phase details were accidentally deleted from root `specs/plan.md`.
 
 ### Likely Cause
-The root plan trimming step (Section 6 of `rotation-checklist.md`, Step 2 of the rotation) was
-not executed. The snapshot was composed correctly (Section 5), but the root file was not
-cleaned up afterward.
+- Step 6 was skipped, or an outdated copy-and-trim habit was followed.
 
 ### Safe Remediation
-1. **Identify completed phases** in the Roadmap Overview table (all `✅ Complete` rows).
-2. **Remove each completed phase's detail section** from root `specs/plan.md` — delete from
-   `### Phase XX —` heading up to (but not including) the next `### Phase` heading or end of
-   file.
-3. **Preserve**:
-   - Roadmap Overview table (all rows)
-   - Phase Dependencies (all entries)
-   - Architecture, Data Model, Interfaces, Failure Modes, Security, Observability, Risks
-     sections (verbatim)
-   - Detail sections for `🔲 Planned` and `🔵 In Progress` phases only
-4. **Verify** with the idempotency check.
+1. Update **only** the Phase `<NN>` row in `specs/plan.md` to `✅ Complete` (preserve its link
+   to `phases/phase-<NN>/plan.md`, all architecture sections, and all other rows).
+2. Add the Phase History row and Frozen Snapshots entry in `specs/phases/README.md`.
+3. Never trim root `specs/plan.md` during Phase 32+ rotation.
 
 ### Verification Check
 ```bash
-# No ✅ Complete phase should have a detail section in root plan
-FAIL=0
-while IFS= read -r line; do
-  PHASE_NUM=$(echo "$line" | sed -n 's/.*| Phase \([0-9]*\) |.*✅ Complete.*/\1/p')
-  if [ -n "$PHASE_NUM" ]; then
-    # Zero-pad for grep
-    PHASE_PAD=$(printf "%02d" "$PHASE_NUM")
-    if grep -q "^### Phase ${PHASE_PAD} —" specs/plan.md; then
-      echo "FAIL: Completed phase ${PHASE_PAD} detail still present in root plan.md"
-      FAIL=1
-    fi
-  fi
-done < <(grep "✅ Complete" specs/plan.md)
+PHASE_NUM=32  # unpadded for plan.md row, zero-padded for path
+grep -E "\| Phase ${PHASE_NUM} \|.*✅ Complete" specs/plan.md && echo "OK: plan.md"
+grep -q "specs/phases/phase-${PHASE_NUM}/" specs/phases/README.md && echo "OK: README.md"
+```
 
-if [ "$FAIL" -eq 0 ]; then
-  echo "PASS: All completed phase details trimmed from root plan.md"
-fi
+---
+
+## 7 — `VERSION` or Tag Mismatch on a Release Phase
+
+### Symptoms
+- `specs/plan.md` assigns a target release version (e.g., `v1.26.0`), but `VERSION` differs
+  or the annotated git tag is missing.
+
+### Likely Cause
+- Release preparation or publication (`release-prepare` / `release-publish`) has not finished
+  yet.
+
+### Safe Remediation
+1. Confirm whether this phase is supposed to ship a release tag.
+2. If yes, complete `release-prepare` and `release-publish` (with required user gates) and
+   close post-release gates before freezing the phase.
+3. If no tag is intended for this phase, record `Complete — Internal (no release tag)` in
+   `notes.md`.
+
+### Verification Check
+```bash
+cat VERSION
+git tag -l "v$(cat VERSION)"
 ```
 
 ---
@@ -288,43 +206,31 @@ fi
 
 | # | Failure Mode | Key Symptom | Primary Fix |
 |---|--------------|-------------|-------------|
-| 1 | Snapshot folder already exists | Stale `specs/phases/phase-XX/` directory | `rm -rf specs/phases/phase-XX/` and restart |
-| 2 | Root `tasks.md` not completed | Unchecked tasks in `tasks.md` | Complete, descope, or carryover each task |
-| 3 | Exit criteria unchecked | `[ ]` in `validation.md` | Run verification, update checkboxes to `[x]` |
-| 4 | `plan.md` phase status not updated | Phase still `🔵 In Progress` | Update table, annotate detail, append README |
-| 5 | `VERSION` file not incremented | `VERSION` ≠ `plan.md` version | Update `VERSION`, commit, tag if applicable |
-| 6 | Root `plan.md` not trimmed | Completed phase detail still in root | Remove `### Phase XX —` blocks for ✅ phases |
+| 1 | Already frozen / `notes.md` exists | `Status: 🔒 Frozen` or existing `notes.md` | Inspect state; ask before touching anything |
+| 2 | Multiple active phases / legacy root | >1 `🔵 Active` match or root `specs/tasks.md` | Use `--phase <NN>` or approve migration |
+| 3 | Incomplete tasks | `[ ]` / `[-]` in `tasks.md` | Finish via `task-implement` or record descope |
+| 4 | Pending/failing gates | Bracket grep count > 0 | Verify gates via `sdd-validation` first |
+| 5 | Phase 32+ `> 1,000` lines | `wc -l` > 1000 | Tighten or split via `sdd-plan` / `sdd-tasks` |
+| 6 | Living docs stale | Roadmap still `🔵 In Progress` | Update `specs/plan.md` row & `specs/phases/README.md` |
+| 7 | `VERSION` / tag mismatch | `VERSION` ≠ target or tag missing | Finish `release-publish` before freezing |
 
 ---
 
 ## General Debugging Tips
 
-### Run the Full Validation Suite
-```bash
-# From the project root
-python3 sdd-rotate-phase/scripts/validate_skill.py
-```
-
-### Check All Validation Gates
-```bash
-# Each gate in specs/validation.md has a verification command
-# Run them all to see which pass/fail
-bash -c "$(grep -o '`[^`]*' specs/validation.md | sed 's/`//g' | paste -sd ' && ' -)"
-```
-
-### Inspect the Snapshot
+### Inspect Phase Directory & Status Headers
 ```bash
 PHASE=XX
-ls -la specs/phases/phase-${PHASE}/
-cat specs/phases/phase-${PHASE}/plan.md
-cat specs/phases/phase-${PHASE}/tasks.md
-cat specs/phases/phase-${PHASE}/validation.md
-cat specs/phases/phase-${PHASE}/notes.md
+ls -la "specs/phases/phase-${PHASE}/"
+grep -Hn "Status:" "specs/phases/phase-${PHASE}/"*.md
 ```
 
-### Verify Git State
+### Confirm Zero Root Stubs Were Created
 ```bash
-git status
-git log --oneline -5
-git branch -v
+test ! -f specs/tasks.md && test ! -f specs/validation.md \
+  && echo "OK: no root stubs" || echo "FAIL: root stub exists"
 ```
+
+### Run Full SDD Readiness Audit
+Invoke `sdd-status` on the target phase (`--phase <NN>`) to inspect cross-doc traceability,
+`VR-*` structural findings, line counts, and gate totals before retrying rotation.

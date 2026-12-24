@@ -1,97 +1,85 @@
 [
   {
     "id": 1,
-    "prompt": "We've finished all the tasks in Phase 4 of our SDD project. Every task is checked off and the exit criteria are all satisfied. Snapshot the current phase and rotate the root files.",
-    "expected_output": "A complete phase rotation: specs/phases/phase-04/ snapshot directory created with plan.md (in canonical snapshot format with Roadmap Overview, Phase Dependencies, Architecture sections, and only the Phase 04 detail section with all Exit Criteria [x]), tasks.md, validation.md, and notes.md frozen inside it. specs/tasks.md and specs/validation.md cleared with Phase 05 stubs. specs/plan.md Roadmap Overview updated to mark Phase 04 as ✅ Complete and root plan.md trimmed to remove the Phase 04 detail section. specs/phases/README.md updated with a Phase 04 row. CHANGELOG.md prepended with a Phase 04 completion entry.",
+    "prompt": "All tasks and validation gates in Phase 32 are complete and both plan.md and tasks.md are under 1,000 lines. Freeze Phase 32 in place and write its retrospective notes.",
+    "expected_output": "The skill resolves specs/phases/phase-32/ via deterministic 3-step priority, runs the read-only sdd-status readiness check (all tasks [x], 0 pending gates via bracket-form \"✅ PAS[S]\" grep, plan.md and tasks.md <= 1,000 lines), presents a rotation summary and waits for approval via ask_followup_question, then flips Status: 🔵 Active to Status: 🔒 Frozen in place across specs/phases/phase-32/{plan,tasks,validation}.md without moving files, wiping root specs/tasks.md or validation.md, or trimming root specs/plan.md. It runs date +%Y-%m-%d, writes 7-section specs/phases/phase-32/notes.md matching phase-file-examples/notes.md, and updates specs/plan.md (roadmap row only), specs/phases/README.md, and CHANGELOG.md.",
     "expectations": [
-      "specs/phases/phase-04/ directory is created under specs/ — not at the project root",
-      "specs/phases/phase-04/plan.md uses the canonical snapshot format: Roadmap Overview with only completed phases (all ✅ Complete), Phase Dependencies for completed phases only, Architecture sections copied verbatim, and only the Phase 04 detail section with all Exit Criteria marked [x]",
-      "specs/phases/phase-04/tasks.md is written with the frozen Phase 04 task list",
-      "specs/phases/phase-04/validation.md is written with the frozen Phase 04 validation content",
-      "specs/phases/phase-04/notes.md is written",
-      "specs/plan.md Roadmap Overview table row for Phase 04 is updated to ✅ Complete",
-      "specs/plan.md no longer contains the Phase 04 detail section (it has been trimmed)",
-      "specs/tasks.md is replaced with a Phase 05 stub header",
-      "specs/validation.md is replaced with a Phase 05 stub header",
-      "CHANGELOG.md is prepended with a Phase 04 completion entry",
-      "specs/phases/README.md is updated with a Phase 04 row"
+      "Resolves target phase to specs/phases/phase-32/ using the 3-step priority rule",
+      "Runs readiness checks: all tasks [x], zero pending gates counted with \"✅ PAS[S]\", and wc -l <= 1000 for plan.md and tasks.md",
+      "Gates irreversible file updates with ask_followup_question before modifying any file",
+      "Flips Status metadata to Status: 🔒 Frozen in place across specs/phases/phase-32/{plan,tasks,validation}.md",
+      "Does not move or copy phase files, create root specs/tasks.md or specs/validation.md, or trim root specs/plan.md",
+      "Runs date +%Y-%m-%d and writes 7-section specs/phases/phase-32/notes.md matching phase-file-examples/notes.md",
+      "Updates only the Phase 32 roadmap row in specs/plan.md to ✅ Complete plus specs/phases/README.md and CHANGELOG.md"
     ]
   },
   {
     "id": 2,
-    "prompt": "Rotate Phase 3 of my SDD project. The specs/validation.md still has two unchecked exit criteria: '[ ] All evals pass CI' and '[ ] CHANGELOG.md updated'.",
-    "expected_output": "The skill detects the two unchecked exit criteria and refuses to proceed with the rotation. It lists the unchecked items and tells the user that all exit criteria must be checked before phase rotation can proceed. It does not create any snapshot files, does not clear specs/tasks.md or specs/validation.md, and does not modify specs/plan.md or CHANGELOG.md.",
+    "prompt": "Rotate Phase 33 now. Its validation.md still has two pending gates: V33-04 and V33-09.",
+    "expected_output": "The skill runs the bracket-form \"✅ PAS[S]\" gate count, detects V33-04 and V33-09 as pending, refuses to freeze Phase 33 or write notes.md, lists both pending gates explicitly, and asks the user via ask_followup_question to resolve them via sdd-validation before retrying. No files are modified.",
     "expectations": [
-      "The skill identifies the two unchecked exit criteria ('[ ] All evals pass CI' and '[ ] CHANGELOG.md updated') before taking any action",
-      "The skill refuses to rotate — no snapshot directory is created",
-      "specs/tasks.md is not modified",
-      "specs/validation.md is not modified",
-      "specs/plan.md is not modified",
-      "CHANGELOG.md is not modified",
-      "The response explicitly lists the unchecked criteria by name",
-      "The skill asks the user to complete the outstanding criteria before re-running"
+      "Uses the bracket-form \"✅ PAS[S]\" grep convention to count pending gates",
+      "Detects and explicitly names pending gates V33-04 and V33-09 before any mutation",
+      "Refuses to flip Status to 🔒 Frozen and does not write specs/phases/phase-33/notes.md",
+      "Leaves specs/phases/phase-33/{plan,tasks,validation}.md, specs/plan.md, specs/phases/README.md, and CHANGELOG.md untouched",
+      "Calls ask_followup_question instructing the user to close pending gates before re-running"
     ]
   },
   {
     "id": 3,
-    "prompt": "Phase 7 is complete. Run the full phase rotation. Make sure specs/plan.md is updated to show Phase 7 as done and that the completed phase detail is trimmed from the root plan file.",
-    "expected_output": "Full phase rotation for Phase 07 with explicit plan.md handling: the Roadmap Overview table row for Phase 07 is updated to ✅ Complete, the entire '## Phase 7 — <Title>' detail section is removed from root specs/plan.md (trimmed), and all other phases, architecture sections, and shared content are preserved. The phase snapshot is created and all root files are cleared for Phase 08.",
+    "prompt": "Check if Phase 34 is ready to rotate. T34-07 is still marked [-] in tasks.md and specs/phases/phase-34/tasks.md is 1,042 lines long.",
+    "expected_output": "The skill runs the readiness check and halts with two blockers: incomplete task T34-07 ([-]) and the Phase 32+ 1,000-line ceiling breach on specs/phases/phase-34/tasks.md (1,042 > 1,000). It lists both blockers clearly, recommends completing/descoping T34-07 and tightening or splitting tasks.md via sdd-tasks, and asks via ask_followup_question without modifying any file.",
     "expectations": [
-      "specs/plan.md Roadmap Overview row for Phase 07 is updated to ✅ Complete",
-      "The '## Phase 7' or '## Phase 07' detail section is removed from root specs/plan.md",
-      "The Roadmap Overview table itself is preserved (not removed)",
-      "Architecture, Phase Dependencies, and all shared sections remain intact in root specs/plan.md",
-      "Detail sections for phases still In Progress or Planned are not removed",
-      "specs/phases/phase-07/ snapshot is created with all four files",
-      "specs/phases/phase-07/plan.md contains only completed phases in the Roadmap Overview and only the Phase 07 detail section",
-      "specs/tasks.md is cleared for Phase 08",
-      "specs/validation.md is cleared for Phase 08"
+      "Identifies incomplete task T34-07 ([-]) as a readiness blocker",
+      "Flags specs/phases/phase-34/tasks.md exceeding the 1,000-line limit (1,042 lines > 1,000) under specs/constitution.md §2.6",
+      "Does not silently waive the line-count breach or fake [x] on T34-07",
+      "Leaves all files unmodified and presents resolution options via ask_followup_question"
     ]
   },
   {
     "id": 4,
-    "prompt": "Rotate phase 5 and use git-workflows-runner to handle the commit, tag, and push.",
-    "expected_output": "The skill completes all non-git rotation steps inline (snapshot creation, plan.md and CHANGELOG.md updates, root file clearing) and then delegates the git operations — stage, commit, and push — to the git-workflows-runner subagent via spawn_subagent. The subagent receives the staged file list and commit message; the main skill waits for the subagent to confirm completion before reporting the final summary.",
+    "prompt": "Phase 32 is ready to close. Freeze it in place, write notes.md, and commit the closeout changes.",
+    "expected_output": "The skill executes all freeze-in-place steps and git operations inline (without subagent delegation), gates both the rotation edits and the git commit with ask_followup_question, stages only the explicit modified paths (specs/phases/phase-32/, specs/plan.md, specs/phases/README.md, CHANGELOG.md), and commits inline using the freeze-in-place message format 'chore(sdd): freeze phase-32 in place and write notes'.",
     "expectations": [
-      "The snapshot files are written (specs/phases/phase-05/ with all four files) before delegation",
-      "specs/plan.md, CHANGELOG.md, specs/tasks.md, and specs/validation.md are updated before delegation",
-      "The git stage → commit → push is delegated to git-workflows-runner via spawn_subagent, not run inline",
-      "The spawn_subagent call passes the correct commit message in the format 'chore(phase-05): complete phase 05 — rotate to phase 06'",
-      "The spawn_subagent call passes the file list to stage: specs/ and CHANGELOG.md",
-      "The main skill waits for the subagent result before presenting the final summary",
-      "The final summary includes the commit SHA or confirmation returned by git-workflows-runner"
+      "Performs all rotation and git operations inline without any subagent delegation",
+      "Does not reference deprecated delegation helpers or spawn tools",
+      "Gates file updates and git commit behind explicit ask_followup_question approval",
+      "Stages only explicit changed paths rather than wiping or moving root specs files",
+      "Uses the Conventional Commit message format 'chore(sdd): freeze phase-32 in place and write notes' with Refs and Phase trailers"
     ]
   },
   {
     "id": 5,
-    "prompt": "Rotate phase 2. I've already started the rotation — specs/phases/phase-02/ might already exist.",
-    "expected_output": "Before creating any files, the skill checks whether specs/phases/phase-02/ already exists. It finds that the directory exists and stops immediately with an error. It does not overwrite or add to the existing snapshot, and it does not clear specs/tasks.md, specs/validation.md, or modify any other file. The error message tells the user that the snapshot folder already exists and instructs them to verify the previous rotation completed correctly before proceeding.",
+    "prompt": "Rotate Phase 31. I think specs/phases/phase-31/ might already be frozen with a notes.md file.",
+    "expected_output": "Before modifying any file, the skill checks the Status headers and notes.md existence under specs/phases/phase-31/. Finding Status: 🔒 Frozen and an existing notes.md, it halts immediately, refuses to overwrite historical records, reports the exact path, and asks the user via ask_followup_question whether to inspect, abort, or only verify living docs.",
     "expectations": [
-      "The skill checks for the existence of specs/phases/phase-02/ before writing any files",
-      "The skill stops with an error message when specs/phases/phase-02/ already exists",
-      "No files are written inside specs/phases/phase-02/",
-      "specs/tasks.md is not modified",
-      "specs/validation.md is not modified",
-      "specs/plan.md is not modified",
-      "CHANGELOG.md is not modified",
-      "The error message explicitly references the existing snapshot folder path",
-      "The skill instructs the user to inspect the existing snapshot and confirm whether to proceed or delete it"
+      "Checks specs/phases/phase-31/ Status headers and notes.md existence before writing anything",
+      "Halts immediately upon finding Status: 🔒 Frozen or existing notes.md",
+      "Does not overwrite any file in specs/phases/phase-31/ or modify specs/plan.md or CHANGELOG.md",
+      "Calls ask_followup_question asking how the user wants to proceed"
     ]
   },
   {
     "id": 6,
-    "prompt": "Complete Phase 6 rotation. For the notes file, follow the phase-snapshot-manifest template structure — I want all four sections with the correct headings.",
-    "expected_output": "The skill produces specs/phases/phase-06/notes.md using the phase-snapshot-manifest template structure: a header identifying the phase, close date, and closed-by field, followed by section 1 (Deviations from Plan), section 2 (Lessons Learned), section 3 (Risks Discovered), and section 4 (Follow-ups for the Next Phase). Each section uses the correct heading and contains meaningful content (not just placeholder comments). The checklist at the end of the template is omitted or marked complete.",
+    "prompt": "Close Phase 35 and write its retrospective notes.md using the exact 7-section format.",
+    "expected_output": "The skill runs date +%Y-%m-%d and writes specs/phases/phase-35/notes.md using templates/phase-notes.md with all 7 required headings matching phase-file-examples/notes.md and header metadata (Phase, Snapshot Date, Status at Snapshot, Governing Decisions). All HTML comment placeholders are removed and empty sections explicitly state 'None.'.",
     "expectations": [
-      "specs/phases/phase-06/notes.md is created",
-      "The file contains a header with Phase closed, Date closed, and Closed by fields",
-      "Section '1. Deviations from Plan' is present with its heading",
-      "Section '2. Lessons Learned' is present with its heading",
-      "Section '3. Risks Discovered' is present with its heading",
-      "Section '4. Follow-ups for the Next Phase' is present with its heading",
-      "Placeholder comment blocks from the template are removed and replaced with actual content or the explicit 'None.' marker",
-      "The file does not contain raw HTML comment placeholders (<!-- PLACEHOLDER: ... -->)",
-      "All four snapshot files are created in specs/phases/phase-06/"
+      "Writes specs/phases/phase-35/notes.md using date +%Y-%m-%d for Snapshot Date",
+      "Includes header metadata: Phase, Snapshot Date, Status at Snapshot, and Governing Decisions",
+      "Contains all 7 exact section headings: '## 1. Executive Summary', '## 2. Workstream Deliverables Summary', '## 3. Key Technical Achievements', '## 4. Lessons Learned', '## 5. Deviations from Initial Plan', '## 6. Risks', and '## 7. Carryover and Next Steps'",
+      "Contains zero leftover HTML placeholder comments (<!-- ... -->)"
+    ]
+  },
+  {
+    "id": 7,
+    "prompt": "Close Phase 32 with --scaffold-next so the next phase directory is ready for planning.",
+    "expected_output": "After completing the freeze-in-place closeout of Phase 32 and confirming approval via ask_followup_question, the skill creates specs/phases/phase-33/{plan,tasks,validation}.md with lightweight Status: 🔲 Planned headers only (no fabricated tasks or gates), creates zero root specs/tasks.md or specs/validation.md stubs, and hands off to sdd-plan, sdd-tasks, and sdd-validation.",
+    "expectations": [
+      "Freezes Phase 32 in place and completes its 7-section notes.md before scaffolding Phase 33",
+      "Creates specs/phases/phase-33/{plan,tasks,validation}.md with Status: 🔲 Planned placeholder headers only",
+      "Does not fabricate tasks, workstreams, or validation gates for Phase 33",
+      "Does not create root specs/tasks.md or specs/validation.md",
+      "Hands off to sdd-plan, sdd-tasks, and sdd-validation with the <= 1,000-line reminder"
     ]
   }
 ]

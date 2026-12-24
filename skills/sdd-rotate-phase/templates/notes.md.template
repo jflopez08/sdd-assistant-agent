@@ -1,80 +1,56 @@
-# Phase XX Notes — <Phase Title>
+# Phase <NN> Notes Template (Alias)
 
-<!-- Replace "XX" and "<Phase Title>" with the phase number and its short name (e.g. "Phase 3 Notes — Script Modernization"). -->
+> **Canonical template:** Use [`phase-notes.md`](phase-notes.md) for the exact 7-section format
+> matching `phase-file-examples/notes.md`. This alias mirrors the same 7 headings so existing
+> callers referencing `notes.md.template` produce compliant output.
 
-**Phase:** XX
-**Status:** ✅ Complete
-**Version:** vX.Y.Z → vX.Y+1.Z
-**Snapshot date:** YYYY-MM-DD
+# Phase <NN> Retrospective and Snapshot Notes
 
-<!-- Fill in the actual version range and the date this file was committed. -->
-
----
-
-## Summary
-
-<!-- 1–2 paragraphs describing what the phase delivered overall. -->
-<!-- For multi-workstream phases, list each workstream as a bullet: -->
-<!-- - **Workstream A:** <what was built / changed> -->
-<!-- - **Workstream B:** <what was built / changed> -->
-
-Phase XX delivered all workstreams:
-
-- **Workstream A:** <!-- describe deliverables -->
-- **Workstream B:** <!-- describe deliverables -->
-
-<!-- Add or remove workstream bullets as needed. For single-workstream phases, replace with prose. -->
+- **Phase:** <NN> — <Phase Title>
+- **Snapshot Date:** YYYY-MM-DD
+- **Status at Snapshot:** Complete — <Release status or Internal (no release tag)>
+- **Governing Decisions:** <Links to `../../decisions.md` entries, or None.>
 
 ---
 
-## Deviations from Plan
+## 1. Executive Summary
 
-<!-- Record every significant departure from what specs/phases/phase-XX/plan.md described. -->
-<!-- If nothing deviated, write "None." — do not omit the section. -->
-<!-- Format each deviation as a bullet or short paragraph: -->
-<!--   - **<Item name>:** what changed and why. -->
+<Summary of deliverables, task/gate totals, and release status.>
+
+---
+
+## 2. Workstream Deliverables Summary
+
+| Workstream | Scope & Key Deliverables | Status |
+|------------|--------------------------|--------|
+| **A: <Name>** | <Summary> | Complete (T<NN>-01–T<NN>-0X) |
+
+---
+
+## 3. Key Technical Achievements
 
 - None.
 
 ---
 
-## Lessons Learned
-
-<!-- Retrospective observations: patterns that worked well, tooling surprises, process improvements, -->
-<!-- or anything the team should carry forward to the next phase. -->
-<!-- If nothing noteworthy, write "None." — do not omit the section. -->
-<!-- Reference specific decision records (e.g. DEC-005) or tasks (e.g. T3-04) where relevant. -->
+## 4. Lessons Learned
 
 - None.
 
 ---
 
-## Risks Discovered
-
-<!-- Risks surfaced during this phase's execution. -->
-<!-- For each risk: name it, describe the condition, and state its current status -->
-<!-- (Open 🔴, Mitigated 🟢, or Accepted 🟡). -->
-<!-- Risks that were already in specs/risk-register.md should reference their register ID. -->
-<!-- If no new risks were found, write "None." — do not omit the section. -->
-
-<!-- Example: -->
-<!-- - **R-04 (macOS Homebrew path variance):** `brew --prefix` returns different paths on -->
-<!--   Intel vs Apple Silicon. Status: 🟡 Accepted — scripts use `$(brew --prefix)` at runtime. -->
+## 5. Deviations from Initial Plan
 
 - None.
 
 ---
 
-## Follow-ups for Phase XX+1
+## 6. Risks
 
-<!-- Carry-forward items, open questions, and recommendations for the next phase. -->
-<!-- This section feeds directly into the next phase plan and task list. -->
-<!-- Format as a bullet list — be specific enough that someone reading this cold can act on it. -->
+- None.
 
-<!-- Examples: -->
-<!-- - Add integration tests for <component> before Phase XX+2. -->
-<!-- - Revisit <decision> once <condition> is known. -->
-<!-- - Incomplete task T3-XX should be re-scoped and added to the next phase backlog. -->
+---
 
-- <!-- carry-forward item 1 -->
-- <!-- carry-forward item 2 -->
+## 7. Carryover and Next Steps
+
+- **Phase <NN+1>:** Not yet planned. Run `sdd-plan`, `sdd-tasks`, and `sdd-validation`.

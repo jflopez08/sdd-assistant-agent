@@ -1,29 +1,48 @@
 ---
 name: sdd-rotate-phase
-description: Complete current phase, snapshot documentation, and prepare for next phase in a spec-driven development project. Use this skill whenever a SDD phase is finishing and you need to snapshot the executed tasks and validation, clear the root specs/ files for the next phase, and update the plan, changelog, and phase history. Also trigger for "/sdd-rotate-phase", "complete the current phase", "snapshot phase and start next phase", "rotate phase", or "finish phase and prepare phase N+1".
+description: Freeze a completed SDD phase in place under specs/phases/phase-XX/, generate its 7-section retrospective notes.md, update living roadmap and changelog records, and optionally scaffold the next phase directory. Use this skill whenever an SDD phase is finishing and you need to close it, mark specs/phases/phase-XX/ artifacts frozen without moving files or trimming root plan.md, write notes.md, or prepare phase NN+1. Also trigger for "/sdd-rotate-phase", "complete the current phase", "freeze phase XX", "rotate phase", or "close phase and prepare phase N+1".
 metadata:
   author: "Product Excellence Office"
   version: "1.25.0"
   display_name: Rotate Phase (SDD)
-  short_description: Completes the current SDD phase, snapshots specs/ artifacts into phases/phase-XX/, and prepares for the next phase.
+  short_description: Freezes a completed SDD phase in place under specs/phases/phase-XX/, writes 7-section notes.md, updates living records, and optionally scaffolds phase NN+1.
   iconName: renew
   example_prompts:
     - "/sdd-rotate-phase"
-    - "Complete the current phase and start the next one"
-    - "Rotate phase 01 of the SDD project"
-    - "/sdd-rotate-phase 02"
-    - "Snapshot phase 01 and prepare phase 02"
+    - "/sdd-rotate-phase --phase 32"
+    - "Freeze the current phase in place and write notes.md"
+    - "Close phase 32 and prepare phase 33"
+    - "Check if phase 32 is ready to rotate"
+  argument-hint: "[--phase <NN> | --scaffold-next]"
   user-invocable: true
   disable-model-invocation: false
 ---
 
 # Rotate Phase (SDD)
 
-Complete the current SDD phase, freeze its artifacts into `specs/phases/phase-XX/`, and
-prepare `specs/tasks.md` and `specs/validation.md` for the next phase.
+Close a completed spec-driven development (SDD) phase by **freezing its permanent
+`specs/phases/phase-<NN>/` artifacts in place** via status metadata (`Status: 🔵 Active` →
+`Status: 🔒 Frozen`), generating a 7-section retrospective `specs/phases/phase-<NN>/notes.md`,
+updating living roadmap/history/changelog records, and optionally scaffolding
+`specs/phases/phase-<NN+1>/`.
 
-For common rotation scenarios (incomplete tasks, version tags, multi-workstream phases),
-see [`references/phase-rotation-patterns.md`](references/phase-rotation-patterns.md).
+**Permanent-path invariant (`specs/constitution.md` §2.6):** Phase artifacts are never moved,
+copied, wiped, or trimmed out of root `specs/plan.md`. Never create root `specs/tasks.md` or
+`specs/validation.md` stubs for the next phase.
+
+**Supporting files:**
+
+- [`references/phase-rotation-patterns.md`](references/phase-rotation-patterns.md) — clean
+  freeze, incomplete tasks, version tags, multi-workstream notes, no-tag phases, first phase,
+  legacy root layout, and open risks.
+- [`references/rotation-checklist.md`](references/rotation-checklist.md) — step-by-step
+  freeze-in-place checklist, living-doc invariants, and post-rotation verification commands.
+- [`references/troubleshooting.md`](references/troubleshooting.md) — diagnostics for already
+  frozen phases, incomplete tasks, pending gates, line-limit breaches, and stale statuses.
+- [`templates/phase-notes.md`](templates/phase-notes.md) — canonical 7-section `notes.md`
+  template matching `phase-file-examples/notes.md`.
+- [`templates/rotation-commit-message.md`](templates/rotation-commit-message.md) —
+  Conventional Commits template for freeze-in-place rotation commits.
 
 ---
 
@@ -31,209 +50,214 @@ see [`references/phase-rotation-patterns.md`](references/phase-rotation-patterns
 
 | Aspect | Description |
 |--------|-------------|
-| Stage | Phase Closeout — snapshots completed phase artifacts and rotates root `specs/` |
-| Runs after | task-merge, sdd-validate, and (when releasing) release-publish |
-| Runs before | sdd-plan-next-phase or sdd-populate-tasks |
-| Inputs expected | Completed `specs/tasks.md`, verified `specs/validation.md`, and `specs/plan.md` |
+| Stage | Phase Closeout — freezes `specs/phases/phase-<NN>/` in place and records retrospective notes |
+| Runs after | `task-merge`, `sdd-status`, and (when releasing) `release-publish` |
+| Runs before | `sdd-plan`, `sdd-tasks`, and `sdd-validation` (for `phase-<NN+1>`) |
+| Inputs expected | Completed `specs/phases/phase-<NN>/{plan,tasks,validation}.md`, living `specs/plan.md`, and clean `sdd-status` readiness audit |
+
+---
 
 ## Operating Assumptions
 
-- All SDD artifacts and snapshots live under `specs/` (never at project root).
-- All rotation steps (snapshot writes, root-file updates, and Git operations) execute inline in the active context.
-- Living documents (`requirements.md`, `constitution.md`, `decisions.md`, `risk-register.md`, `spec-index.md`) are never cleared.
+- Commands run from the repository root containing `specs/`.
+- Phase artifacts live permanently under `specs/phases/phase-<NN>/` (zero-padded two-digit
+  phase number, e.g., `phase-32/`).
+- Living root documents (`specs/constitution.md`, `specs/requirements.md`, `specs/plan.md`,
+  `specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`) are never wiped or
+  rotated; only targeted status/row updates are made.
+- Historical frozen phases (`phase-01` through `phase-31`) are immutable and grandfathered from
+  the `<= 1,000`-line ceiling.
+- All rotation steps (readiness checks, status flips, `notes.md` authoring, living-doc
+  updates, optional scaffolding, and approved git commands) execute inline in the active
+  context.
+- Never guess dates, commit SHAs, tag hashes, task counts, gate counts, or line counts; run
+  `date +%Y-%m-%d` before writing any dated record.
+
+---
 
 ## ⚠️ Mandatory Rules
 
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| **All snapshot files and rotated spec files MUST be written inside `specs/` — never at the project root.** | Do not create `phases/phase-XX/`, `tasks.md`, or `validation.md` at the project root. |
-
-### Mandatory File Placement
-
-| Action | Required path | ❌ Never |
-|--------|--------------|---------|
-| Phase snapshot folder | `specs/phases/phase-XX/` | `phases/phase-XX/` at root |
-| Frozen plan | `specs/phases/phase-XX/plan.md` | `phases/phase-XX/plan.md` at root |
-| Frozen tasks | `specs/phases/phase-XX/tasks.md` | `phases/phase-XX/tasks.md` at root |
-| Frozen validation | `specs/phases/phase-XX/validation.md` | `phases/phase-XX/validation.md` at root |
-| Phase notes | `specs/phases/phase-XX/notes.md` | `phases/phase-XX/notes.md` at root |
-| Phase history index | `specs/phases/README.md` | `phases/README.md` at root |
-| Rotated tasks (next phase) | `specs/tasks.md` | `tasks.md` at project root |
-| Rotated validation (next phase) | `specs/validation.md` | `validation.md` at project root |
-
-Files legitimately outside `specs/` during rotation: `CHANGELOG.md` (root) and git commands.
+| Freeze artifacts **in place** by flipping `Status: 🔵 Active` (or `🔵 In Progress`) to `Status: 🔒 Frozen` inside `specs/phases/phase-<NN>/{plan,tasks,validation}.md`. | Do not move or copy phase files, clear or wipe `specs/tasks.md` / `specs/validation.md`, or trim completed sections out of root `specs/plan.md`. |
+| Run the `sdd-status` readiness check first (all tasks `[x]`, all gates `"✅ PAS[S]"`, Phase 32+ `plan.md`/`tasks.md` `<= 1,000` lines) and halt if blockers exist. | Do not rotate past unchecked tasks, failing/pending gates, or `> 1,000`-line Phase 32+ phase specs without explicit user resolution. |
+| Guard against re-freezing: halt immediately if `specs/phases/phase-<NN>/` is already `Status: 🔒 Frozen` or `notes.md` already exists. | Do not overwrite an existing frozen phase or clobber an existing `notes.md` without explicit user direction. |
+| Always use the bracket form **`"✅ PAS[S]"`** in automated gate-counting greps against `validation.md` so self-quoting gate rows never skew totals. | Do not use plain `"✅ PASS"` in automated gate-counting grep commands. |
+| Write all SDD artifacts inside `specs/` (never at project root); only `CHANGELOG.md` and git operations occur outside `specs/`. | Do not create `phases/phase-<NN>/`, `tasks.md`, `validation.md`, or `notes.md` at the repo root. |
 
 ---
 
-## Step 0 — Determine Phase Numbers
+## Deterministic 3-Step Phase Resolution
 
-1. Read `specs/tasks.md` (or `specs/plan.md`) to identify the current phase.
-2. If the user passed a phase number (e.g. `/sdd-rotate-phase 02`), use that; otherwise infer
-   from the phase heading.
-3. Compute next phase: `current + 1`, zero-padded (e.g. `01` → `02`).
+Resolve the target `specs/phases/phase-<NN>/` directory in strict priority order:
 
----
+1. **Explicit target:** Use `--phase <NN>` (or a phase number passed by the user, e.g., `32` →
+   `specs/phases/phase-32/`), or derive zero-padded `<NN>` from a task-ID/gate-ID prefix
+   (`T<N>-XX` / `V<NN>-XX`).
+2. **Active status header scan:** Scan `specs/phases/phase-*/tasks.md` and
+   `specs/phases/phase-*/plan.md` for `Status: 🔵 Active` or `Status: 🔵 In Progress`.
+   - Exactly **1** match → select that phase directory.
+   - **> 1** matches → **halt** and ask the user via `ask_followup_question` which phase to
+     close.
+3. **Legacy fallback:** When no active phase directory exists, check root `specs/tasks.md`
+   (and root `specs/validation.md`). **Do not** silently copy-and-wipe legacy root files;
+   surface a migration notice and ask the user via `ask_followup_question` how to proceed.
 
-## Step 1 — Validate Phase Completion
-
-1. Read `specs/tasks.md` — confirm every task is `[x]`. If any are `[ ]` or `[-]`, list them
-   and ask the user to confirm intent before continuing.
-   See [`references/phase-rotation-patterns.md`](references/phase-rotation-patterns.md) §2 for
-   the incomplete-task decision tree.
-2. Read `specs/validation.md` — confirm exit criteria and merge checklist are checked.
-3. Read `specs/plan.md` — verify phase exit criteria are satisfied.
-4. Check `specs/risk-register.md` (if present) — note any 🔴 Open risks.
-
----
-
-## Step 2 — Update Progress Documents
-
-1. **`CHANGELOG.md`** — prepend a new phase-completion entry:
-   ```markdown
-   ## [Phase XX Complete] - YYYY-MM-DD
-
-   ### Phase XX Deliverables
-   - <key deliverable>
-   ```
-   Insert after the file header, before the first existing `## [` entry.
-   For drafting richer release notes, use `release-prepare`.
-
-2. **`specs/plan.md`** — two sub-steps:
-   - **2a. Mark complete:** Update the Roadmap Overview table row for Phase XX from
-     `🔵 In Progress` to `✅ Complete` and add a completion note to the phase section.
-   - **2b. Trim completed phase detail:** remove the completed phase detail section —
-     the entire `## Phase XX — <Title>` through its Exit Criteria — for the phase that
-     just completed, as well as any prior completed phases still present in root `specs/plan.md`.
-     Keep the Roadmap Overview table (all phases), Phase Dependencies list, all Architecture
-     and shared sections, and all detail sections for phases that are still `🔵 In Progress`
-     or `🔲 Planned`. See the **Root plan.md Trimming Rule** section and
-     [`references/plan-md-trimming-guide.md`](references/plan-md-trimming-guide.md) for the
-     full ruleset and verification commands.
-
-3. **`specs/phases/README.md`** (create if absent) — append a row:
-   ```markdown
-   | Phase XX | YYYY-MM-DD | <one-line summary> |
-   ```
-
-4. **`specs/spec-index.md`** (if present) — update capabilities introduced this phase from
-   `Planned` to `Implemented`.
-
-5. **`specs/risk-register.md`** (if present) — update risk statuses based on mitigations
-   delivered.
+Compute the next phase number as `NN+1`, zero-padded to two digits (e.g., `32` → `33`).
 
 ---
 
-## Step 3 — Create Phase Snapshot
+## Workflow (Freeze-in-Place Rotation)
 
-1. Create `specs/phases/phase-XX/`.
-2. **Freeze executed artifacts** (copy — preserve root files until rotation is confirmed):
-   - `specs/tasks.md` → `specs/phases/phase-XX/tasks.md`
-   - `specs/validation.md` → `specs/phases/phase-XX/validation.md`
-3. **Compose `specs/phases/phase-XX/plan.md`** in the canonical snapshot format using
-   [`templates/plan-snapshot.md`](templates/plan-snapshot.md) as the template and
-   `specs/phases/phase-17/plan.md` as the reference
-   example. The snapshot must contain:
-   - **Roadmap Overview table**: completed phases only (Phase 1 through Phase XX, all `✅ Complete`).
-   - **Phase Dependencies**: entries for completed phases only.
-   - **Architecture & shared sections**: copied verbatim from root `specs/plan.md`.
-   - **Executed phase detail**: only the `## Phase XX — <Title>` section with all Exit
-     Criteria marked `[x]`. No other phase detail sections.
-   See the **Phase plan.md Snapshot Format Rule** section and
-   [`references/plan-md-trimming-guide.md`](references/plan-md-trimming-guide.md) for the
-   full ruleset, verification commands, and edge cases.
-4. **Write `specs/phases/phase-XX/notes.md`** — include:
-   - Summary of what was delivered
-   - Deviations from the original plan and why
-   - Lessons learned
-   - Risks discovered or escalated
-   - Follow-ups and carryover for the next phase
+### Step 1 — Resolve Target Phase
 
----
+1. Confirm `specs/` exists at the repository root.
+2. Resolve `specs/phases/phase-<NN>/` using the **Deterministic 3-Step Phase Resolution**
+   above.
+3. Confirm `specs/phases/phase-<NN>/{plan,tasks,validation}.md` exist.
+4. Check for already-frozen state or an existing `specs/phases/phase-<NN>/notes.md`. If the
+   phase is already `Status: 🔒 Frozen` or `notes.md` already exists, **stop immediately**
+   and ask the user via `ask_followup_question` how to proceed (inspect vs. abort vs.
+   explicitly revise).
 
-## Step 4 — Rotate Root Files for the Next Phase
+### Step 2 — Run `sdd-status` Readiness Check
 
-1. **Clear `specs/tasks.md`** — replace with a fresh header:
-   ```markdown
-   # Tasks — Phase NN+1
+Run the read-only `sdd-status` checks against `specs/phases/phase-<NN>/` before proposing any
+mutation:
 
-   > Phase: Phase NN+1 | Status: 🔵 In Progress
-
-   ## Task List
-   <!-- Tasks will be added here as planning for Phase NN+1 proceeds -->
-   ```
-
-2. **Clear `specs/validation.md`** — replace with a fresh header:
-   ```markdown
-   # Validation — Phase NN+1
-
-   > Phase: Phase NN+1 | Status: 🔵 Pending
-
-   ## Acceptance Criteria
-   <!-- Validation criteria will be added here as planning proceeds -->
-   ```
-
-3. **Do NOT rotate** `specs/requirements.md`, `specs/constitution.md`,
-   `specs/decisions.md`, `specs/risk-register.md`, or `specs/spec-index.md` — these are
-   living documents.
-
----
-
-## Step 5 — Git Operations
-
-1. Stage all changes:
+1. **Tasks complete:** Confirm every Task Index row and task block in
+   `specs/phases/phase-<NN>/tasks.md` is `[x]` (no `[ ]` or `[-]`).
+   - If incomplete tasks remain, list every ID/title and follow the decision tree in
+     [`references/phase-rotation-patterns.md`](references/phase-rotation-patterns.md#2--phase-with-incomplete-tasks).
+2. **Gates passing:** Count pending gates using the bracket-form regex:
    ```bash
-   git add specs/ CHANGELOG.md
+   grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -vc "✅ PAS[S]"
    ```
-2. Commit:
+   Expected: `0`. List every pending/failing gate ID by name if non-zero.
+3. **Line-count cap (Phase 32+):** For `NN >= 32`, verify both phase specs stay within
+   1,000 lines:
    ```bash
-   git commit -m "chore(phase-XX): complete phase XX — rotate to phase NN+1"
+   wc -l specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md
    ```
-3. If this phase carries a version tag (per `specs/plan.md`):
-   ```bash
-   git tag -a v<version> -m "Phase XX complete — v<version>"
-   git push origin v<version>
-   ```
-   For the full tag + publish pipeline, use `release-publish`.
-   For creating the GitHub Release, use `github-cli`.
-4. Push the commit:
-   ```bash
-   git push origin <branch>
-   ```
-   For branch strategy decisions at phase boundaries, see `git-workflows`.
-   To open a phase-completion PR, use `github-cli`.
+   Expected: both `<= 1000`. Phases `01`–`31` are grandfathered.
+4. **Exit criteria & living risks:** Verify `EC-<NN>-*` criteria in
+   `specs/phases/phase-<NN>/plan.md` are satisfied and inspect `specs/risk-register.md` (if
+   present) for any `🔴 Open` risks linked to this phase.
+5. **Version / tag alignment (if releasing):** If `specs/plan.md` assigns a release version to
+   Phase `<NN>`, verify `VERSION` and the published git tag/release match (or confirm whether
+   this phase has no tag).
+
+If **any** readiness blocker fails (`incomplete tasks`, `pending gates > 0`, `> 1,000` lines,
+or unresolved `🔴 Open` risks), **halt before writing any file**, list each blocker clearly,
+and ask the user via `ask_followup_question` whether to fix blockers first (recommended) or
+record explicit descopes/carryovers.
+
+### Step 3 — Gate Irreversible Rotation with `ask_followup_question`
+
+Before mutating any file, present a concise rotation plan summary:
+
+- Target phase directory (`specs/phases/phase-<NN>/`) and resolved step (Step 1 / 2)
+- Task count (`X/X [x]`), gate count (`Y/Y` passing), and `plan.md`/`tasks.md` line counts
+- Exact files to update in place: `plan.md`, `tasks.md`, `validation.md` (`Status: 🔒 Frozen`)
+- New file to write: `specs/phases/phase-<NN>/notes.md` (7-section format)
+- Living docs to update: `specs/plan.md` roadmap row, `specs/phases/README.md`,
+  `CHANGELOG.md` (plus `specs/spec-index.md` / `specs/risk-register.md` if applicable)
+- Whether to also scaffold `specs/phases/phase-<NN+1>/` (optional)
+- Whether to commit/tag/push after file updates (optional; gated separately if desired)
+
+Call `ask_followup_question` for explicit confirmation before executing Steps 4–7.
+
+### Step 4 — Freeze Phase Artifacts in Place
+
+Update the status metadata **in place** across all three phase artifacts (do **not** move,
+copy, rename, delete, or rewrite their bodies):
+
+1. `specs/phases/phase-<NN>/plan.md` — change `Status: 🔵 Active` (or `🔵 In Progress`) to
+   `Status: 🔒 Frozen` (update any `**Status:**` header line only).
+2. `specs/phases/phase-<NN>/tasks.md` — change `Status: 🔵 Active` (or `🔵 In Progress`) to
+   `Status: 🔒 Frozen`.
+3. `specs/phases/phase-<NN>/validation.md` — change active status to `Status: 🔒 Frozen`
+   (preserving the final gate count and all `✅ PASS` / evidence rows intact).
+
+Do **not** touch `specs/constitution.md`, `specs/requirements.md`, or historical phases.
+Do **not** wipe or create root `specs/tasks.md` or `specs/validation.md`.
+Do **not** trim completed sections out of root `specs/plan.md`.
+
+### Step 5 — Write 7-Section `specs/phases/phase-<NN>/notes.md`
+
+1. Run `date +%Y-%m-%d` to capture the exact snapshot date.
+2. Author `specs/phases/phase-<NN>/notes.md` using
+   [`templates/phase-notes.md`](templates/phase-notes.md) (exact 7-section format matching
+   `phase-file-examples/notes.md`):
+   - Header metadata: `Phase`, `Snapshot Date`, `Status at Snapshot`, `Governing Decisions`
+   - `## 1. Executive Summary`
+   - `## 2. Workstream Deliverables Summary`
+   - `## 3. Key Technical Achievements`
+   - `## 4. Lessons Learned`
+   - `## 5. Deviations from Initial Plan`
+   - `## 6. Risks`
+   - `## 7. Carryover and Next Steps`
+3. Replace **all** template placeholders and remove HTML comments. Write `None.` explicitly
+   where a section has no entries rather than omitting any of the 7 headings.
+
+### Step 6 — Update Living Documents
+
+1. **`specs/plan.md`** — update only the Phase `<NN>` row in the Roadmap Overview table from
+   `🔵 In Progress` / `🔵 Active` to `✅ Complete` (with its link to
+   `phases/phase-<NN>/plan.md` intact). Do **not** trim architecture, dependencies, or other
+   roadmap rows.
+2. **`specs/phases/README.md`** (create if absent) — add Phase `<NN>` to the Phase History
+   table and add a Frozen Snapshots entry citing `specs/phases/phase-<NN>/`, close date,
+   version (if any), and files (`plan.md`, `tasks.md`, `validation.md`, `notes.md`).
+3. **`CHANGELOG.md`** — if not already covered by a release entry for this phase, prepend
+   `## [Phase <NN> Complete] - YYYY-MM-DD` (after the header, before the first existing
+   `## [` entry) summarizing deliverables. Use `release-prepare` when drafting full release
+   notes.
+4. **Optional governance updates (only when applicable):**
+   - `specs/spec-index.md` — promote capabilities delivered in Phase `<NN>` to `Implemented`.
+   - `specs/risk-register.md` — ensure mitigated `RSK-P<NN>-*` rows read `🟢 Mitigated` and
+     note any remaining risks in `notes.md` §6.
+
+### Step 7 — Optional Scaffold for `specs/phases/phase-<NN+1>/` & Git Commit
+
+1. **Optional next-phase scaffold:** Only if the user selected `--scaffold-next` or approved
+   scaffolding in Step 3:
+   - Create `specs/phases/phase-<NN+1>/` with lightweight placeholder headers (marked
+     `Status: 🔲 Planned` / ready for authoring — **no** fabricated tasks or gates) for
+     `plan.md`, `tasks.md`, and `validation.md`.
+   - Do **not** create root `specs/tasks.md` or `specs/validation.md`.
+   - Recommend running `sdd-plan`, then `sdd-tasks`, then `sdd-validation` to populate them
+     within the `<= 1,000`-line limit.
+2. **Git operations (only after explicit `ask_followup_question` approval):**
+   - Run all git commands inline using
+     [`templates/rotation-commit-message.md`](templates/rotation-commit-message.md).
+   - Stage only the explicit changed paths (`specs/phases/phase-<NN>/`, updated living docs,
+     `CHANGELOG.md`, and `specs/phases/phase-<NN+1>/` if scaffolded).
+   - Commit with `chore(sdd): freeze phase-<NN> in place and write notes`.
+   - If releasing a tag, coordinate with `release-publish` and `github-cli` (never tag before
+     gates pass). For branch/PR strategy, consult `git-workflows`.
+   - Never force-push.
 
 ---
 
-## Step 6 — Report Summary
+## Report Summary
 
 ```text
-✅ Phase XX complete
+✅ Phase <NN> frozen in place
 
-Snapshot created:  specs/phases/phase-XX/
-Frozen:            tasks.md, validation.md, plan.md (phase excerpt), notes.md
-Rotated:           specs/tasks.md, specs/validation.md (cleared for Phase NN+1)
-Plan updated:      Phase XX marked ✅ Complete
-Changelog updated: CHANGELOG.md
+Phase directory:   specs/phases/phase-<NN>/ (no files moved)
+Status flipped:    plan.md, tasks.md, validation.md → Status: 🔒 Frozen
+Notes written:     specs/phases/phase-<NN>/notes.md (7 sections, YYYY-MM-DD)
+Living docs:       specs/plan.md (roadmap row ✅ Complete), specs/phases/README.md, CHANGELOG.md
+Next phase:        specs/phases/phase-<NN+1>/ (scaffolded | not scaffolded)
 
 Next steps:
-  - Populate specs/tasks.md with Phase NN+1 tasks from specs/plan.md
-  - Update specs/validation.md with Phase NN+1 acceptance criteria
-  - Run /sdd-status when tasks are added
+  - Run sdd-plan to author specs/phases/phase-<NN+1>/plan.md (<= 1,000 lines)
+  - Run sdd-tasks to populate specs/phases/phase-<NN+1>/tasks.md (<= 1,000 lines)
+  - Run sdd-validation to create specs/phases/phase-<NN+1>/validation.md
+  - Run sdd-status to verify cross-document integrity
 ```
-
----
-
-## Phase Completion Checklist
-
-- ✅ All tasks in `specs/tasks.md` marked `[x]`
-- ✅ All validation criteria in `specs/validation.md` checked
-- ✅ Exit criteria in `specs/plan.md` phase section satisfied
-- ✅ `specs/phases/phase-XX/` snapshot created with all four files
-- ✅ Root `specs/tasks.md` and `specs/validation.md` cleared for next phase
-- ✅ `CHANGELOG.md` updated with phase summary
-- ✅ `specs/plan.md` phase status updated to ✅ Complete
-- ✅ Phase completion commit pushed
 
 ---
 
@@ -241,60 +265,9 @@ Next steps:
 
 | Aspect | Description |
 |--------|-------------|
-| Produces | Frozen `specs/phases/phase-XX/` snapshot, trimmed `specs/plan.md`, and rotated root files |
-| Next skill | sdd-plan-next-phase or sdd-populate-tasks |
-| Hand-off condition | Snapshot contains all four files, root files are reset, and rotation commit is pushed |
-
----
-
-## Phase plan.md Snapshot Format Rule
-
-When composing `specs/phases/phase-XX/plan.md`, follow this canonical structure (reference:
-`specs/phases/phase-17/plan.md`):
-
-| Section | Rule |
-|---------|------|
-| **Roadmap Overview table** | Include **only completed phases** (Phase 1 through Phase XX, all `✅ Complete`). Exclude `🔲 Planned` and `🔵 In Progress` rows. |
-| **Phase Dependencies** | Include only dependency entries for the phases in the Roadmap Overview table. No forward-looking entries. |
-| **Architecture & shared sections** | Copy verbatim from root `specs/plan.md` (`## Architecture Overview`, `## Data Model`, `## Interfaces & API Contracts`, `## Failure Modes & Resilience`, `## Security & Privacy`, `## Observability`, `## Risks & Tradeoffs`). Do not paraphrase. |
-| **Phase detail section** | Include **only** the `## Phase XX — <Title>` section for the phase being snapshotted. All Exit Criteria must be `[x]`. No other phase detail sections. |
-
-Use [`templates/plan-snapshot.md`](templates/plan-snapshot.md) as the fill-in template.
-See [`references/plan-md-trimming-guide.md`](references/plan-md-trimming-guide.md) §1 for the
-full rules, verification commands, and edge cases.
-
----
-
-## Root plan.md Trimming Rule
-
-After validating the phase snapshot, trim root `specs/plan.md`:
-
-**Remove:**
-- The entire `## Phase XX — <Title>` detailed breakdown section (from the heading through its
-  Exit Criteria) for the phase that just completed.
-- Any prior completed-phase detail sections (`## Phase N — …`) that were not trimmed in
-  earlier rotations.
-
-**Keep:**
-- The Roadmap Overview table (all phases — past, current, future).
-- The Phase Dependencies list (all entries).
-- All Architecture and shared sections verbatim.
-- Full detail sections for all phases still `🔵 In Progress` or `🔲 Planned`.
-
-**Verify after trimming:**
-
-```bash
-# No completed-phase detail headers should remain in root plan.md
-# (adjust upper bound to the phase that just completed, e.g. 24)
-for p in $(seq 1 24); do
-  if grep -q "^## Phase $p " specs/plan.md; then
-    echo "FAIL: root plan.md still contains detail section for completed Phase $p"
-  fi
-done
-```
-
-See [`references/plan-md-trimming-guide.md`](references/plan-md-trimming-guide.md) §2 for the
-complete ruleset and idempotency checks.
+| Produces | In-place frozen `specs/phases/phase-<NN>/{plan,tasks,validation}.md`, 7-section `specs/phases/phase-<NN>/notes.md`, updated living docs (`specs/plan.md`, `specs/phases/README.md`, `CHANGELOG.md`), and optional `specs/phases/phase-<NN+1>/` scaffold |
+| Next skill | `sdd-plan` → `sdd-tasks` → `sdd-validation` (and `sdd-status` to verify); `release-publish` / `github-cli` when a release tag is involved |
+| Hand-off condition | All three phase artifacts read `Status: 🔒 Frozen`, 7-section `notes.md` is complete with verified date, living docs match, and zero stale root stubs were created |
 
 ---
 
@@ -302,10 +275,8 @@ complete ruleset and idempotency checks.
 
 | Document | Contents |
 |----------|----------|
-| [`references/phase-rotation-patterns.md`](references/phase-rotation-patterns.md) | Common rotation scenarios: clean phase, incomplete tasks, version bump, multi-workstream, no-tag phases |
-| [`references/plan-md-trimming-guide.md`](references/plan-md-trimming-guide.md) | Snapshot composition rules, root trimming rules, verification commands, and edge cases |
-| [`references/rotation-checklist.md`](references/rotation-checklist.md) | Step-by-step rotation checklist for manual verification |
-| [`references/troubleshooting.md`](references/troubleshooting.md) | Troubleshooting guide for common rotation failures |
-| [`templates/plan-snapshot.md`](templates/plan-snapshot.md) | Fill-in template for `specs/phases/phase-XX/plan.md` snapshots |
-| [`templates/phase-snapshot-manifest.md`](templates/phase-snapshot-manifest.md) | Manifest template listing all snapshot files for a phase |
-| [`templates/rotation-commit-message.md`](templates/rotation-commit-message.md) | Template for the phase-rotation git commit message |
+| [`references/phase-rotation-patterns.md`](references/phase-rotation-patterns.md) | Clean freeze, incomplete tasks, version tags, multi-workstream notes, no-tag phases, first phase, legacy root layout, and open risks |
+| [`references/rotation-checklist.md`](references/rotation-checklist.md) | Step-by-step freeze-in-place checklist, living-doc invariants, and verification commands |
+| [`references/troubleshooting.md`](references/troubleshooting.md) | Diagnostics for already-frozen phases, incomplete tasks, pending gates, line-limit violations, and stale roadmap rows |
+| [`templates/phase-notes.md`](templates/phase-notes.md) | Canonical 7-section `notes.md` template matching `phase-file-examples/notes.md` |
+| [`templates/rotation-commit-message.md`](templates/rotation-commit-message.md) | Conventional Commits template for freeze-in-place rotation commits |

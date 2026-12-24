@@ -1,159 +1,162 @@
 # Rotation Checklist
 
-Step-by-step checklist for completing a phase rotation in a spec-driven development project.
-Work through each section in order. Do not proceed to the next section until the current one
-is fully checked off.
+Step-by-step checklist for executing a **freeze-in-place** phase closeout under
+`specs/constitution.md` §2.6. Work through each section in order and do not proceed to the
+next section until the current one passes.
 
 ---
 
 ## Contents
 
-- [1 — Snapshot Artifacts](#1--snapshot-artifacts)
-- [2 — Rotation Steps](#2--rotation-steps)
-- [3 — Invariant Files](#3--invariant-files)
-- [4 — Snapshot Completeness Verification](#4--snapshot-completeness-verification)
-- [5 — Plan Snapshot Composition](#5--plan-snapshot-composition)
-- [6 — Root Plan Trimming](#6--root-plan-trimming)
+- [1 — Readiness Check (`sdd-status`)](#1--readiness-check-sdd-status)
+- [2 — Approval Gate](#2--approval-gate)
+- [3 — Freeze Artifacts in Place](#3--freeze-artifacts-in-place)
+- [4 — 7-Section `notes.md` Verification](#4--7-section-notesmd-verification)
+- [5 — Living Document Updates and Invariants](#5--living-document-updates-and-invariants)
+- [6 — Optional Next-Phase Scaffold](#6--optional-next-phase-scaffold)
+- [7 — Post-Rotation Verification](#7--post-rotation-verification)
 - [Quick-Reference Summary](#quick-reference-summary)
 
 ---
 
-## 1 — Snapshot Artifacts
+## 1 — Readiness Check (`sdd-status`)
 
-Files that must be captured in `specs/phases/phase-XX/` before any root file is cleared.
+Run read-only checks against the resolved `specs/phases/phase-<NN>/` directory before editing
+any file:
 
-- [ ] `specs/plan.md` → `specs/phases/phase-XX/plan.md`
-  (phase excerpt only — see [`plan-md-trimming-guide.md`](plan-md-trimming-guide.md) for format)
-- [ ] `specs/tasks.md` → `specs/phases/phase-XX/tasks.md` (verbatim copy)
-- [ ] `specs/validation.md` → `specs/phases/phase-XX/validation.md` (verbatim copy)
-- [ ] `specs/phases/phase-XX/notes.md` written with: summary, deviations, lessons learned,
-  risks discovered, and carryover items for the next phase
-- [ ] (Optional) `specs/notes.md` → `specs/phases/phase-XX/notes.md` if a root notes file
-  exists and contains phase-scoped content worth preserving
+- [ ] Target phase resolved deterministically (explicit `--phase <NN>` / ID prefix, or single
+  `Status: 🔵 Active` / `🔵 In Progress` match)
+- [ ] All three phase files exist: `plan.md`, `tasks.md`, `validation.md`
+- [ ] Phase is not already `Status: 🔒 Frozen` and `notes.md` does not already exist
+- [ ] Every Task Index row and task block in `tasks.md` is `[x]` (zero `[ ]` or `[-]`, or
+  explicit descope/carryover decision confirmed)
+- [ ] Zero pending gates in `validation.md`:
+  ```bash
+  grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -vc "✅ PAS[S]"
+  # Expected: 0
+  ```
+- [ ] For Phase 32+ (`NN >= 32`), both `plan.md` and `tasks.md` are `<= 1,000` lines:
+  ```bash
+  wc -l specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md
+  ```
+- [ ] All `EC-<NN>-*` exit criteria in `plan.md` are satisfied
+- [ ] `specs/risk-register.md` (if present) checked for `🔴 Open` risks linked to Phase `<NN>`
+- [ ] If the phase carries a release tag, `VERSION` and the published tag/release match
 
-**Snapshot completeness check** (run before clearing any root file):
+---
+
+## 2 — Approval Gate
+
+- [ ] Concise rotation summary presented (phase directory, counts, line counts, files to
+  freeze, `notes.md` creation, living-doc updates, optional `phase-<NN+1>/` scaffold, git plan)
+- [ ] Explicit approval received via `ask_followup_question` before mutating any file
+
+---
+
+## 3 — Freeze Artifacts in Place
+
+Flip status metadata **in place** — never move, copy, rename, or wipe phase files, and never
+trim root `specs/plan.md`:
+
+- [ ] `specs/phases/phase-<NN>/plan.md` — `Status: 🔵 Active` / `🔵 In Progress` →
+  `Status: 🔒 Frozen`
+- [ ] `specs/phases/phase-<NN>/tasks.md` — `Status: 🔵 Active` / `🔵 In Progress` →
+  `Status: 🔒 Frozen`
+- [ ] `specs/phases/phase-<NN>/validation.md` — active status → `Status: 🔒 Frozen` (final
+  gate summary and evidence rows preserved intact)
+
+---
+
+## 4 — 7-Section `notes.md` Verification
+
+- [ ] Current date retrieved with `date +%Y-%m-%d` (never guessed)
+- [ ] `specs/phases/phase-<NN>/notes.md` authored from
+  [`../templates/phase-notes.md`](../templates/phase-notes.md) matching
+  `phase-file-examples/notes.md`
+- [ ] Header includes `Phase`, `Snapshot Date`, `Status at Snapshot`, `Governing Decisions`
+- [ ] All 7 required headings present (write `None.` if empty; never omit a heading):
+  1. `## 1. Executive Summary`
+  2. `## 2. Workstream Deliverables Summary`
+  3. `## 3. Key Technical Achievements`
+  4. `## 4. Lessons Learned`
+  5. `## 5. Deviations from Initial Plan`
+  6. `## 6. Risks`
+  7. `## 7. Carryover and Next Steps`
+- [ ] Zero HTML comment placeholders (`<!-- ... -->`) left in the final file
+
+---
+
+## 5 — Living Document Updates and Invariants
+
+**Updated (targeted edits only):**
+
+- [ ] `specs/plan.md` — Phase `<NN>` row in Roadmap Overview table updated to `✅ Complete`
+  (architecture, dependencies, and all other rows untouched)
+- [ ] `specs/phases/README.md` — Phase `<NN>` added to Phase History table and Frozen
+  Snapshots section
+- [ ] `CHANGELOG.md` — phase-completion entry prepended (unless already covered by a release
+  entry for this phase)
+- [ ] (When applicable) `specs/spec-index.md` — delivered capabilities promoted to `Implemented`
+- [ ] (When applicable) `specs/risk-register.md` — mitigated `RSK-P<NN>-*` entries marked
+  `🟢 Mitigated`
+
+**Invariant files (never rotated, cleared, or wiped):**
+
+| File | Rule |
+|------|------|
+| `specs/constitution.md` | Project-wide normative policy — never rotated |
+| `specs/requirements.md` | Living requirements — never rotated |
+| `specs/decisions.md` | Append-only ADR log — never rewritten |
+| `specs/phases/phase-01/`..`phase-<NN-1>/` | Previously frozen historical phases — immutable |
+| Root `specs/tasks.md` / `specs/validation.md` | Must **not** be created by rotation |
+
+---
+
+## 6 — Optional Next-Phase Scaffold
+
+Perform **only** if the user requested `--scaffold-next` or approved scaffolding in Step 3:
+
+- [ ] `specs/phases/phase-<NN+1>/plan.md`, `tasks.md`, and `validation.md` created with
+  lightweight `Status: 🔲 Planned` headers only (no fabricated tasks or gates)
+- [ ] Root `specs/tasks.md` and `specs/validation.md` **not** created
+- [ ] User reminded to run `sdd-plan`, `sdd-tasks`, and `sdd-validation` to populate the new
+  phase within `<= 1,000` lines
+
+---
+
+## 7 — Post-Rotation Verification
 
 ```bash
-for f in specs/phases/phase-XX/plan.md \
-          specs/phases/phase-XX/tasks.md \
-          specs/phases/phase-XX/validation.md \
-          specs/phases/phase-XX/notes.md; do
-  [ -s "$f" ] && echo "OK: $f" || echo "FAIL: $f"
+PHASE=XX  # zero-padded phase number (e.g. 32)
+
+# All four files exist and are non-empty in the permanent phase directory
+for f in plan.md tasks.md validation.md notes.md; do
+  test -s "specs/phases/phase-${PHASE}/${f}" && echo "OK: ${f}" || echo "FAIL: ${f}"
 done
-```
 
-All four lines must print `OK`. If any print `FAIL`, write the missing file before continuing.
-
----
-
-## 2 — Rotation Steps
-
-Actions that transform the root `specs/` files for the next phase. Perform these only after
-the snapshot is confirmed complete (Section 1 fully checked).
-
-- [ ] `specs/tasks.md` cleared and replaced with a fresh Phase NN+1 header
-- [ ] `specs/validation.md` cleared and replaced with a fresh Phase NN+1 header
-- [ ] `specs/plan.md` phase status row updated: current phase marked `✅ Complete`
-- [ ] `specs/plan.md` phase detail section annotated with a completion note
-- [ ] `specs/phases/README.md` updated: new row appended for the completed phase
-- [ ] `CHANGELOG.md` prepended with a new phase-completion entry
-
----
-
-## 3 — Invariant Files
-
-These files must **not** be rotated, cleared, or replaced. They are living documents that
-accumulate content across all phases.
-
-| File | Reason |
-|------|--------|
-| `specs/requirements.md` | Accumulates product and engineering requirements across phases |
-| `specs/constitution.md` | Defines project-wide rules and conventions — never phase-scoped |
-| `specs/decisions.md` | Append-only decision log — past decisions must not be cleared |
-| `specs/risk-register.md` | Living risk log — open risks carry forward automatically |
-| `specs/spec-index.md` | Capability index — updated in place, not per-phase |
-
-If you are uncertain whether a file is phase-scoped or cross-phase, treat it as invariant
-until confirmed otherwise.
-
----
-
-## 4 — Snapshot Completeness Verification
-
-Before clearing root files, verify the snapshot is complete and non-empty.
-
-**Automated check:**
-
-```bash
-# Replace XX with the zero-padded current phase number (e.g. 24)
-PHASE=XX
-for f in specs/phases/phase-${PHASE}/plan.md \
-          specs/phases/phase-${PHASE}/tasks.md \
-          specs/phases/phase-${PHASE}/validation.md \
-          specs/phases/phase-${PHASE}/notes.md; do
-  [ -s "$f" ] && echo "OK: $f" || echo "FAIL: $f"
+# All three mutable artifacts show Frozen status
+for f in plan.md tasks.md validation.md; do
+  grep -q "🔒 Frozen" "specs/phases/phase-${PHASE}/${f}" \
+    && echo "OK: frozen ${f}" || echo "FAIL: ${f} not marked Frozen"
 done
+
+# All 7 required headings exist in notes.md
+for h in \
+  "## 1. Executive Summary" \
+  "## 2. Workstream Deliverables Summary" \
+  "## 3. Key Technical Achievements" \
+  "## 4. Lessons Learned" \
+  "## 5. Deviations from Initial Plan" \
+  "## 6. Risks" \
+  "## 7. Carryover and Next Steps"; do
+  grep -qF "$h" "specs/phases/phase-${PHASE}/notes.md" \
+    && echo "OK: $h" || echo "FAIL: missing $h"
+done
+
+# No root tasks.md or validation.md stubs created
+test ! -f specs/tasks.md && test ! -f specs/validation.md \
+  && echo "OK: no root stubs" || echo "FAIL: root stub present"
 ```
-
-**Manual checks:**
-
-- [ ] `specs/phases/phase-XX/tasks.md` contains `[x]` for every task in the phase
-- [ ] `specs/phases/phase-XX/validation.md` contains the acceptance criteria that were active
-  at phase close (not a blank template)
-- [ ] `specs/phases/phase-XX/plan.md` matches the canonical phase-snapshot format (see
-  [`plan-md-trimming-guide.md`](plan-md-trimming-guide.md))
-- [ ] `specs/phases/phase-XX/notes.md` is non-empty and covers all five required sections
-
-Do not clear `specs/tasks.md` or `specs/validation.md` until every check above passes.
-
----
-
-## 5 — Plan Snapshot Composition
-
-The frozen `specs/phases/phase-XX/plan.md` must be built in canonical format, not a raw
-copy of the root `specs/plan.md`.
-
-**Required sections (in order):**
-
-1. **Roadmap Overview table** — filtered to completed phases only (no 🔲 Planned or
-   🔵 In Progress rows)
-2. **Phase Dependencies** — filtered to the same set of completed phases
-3. **Architecture, Data Model, Interfaces, Failure Modes, Security, Observability, Risks**
-   — verbatim copy from root `specs/plan.md` (unchanged)
-4. **Phase XX detail section only** — the single `### Phase XX — …` block that was executed;
-   no other phase detail sections
-
-For the full format specification and an annotated example, see
-[`plan-md-trimming-guide.md`](plan-md-trimming-guide.md).
-
----
-
-## 6 — Root Plan Trimming
-
-After the snapshot is written, trim `specs/plan.md` to remove completed phase detail sections.
-
-**Keep in root `specs/plan.md`:**
-
-- Roadmap Overview table (all rows — including future phases)
-- Phase Dependencies (all entries — including future phases)
-- All architecture sections (verbatim)
-- Detail sections for 🔲 Planned and 🔵 In Progress phases only
-
-**Remove from root `specs/plan.md`:**
-
-- Detail sections for all `✅ Complete` phases (their detail is now frozen in the snapshot)
-
-**Idempotency check:**
-
-```bash
-# No ✅ Complete phase should have a detail section remaining in the root plan
-# Replace the grep pattern with the actual phase heading format used in your plan
-grep -n "^### Phase" specs/plan.md
-```
-
-Cross-reference the output against the Roadmap Overview table. Every `✅ Complete` phase
-listed in the table should have **no** corresponding `### Phase XX —` detail block remaining
-in the root file.
 
 ---
 
@@ -161,9 +164,10 @@ in the root file.
 
 | Section | What it covers |
 |---------|---------------|
-| 1 — Snapshot Artifacts | Four files to capture before clearing root files |
-| 2 — Rotation Steps | Root file updates after snapshot is confirmed |
-| 3 — Invariant Files | Files that must never be rotated |
-| 4 — Snapshot Completeness Verification | Automated + manual checks before clearing |
-| 5 — Plan Snapshot Composition | Canonical format for `specs/phases/phase-XX/plan.md` |
-| 6 — Root Plan Trimming | Which sections to keep vs. remove from root `specs/plan.md` |
+| 1 — Readiness Check | `sdd-status` checks, `[x]` tasks, `"✅ PAS[S]"` gates, `<= 1,000` lines, risks |
+| 2 — Approval Gate | Explicit `ask_followup_question` gate before mutations |
+| 3 — Freeze Artifacts in Place | Flip status headers to `Status: 🔒 Frozen` without moving files |
+| 4 — 7-Section `notes.md` Verification | Exact `phase-file-examples/notes.md` format and verified date |
+| 5 — Living Document Updates and Invariants | Targeted living-doc edits and immutable files |
+| 6 — Optional Next-Phase Scaffold | Optional `phase-<NN+1>/` headers and handoff |
+| 7 — Post-Rotation Verification | Automated presence, freeze-status, heading, and no-root-stub checks |

@@ -1,150 +1,180 @@
 # Phase Rotation Patterns
 
-Reference for common scenarios encountered during `sdd-rotate-phase` execution.
+Reference for common scenarios encountered during freeze-in-place `sdd-rotate-phase` execution.
 
 ---
 
 ## Contents
 
-- [1 — Clean Phase (All Tasks Complete)](#1--clean-phase-all-tasks-complete)
+- [1 — Clean Phase (All Tasks and Gates Complete)](#1--clean-phase-all-tasks-and-gates-complete)
 - [2 — Phase with Incomplete Tasks](#2--phase-with-incomplete-tasks)
 - [3 — Version Tag at Rotation](#3--version-tag-at-rotation)
 - [4 — Multi-Workstream Phase](#4--multi-workstream-phase)
 - [5 — Phase Without a Git Tag](#5--phase-without-a-git-tag)
-- [6 — First Phase (phase-01 → phase-02)](#6--first-phase-phase-01--phase-02)
+- [6 — First Phase (`phase-01` → `phase-02`)](#6--first-phase-phase-01--phase-02)
 - [7 — Risk Register Items at Rotation](#7--risk-register-items-at-rotation)
+- [8 — Legacy Root-Layout Repository](#8--legacy-root-layout-repository)
 
 ---
 
-## 1 — Clean Phase (All Tasks Complete)
+## 1 — Clean Phase (All Tasks and Gates Complete)
 
-**Condition:** Every task in `specs/tasks.md` is `[x]`; all validation criteria in
-`specs/validation.md` are checked; exit criteria in `specs/plan.md` are met.
+**Condition:** Every task in `specs/phases/phase-<NN>/tasks.md` is `[x]`; every gate in
+`specs/phases/phase-<NN>/validation.md` matches `"✅ PAS[S]"`; for Phase 32+, `plan.md` and
+`tasks.md` are both `<= 1,000` lines; exit criteria `EC-<NN>-*` are met; zero `🔴 Open` risks
+block closeout.
 
 **Steps:**
 
-1. Skip the incomplete-task warning — proceed directly to Step 2 (Update Progress Documents).
-2. Update `CHANGELOG.md`, `specs/plan.md`, and `specs/phases/README.md` normally.
-3. Snapshot all four artifacts (`plan.md`, `tasks.md`, `validation.md`, `notes.md`)
-   into `specs/phases/phase-XX/`.
-4. Clear `specs/tasks.md` and `specs/validation.md` for the next phase.
-5. Commit and optionally tag.
+1. Confirm readiness via `sdd-status` and present the rotation summary via
+   `ask_followup_question`.
+2. Flip `Status: 🔵 Active` (or `🔵 In Progress`) to `Status: 🔒 Frozen` in place across
+   `specs/phases/phase-<NN>/{plan,tasks,validation}.md`. Do **not** move or wipe any file.
+3. Run `date +%Y-%m-%d` and write 7-section `specs/phases/phase-<NN>/notes.md` using
+   [`../templates/phase-notes.md`](../templates/phase-notes.md).
+4. Update living docs: `specs/plan.md` roadmap row (`✅ Complete`), `specs/phases/README.md`,
+   and `CHANGELOG.md` (if not already updated by a release entry).
+5. Optionally scaffold `specs/phases/phase-<NN+1>/` and commit inline after explicit user
+   approval.
 
 ---
 
 ## 2 — Phase with Incomplete Tasks
 
-**Condition:** One or more tasks remain `[ ]` or `[-]` at rotation time.
+**Condition:** One or more tasks in `specs/phases/phase-<NN>/tasks.md` remain `[ ]` or `[-]`.
 
 **Decision tree:**
 
 | Scenario | Recommended action |
 |----------|--------------------|
-| Task was explicitly descoped | Mark as `[ ]` with a note, carryover to next phase |
-| Task is blocked by an external dependency | Carryover with a `[BLOCKED]` annotation |
-| Task was never started but is still needed | Carryover verbatim |
-| Task is partially done and safe to leave | Carryover with `[-]` and a progress note |
+| Task can be finished now | Halt rotation; finish via `task-implement` and mark `[x]` before re-running |
+| Task was explicitly descoped | Record the rationale in `specs/decisions.md` and `notes.md` §5/§7; keep the honest checkbox state in frozen `tasks.md` |
+| Task is blocked by an external dependency | Document the blocker and carryover plan in `notes.md` §7 |
+| Task is partially done and safe to split | Keep `[-]` in frozen `tasks.md` with a progress note and plan follow-up work via `sdd-tasks` in `phase-<NN+1>` |
 
 **Procedure:**
 
-1. List incomplete tasks and ask the user to confirm intent (descope / carryover / block).
-2. Write carryover items into `specs/phases/phase-XX/notes.md` under "Carryover Items".
-3. Proceed with snapshot — frozen `tasks.md` records the incomplete state honestly.
-4. Add carryover tasks to the new `specs/tasks.md` stub for the next phase.
+1. Halt before mutating any file and list every incomplete task ID and title.
+2. Call `ask_followup_question` to confirm intent (finish now vs. descope/carryover).
+3. If the user approves closing with carryovers, record them verbatim in
+   `specs/phases/phase-<NN>/notes.md` under `## 7. Carryover and Next Steps`.
+4. Never rewrite incomplete tasks as `[x]` to force a clean close.
 
 ---
 
 ## 3 — Version Tag at Rotation
 
-**Condition:** `specs/plan.md` specifies a semver tag for this phase (e.g. `v1.2.0`).
+**Condition:** `specs/plan.md` specifies a release version for this phase (e.g. `v1.26.0`).
 
-**Extra steps (after commit):**
+**Preferred order:**
+
+1. Close all pre-tag gates and confirm `VERSION` matches the target release.
+2. Prepare release notes with `release-prepare`.
+3. Open and rebase-merge the release PR, then tag and publish via `release-publish` and
+   `github-cli` (only after explicit user confirmation).
+4. Mark post-release gates `✅ PASS` in `specs/phases/phase-<NN>/validation.md`.
+5. Run `sdd-rotate-phase` to flip `plan.md`, `tasks.md`, and `validation.md` to
+   `Status: 🔒 Frozen`, record the tag/commit in `notes.md`, and update living docs.
+
+If tagging manually during a combined closeout commit (only with user approval):
 
 ```bash
-git tag -a v<version> -m "Phase XX complete — v<version>"
+git tag -a v<version> -m "Phase <NN> complete — v<version>"
 git push origin v<version>
 ```
-
-**Coordination with companion skills:**
-
-- Use [`release-notes`](../SKILL.md) (Companion Skills section) to draft the changelog entry
-  before tagging.
-- Use [`release-publish`](../SKILL.md) to orchestrate the full tag + artifact publish workflow
-  if the project produces release binaries or packages.
-- Use [`github-cli`](../SKILL.md) to create a GitHub Release after the tag is pushed.
-
-**Order:** commit → tag → push commit → push tag → create GitHub Release.
 
 ---
 
 ## 4 — Multi-Workstream Phase
 
-**Condition:** `specs/tasks.md` contains tasks from multiple workstreams (e.g. Workstream A, B, C).
+**Condition:** `specs/phases/phase-<NN>/tasks.md` groups tasks across multiple workstreams
+(e.g. Workstream A, B, C).
 
 **Key considerations:**
 
-- All workstreams must reach `[x]` before rotation unless a workstream is explicitly descoped.
-- If workstreams have different owners, use the incomplete-tasks pattern (Pattern 2) for any
-  workstream that hasn't landed.
-- The `notes.md` should include a per-workstream delivery summary, not just a flat list.
-
-**notes.md structure for multi-workstream phases:**
+- All workstreams must reach `[x]` before rotation unless explicitly descoped or carried over.
+- Populate `## 2. Workstream Deliverables Summary` in `specs/phases/phase-<NN>/notes.md` as a
+  Markdown table summarizing every workstream's deliverables, status, and task range:
 
 ```markdown
-## Workstream A — <Name>
-- Delivered: …
-- Deviations: …
+## 2. Workstream Deliverables Summary
 
-## Workstream B — <Name>
-- Delivered: …
-- Carryover: …
+| Workstream | Scope & Key Deliverables | Status |
+|------------|--------------------------|--------|
+| **A: <Name>** | <Key deliverables and metrics> | Complete (T<NN>-01–T<NN>-03) |
+| **B: <Name>** | <Key deliverables and metrics> | Complete (T<NN>-04–T<NN>-07) |
 ```
 
 ---
 
 ## 5 — Phase Without a Git Tag
 
-**Condition:** The phase does not correspond to a public version bump (internal iteration only).
+**Condition:** Internal iteration phase that does not publish a semver tag.
 
 **Steps:**
 
-1. Skip the `git tag` and `git push origin v<version>` steps entirely.
-2. Commit the rotation changes normally: `chore(phase-XX): complete phase XX`.
-3. If a future phase will carry the version bump, note this in `specs/plan.md` and
-   `specs/phases/phase-XX/notes.md`.
+1. Skip `release-prepare`, `release-publish`, and `git tag`.
+2. Flip `specs/phases/phase-<NN>/{plan,tasks,validation}.md` to `Status: 🔒 Frozen`.
+3. In `notes.md` header `Status at Snapshot`, write `Complete — Internal (no release tag)`.
+4. Commit inline after approval: `chore(sdd): freeze phase-<NN> in place and write notes`.
 
 ---
 
-## 6 — First Phase (phase-01 → phase-02)
+## 6 — First Phase (`phase-01` → `phase-02`)
 
-**Condition:** Rotating out of phase 01. `specs/phases/` may not exist yet.
+**Condition:** Closing the first phase of a new SDD project. `specs/phases/README.md` may not
+exist yet.
 
 **Extra setup:**
 
-```bash
-mkdir -p specs/phases/phase-01
-```
-
-Ensure `specs/phases/README.md` is created (not just appended to) if it doesn't exist:
+1. Ensure `specs/phases/phase-01/{plan,tasks,validation}.md` are frozen in place.
+2. Create `specs/phases/README.md` with the Phase History table and Frozen Snapshots section:
 
 ```markdown
 # Phase History
 
-| Phase | Completed | Summary |
-|-------|-----------|---------|
-| Phase 01 | YYYY-MM-DD | <deliverables> |
+## Phase History
+
+| Phase | Title | Status | Version | Snapshot |
+|-------|-------|--------|---------|----------|
+| Phase 1 | <Title> | ✅ Complete | <version or —> | `specs/phases/phase-01/` |
+
+## Frozen Snapshots
+
+### Phase 1 — <Title>
+
+- **Snapshot:** `specs/phases/phase-01/`
+- **Closed:** YYYY-MM-DD
+- **Version:** <version or —>
+- **Files:** `plan.md`, `tasks.md`, `validation.md`, `notes.md`
 ```
 
 ---
 
 ## 7 — Risk Register Items at Rotation
 
-**Condition:** `specs/risk-register.md` contains 🔴 Open risks.
+**Condition:** `specs/risk-register.md` contains `🔴 Open` risks linked to Phase `<NN>`.
 
 **Procedure:**
 
-1. List each Open risk in the confirmation prompt.
-2. If the risk was mitigated during this phase, update its status to 🟢 Mitigated before
-   snapshotting.
-3. If the risk carries over, note it in `notes.md` under "Open Risks".
-4. Do not silently rotate past an unaddressed 🔴 risk — always surface it to the user.
+1. Surface every `🔴 Open` risk in the Step 2 readiness check and Step 3 confirmation prompt.
+2. If mitigated during Phase `<NN>`, update its row in `specs/risk-register.md` to
+   `🟢 Mitigated` with the verifying gate/task link (or consult `sdd-governance`).
+3. Summarize both mitigated and carried-over risks in `notes.md` under `## 6. Risks`.
+4. Do not silently rotate past an unresolved `🔴 Open` risk without explicit user approval.
+
+---
+
+## 8 — Legacy Root-Layout Repository
+
+**Condition:** Resolution Step 3 detects root `specs/tasks.md` / `specs/validation.md` with no
+active `specs/phases/phase-<NN>/` directory.
+
+**Procedure:**
+
+1. **Do not** copy-and-wipe root files or trim root `specs/plan.md`.
+2. Halt and explain via `ask_followup_question` that this repository uses the pre-Phase-32
+   root layout.
+3. Offer the user:
+   - Migrate to permanent `specs/phases/phase-<NN>/` paths first (recommended), or
+   - Abort rotation until layout migration is approved and completed.

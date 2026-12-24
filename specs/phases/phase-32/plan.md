@@ -138,7 +138,7 @@
 - [x] **EC-32-B2:** `skills/sdd-plan/` and `skills/sdd-tasks/` exist, pass `scripts/validate-skill.sh`, follow `phase-file-examples/`, and enforce `wc -l <= 1000`.
 - [x] **EC-32-B3:** `skills/sdd-validation/` and `skills/sdd-governance/` exist and pass `scripts/validate-skill.sh`.
 - [x] **EC-32-C1:** `skills/sdd-status/` consolidates `sdd-validate` (read-only default, 5-core cross-doc checks, ≤ 1,000-line audit, refreshed evals) and passes `scripts/validate-skill.sh`.
-- [ ] **EC-32-C2:** `skills/sdd-rotate-phase/` implements freeze-in-place rotation and 7-section `notes.md` and passes `scripts/validate-skill.sh`.
+- [x] **EC-32-C2:** `skills/sdd-rotate-phase/` implements freeze-in-place rotation and 7-section `notes.md` and passes `scripts/validate-skill.sh`.
 - [ ] **EC-32-C3:** `sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, and `sdd-validate` directories are removed; `find skills -name SKILL.md | wc -l` equals `22`.
 - [x] **EC-32-D1:** `task-implement`, `task-verify`, `task-commit`, and `task-merge` support 3-step `specs/phases/phase-<NN>/` resolution and pass `scripts/validate-skill.sh`.
 - [ ] **EC-32-D2:** `modes/sdd-workflower.yaml` parses cleanly and orchestrates the 8-skill lifecycle and 16 personas.
