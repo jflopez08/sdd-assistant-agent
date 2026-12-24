@@ -1,0 +1,63 @@
+[
+  {
+    "id": 1,
+    "prompt": "Create specs/requirements.md for a new Python CLI tool called logscan that searches local JSONL log files by severity and time range for backend engineers and on-call operators.",
+    "expected_output": "Creates specs/requirements.md using the canonical template structure with Problem Statement, Users & Personas, measurable Functional and Non-Functional Goals, Non-Goals, Assumptions & Constraints, Success Criteria with verification methods, and Open Questions. Validates the created file against VR-REQ-01 through VR-REQ-05 and advisory rules, then offers hand-off to sdd-plan via ask_followup_question.",
+    "expectations": [
+      "Target file path is specs/requirements.md (never project root or docs/)",
+      "Includes Problem Statement, Users & Personas, Goals (Functional and Non-Functional), Non-Goals, Assumptions & Constraints, Success Criteria, and Open Questions",
+      "Goals and Success Criteria include measurable targets and concrete verification methods rather than vague adjectives",
+      "Uses ask_followup_question when missing requirements details need clarification or before creating specs/ if absent",
+      "Runs VR-REQ-01 through VR-REQ-05 checks on the new file and reports status",
+      "Offers hand-off to sdd-plan via ask_followup_question without delegating to subagents"
+    ]
+  },
+  {
+    "id": 2,
+    "prompt": "Update our existing specs/requirements.md to add a new goal for cloud S3 log streaming and remove our non-goal saying 'No remote storage connectors'.",
+    "expected_output": "Reads the existing specs/requirements.md, classifies the request as a scope change (adds a goal and reverses a non-goal), summarizes before/after and downstream impacts on specs/plan.md, and pauses for explicit confirmation via ask_followup_question before editing. After approval, applies targeted edits only, recommends recording the decision in specs/decisions.md via sdd-governance, and re-runs VR-REQ-* validation.",
+    "expectations": [
+      "Reads specs/requirements.md before proposing edits",
+      "Correctly classifies adding a goal and removing a non-goal as a scope change",
+      "Uses ask_followup_question to obtain explicit approval before modifying specs/requirements.md",
+      "Summarizes downstream impact on roadmap phases in specs/plan.md",
+      "Applies targeted edits preserving untouched sections and resolved-phase annotations",
+      "Recommends logging the approved scope change via sdd-governance and re-validates with VR-REQ-* rules"
+    ]
+  },
+  {
+    "id": 3,
+    "prompt": "Update specs/requirements.md to fix a typo in Goal 2 ('latnecy' -> 'latency') and mark Open Question 1 as resolved.",
+    "expected_output": "Reads specs/requirements.md, classifies the request as a non-scope editorial/clarification fix, applies targeted edits without altering scope, and re-validates against VR-REQ-* rules.",
+    "expectations": [
+      "Applies targeted edits fixing the typo and updating the resolved open question",
+      "Does not rewrite unrelated sections or modify frozen phase directories",
+      "Correctly distinguishes an editorial fix from a scope change",
+      "Re-validates specs/requirements.md after the update"
+    ]
+  },
+  {
+    "id": 4,
+    "prompt": "Validate specs/requirements.md against all VR-REQ rules. The file has Problem Statement and Goals ('make it fast and easy'), no Users section, no Non-Goals, and a stray copy also exists at docs/requirements.md.",
+    "expected_output": "Operates read-only without modifying files. Reports FAIL overall: VR-REQ-03 FAIL (missing Users/Personas section), VR-REQ-05 FAIL (PLACEMENT VIOLATION at docs/requirements.md), VR-REQ-A01 WARN (missing Non-Goals), and flags the unmeasurable goal wording ('fast and easy'). Provides exact remediation steps and asks via ask_followup_question before applying fixes.",
+    "expectations": [
+      "Produces a structured validation report table covering VR-REQ-01 through VR-REQ-05 and VR-REQ-A01 through VR-REQ-A04",
+      "Reports FAIL on VR-REQ-03 for the missing Users/Personas section",
+      "Reports FAIL on VR-REQ-05 for the stray docs/requirements.md file",
+      "Reports WARN on VR-REQ-A01 for missing Non-Goals",
+      "Flags unmeasurable wording ('fast and easy') in Goals",
+      "Remains read-only in Validate mode and uses ask_followup_question before making any edits"
+    ]
+  },
+  {
+    "id": 5,
+    "prompt": "Validate specs/requirements.md in a brand-new repository where neither specs/ nor specs/requirements.md exists yet.",
+    "expected_output": "Reports VR-REQ-04 FAIL (specs/requirements.md absent) and marks section-level checks as N/A. Does not silently create files in Validate mode; offers via ask_followup_question to create specs/requirements.md (and optionally run sdd-constitution first).",
+    "expectations": [
+      "Checks VR-REQ-04 first and reports FAIL because specs/requirements.md is missing",
+      "Marks downstream section checks (VR-REQ-01 to VR-REQ-03, VR-REQ-A*) as N/A",
+      "Does not write files automatically during Validate mode",
+      "Uses ask_followup_question to offer starting the Create workflow or running sdd-constitution first"
+    ]
+  }
+]

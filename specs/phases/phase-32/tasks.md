@@ -52,8 +52,8 @@ task's Validation block pass (Rule C-12).
 |---------|-------|------------|--------------|------|
 | T32-01 | Record `DEC-P32-01`–`DEC-P32-06`, `RSK-P32-*` risks, and `SPEC-169`–`SPEC-175` | A | — | [x] |
 | T32-02 | Align SDD spec agent personas and validate all 16 personas | A | T32-01 | [x] |
-| T32-03 | Create `skills/sdd-constitution/` | B | T32-01 | [ ] |
-| T32-04 | Create `skills/sdd-requirements/` | B | T32-01 | [ ] |
+| T32-03 | Create `skills/sdd-constitution/` | B | T32-01 | [x] |
+| T32-04 | Create `skills/sdd-requirements/` | B | T32-01 | [x] |
 | T32-05 | Create `skills/sdd-plan/` (absorbs `sdd-plan-next-phase`, ≤ 1,000-line rule) | B | T32-01 | [ ] |
 | T32-08 | Create `skills/sdd-governance/` (`decisions`, `risk-register`, `spec-index`) | B | T32-01 | [ ] |
 | T32-06 | Create `skills/sdd-tasks/` (absorbs `sdd-populate-tasks`, ≤ 1,000-line rule) | B | T32-05 | [ ] |
@@ -154,7 +154,7 @@ grep -c "^| SPEC-17[0-5] \|^| SPEC-169 " specs/spec-index.md
 
 ### T32-03 — Create `skills/sdd-constitution/`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Create the self-contained `sdd-constitution` skill owning creation, updates, and structural validation of `specs/constitution.md`.
 
@@ -181,11 +181,13 @@ grep -c "^| SPEC-17[0-5] \|^| SPEC-169 " specs/spec-index.md
 
 **Gate:** `skills/sdd-constitution/` passes `scripts/validate-skill.sh` Checks 1–10 (`EC-32-B1`).
 
+**Task record:** 2026-12-23 — `./scripts/validate-skill.sh skills/sdd-constitution` exit 0 (`PASS: sdd-constitution`, Checks 1–10, `SKILL.md` 193L, 5 eval cases, TOC anchors & links OK).
+
 ---
 
 ### T32-04 — Create `skills/sdd-requirements/`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Create the self-contained `sdd-requirements` skill owning creation, updates, and structural validation of `specs/requirements.md`.
 
@@ -211,6 +213,8 @@ grep -c "^| SPEC-17[0-5] \|^| SPEC-169 " specs/spec-index.md
 ```
 
 **Gate:** `skills/sdd-requirements/` passes `scripts/validate-skill.sh` Checks 1–10 (`EC-32-B1`).
+
+**Task record:** 2026-12-23 — `./scripts/validate-skill.sh skills/sdd-requirements` exit 0 (`PASS: sdd-requirements`, Checks 1–10, `SKILL.md` 209L, 5 eval cases, TOC anchors & links OK).
 
 ---
 

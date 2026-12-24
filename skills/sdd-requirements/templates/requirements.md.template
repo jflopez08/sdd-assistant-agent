@@ -1,0 +1,121 @@
+# <Project Name> — Requirements
+
+<!--
+Replace <Project Name> and all angle-bracket placeholders with project-specific
+content. Save this living document permanently at specs/requirements.md.
+Never place requirements.md at the project root or inside docs/.
+-->
+
+## Problem Statement
+
+<!--
+Describe the core problem this project solves and why it matters. Use numbered
+items for distinct problems (2–3 sentences each). When a problem is resolved in
+a completed phase, note its status inline (e.g. "Resolved in Phase 1.").
+-->
+
+1. **<Problem 1 title>** — <What goes wrong today? Who is affected, and what is the cost or risk of doing nothing?>
+
+2. **<Problem 2 title>** — <What gap exists today? Optional status note when resolved in a prior phase.>
+
+## Users & Personas
+
+### Primary Users
+
+<!--
+List each person, role, or automated system that interacts with the project.
+State what they do and what they rely on this project to deliver.
+-->
+
+1. **<User persona 1>** — <Primary workflow and what they rely on this project for.>
+
+2. **<User persona 2>** — <Primary workflow and what they rely on this project for.>
+
+3. **<Automated system or operator>** — <Integration point or operational contract.>
+
+## Goals
+
+### Functional Goals
+
+<!--
+Number goals sequentially and make every goal measurable or verifiable.
+When a goal spans phases, label its phase/status clearly (e.g. "Phase 1 — Complete").
+-->
+
+1. **<Goal 1>** — <Observable outcome with a target metric, capability boundary, or acceptance condition.>
+
+2. **<Goal 2>** — <Observable outcome with a target metric, capability boundary, or acceptance condition.>
+
+3. **<Goal 3>** — <Observable outcome with a target metric, capability boundary, or acceptance condition.>
+
+### Non-Functional Goals
+
+<!--
+Quality attributes with concrete targets: latency, reliability, idempotency,
+security, portability, accessibility, or maintainability.
+-->
+
+1. **<NFR 1 — e.g. Performance>** — <Concrete target, e.g. "p95 latency under 200 ms at 50 req/s.">
+
+2. **<NFR 2 — e.g. Portability>** — <Concrete target, e.g. "Runs on macOS and Linux with zero extra runtime dependencies.">
+
+## Non-Goals
+
+<!--
+Explicitly list what this project does NOT do. Crisp non-goals prevent scope
+creep and keep planning phases bounded.
+-->
+
+1. **<Non-goal 1>** — <Brief rationale explaining why this is out of scope.>
+
+2. **<Non-goal 2>** — <Brief rationale explaining why this is out of scope.>
+
+## Primary User Flows
+
+<!--
+Optional: summarize the 2–4 core journeys in 3–5 numbered steps each so
+downstream phase plans and validation gates share concrete flows.
+Delete this section if not needed for a small repository.
+-->
+
+1. **<Flow 1 name>** — <Step 1 → Step 2 → Step 3 → expected outcome.>
+
+## Assumptions & Constraints
+
+<!--
+Separate unverified working assumptions from hard constraints imposed by
+platform, compliance, security, budget, or team policy.
+-->
+
+### Constraints
+
+- <Constraint 1 — e.g. "Must use only standard library tools; no third-party runtime dependencies.">
+- <Constraint 2 — e.g. "Must comply with specs/constitution.md security and privacy rules.">
+
+### Assumptions
+
+- <Assumption 1 — e.g. "Target users run Git 2.30+ in a POSIX-compatible shell.">
+- <Assumption 2 — e.g. "Authentication is delegated to an existing SSO provider.">
+
+## Success Criteria
+
+<!--
+Objective, verifiable outcomes proving the project meets its goals. Every row
+should specify a concrete command, test, or measurable threshold.
+-->
+
+| ID | Criterion | Target | How to Verify |
+|----|-----------|--------|---------------|
+| SC-01 | <Measurable criterion 1> | <Numeric or pass/fail target> | <Command, test suite, or audit check> |
+| SC-02 | <Measurable criterion 2> | <Numeric or pass/fail target> | <Command, test suite, or audit check> |
+| SC-03 | <Measurable criterion 3> | <Numeric or pass/fail target> | <Command, test suite, or audit check> |
+
+## Open Questions
+
+<!--
+Unresolved decisions that must be answered before or during phase planning.
+Remove items when resolved, or record settled decisions in specs/decisions.md.
+-->
+
+- [ ] <Question 1 — owner or target phase for resolution>
+- [ ] <Question 2 — owner or target phase for resolution>

@@ -2,7 +2,7 @@
 
 **Phase:** 32 — 8-Skill SDD Lifecycle, Permanent `specs/phases/phase-##/` Layout, Spec Personas & Release 1.26.0
 
-**Status:** 🔵 Active — 2 of 17 gates passed (12 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 3 of 17 gates passed (11 pre-tag pending, 3 release pending)
 
 ---
 
@@ -48,7 +48,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 |------|-------------|-----------------|--------|-------|----|
 | V32-01 | `DEC-P32-01`–`DEC-P32-06`, `RSK-P32-*`, and `SPEC-169`–`SPEC-175` recorded | `grep -c "^## DEC-P32-" specs/decisions.md` (`6`); `grep -c "^| RSK-P32-" specs/risk-register.md` (`6`); `grep -cE "^\| SPEC-(169\|17[0-5]) " specs/spec-index.md` (`7`) | ✅ PASS (2026-12-23) | T32-01 | EC-32-A1 |
 | V32-02 | All 16 agent personas pass `scripts/ci-validate-personas.sh` (parity, schema, skill-group) | `./scripts/ci-validate-personas.sh` exits 0 with 16/16 pass | ✅ PASS (2026-12-23) | T32-02 | EC-32-A2 |
-| V32-03 | `sdd-constitution` and `sdd-requirements` pass `scripts/validate-skill.sh` (Checks 1–10) | `./scripts/validate-skill.sh skills/sdd-constitution && ./scripts/validate-skill.sh skills/sdd-requirements` | ⬜ PENDING | T32-03, T32-04 | EC-32-B1 |
+| V32-03 | `sdd-constitution` and `sdd-requirements` pass `scripts/validate-skill.sh` (Checks 1–10) | `./scripts/validate-skill.sh skills/sdd-constitution && ./scripts/validate-skill.sh skills/sdd-requirements` | ✅ PASS (2026-12-23) | T32-03, T32-04 | EC-32-B1 |
 | V32-04 | `sdd-plan` and `sdd-tasks` pass `validate-skill.sh` and enforce `phase-file-examples/` format + ≤ 1,000-line ceiling | `./scripts/validate-skill.sh skills/sdd-plan && ./scripts/validate-skill.sh skills/sdd-tasks` | ⬜ PENDING | T32-05, T32-06 | EC-32-B2 |
 | V32-05 | `sdd-validation` and `sdd-governance` pass `scripts/validate-skill.sh` (Checks 1–10) | `./scripts/validate-skill.sh skills/sdd-validation && ./scripts/validate-skill.sh skills/sdd-governance` | ⬜ PENDING | T32-07, T32-08 | EC-32-B3 |
 | V32-06 | `sdd-status` consolidates `sdd-validate` (read-only default, 5-core cross-doc checks, ≤ 1,000-line audit, refreshed evals) | `./scripts/validate-skill.sh skills/sdd-status` | ⬜ PENDING | T32-09 | EC-32-C1 |
@@ -80,6 +80,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 - **V32-01 (cited, T32-01, 2026-12-23):** `DEC-P32-01`–`DEC-P32-06` (`6`), `RSK-P32-01`–`RSK-P32-06` (`6`), and `SPEC-169`–`SPEC-175` (`7`) verified with zero historical deletions.
 - **V32-02 (cited, T32-02, 2026-12-23):** `./scripts/ci-validate-personas.sh` exited 0 (Parity PASS, Schema 16/16, Skill-group 16/16, 0 errors/warnings); `agent_personas/AGENTS.md` matches 16/16.
+- **V32-03 (cited, T32-03/T32-04, 2026-12-23):** `validate-skill.sh` passed Checks 1–10 on `sdd-constitution` (193L) and `sdd-requirements` (209L).
 
 ### V32-15 to V32-17 — Release Gates (Pending `T32-18`)
 
@@ -92,9 +93,9 @@ _Pending execution._
 | Workstream | Gates | Stage | ✅ PASS | ⬜ PENDING |
 |------------|-------|-------|---------|-----------|
 | A — Governance & Personas | V32-01, V32-02 | pre-tag | 2 | 0 |
-| B — Core & Governance Skills | V32-03, V32-04, V32-05 | pre-tag | 0 | 3 |
+| B — Core & Governance Skills | V32-03, V32-04, V32-05 | pre-tag | 1 | 2 |
 | C — Status, Rotate & Deprecation | V32-06, V32-07, V32-08 | pre-tag | 0 | 3 |
 | D — Task Skills, Mode, CI & Docs | V32-09, V32-10, V32-11 | pre-tag | 0 | 3 |
 | E — Validation & Audit | V32-12, V32-13, V32-14 | pre-tag | 0 | 3 |
 | F — Release `v1.26.0` | V32-15, V32-16, V32-17 | release | 0 | 3 |
-| **Total** | **17** | — | **2** | **15** |
+| **Total** | **17** | — | **3** | **14** |
