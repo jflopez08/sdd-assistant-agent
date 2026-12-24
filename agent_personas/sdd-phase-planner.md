@@ -29,7 +29,7 @@ You will be called in one of two modes:
    - `plan.md`: Phase header (`Status`, `Target Release`, `Baseline`), Objectives, Deliverables table, Workstreams, Non-Goals, Specs Update Tracker, Dependencies, Exit Criteria (`EC-<NN>-*`), Maintainer Decisions.
    - `tasks.md`: Header, Lifecycle notice, Overview & Workstreams, dependency-tiered Task Index (topological BFS order, cycle-free), Conventions, Workstream-grouped task blocks (`- [ ] **Complete**`, Objective, Expected changes, Dependencies, Implementation Steps, Validation, Gate).
    - `validation.md`: Header, Lifecycle notice, Introduction (Baseline refs, Pre-tag vs. Release marking points, `re-run`/`cited` labelling), Gate Tables (`V<NN>-*` mapped to `EC-<NN>-*`), Evidence Section, Gate Coverage Summary.
-   - `notes.md`: 7 numbered sections (Executive Summary, Workstream Deliverables Summary, Key Technical Achievements, Lessons Learned, Deviations, Risks, Carryover and Next Steps).
+   - `notes.md`: 7 numbered sections (Executive Summary, Workstream Deliverables Summary, Key Technical Achievements, Lessons Learned, Deviations from Initial Plan, Risks, Carryover and Next Steps).
 5. Run `wc -l` on `specs/phases/phase-<NN>/plan.md` and `specs/phases/phase-<NN>/tasks.md`. If either exceeds 1,000 lines, tighten prose/tables or report that the phase must be split before finishing.
 6. Return the structured report under Output Constraints below.
 

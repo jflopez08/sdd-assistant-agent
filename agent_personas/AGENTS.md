@@ -71,10 +71,10 @@ The Markdown body must include:
 | `release-preflight-test-suite.md` | Pre-release test suite run |
 | `release-qa-reviewer.md` | Release QA review subagent |
 | `sdd-phase-planner.md` | Permanent `specs/phases/phase-NN/` artifact author (enforces ≤ 1,000-line limit) |
-| `sdd-snapshot-agent.md` | Phase snapshot writer subagent |
+| `sdd-snapshot-agent.md` | Freeze-in-place phase rotation and 7-section `notes.md` writer subagent |
 | `sdd-spec-author.md` | Repo-wide living SDD specification author (`specs/*.md`) |
 | `sdd-spec-validator.md` | Strictly read-only SDD schema, cross-doc, and line-limit validator |
-| `sdd-status-analyzer.md` | Project status analysis subagent |
+| `sdd-status-analyzer.md` | Phase `tasks.md` progress analysis subagent (3-step resolution + legacy fallback) |
 
 ## Subagent-Creator Consultation (Mandatory)
 
