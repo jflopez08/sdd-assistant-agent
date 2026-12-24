@@ -1,7 +1,7 @@
 # SDD Workflow Skills — Risk Register
 
-**Version:** 1.7 (Phase 30 baseline — v1.24.0 target)
-**Scope:** Phases 1–30 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment & Bob Custom Agent Alignment
+**Version:** 1.8 (Phase 31 baseline — v1.25.0 target)
+**Scope:** Phases 1–31 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment & Subagent-Free Skills
 **Review cycle:** At each phase boundary, or after any release incident.
 
 > Cross-reference: [`plan.md` — Risks & Tradeoffs](plan.md#risks--tradeoffs) contains
@@ -65,6 +65,11 @@
 | [R-27](#r-27-expanding-skillssubagent-creatorskillmd-exceeds-500-line-cap) | Expanding `skills/subagent-creator/SKILL.md` with all 10 groups, 7 frontmatter fields, and full tool catalogue exceeds the 500-line cap | H | H | 🟢 Mitigated | T30-04 keeps `SKILL.md` concise and places exhaustive `groups`/`allowTools`/`denyTools` tables in `references/tooling-and-evals.md` | [V-R27](#validation-gate-v-r27) |
 | [R-28](#r-28-stale-bobskillspersona-creator-left-on-user-machines-after-upgrade) | Existing users with `~/.bob/skills/persona-creator/` installed retain a stale copy alongside `subagent-creator` after upgrading to `v1.24.0` | L | M | 🟢 Mitigated | T30-14 documents rename and manual cleanup note in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` | [V-R28](#validation-gate-v-r28) |
 | [R-29](#r-29-overly-strict-allowtools--denytools-validation-rejects-mcp-server-tool-names) | Overly strict `allowTools` / `denyTools` validation rejects valid MCP server tool names | M | M | 🟢 Mitigated | T30-05/T30-09 validate built-in names against `core-concepts/tools` and allow MCP tool names when `mcp` is in `groups` | [V-R29](#validation-gate-v-r29) |
+| [R-30](#r-30-removing-subagent-delegation-leaves-incomplete-steps-or-dangling-references) | Removing `## Subagent Delegation` from 13 skills leaves incomplete workflow steps or dangling references to `subagent-guide.md` / `companion-skills.md` | H | M | 🟡 Monitored | T31-05/T31-06 ensure every step is self-contained inline and run repo-wide grep for removed tokens | [V-R30](#validation-gate-v-r30) |
+| [R-31](#r-31-deleting-ci-validate-openerssh-breaks-skill-lintyml-or-ci-testsh) | Deleting `scripts/ci-validate-openers.sh` breaks `.github/workflows/skill-lint.yml` or `scripts/ci-test.sh` | M | M | 🟡 Monitored | T31-08/T31-09 update `.github/workflows/skill-lint.yml`, `scripts/ci-test.sh`, and `scripts/AGENTS.md` before local CI verification | [V-R31](#validation-gate-v-r31) |
+| [R-32](#r-32-validate-skillsh-rejects-subagent-creatorskillmd-for-spawn_subagent-mention) | `scripts/validate-skill.sh` rejects `skills/subagent-creator/SKILL.md` if it mentions `spawn_subagent` while documenting Bob's tool groups | M | M | 🟡 Monitored | T31-03/T31-07 keep exhaustive tool-name listings (including `spawn_subagent`) in `skills/subagent-creator/references/tooling-and-evals.md` (`DEC-NEEDED-P31-02`) | [V-R32](#validation-gate-v-r32) |
+| [R-33](#r-33-constitutionmd-and-skill-creator-drift-from-new-validator-checks) | `specs/constitution.md` and `skills/skill-creator/` drift out of sync with the new subagent-free validator checks | M | M | 🟡 Monitored | T31-04/T31-10 update `specs/constitution.md`, `templates/skills/`, and `skills/skill-creator/` in the same PR and verify with `validate-skill.sh` 20/20 | [V-R33](#validation-gate-v-r33) |
+| [R-34](#r-34-stale-subagent-guidemd-or-companion-skillsmd-left-on-user-machines-after-upgrade) | Users upgrading to `v1.25.0` retain stale `references/subagent-guide.md` or `references/companion-skills.md` files in `~/.bob/skills/<skill>/references/` | L | M | 🟡 Monitored | T31-12 documents removed reference files and clean-reinstall (`--clean`) note in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` | [V-R34](#validation-gate-v-r34) |
 
 ---
 
@@ -671,3 +676,83 @@
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
 | `validate_agent.py` accepts MCP tool names in `allowTools` when `mcp` is in `groups` | Unit test in `test_validate_agent.py` passes | ✅ PASS | `test_valid_custom_mcp_tools_when_mcp_group_enabled` passes in `scripts/tests/test_validate_agent.py` (21/21 unit tests OK, `T30-09`). |
+
+---
+
+### R-30: Removing Subagent Delegation leaves incomplete steps or dangling references
+
+- **Severity:** H | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** Stripping `## Subagent Delegation`, `spawn_subagent` calls, `references/subagent-guide.md`, and `references/companion-skills.md` from the 13 skills that previously delegated could leave incomplete inline step instructions or broken markdown links.
+- **Mitigation:** `T31-05` and `T31-06` review every workflow step to ensure each skill executes cleanly and completely inline in the active context, and run repo-wide `grep` checks across `skills/*/SKILL.md`, `skills/*/README.md`, and `skills/*/references/*.md` for `subagent-guide`, `companion-skills`, and `spawn_subagent`.
+- **Residual risk:** Low; mechanically verified by the updated `scripts/validate-skill.sh` in `T31-09`.
+- **Introduced:** Phase 31 (maps to `R-P31-01` in `specs/plan.md`)
+
+#### Validation Gate V-R30
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| Zero `subagent-guide`, `companion-skills`, or `spawn_subagent` references remain in `skills/*/SKILL.md` and `skills/*/README.md` | `grep` returns empty and `validate-skill.sh` passes 20/20 | ⬜ PENDING | |
+
+---
+
+### R-31: Deleting `ci-validate-openers.sh` breaks `skill-lint.yml` or `ci-test.sh`
+
+- **Severity:** M | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** Removing `scripts/ci-validate-openers.sh` without simultaneously removing all references in `.github/workflows/skill-lint.yml`, `scripts/ci-test.sh`, and `scripts/AGENTS.md` would cause CI workflow failures.
+- **Mitigation:** `T31-08` and `T31-09` retire `scripts/ci-validate-openers.sh`, remove all references from `.github/workflows/skill-lint.yml` and `scripts/`, and verify `ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`, and `ci-test.sh all` locally before PR submission.
+- **Residual risk:** Low; deterministically caught by local CI verification and GitHub Actions on the PR.
+- **Introduced:** Phase 31 (maps to `R-P31-02` in `specs/plan.md`)
+
+#### Validation Gate V-R31
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| Zero `ci-validate-openers` references in `scripts/` and `.github/workflows/`, and `ci-test.sh all` exits 0 | `grep` returns empty and `ci-test.sh all` passes | ⬜ PENDING | |
+
+---
+
+### R-32: `validate-skill.sh` rejects `subagent-creator/SKILL.md` for `spawn_subagent` mention
+
+- **Severity:** M | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** `skills/subagent-creator/` documents IBM Bob's built-in tools (including `spawn_subagent`). If `spawn_subagent` remains in `skills/subagent-creator/SKILL.md`, a uniform `spawn_subagent` prohibition in `scripts/validate-skill.sh` would fail on `subagent-creator`.
+- **Mitigation:** `T31-03` (`DEC-NEEDED-P31-02`) and `T31-07` place exhaustive Bob tool-catalogue listings (including `spawn_subagent`) exclusively in `skills/subagent-creator/references/tooling-and-evals.md` so all 20 `SKILL.md` files pass the same zero-exemption check.
+- **Residual risk:** Low; verified directly by `./scripts/validate-skill.sh skills/subagent-creator`.
+- **Introduced:** Phase 31 (maps to `R-P31-03` in `specs/plan.md`)
+
+#### Validation Gate V-R32
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `scripts/validate-skill.sh skills/subagent-creator` exits 0 with zero per-skill exemptions | Exit 0 | ⬜ PENDING | |
+
+---
+
+### R-33: `constitution.md` and `skill-creator` drift from new validator checks
+
+- **Severity:** M | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** If `specs/constitution.md`, `templates/skills/`, or `skills/skill-creator/` continue referencing `uses_subagents`, `subagent-guide.md`, or `companion-skills.md` after `scripts/validate-skill.sh` forbids them, future authors will be given contradictory guidance.
+- **Mitigation:** `T31-01`/`T31-02` (`templates/skills/`), `T31-04` (`skills/skill-creator/`), `T31-08` (`scripts/validate-skill.sh`), and `T31-10` (`specs/constitution.md` and scoped `AGENTS.md` files) are delivered together in the same Phase 31 PR and verified with `validate-skill.sh` across all 20 skills.
+- **Residual risk:** Low; single-PR delivery eliminates cross-PR drift.
+- **Introduced:** Phase 31 (maps to `R-P31-04` in `specs/plan.md`)
+
+#### Validation Gate V-R33
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `specs/constitution.md`, `templates/skills/`, `skills/skill-creator/`, and `scripts/validate-skill.sh` enforce the same subagent-free contract | `validate-skill.sh` passes 20/20 and governance grep clean | ⬜ PENDING | |
+
+---
+
+### R-34: Stale `subagent-guide.md` or `companion-skills.md` left on user machines after upgrade
+
+- **Severity:** L | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** Users upgrading to `v1.25.0` by running the installer over an existing `~/.bob/skills/` directory without `--clean` will retain stale `references/subagent-guide.md` and `references/companion-skills.md` files from `v1.24.0` or earlier.
+- **Mitigation:** `T31-12` documents the removed reference files and recommends reinstalling with `--clean` (or removing stale files) in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`.
+- **Residual risk:** Low; non-destructive and clearly communicated in release notes.
+- **Introduced:** Phase 31 (maps to `R-P31-05` in `specs/plan.md`)
+
+#### Validation Gate V-R34
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` document removed reference files and `--clean` reinstall guidance | Migration note present in `1.25.0` release notes | ⬜ PENDING | |
