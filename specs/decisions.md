@@ -4257,7 +4257,7 @@ Unify `quick-commit`, `task-commit`, and `git-workflows` into **`skills/git-work
 
 - [x] Decision recorded in specs/decisions.md (T33-01)
 - [x] `skills/git-workflows/` consolidated, `reference/` merged into `references/`, `SKILL.md <= 500` lines, Checks 1–10 passing (T33-04)
-- [ ] `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md` removed; 20 skills & 15 personas pass CI (T33-05)
+- [x] `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md` removed; 20 skills & 15 personas pass CI (T33-05)
 - [ ] Cross-skill refs, `modes/sdd-workflower.yaml`, and docs updated with zero dangling retired references (T33-06, T33-09, T33-10)
 
 ---
