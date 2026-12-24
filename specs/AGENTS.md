@@ -10,15 +10,13 @@ No skill bodies live here — only specification, planning, and governance files
 
 ## Document Types
 
-### Core SDD Documents (always present)
+### Core SDD Documents (Repo-Wide Living Files at `specs/` Root)
 
 | File | Status | Description |
 |------|--------|-------------|
 | `constitution.md` | **Frozen between updates** | Overarching policy, coding standards, agent rules. Normative authority. |
 | `requirements.md` | **Frozen between updates** | Functional and non-functional requirements |
-| `plan.md` | **Active** | Multi-phase roadmap; the current phase section is updated frequently |
-| `tasks.md` | **Active** | Current-phase task list with step-by-step instructions |
-| `validation.md` | **Active** | Per-phase acceptance gates and verification commands |
+| `plan.md` | **Active (roadmap)** | Multi-phase roadmap overview, dependencies, and shared architecture |
 
 ### Optional Governance Documents (present in this repo)
 
@@ -28,15 +26,24 @@ No skill bodies live here — only specification, planning, and governance files
 | `risk-register.md` | Identified risks, likelihood, impact, and mitigations |
 | `spec-index.md` | Quick-reference index of all spec documents |
 
-### Phase Snapshot Archive
+### Permanent Phase Directories (`specs/phases/phase-<NN>/`)
 
 | Path | Description |
 |------|-------------|
-| `specs/phases/` | Frozen snapshots of completed phases |
-| `specs/phases/phase-<NN>/` | One directory per completed phase |
+| `specs/phases/` | Permanent home for both active and frozen phase artifacts |
+| `specs/phases/README.md` | Phase history index |
+| `specs/phases/phase-<NN>/` | One directory per phase (`plan.md`, `tasks.md`, `validation.md`, and `notes.md` at close) |
 
-Each phase snapshot contains frozen copies of `plan.md`, `tasks.md`, `validation.md`, and
-a `notes.md` summary. Snapshot files are **never modified** after creation.
+Starting with Phase 32 (`specs/constitution.md` §2.6), phase-scoped artifacts are created
+directly inside `specs/phases/phase-<NN>/` and **frozen in place** on phase rotation
+(`Status: 🔵 Active` → `Status: 🔒 Frozen`) rather than moved across folders. Legacy root
+`specs/tasks.md` and `specs/validation.md` remain as compatibility pointers until retired in
+Phase 32.
+
+**Mandatory line-count limit (`specs/constitution.md` §2.6):**
+- `specs/phases/phase-<NN>/plan.md` **must not exceed 1,000 lines** (`wc -l <= 1000`).
+- `specs/phases/phase-<NN>/tasks.md` **must not exceed 1,000 lines** (`wc -l <= 1000`).
+- Phase file formats follow `phase-file-examples/` (`plan.md`, `tasks.md`, `validation.md`, `notes.md`).
 
 ## Frozen vs. Active Distinction
 
@@ -49,16 +56,16 @@ a `notes.md` summary. Snapshot files are **never modified** after creation.
 
 ## Phase Rotation Policy
 
-At the end of each phase:
+At the end of each phase (Phase 32+ freeze-in-place policy):
 
-1. The **sdd-rotate-phase** skill snapshots `tasks.md` and `validation.md` into
+1. The **sdd-rotate-phase** skill verifies all tasks and gates pass in
    `specs/phases/phase-<NN>/`.
-2. Root `tasks.md` and `validation.md` are cleared for the new phase.
-3. `plan.md` is updated with the new phase section.
-4. `CHANGELOG.md` is updated.
+2. `specs/phases/phase-<NN>/{plan,tasks,validation}.md` are marked `Status: 🔒 Frozen` in place
+   (no files moved), and `specs/phases/phase-<NN>/notes.md` is written.
+3. Root `specs/plan.md` roadmap status, `specs/phases/README.md`, and `CHANGELOG.md` are
+   updated, and `specs/phases/phase-<NN+1>/` may be scaffolded with `Status: 🔵 Active`.
 
-Never manually archive phase files — always use `sdd-rotate-phase` or the equivalent
-`sdd-snapshot-agent` persona to ensure consistency.
+Never manually archive or edit frozen phase files — always use `sdd-rotate-phase`.
 
 ## Constitution Authority
 

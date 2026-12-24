@@ -1,6 +1,6 @@
 # sdd-workflower Agent for Bob — Project Constitution
 
-**Version:** 1.15 (Phase 31 — v1.25.0)
+**Version:** 1.16 (Phase 32 Planning — target v1.26.0)
 **Applies to:** All contributors, agents, and automated tooling working in this repository.
 
 ---
@@ -230,6 +230,30 @@ The user-facing system architecture document `docs/ARCHITECTURE.md` is a critica
 - `docs/ARCHITECTURE.md` must be kept fully synchronized with the actual skills, personas, modes, and folder layouts present in the active repository.
 - Whenever skills are added, removed, renamed, moved, consolidated, or replaced, or when their architectural responsibilities change, `docs/ARCHITECTURE.md` must be reviewed and updated.
 - References to absent skills must be removed or updated only after verifying whether those skills were renamed, moved, consolidated, generated, aliased, or replaced.
+
+### 2.6 Phase Specification Layout & Line-Count Limits
+
+All active and completed phase-scoped SDD artifacts live at permanent paths under
+`specs/phases/phase-<NN>/` (zero-padded two-digit phase number) and are frozen in place at
+phase close via status metadata (`Status: 🔵 Active` → `Status: 🔒 Frozen`) rather than moved
+across directories:
+
+- **Repo-wide living documents (`specs/` root):** `constitution.md`, `requirements.md`,
+  `plan.md` (Architecture, Roadmap Overview table, and Phase Dependencies only),
+  `decisions.md`, `risk-register.md`, and `spec-index.md`.
+- **Phase-scoped documents (`specs/phases/phase-<NN>/`):** `plan.md`, `tasks.md`,
+  `validation.md`, and `notes.md` (added at phase close). Their structure follows the
+  canonical conventions in `phase-file-examples/`.
+- **Mandatory 1,000-line cap:** Both `specs/phases/phase-<NN>/plan.md` and
+  `specs/phases/phase-<NN>/tasks.md` **must not exceed 1,000 lines** (`wc -l <= 1000`) for
+  Phase 32 and all subsequent phases. Keep prose dense, tables scannable, and verification
+  blocks focused; split overly large phases into two sequential phases rather than exceeding
+  the 1,000-line ceiling.
+- **Deterministic phase resolution:** Phase-aware skills resolve the target phase directory
+  in priority order: (1) explicit `--phase <NN>` or task-ID prefix (`T<N>-XX` → `phase-<NN>`),
+  (2) scanning `specs/phases/phase-*/tasks.md` (or `plan.md`) for `Status: 🔵 Active` /
+  `🔵 In Progress`, (3) legacy fallback to root `specs/tasks.md` when no active phase directory
+  exists.
 
 ---
 
@@ -599,3 +623,4 @@ This rule applies to all contributors, agents, and automated tooling.
 | 1.13 | Phase 30 — v1.24.0 | Codified official IBM Bob custom-agent schema and Markdown (`.md`) persona format in §2.3 and §7.6: all 7 optional frontmatter fields (`name`, `description`, `groups`, `modelTier`, `maxTurns`, `allowTools`, `denyTools`), 10 valid `groups` values (no `browser`, no legacy `tools:`), multi-line block-list requirement, reserved names (`explore`, `general`), `skill` group + `use_skill("<skill-name>")` pairing, `## Output Constraints` final section (`DEC-P30-01`), and `subagent-creator` / `scripts/ci-validate-personas.sh` gate (T30-12) |
 | 1.14 | Post-Phase 30 | §1.1 and §2.3/§7.6 persona schema: `description` (and other frontmatter string values) must be single-line inline strings, aligned with IBM Bob docs; `>-` / `>` / `\|` block scalars no longer used (`DEC-047`) |
 | 1.15 | Phase 31 — v1.25.0 | Adopted subagent-free skill architecture (`DEC-P31-01`, `DEC-P31-03`): removed `metadata.uses_subagents` from §1.1 and ordered allowed optional fields strictly after `example_prompts`; replaced §1.3 delegation/companion mandates with uniform zero-exemption subagent-free invariant (forbidding `uses_subagents`, `references/subagent-guide.md`, `references/companion-skills.md`, `## Subagent Delegation`, `## Companion Skills and Agent Personas`, `YOU MUST ALWAYS OFFLOAD AND DELEGATE`, and `spawn_subagent` in `SKILL.md` bodies while retaining Bob's tool catalogue in `skills/subagent-creator/references/tooling-and-evals.md`); updated §1.3 and §7.5 validator references to `scripts/validate-skill.sh` Checks 1–10 (T31-10) |
+| 1.16 | 2026-12-23 (Phase 32 planning) | Added §2.6 (Phase Specification Layout & Line-Count Limits): codified permanent `specs/phases/phase-<NN>/` layout with freeze-in-place rotation, `phase-file-examples/` format alignment, deterministic 3-step phase resolution, and the mandatory `≤ 1,000`-line limit for `specs/phases/phase-<NN>/plan.md` and `specs/phases/phase-<NN>/tasks.md` (Phase 32+) |

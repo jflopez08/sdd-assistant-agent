@@ -1,8 +1,6 @@
-# Validation — Phase 32
+# Validation — Phase 32 (Moved to Permanent Phase Directory)
 
-> Phase: Phase 32 | Status: 🔵 Pending
-
-> **Previous phases:** Phase 31 validation is archived in [`specs/phases/phase-31/validation.md`](phases/phase-31/validation.md); Phase 30 validation is archived in [`specs/phases/phase-30/validation.md`](phases/phase-30/validation.md).
-
-## Acceptance Criteria
-<!-- Validation criteria will be added here as planning proceeds -->
+> **Redirect (`specs/constitution.md` §2.6):** Active Phase 32 validation gates live permanently
+> at [`specs/phases/phase-32/validation.md`](phases/phase-32/validation.md) (`Status: 🔵 Active`).
+> This legacy root stub will be retired in `T32-14` once all skills migrate to the permanent
+> `specs/phases/phase-<NN>/` layout.

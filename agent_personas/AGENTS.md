@@ -55,7 +55,7 @@ The Markdown body must include:
 - **`## Output Constraints`** as the **final section heading** of the prompt (`DEC-P30-01`),
   defining the exact output structure/JSON schema the persona must return.
 
-## Current Persona Inventory (13 files)
+## Current Persona Inventory (16 files)
 
 | File | Purpose |
 |------|---------|
@@ -70,7 +70,10 @@ The Markdown body must include:
 | `release-preflight-tag-check.md` | Pre-release tag existence check |
 | `release-preflight-test-suite.md` | Pre-release test suite run |
 | `release-qa-reviewer.md` | Release QA review subagent |
+| `sdd-phase-planner.md` | Permanent `specs/phases/phase-NN/` artifact author (enforces ≤ 1,000-line limit) |
 | `sdd-snapshot-agent.md` | Phase snapshot writer subagent |
+| `sdd-spec-author.md` | Repo-wide living SDD specification author (`specs/*.md`) |
+| `sdd-spec-validator.md` | Strictly read-only SDD schema, cross-doc, and line-limit validator |
 | `sdd-status-analyzer.md` | Project status analysis subagent |
 
 ## Subagent-Creator Consultation (Mandatory)
