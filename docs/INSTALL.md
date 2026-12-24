@@ -125,7 +125,7 @@ Both `install.sh` and `install.ps1` support the following flags:
 |---|---|---|
 | `--version <tag>` | `-Version <tag>` | Download and install a specific release tag (e.g. `v1.22.2`). Without this flag the installer uses the local working tree. |
 | `--dry-run` | `-DryRun` | Print all intended actions without modifying any destination files. Exit 0. |
-| `--clean` | `-Clean` | Remove stale unordered rule filenames (`critical.md`, `code-style.md`, etc.) and retired skill directories (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`); warn about other orphaned skill directories not present in the current release. |
+| `--clean` | `-Clean` | Remove stale unordered rule filenames (`critical.md`, etc.), the 4 numbered rule files retired in v1.27.0 (`01-critical.md`–`04-documentation.md`), retired skill directories (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate` from v1.26.0; `quick-commit`, `task-commit` from v1.27.0), and the retired persona (`quick-commit-agent.md` from v1.27.0); warn about other orphaned skill directories not present in the current release. |
 | `--help` | `-Help` | Print usage text and exit 0. |
 
 ---
@@ -250,52 +250,51 @@ bash install.sh
 
 ### Skills (`~/.bob/skills/`)
 
-Each of the **22 skills** corresponds to a subdirectory under `skills/` in the repository
+Each of the **20 skills** corresponds to a subdirectory under `skills/` in the repository
 (e.g. `skills/task-implement/SKILL.md`).
 
 | Skill                  | Description                                                              |
 |------------------------|--------------------------------------------------------------------------|
-| `git-workflows`        | Git operations: branching, commits, rebases, and repository maintenance   |
+| `git-workflows`        | Unified Git operations: tracked task/phase commits & PRs (`--no-pr`, `--base`), `/quick-commit` ad-hoc pushes, branching, base sync, `git worktree`, and conflict resolution |
 | `github-cli`           | GitHub CLI (`gh`) reference for repositories, PRs, issues, Actions, and releases |
 | `qa-go`                | Go code quality: `go test`, `go vet`, `golangci-lint`, and `gofmt`      |
 | `qa-python`            | Python code quality: `pytest`, `ruff`, `mypy`/`pyright`, and fixtures    |
 | `qa-rust`              | Rust code quality: `cargo test`, `clippy`, `rustfmt`, and `cargo audit`  |
-| `quick-commit`         | Commit and push miscellaneous changes directly to main                   |
 | `release-prepare`      | Analyze git log, propose version bump, and write release notes           |
 | `release-publish`      | Tag the repo, run sync script, create GitHub release                     |
 | `sdd-constitution`     | Create, update, and validate `specs/constitution.md`                     |
 | `sdd-governance`       | Create, update, and validate `decisions.md`, `risk-register.md`, and `spec-index.md` |
 | `sdd-plan`             | Own living `specs/plan.md` roadmap and permanent `specs/phases/phase-<NN>/plan.md` |
 | `sdd-requirements`     | Create, update, and validate `specs/requirements.md`                     |
-| `sdd-rotate-phase`     | Freeze completed `specs/phases/phase-<NN>/` in place and write 7-section `notes.md` |
+| `sdd-rotate-phase`     | Freeze completed `specs/phases/phase-<NN>/` in place, write 7-section `notes.md`; supports `--stage phase-branch\|post-merge\|full` |
 | `sdd-status`           | Read-only cross-document integrity audit, progress report, and gated `--sync` |
 | `sdd-tasks`            | Own permanent `specs/phases/phase-<NN>/tasks.md` with topological ordering |
 | `sdd-validation`       | Own permanent `specs/phases/phase-<NN>/validation.md` gate tracking        |
 | `skill-creator`        | Create, modify, evaluate, and optimize Bob skills                        |
 | `subagent-creator`     | Guided workflow for designing and deploying Bob agent personas           |
-| `task-commit`          | Commit and push a completed task from the active phase `tasks.md`, open a PR |
 | `task-implement`       | Implement a task from the active phase `tasks.md` step by step           |
-| `task-merge`           | Review and merge a PR created by `task-commit`                           |
+| `task-merge`           | Review and merge a task or phase PR (`--base`, `--strategy rebase\|squash\|merge`) |
 | `task-verify`          | Verify and test that a completed task is working correctly                |
 
 ### Agents (`~/.bob/agents/`)
 
-All **16** custom-agent persona Markdown (`.md`) files in the repository's `agent_personas/`
+All **15** custom-agent persona Markdown (`.md`) files in the repository's `agent_personas/`
 directory are copied to `~/.bob/agents/`. They are independently invocable via `@agent:<name>`
 or custom modes.
 
 ### Rules (`~/.bob/rules-sdd-workflower/`)
 
-Markdown rule files in the repository's `rules/` directory are copied to
-`~/.bob/rules-sdd-workflower/`. The `sdd-workflower` mode reads these files at runtime
-before executing any workflow, applying the rules they define:
+The single consolidated rule file `rules/sdd-rules.md` is copied to
+`~/.bob/rules-sdd-workflower/sdd-rules.md`. The `sdd-workflower` mode reads this file at runtime
+before executing any workflow, applying its four ordered sections (Critical Rules overrides all
+other sections on conflict, `C-00`):
 
-| Rule File | Contents |
-|-----------|----------|
-| `01-critical.md` | Mandatory constraints (C-00 … C-19) — always read first |
-| `02-code-style.md` | Coding conventions (S-01 … S-33) |
-| `03-testing.md` | Testing standards (T-01 … T-15) |
-| `04-documentation.md` | Documentation and process standards (D-01 … D-26) |
+| Precedence | Section in `sdd-rules.md` | Contents |
+|------------|---------------------------|----------|
+| 1 (highest) | Critical Rules (Highest Precedence) | Mandatory constraints (`C-00` … `C-19`) |
+| 2 | Code Style Rules | Coding conventions (`S-01` … `S-33`) |
+| 3 | Testing Rules | Testing standards (`T-01` … `T-15`) |
+| 4 | Documentation & Process Rules | Documentation and process standards (`D-01` … `D-23`) |
 
 ---
 
@@ -326,16 +325,35 @@ replaced by the 8-skill SDD lifecycle:
 - `sdd-populate-tasks` → `sdd-tasks`
 - `sdd-validate` → `sdd-status`
 
-Run `--clean` after upgrading to remove old rule filenames and the 4 retired skill directories:
+When upgrading from v1.26.0 or earlier to **v1.27.0+**, seven additional legacy artifacts were
+retired and consolidated:
+
+- **4 retired numbered rule files** → `sdd-rules.md`:
+  - `01-critical.md`, `02-code-style.md`, `03-testing.md`, `04-documentation.md`
+- **2 retired skills** → `git-workflows`:
+  - `quick-commit`, `task-commit`
+- **1 retired agent persona** → `git-workflows-runner.md`:
+  - `quick-commit-agent.md`
+
+Run `--clean` (macOS/Linux) or `-Clean` (Windows PowerShell) after upgrading to remove stale rule
+files, retired skill directories, and the retired persona:
 
 ```bash
 bash install.sh --clean
+```
+
+```powershell
+.\install.ps1 -Clean
 ```
 
 Or preview what would be removed without making changes:
 
 ```bash
 bash install.sh --dry-run --clean
+```
+
+```powershell
+.\install.ps1 -DryRun -Clean
 ```
 
 ---

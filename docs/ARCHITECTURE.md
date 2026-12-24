@@ -12,11 +12,11 @@ workflow diagrams, and governance references for the **SDD Workflow Skills** pro
 spec-driven development (SDD) lifecycle — from project initialization and phase management,
 through structured task execution, quality assurance, and automated release publishing.
 
-The repository ships **22 skills** and **16 agent personas**. Skills provide self-contained,
-subagent-free natural-language workflows that Bob follows directly when triggered. Custom agents
-in `agent_personas/` remain independently invocable (via `@agent:<name>` or modes) and can
-invoke skills via `use_skill` for focused, isolated workloads (e.g., running QA checks or
-freezing phase artifacts).
+The repository ships **20 skills**, **15 agent personas**, and **1 consolidated rule file**
+(`rules/sdd-rules.md`). Skills provide self-contained, subagent-free natural-language workflows
+that Bob follows directly when triggered. Custom agents in `agent_personas/` remain independently
+invocable (via `@agent:<name>` or modes) and can invoke skills via `use_skill` for focused,
+isolated workloads (e.g., running QA checks or freezing phase artifacts).
 
 ### Key design principles
 
@@ -37,8 +37,20 @@ freezing phase artifacts).
   Custom agents in `agent_personas/` remain independently invocable via `@agent:<name>` or
   custom modes, and can invoke skills via `use_skill`. Personas are read-only or write-only by
   contract and return structured JSON.
-- **Conventional commits + PR-per-task**: Every completed task lands on a feature branch,
-  opens a PR, and is merged via rebase. Branch name convention: `feature/<task-id-lowercase>`.
+- **Conventional commits — per-task PR or branch-per-phase**: Support both per-task branches
+  (`feature/<task-id-lowercase>`) and branch-per-phase execution (`phase/<NN>-<slug>` or
+  `feature/phase-<NN>`). Phase branches allow `--no-pr` intermediate task commits, configurable
+  `--base <branch>`, `--strategy rebase|squash|merge` (`merge` or `squash` recommended for
+  divergent multi-commit phase PRs), and Step 1.5 branch-name phase inference via
+  `^(feature/)?phase[-/]?0*([0-9]+)`.
+- **Six conflict-avoidance guardrails (`DEC-P33-03`)**: Concurrent phase branches prevent
+  overlap via (1) disjoint file/module ownership planning, (2) pre-allocated phase numbers and
+  phase-scoped IDs (`T<NN>-XX`, `V<NN>-XX`, `DEC-P<NN>-<XX>`, `RSK-P<NN>-<XX>`), (3) deferral
+  of shared root living-file edits (`CHANGELOG.md`, `specs/plan.md`, `specs/phases/README.md`,
+  `specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`, `VERSION`) until
+  post-merge closeout, (4) two-stage `sdd-rotate-phase --stage phase-branch|post-merge`
+  closeout, (5) periodic `<base-branch>` sync with `merge`/`squash` for divergent phase PRs,
+  and (6) `git worktree` isolation for concurrent local phase checkouts.
 - **Template conformance**: All skills align with `templates/skills/` (adapted to the flat
   `skills/<name>/` layout), including `## ⚠️ Mandatory Rules` (`ask_followup_question`),
   no delegation metadata or boilerplate companion files, and `## Contents` TOCs in
@@ -58,13 +70,10 @@ sdd-workflower-agent/
 ├── modes/                           # Custom Bob mode definitions
 │   └── sdd-workflower.yaml          # SDD Workflower orchestrator mode
 │
-├── rules/                           # Reusable rule files (installed to ~/.bob/rules-sdd-workflower/)
-│   ├── 01-critical.md               # Mandatory constraints (C-00 … C-19) — loaded first
-│   ├── 02-code-style.md             # Coding conventions (S-01 … S-33)
-│   ├── 03-testing.md                # Testing standards (T-01 … T-15)
-│   └── 04-documentation.md          # Documentation standards (D-01 … D-26) — loaded last
+├── rules/                           # Consolidated rule file (installed to ~/.bob/rules-sdd-workflower/)
+│   └── sdd-rules.md                 # Critical (C-00…C-19), Code Style (S-01…S-33), Testing (T-01…T-15), Docs/Process (D-01…D-23)
 │
-├── skills/                          # All 22 Bob skill directories
+├── skills/                          # All 20 Bob skill directories
 │   ├── sdd-constitution/
 │   ├── sdd-requirements/
 │   ├── sdd-plan/
@@ -75,7 +84,6 @@ sdd-workflower-agent/
 │   ├── sdd-rotate-phase/
 │   ├── task-implement/
 │   ├── task-verify/
-│   ├── task-commit/
 │   ├── task-merge/
 │   ├── release-prepare/
 │   ├── release-publish/
@@ -84,20 +92,18 @@ sdd-workflower-agent/
 │   ├── qa-go/
 │   ├── qa-python/
 │   ├── qa-rust/
-│   ├── quick-commit/
 │   ├── subagent-creator/
 │   └── skill-creator/
 ├── templates/                       # Canonical authoring templates
 │   ├── skills/                      # Skill templates (SKILL.core.md, SKILL.specialized.md, SKILL.md, references/)
 │   └── modes/                       # Mode definition templates
 │
-├── agent_personas/                  # 16 headless subagent persona Markdown files
+├── agent_personas/                  # 15 headless subagent persona Markdown files
 │   ├── gh-workflows-runner.md
 │   ├── git-workflows-runner.md
 │   ├── qa-runner-go.md
 │   ├── qa-runner-python.md
 │   ├── qa-runner-rust.md
-│   ├── quick-commit-agent.md
 │   ├── release-changelog-validator.md
 │   ├── release-preflight-clean-tree.md
 │   ├── release-preflight-tag-check.md
@@ -172,7 +178,7 @@ before modification). See [`docs/INSTALL.md`](INSTALL.md) for flags and override
 
 ## Skill Inventory
 
-All 22 skills follow the schema defined in [`specs/constitution.md §1.1`](../specs/constitution.md)
+All 20 skills follow the schema defined in [`specs/constitution.md §1.1`](../specs/constitution.md)
 and the canonical authoring templates in `templates/skills/` (adapted to the flat
 `skills/<name>/` layout): each `SKILL.md` is subagent-free, stays ≤ 500 lines, and includes
 `## ⚠️ Mandatory Rules` (`ask_followup_question`), while every `references/*.md` file carries a
@@ -189,18 +195,17 @@ and the canonical authoring templates in `templates/skills/` (adapted to the fla
 | `sdd-validation` | SDD Validation | "create phase validation.md", "record gate evidence", "audit gate coverage" | Own permanent `specs/phases/phase-<NN>/validation.md` with EC/task gate mapping, pre-tag vs. release marking points, and evidence tracking. |
 | `sdd-governance` | SDD Governance | "record an ADR", "add a risk", "register a spec", "validate governance docs" | Create, update, and validate `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index.md`. |
 | `sdd-status` | Status (SDD) | "/sdd-status", "audit the active phase specs", "check phase progress" | Read-only cross-document integrity auditor and progress reporter enforcing the ≤ 1,000-line cap (absorbs `sdd-validate`), plus opt-in gated `--sync` checkpoint mode. |
-| `sdd-rotate-phase` | Rotate Phase (SDD) | "/sdd-rotate-phase", "freeze phase XX", "close phase and prepare phase N+1" | Freeze completed `specs/phases/phase-<NN>/` artifacts in place (`Status: 🔒 Frozen`), write 7-section `notes.md`, update living records, and optionally scaffold `phase-<NN+1>/`. |
+| `sdd-rotate-phase` | Rotate Phase (SDD) | "/sdd-rotate-phase", "freeze phase XX", "run post-merge closeout for phase 33" | Freeze completed `specs/phases/phase-<NN>/` artifacts in place (`Status: 🔒 Frozen`), write 7-section `notes.md`, update living records, and optionally scaffold `phase-<NN+1>/`. Supports Step 1.5 branch-name inference and `--stage phase-branch\|post-merge\|full`. |
 
 ### Core SDD Cycle — Task Execution
 
 | Skill Directory | Display Name | Primary Trigger Phrases | Purpose |
 |---|---|---|---|
-| `task-implement` | Task Implement | "implement T-01", "work on this task from tasks.md", "start the next task" | Implements a task from `tasks.md` by reading its definition, checking dependencies, and executing steps methodically. |
+| `task-implement` | Task Implement | "implement T-01", "work on this task from tasks.md", "start the next task" | Implements a task from `specs/phases/phase-<NN>/tasks.md` by reading its definition, checking dependencies, and executing steps methodically. |
 | `task-verify` | Task Verify | "verify T-01", "run tests for task", "validate my implementation" | Runs the task's Verification block and the full test suite to confirm correctness and no regressions. |
-| `task-commit` | Task Commit | "commit the task", "push and open a PR", "create a pull request for T-01" | Stages, commits, pushes, and opens a PR for a completed and verified task. |
-| `task-merge` | Task Merge | "merge the PR", "review and merge", "approve and merge T-01" | Reviews a feature branch PR across five quality dimensions and merges it into `main` via rebase. |
+| `task-merge` | Task Merge | "merge the PR", "review and merge", "merge phase/33-consolidation with --strategy squash" | Reviews a task or phase PR across five quality dimensions (with phase-completion gate on phase branches) and merges into `<base-branch>` via `--strategy rebase\|squash\|merge`. |
 
-> **Note:** For the full end-to-end task pipeline (implement → verify → confirm → commit + PR), use the `sdd-workflower` mode (`modes/sdd-workflower.yaml`). See DEC-043.
+> **Note:** Tracked task/phase commits and PRs (including `--no-pr` and `--base <branch>`) are handled by `git-workflows` (Workflow 1). For the full end-to-end task pipeline (implement → verify → confirm → commit + PR), use the `sdd-workflower` mode (`modes/sdd-workflower.yaml`). See DEC-043.
 
 ### Core SDD Cycle — Release
 
@@ -215,9 +220,8 @@ and the canonical authoring templates in `templates/skills/` (adapted to the fla
 
 | Skill Directory | Display Name | Primary Trigger Phrases | Purpose |
 |---|---|---|---|
-| `git-workflows` | Git Workflows | "create a branch", "rebase", "resolve merge conflict", "squash commits" | Guides Git operations with safe defaults, covering branching, commits, rebasing, and conflict resolution. |
+| `git-workflows` | Git Workflows | "commit and open a PR", "/quick-commit", "create a branch", "set up a git worktree", "rebase" | Unified Git workflow skill covering tracked task/phase commits & PRs (`--no-pr`, `--base`), ad-hoc `/quick-commit` pushes, branching, base sync, `git worktree`, and conflict resolution (absorbs former `task-commit` and `quick-commit`). |
 | `github-cli` | GitHub CLI | "list GitHub issues", "create a PR", "trigger workflow" | GitHub CLI (`gh`) reference for repositories, PRs, issues, Actions, and releases. |
-| `quick-commit` | Quick Commit | "/quick-commit", "quick commit these changes", "commit and push without a PR" | Stages miscellaneous changes, writes a conventional commit message, and pushes on any branch. |
 
 ### Complementary — Language QA
 
@@ -266,11 +270,10 @@ parity, and `use_skill()` ↔ `skill` group consistency are enforced by
 | Persona File (without extension) | Display Name | Related Skill | Role |
 |---|---|---|---|
 | `gh-workflows-runner` | gh-workflows-runner | `git-workflows` | Queries a GitHub repository via `gh` CLI and returns a structured report on open PRs, failing workflows, issue backlog health, and release readiness. |
-| `git-workflows-runner` | git-workflows-runner | `git-workflows` | Runs local Git checks and lint scripts against a local repository and returns a structured report. |
+| `git-workflows-runner` | git-workflows-runner | `git-workflows` | Runs local Git checks (`commit-lint`, `branch-audit` with phase-branch and `git worktree` awareness, `pre-merge`, hooks) and returns a structured JSON report. |
 | `qa-runner-go` | qa-runner-go | `qa-go` | Runs Go unit tests, linting, and formatting checks against a target module and returns a structured QA report. |
 | `qa-runner-python` | qa-runner-python | `qa-python` | Runs Python unit tests, ruff linting, mypy type checks, and format checks against a target project and returns a structured QA report. |
 | `qa-runner-rust` | qa-runner-rust | `qa-rust` | Runs Rust unit tests, clippy, rustfmt, and unsafe detection against a target workspace and returns a structured QA report. |
-| `quick-commit-agent` | quick-commit-agent | `quick-commit` | Generates a conventional commit message, validates it with `validate_commit.py`, then commits and pushes to the target branch. |
 | `release-changelog-validator` | release-changelog-validator | `release-prepare` | Reads `RELEASE_NOTES.md` against `references/changelog-format.md` and returns a structured pass/fail report with line-level errors. |
 | `release-preflight-clean-tree` | release-preflight-clean-tree | `release-prepare` | Pre-release preflight: runs `git status --short` and reports whether the working tree is clean before tagging. |
 | `release-preflight-tag-check` | release-preflight-tag-check | `release-prepare` | Pre-release preflight: checks whether the target git tag already exists before tagging. |
@@ -295,8 +298,9 @@ User: "run task T25-34"
          │
          ▼
   ┌─────────────────┐
-  │  Phase 0        │  git checkout main → git pull
-  │  Create Branch  │  git checkout -b feature/t25-34
+  │  Phase 0        │  Per-task: git checkout -b feature/t33-04 <base>
+  │  Create Branch  │  Branch-per-phase: git checkout -b phase/33-slug <base>
+  │                 │  (or git worktree add ../repo-phase-33 origin/<base>)
   └────────┬────────┘
            │
            ▼
@@ -323,8 +327,9 @@ User: "run task T25-34"
            │
            ▼
   ┌─────────────────┐
-  │  Phase 3        │  git add → git commit → git push
-  │  Commit + PR    │  gh pr create (or gh CLI command)
+  │  Phase 3        │  git-workflows (Workflow 1): add → commit → push
+  │  Commit + PR    │  --no-pr on intermediate phase commits, or
+  │                 │  gh pr create --base <base-branch>
   └─────────────────┘
 ```
 
@@ -385,25 +390,33 @@ User: "do the full release" (via `sdd-workflower` mode)
 
 ### SDD Phase Rotation Pipeline (`sdd-rotate-phase`)
 
+Supports single-branch `--stage full` (default) and two-stage branch-per-phase closeout
+(`--stage phase-branch` pre-PR with zero shared root edits, followed by `--stage post-merge`
+on `<base-branch>` after the phase PR lands). Phase resolution includes Step 1.5 branch-name
+inference (`^(feature/)?phase[-/]?0*([0-9]+)`).
+
 ```
-User: "/sdd-rotate-phase"
+User: "/sdd-rotate-phase [--phase <NN>] [--stage full|phase-branch|post-merge]"
          │
          ▼
   ┌─────────────────────┐
-  │  Audit current      │  sdd-status: cross-doc traceability & <= 1,000-line check
-  │  phase readiness    │  All validation gates must pass
+  │  Resolve & Audit    │  Step 1 (--phase) → Step 1.5 (branch regex) → Step 2/3
+  │  (full / phase-     │  sdd-status: cross-doc traceability & <= 1,000-line check
+  │   branch only)      │  All validation gates must pass
   └──────────┬──────────┘
              │
              ▼
   ┌─────────────────────┐
-  │  Freeze in place    │  In specs/phases/phase-<NN>/{plan,tasks,validation}.md:
-  │  (no file moves)    │  flip Status: 🔵 Active → Status: 🔒 Frozen
+  │  Stage 1: Freeze    │  (--stage phase-branch or full)
+  │  in place           │  In specs/phases/phase-<NN>/{plan,tasks,validation}.md:
+  │  (no root edits)    │  flip Status: 🔵 Active → Status: 🔒 Frozen
   │                     │  Write 7-section specs/phases/phase-<NN>/notes.md
   └──────────┬──────────┘
-             │
+             │  (In phase-branch: commit phase dir → open & merge phase PR first)
              ▼
   ┌─────────────────────┐
-  │  Update living docs │  Update specs/plan.md roadmap row → ✅ Complete
+  │  Stage 2: Post-     │  (--stage post-merge on <base-branch>, or full)
+  │  merge living docs  │  Update specs/plan.md roadmap row → ✅ Complete
   │  & scaffold next    │  Update specs/phases/README.md and CHANGELOG.md
   │                     │  Optionally scaffold specs/phases/phase-<NN+1>/
   └──────────┬──────────┘
@@ -411,7 +424,7 @@ User: "/sdd-rotate-phase"
              ▼
   ┌─────────────────────┐
   │  Commit rotation    │  git add → git commit (conventional)
-  │                     │  git push → open PR
+  │                     │  git push → open PR (or direct on approved branch)
   └─────────────────────┘
 ```
 
@@ -452,7 +465,7 @@ skills via `use_skill`):
 
 | Orchestrator / Skill | Calls / Uses | When |
 |---|---|---|
-| `sdd-workflower` mode | `task-implement`, `task-verify`, `task-commit` | Full task pipeline (Phase 1, 2, 3) |
+| `sdd-workflower` mode | `task-implement`, `task-verify`, `git-workflows` | Full task pipeline (Phase 1, 2, 3) |
 | `sdd-workflower` mode | `release-prepare`, `release-publish` | Full release pipeline |
 | `sdd-workflower` mode | `agent_personas/*` (optional, standalone) | Mode-level orchestration of isolated checks/preflights |
 | `sdd-rotate-phase` | `sdd-status` (skill) | Read-only phase readiness audit before freeze-in-place rotation |
@@ -475,15 +488,15 @@ The following normative documents govern the conventions enforced by these skill
 
 ### Rule Files
 
-Rule files live in `rules/` and are installed to `~/.bob/rules-sdd-workflower/` by the installer.
-They use a zero-padded two-digit numeric prefix that determines load order: lower prefix = higher
-precedence. Files are processed in ascending prefix order (`01` before `02`, and so on).
-See [`specs/constitution.md §2.5`](../specs/constitution.md) for the full naming convention,
-insertion procedure, and renumbering policy.
+Rule definitions live in the single consolidated file [`rules/sdd-rules.md`](../rules/sdd-rules.md)
+(installed to `~/.bob/rules-sdd-workflower/sdd-rules.md` by the installer). Consolidated from the
+former four numbered files in Phase 33 (`DEC-P33-04`), it organizes all rules into four ordered
+sections with intra-file precedence — **Critical Rules** overrides all other sections on conflict
+(`C-00`). See [`specs/constitution.md §2.5`](../specs/constitution.md) for the consolidation policy.
 
-| Load Order | File | Rule Set | Rule IDs |
+| Precedence | Section in `rules/sdd-rules.md` | Rule Set | Rule IDs |
 |---|---|---|---|
-| 1 (first) | [`rules/01-critical.md`](../rules/01-critical.md) | Mandatory constraints | C-00 … C-19 |
-| 2 | [`rules/02-code-style.md`](../rules/02-code-style.md) | Coding conventions | S-01 … S-33 |
-| 3 | [`rules/03-testing.md`](../rules/03-testing.md) | Testing standards | T-01 … T-15 |
-| 4 (last) | [`rules/04-documentation.md`](../rules/04-documentation.md) | Documentation standards | D-01 … D-26 |
+| 1 (highest) | Critical Rules (Highest Precedence) | Mandatory constraints | C-00 … C-19 |
+| 2 | Code Style Rules | Coding conventions | S-01 … S-33 |
+| 3 | Testing Rules | Testing standards | T-01 … T-15 |
+| 4 | Documentation & Process Rules | Documentation & process standards | D-01 … D-23 |

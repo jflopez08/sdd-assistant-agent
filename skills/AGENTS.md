@@ -12,7 +12,7 @@ Each subdirectory in `skills/` holds a self-contained Bob skill (`SKILL.md`, `RE
 `references/`). Skills live in a flat `skills/<skill-name>/` layout and never import or depend
 on one another at runtime.
 
-## Current Skill Inventory (22 skills)
+## Current Skill Inventory (20 skills)
 
 | Directory | Skill Name | Category |
 |-----------|-----------|----------|
@@ -21,7 +21,6 @@ on one another at runtime.
 | `qa-go/` | qa-go | Language QA |
 | `qa-python/` | qa-python | Language QA |
 | `qa-rust/` | qa-rust | Language QA |
-| `quick-commit/` | quick-commit | Version Control |
 | `release-prepare/` | release-prepare | Release |
 | `release-publish/` | release-publish | Release |
 | `sdd-constitution/` | sdd-constitution | SDD Lifecycle |
@@ -34,7 +33,6 @@ on one another at runtime.
 | `sdd-validation/` | sdd-validation | SDD Lifecycle |
 | `skill-creator/` | skill-creator | Authoring |
 | `subagent-creator/` | subagent-creator | Authoring |
-| `task-commit/` | task-commit | Task Execution |
 | `task-implement/` | task-implement | Task Execution |
 | `task-merge/` | task-merge | Task Execution |
 | `task-verify/` | task-verify | Task Execution |
@@ -63,7 +61,7 @@ See `specs/constitution.md` §1.1 and §1.3 for full requirements. Key checkpoin
   strictly after `example_prompts`.
 - **`## ⚠️ Mandatory Rules`:** Two-column table (`Rule | ❌ Never do this`) with
   `ask_followup_question` required for every skill.
-- **Subagent-free contract (zero exemptions across all 22 skills — `DEC-P31-01`, `DEC-P31-03`):**
+- **Subagent-free contract (zero exemptions across all 20 skills — `DEC-P31-01`, `DEC-P31-03`):**
   - Every skill executes inline as a self-contained procedural workflow; brief inline
     cross-references to sibling skills are allowed where helpful, and standalone custom agents
     remain under `agent_personas/`.
@@ -103,16 +101,15 @@ Repo-wide CI scripts:
 
 ## Managed Skill Directories
 
-All 22 directories in `skills/` are **managed** — activate `skill-creator` before modifying
+All 20 directories in `skills/` are **managed** — activate `skill-creator` before modifying
 them (see `specs/constitution.md` §7.5):
 
 ```
 github-cli/        git-workflows/     qa-go/              qa-python/
-qa-rust/           quick-commit/      release-prepare/    release-publish/
-sdd-constitution/  sdd-governance/    sdd-plan/           sdd-requirements/
-sdd-rotate-phase/  sdd-status/        sdd-tasks/          sdd-validation/
-skill-creator/     subagent-creator/  task-commit/        task-implement/
-task-merge/        task-verify/
+qa-rust/           release-prepare/   release-publish/    sdd-constitution/
+sdd-governance/    sdd-plan/          sdd-requirements/   sdd-rotate-phase/
+sdd-status/        sdd-tasks/         sdd-validation/     skill-creator/
+subagent-creator/  task-implement/    task-merge/         task-verify/
 ```
 
 **Loop-prevention exception:** Do not invoke `skill-creator` when editing

@@ -27,10 +27,10 @@ phase management through task execution, QA, and release automation.
 
 | Directory | Contents |
 |-----------|---------|
-| `skills/` | 22 skill directories, each with a `SKILL.md` |
+| `skills/` | 20 skill directories, each with a `SKILL.md` |
 | `templates/` | Canonical authoring templates (`templates/skills/`, `templates/modes/`) |
-| `agent_personas/` | 16 agent persona Markdown files |
-| `rules/` | 4 reusable rule files (`01-critical.md` … `04-documentation.md`) |
+| `agent_personas/` | 15 agent persona Markdown files |
+| `rules/` | 1 consolidated rule file (`sdd-rules.md`) |
 | `specs/` | SDD specification documents (constitution, plan, tasks, validation, decisions …) |
 | `scripts/` | Release automation and CI helpers |
 | `docs/` | User-facing reference docs (`INSTALL.md`, `ARCHITECTURE.md`) |
@@ -43,15 +43,23 @@ phase management through task execution, QA, and release automation.
 - **Version management:** All `SKILL.md` `metadata.version` fields must match `VERSION`
   exactly. Use `scripts/sync-skill-versions.sh` to propagate a version bump.
 - **Commit style:** Conventional Commits (`feat`, `fix`, `chore`, `docs`, `refactor`).
-  Branch naming: `feature/<task-id-lowercase>`.
-- **No direct pushes to `main`:** All changes go through a PR unless the user explicitly
-  approves a direct push (SDD doc-only commits only).
+  Branch naming: `feature/<task-id-lowercase>` for per-task PRs, or `phase/<NN>-<slug>` /
+  `feature/phase-<NN>` for branch-per-phase PRs (supports `--no-pr` intermediate commits,
+  configurable `--base <branch>`, `--strategy rebase|squash|merge`, and Step 1.5 branch-name
+  inference via `^(feature/)?phase[-/]?0*([0-9]+)`). On concurrent phase branches, follow the
+  conflict-avoidance guardrails (disjoint ownership, phase-scoped IDs, shared-root-file deferral,
+  periodic base sync, `merge`/`squash` for divergent phase PRs, `git worktree` isolation) and
+  use two-stage `sdd-rotate-phase --stage phase-branch|post-merge`.
+- **No direct pushes to `main` (or `<base-branch>`):** All changes go through a PR unless the
+  user explicitly approves a direct push (SDD doc-only commits only).
 - **Spec authority:** `specs/constitution.md` is the normative policy document. When any rule
   here conflicts with `constitution.md`, `constitution.md` wins.
-- **Critical rules:** `rules/01-critical.md` has highest precedence among rule files.
+- **Critical rules:** In `rules/sdd-rules.md`, the **Critical Rules (Highest Precedence)**
+  section (`C-00`–`C-19`) overrides Code Style (`S-01`–`S-33`), Testing (`T-01`–`T-15`), and
+  Documentation & Process (`D-01`–`D-23`).
 - **SKILL.md edits:** Read the file first; use `apply_diff` for targeted patches; never
   rewrite the full body without explicit user instruction.
-- **Managed skill directories:** Modifications to the 22 managed skill directories listed in
+- **Managed skill directories:** Modifications to the 20 managed skill directories listed in
   `specs/constitution.md §7.5` require activating the `skill-creator` skill first (except when
   editing `skills/skill-creator/` itself — loop-prevention exception; validate directly with
   `scripts/validate-skill.sh skills/skill-creator`).
