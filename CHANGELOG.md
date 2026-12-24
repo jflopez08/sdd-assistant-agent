@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.26.0] - 2026-12-23
+
+### Added
+- **`specs/decisions.md` (`DEC-P32-01`–`DEC-P32-06`)** — accepted ADRs adopting the 8-skill SDD lifecycle and deprecation of 4 legacy skills (`DEC-P32-01`), permanent `specs/phases/phase-<NN>/` freeze-in-place layout and 3-step phase resolution (`DEC-P32-02`), `phase-file-examples/` canonical formatting standard (`DEC-P32-03`), mandatory ≤ 1,000-line ceiling on Phase 32+ `plan.md` and `tasks.md` (`DEC-P32-04`), SDD spec subagent persona architecture (`DEC-P32-05`), and `MINOR` release `v1.26.0` with `--clean` upgrade guidance (`DEC-P32-06`) (`T32-01`).
+- **6 new subagent-free SDD skills (`skills/sdd-*`)** — added `sdd-constitution` (owns `specs/constitution.md`), `sdd-requirements` (owns `specs/requirements.md`), `sdd-plan` (owns living `specs/plan.md` roadmap and `specs/phases/phase-<NN>/plan.md`, absorbing `sdd-plan-next-phase` with the ≤ 1,000-line rule), `sdd-tasks` (owns `specs/phases/phase-<NN>/tasks.md`, absorbing `sdd-populate-tasks` with topological ordering, cycle detection, and the ≤ 1,000-line rule), `sdd-validation` (owns `specs/phases/phase-<NN>/validation.md` with `V<NN>-*` ↔ `EC-<NN>-*` ↔ `T<N>-*` gate mapping), and `sdd-governance` (owns `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index.md`); all pass `scripts/validate-skill.sh` Checks 1–10 (`T32-03`–`T32-08`).
+- **3 new SDD spec custom-agent personas (`agent_personas/`)** — added `sdd-spec-author.md` (living specs), `sdd-phase-planner.md` (bounded `specs/phases/phase-<NN>/` authoring enforcing ≤ 1,000 lines), and `sdd-spec-validator.md` (read-only cross-doc and line-limit audits), bringing the bundle to 16 validated custom-agent personas (`scripts/ci-validate-personas.sh`) (`T32-02`).
+- **CI ≤ 1,000-line phase-spec check (`scripts/ci-lint.sh` Pass 3)** — enforces `wc -l <= 1000` on `specs/phases/phase-<NN>/{plan,tasks}.md` for all phases `NN >= 32` while leaving frozen phases `phase-01`–`phase-31` immutable (`T32-14`).
+- **`specs/phases/phase-32/`** — first permanent freeze-in-place phase directory (`plan.md`, `tasks.md`, `validation.md`) formatted after `phase-file-examples/` (`T32-01`–`T32-16`).
+
+### Changed
+- **Upgrade Note (`RSK-P32-01`) — upgrading from `v1.25.0`:** reinstall with `install.sh --clean` (macOS/Linux) or `install.ps1 -Clean` (Windows), or manually remove `~/.bob/skills/{sdd-docs,sdd-plan-next-phase,sdd-populate-tasks,sdd-validate}`, to avoid stale skill matches alongside the new 8-skill SDD lifecycle (`T32-13`, `T32-17`).
+- **Consolidated `skills/sdd-status/` (absorbs `sdd-validate`)** — refactored as a read-only-by-default cross-document integrity auditor and progress reporter across all 5 core specs, governance docs, and the ≤ 1,000-line ceiling, with opt-in gated `--sync` checkpointing and refreshed subagent-free `evals/evals.json` (`T32-09`).
+- **Freeze-in-place `skills/sdd-rotate-phase/`** — replaced copy-and-wipe and root `plan.md` trimming with in-place `Status: 🔵 Active` → `Status: 🔒 Frozen` metadata transitions, 7-section `notes.md` generation matching `phase-file-examples/notes.md`, roadmap/`README.md`/`CHANGELOG.md` updates, optional `phase-<NN+1>/` scaffolding, and refreshed subagent-free `evals/evals.json` (`T32-10`).
+- **Permanent `specs/phases/phase-<NN>/` layout & deterministic 3-step phase resolution** — updated `task-implement`, `task-verify`, `task-commit`, `task-merge`, `sdd-status-analyzer.md`, and `sdd-snapshot-agent.md` to resolve active tasks via (1) explicit `--phase <NN>` or task-ID prefix `T<N>-XX`, (2) active status header scan under `specs/phases/phase-*/`, and (3) legacy root `specs/tasks.md` fallback with migration hint (`DEC-P32-02`); refreshed eval fixtures in `task-verify` and `task-implement` (`T32-02`, `T32-12`).
+- **`modes/sdd-workflower.yaml` & installers** — updated the custom mode to orchestrate the 8-skill SDD lifecycle, register all 16 personas, and use permanent `specs/phases/phase-<NN>/` paths; verified `install.sh` and `install.ps1` `--clean` orphan reporting for the 4 retired skills (`T32-13`).
+- **Governance & documentation refresh** — updated `specs/constitution.md` (v1.17: §2.6 permanent layout and ≤ 1,000-line rule, §2.2 dependency diagram, §7.5 22-skill list), `AGENTS.md`, scoped `AGENTS.md` files, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `specs/spec-index.md` (`SPEC-169`–`SPEC-175` promoted to `Implemented`; retired legacy SDD specs marked `Superseded`), and `specs/risk-register.md` (`RSK-P32-01`–`RSK-P32-06` mitigated) (`T32-14`, `T32-16`).
+- **`VERSION` & `skills/*/SKILL.md`** — bumped `VERSION` to `1.26.0` and synchronized `metadata.version: "1.26.0"` across all 22 `skills/*/SKILL.md` files via `scripts/sync-skill-versions.sh` (`T32-17`).
+
+### Removed
+- **4 legacy SDD skills** — removed `skills/sdd-docs/`, `skills/sdd-plan-next-phase/`, `skills/sdd-populate-tasks/`, and `skills/sdd-validate/` (replaced by the 8-skill SDD lifecycle; net bundle count: 22 skills) (`T32-11`).
+- **Legacy root phase stubs & trimming guide** — retired root `specs/tasks.md` and `specs/validation.md` in favor of permanent `specs/phases/phase-<NN>/` paths, and removed obsolete `skills/sdd-rotate-phase/references/plan-md-trimming-guide.md` (`T32-10`, `T32-14`).
+
+---
+
 ## [v1.25.0] - 2026-12-23
 
 ### Added

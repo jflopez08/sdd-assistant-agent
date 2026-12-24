@@ -3,7 +3,7 @@ name: task-merge
 description: Use when the user wants to review and merge a PR that was created by the sdd-workflower mode or task-commit (e.g. "merge the PR", "review and merge", "task-merge", "merge the feature branch into main", "approve and merge T3A-01"). Reviews the diff thoroughly for quality, security, and architectural alignment, then merges via rebase onto main if approved.
 metadata:
   author: "Product Excellence Office"
-  version: "1.25.0"
+  version: "1.26.0"
   display_name: Task Merge
   short_description: Reviews a feature branch PR for quality and security, then merges it into main via rebase.
   iconName: merge

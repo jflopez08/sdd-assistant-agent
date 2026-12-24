@@ -66,7 +66,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
 | V32-15 | `VERSION` is `1.26.0` and all 22 `skills/*/SKILL.md` `metadata.version` values equal `"1.26.0"` | `cat VERSION`; `grep -h "  version:" skills/*/SKILL.md \| sort \| uniq -c` (`22   version: "1.26.0"`) | ⬜ PENDING | T32-17, T32-18 | EC-32-F1 |
-| V32-16 | Release notes validate cleanly and `CHANGELOG.md` contains `[1.26.0]` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[1.26.0\]" CHANGELOG.md` (`1`) | ⬜ PENDING | T32-17, T32-18 | EC-32-F2 |
+| V32-16 | Release notes validate cleanly and `CHANGELOG.md` contains `[v1.26.0]` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.26.0\]" CHANGELOG.md` (`1`) | ⬜ PENDING | T32-17, T32-18 | EC-32-F2 |
 | V32-17 | Tag `v1.26.0` and GitHub release published; Phase 32 frozen in place with 7-section `specs/phases/phase-32/notes.md` | `git tag -l v1.26.0`; `test -s specs/phases/phase-32/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-32/plan.md specs/phases/phase-32/tasks.md specs/phases/phase-32/validation.md` | ⬜ PENDING | T32-18 | EC-32-F3 |
 
 ---

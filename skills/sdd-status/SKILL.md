@@ -3,7 +3,7 @@ name: sdd-status
 description: Audit SDD project health, validate cross-document integrity against specs/constitution.md, enforce the 1000-line phase spec limit, and report task and gate progress read-only by default. Use for "/sdd-status", checking phase progress, validating specs/ compliance and EC/V/T traceability, auditing line limits, or falling back to legacy specs/tasks.md. Also supports an opt-in gated --sync checkpoint mode to update CHANGELOG.md, confirmed task markers, and commit progress.
 metadata:
   author: "Product Excellence Office"
-  version: "1.25.0"
+  version: "1.26.0"
   display_name: Status (SDD)
   short_description: Read-only cross-document integrity auditor and progress reporter for spec-driven development with an opt-in gated --sync checkpoint mode.
   iconName: status
