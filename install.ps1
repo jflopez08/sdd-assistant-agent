@@ -7,7 +7,7 @@
 #   -Version <tag>   Install a specific release tag (e.g. v1.22.0).
 #                    Without this flag the installer copies from the local working tree.
 #   -DryRun          Print all intended actions without modifying any files.
-#   -Clean           Remove stale unordered rule filenames and retired skills; warn about other orphaned skills.
+#   -Clean           Remove stale/retired rules, retired skills, and retired personas; warn about other orphaned skills.
 #   -Help            Print usage text and exit.
 #
 # Environment variables (set before running):
@@ -94,7 +94,7 @@ Flags:
   -Version <tag>   Install a specific release tag (e.g. -Version v1.22.0).
                    Without this flag the installer copies from the local working tree.
   -DryRun          Print all intended actions without modifying any files.
-  -Clean           Remove stale unordered rule filenames and retired skills; warn about other orphaned skills.
+  -Clean           Remove stale/retired rules, retired skills, and retired personas; warn about other orphaned skills.
   -Help            Print this help text and exit.
 
 Environment variables:
@@ -115,7 +115,7 @@ Offline / local-clone usage:
 }
 
 # ---------------------------------------------------------------------------
-# Discover skill directories dynamically (any skills\ subdirectory containing SKILL.md)
+# Discover skill directories dynamically (any skills\ subdirectory containing SKILL.md; active tree: 20 skills)
 # ---------------------------------------------------------------------------
 function Get-SkillDirs {
     param([string]$SkillsRoot)
@@ -327,7 +327,7 @@ function Install-Skills {
 }
 
 # ---------------------------------------------------------------------------
-# Install agent persona files
+# Install agent persona files (active tree: 15 personas)
 # ---------------------------------------------------------------------------
 function Install-Agents {
     $agentsSrc = Join-Path $script:RepoDir "agent_personas"
@@ -365,7 +365,7 @@ function Install-Agents {
 }
 
 # ---------------------------------------------------------------------------
-# Install rule files to $HOME\.bob\rules-sdd-workflower\
+# Install rules (active tree: 1 consolidated rule file, sdd-rules.md) to $HOME\.bob\rules-sdd-workflower\
 # ---------------------------------------------------------------------------
 function Install-Rules {
     $rulesSrc = Join-Path $script:RepoDir "rules"
@@ -446,7 +446,7 @@ function Install-Mode {
     # Create a temporary venv so pyyaml is available regardless of how Python
     # was installed (winget, scoop, pyenv-win, etc.) without touching system packages.
     $venvDir = Join-Path ([System.IO.Path]::GetTempPath()) ("sdd-venv-" + [System.IO.Path]::GetRandomFileName())
-    & $pyExe -m venv $venvDir 2>$null
+    & $py.Source -m venv --system-site-packages $venvDir 2>$null
     $venvPy  = Join-Path $venvDir "Scripts\python.exe"
     $venvPip = Join-Path $venvDir "Scripts\pip.exe"
     if (-not (Test-Path $venvPy)) {
@@ -454,7 +454,10 @@ function Install-Mode {
         $venvPy  = Join-Path $venvDir "bin/python3"
         $venvPip = Join-Path $venvDir "bin/pip"
     }
-    & $venvPip install --quiet pyyaml 2>$null | Out-Null
+    & $venvPy -c "import yaml" 2>$null | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        & $venvPip install --quiet pyyaml 2>$null | Out-Null
+    }
 
     $pyScript = @'
 import sys, os
@@ -571,17 +574,21 @@ print(f"[ok] {'replaced' if replaced else 'appended'} sdd-workflower entry")
 }
 
 # ---------------------------------------------------------------------------
-# -Clean: remove stale rules and retired skills; warn about orphaned skills
+# -Clean: remove stale/retired rules, skills, and personas; warn about orphaned skills
 # ---------------------------------------------------------------------------
 function Invoke-Clean {
     param([string[]]$SkillDirs)
     Write-Info "Running -Clean: checking for stale artifacts..."
 
-    $staleRules    = @("critical.md", "code-style.md", "testing.md", "documentation.md")
-    $removedRules  = 0
+    $staleRules          = @("critical.md", "code-style.md", "testing.md", "documentation.md")
+    $retiredRules        = @("01-critical.md", "02-code-style.md", "03-testing.md", "04-documentation.md")
+    $removedRules        = 0
+    $removedRetiredRules = 0
 
     if (Test-Path $RulesDir) {
         foreach ($fname in $staleRules) {
+            $srcRule = Join-Path (Join-Path $script:RepoDir "rules") $fname
+            if (Test-Path $srcRule) { continue }
             $stalePath = Join-Path $RulesDir $fname
             if (Test-Path $stalePath) {
                 if ($DryRun) {
@@ -593,15 +600,39 @@ function Invoke-Clean {
                 $removedRules++
             }
         }
-    }
-    if ($removedRules -eq 0) { Write-Info "  No stale rule filenames found." }
 
-    # Deprecated skill directories retired in v1.26.0 (Phase 32)
-    $deprecatedSkills = @("sdd-docs", "sdd-plan-next-phase", "sdd-populate-tasks", "sdd-validate")
-    $removedSkills    = 0
+        foreach ($fname in $retiredRules) {
+            $srcRule = Join-Path (Join-Path $script:RepoDir "rules") $fname
+            if (Test-Path $srcRule) { continue }
+            $retiredRulePath = Join-Path $RulesDir $fname
+            if (Test-Path $retiredRulePath) {
+                if ($DryRun) {
+                    Write-DryRun "  Would remove retired rule (retired in v1.27.0): $retiredRulePath (replacement: sdd-rules.md)"
+                } else {
+                    Remove-Item -Force $retiredRulePath
+                    Write-Warn "  Removed retired rule (retired in v1.27.0): $retiredRulePath (replacement: sdd-rules.md)"
+                }
+                $removedRules++
+                $removedRetiredRules++
+            }
+        }
+    }
+    if ($removedRules -eq 0) {
+        Write-Info "  No stale or retired rule files found."
+    } elseif ($removedRetiredRules -gt 0) {
+        Write-Info "  Rule replacement: 01-critical.md/02-code-style.md/03-testing.md/04-documentation.md -> sdd-rules.md."
+    }
+
+    # Deprecated skill directories retired in v1.26.0 (Phase 32) and v1.27.0 (Phase 33)
+    $deprecatedSkillsP32 = @("sdd-docs", "sdd-plan-next-phase", "sdd-populate-tasks", "sdd-validate")
+    $deprecatedSkillsP33 = @("quick-commit", "task-commit")
+    $deprecatedSkills    = $deprecatedSkillsP32 + $deprecatedSkillsP33
+    $removedSkills       = 0
+    $removedSkillsP32    = 0
+    $removedSkillsP33    = 0
 
     if (Test-Path $SkillsDir) {
-        foreach ($skillName in $deprecatedSkills) {
+        foreach ($skillName in $deprecatedSkillsP32) {
             if ($SkillDirs -contains $skillName) { continue }
             $deprecatedPath = Join-Path $SkillsDir $skillName
             if (Test-Path $deprecatedPath) {
@@ -612,13 +643,60 @@ function Invoke-Clean {
                     Write-Warn "  Removed deprecated skill (retired in v1.26.0): $deprecatedPath"
                 }
                 $removedSkills++
+                $removedSkillsP32++
+            }
+        }
+
+        foreach ($skillName in $deprecatedSkillsP33) {
+            if ($SkillDirs -contains $skillName) { continue }
+            $deprecatedPath = Join-Path $SkillsDir $skillName
+            if (Test-Path $deprecatedPath) {
+                if ($DryRun) {
+                    Write-DryRun "  Would remove deprecated skill (retired in v1.27.0): $deprecatedPath (replacement: git-workflows)"
+                } else {
+                    Remove-Item -Recurse -Force $deprecatedPath
+                    Write-Warn "  Removed deprecated skill (retired in v1.27.0): $deprecatedPath (replacement: git-workflows)"
+                }
+                $removedSkills++
+                $removedSkillsP33++
             }
         }
     }
     if ($removedSkills -eq 0) {
         Write-Info "  No deprecated skill directories found."
     } else {
-        Write-Info "  Replacements: sdd-docs -> sdd-constitution/sdd-requirements/sdd-plan/sdd-tasks/sdd-validation/sdd-governance; sdd-plan-next-phase -> sdd-plan; sdd-populate-tasks -> sdd-tasks; sdd-validate -> sdd-status."
+        if ($removedSkillsP32 -gt 0) {
+            Write-Info "  Skill replacements (v1.26.0): sdd-docs -> sdd-constitution/sdd-requirements/sdd-plan/sdd-tasks/sdd-validation/sdd-governance; sdd-plan-next-phase -> sdd-plan; sdd-populate-tasks -> sdd-tasks; sdd-validate -> sdd-status."
+        }
+        if ($removedSkillsP33 -gt 0) {
+            Write-Info "  Skill replacements (v1.27.0): quick-commit -> git-workflows; task-commit -> git-workflows."
+        }
+    }
+
+    # Deprecated agent personas retired in v1.27.0 (Phase 33)
+    $deprecatedAgents = @("quick-commit-agent.md")
+    $removedAgents    = 0
+
+    if (Test-Path $AgentsDir) {
+        foreach ($agentName in $deprecatedAgents) {
+            $srcAgent = Join-Path (Join-Path $script:RepoDir "agent_personas") $agentName
+            if (Test-Path $srcAgent) { continue }
+            $deprecatedAgentPath = Join-Path $AgentsDir $agentName
+            if (Test-Path $deprecatedAgentPath) {
+                if ($DryRun) {
+                    Write-DryRun "  Would remove deprecated persona (retired in v1.27.0): $deprecatedAgentPath (replacement: git-workflows-runner.md)"
+                } else {
+                    Remove-Item -Force $deprecatedAgentPath
+                    Write-Warn "  Removed deprecated persona (retired in v1.27.0): $deprecatedAgentPath (replacement: git-workflows-runner.md)"
+                }
+                $removedAgents++
+            }
+        }
+    }
+    if ($removedAgents -eq 0) {
+        Write-Info "  No deprecated agent personas found."
+    } else {
+        Write-Info "  Persona replacement (v1.27.0): quick-commit-agent.md -> git-workflows-runner.md."
     }
 
     if (Test-Path $SkillsDir) {
