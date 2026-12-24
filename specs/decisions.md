@@ -3846,9 +3846,9 @@ Replace the legacy 6-skill SDD lifecycle with a focused **8-skill SDD lifecycle*
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T32-01)
-- [ ] Six new skills created and pass scripts/validate-skill.sh Checks 1–10 (T32-03–T32-08)
-- [ ] sdd-status consolidated and sdd-rotate-phase refactored (T32-09, T32-10)
-- [ ] Four legacy skills removed and 22/22 skills pass scripts/ci-validate.sh (T32-11)
+- [x] Six new skills created and pass scripts/validate-skill.sh Checks 1–10 (T32-03–T32-08)
+- [x] sdd-status consolidated and sdd-rotate-phase refactored (T32-09, T32-10)
+- [x] Four legacy skills removed and 22/22 skills pass scripts/ci-validate.sh (T32-11)
 
 ---
 
@@ -3892,7 +3892,7 @@ Adopt a **permanent freeze-in-place phase layout** (codified in `specs/constitut
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T32-01)
-- [ ] Phase-aware SDD skills and 4 task-* skills implement 3-step resolution (T32-05–T32-07, T32-09–T32-10, T32-12)
+- [x] Phase-aware SDD skills and 4 task-* skills implement 3-step resolution (T32-05–T32-07, T32-09–T32-10, T32-12)
 - [ ] Legacy root specs/tasks.md and specs/validation.md verified absent (T32-14)
 - [ ] Frozen phases phase-01..phase-31 confirmed unmodified (T32-15)
 
@@ -3933,7 +3933,7 @@ Adopt **`phase-file-examples/`** as the read-only canonical formatting standard 
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T32-01)
-- [ ] sdd-plan, sdd-tasks, sdd-validation, and sdd-rotate-phase templates aligned to phase-file-examples/ (T32-05–T32-07, T32-10)
+- [x] sdd-plan, sdd-tasks, sdd-validation, and sdd-rotate-phase templates aligned to phase-file-examples/ (T32-05–T32-07, T32-10)
 - [ ] phase-file-examples/ confirmed unmodified against baseline 98d71a4 (T32-15)
 
 ---
@@ -3972,7 +3972,7 @@ Enforce a **hard ≤ 1,000-line ceiling (`wc -l <= 1000`)** on both `specs/phase
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T32-01)
-- [ ] sdd-plan, sdd-tasks, and sdd-status document and enforce ≤ 1,000-line cap (T32-05, T32-06, T32-09)
+- [x] sdd-plan, sdd-tasks, and sdd-status document and enforce ≤ 1,000-line cap (T32-05, T32-06, T32-09)
 - [ ] scripts/ci-lint.sh enforces wc -l <= 1000 for phase-32+/{plan,tasks}.md (T32-14)
 - [ ] Phase 32 plan.md and tasks.md verified <= 1000 lines (T32-15)
 
@@ -4014,7 +4014,7 @@ Establish a **5-persona SDD custom-agent suite** within the 16-persona `agent_pe
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T32-01)
-- [ ] All 16 personas aligned and pass scripts/ci-validate-personas.sh (T32-02)
+- [x] All 16 personas aligned and pass scripts/ci-validate-personas.sh (T32-02)
 - [ ] modes/sdd-workflower.yaml registers the 3 new SDD spec personas (T32-13)
 
 ---
