@@ -3732,7 +3732,7 @@ Resolve `DEC-NEEDED-P31-01` by **retiring and deleting `scripts/ci-validate-open
 
 - [x] Decision recorded in specs/decisions.md (T31-03)
 - [x] scripts/ci-validate-openers.sh deleted (T31-08)
-- [ ] References removed from .github/workflows/skill-lint.yml, scripts/AGENTS.md, and CI scripts pass (T31-09, T31-10)
+- [x] References removed from .github/workflows/skill-lint.yml, scripts/AGENTS.md, and CI scripts pass (T31-09, T31-10)
 
 ---
 
@@ -3767,7 +3767,7 @@ Resolve `DEC-NEEDED-P31-02` by keeping Bob's built-in tool-catalogue listing (in
 - [x] Decision recorded in specs/decisions.md (T31-03)
 - [x] scripts/validate-skill.sh enforces uniform zero-exemption spawn_subagent prohibition (T31-08)
 - [x] skills/subagent-creator/SKILL.md and README.md contain zero spawn_subagent mentions while references/tooling-and-evals.md retains tool catalogue (T31-07)
-- [ ] validate-skill.sh exits 0 on all 20 skills including subagent-creator (T31-09)
+- [x] validate-skill.sh exits 0 on all 20 skills including subagent-creator (T31-09)
 
 ---
 
