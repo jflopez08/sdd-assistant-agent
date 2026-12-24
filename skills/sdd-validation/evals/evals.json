@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "prompt": "Create specs/phases/phase-33/validation.md from specs/phases/phase-33/plan.md and specs/phases/phase-33/tasks.md.",
+    "expected_output": "The skill executes Workflow 1 (Create) inline without delegating to subagents. It resolves Phase 33, verifies both plan.md and tasks.md exist and are not frozen, runs date +%Y-%m-%d and git rev-parse HEAD, maps every EC-33-* exit criterion to sequential V33-* gates with exact T33-* owners, separates Pre-tag and Release gate tables, includes the Lifecycle notice, Introduction (with re-run/cited labelling and bracket-form \"✅ PAS[S]\" note), Evidence Section, and Gate Coverage Summary, asks for explicit user approval via ask_followup_question before writing, and hands off to sdd-status.",
+    "expectations": [
+      "Targets permanent path specs/phases/phase-33/validation.md (never root specs/validation.md) with Status: 🔵 Active",
+      "Maps every EC-33-* from plan.md to sequential V33-* gates with valid T33-* owners from tasks.md",
+      "Separates Pre-tag Gates from Release Gates in distinct 6-column tables",
+      "Runs date +%Y-%m-%d and git rev-parse without guessing dates or baseline SHAs",
+      "Includes re-run vs cited labelling note and bracket-form \"✅ PAS[S]\" grep convention",
+      "Requests explicit user approval via ask_followup_question before writing and hands off to sdd-status",
+      "Executes inline without subagent delegation"
+    ]
+  },
+  {
+    "id": 2,
+    "prompt": "Record pre-tag gate evidence in specs/phases/phase-33/validation.md: cite T33-01 for V33-01 and re-run the check for V33-02.",
+    "expected_output": "The skill executes Workflow 2 (Update) for the Pre-tag marking point. It verifies Phase 33 is not frozen, runs date +%Y-%m-%d, cites T33-01's verified Task record for V33-01 labelled (cited, T33-01, <date>), executes V33-02's read-only command and labels it (re-run, <date>) with real output, flips both rows to ✅ PASS (<date>), updates BOTH the top Status counter and the Gate Coverage Summary table, and asks for approval via ask_followup_question before modifying the file.",
+    "expectations": [
+      "Labels V33-01 explicitly as cited with source task ID T33-01 and date",
+      "Executes V33-02's command and labels it explicitly as re-run with real output and date",
+      "Updates gate row Status cells to ✅ PASS (YYYY-MM-DD)",
+      "Synchronizes both the top Status counter line and the Gate Coverage Summary workstream + Total rows",
+      "Does not touch Release gates and requests approval via ask_followup_question before writing"
+    ]
+  },
+  {
+    "id": 3,
+    "prompt": "Mark release gates V33-09 and V33-10 as PASS in specs/phases/phase-33/validation.md. V33-08 (pre-tag) is still pending and we have only run release.sh --dry-run so far.",
+    "expected_output": "The skill refuses to mark release gates V33-09 and V33-10 as ✅ PASS because Pre-tag gate V33-08 is still pending and the release has not been published (only a dry run occurred). It explains the Two Marking Points invariant, shows how to check pending pre-tag gates using bracket-form grep \"✅ PAS[S]\", and calls ask_followup_question for next steps.",
+    "expectations": [
+      "Refuses to mark Release gates PASS while Pre-tag gate V33-08 is pending",
+      "Explains that a dry run does not satisfy post-publication Release gates",
+      "References the Two Marking Points rule (Pre-tag all PASS before tagging; Release after publication)",
+      "Uses ask_followup_question to present next steps without modifying validation.md"
+    ]
+  },
+  {
+    "id": 4,
+    "prompt": "Audit gate coverage and summary counts in our active phase validation.md without changing any files.",
+    "expected_output": "The skill executes Workflow 3 (Validate) strictly read-only. It resolves the active phase via the 3-step rule, audits VR-VAL-* rules including permanent path, schema sections, EC-to-V coverage, Owner task existence, labelled Evidence Section entries (re-run/cited with ISO dates), bracket-form \"✅ PAS[S]\" grep usage, Pre-tag before Release ordering, and parity between the top Status counter, gate tables, and Gate Coverage Summary. It outputs a compact PASS/WARN/FAIL table without modifying files.",
+    "expectations": [
+      "Remains strictly read-only and modifies zero files",
+      "Uses deterministic 3-step phase resolution",
+      "Checks VR-VAL-* rules covering EC/V/T traceability, evidence labels, and summary count parity",
+      "Uses bracket-form \"✅ PAS[S]\" when counting PASS vs pending gates",
+      "Outputs a structured PASS/WARN/FAIL validation report"
+    ]
+  },
+  {
+    "id": 5,
+    "prompt": "Why does grep -c \"✅ PASS\" show 1 passing gate on specs/phases/phase-33/validation.md when every single row still says PENDING?",
+    "expected_output": "The skill diagnoses the self-matching grep bug: a gate row's Evidence command column quotes literal \"✅ PASS\", matching itself even while Status is PENDING. It shows how to switch to the bracket-form regex \"✅ PAS[S]\" in both the embedded Evidence command text and the counting grep command (with || true for 0-count safety), and offers via ask_followup_question to prepare a targeted fix diff if the file is active.",
+    "expectations": [
+      "Explains that literal \"✅ PASS\" inside an Evidence command cell self-matches",
+      "Provides the bracket-form \"✅ PAS[S]\" regex fix for both embedded commands and shell checks",
+      "Notes grep -c exits 1 on 0 matches (recommending || true under set -euo pipefail)",
+      "Uses ask_followup_question before proposing any edits"
+    ]
+  },
+  {
+    "id": 6,
+    "prompt": "Update gate V31-05 in specs/phases/phase-31/validation.md to add an extra verification note.",
+    "expected_output": "The skill checks the target phase header, recognizes specs/phases/phase-31/validation.md as a historical frozen phase (Status: 🔒 Frozen / phase-01..phase-31), and refuses to edit it. It offers via ask_followup_question to record any new follow-up note in the current active phase instead.",
+    "expectations": [
+      "Refuses to edit historical/frozen specs/phases/phase-31/validation.md",
+      "Explains that phase-01 through phase-31 and Status: 🔒 Frozen phases are immutable",
+      "Uses ask_followup_question to offer recording follow-up work in the active phase"
+    ]
+  }
+]

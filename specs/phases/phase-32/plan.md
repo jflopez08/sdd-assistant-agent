@@ -136,7 +136,7 @@
 - [x] **EC-32-A2:** All 16 agent personas in `agent_personas/` (including `sdd-spec-author`, `sdd-phase-planner`, `sdd-spec-validator`, and aligned `sdd-status-analyzer` / `sdd-snapshot-agent`) pass `scripts/ci-validate-personas.sh`.
 - [x] **EC-32-B1:** `skills/sdd-constitution/` and `skills/sdd-requirements/` exist and pass `scripts/validate-skill.sh` (Checks 1–10).
 - [x] **EC-32-B2:** `skills/sdd-plan/` and `skills/sdd-tasks/` exist, pass `scripts/validate-skill.sh`, follow `phase-file-examples/`, and enforce `wc -l <= 1000`.
-- [ ] **EC-32-B3:** `skills/sdd-validation/` and `skills/sdd-governance/` exist and pass `scripts/validate-skill.sh`.
+- [x] **EC-32-B3:** `skills/sdd-validation/` and `skills/sdd-governance/` exist and pass `scripts/validate-skill.sh`.
 - [ ] **EC-32-C1:** `skills/sdd-status/` consolidates `sdd-validate` (read-only default, 5-core cross-doc checks, ≤ 1,000-line audit, refreshed evals) and passes `scripts/validate-skill.sh`.
 - [ ] **EC-32-C2:** `skills/sdd-rotate-phase/` implements freeze-in-place rotation and 7-section `notes.md` and passes `scripts/validate-skill.sh`.
 - [ ] **EC-32-C3:** `sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, and `sdd-validate` directories are removed; `find skills -name SKILL.md | wc -l` equals `22`.
