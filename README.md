@@ -1,12 +1,12 @@
 # sdd-workflower agent for Bob
 
-The **sdd-workflower agent for Bob** is a coherent bundle of a custom mode, a skills collection, and agent personas for subagents — delivering a complete spec-driven development (SDD) workflow from project initialization and phase management through task execution, quality assurance, and release automation.
+The **sdd-workflower agent for Bob** is a coherent bundle of a custom mode, a self-contained skills collection, and independently invocable agent personas — delivering a complete spec-driven development (SDD) workflow from project initialization and phase management through task execution, quality assurance, and release automation.
 
 ## Quick Reference
 
 | Metric | Value |
 |--------|-------|
-| **Current Version** | 1.24.0 |
+| **Current Version** | 1.25.0 |
 | **Status** | Stable |
 | **Skills** | 20 |
 | **Agent Personas** | 13 |
@@ -76,7 +76,7 @@ The installer automatically merges this mode entry into `~/.bob/settings/custom_
 
 ## Agent Personas
 
-The bundle includes agent personas for subagents (`agent_personas/`) — declarative Markdown persona specs that Bob spawns to handle focused sub-tasks:
+The bundle includes independently invocable custom agent personas (`agent_personas/`) — declarative Markdown persona specs invoked via `@agent:<name>` or custom modes that can invoke skills via `use_skill` (validated by `scripts/ci-validate-personas.sh` and `.github/workflows/agent-persona-lint.yml`):
 
 | Persona | Purpose |
 |---------|---------|
@@ -155,7 +155,6 @@ The sdd-workflower agent enforces a canonical project layout. See `specs/` for f
 │   ├── ci-release.sh
 │   ├── ci-test.sh
 │   ├── ci-validate.sh
-│   ├── ci-validate-openers.sh
 │   ├── ci-validate-personas.sh
 │   ├── cleanup.sh
 │   ├── sync-skill-versions.sh
@@ -191,13 +190,11 @@ See [`specs/`](specs/) for the normative conventions these skills follow:
 ## Skill Metadata
 
 All 20 skills conform to the canonical authoring templates in `templates/skills/` (adapted to the
-flat `skills/<name>/` directory layout). Each `SKILL.md` carries a `metadata.uses_subagents`
-native YAML boolean field (`true` for skills that delegate to agent personas via `spawn_subagent`,
-`false` for skills that run entirely in-process), a `## ⚠️ Mandatory Rules` table (enforcing
-`ask_followup_question` and, when `uses_subagents: true`, bold mandatory `spawn_subagent` offload
-alongside a `## Subagent Delegation` contract), and `## Contents` tables of contents in every
-`references/*.md` file. All of these invariants are validated by `scripts/validate-skill.sh`
-(Checks 1–13).
+flat `skills/<name>/` directory layout) and follow the subagent-free skill contract: skills are
+self-contained procedural workflows without delegation metadata or boilerplate companion files,
+carry a `## ⚠️ Mandatory Rules` table (enforcing `ask_followup_question`), stay ≤ 500 lines, and
+include `## Contents` tables of contents in every `references/*.md` file. All of these invariants
+are validated by `scripts/validate-skill.sh` (Checks 1–10).
 
 ## Version Policy
 

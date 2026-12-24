@@ -12,10 +12,11 @@ workflow diagrams, and governance references for the **SDD Workflow Skills** pro
 spec-driven development (SDD) lifecycle — from project initialization and phase management,
 through structured task execution, quality assurance, and automated release publishing.
 
-The repository ships **20 skills** and **13 agent personas**. Skills provide natural-language
-instructions that Bob follows when a user triggers them. Agent personas are headless subagents
-that skills delegate to via `spawn_subagent` for parallel, isolated workloads (e.g., running
-QA checks concurrently, snapshotting phase artifacts).
+The repository ships **20 skills** and **13 agent personas**. Skills provide self-contained,
+subagent-free natural-language workflows that Bob follows directly when triggered. Custom agents
+in `agent_personas/` remain independently invocable (via `@agent:<name>` or modes) and can
+invoke skills via `use_skill` for focused, isolated workloads (e.g., running QA checks or
+snapshotting phase artifacts).
 
 ### Key design principles
 
@@ -26,15 +27,16 @@ QA checks concurrently, snapshotting phase artifacts).
   into `specs/phases/phase-XX/` before root documents are rotated.
 - **Skill-per-command**: Each Bob skill owns one well-bounded workflow (e.g., `task-implement`,
   `release-publish`). Skills compose by calling each other sequentially; they do not share state.
-- **Persona delegation**: Long-running or parallel subtasks are delegated to agent personas via
-  `spawn_subagent`. Personas are read-only or write-only by contract and return structured JSON.
+- **Independently invocable custom agents**: Skills are subagent-free and execute inline.
+  Custom agents in `agent_personas/` remain independently invocable via `@agent:<name>` or
+  custom modes, and can invoke skills via `use_skill`. Personas are read-only or write-only by
+  contract and return structured JSON.
 - **Conventional commits + PR-per-task**: Every completed task lands on a feature branch,
   opens a PR, and is merged via rebase. Branch name convention: `feature/<task-id-lowercase>`.
 - **Template conformance**: All skills align with `templates/skills/` (adapted to the flat
-  `skills/<name>/` layout), including `## ⚠️ Mandatory Rules` (`ask_followup_question` plus bold
-  mandatory `spawn_subagent` offload when `uses_subagents: true`), `## Subagent Delegation` when
-  delegating, and `## Contents` TOCs in `references/*.md` — enforced by `scripts/validate-skill.sh`
-  (Checks 1–13).
+  `skills/<name>/` layout), including `## ⚠️ Mandatory Rules` (`ask_followup_question`),
+  no delegation metadata or boilerplate companion files, and `## Contents` TOCs in
+  `references/*.md` — enforced by `scripts/validate-skill.sh` (Checks 1–10).
 
 ---
 
@@ -44,7 +46,7 @@ QA checks concurrently, snapshotting phase artifacts).
 sdd-workflower-agent/
 ├── README.md                        # Human overview and quick-reference skill table
 ├── CONTRIBUTING.md                  # Version policy and release checklist
-├── VERSION                          # Single source of truth for the current version (e.g. "1.24.0")
+├── VERSION                          # Single source of truth for the current version (e.g. "1.25.0")
 ├── CHANGELOG.md                     # Keep a Changelog format; updated on every release
 │
 ├── modes/                           # Custom Bob mode definitions
@@ -110,7 +112,7 @@ sdd-workflower-agent/
 │   ├── decisions.md
 │   ├── risk-register.md
 │   ├── spec-index.md
-│   └── phases/                      # Phase snapshots (phase-01/ … phase-29/)
+│   └── phases/                      # Phase snapshots (phase-01/ … phase-30/)
 │
 ├── scripts/                         # Release automation and CI helpers
 │   ├── release.sh
@@ -118,7 +120,6 @@ sdd-workflower-agent/
 │   ├── ci-release.sh
 │   ├── ci-test.sh
 │   ├── ci-validate.sh
-│   ├── ci-validate-openers.sh       # Canonical subagent opener validation (T28-09)
 │   ├── ci-validate-personas.sh      # Agent persona parity, Bob schema & skill-group validation (T30-10)
 │   ├── cleanup.sh
 │   ├── sync-skill-versions.sh
@@ -160,10 +161,9 @@ before modification). See [`docs/INSTALL.md`](INSTALL.md) for flags and override
 
 All 20 skills follow the schema defined in [`specs/constitution.md §1.1`](../specs/constitution.md)
 and the canonical authoring templates in `templates/skills/` (adapted to the flat
-`skills/<name>/` layout): each `SKILL.md` stays ≤ 500 lines and includes `## ⚠️ Mandatory Rules`
-(`ask_followup_question` and, when `uses_subagents: true`, bold `spawn_subagent` offload plus
-`## Subagent Delegation`), while every `references/*.md` file carries a `## Contents` TOC.
-Each skill lives under `skills/<dir-name>/SKILL.md`.
+`skills/<name>/` layout): each `SKILL.md` is subagent-free, stays ≤ 500 lines, and includes
+`## ⚠️ Mandatory Rules` (`ask_followup_question`), while every `references/*.md` file carries a
+`## Contents` TOC. Each skill lives under `skills/<dir-name>/SKILL.md`.
 
 ### Core SDD Cycle — Documentation & Phase Management
 
@@ -223,8 +223,9 @@ Each skill lives under `skills/<dir-name>/SKILL.md`.
 
 ## Agent Persona Inventory
 
-Agent personas are headless custom-agent Markdown files (`.md`) located in `agent_personas/`.
-Each is spawned via `spawn_subagent` by its owning skill. Personas are contract-bound: they
+Agent personas are custom-agent Markdown files (`.md`) located in `agent_personas/`.
+They remain independently invocable in Bob via `@agent:<name>` or custom modes (not delegated
+from skills), and can invoke skills via `use_skill`. Personas are contract-bound: they
 either read or write, never both, and always return a structured JSON result.
 
 Each persona conforms to the official IBM Bob custom-agent Markdown schema (replacing legacy
@@ -247,7 +248,7 @@ parity, and `use_skill()` ↔ `skill` group consistency are enforced by
 `scripts/ci-validate-personas.sh` (unit-tested in `scripts/tests/test_validate_agent.py`) and
 `.github/workflows/agent-persona-lint.yml`.
 
-| Persona File (without extension) | Display Name | Owning Skill | Delegation Role |
+| Persona File (without extension) | Display Name | Related Skill | Role |
 |---|---|---|---|
 | `gh-workflows-runner` | gh-workflows-runner | `git-workflows` | Queries a GitHub repository via `gh` CLI and returns a structured report on open PRs, failing workflows, issue backlog health, and release readiness. |
 | `git-workflows-runner` | git-workflows-runner | `git-workflows` | Runs local Git checks and lint scripts against a local repository and returns a structured report. |
@@ -293,7 +294,7 @@ User: "run task T25-34"
   │  Phase 2        │  Confirm expected files exist
   │  Verify         │  Re-run verification block
   │                 │  Run full test suite
-  │                 │  (parallel subagents if independent suites)
+  │                 │  (inline or via standalone agents)
   └────────┬────────┘
            │
            ▼
@@ -339,7 +340,7 @@ User: "do the full release" (via `sdd-workflower` mode)
   │  release-prepare    │  git log since last tag
   │                     │  Propose version bump (semver)
   │                     │  Draft RELEASE_NOTES.md
-  │                     │  Spawn: release-changelog-validator (parallel)
+  │                     │  Validate changelog format inline
   └──────────┬──────────┘
              │
              ▼
@@ -353,7 +354,7 @@ User: "do the full release" (via `sdd-workflower` mode)
   │  release-publish    │  git tag vX.Y.Z → git push --tags
   │                     │  gh release create
   │                     │  Update CHANGELOG.md
-  │                     │  Spawn: release-qa-reviewer (parallel)
+  │                     │  Run post-publish QA checks
   └──────────┬──────────┘
              │
              ▼
@@ -377,9 +378,8 @@ User: "/sdd-rotate-phase"
              │
              ▼
   ┌─────────────────────┐
-  │  Snapshot phase     │  Spawn: sdd-snapshot-agent
-  │                     │  Creates specs/phases/phase-XX/
-  │                     │  Writes: plan.md, tasks.md, validation.md, notes.md
+  │  Snapshot phase     │  Create specs/phases/phase-XX/
+  │                     │  Write: plan.md, tasks.md, validation.md, notes.md
   └──────────┬──────────┘
              │
              ▼
@@ -403,23 +403,21 @@ User: "run all Go checks"
          │
          ▼
   ┌───────────────────────────────────────┐
-  │  Spawn parallel subagents             │
+  │  Execute QA checks inline             │
   │                                       │
   │  ┌─────────────────┐                  │
-  │  │  qa-runner-go   │ scope: unit      │
-  │  │  (subagent A)   │ → go test ./...  │
+  │  │  Unit tests     │ → go test ./...  │
   │  └─────────────────┘                  │
   │                                       │
   │  ┌─────────────────┐                  │
-  │  │  qa-runner-go   │ scope: lint      │
-  │  │  (subagent B)   │ → golangci-lint  │
+  │  │  Lint checks    │ → golangci-lint  │
   │  └─────────────────┘                  │
   └───────────────┬───────────────────────┘
                   │  Collect all results
                   ▼
   ┌─────────────────────┐
-  │  Synthesize report  │  Merge structured JSON from each subagent
-  │                     │  Fail-fast if any subagent exits non-zero
+  │  Synthesize report  │  Merge test & lint results inline
+  │                     │  Fail-fast if any check exits non-zero
   │                     │  Return unified QA report to user
   └─────────────────────┘
 ```
@@ -428,23 +426,18 @@ User: "run all Go checks"
 
 ## Skill Interactions
 
-The following summarizes how skills call each other and delegate to personas:
+The following summarizes how the `sdd-workflower` mode orchestrates skills and how skills
+compose inline (skills do **not** delegate to subagents; standalone custom agents in
+`agent_personas/` are invoked independently via `@agent:<name>` or modes and can invoke
+skills via `use_skill`):
 
-| Orchestrating Skill / Mode | Calls / Delegates To | When |
+| Orchestrator / Skill | Calls / Uses | When |
 |---|---|---|
 | `sdd-workflower` mode | `task-implement`, `task-verify`, `task-commit` | Full task pipeline (Phase 1, 2, 3) |
 | `sdd-workflower` mode | `release-prepare`, `release-publish` | Full release pipeline |
-| `release-prepare` | `release-preflight-clean-tree`, `release-preflight-tag-check`, `release-preflight-test-suite` (personas, parallel) | Pre-release preflight checks before drafting notes |
-| `release-prepare` | `release-changelog-validator` (persona) | Validate RELEASE_NOTES.md format |
-| `release-publish` | `release-qa-reviewer` (persona) | Post-publish QA check |
-| `sdd-rotate-phase` | `sdd-validate`, `sdd-snapshot-agent` (persona) | Phase exit validation + snapshot |
-| `sdd-status` | `sdd-status-analyzer` (persona) | Parse tasks.md for progress summary |
-| `go-qa` | `qa-runner-go` (persona) | Parallel unit/lint subagents |
-| `python-qa` | `qa-runner-python` (persona) | Parallel unit/lint/types subagents |
-| `rust-qa` | `qa-runner-rust` (persona) | Parallel unit/clippy subagents |
-| `git-workflows` | `git-workflows-runner` (persona) | Local git-check delegate |
-| `git-workflows` | `gh-workflows-runner` (persona) | Remote GitHub-operations delegate |
-| `quick-commit` | `quick-commit-agent` (persona) | Commit-message generation + push |
+| `sdd-workflower` mode | `agent_personas/*` (optional, standalone) | Mode-level orchestration of isolated checks/preflights |
+| `sdd-rotate-phase` | `sdd-validate` (skill) | Phase exit validation before snapshot |
+| Custom agents (`agent_personas/*`) | `skills/*` via `use_skill` | Independently invoked persona leveraging a focused skill |
 
 ---
 
