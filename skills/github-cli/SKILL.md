@@ -3,7 +3,7 @@ name: github-cli
 description: GitHub CLI (gh) comprehensive reference for repositories, issues, pull requests, Actions, releases, and all GitHub operations from the command line. Use for any GitHub-related request including repositories, pull requests, PRs, issues, GitHub Actions, workflows, releases, branches, commits, forks, clones, merges, github.com URLs, or any mention of GitHub or gh. Handles fetching repo data, creating and updating issues and PRs, managing repositories, triggering workflows, searching GitHub, managing labels and milestones, code reviews, releases, gists, codespaces, organizations, extensions, and all gh CLI operations.
 metadata:
   author: "Product Excellence Office"
-  version: "1.24.0"
+  version: "1.25.0"
   display_name: GitHub CLI
   short_description: GitHub CLI (gh) reference for repositories, PRs, issues, workflows, and all GitHub operations.
   iconName: github

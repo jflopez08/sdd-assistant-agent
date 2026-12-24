@@ -3,7 +3,7 @@ name: sdd-plan-next-phase
 description: Guided workflow for drafting the next phase section in specs/plan.md based on requirements.md, current phase exit status, and deferred tasks. Use whenever a SDD phase is wrapping up and you need to draft the Phase N+1 objectives, deliverables, non-goals, dependencies, and exit criteria. Trigger phrases include "sdd-plan-next-phase", "plan the next phase", "draft phase 5 in plan.md", "what should phase N+1 contain", "help me write the next phase section", "populate tasks for the next phase", "next phase planning", "draft next phase based on requirements", "what goes in the next phase", "write the next phase plan", "plan after phase rotation", or any request to define Phase N+1 content for a SDD project.
 metadata:
   author: "Product Excellence Office"
-  version: "1.24.0"
+  version: "1.25.0"
   display_name: SDD Plan Next Phase
   short_description: Guides you through drafting the next phase section in specs/plan.md by reading current exit status and open requirements.
   iconName: plan
