@@ -62,7 +62,7 @@ task's Validation block pass (Rule C-12).
 | T33-08 | Add two-stage closeout (`--stage phase-branch` / `--stage post-merge`) to `skills/sdd-rotate-phase/` & `sdd-snapshot-agent.md` | C | T33-07 | [x] |
 | T33-09 | Update `modes/sdd-workflower.yaml` and `install.sh` / `install.ps1` (`--clean` retired assets + Phase 32 venv/`$pyExe` fixes) | C | T33-02, T33-05, T33-06, T33-07, T33-08 | [x] |
 | T33-10 | Synchronize `AGENTS.md`, `skills/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` | D | T33-05, T33-09 | [x] |
-| T33-11 | Run full CI suite, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit | E | T33-10 | [ ] |
+| T33-11 | Run full CI suite, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit | E | T33-10 | [x] |
 | T33-12 | Record pre-tag gates `V33-01`–`V33-12` in `specs/phases/phase-33/validation.md` and mitigate `RSK-P33-*` | E | T33-11 | [ ] |
 | T33-13 | Bump `VERSION` to `1.27.0`, sync 20 skills, update `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T33-12 | [ ] |
 | T33-14 | Merge release PR, tag & publish `v1.27.0`, close `V33-13`–`V33-15`, freeze Phase 33 & write `notes.md` | F | T33-13 | [ ] |
@@ -471,7 +471,7 @@ grep -rnE "skills/quick-commit|skills/task-commit|quick-commit-agent\.md" AGENTS
 
 ### T33-11 — Run full CI suite, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Execute the complete automated test, lint, persona, installer, line-count, and immutability verification suite before pre-tag gate sign-off.
 
@@ -497,6 +497,8 @@ git diff --name-status 65811f3 -- specs/phases/phase-01 specs/phases/phase-32 ph
 ```
 
 **Gate:** All CI suites pass, installer dry runs verify 20 skills / 15 personas / 1 rule file + `--clean` removal, line counts pass, and frozen history is untouched (`EC-33-E1`, `EC-33-E2`, `EC-33-E3`, `V33-10`–`V33-12`).
+
+**Task record:** 2026-12-24 — `ci-test.sh all` exit 0 (`20/20`, `15/15`, `21/21`, `11/11`); `ci-lint.sh` exit 0 (`plan.md` `158L`, `tasks.md` `595L`, `git-workflows/SKILL.md` `317L`); `install.sh --dry-run` (`20/15/1`) & `--clean --dry-run` (`7/7` retired flagged); frozen diff vs `65811f3` empty.
 
 ---
 
