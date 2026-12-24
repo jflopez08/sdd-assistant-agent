@@ -4,18 +4,20 @@
 #
 # Checks:
 #   1. SKILL.md exists in the given directory
-#   2. Frontmatter YAML parses cleanly
-#   3. All required metadata fields are present
+#   2. Frontmatter YAML parses cleanly (valid opening/closing --- delimiters)
+#   3. All required metadata fields are present, and any allowed optional fields
+#      (argument-hint, user-invocable, disable-model-invocation) appear strictly
+#      after metadata.example_prompts
 #   4. SKILL.md is ≤ 500 lines
-#   5. references/ subdirectory exists
-#   6. metadata.uses_subagents field is present
-#   7. metadata.uses_subagents is a native YAML boolean (not a quoted string)
-#   8. If uses_subagents: true, references/subagent-guide.md must exist
-#   9. If uses_subagents: false, fail if "## Subagent Delegation" or spawn_subagent appears in the SKILL.md body
-#  10. If references/subagent-guide.md exists, validate canonical opener in every description block
-#  11. SKILL.md body contains "## ⚠️ Mandatory Rules" and "ask_followup_question"
-#  12. If uses_subagents: true, SKILL.md body contains "## Subagent Delegation", "YOU MUST ALWAYS OFFLOAD AND DELEGATE", and "spawn_subagent"
-#  13. Every references/*.md file (unless it contains a standalone "Not applicable" line) has a "^## Contents" heading
+#   5. references/ subdirectory and README.md exist in the skill directory
+#   6. metadata.uses_subagents is NOT present in frontmatter
+#   7. references/subagent-guide.md and references/companion-skills.md do NOT exist
+#   8. SKILL.md body does NOT contain legacy delegation/companion phrases
+#      ("## Subagent Delegation", "## Companion Skills and Agent Personas",
+#      "YOU MUST ALWAYS OFFLOAD AND DELEGATE", or "spawn_subagent")
+#   9. SKILL.md body contains "## ⚠️ Mandatory Rules" and "ask_followup_question"
+#  10. Every non-stub references/*.md file (excluding files containing a standalone
+#      "Not applicable" line) has a "^## Contents" heading
 #
 # Usage:
 #   ./scripts/validate-skill.sh [--dry-run] <skill-directory>
@@ -113,12 +115,23 @@ if [ "${LINE_COUNT}" -gt 500 ]; then
     fail "SKILL.md exceeds 500 lines (${LINE_COUNT} lines)"
 fi
 
-# ─── Check 5: references/ exists ─────────────────────────────────────────────
+# ─── Check 5: references/ subdirectory and README.md exist ──────────────────
 if [ ! -d "${SKILL_DIR}/references" ]; then
     fail "references/ subdirectory not found"
 fi
+if [ ! -f "${SKILL_DIR}/README.md" ]; then
+    fail "README.md not found"
+fi
 
-# ─── Checks 2 & 3: YAML frontmatter valid + required fields ──────────────────
+# ─── Check 7: legacy delegation/companion reference files must NOT exist ─────
+if [ -e "${SKILL_DIR}/references/subagent-guide.md" ]; then
+    fail "forbidden legacy file present: references/subagent-guide.md"
+fi
+if [ -e "${SKILL_DIR}/references/companion-skills.md" ]; then
+    fail "forbidden legacy file present: references/companion-skills.md"
+fi
+
+# ─── Checks 2, 3 & 6: YAML frontmatter valid, required fields, key order ─────
 # Spin up a temporary Python venv for pyyaml (matches ci-validate.sh approach)
 VENV_DIR=$(mktemp -d)
 trap 'rm -rf "${VENV_DIR:-}"' EXIT
@@ -146,6 +159,11 @@ required_fields = [
     'metadata.iconName',
     'metadata.example_prompts',
 ]
+optional_after_example_prompts = {
+    'argument-hint',
+    'user-invocable',
+    'disable-model-invocation',
+}
 
 try:
     with open(filepath, encoding='utf-8') as fh:
@@ -154,7 +172,7 @@ except OSError as e:
     print(f"cannot read file: {e}")
     sys.exit(1)
 
-if not content.startswith('---\n') and content.strip() != '---':
+if not content.startswith(('---\n', '---\r\n')) and content.strip() != '---':
     print("no YAML frontmatter (missing opening --- delimiter)")
     sys.exit(1)
 
@@ -189,23 +207,30 @@ if missing:
     print(f"missing required fields: {', '.join(missing)}")
     sys.exit(1)
 
-# ─── Check 6: uses_subagents field present ────────────────────────────────────
+# ─── Check 3 (ordering): allowed optional metadata fields after example_prompts ─
 metadata = fm.get('metadata', {}) or {}
-if 'uses_subagents' not in metadata:
-    print("missing required field: metadata.uses_subagents")
+if not isinstance(metadata, dict):
+    print("metadata must be a YAML mapping")
     sys.exit(1)
 
-# ─── Check 7: uses_subagents is a native YAML boolean ─────────────────────────
-uses_subagents = metadata['uses_subagents']
-if not isinstance(uses_subagents, bool):
+meta_keys = list(metadata.keys())
+ep_idx = meta_keys.index('example_prompts')
+misplaced = [
+    k for i, k in enumerate(meta_keys)
+    if k in optional_after_example_prompts and i <= ep_idx
+]
+if misplaced:
     print(
-        f"metadata.uses_subagents must be a native YAML boolean (true/false), "
-        f"got {type(uses_subagents).__name__}: {uses_subagents!r}"
+        f"optional metadata field(s) must appear strictly after example_prompts: "
+        f"{', '.join(misplaced)}"
     )
     sys.exit(1)
 
-# Emit the boolean value so the shell can act on it
-print(f"uses_subagents={'true' if uses_subagents else 'false'}")
+# ─── Check 6: metadata.uses_subagents must NOT be present ────────────────────
+if 'uses_subagents' in metadata:
+    print("forbidden legacy field present: metadata.uses_subagents")
+    sys.exit(1)
+
 sys.exit(0)
 PYEOF
 )
@@ -216,93 +241,21 @@ if [ "${YAML_EXIT}" -ne 0 ]; then
     fail "${YAML_RESULT}"
 fi
 
-# Extract the uses_subagents value emitted by Python (last line of output)
-USES_SUBAGENTS=$(echo "${YAML_RESULT}" | grep '^uses_subagents=' | cut -d= -f2)
-
-# ─── Check 8: uses_subagents: true → references/subagent-guide.md must exist ──
-if [ "${USES_SUBAGENTS}" = "true" ] && [ ! -f "${SKILL_DIR}/references/subagent-guide.md" ]; then
-    fail "uses_subagents: true but references/subagent-guide.md not found"
-fi
-
 # Extract SKILL.md body (everything after the closing --- of frontmatter)
 BODY=$(awk 'BEGIN{n=0} /^---$/{n++; if(n==2){found=1; next}} found{print}' "${SKILL_MD}")
 
-# ─── Check 9: uses_subagents: false → forbid delegation section/spawn_subagent ─
-if [ "${USES_SUBAGENTS}" = "false" ]; then
-    if grep -qF "## Subagent Delegation" <<<"${BODY}"; then
-        fail "uses_subagents: false but '## Subagent Delegation' found in SKILL.md body"
+# ─── Check 8: forbid legacy delegation/companion phrases in SKILL.md body ────
+for forbidden in \
+    "## Subagent Delegation" \
+    "## Companion Skills and Agent Personas" \
+    "YOU MUST ALWAYS OFFLOAD AND DELEGATE" \
+    "spawn_subagent"; do
+    if grep -qF -- "${forbidden}" <<<"${BODY}"; then
+        fail "forbidden legacy phrase '${forbidden}' found in SKILL.md body"
     fi
-    if grep -qF "spawn_subagent" <<<"${BODY}"; then
-        fail "uses_subagents: false but 'spawn_subagent' found in SKILL.md body"
-    fi
-fi
+done
 
-# ─── Check 10: opener compliance in subagent-guide.md ────────────────────────
-SUBAGENT_GUIDE="${SKILL_DIR}/references/subagent-guide.md"
-if [ -f "${SUBAGENT_GUIDE}" ]; then
-    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    PERSONAS_DIR="$(cd "${SCRIPT_DIR}/../agent_personas" && pwd)"
-    OPENER_RESULT=""
-    set +e
-    OPENER_RESULT=$(python3 - "${SUBAGENT_GUIDE}" "${PERSONAS_DIR}" <<'OPENER_PYEOF'
-import re, sys, os
-
-filepath     = sys.argv[1]
-personas_dir = sys.argv[2]
-
-content = open(filepath, encoding='utf-8').read()
-
-if re.search(r'^\s*not applicable\s*$', content, re.IGNORECASE | re.MULTILINE):
-    sys.exit(0)
-
-patterns = [
-    r'description:\s*`\s*\n(.*?)(?:`)',
-    r'description\s*=\s*"""\s*\n(.*?)(?:""")',
-]
-
-blocks = []
-for pat in patterns:
-    blocks.extend(re.findall(pat, content, re.DOTALL))
-
-if not blocks:
-    sys.exit(0)
-
-persona_re_bold   = re.compile(r'^\s*\*\*Act as the ([a-z][a-z0-9-]+) agent persona\.\*\*\s*$')
-persona_re_unbold = re.compile(r'^\s*Act as the ([a-z][a-z0-9-]+) agent persona\.\s*$')
-
-fail_lines = []
-for block in blocks:
-    lines = [l for l in block.split('\n') if l.strip()]
-    if not lines:
-        continue
-    first = lines[0]
-    m = persona_re_bold.match(first) or persona_re_unbold.match(first)
-    if not m:
-        fail_lines.append(
-            f'expected opener "Act as the <persona> agent persona." on first '
-            f'non-blank line of spawn_subagent description block, got: "{first.strip()}"'
-        )
-        continue
-    persona = m.group(1)
-    if not os.path.isfile(os.path.join(personas_dir, f'{persona}.md')):
-        fail_lines.append(
-            f'opener references persona "{persona}" but agent_personas/{persona}.md does not exist'
-        )
-
-for line in fail_lines:
-    print(line)
-
-sys.exit(1 if fail_lines else 0)
-OPENER_PYEOF
-)
-    OPENER_EXIT=$?
-    set -e
-    if [ "${OPENER_EXIT}" -ne 0 ]; then
-        fail "subagent-guide.md opener check: ${OPENER_RESULT}"
-    fi
-fi
-
-# ─── Check 11: Mandatory Rules section & ask_followup_question ───────────────
+# ─── Check 9: Mandatory Rules section & ask_followup_question ────────────────
 if ! grep -qF "## ⚠️ Mandatory Rules" <<<"${BODY}"; then
     fail "SKILL.md body missing required '## ⚠️ Mandatory Rules' section"
 fi
@@ -310,20 +263,7 @@ if ! grep -qF "ask_followup_question" <<<"${BODY}"; then
     fail "SKILL.md body missing required 'ask_followup_question' reference"
 fi
 
-# ─── Check 12: uses_subagents: true → delegation contract in body ────────────
-if [ "${USES_SUBAGENTS}" = "true" ]; then
-    if ! grep -qF "## Subagent Delegation" <<<"${BODY}"; then
-        fail "uses_subagents: true but SKILL.md body missing '## Subagent Delegation' section"
-    fi
-    if ! grep -qF "YOU MUST ALWAYS OFFLOAD AND DELEGATE" <<<"${BODY}"; then
-        fail "uses_subagents: true but SKILL.md body missing 'YOU MUST ALWAYS OFFLOAD AND DELEGATE'"
-    fi
-    if ! grep -qF "spawn_subagent" <<<"${BODY}"; then
-        fail "uses_subagents: true but SKILL.md body missing 'spawn_subagent'"
-    fi
-fi
-
-# ─── Check 13: references/*.md must have '## Contents' TOC ──────────────────
+# ─── Check 10: references/*.md must have '## Contents' TOC ──────────────────
 CONTENTS_RESULT=""
 set +e
 CONTENTS_RESULT=$(python3 - "${SKILL_DIR}/references" <<'CONTENTS_PYEOF'
