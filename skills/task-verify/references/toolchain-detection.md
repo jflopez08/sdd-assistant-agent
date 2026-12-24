@@ -119,9 +119,9 @@ execution order:
 | 3        | Python     | pytest / tox is typically fast to invoke           |
 | 4        | Node.js    | npm install side-effects may pollute the workspace |
 
-When multiple toolchains are detected, spawn their test commands as **parallel subagents** (see
-[`parallel-verification.md`](parallel-verification.md)) unless a shared resource (database, port,
-file) would cause contention.
+When multiple toolchains are detected, run each toolchain's test commands independently and
+report per-suite outcomes (see [`parallel-verification.md`](parallel-verification.md)). Avoid
+overlapping runs when a shared resource (database, port, file) would cause contention.
 
 ---
 

@@ -122,8 +122,8 @@ Flaky tests are usually caused by one or more of:
 ## 4. Partial Test Suite Failure
 
 **Symptom:**
-Some test targets pass and others fail. When multiple toolchains or test suites run in parallel,
-one subagent returns exit code 0 while another returns a non-zero code. Example output:
+Some test targets pass and others fail. When multiple toolchains or test suites are executed,
+one suite returns exit code 0 while another returns a non-zero code. Example output:
 
 ```
 ✅ go test ./...        — PASS (47 tests)

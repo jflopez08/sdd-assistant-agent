@@ -8,40 +8,15 @@ remediation actions.
 
 ## Contents
 
-- [Failure Mode 1 — `qa-runner-rust` Persona Missing or Subagent Output Malformed](#failure-mode-1--qa-runner-rust-persona-missing-or-subagent-output-malformed)
-- [Failure Mode 2 — `Cargo.toml` Not Found or Missing Toolchain Components](#failure-mode-2--cargotoml-not-found-or-missing-toolchain-components)
-- [Failure Mode 3 — Clippy Warnings Promoted to Errors Fail CI](#failure-mode-3--clippy-warnings-promoted-to-errors-fail-ci)
-- [Failure Mode 4 — `rustfmt` Formatting Drift or Unstable Config Options](#failure-mode-4--rustfmt-formatting-drift-or-unstable-config-options)
-- [Failure Mode 5 — Undocumented `unsafe` Blocks or Missing Safety Comments](#failure-mode-5--undocumented-unsafe-blocks-or-missing-safety-comments)
+- [Failure Mode 1 — `Cargo.toml` Not Found or Missing Toolchain Components](#failure-mode-1--cargotoml-not-found-or-missing-toolchain-components)
+- [Failure Mode 2 — Clippy Warnings Promoted to Errors Fail CI](#failure-mode-2--clippy-warnings-promoted-to-errors-fail-ci)
+- [Failure Mode 3 — `rustfmt` Formatting Drift or Unstable Config Options](#failure-mode-3--rustfmt-formatting-drift-or-unstable-config-options)
+- [Failure Mode 4 — Undocumented `unsafe` Blocks or Missing Safety Comments](#failure-mode-4--undocumented-unsafe-blocks-or-missing-safety-comments)
 - [See Also](#see-also)
 
 ---
 
-## Failure Mode 1 — `qa-runner-rust` Persona Missing or Subagent Output Malformed
-
-**Symptom**
-
-Delegation fails because `qa-runner-rust.md` is not present in `~/.bob/agents/`, or the spawned
-subagent returns prose instead of the JSON summary specified in
-[`subagent-guide.md`](subagent-guide.md).
-
-**Diagnosis**
-
-1. Verify whether the persona file is installed:
-   ```bash
-   ls -la "$HOME/.bob/agents/qa-runner-rust.md"
-   ```
-2. Check that the returned payload is valid JSON containing the required check statuses and failure details.
-
-**Remediation**
-
-- On malformed or failed output, re-delegate **once** with specific corrections.
-- If the persona is missing or fails twice, run the read-only Rust checks inline (`cargo test`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt -- --check`) with the same rules, and inform the user that delegation did not complete along with the reason.
-- Never make a third delegation attempt.
-
----
-
-## Failure Mode 2 — `Cargo.toml` Not Found or Missing Toolchain Components
+## Failure Mode 1 — `Cargo.toml` Not Found or Missing Toolchain Components
 
 **Symptom**
 
@@ -68,7 +43,7 @@ fails with `no such command: clippy` or `component 'rustfmt' is not installed`.
 
 ---
 
-## Failure Mode 3 — Clippy Warnings Promoted to Errors Fail CI
+## Failure Mode 2 — Clippy Warnings Promoted to Errors Fail CI
 
 **Symptom**
 
@@ -95,7 +70,7 @@ correctness lints are promoted to errors.
 
 ---
 
-## Failure Mode 4 — `rustfmt` Formatting Drift or Unstable Config Options
+## Failure Mode 3 — `rustfmt` Formatting Drift or Unstable Config Options
 
 **Symptom**
 
@@ -121,7 +96,7 @@ options inside `rustfmt.toml` on the stable toolchain.
 
 ---
 
-## Failure Mode 5 — Undocumented `unsafe` Blocks or Missing Safety Comments
+## Failure Mode 4 — Undocumented `unsafe` Blocks or Missing Safety Comments
 
 **Symptom**
 
@@ -149,8 +124,6 @@ Unsafe-code audit flags `unsafe {` blocks lacking `// SAFETY:` invariant comment
 
 ## See Also
 
-- [`companion-skills.md`](companion-skills.md) — skills to invoke alongside `rust-qa`
-- [`subagent-guide.md`](subagent-guide.md) — `qa-runner-rust` call pattern, schema, and fallback rules
 - [`testing-patterns.md`](testing-patterns.md) — unit, integration, async, doc test, and `proptest` patterns
 - [`linting-config.md`](linting-config.md) — annotated `clippy.toml` and `rustfmt.toml` reference
 - [`unsafe-guidelines.md`](unsafe-guidelines.md) — `unsafe` invariants and safety-comment rules

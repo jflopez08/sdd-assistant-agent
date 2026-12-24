@@ -51,7 +51,7 @@ Normal response:
 2. **Read project docs** — `specs/tasks.md` and `specs/plan.md` for completed workstreams
 3. **Read the current version** — `VERSION` file or `git describe --tags`
 4. **Propose the version bump** — MAJOR / MINOR / PATCH per semver rules; waits for confirmation
-5. **Draft release notes** — writes `release-notes/RELEASE_NOTES.md` in Keep a Changelog format; validates with `release-changelog-validator` subagent
+5. **Draft release notes** — writes `release-notes/RELEASE_NOTES.md` in Keep a Changelog format and validates it inline (`./scripts/validate-changelog.sh`)
 6. **Update version source** — `VERSION` file (and `package.json` / `pyproject.toml` if applicable)
 7. **Sync skill metadata** — runs `scripts/sync-skill-versions.sh` (skill-repo only)
 8. **Hand off** — instructs user to run `/release-publish <VERSION>`
@@ -64,16 +64,6 @@ Normal response:
 | git-workflows | Version bump commit conventions and tag naming |
 | github-cli | Open a pre-release PR or check CI status before tagging |
 | sdd-rotate-phase | When this release concludes an SDD phase boundary |
-
-## Subagent usage
-
-`release-prepare` can spawn subagents for two tasks:
-
-- **Parallel document reads** — `specs/tasks.md` and `specs/plan.md` can be read concurrently
-  via parallel `spawn_subagent` calls on large projects.
-- **Changelog validation** — spawns `release-changelog-validator` to check `RELEASE_NOTES.md`
-  format before handing off. If the subagent returns FAIL, fixes are applied and the validator
-  is re-spawned before proceeding.
 
 ## See also
 

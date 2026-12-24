@@ -10,9 +10,8 @@ remediation actions for each.
 
 - [Failure Mode 1 — Missing `release-notes/RELEASE_NOTES.md` Prerequisite](#failure-mode-1--missing-release-notesrelease_notesmd-prerequisite)
 - [Failure Mode 2 — Dirty Working Tree or Existing Release Tag](#failure-mode-2--dirty-working-tree-or-existing-release-tag)
-- [Failure Mode 3 — Preflight Subagent Persona Missing or Output Malformed](#failure-mode-3--preflight-subagent-persona-missing-or-output-malformed)
-- [Failure Mode 4 — `scripts/build-release.sh` Exits Non-Zero or `gh release create` Fails](#failure-mode-4--scriptsbuild-releasesh-exits-non-zero-or-gh-release-create-fails)
-- [Failure Mode 5 — Installer Archive Naming Mismatch or `cleanup.sh` Failure](#failure-mode-5--installer-archive-naming-mismatch-or-cleanupsh-failure)
+- [Failure Mode 3 — `scripts/build-release.sh` Exits Non-Zero or `gh release create` Fails](#failure-mode-3--scriptsbuild-releasesh-exits-non-zero-or-gh-release-create-fails)
+- [Failure Mode 4 — Installer Archive Naming Mismatch or `cleanup.sh` Failure](#failure-mode-4--installer-archive-naming-mismatch-or-cleanupsh-failure)
 - [See Also](#see-also)
 
 ---
@@ -69,33 +68,7 @@ Preflight reports uncommitted changes from `git status --short`, or the target t
 
 ---
 
-## Failure Mode 3 — Preflight Subagent Persona Missing or Output Malformed
-
-**Symptom**
-
-Path B parallel preflight fails because one or more personas (`release-preflight-clean-tree`,
-`release-preflight-tag-check`, `release-preflight-test-suite`) are missing from
-`~/.bob/agents/`, or returned malformed output lacking exit code and exact output.
-
-**Diagnosis**
-
-1. Check installation of all three personas:
-   ```bash
-   ls -la "$HOME/.bob/agents/release-preflight-clean-tree.md" \
-          "$HOME/.bob/agents/release-preflight-tag-check.md" \
-          "$HOME/.bob/agents/release-preflight-test-suite.md"
-   ```
-2. Review which specific preflight check failed or returned an incomplete contract against [`subagent-guide.md`](subagent-guide.md).
-
-**Remediation**
-
-- On malformed or failed output, re-delegate **once** for the affected check with specific corrections.
-- If a persona is missing or fails twice, run only that check inline applying the exact same read-only rules, and report to the user that delegation did not complete along with the reason.
-- Never make a third delegation attempt, and never skip the confirmation gate in Step A2 or Step B3.
-
----
-
-## Failure Mode 4 — `scripts/build-release.sh` Exits Non-Zero or `gh release create` Fails
+## Failure Mode 3 — `scripts/build-release.sh` Exits Non-Zero or `gh release create` Fails
 
 **Symptom**
 
@@ -126,7 +99,7 @@ fails with authentication, permissions, missing `gh`, or missing asset errors.
 
 ---
 
-## Failure Mode 5 — Installer Archive Naming Mismatch or `cleanup.sh` Failure
+## Failure Mode 4 — Installer Archive Naming Mismatch or `cleanup.sh` Failure
 
 **Symptom**
 
@@ -156,7 +129,5 @@ Root `install.sh` / `install.ps1` cannot find expected release archives or `SHA2
 
 ## See Also
 
-- [`companion-skills.md`](companion-skills.md) — skills to invoke alongside `release-publish`
 - [`script-reference.md`](script-reference.md) — execution path decision tree and per-script interfaces
 - [`install-script-guide.md`](install-script-guide.md) — installer patterns and archive naming conventions
-- [`subagent-guide.md`](subagent-guide.md) — parallel preflight persona contracts and fallback rules

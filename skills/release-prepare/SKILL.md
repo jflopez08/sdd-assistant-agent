@@ -13,7 +13,6 @@ metadata:
     - "Draft release notes for everything since v1.8.0"
     - "We finished a workstream, time to tag a release"
     - "What's changed since the last tag?"
-  uses_subagents: true
 ---
 
 # Release Prepare
@@ -39,14 +38,13 @@ For common failure modes and remediation, see [`references/troubleshooting.md`](
 
 - Commands run at the repository root inside an initialized Git repository.
 - Release notes are written to `release-notes/RELEASE_NOTES.md` in Keep a Changelog format.
-- Format validation is delegated to `release-changelog-validator` via `spawn_subagent`.
+- Format validation runs inline using `./scripts/validate-changelog.sh` (or direct checklist verification if the script is absent).
 
 ## ⚠️ Mandatory Rules
 
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| **YOU MUST ALWAYS OFFLOAD AND DELEGATE RELEASE NOTES FORMAT VALIDATION TO SUBAGENTS THROUGH THE `spawn_subagent` TOOL, using the `release-changelog-validator` agent persona, as a NON-NEGOTIABLE requirement.** | **NEVER do the release notes format validation inline on the parent thread when input is valid and the persona is available. Never bypass `spawn_subagent`.** |
 | Never advance to Step 6 with unresolved `RELEASE_NOTES.md` format errors or duplicate version headings. | Do not skip validation or ignore a `FAIL` result. |
 | Never update `VERSION` or hand off to `release-publish` before confirming the proposed version bump with the user. | Do not assume a SemVer bump without explicit user approval. |
 
@@ -120,11 +118,6 @@ Read `specs/tasks.md` and `specs/plan.md` (first 80 lines each is usually suffic
 
 If neither file exists at `specs/`, try `docs/tasks.md` and `docs/plan.md` (legacy layout).
 If no SDD docs exist at all, derive the scope from the git log only.
-
-### Optional: Parallelize Document Reads
-
-For large docs or slow filesystems, spawn subagents to read `specs/tasks.md` and `specs/plan.md`
-in parallel, then combine results.
 
 ## Step 3 — Read the Current Version
 
@@ -228,22 +221,17 @@ new version. Use today's date. Populate bullets from git log commits and `specs/
 Refer to [`references/changelog-format.md`](references/changelog-format.md) for the full
 rules, conforming/non-conforming examples, and the quick-validation checklist.
 
-**Before running `release-publish`, validate the file using the `release-changelog-validator`
-subagent.** See [`references/subagent-guide.md`](references/subagent-guide.md) for the full
-call pattern, output schema, and failure modes.
-
-If the subagent returns **PASS**: continue to Step 6.
-If the subagent returns **FAIL**: fix each reported error, then re-spawn to confirm before
-proceeding. Do not advance to Step 6 with unresolved format errors.
-
-Alternatively, the validation script can be run directly:
+**Before running `release-publish`, validate `release-notes/RELEASE_NOTES.md` inline:**
 
 ```bash
 ./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md
 ```
 
-This script exits non-zero if the heading is malformed or the version already exists in
-`CHANGELOG.md`. Fix any reported issues before proceeding.
+This script exits non-zero if the heading is malformed, a section heading is invalid, or the
+version already exists in `CHANGELOG.md`. If `./scripts/validate-changelog.sh` is absent, verify
+every rule in the [`references/changelog-format.md`](references/changelog-format.md) checklist
+and confirm `## [v<VERSION>]` does not already appear in `CHANGELOG.md`. Fix any reported issues
+and re-validate before continuing to Step 6.
 
 ### Example RELEASE_NOTES.md
 
@@ -335,69 +323,10 @@ Print the proposed version prominently so it is easy to copy.
 |--------|-------------|
 | Produces | Approved `release-notes/RELEASE_NOTES.md`, updated `VERSION`, and synced metadata |
 | Next skill | release-publish |
-| Hand-off condition | User approved the version bump and `release-changelog-validator` returned `PASS` |
+| Hand-off condition | User approved the version bump and `release-notes/RELEASE_NOTES.md` passed validation |
 
 ## References
 
 - [Script Reference](references/script-reference.md) — interfaces, env vars, and exit codes for every script in `scripts/`
 - [Project Detection Guide](references/project-detection.md) — detection algorithm and adaptation table
 - [CHANGELOG Format](references/changelog-format.md) — version heading, section headings, blank-line rules
-- [Subagent Guide](references/subagent-guide.md) — when and how to spawn `release-changelog-validator`; output schema and failure modes
-
-## Subagent Delegation
-
-`uses_subagents` is `true`. Subagent delegation is a **STRICT, NON-NEGOTIABLE MANDATORY RULE**,
-on equal footing with the mandatory use of `ask_followup_question`.
-
-**This skill MUST ALWAYS OFFLOAD AND DELEGATE RELEASE NOTES FORMAT VALIDATION TO SUBAGENTS
-THROUGH THE `spawn_subagent` TOOL.** Run one persona run per release notes validation using
-the `release-changelog-validator` agent persona. The call pattern, variables, and failure
-handling are in [`references/subagent-guide.md`](references/subagent-guide.md).
-
-Doing the release notes format validation inline on the parent thread is strictly prohibited
-when the input is valid and the persona is available. The parent thread only detects project
-type, reads git log and SDD docs, asks questions with `ask_followup_question`, drafts
-`release-notes/RELEASE_NOTES.md`, spawns subagents, verifies results, and hands off to
-`release-publish`.
-
-```text
-spawn_subagent(name: "general", description:
-  Act as the release-changelog-validator agent persona.
-  Validate release-notes/RELEASE_NOTES.md against release-prepare/references/changelog-format.md.
-  Verify the version heading does not already appear in CHANGELOG.md.
-  Return PASS if valid and unique, or FAIL: followed by specific issues.)
-```
-
-Check that `release-changelog-validator.md` exists in `~/.bob/agents/` before the spawn.
-Verify each returned result against the output contract (`PASS` or `FAIL: ...`) before using
-it. On a failed check, re-delegate once with the specific corrections. The only permitted
-inline execution is the failure fallback. It applies when the persona is not installed, or
-when a subagent failed or returned a malformed result twice. In that case, run
-`./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md` inline with the
-same rules and checks, and tell the user that delegation did not complete, with the reason.
-Never make a third attempt.
-
----
-
-## Companion Skills and Agent Personas
-
-Use these skills and agent personas alongside `release-prepare` throughout the release preparation workflow. For comprehensive details, see [`references/companion-skills.md`](references/companion-skills.md) and [`references/subagent-guide.md`](references/subagent-guide.md).
-
-### Companion Skills
-
-| Skill | When to invoke |
-|-------|---------------|
-| release-publish | After `RELEASE_NOTES.md` is approved — tag, build, and publish the release |
-| git-workflows | Version bump commit conventions and tag naming before cutting the release |
-| github-cli | Open a pre-release PR or check CI status before tagging |
-| sdd-rotate-phase | When this release concludes an SDD phase boundary |
-
-### Delegatable Agent Personas
-
-One agent persona can be spawned via `spawn_subagent` to offload RELEASE_NOTES.md validation: `release-changelog-validator` (validates the changelog format, checks for conforming version headings and section names, and exits non-zero on any format error).
-
-For detailed call patterns, output schema, and failure modes, see [`references/subagent-guide.md`](references/subagent-guide.md).
-
-### Subagent Usage Patterns
-
-For invocation examples covering parallel `specs/tasks.md` + `specs/plan.md` reads and changelog validation, see [`references/subagent-guide.md`](references/subagent-guide.md).

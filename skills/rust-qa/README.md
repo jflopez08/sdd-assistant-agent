@@ -7,8 +7,7 @@ Comprehensive Rust quality assurance covering testing, linting, and code quality
 Provides complete guidance for Rust quality assurance including testing with `cargo test`, linting
 with `clippy`, type checking with `rustc`, and formatting with `rustfmt`. Covers unit tests,
 integration tests, doc tests, benchmarks, property-based testing with `proptest`, and CI/CD
-integration. Also serves as the knowledge source for the `qa-runner-rust` agent persona, which
-`task-verify` spawns to run Rust quality checks headlessly in parallel.
+integration.
 
 ## How to invoke
 
@@ -100,20 +99,6 @@ Normal response:
 | task-verify | Run the full test suite and task-specific verification commands after implementation |
 | git-workflows | Conventional commit conventions for test-fix commits |
 | github-cli | Check CI status for Rust test and lint pipelines after pushing |
-
-## Subagent usage
-
-`rust-qa` runs inline in the main context. It does not spawn subagents itself.
-
-It is the **knowledge source** for the `qa-runner-rust` agent persona, which `task-verify`
-(and similar orchestrating skills) spawns via `spawn_subagent` to run Rust quality checks
-headlessly when the project has independent test targets. Typical parallel dispatch:
-
-- Subagent 1: `cargo test`
-- Subagent 2: `cargo clippy --all-targets -- -D warnings`
-- Subagent 3: `cargo fmt -- --check`
-
-All three run concurrently; results are collected before continuing; fail-fast on any non-zero exit.
 
 ## See also
 

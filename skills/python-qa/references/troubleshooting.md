@@ -7,40 +7,15 @@ formatting checks through the `python-qa` skill, with diagnostic steps and remed
 
 ## Contents
 
-- [Failure Mode 1 — `qa-runner-python` Persona Missing or Subagent Output Malformed](#failure-mode-1--qa-runner-python-persona-missing-or-subagent-output-malformed)
-- [Failure Mode 2 — Wrong Virtual Environment or Missing QA Tools](#failure-mode-2--wrong-virtual-environment-or-missing-qa-tools)
-- [Failure Mode 3 — `pytest` Import Errors or `ModuleNotFoundError`](#failure-mode-3--pytest-import-errors-or-modulenotfounderror)
-- [Failure Mode 4 — `ruff` Config Conflicts or Formatting Drift](#failure-mode-4--ruff-config-conflicts-or-formatting-drift)
-- [Failure Mode 5 — `mypy` or `pyright` Reports Missing Stubs or Strictness Errors](#failure-mode-5--mypy-or-pyright-reports-missing-stubs-or-strictness-errors)
+- [Failure Mode 1 — Wrong Virtual Environment or Missing QA Tools](#failure-mode-1--wrong-virtual-environment-or-missing-qa-tools)
+- [Failure Mode 2 — `pytest` Import Errors or `ModuleNotFoundError`](#failure-mode-2--pytest-import-errors-or-modulenotfounderror)
+- [Failure Mode 3 — `ruff` Config Conflicts or Formatting Drift](#failure-mode-3--ruff-config-conflicts-or-formatting-drift)
+- [Failure Mode 4 — `mypy` or `pyright` Reports Missing Stubs or Strictness Errors](#failure-mode-4--mypy-or-pyright-reports-missing-stubs-or-strictness-errors)
 - [See Also](#see-also)
 
 ---
 
-## Failure Mode 1 — `qa-runner-python` Persona Missing or Subagent Output Malformed
-
-**Symptom**
-
-Delegation fails because `qa-runner-python.md` is absent from `~/.bob/agents/`, or the spawned
-subagent returns prose instead of the JSON contract documented in
-[`subagent-guide.md`](subagent-guide.md).
-
-**Diagnosis**
-
-1. Verify the persona file exists:
-   ```bash
-   ls -la "$HOME/.bob/agents/qa-runner-python.md"
-   ```
-2. Validate that the returned message parses as JSON and includes the required status and per-check fields.
-
-**Remediation**
-
-- On malformed or failed output, re-delegate **once** with the specific schema corrections.
-- If the persona is missing or the second attempt also fails, run the read-only QA checks inline with the same rules (`pytest`, `ruff check`, `ruff format --check`, `mypy`/`pyright`) and tell the user that delegation did not complete along with the reason.
-- Never make a third delegation attempt.
-
----
-
-## Failure Mode 2 — Wrong Virtual Environment or Missing QA Tools
+## Failure Mode 1 — Wrong Virtual Environment or Missing QA Tools
 
 **Symptom**
 
@@ -66,7 +41,7 @@ Python without project dependencies installed.
 
 ---
 
-## Failure Mode 3 — `pytest` Import Errors or `ModuleNotFoundError`
+## Failure Mode 2 — `pytest` Import Errors or `ModuleNotFoundError`
 
 **Symptom**
 
@@ -93,7 +68,7 @@ Test collection fails with `ModuleNotFoundError: No module named 'src_pkg'` or
 
 ---
 
-## Failure Mode 4 — `ruff` Config Conflicts or Formatting Drift
+## Failure Mode 3 — `ruff` Config Conflicts or Formatting Drift
 
 **Symptom**
 
@@ -120,7 +95,7 @@ Test collection fails with `ModuleNotFoundError: No module named 'src_pkg'` or
 
 ---
 
-## Failure Mode 5 — `mypy` or `pyright` Reports Missing Stubs or Strictness Errors
+## Failure Mode 4 — `mypy` or `pyright` Reports Missing Stubs or Strictness Errors
 
 **Symptom**
 
@@ -148,8 +123,6 @@ or `pyright` reports dozens of errors on untyped third-party dependencies.
 
 ## See Also
 
-- [`companion-skills.md`](companion-skills.md) — skills to invoke alongside `python-qa`
-- [`subagent-guide.md`](subagent-guide.md) — `qa-runner-python` call pattern, schema, and fallback rules
 - [`testing-patterns.md`](testing-patterns.md) — parametrize, fixtures, async, and snapshot patterns
 - [`linting-config.md`](linting-config.md) — full `ruff.toml` and `mypy.ini` guidance
 - [`type-annotation-guide.md`](type-annotation-guide.md) — `Protocol`, `TypeVar`, and typing patterns

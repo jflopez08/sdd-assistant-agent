@@ -67,10 +67,10 @@ Never hard-code or guess the release date; use the command output directly.
   whether to replace it, revise it for the new version, or abort.
 - **Duplicate version check:** Confirm the target heading `## [vX.Y.Z]` does not already exist in
   `CHANGELOG.md` before proceeding past Step 5.
-- **Validation gate:** Validate the written file via `release-changelog-validator` (see
-  [`subagent-guide.md`](subagent-guide.md)), or run the fallback
-  `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md` when delegation
-  cannot complete. Do not advance to Step 6 on a `FAIL` result.
+- **Validation gate:** Validate the written file inline with
+  `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md` (or verify every
+  rule in [`changelog-format.md`](changelog-format.md) if the script is absent). Do not advance
+  to Step 6 on a `FAIL` result.
 - **Preservation:** Do not delete `release-notes/RELEASE_NOTES.md` during `release-prepare`; it
   must remain intact for `release-publish` and `scripts/cleanup.sh`.
 
@@ -129,7 +129,7 @@ git check-ignore -q "release-notes/RELEASE_NOTES.md" && echo ignored || echo not
 After writing and validating `release-notes/RELEASE_NOTES.md`, report:
 
 - the saved path (`release-notes/RELEASE_NOTES.md`) and target version heading (`## [vX.Y.Z] - YYYY-MM-DD`);
-- the `release-changelog-validator` result (`PASS`, or fallback validation outcome and reason);
+- the changelog validation result (`PASS` or `FAIL`, with any errors reported);
 - the `PROJECT_TYPE`, updated version sources (`VERSION`, manifests, synced `SKILL.md` metadata if
   `skill-repo`), and whether `scripts/release.sh` is present;
 - the `git check-ignore` reminder for ephemeral `release-notes/RELEASE_NOTES.md`, when applicable.

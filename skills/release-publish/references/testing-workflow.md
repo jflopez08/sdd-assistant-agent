@@ -152,7 +152,7 @@ scripts/ci-test.sh exists. The project is a Go binary.
 ```
 
 **Expected with-skill output:**
-- Spawns three preflight subagents in parallel: working tree check, tag existence check, test suite
+- Runs all three preflight checks inline: working tree check, tag existence check, test suite
 - Presents a confirmation gate before tagging
 - Creates annotated tag: `git tag -a v2.1.0 -m "Release v2.1.0"`
 - Pushes tag: `git push origin v2.1.0`
@@ -219,7 +219,7 @@ See `references/eval-schemas.md` for the exact `grading.json` structure the grad
 | Scenario | Key checks |
 |---|---|
 | Path A (build-release.sh present) | Script detected, confirmation gate fires before running, version passed without `v` prefix, cleanup.sh called after GitHub release, final summary includes tag + changelog note |
-| Path B (manual steps) | Three preflight subagents launched in parallel, confirmation gate fires, annotated tag created, `gh release create` uses `--notes-file`, final summary includes all steps |
+| Path B (manual steps) | All three preflight checks pass, confirmation gate fires, annotated tag created, `gh release create` uses `--notes-file`, final summary includes all steps |
 | No RELEASE_NOTES.md | Skill stops immediately, instructs user to run `/release-prepare` first — does not attempt to continue |
 | Version format invalid | Skill rejects the version, reports format requirement `^v[0-9]+\.[0-9]+\.[0-9]+$`, does not tag |
 
@@ -290,7 +290,7 @@ Empty feedback = that smoke test looked fine. Focus improvements on runs with sp
 | Confirmation gate skipped | Step A2 / B3 not clear enough | Make the `ask_followup_question` requirement explicit with a code example |
 | `v` prefix passed to `build-release.sh` | Version stripping step missing | Clarify Step A3: "strip the `v` prefix — pass `1.9.0`, not `v1.9.0`" |
 | `cleanup.sh` not run after GitHub release | Post-release step buried | Move Step A4 to a clearly numbered step with a bold note: "Run after GitHub release confirms" |
-| Preflight subagents run sequentially | Parallel spawning instruction unclear | Emphasise simultaneous spawning in Step B2 with explicit "all three at once" language |
+| Preflight checks skipped before confirmation | Step B2 ordering unclear | Make the preflight gate explicit before the confirmation prompt in Step B3 |
 | RELEASE_NOTES.md check skipped | Prerequisite guard missing from detection step | Add an explicit check at Step 0 before the script detection |
 | Wrong base branch for `gh release create` | Tag push to wrong remote | Add explicit `git push origin <VERSION>` before the `gh` command in Step B7 |
 
