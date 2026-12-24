@@ -4093,7 +4093,7 @@ Support both per-task PRs (default) and **branch-per-phase execution** across th
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T33-01)
-- [ ] `rules/sdd-rules.md` and `specs/constitution.md` authorize branch-per-phase, `--base`, and `--strategy` (T33-02, T33-03)
+- [x] `rules/sdd-rules.md` and `specs/constitution.md` authorize branch-per-phase, `--base`, and `--strategy` (T33-02, T33-03)
 - [ ] `skills/git-workflows/` implements `--no-pr`, `--base <branch>`, and `phase/<NN>-*` support (T33-04)
 - [ ] `skills/task-merge/` implements `--base <branch>`, `--strategy rebase|squash|merge`, and phase-PR verification (T33-06)
 
@@ -4174,7 +4174,7 @@ Codify **six mandatory branch-per-phase conflict-avoidance guardrails** across `
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T33-01)
-- [ ] All 6 guardrails codified across `rules/sdd-rules.md` and `specs/constitution.md` (T33-02, T33-03)
+- [x] All 6 guardrails codified across `rules/sdd-rules.md` and `specs/constitution.md` (T33-02, T33-03)
 - [ ] `git worktree` recipes and periodic sync guidance added to `skills/git-workflows/` (T33-04)
 - [ ] Guardrails added to `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status`, and `task-merge` (T33-06, T33-07)
 
@@ -4216,7 +4216,7 @@ Consolidate all four numbered rule files into a **single canonical `rules/sdd-ru
 
 - [x] Decision recorded in specs/decisions.md (T33-01)
 - [x] `rules/sdd-rules.md` created with all `C-*`/`S-*`/`T-*`/`D-*` IDs preserved; 4 numbered files deleted; `rules/AGENTS.md` updated (T33-02)
-- [ ] `specs/constitution.md` §2.5 amended to codify single `rules/sdd-rules.md` (T33-03)
+- [x] `specs/constitution.md` §2.5 amended to codify single `rules/sdd-rules.md` (T33-03)
 - [ ] `modes/sdd-workflower.yaml` and `install.sh`/`install.ps1` `--clean` updated for `sdd-rules.md` and retired file cleanup (T33-09)
 
 ---

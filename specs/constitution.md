@@ -1,6 +1,6 @@
 # sdd-workflower Agent for Bob — Project Constitution
 
-**Version:** 1.17 (Phase 32 — v1.26.0)
+**Version:** 1.18 (Phase 33 — v1.27.0)
 **Applies to:** All contributors, agents, and automated tooling working in this repository.
 
 ---
@@ -117,7 +117,7 @@ per-skill exemptions per `DEC-P31-01` and `DEC-P31-03`; enforced by
 - **Skill `README.md`:** Every skill directory must include a human-facing `README.md`.
 - **`references/` `## Contents` TOC:** Every non-stub `references/*.md` file must include a
   valid `## Contents` heading (standalone `Not applicable` stub files are excluded).
-- **Subagent-free contract (uniform across all 22 skills; zero exemptions):**
+- **Subagent-free contract (uniform across all 20 skills; zero exemptions):**
   - The following are **forbidden** in every skill directory:
     1. `metadata.uses_subagents` in `SKILL.md` frontmatter.
     2. `references/subagent-guide.md` and `references/companion-skills.md`.
@@ -155,10 +155,13 @@ release-publish/SKILL.md  →  scripts/sync-skill-versions.sh  →  VERSION
 8-skill SDD lifecycle     →  specs/phases/phase-<NN>/ layout (§2.6)
   (sdd-constitution, sdd-requirements, sdd-plan, sdd-tasks, sdd-validation,
    sdd-governance, sdd-status, sdd-rotate-phase — docs/workflow conventions only)
+git-workflows/SKILL.md    →  unified Git commit, PR, branch-per-phase, sync & worktree
+                             workflows (absorbed quick-commit and task-commit in
+                             Phase 33, DEC-P33-05)
 ```
 
-No other cross-skill hard dependencies are permitted. Soft references (documentation links
-to sibling skills) are allowed.
+Across all **20 active skills**, no other cross-skill hard dependencies are permitted. Soft
+references (documentation links to sibling skills) are allowed.
 
 ### 2.3 Module Boundaries
 
@@ -177,53 +180,47 @@ to sibling skills) are allowed.
 
 ### 2.5 Rule File Naming Convention
 
-Rule files in `rules/` use a zero-padded two-digit numeric prefix to enforce explicit load order.
+All normative repository rules live in a **single consolidated file**: `rules/sdd-rules.md`
+(`DEC-P33-04`). The four legacy numbered rule files (`01-critical.md`, `02-code-style.md`,
+`03-testing.md`, and `04-documentation.md`) were retired in v1.27.0 and removed from `rules/`.
 
-#### Format
+#### File & Section Layout
 
-```
-rules/<NN>-<slug>.md
-```
+`rules/` contains exactly two files: `sdd-rules.md` and `AGENTS.md`. Inside `rules/sdd-rules.md`,
+rules are organized into four ordered sections with preserved ID prefixes:
 
-- `<NN>` — zero-padded two-digit integer (e.g. `01`, `02`, `10`).
-- `<slug>` — lowercase kebab-case descriptive name (e.g. `critical`, `code-style`).
+1. **Critical Rules (Highest Precedence)** — `C-00`–`C-19`
+2. **Code Style Rules** — `S-01`–`S-33`
+3. **Testing Rules** — `T-01`–`T-15`
+4. **Documentation & Process Rules** — `D-01`–`D-23`
 
-Examples: `01-critical.md`, `02-code-style.md`, `03-testing.md`, `04-documentation.md`.
+The `modes/sdd-workflower.yaml` operating rule that tells Bob which rule file to read must
+reference `rules/sdd-rules.md` directly.
 
-The `modes/sdd-workflower.yaml` operating rule that tells Bob which rule files to read must
-reference these full numbered filenames (corrected in v1.22.2).
+#### Intra-File Precedence
 
-#### Load Order
+Rule `C-00` encodes intra-file section precedence: **Critical Rules (`C-*`) always override
+Code Style (`S-*`), Testing (`T-*`), and Documentation & Process (`D-*`) rules** when a conflict
+arises. Agents and tooling must honor this section order when evaluating rules.
 
-Files are loaded in ascending numeric order. A lower prefix number means higher precedence:
-`01-critical.md` is always loaded before `02-code-style.md`, which is loaded before
-`03-testing.md`, and so on. Agents and tooling must process rule files in this sorted prefix
-order.
+#### Rule-ID Maintenance Policy
 
-#### Inserting New Rule Files
+- **Preserve existing IDs:** Do not renumber existing rule IDs (`C-*`, `S-*`, `T-*`, `D-*`);
+  historical specs, frozen phases, and skill references cite them directly.
+- **Adding new rules:** Append the next unused integer within the matching section prefix and
+  register structural changes in `rules/AGENTS.md` and `docs/ARCHITECTURE.md` (when applicable).
+- **Breaking edits / renumbering:** Removing or renumbering an already-published rule ID is a
+  breaking change and requires:
+  1. A dedicated task in `specs/phases/phase-<NN>/tasks.md` for the change.
+  2. A companion task to update all references across the repository (`modes/`, install scripts,
+     `docs/ARCHITECTURE.md`, `README.md`, skills, and constitution examples).
+  3. A `MAJOR` version bump if the change alters the precedence or meaning of published rules.
 
-When adding a new rule file, choose the next available unused prefix integer (append to the
-sequence). Inserting a file in the middle of an existing range is allowed only if the
-surrounding files are also renumbered to maintain a gap-free sequence — see Renumbering below.
-New rule files must be registered in `docs/ARCHITECTURE.md` rule files table.
+#### Validation & Upgrade Cleanup
 
-#### Renumbering Compatibility
-
-Renumbering existing rule files (i.e., changing a prefix from `02` to `03`) is a breaking change
-because any Bob mode YAML, install script, or external reference that names a rule file by its
-full filename will break. Renumbering requires:
-
-1. A dedicated task in `specs/tasks.md` for the rename.
-2. A companion task to update all references across the repository (modes, install scripts,
-   `docs/ARCHITECTURE.md`, `README.md`, constitution examples).
-3. A `MAJOR` version bump if renumbering changes the order of already-published rule files.
-
-#### CI Validation
-
-Every file in `rules/` must match the `^[0-9]{2}-[a-z][a-z0-9-]*\.md$` pattern. Enforcement
-via `scripts/ci-validate.sh` is planned; until that gate is implemented, contributors must verify
-the pattern manually before committing. Add new rule files only after confirming they match the
-pattern above.
+CI and maintainers verify that `rules/` contains `sdd-rules.md` (with no stray numbered
+`[0-9]{2}-*.md` files). `install.sh --clean` and `install.ps1 -Clean` remove the four retired
+numbered rule files from pre-v1.27.0 user installs to prevent duplicate rule loading.
 
 ### 2.4 Architecture Documentation Maintenance
 
@@ -252,10 +249,35 @@ across directories:
   blocks focused; split overly large phases into two sequential phases rather than exceeding
   the 1,000-line ceiling.
 - **Deterministic phase resolution:** Phase-aware skills resolve the target phase directory
-  in priority order: (1) explicit `--phase <NN>` or task-ID prefix (`T<N>-XX` → `phase-<NN>`),
-  (2) scanning `specs/phases/phase-*/tasks.md` (or `plan.md`) for `Status: 🔵 Active` /
-  `🔵 In Progress`, (3) legacy fallback to root `specs/tasks.md` when no active phase directory
-  exists.
+  in priority order:
+  1. **Step 1 (Explicit argument):** explicit `--phase <NN>`, task-ID prefix (`T<N>-XX`), or
+     gate-ID prefix (`V<N>-XX`) → `specs/phases/phase-<NN>/`.
+  2. **Step 1.5 (Branch-name phase inference, `DEC-P33-02`):** when no explicit `--phase <NN>`,
+     task-ID, or gate-ID is supplied, inspect `git branch --show-current`; if it matches
+     `^(feature/)?phase-?0*([0-9]+)`, zero-pad the captured number and resolve
+     `specs/phases/phase-<NN>/` automatically before falling back to Step 2.
+  3. **Step 2 (Active status header scan):** scan `specs/phases/phase-*/tasks.md` (or
+     `plan.md`) for `Status: 🔵 Active` / `🔵 In Progress`. Multiple concurrent `Status: 🔵 Active`
+     phase branches are permitted when disambiguated by Step 1 or Step 1.5; if Step 2 itself
+     finds multiple ambiguous matches, halt and ask via `ask_followup_question`.
+  4. **Step 3 (Legacy fallback):** fall back to root `specs/tasks.md` only when no active phase
+     directory exists.
+- **Concurrent phases, shared-root deferral & two-stage closeout (`DEC-P33-02`, `DEC-P33-03`):**
+  When running concurrent phase branches, follow the six conflict-avoidance guardrails:
+  (1) disjoint file/module ownership planning, (2) pre-allocated phase-scoped IDs
+  (`T<NN>-XX`, `V<NN>-XX`, `DEC-P<NN>-<XX>`, `RSK-P<NN>-<XX>`), (3) **shared-root-file deferral**
+  (`CHANGELOG.md`, `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`,
+  `specs/risk-register.md`, `specs/spec-index.md`, `VERSION`) until post-merge integration,
+  (4) periodic sync from `--base <branch>`, (5) `merge` or `squash` for divergent multi-commit
+  phase PRs, and (6) `git worktree` recipes for isolated local multi-phase work.
+  - **`sdd-rotate-phase --stage phase-branch` (pre-PR):** Run on the phase branch to validate
+    completion, freeze `specs/phases/phase-<NN>/{plan,tasks,validation}.md` (`Status: 🔒 Frozen`),
+    and write `specs/phases/phase-<NN>/notes.md` — touching **zero** shared root living files.
+  - **`sdd-rotate-phase --stage post-merge` (post-PR):** Run on the base/integration branch
+    after merge to update shared root living files (`specs/plan.md`, `specs/phases/README.md`,
+    `CHANGELOG.md` entry notes as applicable) and verify clean integration.
+  - Running `sdd-rotate-phase` with no `--stage` flag retains single-stage closeout as the
+    default for linear single-branch workflows.
 
 ---
 
@@ -336,7 +358,7 @@ Install scripts at the repository root must:
 
 - Copy only the directories listed in §7.5 (managed skill directories) into the target
   `SKILLS_DIR` (default: `~/.bob/skills/`).
-- Copy agent persona files from `agents/` into `AGENTS_DIR` (default: `~/.bob/agents/`).
+- Copy agent persona files from `agent_personas/` into `AGENTS_DIR` (default: `~/.bob/agents/`).
 - Be idempotent: safe to run multiple times without leaving stale files.
 - Support `VERSION`, `SKILLS_DIR`, and `AGENTS_DIR` environment variable overrides.
 - Warn (not fail) if `~/.bob/` does not exist (see DEC-009).
@@ -412,8 +434,17 @@ Before approving a PR:
 
 ### 6.3 Merge Requirements
 
-- Merge strategy: **rebase** (no merge commits).
-- All gates in `specs/validation.md` for the current phase must be `✅ PASS` before the
+- Both **per-task PRs** (`feature/<task-id-lowercase>`) and **branch-per-phase PRs**
+  (`phase/<NN>-<slug>` or `feature/phase-<NN>`) are supported (`DEC-P33-01`).
+- **Base branch:** Configurable via `--base <branch>` (defaults to the repository default
+  branch / `main` when omitted).
+- **Merge strategy:** Default is **`rebase`** (linear history) for short-lived per-task PRs.
+  Explicit `--strategy rebase|squash|merge` overrides are supported; `squash` or `merge` is
+  recommended for divergent multi-commit phase PRs.
+- **Phase completion gate:** Before merging a phase-branch PR, verify all tasks in
+  `specs/phases/phase-<NN>/tasks.md` are marked `[x]` and all pre-tag validation gates in
+  `specs/phases/phase-<NN>/validation.md` are passing (`✅ PASS`). All gates in
+  `specs/phases/phase-<NN>/validation.md` for the current phase must be `✅ PASS` before the
   phase is closed (not just individual PRs).
 
 ---
@@ -442,24 +473,25 @@ Agents working in this repository may:
 
 ### 7.5 Skill-Creator Consultation (Managed Skill Directories)
 
-When any file inside the following 22 managed skill directories is **created, modified, or
+When any file inside the following 20 managed skill directories is **created, modified, or
 enhanced**, the agent **must** activate the `skill-creator` skill before applying changes:
 
 ```
 skills/github-cli/        skills/git-workflows/     skills/qa-go/
-skills/qa-python/         skills/qa-rust/           skills/quick-commit/
-skills/release-prepare/   skills/release-publish/   skills/sdd-constitution/
-skills/sdd-governance/    skills/sdd-plan/          skills/sdd-requirements/
-skills/sdd-rotate-phase/  skills/sdd-status/        skills/sdd-tasks/
-skills/sdd-validation/    skills/skill-creator/     skills/subagent-creator/
-skills/task-commit/       skills/task-implement/    skills/task-merge/
-skills/task-verify/
+skills/qa-python/         skills/qa-rust/           skills/release-prepare/
+skills/release-publish/   skills/sdd-constitution/  skills/sdd-governance/
+skills/sdd-plan/          skills/sdd-requirements/  skills/sdd-rotate-phase/
+skills/sdd-status/        skills/sdd-tasks/         skills/sdd-validation/
+skills/skill-creator/     skills/subagent-creator/  skills/task-implement/
+skills/task-merge/        skills/task-verify/
 ```
 
 > **Note:** `gh-workflows/`, `task-run/`, `release-run/`, `release-notes/`, `sdd-docs/`,
-> `sdd-plan-next-phase/`, `sdd-populate-tasks/`, and `sdd-validate/` are not active skill
-> directories in `skills/` and are no longer listed as managed directories (the 4 legacy
-> SDD skills were retired in Phase 32, `DEC-P32-01`).
+> `sdd-plan-next-phase/`, `sdd-populate-tasks/`, `sdd-validate/`, `quick-commit/`, and
+> `task-commit/` are not active skill directories in `skills/` and are no longer listed as
+> managed directories (the 4 legacy SDD skills were retired in Phase 32, `DEC-P32-01`;
+> `quick-commit/` and `task-commit/` were retired in Phase 33 and consolidated into
+> `skills/git-workflows/`, `DEC-P33-05`).
 >
 > **Self-referential loop-prevention exception (`skills/skill-creator/`):** Do **not** invoke
 > `use_skill("skill-creator")` when modifying files inside `skills/skill-creator/` itself.
@@ -493,9 +525,11 @@ constraints, and behavior constraint conventions for agent persona Markdown file
 it ensures that any subagent persona added to support enhanced skills is well-defined,
 purposeful, and consistent with the official IBM Bob custom-agent schema.
 
-**Scope:** All `.md` files in `agent_personas/` (excluding `AGENTS.md`). This directory is the
-canonical location for custom-agent persona Markdown files (with YAML frontmatter) used by
-skills in this repository that leverage subagents.
+**Scope:** All `.md` files in `agent_personas/` (excluding `AGENTS.md`). This directory contains
+**15 active custom-agent persona Markdown files** (following the retirement of
+`quick-commit-agent.md` in Phase 33, `DEC-P33-05`) and is the canonical location for
+custom-agent personas (with YAML frontmatter) maintained as independently invocable assets per
+§1.3 / `DEC-P31-01`.
 
 **Official IBM Bob Custom-Agent Schema:**
 
@@ -630,3 +664,4 @@ This rule applies to all contributors, agents, and automated tooling.
 | 1.15 | Phase 31 — v1.25.0 | Adopted subagent-free skill architecture (`DEC-P31-01`, `DEC-P31-03`): removed `metadata.uses_subagents` from §1.1 and ordered allowed optional fields strictly after `example_prompts`; replaced §1.3 delegation/companion mandates with uniform zero-exemption subagent-free invariant (forbidding `uses_subagents`, `references/subagent-guide.md`, `references/companion-skills.md`, `## Subagent Delegation`, `## Companion Skills and Agent Personas`, `YOU MUST ALWAYS OFFLOAD AND DELEGATE`, and `spawn_subagent` in `SKILL.md` bodies while retaining Bob's tool catalogue in `skills/subagent-creator/references/tooling-and-evals.md`); updated §1.3 and §7.5 validator references to `scripts/validate-skill.sh` Checks 1–10 (T31-10) |
 | 1.16 | 2026-12-23 (Phase 32 planning) | Added §2.6 (Phase Specification Layout & Line-Count Limits): codified permanent `specs/phases/phase-<NN>/` layout with freeze-in-place rotation, `phase-file-examples/` format alignment, deterministic 3-step phase resolution, and the mandatory `≤ 1,000`-line limit for `specs/phases/phase-<NN>/plan.md` and `specs/phases/phase-<NN>/tasks.md` (Phase 32+) |
 | 1.17 | 2026-12-23 (Phase 32 — v1.26.0) | Synchronized constitution with Phase 32 8-skill SDD lifecycle (`DEC-P32-01`): updated §1.3 subagent-free contract to 22 skills, replaced `sdd-docs` in §2.2 dependency diagram with the 8-skill SDD lifecycle note, and updated §7.5 managed directories list from 20 to 22 active skills (added `sdd-constitution`, `sdd-requirements`, `sdd-plan`, `sdd-tasks`, `sdd-validation`, `sdd-governance`; removed `sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) (T32-14) |
+| 1.18 | 2026-12-24 (Phase 33 — v1.27.0) | Phase 33 amendments (`DEC-P33-01`–`DEC-P33-05`, T33-03): updated §1.3 subagent-free contract to 20 skills; fixed §1.4 legacy `agents/` → `agent_personas/`; updated §2.2 to reflect 20 active skills and unified `git-workflows`; amended §2.5 to single consolidated `rules/sdd-rules.md` (`C-00`–`C-19`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-23`, intra-file precedence `C-00`, rule-ID maintenance policy, retiring numbered files and legacy `specs/tasks.md` mention); updated §2.6 with Step 1.5 branch-name phase inference, concurrent active phase allowance, six conflict-avoidance guardrails / shared-root-file deferral, and two-stage `sdd-rotate-phase` closeout (`--stage phase-branch` / `--stage post-merge`); amended §6.3 for per-task and branch-per-phase PRs (`--base`, `--strategy rebase|squash|merge`, phase completion gate, `specs/phases/phase-<NN>/validation.md`); updated §7.5 managed directories from 22 to 20 active skills (retiring `quick-commit/` and `task-commit/`); updated §7.6 to note 15 active personas (retiring `quick-commit-agent.md`) |
