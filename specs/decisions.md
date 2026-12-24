@@ -693,7 +693,7 @@ element with `"id": "__summary__"` so the file remains a single valid JSON array
 ## DEC-017: Subagent delegation strategy for SDD skills
 
 - **Date:** Phase 5
-- **Status:** Accepted
+- **Status:** Superseded (by DEC-P31-01)
 - **Scope:** Architecture — subagent integration
 - **Related Docs:** [`plan.md §Phase 5 Workstream B`](plan.md), [`spec-index.md SPEC-033`](spec-index.md), [`tasks.md T5-03–T5-04`](tasks.md)
 
@@ -3351,7 +3351,7 @@ subagent guide exactly.
 ## DEC-P29-01: Resolve `quick-commit` `uses_subagents` / `spawn_subagent` mismatch
 
 - **Date:** Phase 29
-- **Status:** Accepted
+- **Status:** Superseded (by DEC-P31-01)
 - **Scope:** Skill Contract & Subagent Delegation
 - **Related Docs:** [`plan.md`](plan.md), [`tasks.md`](tasks.md) T29-02 & T29-04, [`t29-01-skill-template-audit.md`](t29-01-skill-template-audit.md), [`skills/quick-commit/SKILL.md`](../skills/quick-commit/SKILL.md), [`skills/quick-commit/references/subagent-guide.md`](../skills/quick-commit/references/subagent-guide.md), [`agent_personas/quick-commit-agent.md`](../agent_personas/quick-commit-agent.md)
 
@@ -3398,7 +3398,7 @@ In addition, clean the 6 `agent_personas/` file path references in `skills/quick
 ## DEC-P29-02: Phase 29 template adoption scope across all 20 skills (including `persona-creator`, `skill-creator`, `github-cli`)
 
 - **Date:** Phase 29
-- **Status:** Accepted
+- **Status:** Partially Superseded (by DEC-P31-01 — subagent/companion rules retired; universal structural invariants remain active)
 - **Scope:** Repository-wide Skill Standardization
 - **Related Docs:** [`plan.md`](plan.md), [`tasks.md`](tasks.md) T29-02 through T29-12, [`t29-01-skill-template-audit.md`](t29-01-skill-template-audit.md), [`templates/skills/README.md`](../templates/skills/README.md)
 
@@ -3655,3 +3655,148 @@ instead of `>-`.
 - [x] `scripts/ci-validate.sh` passes (20/20 skills)
 - [x] `scripts/ci-validate-personas.sh` passes (13/13 personas, validator parity)
 - [x] `scripts/tests/test_validate_agent.py` passes
+
+---
+
+## DEC-P31-01: Subagent-Free Skill Architecture
+
+- **Date:** Phase 31
+- **Status:** Accepted
+- **Scope:** Repository-wide Skill Architecture & Authoring Contract
+- **Related Docs:** [`plan.md`](plan.md) §Phase 31, [`tasks.md`](tasks.md) T31-03 through T31-11, [`constitution.md`](constitution.md), [`skills/AGENTS.md`](../skills/AGENTS.md), [`DEC-017`](#dec-017-subagent-delegation-strategy-for-sdd-skills), [`DEC-P29-01`](#dec-p29-01-resolve-quick-commit-uses_subagents--spawn_subagent-mismatch), [`DEC-P29-02`](#dec-p29-02-phase-29-template-adoption-scope-across-all-20-skills-including-persona-creator-skill-creator-github-cli)
+
+### Context
+
+Across Phases 5, 27–28, and 29, the repository layered custom delegation metadata (`uses_subagents`), mandatory `## Subagent Delegation` sections, `## Companion Skills and Agent Personas` sections, 14 `references/subagent-guide.md` files, and 20 `references/companion-skills.md` files onto `skills/`.
+
+However, official IBM Bob documentation for [Skills](https://bob.ibm.com/docs/ide/features/skills) defines skills as focused, self-contained procedural instruction bundles without subagent-delegation metadata or mandatory companion matrices, whereas [Custom Agents](https://bob.ibm.com/docs/ide/configuration/agent-personas) are independently configured and invocable personas that can invoke skills via `use_skill`. Coupling every skill to `uses_subagents`, delegation boilerplate, and companion tables inflated skill bodies, duplicated persona contracts, and required custom validator machinery that diverged from Bob's model.
+
+### Decision
+
+Adopt a **subagent-free skill architecture** across all 20 skills under `skills/`:
+
+- Supersede [`DEC-017`](#dec-017-subagent-delegation-strategy-for-sdd-skills), [`DEC-P29-01`](#dec-p29-01-resolve-quick-commit-uses_subagents--spawn_subagent-mismatch), the subagent-delegation and companion-skills portions of [`DEC-P29-02`](#dec-p29-02-phase-29-template-adoption-scope-across-all-20-skills-including-persona-creator-skill-creator-github-cli), and the Phase 27–28 `subagent-guide.md` / `companion-skills.md` conventions.
+- Universal structural invariants from `DEC-P29-02` (such as `## Operating Assumptions`, `## ⚠️ Mandatory Rules` with `ask_followup_question`, normalized frontmatter, ≤ 500-line `SKILL.md` budget, skill `README.md`, `references/troubleshooting.md`, and `## Contents` TOCs in `references/*.md`) **remain active**.
+- Remove `uses_subagents` frontmatter metadata, `## Subagent Delegation`, `## Companion Skills and Agent Personas`, all 14 `references/subagent-guide.md` files, and all 20 `references/companion-skills.md` files from `skills/`.
+- Per **`ASSUMPTION-P31-01`**: removing subagent delegation from `skills/` does **not** remove `agent_personas/*.md` or `skills/subagent-creator/`. Custom agents remain independently invocable in Bob via `@agent:<name>` or `spawn_subagent` from modes/users, and custom agents continue to invoke skills via `use_skill("<skill-name>")`.
+- Per **`ASSUMPTION-P31-02`**: removing `## Companion Skills and Agent Personas` and `references/companion-skills.md` does not forbid brief inline cross-references to sibling skills at the exact workflow step where helpful, provided no subagent/persona delegation or `spawn_subagent` call is introduced.
+
+### Alternatives Considered
+
+- **Retain `uses_subagents` and `subagent-guide.md` for the 13 formerly delegating skills** -- Rejected. Continues coupling skills to persona orchestration outside IBM Bob's documented Skills contract and preserves maintenance drift between `SKILL.md`, `references/subagent-guide.md`, and `agent_personas/`.
+- **Remove `agent_personas/` alongside skill delegation** -- Rejected. Violates `ASSUMPTION-P31-01`; custom agents are a first-class IBM Bob feature that remains independently useful and invocable.
+- **Keep `references/companion-skills.md` as empty or `N/A` stubs** -- Rejected. Boilerplate stub files add noise without value when brief inline cross-references (`ASSUMPTION-P31-02`) cover legitimate sibling links.
+
+### Consequences
+
+- Every skill under `skills/` executes inline as a self-contained procedural workflow aligned with official IBM Bob [Skills](https://bob.ibm.com/docs/ide/features/skills) guidance.
+- `agent_personas/*.md` and `skills/subagent-creator/` remain intact and unaffected as independently invocable Bob [Custom Agents](https://bob.ibm.com/docs/ide/configuration/agent-personas) assets.
+- `DEC-017` and `DEC-P29-01` are marked `Superseded (by DEC-P31-01)`; `DEC-P29-02` is marked `Partially Superseded (by DEC-P31-01 — subagent/companion rules retired; universal structural invariants remain active)`.
+- `scripts/validate-skill.sh`, `specs/constitution.md`, `skills/AGENTS.md`, `README.md`, and `docs/ARCHITECTURE.md` will be updated to reflect the subagent-free contract.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T31-03)
+- [ ] All 14 subagent-guide.md and 20 companion-skills.md files deleted and skills/skill-creator/ updated (T31-04)
+- [ ] All 19 remaining skills cleaned of uses_subagents, delegation, and companion sections (T31-05, T31-06, T31-07)
+- [ ] specs/constitution.md, skills/AGENTS.md, README.md, and docs/ARCHITECTURE.md updated to reflect subagent-free skills (T31-10, T31-11)
+
+---
+
+## DEC-P31-02: Retire `scripts/ci-validate-openers.sh`
+
+- **Date:** Phase 31
+- **Status:** Accepted
+- **Scope:** CI Validation Scripts & Workflows
+- **Related Docs:** [`plan.md`](plan.md) §Phase 31 (`DEC-NEEDED-P31-01`), [`tasks.md`](tasks.md) T31-03, T31-08, T31-09, T31-10, [`scripts/AGENTS.md`](../scripts/AGENTS.md), [`.github/workflows/skill-lint.yml`](../.github/workflows/skill-lint.yml)
+
+### Context
+
+`scripts/ci-validate-openers.sh` was introduced to validate canonical delegation openers inside `skills/*/references/subagent-guide.md`. Under [`DEC-P31-01`](#dec-p31-01-subagent-free-skill-architecture), all 14 `references/subagent-guide.md` files are deleted, leaving the script with zero files to scan (and failing when no guides match). Phase 31 raised this as `DEC-NEEDED-P31-01`: whether to delete the script or leave a no-op stub.
+
+### Decision
+
+Resolve `DEC-NEEDED-P31-01` by **retiring and deleting `scripts/ci-validate-openers.sh`** and removing its invocation steps and documentation entries from `.github/workflows/skill-lint.yml` and `scripts/AGENTS.md`.
+
+### Alternatives Considered
+
+- **Retain `scripts/ci-validate-openers.sh` as a no-op stub** -- Rejected. Maintaining a dead CI script and workflow step adds misleading maintenance overhead with no remaining artifacts to validate.
+
+### Consequences
+
+- `scripts/ci-validate-openers.sh` is removed from the repository.
+- `.github/workflows/skill-lint.yml` and `scripts/AGENTS.md` no longer reference opener validation.
+- Subagent-free enforcement is handled directly by `scripts/validate-skill.sh`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T31-03)
+- [ ] scripts/ci-validate-openers.sh deleted (T31-08)
+- [ ] References removed from .github/workflows/skill-lint.yml, scripts/AGENTS.md, and CI scripts pass (T31-09, T31-10)
+
+---
+
+## DEC-P31-03: Uniform zero-exemption `spawn_subagent` prohibition across all 20 `SKILL.md` files
+
+- **Date:** Phase 31
+- **Status:** Accepted
+- **Scope:** Skill Validator (`scripts/validate-skill.sh`) & `skills/subagent-creator/`
+- **Related Docs:** [`plan.md`](plan.md) §Phase 31 (`DEC-NEEDED-P31-02`, `ASSUMPTION-P31-03`), [`tasks.md`](tasks.md) T31-03, T31-07, T31-08, T31-09, [`skills/subagent-creator/SKILL.md`](../skills/subagent-creator/SKILL.md), [`skills/subagent-creator/references/tooling-and-evals.md`](../skills/subagent-creator/references/tooling-and-evals.md)
+
+### Context
+
+Under [`DEC-P31-01`](#dec-p31-01-subagent-free-skill-architecture), `scripts/validate-skill.sh` forbids `spawn_subagent` in `SKILL.md` bodies. However, `skills/subagent-creator/` is a special case (`ASSUMPTION-P31-03`) because it documents how to author IBM Bob custom agents, whose built-in tool catalogue includes `spawn_subagent` in the `subagent` tool group. Phase 31 raised `DEC-NEEDED-P31-02` on whether to add a validator exemption for `skills/subagent-creator/SKILL.md` or isolate tool-catalogue details in `references/`.
+
+### Decision
+
+Resolve `DEC-NEEDED-P31-02` by keeping Bob's built-in tool-catalogue listing (including `spawn_subagent`) **exclusively in `skills/subagent-creator/references/tooling-and-evals.md`** per `ASSUMPTION-P31-03`. Consequently, the `spawn_subagent` prohibition in `scripts/validate-skill.sh` applies **uniformly across all 20 `SKILL.md` files with zero exemptions**.
+
+### Alternatives Considered
+
+- **Add a per-skill exemption for `skills/subagent-creator/SKILL.md` in `scripts/validate-skill.sh`** -- Rejected. Breaks the repository's zero-exemption validator standard and risks masking accidental delegation instructions inside `skills/subagent-creator/SKILL.md`.
+- **Strip `spawn_subagent` from `skills/subagent-creator/references/tooling-and-evals.md` as well** -- Rejected. `tooling-and-evals.md` must accurately document IBM Bob's real custom-agent tool catalogue so authors can configure agent personas correctly.
+
+### Consequences
+
+- `scripts/validate-skill.sh` remains simpler and enforces a single uniform check across all 20 skills with zero per-skill exemptions.
+- `skills/subagent-creator/SKILL.md` and `skills/subagent-creator/README.md` contain zero `spawn_subagent` mentions while pointing readers to `references/tooling-and-evals.md` for exhaustive tool details.
+- `skills/subagent-creator/references/tooling-and-evals.md` retains accurate documentation of Bob's built-in tool catalogue, including `spawn_subagent`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T31-03)
+- [ ] scripts/validate-skill.sh enforces uniform zero-exemption spawn_subagent prohibition (T31-08)
+- [ ] skills/subagent-creator/SKILL.md and README.md contain zero spawn_subagent mentions while references/tooling-and-evals.md retains tool catalogue (T31-07)
+- [ ] validate-skill.sh exits 0 on all 20 skills including subagent-creator (T31-09)
+
+---
+
+## DEC-P31-04: Remove `uses_subagents` inspection clause from `modes/sdd-workflower.yaml`
+
+- **Date:** Phase 31
+- **Status:** Accepted
+- **Scope:** Custom Bob Mode (`modes/sdd-workflower.yaml`)
+- **Related Docs:** [`plan.md`](plan.md) §Phase 31 (`DEC-NEEDED-P31-03`, `ASSUMPTION-P31-01`), [`tasks.md`](tasks.md) T31-03, T31-10, [`modes/sdd-workflower.yaml`](../modes/sdd-workflower.yaml)
+
+### Context
+
+Line 64 of `modes/sdd-workflower.yaml` currently instructs Bob to inspect `uses_subagents` metadata in `SKILL.md` files. With `uses_subagents` removed from all 20 skills under [`DEC-P31-01`](#dec-p31-01-subagent-free-skill-architecture), that clause becomes obsolete and misleading. Phase 31 raised `DEC-NEEDED-P31-03` to confirm removing the clause without stripping mode-level awareness of standalone custom agents.
+
+### Decision
+
+Resolve `DEC-NEEDED-P31-03` by **removing the `uses_subagents` metadata inspection clause** from `modes/sdd-workflower.yaml` (line 64) while **preserving mode-level awareness of `agent_personas/` and `~/.bob/agents`** so custom agents remain discoverable and usable at the mode level per `ASSUMPTION-P31-01`.
+
+### Alternatives Considered
+
+- **Leave the `uses_subagents` inspection clause in place** -- Rejected. References a deleted frontmatter key and causes the mode prompt to contradict the subagent-free skill contract.
+- **Remove all `agent_personas/` and `~/.bob/agents` awareness from `modes/sdd-workflower.yaml`** -- Rejected. Contradicts `ASSUMPTION-P31-01`; standalone custom agents remain supported and independently invocable in Bob.
+
+### Consequences
+
+- `modes/sdd-workflower.yaml` no longer instructs Bob to check nonexistent `uses_subagents` metadata in skills.
+- Mode-level discovery and awareness of `agent_personas/` and `~/.bob/agents` remain intact.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T31-03)
+- [ ] uses_subagents inspection clause removed from modes/sdd-workflower.yaml while preserving agent_personas/ awareness (T31-10)
