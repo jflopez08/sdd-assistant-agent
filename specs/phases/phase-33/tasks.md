@@ -58,7 +58,7 @@ task's Validation block pass (Rule C-12).
 | T33-04 | Consolidate `quick-commit`, `task-commit`, and `git-workflows` into `skills/git-workflows/` | B | T33-01, T33-02, T33-03 | [x] |
 | T33-05 | Remove deprecated `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md`; align `git-workflows-runner.md` | B | T33-04 | [x] |
 | T33-06 | Enhance `skills/task-merge/` (`--base`, `--strategy`, phase-PR gate) and update cross-skill refs | B | T33-04 | [x] |
-| T33-07 | Add branch-name phase inference & conflict-avoidance guardrails across `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status` & personas | C | T33-03, T33-04 | [ ] |
+| T33-07 | Add branch-name phase inference & conflict-avoidance guardrails across `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status` & personas | C | T33-03, T33-04 | [x] |
 | T33-08 | Add two-stage closeout (`--stage phase-branch` / `--stage post-merge`) to `skills/sdd-rotate-phase/` & `sdd-snapshot-agent.md` | C | T33-07 | [ ] |
 | T33-09 | Update `modes/sdd-workflower.yaml` and `install.sh` / `install.ps1` (`--clean` retired assets + Phase 32 venv/`$pyExe` fixes) | C | T33-02, T33-05, T33-06, T33-07, T33-08 | [ ] |
 | T33-10 | Synchronize `AGENTS.md`, `skills/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` | D | T33-05, T33-09 | [ ] |
@@ -320,7 +320,7 @@ grep -rnE "task-commit|quick-commit" skills/task-merge/SKILL.md skills/task-impl
 
 ### T33-07 — Add branch-name phase inference & conflict-avoidance guardrails across `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status` & personas
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Extend deterministic phase resolution with branch-name inference (`phase/<NN>-*` / `feature/phase-<NN>*`) and embed the branch-per-phase conflict-avoidance guardrails into the core SDD skills and spec personas.
 
@@ -352,6 +352,8 @@ grep -rnE "task-commit|quick-commit" skills/sdd-status/SKILL.md skills/sdd-statu
 ```
 
 **Gate:** All 5 SDD skills and aligned spec personas support branch-name inference + conflict-avoidance guardrails and pass validation (`EC-33-C1`, `V33-06`).
+
+**Task record:** 2026-12-24 — Added Step 1.5 inference, disjoint ownership (`sdd-plan`), root-file deferral (`sdd-tasks`, `sdd-governance`), phase-scoped IDs (`sdd-governance`), & `--sync` warning (`sdd-status`) across 5 skills + 2 personas; all `PASS`, `0` dangling refs.
 
 ---
 

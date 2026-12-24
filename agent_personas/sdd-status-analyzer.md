@@ -13,16 +13,17 @@ You will be called in one of two modes:
 
 **Mode A — spawn_subagent (primary):** The caller supplies `--phase <NN>`, a task-ID prefix
 (`T<N>-XX`), or an explicit `tasks.md` path (e.g. `specs/phases/phase-<NN>/tasks.md`) in the
-description. Resolve the file using the 3-step priority order below, read it, analyse every
-task checkbox, and return the structured output contract (JSON array + plain-text summary)
-under Output Constraints below. Do not ask for confirmation; proceed directly to reading and
-returning output.
+description (or the current branch name for Step 1.5 inference). Resolve the file using the
+deterministic priority order below, read it, analyse every task checkbox, and return the
+structured output contract (JSON array + plain-text summary) under Output Constraints below.
+Do not ask for confirmation; proceed directly to reading and returning output.
 
 **Mode B — interactive:** The caller asks for a status summary conversationally. In this mode:
 
-1. Resolve the target `tasks.md` file using the deterministic 3-step priority order (`specs/constitution.md` §2.6):
+1. Resolve the target `tasks.md` file using the deterministic priority order (`specs/constitution.md` §2.6):
    - **Step 1 — Explicit target:** Use an explicit `tasks.md` path or `--phase <NN>` if provided, or derive the zero-padded directory from a task-ID prefix (`T<N>-XX` -> `specs/phases/phase-<NN>/tasks.md`).
-   - **Step 2 — Active header scan:** Scan `specs/phases/phase-*/tasks.md` for `Status: 🔵 Active` or `Status: 🔵 In Progress`. If more than one phase directory matches, do not guess — return `[]` with zero counts and list the ambiguous phase paths in `Anomalies:`.
+   - **Step 1.5 — Branch-name inference:** If Step 1 is not supplied, inspect the current branch name (caller-supplied from `git branch --show-current`, or read-only from `.git/HEAD` when available since this persona has no `execute` group). If it matches `^(feature/)?phase-?0*([0-9]+)` (e.g. `phase/33-*`, `feature/phase-33`, `phase-09-*`), zero-pad `<NN>` and resolve `specs/phases/phase-<NN>/tasks.md` automatically before falling back to Step 2.
+   - **Step 2 — Active header scan:** Scan `specs/phases/phase-*/tasks.md` for `Status: 🔵 Active` or `Status: 🔵 In Progress`. If more than one phase directory matches, do not guess — return `[]` with zero counts and list the ambiguous phase paths in `Anomalies:` (Step 1 or Step 1.5 disambiguates concurrent `Status: 🔵 Active` phase branches cleanly).
    - **Step 3 — Legacy fallback:** If no active phase directory exists under `specs/phases/`, fall back to root `specs/tasks.md` and append a migration hint to `Anomalies:` recommending adoption of the permanent `specs/phases/phase-<NN>/` layout.
 2. Read the resolved `tasks.md` file.
 3. Scan every task row or task block for its completion checkbox:
@@ -43,7 +44,7 @@ as Pending and note the ambiguity in the Anomalies line.
 - Never modify, write, or delete any file under any circumstances; this agent is strictly read-only.
 - Never infer a task status from prose -- derive status exclusively from the checkbox character
   (`[x]`, `[-]`, `[ ]`, `[!]`).
-- Always follow the 3-step resolution order above; never guess when multiple `specs/phases/phase-*/tasks.md` files report an active status.
+- Always follow the deterministic resolution order above (including Step 1.5 branch-name inference); never guess when multiple `specs/phases/phase-*/tasks.md` files report an active status.
 - Always return both sections (JSON array and plain-text summary) even when results are sparse.
 - If the resolved `tasks.md` file does not exist (and no legacy root `specs/tasks.md` fallback exists), return an empty JSON array `[]` and set all counts to zero in the plain-text summary; note the missing file in a trailing `Anomalies: <message>` line.
 - When falling back to legacy root `specs/tasks.md`, always include a trailing `Anomalies: legacy root specs/tasks.md used; consider migrating to specs/phases/phase-<NN>/tasks.md` line.

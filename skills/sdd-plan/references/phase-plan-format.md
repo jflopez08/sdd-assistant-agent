@@ -90,7 +90,9 @@ Every file created or modified during the phase should be traceable to a row her
 
 One `#### Workstream <Letter> — <Name> (\`T<N>-XX\`–\`T<N>-YY\`)` subsection per workstream
 summarizing scope, key invariants, boundaries, and major deliverables in scannable bullets.
-Keep descriptions dense to stay comfortably under the 1,000-line ceiling.
+Keep descriptions dense to stay comfortably under the 1,000-line ceiling. When multiple phases
+run concurrently on separate branches, list the **owned files/directories** per workstream to
+enforce disjoint ownership and prevent merge conflicts.
 
 ### 4. Non-Goals (`### Non-Goals for Phase <NN>`)
 
@@ -110,8 +112,12 @@ Table listing every SDD or repository doc modified during the phase:
 ### 6. Dependencies (`### Dependencies`)
 
 Three categories:
-1. Predecessor phase completion and released version tag (`v<prev>`).
-2. Inter-workstream ordering constraints and parallel opportunities.
+1. Predecessor phase completion and released version tag (`v<prev>`), plus any **shared
+   prerequisites** extracted onto the base branch before concurrent phase branches diverge.
+2. Inter-workstream ordering constraints, parallel opportunities, and (for concurrent phases)
+   **disjoint file/module ownership** boundaries plus deferred shared-root-file edits
+   (`CHANGELOG.md`, `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`,
+   `specs/risk-register.md`, `specs/spec-index.md`, `VERSION`).
 3. Required governance tools/conventions (e.g. `date +%Y-%m-%d`, CI scripts, venv rules).
 
 ### 7. Exit Criteria (`### Exit Criteria`)

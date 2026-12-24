@@ -8,9 +8,10 @@ spec-driven development (`specs/`), with an opt-in gated `--sync` checkpoint mod
 Consolidates structural/cross-document spec validation and phase-progress reporting into one
 self-contained skill:
 
-- **Default mode (strictly read-only):** Resolves the target phase via deterministic 3-step
-  priority (`--phase <NN>` / task-ID prefix → active `Status: 🔵 Active` header scan → legacy
-  root `specs/tasks.md` fallback with migration hint), verifies presence and placement of all
+- **Default mode (strictly read-only):** Resolves the target phase via deterministic
+  priority (`--phase <NN>` / task-ID prefix → Step 1.5 branch-name inference via
+  `git branch --show-current` → active `Status: 🔵 Active` header scan → legacy root
+  `specs/tasks.md` fallback with migration hint), verifies presence and placement of all
   5 core specs and optional governance docs, audits `plan.md` ↔ `tasks.md` ↔ `validation.md`
   ↔ `requirements.md` traceability under `constitution.md` (`EC-<NN>-*` ↔ `V<NN>-*` ↔
   `T<N>-*`), enforces `wc -l <= 1000` on Phase 32+ `plan.md` and `tasks.md` (exempting frozen
@@ -18,7 +19,8 @@ self-contained skill:
   `"✅ PAS[S]"` grep convention.
 - **Opt-in `--sync` mode (gated):** Preserves mid-phase checkpointing (`CHANGELOG.md`,
   confirmed task markers, and optional commit/push) only when explicitly requested and
-  approved via `ask_followup_question`.
+  approved via `ask_followup_question`. Avoid running `--sync` concurrently on parallel phase
+  branches to prevent merge conflicts in `CHANGELOG.md`.
 
 ## How to invoke
 
@@ -50,7 +52,8 @@ Normal response:
 ## Workflow structure
 
 1. **Verify `specs/` & resolve target phase** — fatal check on `specs/constitution.md`;
-   3-step resolution (`--phase <NN>` / `T<N>-XX` → active header scan → legacy fallback).
+   deterministic resolution (`--phase <NN>` / `T<N>-XX` → Step 1.5 branch-name inference →
+   active header scan → legacy fallback).
 2. **Inventory & placement check** — 5 core specs, optional governance docs, placement policy.
 3. **Structural validation** — `VR-*` rules from `references/cross-doc-validation.md`.
 4. **Cross-document traceability** — `EC-<NN>-*` ↔ `V<NN>-*` ↔ `T<N>-*`, Task Index ↔
@@ -88,10 +91,10 @@ Normal response:
 | `sdd-governance` | Create or update `decisions.md`, `risk-register.md`, or `spec-index.md` |
 | `sdd-rotate-phase` | Freeze a completed phase in place and write `notes.md` |
 | `task-implement` | Implement a single task step-by-step |
-| `task-commit` | Commit a task once it is fully complete and verified |
-| `git-workflows` | Branch strategy decisions during active development |
+| `git-workflows` | Branch strategy, commits, and PR preparation during active development |
 | `github-cli` | Open a PR after a `--sync` checkpoint on a feature branch |
 
-> **`sdd-status` vs `task-commit`:** Default `/sdd-status` is strictly read-only. Use
-> `/sdd-status --sync` only for mid-phase checkpoints, and switch to `task-commit` once a task
-> passes all verification gates and is ready for review.
+> **`sdd-status` vs `git-workflows`:** Default `/sdd-status` is strictly read-only. Use
+> `/sdd-status --sync` only for mid-phase checkpoints (avoid running it concurrently on
+> parallel phase branches), and switch to `git-workflows` once a task passes all verification
+> gates and is ready to commit or open a PR.

@@ -11,7 +11,7 @@ Default `/sdd-status` is strictly read-only and never commits.
 - [Scope Examples per SDD Workstream](#scope-examples-per-sdd-workstream)
 - [feat vs docs vs chore](#feat-vs-docs-vs-chore)
 - [Multi-Scope Commits](#multi-scope-commits)
-- [Status Commit vs Task Commit](#status-commit-vs-task-commit)
+- [Status Commit vs Git Workflows](#status-commit-vs-git-workflows)
 
 ---
 
@@ -106,14 +106,18 @@ If the changes are large enough to warrant separate commits, split them — run
 
 ---
 
-## Status Commit vs Task Commit
+## Status Commit vs Git Workflows
 
 | Situation | Skill to use |
 |-----------|-------------|
 | Checking project health / progress only | `sdd-status` (default read-only) |
 | Task is **in progress** — saving checkpoint | `sdd-status --sync` (gated via `ask_followup_question`) |
-| Task is **fully complete** — ready to commit | `task-commit` |
+| Task is **fully complete** — ready to commit | `git-workflows` |
 | Task is complete + needs PR review | `sdd-workflower` mode (full pipeline) |
 
 Default `/sdd-status` performs no writes. Use `/sdd-status --sync` for incremental
-checkpoints, and switch to `task-commit` once a task passes all verification gates.
+checkpoints, and switch to `git-workflows` once a task passes all verification gates.
+
+> **Advisory (parallel phase branches):** Avoid running `/sdd-status --sync` concurrently on
+> parallel phase branches because shared `CHANGELOG.md` updates risk merge conflicts. Defer
+> shared-root living-file edits until post-merge integration (`sdd-rotate-phase --stage post-merge`).

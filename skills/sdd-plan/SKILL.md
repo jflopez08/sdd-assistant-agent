@@ -56,7 +56,8 @@ and absorbs `sdd-plan-next-phase` into four inline workflows: **Create**, **Plan
   **must not exceed 1,000 lines** (`wc -l <= 1000`). Historical frozen phases (`phase-01`
   through `phase-31`) are immutable and grandfathered.
 - Shell commands used by this skill are read-only checks (`date +%Y-%m-%d`,
-  `git rev-parse --short HEAD`, `wc -l`, `grep`). Never guess dates or commit SHAs.
+  `git branch --show-current`, `git rev-parse --short HEAD`, `wc -l`, `grep`). Never guess
+  dates or commit SHAs.
 - Legacy root `specs/tasks.md` and `specs/validation.md` are retired; read them only during
   Step 3 legacy fallback when inspecting older repositories.
 
@@ -82,10 +83,15 @@ explicit file path, resolve `specs/phases/phase-<NN>/` in this strict priority o
 
 1. **Explicit target:** Use the `--phase <NN>` argument, or derive `<NN>` from a task-ID prefix
    (`T<N>-XX` → zero-padded `specs/phases/phase-<NN>/`).
+1.5. **Branch-name inference:** If Step 1 is not supplied, inspect `git branch --show-current`.
+   If it matches `^(feature/)?phase-?0*([0-9]+)` (e.g., `phase/33-multi-branch`,
+   `feature/phase-33`, or `phase-09-core`), zero-pad the captured number and resolve
+   `specs/phases/phase-<NN>/` automatically before falling back to Step 2.
 2. **Active status header scan:** Scan `specs/phases/phase-*/plan.md` (and `tasks.md` if
    present) for `Status: 🔵 Active` or `Status: 🔵 In Progress`.
    - Exactly **1** match → use that phase directory.
-   - **> 1** match → **halt** and ask the user via `ask_followup_question` which phase to target.
+   - **> 1** match → **halt** and ask the user via `ask_followup_question` which phase to target
+     (Step 1 or Step 1.5 disambiguates concurrent `Status: 🔵 Active` phase branches cleanly).
 3. **Legacy fallback:** If no active phase directory exists, check for a legacy `## Phase N`
    section in root `specs/plan.md` (or root `specs/tasks.md`). Read it read-only and emit a
    migration hint recommending permanent `specs/phases/phase-<NN>/` directories.
@@ -167,6 +173,11 @@ Replaces `sdd-plan-next-phase`. Creates the next phase plan directly at its perm
    - `### Maintainer Decisions Resolved (Planning)`.
    Apply carry-forward conventions from
    [`references/phase-plan-format.md`](references/phase-plan-format.md#carry-forward-conventions).
+   When planning **concurrent phase branches**, assign **disjoint file/module ownership** across
+   phases, extract shared prerequisites (schemas, central rules, base interfaces) onto the base
+   branch before parallel branches diverge, and defer shared root living-file edits to
+   post-merge integration (see
+   [`references/schema-and-validation.md`](references/schema-and-validation.md#concurrent-phase-ownership-guidance)).
 6. **Check the 1,000-line ceiling:** Verify the drafted file is `<= 1,000` lines.
    - **> 850 lines:** Warn that the plan is approaching the ceiling; recommend tightening tables.
    - **> 1,000 lines:** **Halt.** Do **not** write the file. Follow the split-phase procedure in

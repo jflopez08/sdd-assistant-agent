@@ -8,6 +8,7 @@ checks for `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index
 ## Contents
 
 - [ID Conventions](#id-conventions)
+- [Concurrent Phase Branch Deferral](#concurrent-phase-branch-deferral)
 - [1. `specs/decisions.md` — Append-Only ADR Register](#1-specsdecisionsmd--append-only-adr-register)
 - [2. `specs/risk-register.md` — Risk Register](#2-specsrisk-registermd--risk-register)
 - [3. `specs/spec-index.md` — Specification Index](#3-specsspec-indexmd--specification-index)
@@ -35,6 +36,29 @@ Rules:
 - Both sequential and phase-scoped IDs may coexist in the same register during repo evolution
   (for example, legacy `DEC-001`–`DEC-047` followed by `DEC-P32-01`–`DEC-P32-06`), provided
   every ID remains globally unique inside the file.
+- **Concurrent phase branches (mandatory):** Whenever two or more active phase branches exist
+  concurrently, **use phase-scoped IDs (`DEC-P<NN>-<XX>`, `RSK-P<NN>-<XX>`) exclusively** for
+  new decisions and risks. Sequential `DEC-NNN`, `R-NNN`, and `SPEC-NNN` IDs risk silent
+  numbering collisions when parallel branches merge.
+
+---
+
+## Concurrent Phase Branch Deferral
+
+Because `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index.md` are shared
+living files at the `specs/` root, **defer editing them on parallel phase branches until
+post-merge integration** on the base branch whenever practical (for example during
+`sdd-rotate-phase --stage post-merge`):
+
+- **Deferred shared root living files:** `CHANGELOG.md`, `specs/plan.md`,
+  `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`,
+  `specs/spec-index.md`, and `VERSION`.
+- **Safe on concurrent phase branches:** Record phase-scoped decision/risk drafts inside the
+  phase's own `specs/phases/phase-<NN>/plan.md` (with `DEC-P<NN>-<XX>` / `RSK-P<NN>-<XX>`
+  IDs), then append them to the shared root registers once the phase PR lands.
+- **If an edit is required pre-merge:** Use only phase-scoped IDs (`DEC-P<NN>-<XX>`,
+  `RSK-P<NN>-<XX>`), keep entries strictly append-only at the end of the file, and never edit
+  rows owned by another active phase.
 
 ---
 
@@ -262,6 +286,7 @@ Every check is read-only. Classify failures as **FAIL** (blocks validation pass)
 | `GOV-IDX-04` | `spec-index.md` | `Superseded` / `Removed` entries preserve historical row and cite replacement or decision | WARN |
 | `GOV-XRF-01` | All three | Relative Markdown file links resolve to existing files in the repository | WARN |
 | `GOV-XRF-02` | All three | Referenced task IDs (`T<N>-<XX>`) and gate IDs (`V<NN>-<XX>`) exist in the target phase file | WARN |
+| `GOV-ID-01` | `decisions.md`, `risk-register.md` | Concurrent phase branches use phase-scoped IDs (`DEC-P<NN>-<XX>`, `RSK-P<NN>-<XX>`) rather than sequential `DEC-NNN` / `R-NNN` | WARN |
 
 ---
 

@@ -49,8 +49,12 @@ and remediation, see [`references/troubleshooting.md`](references/troubleshootin
   (`plan.md`, `tasks.md`, `validation.md`). For legacy repositories without active phase
   directories, root `specs/tasks.md` and `specs/validation.md` may exist and should be linked
   accurately with a non-blocking migration note.
-- Shell access is available when checking the current date (`date +%Y-%m-%d`) or running read-only
-  file inspection checks; this skill performs no git mutations.
+- Shell access is available when checking the current date (`date +%Y-%m-%d`), current branch
+  (`git branch --show-current`), or running read-only file inspection checks; this skill
+  performs no git mutations.
+- When concurrent phase branches exist, use **phase-scoped IDs** (`DEC-P<NN>-<XX>`,
+  `RSK-P<NN>-<XX>`) to avoid cross-branch ID collisions and defer edits to shared root living
+  files until post-merge integration on the base branch.
 - All three governance documents are optional — create only the document(s) the user requests.
 
 ---
@@ -66,6 +70,7 @@ and remediation, see [`references/troubleshooting.md`](references/troubleshootin
 | Always run `date +%Y-%m-%d` before writing dates into new ADRs, risk reviews, or `spec-index.md` version history. | Never guess, reuse, or fabricate dates, IDs, task IDs, or gate IDs. |
 | Never overwrite an existing governance file with a template when updating or validating. | Never replace populated registers during an update or run destructive edits during validation. |
 | Never run git commands (`git add`, `git commit`, `git push`) as part of this skill. | Do not commit governance edits automatically; let the user or commit skill handle git. |
+| Always use **phase-scoped IDs** (`DEC-P<NN>-<XX>`, `RSK-P<NN>-<XX>`) whenever concurrent phase branches exist, and defer shared living-file edits until post-merge integration when parallel branches are active. | Do not allocate sequential `DEC-NNN` / `R-NNN` IDs across concurrent phase branches where they can collide on merge. |
 
 ---
 
@@ -102,7 +107,9 @@ before overwriting if a file already exists):
    - Scaffold from [`templates/decisions.md.template`](templates/decisions.md.template).
    - Fill project name, repository slug, and baseline date (`date +%Y-%m-%d`).
    - Confirm ID style with the user if unspecified: sequential (`DEC-001`) or phase-scoped
-     (`DEC-P<NN>-01`). See [`references/governance-schemas.md`](references/governance-schemas.md#id-conventions).
+     (`DEC-P<NN>-01`). **Whenever concurrent phase branches exist, enforce phase-scoped IDs
+     (`DEC-P<NN>-<XX>`)** to prevent collisions. See
+     [`references/governance-schemas.md`](references/governance-schemas.md#id-conventions).
    - Populate the first ADR or leave the template ready with a clear placeholder only if requested.
 2. **`specs/risk-register.md`**:
    - Scaffold from [`templates/risk-register.md.template`](templates/risk-register.md.template).
@@ -122,7 +129,9 @@ edits. Preserve existing formatting, ID style, and ordering conventions.
 #### Updating `specs/decisions.md` (Strict Append-Only)
 
 1. Scan existing `## DEC-` headings to determine the next unused ID (`DEC-NNN` or `DEC-P<NN>-<XX>`).
-   Never reuse or renumber an ID.
+   When concurrent phase branches exist, **require `DEC-P<NN>-<XX>`** (zero-padded `<NN>`) and
+   prefer deferring edits to shared `specs/decisions.md` until post-merge integration. Never
+   reuse or renumber an ID.
 2. Append the new ADR block to the **end** of `specs/decisions.md` with:
    - `Date` (from `date +%Y-%m-%d`), `Status` (`Proposed`, `Accepted`, or `Deferred`), `Scope`,
      `Related Docs` (relative links inside `specs/` or repo-relative links).
@@ -138,7 +147,9 @@ edits. Preserve existing formatting, ID style, and ordering conventions.
 #### Updating `specs/risk-register.md`
 
 1. Scan the **Risk Index** and **Risk Details** sections to derive the next unused ID (`R-NNN` or
-   `RSK-P<NN>-<XX>`) or locate an existing risk being updated.
+   `RSK-P<NN>-<XX>`) or locate an existing risk being updated. When concurrent phase branches
+   exist, **require `RSK-P<NN>-<XX>`** (zero-padded `<NN>`) and defer edits to shared
+   `specs/risk-register.md` until post-merge integration where possible.
 2. When adding a risk:
    - Append a row to **Risk Index** with valid status emoji (`🟢 Mitigated`, `🟡 Monitored`,
      `🔵 Accepted`, `🔴 Open`, or `⏸ Deferred`), Severity/Probability (`H`/`M`/`L`), mitigating
@@ -154,7 +165,10 @@ edits. Preserve existing formatting, ID style, and ordering conventions.
 
 #### Updating `specs/spec-index.md`
 
-1. Scan **Capability Index** to derive the next unused `SPEC-NNN` ID (never renumber).
+1. Scan **Capability Index** to derive the next unused `SPEC-NNN` ID (never renumber). When
+   concurrent phase branches exist, defer `specs/spec-index.md` updates until post-merge
+   integration (`sdd-rotate-phase --stage post-merge`) so parallel branches never allocate
+   colliding sequential `SPEC-NNN` IDs.
 2. Add or update the index row (`ID`, `Capability Area`, `Status`, `Introduced In`, `Primary Docs`)
    using allowed statuses (`Planned`, `In Progress`, `Implemented`, `Maintained`, `Deferred`,
    `Superseded`, `Removed`, or `Deprecated`).

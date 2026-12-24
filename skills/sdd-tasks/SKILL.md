@@ -62,7 +62,11 @@ leveled-BFS topological ordering, and cycle detection into three inline workflow
 - Task IDs follow `T<N>-XX` (sequential across all workstreams in the phase; never reset per
   workstream and never renumbered once referenced).
 - Shell commands used by this skill are read-only checks (`date +%Y-%m-%d`,
-  `git rev-parse --short HEAD`, `wc -l`, `grep`). Never guess dates or commit SHAs.
+  `git branch --show-current`, `git rev-parse --short HEAD`, `wc -l`, `grep`). Never guess
+  dates or commit SHAs.
+- On **parallel phase branches**, defer edits to shared root living files (`CHANGELOG.md`,
+  `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`,
+  `specs/spec-index.md`, `VERSION`) until post-merge integration.
 
 ---
 
@@ -86,10 +90,15 @@ Whenever an operation targets a phase without an explicit file path, resolve
 
 1. **Explicit target:** Use `--phase <NN>`, or derive `<NN>` from a task-ID prefix
    (`T<N>-XX` → zero-padded `specs/phases/phase-<NN>/`).
+1.5. **Branch-name inference:** If Step 1 is not supplied, inspect `git branch --show-current`.
+   If it matches `^(feature/)?phase-?0*([0-9]+)` (e.g., `phase/33-multi-branch`,
+   `feature/phase-33`, or `phase-09-core`), zero-pad the captured number and resolve
+   `specs/phases/phase-<NN>/` automatically before falling back to Step 2.
 2. **Active status header scan:** Scan `specs/phases/phase-*/tasks.md` (and `plan.md` if
    `tasks.md` does not yet exist) for `Status: 🔵 Active` or `Status: 🔵 In Progress`.
    - Exactly **1** match → use that phase directory.
-   - **> 1** match → **halt** and ask the user via `ask_followup_question` which phase to target.
+   - **> 1** match → **halt** and ask the user via `ask_followup_question` which phase to target
+     (Step 1 or Step 1.5 disambiguates concurrent `Status: 🔵 Active` phase branches cleanly).
 3. **Legacy fallback:** If no active phase directory exists, check root `specs/tasks.md`.
    Read it read-only and emit a migration hint recommending permanent
    `specs/phases/phase-<NN>/` directories.
@@ -131,6 +140,11 @@ directly into `specs/phases/phase-<NN>/tasks.md` with `Status: 🔵 Active`.
      concrete `bash` command (use `# Manual: <criterion>` only for subjective sign-offs).
    - For carried-forward tasks, preserve the original ID (or link to it) and add a
      `> **Deferred from Phase <N-1>**` note.
+   - **Shared-root-file deferral (concurrent phases):** When parallel phase branches exist,
+     isolate edits to shared root living files (`CHANGELOG.md`, `specs/plan.md`,
+     `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`,
+     `specs/spec-index.md`, `VERSION`) into a post-merge integration task rather than
+     embedding them in concurrent branch tasks.
 5. **Infer dependencies & run topological sort + cycle detection:**
    - Admit edges strictly from the three valid sources in
      [`references/task-ordering-guide.md`](references/task-ordering-guide.md): explicit plan

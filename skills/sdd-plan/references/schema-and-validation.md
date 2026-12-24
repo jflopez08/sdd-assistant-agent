@@ -9,6 +9,7 @@ guidance.
 ## Contents
 
 - [3-Step Phase Resolution](#3-step-phase-resolution)
+- [Concurrent Phase Ownership Guidance](#concurrent-phase-ownership-guidance)
 - [Validation Rules](#validation-rules)
 - [Line-Count Ceiling Enforcement](#line-count-ceiling-enforcement)
 - [Split-Phase Guidance](#split-phase-guidance)
@@ -24,23 +25,59 @@ All phase-aware SDD skills resolve the target phase directory in strict priority
 | Step | Rule | Outcome |
 |------|------|---------|
 | **1** | Explicit `--phase <NN>` argument, or task-ID prefix (`T<N>-XX` → zero-padded `phase-<NN>`) | Use `specs/phases/phase-<NN>/` directly. Verify directory exists for `Update`/`Validate`; for `Plan-Next-Phase` confirm it does not already exist unless updating. |
+| **1.5** | Branch-name inference: inspect `git branch --show-current` against `^(feature/)?phase-?0*([0-9]+)` | If Step 1 is omitted and the branch matches (e.g., `phase/33-*`, `feature/phase-33`, `phase-09-*`), zero-pad the captured number and resolve `specs/phases/phase-<NN>/` automatically before running Step 2. Disambiguates concurrent `Status: 🔵 Active` phase branches cleanly. |
 | **2** | Scan `specs/phases/phase-*/plan.md` (and `tasks.md` if present) for `Status: 🔵 Active` or `Status: 🔵 In Progress` | If **1** match → use it. If **> 1** matches → **halt** and ask the user via `ask_followup_question` which phase to target. |
 | **3** | Legacy fallback: no active phase directory found | Check root `specs/plan.md` for inline `## Phase N` sections (or root `specs/tasks.md`). Read read-only and emit a migration hint recommending permanent `specs/phases/phase-<NN>/` directories. |
 
-**Shell helper (read-only active-phase scan, bash):**
+**Shell helper (read-only branch inference + active-phase scan, bash):**
 
 ```bash
+# Step 1.5: branch-name inference
+BRANCH=$(git branch --show-current 2>/dev/null || true)
+if [[ "$BRANCH" =~ ^(feature/)?phase-?0*([0-9]+) ]]; then
+  printf 'specs/phases/phase-%02d/\n' "$((10#${BASH_REMATCH[2]}))"
+fi
+
+# Step 2: active-phase header scan
 grep -rnE "^\*\*Status:\*\*.*(🔵 Active|🔵 In Progress)" specs/phases/phase-*/plan.md 2>/dev/null || true
 ```
 
 **PowerShell equivalent:**
 
 ```powershell
+# Step 1.5: branch-name inference
+$branch = git branch --show-current 2>$null
+if ($branch -match '^(feature/)?phase-?0*([0-9]+)') {
+  "specs/phases/phase-{0:D2}/" -f [int]$Matches[2]
+}
+
+# Step 2: active-phase header scan
 Select-String -Path "specs\phases\phase-*\plan.md" -Pattern '^\*\*Status:\*\*.*(Active|In Progress)' -ErrorAction SilentlyContinue
 ```
 
 > **Note:** Never guess the active phase when Step 2 returns multiple matches. Always pause
 > and confirm with `ask_followup_question`.
+
+---
+
+## Concurrent Phase Ownership Guidance
+
+When two or more phases are planned or executed concurrently on separate phase branches
+(`phase/<NN>-<slug>` / `feature/phase-<NN>`):
+
+1. **Assign disjoint file/module ownership:** Partition directories and files cleanly so each
+   phase owns a non-overlapping surface area. Document owned paths explicitly under
+   `### Workstreams` and note boundaries in `### Dependencies`.
+2. **Extract shared prerequisites early:** Land cross-cutting prerequisites (shared schemas,
+   base interfaces, central rule files, or shared CLI helpers) on the base branch **before**
+   diverging parallel phase branches so neither branch re-implements or edits them concurrently.
+3. **Defer shared root living files:** Schedule edits to `CHANGELOG.md`, `specs/plan.md`,
+   `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`,
+   `specs/spec-index.md`, and `VERSION` for post-merge integration (or `sdd-rotate-phase
+   --stage post-merge`) rather than concurrent phase branches.
+4. **Cross-check before branching:** Compare `### Deliverables` tables across concurrent active
+   phase plans. If two phases touch the same file, sequence one behind the other or extract the
+   shared edit into a prerequisite commit first.
 
 ---
 
@@ -78,6 +115,7 @@ Select-String -Path "specs\phases\phase-*\plan.md" -Pattern '^\*\*Status:\*\*.*(
 | `VR-PPLAN-13` | ❌ FAIL | `Status` matches root `specs/plan.md` (`🔵 Active` ↔ `🔵 In Progress`; `🔒 Frozen` ↔ `✅ Complete`). |
 | `VR-PPLAN-A01` | ⚠️ WARN | Line count > 850 lines (approaching 1,000-line ceiling; tighten prose or consider splitting). |
 | `VR-PPLAN-A02` | ⚠️ WARN | `Planned On` date is valid ISO `YYYY-MM-DD` and matches repo history. |
+| `VR-PPLAN-A03` | ⚠️ WARN | Concurrent active phase plans lack explicit disjoint file/module ownership boundaries or overlap on mutable files. |
 
 ---
 

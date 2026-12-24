@@ -8,6 +8,7 @@ Deterministic 3-step phase resolution, canonical `phase-file-examples/tasks.md` 
 ## Contents
 
 - [3-Step Phase Resolution](#3-step-phase-resolution)
+- [Shared-Root-File Deferral (Concurrent Phases)](#shared-root-file-deferral-concurrent-phases)
 - [Canonical `phase-file-examples/tasks.md` Schema](#canonical-phase-file-examplestasksmd-schema)
 - [Validation Rules](#validation-rules)
 - [Line-Count Ceiling Enforcement](#line-count-ceiling-enforcement)
@@ -23,23 +24,57 @@ All phase-aware SDD skills resolve the target phase directory in strict priority
 | Step | Rule | Outcome |
 |------|------|---------|
 | **1** | Explicit `--phase <NN>` argument, or task-ID prefix (`T<N>-XX` → zero-padded `phase-<NN>`) | Use `specs/phases/phase-<NN>/` directly. Verify directory exists for `Update`/`Validate`; verify `plan.md` exists for `Create / Populate`. |
+| **1.5** | Branch-name inference: inspect `git branch --show-current` against `^(feature/)?phase-?0*([0-9]+)` | If Step 1 is omitted and the branch matches (e.g., `phase/33-*`, `feature/phase-33`, `phase-09-*`), zero-pad the captured number and resolve `specs/phases/phase-<NN>/` automatically before running Step 2. Disambiguates concurrent `Status: 🔵 Active` phase branches cleanly. |
 | **2** | Scan `specs/phases/phase-*/tasks.md` (and `plan.md` if `tasks.md` is absent) for `Status: 🔵 Active` or `Status: 🔵 In Progress` | If **1** match → use it. If **> 1** matches → **halt** and ask the user via `ask_followup_question` which phase to target. |
 | **3** | Legacy fallback: no active phase directory found | Check root `specs/tasks.md`. Read read-only and emit a migration hint recommending permanent `specs/phases/phase-<NN>/` directories. |
 
-**Shell helper (read-only active-phase scan, bash):**
+**Shell helper (read-only branch inference + active-phase scan, bash):**
 
 ```bash
+# Step 1.5: branch-name inference
+BRANCH=$(git branch --show-current 2>/dev/null || true)
+if [[ "$BRANCH" =~ ^(feature/)?phase-?0*([0-9]+) ]]; then
+  printf 'specs/phases/phase-%02d/\n' "$((10#${BASH_REMATCH[2]}))"
+fi
+
+# Step 2: active-phase header scan
 grep -rnE "^\*\*Status:\*\*.*(🔵 Active|🔵 In Progress)" specs/phases/phase-*/tasks.md 2>/dev/null || true
 ```
 
 **PowerShell equivalent:**
 
 ```powershell
+# Step 1.5: branch-name inference
+$branch = git branch --show-current 2>$null
+if ($branch -match '^(feature/)?phase-?0*([0-9]+)') {
+  "specs/phases/phase-{0:D2}/" -f [int]$Matches[2]
+}
+
+# Step 2: active-phase header scan
 Select-String -Path "specs\phases\phase-*\tasks.md" -Pattern '^\*\*Status:\*\*.*(Active|In Progress)' -ErrorAction SilentlyContinue
 ```
 
 > **Note:** Never guess the active phase when Step 2 returns multiple matches. Always pause
 > and confirm with `ask_followup_question`.
+
+---
+
+## Shared-Root-File Deferral (Concurrent Phases)
+
+When multiple phases run concurrently on parallel branches (`phase/<NN>-<slug>` /
+`feature/phase-<NN>`), **defer** edits to these shared root living files until post-merge
+integration on the base branch (e.g., `sdd-rotate-phase --stage post-merge`):
+
+- `CHANGELOG.md`
+- `specs/plan.md`
+- `specs/phases/README.md`
+- `specs/decisions.md`
+- `specs/risk-register.md`
+- `specs/spec-index.md`
+- `VERSION`
+
+Include a reminder in `**Conventions for every task:**` and place any required updates to
+these files in a dedicated post-merge integration task rather than parallel implementation tasks.
 
 ---
 
@@ -65,7 +100,8 @@ Every Phase 32+ `specs/phases/phase-<NN>/tasks.md` follows this top-to-bottom la
    - Rows ordered strictly by dependency tier (Tier 0 first, ascending; ID tie-break).
    - `**Parallel opportunities:**` line.
    - `**Conventions for every task:**` concise bullet block (branch naming, baseline SHA,
-     skill activation reminders, line limits, `date +%Y-%m-%d`, `**Task record:**` rule).
+     skill activation reminders, shared-root-file deferral for concurrent phases, line limits,
+     `date +%Y-%m-%d`, `**Task record:**` rule).
 5. **Workstream-Grouped Task Blocks**
    - `## Workstream <Letter> — <Name>` headings matching the Overview and plan.
    - Each task block `### T<N>-XX — <Title>` contains in exact order:
@@ -101,6 +137,7 @@ Every Phase 32+ `specs/phases/phase-<NN>/tasks.md` follows this top-to-bottom la
 | `VR-TASKS-A01` | ⚠️ WARN | Line count > 850 lines (approaching 1,000-line ceiling; tighten prose or consider splitting). |
 | `VR-TASKS-A02` | ⚠️ WARN | Task `**Validation:**` block uses `# Manual:` without noting a subjective sign-off reason. |
 | `VR-TASKS-A03` | ⚠️ WARN | Completed task's `**Task record:**` is missing an ISO `YYYY-MM-DD` date. |
+| `VR-TASKS-A04` | ⚠️ WARN | Concurrent phase task modifies a deferred shared root living file (`CHANGELOG.md`, `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`, `VERSION`) without a post-merge deferral note. |
 
 ---
 
