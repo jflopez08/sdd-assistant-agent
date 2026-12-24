@@ -3,8 +3,7 @@
 Defines the persisted SDD specification artifacts written by `sdd-docs`: canonical locations under
 `specs/`, operating system commands, overwrite and snapshot safeguards, redaction rules, git
 tracking expectations, write-failure handling, and hand-off guidance. See
-[`doc-conventions.md`](doc-conventions.md) for document schemas and
-[`subagent-guide.md`](subagent-guide.md) for phase snapshot delegation (`sdd-snapshot-agent`).
+[`doc-conventions.md`](doc-conventions.md) for document schemas.
 
 ---
 
@@ -37,7 +36,7 @@ at the project root and never inside `docs/`. Confirm the target scope with
 | Risk register | `specs/risk-register.md` | Optional; updated in place |
 | Capability map | `specs/spec-index.md` | Optional; append-only |
 | Phase snapshot index | `specs/phases/README.md` | Updated at phase close |
-| Phase snapshot files | `specs/phases/phase-XX/{plan,tasks,validation,notes}.md` | Frozen archive (written via `sdd-snapshot-agent`) |
+| Phase snapshot files | `specs/phases/phase-XX/{plan,tasks,validation,notes}.md` | Frozen archive (written inline during phase rotation) |
 
 User-facing documentation stays in `docs/`, and root files (`README.md`, `CONTRIBUTING.md`,
 `VERSION`, `CHANGELOG.md`) remain at the repository root.

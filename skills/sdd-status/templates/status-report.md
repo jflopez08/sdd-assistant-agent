@@ -1,7 +1,6 @@
 # SDD Status Report Template — `sdd-status`
 
-> **Upstream source:** Aligned with [`sdd-status/references/status-commit-guide.md`](../references/status-commit-guide.md)
-> and [`sdd-status/references/companion-skills.md`](../references/companion-skills.md).
+> **Upstream source:** Aligned with [`sdd-status/references/status-commit-guide.md`](../references/status-commit-guide.md).
 
 ---
 

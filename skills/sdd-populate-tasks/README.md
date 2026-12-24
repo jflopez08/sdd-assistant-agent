@@ -46,7 +46,7 @@ Normal response:
 2. **Map deliverables to tasks** — applies decomposition rules (1 file → 1 task; compound → 2 tasks when ordering matters)
 3. **Draft each task block** — Objective, Expected changes, Dependencies, Implementation Steps, Validation, Gate
 4. **Assemble `tasks.md`** — applies topological ordering; presents full draft for review
-5. **Write on approval** — `write_file` or `apply_diff` on user confirmation; delegates pre-commit and PR steps to agent personas
+5. **Write on approval** — `write_file` or `apply_diff` on user confirmation; runs pre-commit checks inline before committing
 
 ## Task ordering rule
 
@@ -62,17 +62,6 @@ Tasks are ordered from fewest to most dependencies (leveled BFS). Tier 0 (no pre
 | git-workflows | Commit conventions for `tasks.md` changes |
 | github-cli | Open a PR after populating `specs/tasks.md` |
 | task-implement | Implement a single task from the generated list |
-
-## Subagent usage
-
-`sdd-populate-tasks` can spawn subagents in two places:
-
-- **Pre-commit validation** — spawns `git-workflows-runner` to run commit-lint and check branch
-  hygiene before committing `specs/tasks.md`.
-- **Remote PR and CI checks** — after pushing, spawns `gh-workflows-runner` with scope
-  `pr-status` or `all` to monitor PR creation and CI health.
-
-The decomposition, drafting, and file-write steps run inline in the main context.
 
 ## See also
 

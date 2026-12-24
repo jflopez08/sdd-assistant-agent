@@ -24,7 +24,7 @@ It means the referenced task(s) **must be complete** before the depending task c
 | ID     | Title                        | WS | Deps       | Status |
 |--------|------------------------------|----|------------|--------|
 | T19-01 | Create task-ordering-guide   | B  | —          | [ ]    |
-| T19-02 | Create companion-skills.md   | B  | —          | [ ]    |
+| T19-02 | Create doc-conventions.md    | B  | —          | [ ]    |
 | T19-13 | Rewrite SKILL.md             | A  | T19-01,    | [ ]    |
 |        |                              |    | T19-02     |        |
 ```

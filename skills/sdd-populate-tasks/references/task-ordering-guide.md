@@ -114,7 +114,7 @@ function topological_order(tasks):
 ### Deliverables
 #### Workstream B — Reference Files
 - **B1** task-ordering-guide.md (new reference document)
-- **B2** companion-skills.md (new reference document)
+- **B2** file-output.md (new reference document)
 
 #### Workstream A — SKILL.md
 - **A1** Rewrite SKILL.md to incorporate B1 and B2
@@ -125,7 +125,7 @@ function topological_order(tasks):
 | Deliverable | Task ID  | Title                     |
 |-------------|----------|---------------------------|
 | B1          | T9-01    | Create task-ordering-guide.md |
-| B2          | T9-02    | Create companion-skills.md    |
+| B2          | T9-02    | Create file-output.md         |
 | A1          | T9-03    | Rewrite SKILL.md              |
 
 **Dependency edges:**
@@ -152,7 +152,7 @@ T9-02 ──┘
 | Task ID | Title                         | WS | Deps           | Status |
 |---------|-------------------------------|----|----------------|--------|
 | T9-01   | Create task-ordering-guide.md | B  | —              | [ ]    |
-| T9-02   | Create companion-skills.md    | B  | —              | [ ]    |
+| T9-02   | Create file-output.md         | B  | —              | [ ]    |
 | T9-03   | Rewrite SKILL.md              | A  | T9-01, T9-02   | [ ]    |
 
 ---

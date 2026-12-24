@@ -176,9 +176,7 @@ Below is an excerpt illustrating a complete, well-formed phase section:
 
 - Enrich `sdd-plan-next-phase/SKILL.md` with supporting files and directories following the
   standard skill enrichment pattern (references, templates, evals, scripts, eval-viewer).
-- Add a **Companion Skills** section to `sdd-plan-next-phase/SKILL.md` listing `git-workflows`
-  and `github-cli` as companion skills, plus agent personas `git-workflows-runner` and
-  `gh-workflows-runner` as delegatable subagents.
+- Cross-reference sibling workflows `git-workflows` and `github-cli` where relevant.
 - Add eval infrastructure so `sdd-plan-next-phase` participates in the CI eval gate.
 
 ### Deliverables
@@ -188,7 +186,7 @@ Below is an excerpt illustrating a complete, well-formed phase section:
   and bump version to `"1.18.2"`.
 
 #### Workstream B — Reference Files
-- **B1** — `sdd-plan-next-phase/references/companion-skills.md` — catalogue of companion skills.
+- **B1** — `sdd-plan-next-phase/references/file-output.md` — output rules and safeguards.
 - **B2** — `sdd-plan-next-phase/references/phase-structure-guide.md` — guide to required phase section structure.
 - **B3** — `sdd-plan-next-phase/references/troubleshooting.md` — common failure modes and remediation.
 
@@ -198,7 +196,7 @@ Below is an excerpt illustrating a complete, well-formed phase section:
 sdd-plan-next-phase/
 ├── SKILL.md
 ├── references/
-│   ├── companion-skills.md
+│   ├── file-output.md
 │   ├── phase-structure-guide.md
 │   └── troubleshooting.md
 ├── templates/

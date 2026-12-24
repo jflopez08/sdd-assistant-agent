@@ -49,7 +49,7 @@ Refs T3-XX
 | Skill Rewrite | `skills` | `docs(skills): rewrite sdd-docs SKILL.md` |
 | Reference Files | `references` | `docs(references): add commit-patterns reference` |
 | Templates | `templates` | `chore(templates): add notes.md.template stub` |
-| Agent Personas | `agents` | `feat(agents): draft sdd-snapshot-agent persona` |
+| Tooling / CI | `ci` | `feat(ci): add workflow validation step` |
 | SDD Phase Close | `sdd` | `chore(sdd): snapshot phase 2 to phases/phase-02` |
 
 When a commit spans two workstreams, use the primary one as the scope and mention the other
@@ -78,7 +78,7 @@ References T3-07
 ```
 docs(references): create sdd-status references directory
 
-Adds commit-patterns.md and subagent-guide.md per T3-12 spec.
+Adds commit-patterns.md and status-commit-guide.md per T3-12 spec.
 References T3-12
 ```
 

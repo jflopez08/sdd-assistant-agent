@@ -88,7 +88,7 @@ If `specs/tasks.md` cannot be created or updated:
 
 ## Redaction rules
 
-Because `specs/tasks.md` is committed to Git and read by engineers and subagents, redact sensitive
+Because `specs/tasks.md` is committed to Git and read by engineers and automated agents, redact sensitive
 values before writing:
 
 - **Credentials:** Never embed passwords, API tokens, private keys, session cookies, or secret
@@ -111,8 +111,8 @@ git check-ignore -q "specs/tasks.md" && echo "WARNING: ignored" || echo "OK: tra
 ```
 
 If `git check-ignore` reports `ignored`, warn the user in the hand-off without editing
-`.gitignore` automatically. Delegate pre-commit Git validation to `git-workflows-runner` and
-remote PR/CI monitoring to `gh-workflows-runner` per [`subagent-guide.md`](subagent-guide.md).
+`.gitignore` automatically. Perform pre-commit Git validation (branch hygiene and Conventional
+Commits check) and any remote PR/CI monitoring inline in the active context.
 
 ---
 
@@ -125,5 +125,5 @@ After writing `specs/tasks.md`, report:
 - confirmation that zero circular dependencies and zero task-ID collisions remain;
 - any `.gitignore` warning, if applicable.
 
-Then use `ask_followup_question` to offer the next step: run `sdd-validate`, commit `specs/tasks.md`
-via `git-workflows-runner`, or begin executing the first Tier 0 task with `task-implement`.
+Then use `ask_followup_question` to offer the next step: run `sdd-validate`, commit `specs/tasks.md`,
+or begin executing the first Tier 0 task with `task-implement`.

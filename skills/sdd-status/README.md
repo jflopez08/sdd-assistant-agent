@@ -30,14 +30,14 @@ Normal response:
 > ✅ Status committed
 >
 > Branch:   feature/t28-09
-> Commit:   b7e1a2f — feat(skills): add subagent-guide.md to 12 skills
-> Modified: specs/tasks.md, skills/task-run/references/subagent-guide.md
+> Commit:   b7e1a2f — docs(skills): update commit-patterns reference for sdd-status
+> Modified: specs/tasks.md, skills/sdd-status/references/commit-patterns.md
 > Phase:    Phase 28 — 9 tasks complete, 0 in progress, 8 remaining
 > ```
 
 ## Workflow structure
 
-1. **Analyze current state** — `git status --short`, reads `specs/tasks.md` (spawns `sdd-status-analyzer` if > 30 tasks)
+1. **Analyze current state** — `git status --short`, reads `specs/tasks.md` and counts task states inline
 2. **Update documentation** — marks tasks `[-]` or `[x]` as appropriate; appends to `CHANGELOG.md`
 3. **Git operations** — `git add .`, generates or accepts a commit message, commits and pushes
 
@@ -66,16 +66,6 @@ Normal response:
 
 > **sdd-status vs task-commit:** Use `sdd-status` for in-progress checkpoints. Switch to
 > `task-commit` once the task passes all verification gates and is ready for review.
-
-## Subagent usage
-
-`sdd-status` can spawn subagents in one place:
-
-- **Large task-list analysis** — when `specs/tasks.md` has more than 30 tasks, spawns
-  `sdd-status-analyzer` to count and categorize task states, then merges the result into
-  the main context before updating documentation.
-
-All documentation updates, commit generation, and Git operations run inline in the main context.
 
 ## See also
 

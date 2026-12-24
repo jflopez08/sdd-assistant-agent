@@ -69,15 +69,6 @@ All snapshot and rotated files **must** be written inside `specs/` — never at 
 | git-workflows | Commit format and tag conventions at phase boundaries |
 | github-cli | Create a phase-completion PR or GitHub Release |
 
-## Subagent usage
-
-`sdd-rotate-phase` can spawn subagents to parallelize work:
-
-- **Phase snapshot write** — Step 3 delegates all four file writes to the `sdd-snapshot-agent`
-  persona in a single `spawn_subagent` call so they run while the main context handles Steps 2 and 4.
-- **Post-rotation Git** — delegates local stage → commit → tag → push to `git-workflows-runner`
-  and remote PR creation / CI polling to `gh-workflows-runner`.
-
 ## See also
 
 - [`SKILL.md`](./SKILL.md) — full LLM-facing instructions
