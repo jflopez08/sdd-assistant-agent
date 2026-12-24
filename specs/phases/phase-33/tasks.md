@@ -54,7 +54,7 @@ task's Validation block pass (Rule C-12).
 |---------|-------|------------|--------------|------|
 | T33-01 | Record `DEC-P33-01`–`DEC-P33-06`, `RSK-P33-01`–`RSK-P33-06`, and `SPEC-176`–`SPEC-181` | A | — | [x] |
 | T33-02 | Consolidate `rules/01-critical.md`–`04-documentation.md` into `rules/sdd-rules.md` and update `rules/AGENTS.md` | A | T33-01 | [x] |
-| T33-03 | Amend `specs/constitution.md` (§1.4, §2.2, §2.5, §2.6, §6.3, §7.5, §7.6 + Phase 32 legacy path cleanup) | A | T33-01 | [ ] |
+| T33-03 | Amend `specs/constitution.md` (§1.4, §2.2, §2.5, §2.6, §6.3, §7.5, §7.6 + Phase 32 legacy path cleanup) | A | T33-01 | [x] |
 | T33-04 | Consolidate `quick-commit`, `task-commit`, and `git-workflows` into `skills/git-workflows/` | B | T33-01, T33-02, T33-03 | [ ] |
 | T33-05 | Remove deprecated `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md`; align `git-workflows-runner.md` | B | T33-04 | [ ] |
 | T33-06 | Enhance `skills/task-merge/` (`--base`, `--strategy`, phase-PR gate) and update cross-skill refs | B | T33-04 | [ ] |
@@ -162,7 +162,7 @@ echo "All rule ID bounds verified"
 
 ### T33-03 — Amend `specs/constitution.md` (§1.4, §2.2, §2.5, §2.6, §6.3, §7.5, §7.6 + Phase 32 legacy path cleanup)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Synchronize `specs/constitution.md` (v1.17 → v1.18) with branch-per-phase support, single `rules/sdd-rules.md`, 20 skills / 15 personas, and Phase 32 carryover legacy-path cleanups.
 
@@ -188,6 +188,8 @@ grep -cE "skills/quick-commit/|skills/task-commit/" specs/constitution.md
 ```
 
 **Gate:** `specs/constitution.md` v1.18 accurately codifies `DEC-P33-01`–`DEC-P33-05`, 20 managed skills, 15 personas, and zero stale legacy paths (`EC-33-A2`, `V33-02`).
+
+**Task record:** 2026-12-24 — Bumped `specs/constitution.md` `1.17` → `1.18 (Phase 33 — v1.27.0)`; §1.3/§7.5 = `20` skills, §7.6 = `15` personas, §1.4 `agent_personas/`, §2.5 `rules/sdd-rules.md`, §2.6 Step 1.5 & two-stage closeout, §6.3 configurable `--base`/`--strategy`; `0` retired skill paths in §7.5.
 
 ---
 
