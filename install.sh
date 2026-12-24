@@ -8,7 +8,7 @@
 #   --version <tag>   Install a specific release tag (e.g. v1.22.2).
 #                     Without this flag the installer copies from the local working tree.
 #   --dry-run         Print all actions without modifying any destination files.
-#   --clean           Remove stale unordered rule filenames and warn about orphaned skills.
+#   --clean           Remove stale unordered rule filenames and retired skills; warn about other orphaned skills.
 #   --help            Print this usage text and exit.
 #
 # Environment variables (export before running or piping to bash):
@@ -110,7 +110,7 @@ Flags:
   --version <tag>   Install a specific release tag (e.g. --version v1.22.0).
                     Without this flag the installer copies from the local working tree.
   --dry-run         Print all intended actions without modifying any files.
-  --clean           Remove stale unordered rule filenames and warn about orphaned skills.
+  --clean           Remove stale unordered rule filenames and retired skills; warn about other orphaned skills.
   --help            Print this help text and exit 0.
 
 Environment variables:
@@ -586,7 +586,7 @@ PYEOF
 }
 
 # ---------------------------------------------------------------------------
-# --clean: remove stale unordered rule filenames; warn about orphaned skills
+# --clean: remove stale rules and retired skills; warn about orphaned skills
 # ---------------------------------------------------------------------------
 run_clean() {
     log_info "Running --clean: checking for stale artifacts..."
@@ -614,7 +614,42 @@ run_clean() {
         log_info "  No stale rule filenames found."
     fi
 
-    # Warn about orphaned skill directories (installed but not in current release)
+    # Deprecated skill directories retired in v1.26.0 (Phase 32)
+    local deprecated_skills=("sdd-docs" "sdd-plan-next-phase" "sdd-populate-tasks" "sdd-validate")
+    local removed_skills=0
+
+    if [ -d "${SKILLS_DIR}" ]; then
+        for skill_name in "${deprecated_skills[@]}"; do
+            local in_release=false
+            for s in "${SKILL_DIRS[@]}"; do
+                if [ "${s}" = "${skill_name}" ]; then
+                    in_release=true
+                    break
+                fi
+            done
+            if ${in_release}; then
+                continue
+            fi
+            local deprecated_path="${SKILLS_DIR}/${skill_name}"
+            if [ -d "${deprecated_path}" ]; then
+                if ${FLAG_DRY_RUN}; then
+                    log_dry "  Would remove deprecated skill (retired in v1.26.0): ${deprecated_path}"
+                else
+                    rm -rf "${deprecated_path}"
+                    log_warn "  Removed deprecated skill (retired in v1.26.0): ${deprecated_path}"
+                fi
+                ((removed_skills++)) || true
+            fi
+        done
+    fi
+
+    if [ "${removed_skills}" -eq 0 ]; then
+        log_info "  No deprecated skill directories found."
+    else
+        log_info "  Replacements: sdd-docs -> sdd-constitution/sdd-requirements/sdd-plan/sdd-tasks/sdd-validation/sdd-governance; sdd-plan-next-phase -> sdd-plan; sdd-populate-tasks -> sdd-tasks; sdd-validate -> sdd-status."
+    fi
+
+    # Warn about other orphaned skill directories (installed but not in current release)
     if [ -d "${SKILLS_DIR}" ]; then
         local orphaned=0
         for installed_skill_dir in "${SKILLS_DIR}"/*/; do
@@ -628,10 +663,21 @@ run_clean() {
                     break
                 fi
             done
-            if ! ${found}; then
-                log_warn "  Orphaned skill (not in current release): ${skill_name} at ${installed_skill_dir}"
-                ((orphaned++)) || true
+            if ${found}; then
+                continue
             fi
+            local is_deprecated=false
+            for d in "${deprecated_skills[@]}"; do
+                if [ "${d}" = "${skill_name}" ]; then
+                    is_deprecated=true
+                    break
+                fi
+            done
+            if ${is_deprecated}; then
+                continue
+            fi
+            log_warn "  Orphaned skill (not in current release): ${skill_name} at ${installed_skill_dir}"
+            ((orphaned++)) || true
         done
         if [ "${orphaned}" -eq 0 ]; then
             log_info "  No orphaned skill directories found."
