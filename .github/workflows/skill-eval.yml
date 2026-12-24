@@ -36,7 +36,7 @@ jobs:
           CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
 
           # Extract unique skill directory paths whose SKILL.md was modified
-          # e.g. "skills/sdd-docs/SKILL.md" → "skills/sdd-docs"
+          # e.g. "skills/sdd-plan/SKILL.md" → "skills/sdd-plan"
           SKILL_DIRS=$(echo "${CHANGED_FILES}" \
             | grep 'skills/.*/SKILL\.md$' \
             | sed 's|/SKILL\.md$||' \

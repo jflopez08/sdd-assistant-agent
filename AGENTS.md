@@ -27,7 +27,7 @@ phase management through task execution, QA, and release automation.
 
 | Directory | Contents |
 |-----------|---------|
-| `skills/` | 20 skill directories, each with a `SKILL.md` |
+| `skills/` | 22 skill directories, each with a `SKILL.md` |
 | `templates/` | Canonical authoring templates (`templates/skills/`, `templates/modes/`) |
 | `agent_personas/` | 16 agent persona Markdown files |
 | `rules/` | 4 reusable rule files (`01-critical.md` … `04-documentation.md`) |
@@ -51,7 +51,7 @@ phase management through task execution, QA, and release automation.
 - **Critical rules:** `rules/01-critical.md` has highest precedence among rule files.
 - **SKILL.md edits:** Read the file first; use `apply_diff` for targeted patches; never
   rewrite the full body without explicit user instruction.
-- **Managed skill directories:** Modifications to the 20 managed skill directories listed in
+- **Managed skill directories:** Modifications to the 22 managed skill directories listed in
   `specs/constitution.md §7.5` require activating the `skill-creator` skill first (except when
   editing `skills/skill-creator/` itself — loop-prevention exception; validate directly with
   `scripts/validate-skill.sh skills/skill-creator`).

@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 #
-# ci-lint.sh — Validate metadata completeness and YAML validity for all SKILL.md files
+# ci-lint.sh — Validate SKILL.md metadata/structure and Phase 32+ phase-spec line limits
 #
-# Checks that every SKILL.md in the repository contains all required frontmatter fields
-# and that the frontmatter parses as valid YAML.
+# Pass 1: Every SKILL.md contains required frontmatter fields and valid YAML.
+# Pass 2: Structural and subagent-free skill checks via validate-skill.sh.
+# Pass 3: For every specs/phases/phase-<NN>/ with numeric NN >= 32, plan.md and
+#         tasks.md (when present) must not exceed 1,000 lines (wc -l <= 1000).
+#         Historical phase-01..phase-31 are exempt.
 #
 # Usage:
 #   ./scripts/ci-lint.sh [--fix]
@@ -12,8 +15,8 @@
 #   --fix   Run sync-skill-versions.sh after detecting only metadata.version mismatches
 #
 # Exit codes:
-#   0   All SKILL.md files pass metadata completeness and YAML validity checks
-#   1   One or more SKILL.md files have missing required fields or invalid YAML
+#   0   All SKILL.md and Phase 32+ phase-spec checks pass
+#   1   One or more SKILL.md or Phase 32+ phase-spec checks fail
 #   2   VERSION file not found
 #
 # Output format (stdout):
@@ -237,14 +240,60 @@ PYEOF
 
     echo ""
 
+    # ─── Pass 3: Phase 32+ phase-spec line-count check (wc -l <= 1000) ────────
+    log_info "Checking Phase 32+ phase-spec line limits (<= 1,000 lines)..."
+    echo ""
+
+    local phase_spec_checked=0
+    local phase_spec_failed=0
+    local phase_spec_limit=1000
+
+    if [ -d "specs/phases" ]; then
+        local phase_dir
+        while IFS= read -r -d '' phase_dir; do
+            local phase_name
+            phase_name="$(basename "${phase_dir}")"
+            if [[ ! "${phase_name}" =~ ^phase-([0-9]+)$ ]]; then
+                continue
+            fi
+            local phase_num=$((10#${BASH_REMATCH[1]}))
+            if [ "${phase_num}" -lt 32 ]; then
+                continue
+            fi
+            local spec_name
+            for spec_name in plan.md tasks.md; do
+                local spec_path="${phase_dir}/${spec_name}"
+                if [ ! -f "${spec_path}" ]; then
+                    continue
+                fi
+                local line_count
+                line_count=$(wc -l < "${spec_path}" | tr -d '[:space:]')
+                ((phase_spec_checked++)) || true
+                if [ "${line_count}" -gt "${phase_spec_limit}" ]; then
+                    echo -e "${RED}FAIL: ${spec_path} — ${line_count} lines (limit: ${phase_spec_limit})${NC}"
+                    ((phase_spec_failed++)) || true
+                else
+                    echo -e "${GREEN}OK:   ${spec_path} (${line_count}/${phase_spec_limit} lines)${NC}"
+                fi
+            done
+        done < <(find specs/phases -mindepth 1 -maxdepth 1 -type d -name 'phase-*' -print0 | sort -z)
+    fi
+
+    if [ "${phase_spec_checked}" -eq 0 ]; then
+        log_info "No Phase 32+ plan.md/tasks.md files found."
+    fi
+
+    echo ""
+
     # Summary
     local total="${#skill_files[@]}"
     local passed=$((total - failed))
-    log_info "Results: ${passed}/${total} passed, ${failed} failed."
+    log_info "Skill results: ${passed}/${total} passed, ${failed} failed."
+    log_info "Phase-spec results: $((phase_spec_checked - phase_spec_failed))/${phase_spec_checked} passed, ${phase_spec_failed} failed."
 
-    if [ "${failed}" -gt 0 ]; then
-        # If --fix and all failures are version-only, attempt auto-fix
-        if "${FIX_MODE}" && [ "${version_only_fails}" -eq "${failed}" ]; then
+    if [ "${failed}" -gt 0 ] || [ "${phase_spec_failed}" -gt 0 ]; then
+        # If --fix and all failures are version-only (with no phase-spec failures), attempt auto-fix
+        if "${FIX_MODE}" && [ "${phase_spec_failed}" -eq 0 ] && [ "${version_only_fails}" -eq "${failed}" ]; then
             echo ""
             log_warn "--fix flag set and all failures are version-only — running sync-skill-versions.sh..."
             if "${SCRIPT_DIR}/sync-skill-versions.sh"; then
@@ -254,15 +303,20 @@ PYEOF
             fi
         else
             echo ""
-            log_error "${failed} SKILL.md file(s) failed linting."
-            if [ "${version_only_fails}" -gt 0 ]; then
-                log_warn "  ${version_only_fails} failure(s) are version-only — run with --fix to auto-correct."
+            if [ "${failed}" -gt 0 ]; then
+                log_error "${failed} SKILL.md check(s) failed linting."
+                if [ "${version_only_fails}" -gt 0 ]; then
+                    log_warn "  ${version_only_fails} failure(s) are version-only — run with --fix to auto-correct."
+                fi
+            fi
+            if [ "${phase_spec_failed}" -gt 0 ]; then
+                log_error "${phase_spec_failed} Phase 32+ phase-spec file(s) exceed ${phase_spec_limit} lines."
             fi
         fi
         exit 1
     fi
 
-    log_success "All ${total} SKILL.md files passed linting."
+    log_success "All ${total} SKILL.md files and ${phase_spec_checked} Phase 32+ phase-spec file(s) passed linting."
 }
 
 main "$@"

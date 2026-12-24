@@ -1,6 +1,6 @@
 # sdd-workflower Agent for Bob — Project Constitution
 
-**Version:** 1.16 (Phase 32 Planning — target v1.26.0)
+**Version:** 1.17 (Phase 32 — v1.26.0)
 **Applies to:** All contributors, agents, and automated tooling working in this repository.
 
 ---
@@ -117,7 +117,7 @@ per-skill exemptions per `DEC-P31-01` and `DEC-P31-03`; enforced by
 - **Skill `README.md`:** Every skill directory must include a human-facing `README.md`.
 - **`references/` `## Contents` TOC:** Every non-stub `references/*.md` file must include a
   valid `## Contents` heading (standalone `Not applicable` stub files are excluded).
-- **Subagent-free contract (uniform across all 20 skills; zero exemptions):**
+- **Subagent-free contract (uniform across all 22 skills; zero exemptions):**
   - The following are **forbidden** in every skill directory:
     1. `metadata.uses_subagents` in `SKILL.md` frontmatter.
     2. `references/subagent-guide.md` and `references/companion-skills.md`.
@@ -152,7 +152,9 @@ Rules:
 
 ```
 release-publish/SKILL.md  →  scripts/sync-skill-versions.sh  →  VERSION
-sdd-rotate-phase/SKILL.md →  sdd-docs convention (docs only)
+8-skill SDD lifecycle     →  specs/phases/phase-<NN>/ layout (§2.6)
+  (sdd-constitution, sdd-requirements, sdd-plan, sdd-tasks, sdd-validation,
+   sdd-governance, sdd-status, sdd-rotate-phase — docs/workflow conventions only)
 ```
 
 No other cross-skill hard dependencies are permitted. Soft references (documentation links
@@ -440,21 +442,24 @@ Agents working in this repository may:
 
 ### 7.5 Skill-Creator Consultation (Managed Skill Directories)
 
-When any file inside the following 20 managed skill directories is **created, modified, or
+When any file inside the following 22 managed skill directories is **created, modified, or
 enhanced**, the agent **must** activate the `skill-creator` skill before applying changes:
 
 ```
-skills/github-cli/          skills/git-workflows/      skills/qa-go/
-skills/qa-python/           skills/quick-commit/       skills/release-prepare/
-skills/release-publish/     skills/qa-rust/            skills/sdd-docs/
-skills/sdd-plan-next-phase/ skills/sdd-populate-tasks/ skills/sdd-rotate-phase/
-skills/sdd-status/          skills/sdd-validate/       skills/skill-creator/
-skills/subagent-creator/    skills/task-commit/        skills/task-implement/
-skills/task-merge/          skills/task-verify/
+skills/github-cli/        skills/git-workflows/     skills/qa-go/
+skills/qa-python/         skills/qa-rust/           skills/quick-commit/
+skills/release-prepare/   skills/release-publish/   skills/sdd-constitution/
+skills/sdd-governance/    skills/sdd-plan/          skills/sdd-requirements/
+skills/sdd-rotate-phase/  skills/sdd-status/        skills/sdd-tasks/
+skills/sdd-validation/    skills/skill-creator/     skills/subagent-creator/
+skills/task-commit/       skills/task-implement/    skills/task-merge/
+skills/task-verify/
 ```
 
-> **Note:** `gh-workflows/`, `task-run/`, `release-run/`, and `release-notes/` are not active
-> skill directories in `skills/` and are no longer listed as managed directories.
+> **Note:** `gh-workflows/`, `task-run/`, `release-run/`, `release-notes/`, `sdd-docs/`,
+> `sdd-plan-next-phase/`, `sdd-populate-tasks/`, and `sdd-validate/` are not active skill
+> directories in `skills/` and are no longer listed as managed directories (the 4 legacy
+> SDD skills were retired in Phase 32, `DEC-P32-01`).
 >
 > **Self-referential loop-prevention exception (`skills/skill-creator/`):** Do **not** invoke
 > `use_skill("skill-creator")` when modifying files inside `skills/skill-creator/` itself.
@@ -624,3 +629,4 @@ This rule applies to all contributors, agents, and automated tooling.
 | 1.14 | Post-Phase 30 | §1.1 and §2.3/§7.6 persona schema: `description` (and other frontmatter string values) must be single-line inline strings, aligned with IBM Bob docs; `>-` / `>` / `\|` block scalars no longer used (`DEC-047`) |
 | 1.15 | Phase 31 — v1.25.0 | Adopted subagent-free skill architecture (`DEC-P31-01`, `DEC-P31-03`): removed `metadata.uses_subagents` from §1.1 and ordered allowed optional fields strictly after `example_prompts`; replaced §1.3 delegation/companion mandates with uniform zero-exemption subagent-free invariant (forbidding `uses_subagents`, `references/subagent-guide.md`, `references/companion-skills.md`, `## Subagent Delegation`, `## Companion Skills and Agent Personas`, `YOU MUST ALWAYS OFFLOAD AND DELEGATE`, and `spawn_subagent` in `SKILL.md` bodies while retaining Bob's tool catalogue in `skills/subagent-creator/references/tooling-and-evals.md`); updated §1.3 and §7.5 validator references to `scripts/validate-skill.sh` Checks 1–10 (T31-10) |
 | 1.16 | 2026-12-23 (Phase 32 planning) | Added §2.6 (Phase Specification Layout & Line-Count Limits): codified permanent `specs/phases/phase-<NN>/` layout with freeze-in-place rotation, `phase-file-examples/` format alignment, deterministic 3-step phase resolution, and the mandatory `≤ 1,000`-line limit for `specs/phases/phase-<NN>/plan.md` and `specs/phases/phase-<NN>/tasks.md` (Phase 32+) |
+| 1.17 | 2026-12-23 (Phase 32 — v1.26.0) | Synchronized constitution with Phase 32 8-skill SDD lifecycle (`DEC-P32-01`): updated §1.3 subagent-free contract to 22 skills, replaced `sdd-docs` in §2.2 dependency diagram with the 8-skill SDD lifecycle note, and updated §7.5 managed directories list from 20 to 22 active skills (added `sdd-constitution`, `sdd-requirements`, `sdd-plan`, `sdd-tasks`, `sdd-validation`, `sdd-governance`; removed `sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) (T32-14) |

@@ -12,19 +12,25 @@ workflow diagrams, and governance references for the **SDD Workflow Skills** pro
 spec-driven development (SDD) lifecycle — from project initialization and phase management,
 through structured task execution, quality assurance, and automated release publishing.
 
-The repository ships **20 skills** and **13 agent personas**. Skills provide self-contained,
+The repository ships **22 skills** and **16 agent personas**. Skills provide self-contained,
 subagent-free natural-language workflows that Bob follows directly when triggered. Custom agents
 in `agent_personas/` remain independently invocable (via `@agent:<name>` or modes) and can
 invoke skills via `use_skill` for focused, isolated workloads (e.g., running QA checks or
-snapshotting phase artifacts).
+freezing phase artifacts).
 
 ### Key design principles
 
-- **Spec-driven**: All project work is governed by documents in `specs/` (`plan.md`, `tasks.md`,
-  `validation.md`, `requirements.md`, `constitution.md`). Work is never started outside the
-  task list.
-- **Phase cadence**: Work is organized into numbered phases. Each phase ends with a snapshot
-  into `specs/phases/phase-XX/` before root documents are rotated.
+- **Spec-driven**: All project work is governed by living repo-wide documents in `specs/`
+  (`constitution.md`, `requirements.md`, `plan.md`, `decisions.md`, `risk-register.md`,
+  `spec-index.md`) and permanent phase-scoped documents in `specs/phases/phase-<NN>/`
+  (`plan.md`, `tasks.md`, `validation.md`, and `notes.md` at close). Work is never started
+  outside the active phase task list.
+- **Freeze-in-place phase cadence & ≤ 1,000-line cap**: Work is organized into numbered phases
+  stored permanently under `specs/phases/phase-<NN>/`. Each phase ends by flipping status
+  metadata (`Status: 🔵 Active` → `Status: 🔒 Frozen`) in place and writing a 7-section
+  `notes.md` — no file moves or root trimming. For Phase 32+, `specs/phases/phase-<NN>/plan.md`
+  and `tasks.md` must not exceed 1,000 lines (`wc -l <= 1000`), enforced by `scripts/ci-lint.sh`
+  Pass 3.
 - **Skill-per-command**: Each Bob skill owns one well-bounded workflow (e.g., `task-implement`,
   `release-publish`). Skills compose by calling each other sequentially; they do not share state.
 - **Independently invocable custom agents**: Skills are subagent-free and execute inline.
@@ -58,13 +64,15 @@ sdd-workflower-agent/
 │   ├── 03-testing.md                # Testing standards (T-01 … T-15)
 │   └── 04-documentation.md          # Documentation standards (D-01 … D-26) — loaded last
 │
-├── skills/                          # All 20 Bob skill directories
-│   ├── sdd-docs/
-│   ├── sdd-plan-next-phase/
-│   ├── sdd-populate-tasks/
-│   ├── sdd-rotate-phase/
+├── skills/                          # All 22 Bob skill directories
+│   ├── sdd-constitution/
+│   ├── sdd-requirements/
+│   ├── sdd-plan/
+│   ├── sdd-tasks/
+│   ├── sdd-validation/
+│   ├── sdd-governance/
 │   ├── sdd-status/
-│   ├── sdd-validate/
+│   ├── sdd-rotate-phase/
 │   ├── task-implement/
 │   ├── task-verify/
 │   ├── task-commit/
@@ -79,12 +87,11 @@ sdd-workflower-agent/
 │   ├── quick-commit/
 │   ├── subagent-creator/
 │   └── skill-creator/
-│
 ├── templates/                       # Canonical authoring templates
 │   ├── skills/                      # Skill templates (SKILL.core.md, SKILL.specialized.md, SKILL.md, references/)
 │   └── modes/                       # Mode definition templates
 │
-├── agent_personas/                  # 13 headless subagent persona Markdown files
+├── agent_personas/                  # 16 headless subagent persona Markdown files
 │   ├── gh-workflows-runner.md
 │   ├── git-workflows-runner.md
 │   ├── qa-runner-go.md
@@ -96,7 +103,10 @@ sdd-workflower-agent/
 │   ├── release-preflight-tag-check.md
 │   ├── release-preflight-test-suite.md
 │   ├── release-qa-reviewer.md
+│   ├── sdd-phase-planner.md
 │   ├── sdd-snapshot-agent.md
+│   ├── sdd-spec-author.md
+│   ├── sdd-spec-validator.md
 │   └── sdd-status-analyzer.md
 │
 ├── docs/                            # User-facing reference documentation
@@ -104,19 +114,22 @@ sdd-workflower-agent/
 │   └── ARCHITECTURE.md              # This file
 │
 ├── specs/                           # SDD specification documents (normative)
-│   ├── requirements.md
-│   ├── plan.md
-│   ├── tasks.md
-│   ├── validation.md
-│   ├── constitution.md
-│   ├── decisions.md
-│   ├── risk-register.md
-│   ├── spec-index.md
-│   └── phases/                      # Phase snapshots (phase-01/ … phase-30/)
+│   ├── constitution.md              # living repo-wide policy
+│   ├── requirements.md              # living repo-wide requirements
+│   ├── plan.md                      # living roadmap overview & phase dependencies
+│   ├── decisions.md                 # optional — append-only ADRs
+│   ├── risk-register.md             # optional — risk tracking
+│   ├── spec-index.md                # optional — capability traceability map
+│   └── phases/                      # Permanent phase directories (phase-01/ … phase-32+/)
+│       └── phase-<NN>/
+│           ├── plan.md              # <= 1,000 lines for Phase 32+ (CI Pass 3)
+│           ├── tasks.md             # <= 1,000 lines for Phase 32+ (CI Pass 3)
+│           ├── validation.md
+│           └── notes.md             # 7-section retrospective added at close
 │
 ├── scripts/                         # Release automation and CI helpers
 │   ├── release.sh
-│   ├── ci-lint.sh
+│   ├── ci-lint.sh                   # SKILL.md checks (Passes 1–2) + Phase 32+ <=1,000-line cap (Pass 3)
 │   ├── ci-release.sh
 │   ├── ci-test.sh
 │   ├── ci-validate.sh
@@ -159,22 +172,24 @@ before modification). See [`docs/INSTALL.md`](INSTALL.md) for flags and override
 
 ## Skill Inventory
 
-All 20 skills follow the schema defined in [`specs/constitution.md §1.1`](../specs/constitution.md)
+All 22 skills follow the schema defined in [`specs/constitution.md §1.1`](../specs/constitution.md)
 and the canonical authoring templates in `templates/skills/` (adapted to the flat
 `skills/<name>/` layout): each `SKILL.md` is subagent-free, stays ≤ 500 lines, and includes
 `## ⚠️ Mandatory Rules` (`ask_followup_question`), while every `references/*.md` file carries a
 `## Contents` TOC. Each skill lives under `skills/<dir-name>/SKILL.md`.
 
-### Core SDD Cycle — Documentation & Phase Management
+### Core SDD Cycle — 8-Skill Lifecycle & Phase Management
 
 | Skill Directory | Display Name | Primary Trigger Phrases | Purpose |
 |---|---|---|---|
-| `sdd-docs` | SDD Docs | "set up SDD docs", "create plan.md", "initialize spec-driven workspace" | Bootstrap `specs/` with all five core documents (requirements, plan, tasks, validation, constitution) and optional governance docs. |
-| `sdd-plan-next-phase` | SDD Plan Next Phase | "plan the next phase", "draft phase N+1 in plan.md", "next phase planning" | Guided workflow for drafting the next phase section in `specs/plan.md` based on current phase exit status. |
-| `sdd-populate-tasks` | SDD Populate Tasks | "populate tasks from plan", "generate tasks.md from plan", "break down phase into tasks" | Translates a completed `plan.md` phase section into a fully populated `specs/tasks.md` with dependency chains and verification blocks. |
-| `sdd-rotate-phase` | Rotate Phase (SDD) | "/sdd-rotate-phase", "rotate phase", "snapshot phase and start next phase" | Completes the current phase, snapshots `specs/` artifacts into `specs/phases/phase-XX/`, and prepares the workspace for the next phase. |
-| `sdd-status` | Status (SDD) | "/sdd-status", "commit my SDD progress", "checkpoint the current work" | Updates project status, syncs SDD documentation, and commits progress in a spec-driven development project. |
-| `sdd-validate` | SDD Validate | "sdd-validate", "validate my SDD docs", "check specs/ folder structure", "spec compliance check" | Validates all SDD documents in `specs/` against `constitution.md` and reports gaps, missing sections, and policy violations. |
+| `sdd-constitution` | SDD Constitution | "create constitution.md", "amend the constitution", "validate constitution.md" | Create, update, and structurally validate `specs/constitution.md` with version history and §7/§8 approval guards. |
+| `sdd-requirements` | SDD Requirements | "create specs/requirements.md", "validate requirements", "draft requirements.md" | Create, update, and validate `specs/requirements.md` (problem, users, measurable goals, non-goals, constraints, success criteria). |
+| `sdd-plan` | SDD Plan | "plan the next phase", "create specs/plan.md", "draft phase N+1 plan" | Own the living `specs/plan.md` roadmap and permanent `specs/phases/phase-<NN>/plan.md` with a hard ≤ 1,000-line ceiling (absorbs `sdd-plan-next-phase`). |
+| `sdd-tasks` | SDD Tasks | "populate tasks from plan", "update phase tasks", "reorder tasks by dependency" | Own permanent `specs/phases/phase-<NN>/tasks.md` with topological ordering, cycle detection, task records, and a hard ≤ 1,000-line ceiling (absorbs `sdd-populate-tasks`). |
+| `sdd-validation` | SDD Validation | "create phase validation.md", "record gate evidence", "audit gate coverage" | Own permanent `specs/phases/phase-<NN>/validation.md` with EC/task gate mapping, pre-tag vs. release marking points, and evidence tracking. |
+| `sdd-governance` | SDD Governance | "record an ADR", "add a risk", "register a spec", "validate governance docs" | Create, update, and validate `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index.md`. |
+| `sdd-status` | Status (SDD) | "/sdd-status", "audit the active phase specs", "check phase progress" | Read-only cross-document integrity auditor and progress reporter enforcing the ≤ 1,000-line cap (absorbs `sdd-validate`), plus opt-in gated `--sync` checkpoint mode. |
+| `sdd-rotate-phase` | Rotate Phase (SDD) | "/sdd-rotate-phase", "freeze phase XX", "close phase and prepare phase N+1" | Freeze completed `specs/phases/phase-<NN>/` artifacts in place (`Status: 🔒 Frozen`), write 7-section `notes.md`, update living records, and optionally scaffold `phase-<NN+1>/`. |
 
 ### Core SDD Cycle — Task Execution
 
@@ -261,8 +276,11 @@ parity, and `use_skill()` ↔ `skill` group consistency are enforced by
 | `release-preflight-tag-check` | release-preflight-tag-check | `release-prepare` | Pre-release preflight: checks whether the target git tag already exists before tagging. |
 | `release-preflight-test-suite` | release-preflight-test-suite | `release-prepare` | Pre-release preflight: runs `scripts/ci-test.sh` (or `go test ./...` as fallback) and reports pass/fail before tagging. |
 | `release-qa-reviewer` | release-qa-reviewer | `release-prepare` | Post-publish QA specialist: verifies git tag reachability, GitHub release visibility, CHANGELOG head entry, and install script version references. |
-| `sdd-snapshot-agent` | sdd-snapshot-agent | `sdd-rotate-phase` | Write-only: creates `specs/phases/phase-XX/` and writes frozen snapshot files (plan, tasks, validation, notes) from content passed inline. |
-| `sdd-status-analyzer` | sdd-status-analyzer | `sdd-status` | Read-only: reads `specs/tasks.md`, analyzes task checkboxes by workstream, and returns structured status summaries with task counts and next steps. |
+| `sdd-phase-planner` | sdd-phase-planner | `sdd-plan`, `sdd-tasks`, `sdd-validation` | Permanent `specs/phases/phase-NN/` artifact author creating/updating `plan.md`, `tasks.md`, and `validation.md` while enforcing the ≤ 1,000-line ceiling. |
+| `sdd-snapshot-agent` | sdd-snapshot-agent | `sdd-rotate-phase` | Write-only: freezes `specs/phases/phase-NN/` artifacts in place (`Status: 🔒 Frozen`) and writes 7-section `notes.md`. |
+| `sdd-spec-author` | sdd-spec-author | `sdd-constitution`, `sdd-requirements`, `sdd-governance`, `sdd-plan` | Repo-wide living SDD specification author managing `specs/*.md` documents. |
+| `sdd-spec-validator` | sdd-spec-validator | `sdd-status`, `sdd-validation` | Strictly read-only SDD schema, cross-doc traceability, and ≤ 1,000-line validator. |
+| `sdd-status-analyzer` | sdd-status-analyzer | `sdd-status` | Read-only: resolves `specs/phases/phase-<NN>/tasks.md` (with legacy `specs/tasks.md` fallback), analyzes task checkboxes by workstream, and returns structured status summaries. |
 
 ---
 
@@ -372,26 +390,27 @@ User: "/sdd-rotate-phase"
          │
          ▼
   ┌─────────────────────┐
-  │  Validate current   │  sdd-validate: check specs/ against constitution.md
-  │  phase exit         │  All validation gates must pass
+  │  Audit current      │  sdd-status: cross-doc traceability & <= 1,000-line check
+  │  phase readiness    │  All validation gates must pass
   └──────────┬──────────┘
              │
              ▼
   ┌─────────────────────┐
-  │  Snapshot phase     │  Create specs/phases/phase-XX/
-  │                     │  Write: plan.md, tasks.md, validation.md, notes.md
+  │  Freeze in place    │  In specs/phases/phase-<NN>/{plan,tasks,validation}.md:
+  │  (no file moves)    │  flip Status: 🔵 Active → Status: 🔒 Frozen
+  │                     │  Write 7-section specs/phases/phase-<NN>/notes.md
   └──────────┬──────────┘
              │
              ▼
   ┌─────────────────────┐
-  │  Rotate root docs   │  Clear tasks.md completed entries
-  │                     │  Update plan.md phase status → ✅ Complete
-  │                     │  Increment phase counter
+  │  Update living docs │  Update specs/plan.md roadmap row → ✅ Complete
+  │  & scaffold next    │  Update specs/phases/README.md and CHANGELOG.md
+  │                     │  Optionally scaffold specs/phases/phase-<NN+1>/
   └──────────┬──────────┘
              │
              ▼
   ┌─────────────────────┐
-  │  Commit snapshot    │  git add → git commit (conventional)
+  │  Commit rotation    │  git add → git commit (conventional)
   │                     │  git push → open PR
   └─────────────────────┘
 ```
@@ -436,7 +455,7 @@ skills via `use_skill`):
 | `sdd-workflower` mode | `task-implement`, `task-verify`, `task-commit` | Full task pipeline (Phase 1, 2, 3) |
 | `sdd-workflower` mode | `release-prepare`, `release-publish` | Full release pipeline |
 | `sdd-workflower` mode | `agent_personas/*` (optional, standalone) | Mode-level orchestration of isolated checks/preflights |
-| `sdd-rotate-phase` | `sdd-validate` (skill) | Phase exit validation before snapshot |
+| `sdd-rotate-phase` | `sdd-status` (skill) | Read-only phase readiness audit before freeze-in-place rotation |
 | Custom agents (`agent_personas/*`) | `skills/*` via `use_skill` | Independently invoked persona leveraging a focused skill |
 
 ---
@@ -451,7 +470,7 @@ The following normative documents govern the conventions enforced by these skill
 | Requirements | [`specs/requirements.md`](../specs/requirements.md) | Functional and non-functional requirements for the skill collection |
 | Decision Register | [`specs/decisions.md`](../specs/decisions.md) | Architectural decisions (DEC-001 onwards) with rationale and alternatives |
 | Risk Register | [`specs/risk-register.md`](../specs/risk-register.md) | Known risks and mitigations |
-| Validation | [`specs/validation.md`](../specs/validation.md) | Per-phase acceptance gates and verification commands |
+| Validation & Phase Specs | [`specs/phases/`](../specs/phases/) | Permanent per-phase `plan.md`, `tasks.md` (≤ 1,000 lines for Phase 32+), `validation.md`, and `notes.md` |
 | Roadmap | [`specs/plan.md`](../specs/plan.md) | Multi-phase roadmap with status, version ranges, and phase dependencies |
 
 ### Rule Files
