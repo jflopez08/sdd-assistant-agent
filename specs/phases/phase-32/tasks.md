@@ -54,7 +54,7 @@ task's Validation block pass (Rule C-12).
 | T32-02 | Align SDD spec agent personas and validate all 16 personas | A | T32-01 | [x] |
 | T32-03 | Create `skills/sdd-constitution/` | B | T32-01 | [x] |
 | T32-04 | Create `skills/sdd-requirements/` | B | T32-01 | [x] |
-| T32-05 | Create `skills/sdd-plan/` (absorbs `sdd-plan-next-phase`, ≤ 1,000-line rule) | B | T32-01 | [ ] |
+| T32-05 | Create `skills/sdd-plan/` (absorbs `sdd-plan-next-phase`, ≤ 1,000-line rule) | B | T32-01 | [x] |
 | T32-08 | Create `skills/sdd-governance/` (`decisions`, `risk-register`, `spec-index`) | B | T32-01 | [x] |
 | T32-06 | Create `skills/sdd-tasks/` (absorbs `sdd-populate-tasks`, ≤ 1,000-line rule) | B | T32-05 | [ ] |
 | T32-07 | Create `skills/sdd-validation/` (`phase-file-examples/validation.md` schema) | B | T32-05, T32-06 | [ ] |
@@ -220,7 +220,7 @@ grep -c "^| SPEC-17[0-5] \|^| SPEC-169 " specs/spec-index.md
 
 ### T32-05 — Create `skills/sdd-plan/` (absorbs `sdd-plan-next-phase`, ≤ 1,000-line rule)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Create `skills/sdd-plan/` owning both the living repo-wide roadmap (`specs/plan.md`) and phase-scoped `specs/phases/phase-<NN>/plan.md` in `phase-file-examples/plan.md` format with a hard ≤ 1,000-line ceiling.
 
@@ -246,6 +246,8 @@ grep -c "^| SPEC-17[0-5] \|^| SPEC-169 " specs/spec-index.md
 ```
 
 **Gate:** `skills/sdd-plan/` passes `scripts/validate-skill.sh`, enforces permanent phase paths, `phase-file-examples/plan.md` structure, and `<= 1000` lines (`EC-32-B2`).
+
+**Task record:** 2026-12-23 — `./scripts/validate-skill.sh skills/sdd-plan` PASS + `1,000` grep OK (`SKILL.md` 251L, 6 eval cases, TOC anchors & links OK).
 
 ---
 

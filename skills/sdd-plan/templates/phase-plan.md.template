@@ -1,0 +1,89 @@
+# Phase <NN> Plan — <Short Descriptive Title> (<vX.Y.Z>)
+
+**Project:** `<project-name>`  
+**Phase:** <NN> — <Full Phase Title>  
+**Status:** 🔵 Active  
+**Target Release:** Git tag `vX.Y.Z` (`<prev>` → `<next>`, MINOR|PATCH|MAJOR)  
+**Planned On:** <YYYY-MM-DD>  
+**Baseline:** `VERSION` `<prev>`; planning baseline commit `<full-sha>` (`<short-sha>`); prior frozen phase `specs/phases/phase-<NN-1>/`
+
+> **Lifecycle notice:** This file lives permanently at `specs/phases/phase-<NN>/plan.md` (`specs/constitution.md` §2.6). It is never moved on phase rotation — at Phase <NN> close, its status transitions from `🔵 Active` to `🔒 Frozen` in place. **Hard limit:** this file must not exceed 1,000 lines (`wc -l <= 1000`).
+
+---
+
+## Phase <NN> — <Short Descriptive Title>
+
+### Objectives
+
+1. **Goal 1 — <Outcome Title>:**
+   <Outcome-oriented summary of the problem solved and measurable result.>
+2. **Goal 2 — <Outcome Title>:**
+   <Outcome-oriented summary of the secondary capability or milestone.>
+
+---
+
+### Deliverables
+
+| Deliverable | Workstream | Task | Work Type |
+|-------------|-----------|------|-----------|
+| <Concrete artifact or change 1> | A | T<N>-01 | governance |
+| <Concrete artifact or change 2> | B | T<N>-02 | authoring |
+| <Validation / gate sign-off> | C | T<N>-03 | validation |
+| <Release / closeout artifact> | D | T<N>-04 | release |
+
+---
+
+### Workstreams
+
+#### Workstream A — <Workstream A Name> (`T<N>-01`–`T<N>-01`)
+- <Key scope, invariants, and governance inputs for Workstream A.>
+
+#### Workstream B — <Workstream B Name> (`T<N>-02`–`T<N>-02`)
+- <Key scope, file boundaries, and technical constraints for Workstream B.>
+
+#### Workstream C — Validation & Quality Gates (`T<N>-03`–`T<N>-03`)
+- <CI suites, manual checks, line-count verification (`wc -l <= 1000`), and pre-tag gates.>
+
+#### Workstream D — Release `vX.Y.Z` & Freeze-in-Place Closeout (`T<N>-04`–`T<N>-04`)
+- <Version bump, changelog/release notes, tag push, `Status: 🔒 Frozen`, 7-section `notes.md`, roadmap update.>
+
+---
+
+## Phase <NN> Dependency, Scope, and Governance Sections
+
+### Non-Goals for Phase <NN>
+
+- **No modification to historical frozen phases (`specs/phases/phase-01/` through `phase-<NN-1>/`).**
+- **<Specific excluded feature or adjacent system>** — <reason or deferred phase>.
+
+### Specs and Phase-Notes Update Tracker
+
+| Document | Phase <NN> Update | Task | Note |
+|----------|-------------------|------|------|
+| `specs/plan.md` | Roadmap row Phase <NN> `🔵 In Progress` → `✅ Complete` | planning, T<N>-04 | Root roadmap only |
+| `specs/phases/phase-<NN>/plan.md` | This file (`🔵 Active` → `🔒 Frozen` in place) | planning, T<N>-04 | `wc -l <= 1000` |
+| `specs/phases/phase-<NN>/tasks.md` | `T<N>-01`–`T<N>-04` (`🔵 Active` → `🔒 Frozen` in place) | planning, T<N>-04 | `wc -l <= 1000` |
+| `specs/phases/phase-<NN>/validation.md` | `V<NN>-01`–`V<NN>-XX` (`🔵 Active` → `🔒 Frozen` in place) | planning, T<N>-03, T<N>-04 | Pre-tag vs. release |
+| `specs/phases/phase-<NN>/notes.md` | 7-section retrospective created at closeout | T<N>-04 | |
+| `specs/decisions.md` | `DEC-P<NN>-*` appended (if applicable) | T<N>-01 | Append-only |
+| `specs/risk-register.md` | `RSK-P<NN>-*` added and mitigated (if applicable) | T<N>-01, T<N>-03 | Zero 🔴 at close |
+
+### Dependencies
+
+- **Phase <NN-1> complete (`v<prev>`):** <Prerequisite baseline or stable artifact.>
+- **Inter-workstream ordering:** `A` unlocks `B`; `B` unlocks `C`; pre-tag gates in `C` must pass before `D`.
+- **Governance tools:** Run `date +%Y-%m-%d` for all dated content; follow repository validation gates.
+
+### Exit Criteria
+
+- [ ] **EC-<NN>-A1:** <Concrete, verifiable criterion tied to Workstream A.>
+- [ ] **EC-<NN>-B1:** <Concrete, verifiable criterion tied to Workstream B.>
+- [ ] **EC-<NN>-C1:** <CI suites pass; `plan.md` and `tasks.md` are `<= 1000` lines; zero open `🔴` risks.>
+- [ ] **EC-<NN>-D1:** <Release tag `vX.Y.Z` published; Phase <NN> frozen in place with 7-section `notes.md`.>
+
+### Maintainer Decisions Resolved (Planning)
+
+| ID | Topic | Resolved Decision |
+|----|-------|-------------------|
+| D1 | <Decision topic> | <Confirmed choice> |
+| D2 | Target release version | `vX.Y.Z` (MINOR\|PATCH\|MAJOR bump from `<prev>`). |
