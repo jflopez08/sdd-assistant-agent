@@ -37,8 +37,7 @@ No skill bodies live here — only specification, planning, and governance files
 Starting with Phase 32 (`specs/constitution.md` §2.6), phase-scoped artifacts are created
 directly inside `specs/phases/phase-<NN>/` and **frozen in place** on phase rotation
 (`Status: 🔵 Active` → `Status: 🔒 Frozen`) rather than moved across folders. Legacy root
-`specs/tasks.md` and `specs/validation.md` remain as compatibility pointers until retired in
-Phase 32.
+`specs/tasks.md` and `specs/validation.md` have been removed.
 
 **Mandatory line-count limit (`specs/constitution.md` §2.6):**
 - `specs/phases/phase-<NN>/plan.md` **must not exceed 1,000 lines** (`wc -l <= 1000`).
