@@ -80,10 +80,18 @@ At the close of each phase:
 | Phase 29 | Skill Template Audit, Mandatory Rules Standardization & Template Alignment | ✅ Complete | v1.22.2 → v1.23.0 | `specs/phases/phase-29/` |
 | Phase 30 | `persona-creator` → `subagent-creator` Rename, Bob Custom Agent Alignment & Persona CI Validation | ✅ Complete | v1.23.0 → v1.24.0 | `specs/phases/phase-30/` |
 | Phase 31 | Remove Subagent Delegation, Companion Sections & `uses_subagents` from Skills | ✅ Complete | v1.24.0 → v1.25.0 | `specs/phases/phase-31/` |
+| Phase 32 | 8-Skill SDD Lifecycle, Permanent `specs/phases/phase-##/` Layout, Spec Personas & Release 1.26.0 | ✅ Complete | v1.25.0 → v1.26.0 | `specs/phases/phase-32/` |
 
 ---
 
 ## Frozen Snapshots
+
+### Phase 32 — 8-Skill SDD Lifecycle, Permanent `specs/phases/phase-##/` Layout, Spec Personas & Release 1.26.0
+
+- **Snapshot:** `specs/phases/phase-32/` (frozen in place per `specs/constitution.md` §2.6)
+- **Closed:** 2026-12-23
+- **Version:** v1.26.0
+- **Files:** `tasks.md`, `validation.md`, `plan.md`, `notes.md`
 
 ### Phase 31 — Remove Subagent Delegation, Companion Sections & `uses_subagents` from Skills
 

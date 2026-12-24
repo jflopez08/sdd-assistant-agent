@@ -6,7 +6,7 @@
 
 **Target Release:** `v1.26.0`
 
-**Status:** 🔵 Active
+**Status:** 🔒 Frozen
 
 ---
 
@@ -67,7 +67,7 @@ task's Validation block pass (Rule C-12).
 | T32-15 | Run full CI validation, installer dry runs, line-count & frozen-history audit | E | T32-14 | [x] |
 | T32-16 | Record pre-tag gates `V32-01`–`V32-14` in `specs/phases/phase-32/validation.md` | E | T32-15 | [x] |
 | T32-17 | Bump `VERSION` to `1.26.0`, sync 22 skills, draft `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T32-16 | [x] |
-| T32-18 | Merge release PR, tag & publish `v1.26.0`, close `V32-15`–`V32-17`, freeze Phase 32 & write `notes.md` | F | T32-17 | [ ] |
+| T32-18 | Merge release PR, tag & publish `v1.26.0`, close `V32-15`–`V32-17`, freeze Phase 32 & write `notes.md` | F | T32-17 | [x] |
 
 **Parallel opportunities:** `T32-02`, `T32-03`, `T32-04`, `T32-05`, and `T32-08` can run in parallel after `T32-01`; `T32-09` and `T32-12` can run in parallel once `T32-03`–`T32-08` pass.
 
@@ -639,7 +639,7 @@ test "$(cat VERSION)" = "1.26.0" && ./scripts/ci-validate.sh && ./scripts/valida
 
 ### T32-18 — Merge release PR, publish `v1.26.0`, freeze Phase 32 in place & write `notes.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Complete the `v1.26.0` release publication, close release gates `V32-15`–`V32-17`, freeze Phase 32 artifacts in place, and write the 7-section retrospective `specs/phases/phase-32/notes.md`.
 
@@ -662,3 +662,5 @@ git tag -l v1.26.0 && grep -E "^\| V32-" specs/phases/phase-32/validation.md | g
 ```
 
 **Gate:** Tag `v1.26.0` and release are published, all 17 gates (`V32-01`–`V32-17`) are `✅ PASS`, Phase 32 artifacts are frozen in place with `notes.md`, and `specs/plan.md` shows `✅ Complete` (`EC-32-F3`).
+
+**Task record:** 2026-12-23 — PR #18 rebase-merged; annotated tag `v1.26.0` & non-draft GitHub release published; `V32-15`–`V32-17` `✅ PASS` (17/17); Phase 32 frozen in place with 7-section `notes.md`; `specs/plan.md` & `specs/phases/README.md` updated.
