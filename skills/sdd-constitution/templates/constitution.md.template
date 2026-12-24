@@ -1,0 +1,262 @@
+# <Project Name> — Project Constitution
+
+<!-- Replace <Project Name> and angle-bracket placeholders with project-specific values. -->
+
+**Version:** 1.0 (Phase 1 baseline)
+**Applies to:** All contributors, agents, and automated tooling working in this repository.
+
+---
+
+## 1. Coding Standards
+
+### 1.1 <Primary Code Artefact> Standards
+
+<!--
+Define standards for the main code artefact type in this project
+(e.g. Python modules, Go packages, YAML configs, Markdown skills).
+Use sub-sections 1.1, 1.2, 1.3 ... for each distinct artefact type.
+-->
+
+#### Required Fields / Structure
+
+<!--
+List mandatory fields, sections, or patterns that every artefact of this
+type must contain.
+-->
+
+```yaml
+# Example: required structure block
+field-1: <value>
+field-2: <value>
+```
+
+#### Field Rules
+
+| Field / Element | Rule |
+|-----------------|------|
+| `<field-1>` | <Rule — e.g. "kebab-case; must match directory name"> |
+| `<field-2>` | <Rule — e.g. "quoted semver string"> |
+| `<field-3>` | <Rule — e.g. "single sentence, ends with a period"> |
+
+#### Forbidden Patterns
+
+- Do not <forbidden pattern 1>.
+- Do not <forbidden pattern 2>.
+- Do not use `<specific bad syntax>`.
+
+### 1.2 Shell Scripts
+
+<!-- Keep if the project uses shell scripts; replace or remove otherwise. -->
+
+All scripts in `scripts/` must:
+
+- Use `#!/usr/bin/env bash` shebang (not `/bin/sh`).
+- Include `set -euo pipefail` at the top.
+- Be executable (`chmod +x`).
+- Support `--dry-run` flag for all write operations.
+- Print errors to stderr (`>&2`), progress to stdout.
+- Exit with documented codes (`0` = success, `1` = config error, `2` = validation error).
+
+### 1.3 Markdown Style & Size
+
+- Use `##` sections for top-level headings within a document body.
+- Use `###` for sub-sections; avoid deeper nesting where possible.
+- Code blocks must include a language identifier (` ```bash`, ` ```yaml`, ` ```python`).
+- Keep prose concise and lines under 100 characters where practical.
+
+---
+
+## 2. Architecture Rules
+
+<!--
+Non-negotiable architectural decisions that must not be reversed without
+a constitution amendment and a documented decision in specs/decisions.md.
+-->
+
+### 2.1 Layering & Structure
+
+**Rule:** <Describe the project's top-level layering or module organization rule.>
+
+**Rationale:** <Explain what failure or coupling this rule prevents.>
+
+### 2.2 Dependency Direction
+
+**Rule:** <Describe allowed dependency direction between modules or layers.>
+
+**Rationale:** <Explain why cycles or reversed dependencies are prohibited.>
+
+### 2.3 Module Boundaries
+
+| Boundary | Rule |
+|----------|------|
+| `specs/` | SDD documents only. No runtime code here. |
+| `docs/` | User-facing documentation only. No SDD specs here. |
+| `scripts/` | Automation scripts only. |
+| `<src-dir>/` | <Primary implementation boundary rule.> |
+
+### 2.4 Documentation Maintenance
+
+- Keep user-facing architecture documentation (`docs/ARCHITECTURE.md`, if present) synchronized
+  with actual modules, interfaces, and folder layouts.
+- Update relevant scoped `AGENTS.md` files in the same PR as any structural directory change.
+
+### 2.5 Spec File Placement
+
+**Rule:** Every SDD spec file lives inside `specs/`. Never place `constitution.md`,
+`requirements.md`, `plan.md`, `tasks.md`, or `validation.md` at the project root or inside
+`docs/`.
+
+**Rationale:** Keeps the repository root clean and makes spec discovery deterministic.
+
+### 2.6 Phase Specification Layout & Line-Count Limits
+
+All active and completed phase-scoped SDD artifacts live at permanent paths under
+`specs/phases/phase-<NN>/` (zero-padded two-digit phase number) and are frozen in place at
+phase close via status metadata (`Status: 🔵 Active` → `Status: 🔒 Frozen`) rather than moved
+across directories:
+
+- **Repo-wide living documents (`specs/` root):** `constitution.md`, `requirements.md`,
+  `plan.md` (Architecture, Roadmap Overview table, and Phase Dependencies only),
+  `decisions.md`, `risk-register.md`, and `spec-index.md`.
+- **Phase-scoped documents (`specs/phases/phase-<NN>/`):** `plan.md`, `tasks.md`,
+  `validation.md`, and `notes.md` (added at phase close). Follow the repository's canonical
+  phase formatting standard (e.g. `phase-file-examples/` if present).
+- **Freeze-in-place rotation:** At phase close, update status headers from `Status: 🔵 Active`
+  to `Status: 🔒 Frozen` in place and write `notes.md`. Never move, wipe, or rewrite frozen
+  phase directories. Legacy root `specs/tasks.md` and `specs/validation.md` are retired for
+  new phases.
+- **Mandatory 1,000-line cap:** Both `specs/phases/phase-<NN>/plan.md` and
+  `specs/phases/phase-<NN>/tasks.md` **must not exceed 1,000 lines** (`wc -l <= 1000`). Keep
+  prose dense, tables scannable, and verification blocks focused; split overly large phases into
+  two sequential phases rather than exceeding the 1,000-line ceiling.
+- **Deterministic 3-step phase resolution:** Phase-aware skills resolve the target phase
+  directory in priority order:
+  1. Explicit `--phase <NN>` or task-ID prefix (`T<N>-XX` → `specs/phases/phase-<NN>/`).
+  2. Scanning `specs/phases/phase-*/tasks.md` (or `plan.md`) for `Status: 🔵 Active` /
+     `🔵 In Progress` (prompting if multiple active phases exist).
+  3. Legacy fallback to root `specs/tasks.md` with a migration hint when no active phase
+     directory exists.
+
+---
+
+## 3. Dependency & Tooling Policy
+
+### 3.1 Allowed Dependencies
+
+| Tool / Dependency | Minimum Version | Purpose |
+|-------------------|----------------|---------|
+| `git` | Current | Version control |
+| `bash` | 3.2+ | Shell scripts |
+| `<runtime>` | `<version>` | <Purpose> |
+
+**Platform support:** <List supported platforms — e.g. "macOS 13+, Ubuntu 22.04+, Debian 12+">
+
+### 3.2 Forbidden Dependencies
+
+- Do not add unapproved external dependencies without recording rationale in
+  `specs/decisions.md`.
+
+---
+
+## 4. Security & Privacy Rules
+
+- **Never** commit API keys, passwords, tokens, or secrets to any file.
+- **Never** log sensitive environment variables or credentials.
+- Avoid placing real PII in tests, examples, documentation, or sample fixtures.
+
+---
+
+## 5. Testing Rules
+
+- Every behavioral change must include automated tests or reproducible verification commands.
+- Scripts that mutate files must support and be tested with `--dry-run`.
+- Verify idempotency and negative/error paths before merging.
+
+---
+
+## 6. Pull Request & Review Gates
+
+### 6.1 PR Requirements
+
+- Reference the relevant task ID (e.g. `T1-01`) in the PR description.
+- Include validation command output as evidence.
+- Keep `specs/` documents synchronized with code changes.
+
+### 6.2 Merge Requirements
+
+- Preferred merge strategy: **rebase** (linear history).
+- All required gates in `specs/phases/phase-<NN>/validation.md` must be `✅ PASS` before
+  closing the phase.
+
+---
+
+## 7. Agent Rules
+
+> Changes to §7 require explicit maintainer approval before editing.
+
+### 7.1 Allowed Operations
+
+- Read files in the repository.
+- Make targeted edits within the assigned task scope.
+- Run documented validation and test commands.
+
+### 7.2 Forbidden Operations
+
+- **Never** modify frozen phase directories (`specs/phases/phase-<NN>/` marked `🔒 Frozen`).
+- **Never** bypass failing tests, linters, or approval gates.
+- **Never** push directly to `main` without explicit maintainer approval.
+- **Never** guess dates — run `date +%Y-%m-%d` whenever a date is required.
+
+---
+
+## 8. Versioning & Release
+
+> Changes to §8 require explicit maintainer approval before editing.
+
+### 8.1 Semantic Versioning
+
+This repository follows Semantic Versioning (`MAJOR.MINOR.PATCH`):
+
+| Change type | Version bump |
+|-------------|-------------|
+| Breaking change | `MAJOR` |
+| Backward-compatible feature or new component | `MINOR` |
+| Bug fix, patch, or doc-only update | `PATCH` |
+
+### 8.2 `VERSION` File Format
+
+- Plain semver string with no `v` prefix (e.g. `1.0.0`).
+
+---
+
+## 9. Constitution Updates
+
+### 9.1 Amendment Process
+
+1. Propose changes via a dedicated `docs(specs):` PR with rationale.
+2. Obtain **explicit maintainer approval** before modifying **§7 (Agent Rules)** or
+   **§8 (Versioning & Release)**.
+3. Record significant architectural or policy changes in `specs/decisions.md` (`DEC-NNN`).
+4. Increment the `**Version:**` header and append a dated row to Version History below.
+
+### 9.2 Retroactive Violations
+
+If existing artefacts violate a newly adopted rule, add a tracking task to the active
+`specs/phases/phase-<NN>/tasks.md` to bring them into compliance. Do not defer violations
+silently.
+
+### 9.3 Version History
+
+| Version | Date | Change |
+|---------|------|--------|
+| 1.0 | <YYYY-MM-DD> | Initial constitution baseline (includes §2.6 permanent phase layout and 1,000-line cap) |
+
+---
+
+## 10. Glossary
+
+| Term | Definition |
+|------|-----------|
+| SDD | Spec-Driven Development — a methodology where implementation is preceded by and traced back to formal specification documents. |
+| Freeze-in-place | Transitioning a completed phase's `plan.md`, `tasks.md`, and `validation.md` to `Status: 🔒 Frozen` at their permanent `specs/phases/phase-<NN>/` paths without moving or deleting files. |
+| `<Term>` | `<Brief one-sentence definition.>` |
