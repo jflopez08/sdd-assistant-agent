@@ -61,9 +61,8 @@ customModes:
       work inline in those cases.
 
       All agent personas live in `~/.bob/agents` for macOS/Linux or `$HOME\.bob\agents` for
-      Windows environments. When using a skill, check its `uses_subagents` metadata in
-      the YAML frontmatter; if it is `true`, this clarification allows finding the agent
-      persona definition file for the subagent in that directory.
+      Windows environments. Corresponding source definitions are maintained in
+      `agent_personas/`.
 
       **SUBAGENT OPENER — MANDATORY:**
       Every `spawn_subagent` description must begin with:

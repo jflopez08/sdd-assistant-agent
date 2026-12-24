@@ -64,7 +64,7 @@ phase management through task execution, QA, and release automation.
 | Script | Purpose |
 |--------|---------|
 | `scripts/sync-skill-versions.sh` | Patch `metadata.version` in all SKILL.md files |
-| `scripts/validate-skill.sh` | Validate a single skill directory (Checks 1–13) |
+| `scripts/validate-skill.sh` | Validate a single skill directory (Checks 1–10) |
 | `scripts/validate_agent.py` | Validate an agent persona Markdown file (official Bob schema) |
 | `scripts/ci-validate-personas.sh` | Validate all agent personas (parity, Bob schema, `skill` group) |
 | `scripts/ci-validate.sh` | Full CI validation suite |

@@ -2,8 +2,9 @@
 
 Companion orientation for agents working in `skills/`. Read this before creating, modifying,
 or reviewing any skill. Normative rules live in
-[`specs/constitution.md`](../specs/constitution.md) (§1.1, §1.3, §7.5) and Phase 29 decisions
-(`DEC-P29-01`, `DEC-P29-02`, `DEC-P29-03` in [`specs/decisions.md`](../specs/decisions.md)).
+[`specs/constitution.md`](../specs/constitution.md) (§1.1, §1.3, §7.5), Phase 29 layout
+decisions (`DEC-P29-02` universal invariants, `DEC-P29-03`), and Phase 31 subagent-free
+decisions (`DEC-P31-01`, `DEC-P31-03` in [`specs/decisions.md`](../specs/decisions.md)).
 
 ## Directory Purpose
 
@@ -54,22 +55,25 @@ do not copy `*.doc.md` authoring aids into skill directories):
 See `specs/constitution.md` §1.1 and §1.3 for full requirements. Key checkpoints:
 
 - **Frontmatter:** Exact required key order (`name`, `description`, `metadata.*`),
-  `author: "Product Excellence Office"`, quoted semver `version`, 3–5 `example_prompts`, and
-  native YAML boolean `uses_subagents`. Optional fields (`argument-hint`, `user-invocable`,
-  `disable-model-invocation`) appear strictly after `uses_subagents`.
+  single-line inline `description` and `short_description` values (`DEC-047`),
+  `author: "Product Excellence Office"`, quoted semver `version`, and 3–5 `example_prompts`.
+  Optional fields (`argument-hint`, `user-invocable`, `disable-model-invocation`) appear
+  strictly after `example_prompts`.
 - **`## ⚠️ Mandatory Rules`:** Two-column table (`Rule | ❌ Never do this`) with
-  `ask_followup_question` in Row 1 for every skill; skills with `uses_subagents: true` add a
-  bold Row 2 mandating `spawn_subagent` offloading.
-- **Delegation vs. main-context posture:**
-  - `uses_subagents: true`: include `## Subagent Delegation` (inline-execution prohibition,
-    `Act as the <persona> agent persona.` call block, persona check, output verification,
-    single retry, max-2-attempts fallback) and `references/subagent-guide.md`.
-  - `uses_subagents: false`: run purely in the main context; omit `## Subagent Delegation` and
-    do not mention `spawn_subagent` in the `SKILL.md` body.
-- **Required sections & files:** `## Operating Assumptions`, bottom-placed
-  `## Companion Skills and Agent Personas` (plain skill names only), a skill `README.md`, and
-  a `## Contents` TOC heading in every non-stub `references/*.md` file (standalone
-  `Not applicable` stubs excluded).
+  `ask_followup_question` required for every skill.
+- **Subagent-free contract (zero exemptions across all 20 skills — `DEC-P31-01`, `DEC-P31-03`):**
+  - Every skill executes inline as a self-contained procedural workflow; brief inline
+    cross-references to sibling skills are allowed where helpful, and standalone custom agents
+    remain under `agent_personas/`.
+  - **Forbidden:** `metadata.uses_subagents`, `references/subagent-guide.md`,
+    `references/companion-skills.md`, `## Subagent Delegation`,
+    `## Companion Skills and Agent Personas`, `YOU MUST ALWAYS OFFLOAD AND DELEGATE`, and
+    `spawn_subagent` in `SKILL.md` bodies.
+  - `skills/subagent-creator/references/tooling-and-evals.md` retains Bob's built-in tool
+    catalogue (including `spawn_subagent`).
+- **Required sections & files:** `## Operating Assumptions`, `## ⚠️ Mandatory Rules`, a
+  skill `README.md`, a `references/` subdirectory, and a `## Contents` TOC heading in every
+  non-stub `references/*.md` file (standalone `Not applicable` stubs excluded).
 
 ## Validation
 
@@ -80,18 +84,19 @@ Validate a single skill directory with `scripts/validate-skill.sh` (`--dry-run` 
 ./scripts/validate-skill.sh --dry-run skills/<skill-name>
 ```
 
-`scripts/validate-skill.sh` runs **Checks 1–13**: `SKILL.md` existence, YAML parsing, required
-metadata fields, `≤ 500`-line limit, `references/` existence, `uses_subagents` presence and
-native boolean type, `references/subagent-guide.md` requirement (`true`), delegation/
-`spawn_subagent` prohibition (`false`), canonical persona opener check, `## ⚠️ Mandatory Rules`
-+ `ask_followup_question`, `## Subagent Delegation` contract (`true`), and `## Contents` TOC
-headings in `references/*.md`.
+`scripts/validate-skill.sh` runs **Checks 1–10**: (1) `SKILL.md` existence, (2) YAML parsing,
+(3) required metadata fields and optional-field ordering after `example_prompts`,
+(4) `≤ 500`-line limit, (5) `references/` subdirectory and `README.md` existence, (6) absence
+of `metadata.uses_subagents`, (7) absence of `references/subagent-guide.md` and
+`references/companion-skills.md`, (8) absence of legacy delegation/companion phrases
+(`## Subagent Delegation`, `## Companion Skills and Agent Personas`,
+`YOU MUST ALWAYS OFFLOAD AND DELEGATE`, `spawn_subagent`) in `SKILL.md` bodies,
+(9) `## ⚠️ Mandatory Rules` and `ask_followup_question`, and (10) `## Contents` TOC headings
+in non-stub `references/*.md` files.
 
 Repo-wide CI scripts:
 
 - `scripts/ci-validate.sh` — validates all skills across the repository.
-- `scripts/ci-validate-openers.sh` — verifies `spawn_subagent` persona openers against
-  `agent_personas/`.
 - `scripts/ci-lint.sh` — lints shell scripts and repository checks.
 
 ## Managed Skill Directories
