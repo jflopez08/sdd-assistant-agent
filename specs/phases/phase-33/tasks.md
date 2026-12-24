@@ -52,7 +52,7 @@ task's Validation block pass (Rule C-12).
 
 | Task ID | Title | Workstream | Dependencies | Done |
 |---------|-------|------------|--------------|------|
-| T33-01 | Record `DEC-P33-01`–`DEC-P33-06`, `RSK-P33-01`–`RSK-P33-06`, and `SPEC-176`–`SPEC-181` | A | — | [ ] |
+| T33-01 | Record `DEC-P33-01`–`DEC-P33-06`, `RSK-P33-01`–`RSK-P33-06`, and `SPEC-176`–`SPEC-181` | A | — | [x] |
 | T33-02 | Consolidate `rules/01-critical.md`–`04-documentation.md` into `rules/sdd-rules.md` and update `rules/AGENTS.md` | A | T33-01 | [ ] |
 | T33-03 | Amend `specs/constitution.md` (§1.4, §2.2, §2.5, §2.6, §6.3, §7.5, §7.6 + Phase 32 legacy path cleanup) | A | T33-01 | [ ] |
 | T33-04 | Consolidate `quick-commit`, `task-commit`, and `git-workflows` into `skills/git-workflows/` | B | T33-01, T33-02, T33-03 | [ ] |
@@ -83,7 +83,7 @@ task's Validation block pass (Rule C-12).
 
 ### T33-01 — Record `DEC-P33-01`–`DEC-P33-06`, `RSK-P33-01`–`RSK-P33-06`, and `SPEC-176`–`SPEC-181`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Lock all Phase 33 architectural decisions, risks, and capability spec entries in the repo-wide governance registers before modifying rules, skills, or personas.
 
@@ -116,6 +116,8 @@ grep -cE "^\| SPEC-(17[6-9]|18[01]) " specs/spec-index.md
 ```
 
 **Gate:** All 6 decisions, 6 risks, and 6 spec-index entries exist with zero deletions to prior records (`EC-33-A1`, `V33-01`).
+
+**Task record:** 2026-12-24 — `DEC-P33-01`–`06` (`6`), `RSK-P33-01`–`06` (`6`, `🟡 Monitored`), `SPEC-176`–`181` (`6`, `Planned`) recorded; marked `DEC-021`/`DEC-022`/`DEC-027`/`DEC-030` `Superseded` (zero deletions).
 
 ---
 

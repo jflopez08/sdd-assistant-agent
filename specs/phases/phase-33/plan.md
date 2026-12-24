@@ -130,7 +130,7 @@
 
 ### Exit Criteria
 
-- [ ] **EC-33-A1:** `DEC-P33-01`–`DEC-P33-06`, `RSK-P33-01`–`RSK-P33-06`, and `SPEC-176`–`SPEC-181` recorded in `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index.md`.
+- [x] **EC-33-A1:** `DEC-P33-01`–`DEC-P33-06`, `RSK-P33-01`–`RSK-P33-06`, and `SPEC-176`–`SPEC-181` recorded in `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index.md`.
 - [ ] **EC-33-A2:** `rules/sdd-rules.md` consolidates all `C-*`/`S-*`/`T-*`/`D-*` rules with updated branch-per-phase and permanent-phase guidance; `01-critical.md`–`04-documentation.md` removed; `rules/AGENTS.md` and `specs/constitution.md` (§1.4, §2.2, §2.5, §2.6, §6.3, §7.5, §7.6) updated.
 - [ ] **EC-33-B1:** `skills/git-workflows/` absorbs `task-commit` and `quick-commit`, unifies `references/` (no duplicate `reference/` dir), adds `--no-pr`, `--base <branch>`, `phase/<NN>-*`, conflict-avoidance & `git worktree` docs, stays `<= 500` lines, and passes `scripts/validate-skill.sh` (Checks 1–10).
 - [ ] **EC-33-B2:** `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md` are removed; `find skills -name SKILL.md | wc -l` equals `20` and `agent_personas/` has `15` personas passing `scripts/ci-validate-personas.sh`.
