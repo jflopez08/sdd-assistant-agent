@@ -61,7 +61,7 @@ task's Validation block pass (Rule C-12).
 | T32-09 | Consolidate `sdd-validate` into `skills/sdd-status/` (cross-doc + progress audit) | C | T32-03, T32-04, T32-05, T32-06, T32-07, T32-08 | [x] |
 | T32-12 | Update `task-implement`, `task-verify`, `task-commit`, `task-merge` with 3-step phase resolution | D | T32-06, T32-07 | [x] |
 | T32-10 | Refactor `skills/sdd-rotate-phase/` for freeze-in-place rotation and 7-section `notes.md` | C | T32-05, T32-06, T32-07, T32-09 | [x] |
-| T32-11 | Deprecate and remove 4 legacy SDD skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) | C | T32-09, T32-10 | [ ] |
+| T32-11 | Deprecate and remove 4 legacy SDD skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) | C | T32-09, T32-10 | [x] |
 | T32-13 | Update `modes/sdd-workflower.yaml` and verify `install.sh` / `install.ps1` `--clean` behavior | D | T32-02, T32-09, T32-10, T32-11, T32-12 | [ ] |
 | T32-14 | Add CI ≤ 1,000-line phase-spec check, verify root `tasks.md`/`validation.md` absent, sync constitution & docs | D | T32-11, T32-12, T32-13 | [ ] |
 | T32-15 | Run full CI validation, installer dry runs, line-count & frozen-history audit | E | T32-14 | [ ] |
@@ -419,7 +419,7 @@ grep -c "^| SPEC-17[0-5] \|^| SPEC-169 " specs/spec-index.md
 
 ### T32-11 — Deprecate and remove 4 legacy SDD skills
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Remove the 4 superseded skill directories (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) once all replacement skills pass validation.
 
@@ -445,6 +445,8 @@ find skills -maxdepth 2 -name SKILL.md | wc -l
 ```
 
 **Gate:** The 4 legacy directories are removed and all 22 remaining skills pass `scripts/ci-validate.sh` (`EC-32-C3`).
+
+**Task record:** 2026-12-23 — Deleted `sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate` (63 files); `find skills -maxdepth 2 -name SKILL.md | wc -l` = `22`; `./scripts/ci-validate.sh` exit 0 (22/22 YAML & Structure PASS).
 
 ---
 
