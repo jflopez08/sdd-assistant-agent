@@ -61,7 +61,7 @@ task's Validation block pass (Rule C-12).
 | T33-07 | Add branch-name phase inference & conflict-avoidance guardrails across `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status` & personas | C | T33-03, T33-04 | [x] |
 | T33-08 | Add two-stage closeout (`--stage phase-branch` / `--stage post-merge`) to `skills/sdd-rotate-phase/` & `sdd-snapshot-agent.md` | C | T33-07 | [x] |
 | T33-09 | Update `modes/sdd-workflower.yaml` and `install.sh` / `install.ps1` (`--clean` retired assets + Phase 32 venv/`$pyExe` fixes) | C | T33-02, T33-05, T33-06, T33-07, T33-08 | [x] |
-| T33-10 | Synchronize `AGENTS.md`, `skills/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` | D | T33-05, T33-09 | [ ] |
+| T33-10 | Synchronize `AGENTS.md`, `skills/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` | D | T33-05, T33-09 | [x] |
 | T33-11 | Run full CI suite, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit | E | T33-10 | [ ] |
 | T33-12 | Record pre-tag gates `V33-01`–`V33-12` in `specs/phases/phase-33/validation.md` and mitigate `RSK-P33-*` | E | T33-11 | [ ] |
 | T33-13 | Bump `VERSION` to `1.27.0`, sync 20 skills, update `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T33-12 | [ ] |
@@ -436,7 +436,7 @@ grep -n "pyExe" install.ps1 || echo "0 undefined pyExe refs"
 
 ### T33-10 — Synchronize `AGENTS.md`, `skills/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Update all repository-wide navigation, architecture, installation, and spec-index docs to reflect 20 skills, 15 personas, 1 rule file (`rules/sdd-rules.md`), branch-per-phase support, and conflict-avoidance rules (`specs/constitution.md` §2.4 & §9.3).
 
@@ -462,6 +462,8 @@ grep -rnE "skills/quick-commit|skills/task-commit|quick-commit-agent\.md" AGENTS
 ```
 
 **Gate:** All repository docs and scoped `AGENTS.md` files match the 20-skill, 15-persona, 1-rule-file state with zero dangling active references (`EC-33-D1`, `V33-09`).
+
+**Task record:** 2026-12-24 — Synced `AGENTS.md`, `skills/AGENTS.md`, `README.md` (`1.26.0` preserved), `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `specs/spec-index.md` (`SPEC-176`–`181` `Implemented`, `SPEC-006`/`048`–`052`/`074`/`085`–`089`/`142`/`150` `Superseded`); `0` dangling active refs.
 
 ---
 

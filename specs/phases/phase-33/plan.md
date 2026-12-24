@@ -138,7 +138,7 @@
 - [x] **EC-33-C1:** `sdd-plan`, `sdd-tasks`, `sdd-governance`, and `sdd-status` (+ spec personas) implement branch-name phase inference and branch-per-phase conflict-avoidance guardrails and pass `scripts/validate-skill.sh`.
 - [x] **EC-33-C2:** `sdd-rotate-phase` (+ `sdd-snapshot-agent.md`) implements two-stage closeout (`--stage phase-branch` / `--stage post-merge`) alongside single-stage default and passes `scripts/validate-skill.sh`.
 - [x] **EC-33-C3:** `modes/sdd-workflower.yaml` parses cleanly with single `sdd-rules.md`, 20 skills, and 15 personas; `install.sh` / `install.ps1` `--clean` removes the 4 retired rules, 2 retired skills, and `quick-commit-agent.md` with Phase 32 venv/`$pyExe` fixes verified.
-- [ ] **EC-33-D1:** `AGENTS.md`, `skills/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` are synchronized with zero dangling references to retired skills, personas, or numbered rule files.
+- [x] **EC-33-D1:** `AGENTS.md`, `skills/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` are synchronized with zero dangling references to retired skills, personas, or numbered rule files.
 - [ ] **EC-33-E1:** `scripts/ci-test.sh all`, `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-validate-personas.sh` exit 0.
 - [ ] **EC-33-E2:** `install.sh --dry-run` and `--clean --dry-run` report 20 skills, 15 personas, 1 rule file, and clean removal of retired artifacts.
 - [ ] **EC-33-E3:** `specs/phases/phase-33/plan.md` and `tasks.md` are both `<= 1000` lines; `specs/phases/phase-01`–`phase-32` unmodified; zero open `🔴` risks.
