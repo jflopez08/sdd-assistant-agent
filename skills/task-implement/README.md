@@ -5,7 +5,8 @@ Implement a task from `tasks.md` by reading its definition, checking dependencie
 ## What it does
 
 Provides a disciplined, step-by-step implementation workflow for individual tasks defined in a
-`tasks.md` file (canonical path: `specs/tasks.md`). Reads the full task block, checks predecessor
+`tasks.md` file (resolved via the 3-step phase resolution rule: `--phase <NN>` / `T<N>-XX` prefix
+→ `specs/phases/phase-<NN>/tasks.md`, active header scan, or legacy root `specs/tasks.md` fallback). Reads the full task block, checks predecessor
 dependencies, builds a `update_todo_list` checklist mirroring the task Steps, implements each step
 using the minimal change required, runs the task's Verification commands, and reports completion.
 Does not run `task-verify` or `task-commit` automatically — those are the user's next steps.
@@ -26,26 +27,26 @@ Question: `Implement task T28-10`
 
 Normal response:
 > ```
-> Reading T28-10 from specs/tasks.md…
-> Goal: Create README.md for all 12 skills currently missing one
-> Dependencies: None
+> Reading T32-04 from specs/phases/phase-32/tasks.md…
+> Goal: Create skills/sdd-requirements/
+> Dependencies: T32-01 [x]
 >
 > Todo list created:
->   [x] Read sdd-docs/README.md as benchmark
->   [x] Read all 12 SKILL.md files
->   [-] Write skills/quick-commit/README.md
+>   [x] Read SKILL.core.md and sdd-requirements spec
+>   [x] Author skills/sdd-requirements/SKILL.md
+>   [-] Add references/ and evals/evals.json
 >   ...
 >
 > All steps complete. Verification:
->   for d in skills/*/; do [ -f "${d}README.md" ] || echo "MISSING: $d"; done
->   → no output ✅
+>   ./scripts/validate-skill.sh skills/sdd-requirements
+>   → PASS ✅
 >
 > Next step: run task-verify, then task-commit
 > ```
 
 ## Workflow structure
 
-1. **Locate and read the task** — `grep` + `read_file` on `specs/tasks.md`; reads linked spec files
+1. **Locate and read the task** — resolves `specs/phases/phase-<NN>/tasks.md` (with active scan and legacy fallback); `grep` + `read_file` on task block and linked spec files
 2. **Check dependencies** — stops if any predecessor task is incomplete; reads files before editing
 3. **Build a todo list** — `update_todo_list` mirrors task Steps exactly; adds `[ ] Run verification`
 4. **Implement step by step** — mark `[-]` → apply change → mark `[x]` for each step
@@ -72,9 +73,7 @@ Normal response:
 
 ## Subagent usage
 
-`task-implement` runs entirely in the main context. No subagent delegation is performed.
-QA subagents (e.g., `qa-runner-go`, `qa-runner-rust`, `qa-runner-python`) are spawned by
-`task-verify` at Step 4 when independent test targets exist — not by this skill.
+`task-implement` runs entirely inline in the main context with no subagent delegation.
 
 ## See also
 

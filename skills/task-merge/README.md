@@ -29,7 +29,7 @@ Normal response:
 > ## PR Review: feature/t28-10
 >
 > ### ✅ Correctness & Code Quality
-> All 12 new README files follow the sdd-docs/README.md benchmark structure.
+> All updated skill docs follow the repository's canonical structure and TOC standards.
 >
 > ### ✅ Tests
 > Verification command passes — no MISSING output.

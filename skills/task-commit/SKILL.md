@@ -30,12 +30,13 @@ Follow these nine steps to commit and publish a completed, verified task from a 
 | Stage | Task Delivery — stages, commits, pushes, and opens a PR for a verified task |
 | Runs after | task-verify |
 | Runs before | task-merge |
-| Inputs expected | Passed `task-verify` result, clean diff of task changes, and task ID from `specs/tasks.md` |
+| Inputs expected | Passed `task-verify` result, clean diff of task changes, and task ID from the resolved `tasks.md` |
 
 ## Operating Assumptions
 
 - Commands run inside an initialized Git repository on a feature branch (or ready to create one).
 - `task-verify` has already passed for the target task.
+- When reading task metadata (Goal/Objective or next task ID), locate `tasks.md` via the 3-step phase resolution rule in Step 5 (`specs/phases/phase-<NN>/tasks.md` with active scan and legacy root `specs/tasks.md` fallback).
 - Remote push access (and `gh` or native PR tooling) is available for opening the PR.
 
 ## ⚠️ Mandatory Rules
@@ -93,8 +94,20 @@ If everything in `git status` belongs to this task, `git add .` is fine — stat
 
 ## Step 5 — Write the Commit Message
 
-Read the task's **Goal** from `tasks.md`. Write a conventional commit message following the rules in
-[`references/commit-message-guide.md`](./references/commit-message-guide.md):
+Resolve `<TASKS_FILE>` using the **3-step phase resolution rule** (unless the user passed an
+explicit file path):
+
+1. **Explicit `--phase <NN>` or task-ID prefix:** If `--phase <NN>` is provided, or if the task
+   ID matches `T<N>-XX` (e.g. `T32-04` → `phase-32`, `T3A-01` → `phase-03`), zero-pad `<N>` to
+   two digits and target `specs/phases/phase-<NN>/tasks.md`.
+2. **Active status header scan:** Otherwise, scan `specs/phases/phase-*/tasks.md` for
+   `Status: 🔵 Active` or `Status: 🔵 In Progress` (if > 1 match, halt and ask via
+   `ask_followup_question`).
+3. **Legacy fallback:** If no active phase directory exists, fall back to root `specs/tasks.md`
+   with a migration hint pointing to `specs/phases/phase-<NN>/`.
+
+Read the task's **Objective** / **Goal** from `<TASKS_FILE>`. Write a conventional commit message
+following the rules in [`references/commit-message-guide.md`](./references/commit-message-guide.md):
 
 - **Subject**: `<type>(<scope>): <imperative summary>` — ≤ 50 chars, no trailing period
 - **Type**: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `chore`, `ci`, `build`
@@ -137,7 +150,7 @@ Confirm:
 - Commit SHA
 - Branch pushed to
 - PR URL (or the `gh` command to run)
-- Next task ID to work on (if listed in `tasks.md`)
+- Next task ID to work on (if listed in `<TASKS_FILE>`)
 
 ---
 

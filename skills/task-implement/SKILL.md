@@ -25,14 +25,14 @@ Follow these steps every time a task from a `tasks.md` file must be implemented.
 
 | Aspect | Description |
 |--------|-------------|
-| Stage | Task Execution — implements a single task from `specs/tasks.md` |
-| Runs after | sdd-populate-tasks (or prior dependent task completion) |
-| Runs before | task-verify |
-| Inputs expected | Task ID and task block in `specs/tasks.md` with satisfied dependencies |
+| Stage | Task Execution — implements a single task from `specs/phases/phase-<NN>/tasks.md` |
+| Runs after | `sdd-tasks` (or prior dependent task completion) |
+| Runs before | `task-verify` |
+| Inputs expected | Task ID and task block in the resolved `tasks.md` with satisfied dependencies |
 
 ## Operating Assumptions
 
-- The target task exists in `specs/tasks.md` (or a user-specified tasks file).
+- The target task exists in the active phase file `specs/phases/phase-<NN>/tasks.md` (resolved via the 3-step phase resolution rule below), or in a user-specified tasks file.
 - All listed predecessor tasks in **Dependencies** are already marked `[x]`.
 - Edits stay minimal and strictly within the task's defined scope.
 
@@ -48,10 +48,24 @@ Follow these steps every time a task from a `tasks.md` file must be implemented.
 
 ## Step 1 — Locate and Read the Task
 
-1. If the user provided a task ID (e.g. `T3A-01`), use `grep` to find it in `specs/tasks.md`
-   (or any `tasks.md` the user points at — the canonical path in SDD projects is `specs/tasks.md`).
-2. Read the full task block using `read_file` — capture: **Goal**, **Steps**, **Verification**, **Dependencies**, and any linked docs or specs.
-3. If the task references external spec files or plan docs (e.g. `specs/phases/phase-03/plan.md`), read the relevant sections before proceeding.
+Resolve the target `tasks.md` path deterministically using the **3-step phase resolution rule**
+(unless the user passed an explicit file path):
+
+1. **Explicit `--phase <NN>` or task-ID prefix:** If `--phase <NN>` is provided, or if the task
+   ID matches `T<N>-XX` (e.g. `T32-04` → `phase-32`, `T4B-02` → `phase-04`), zero-pad `<N>` to
+   two digits and target `specs/phases/phase-<NN>/tasks.md`.
+2. **Active status header scan:** Otherwise, scan `specs/phases/phase-*/tasks.md` for
+   `Status: 🔵 Active` or `Status: 🔵 In Progress`.
+   - Exactly **1** match → use that phase's `tasks.md`.
+   - **> 1** match → halt and call `ask_followup_question` so the user selects the target phase.
+3. **Legacy fallback:** If no active phase directory exists, fall back to root `specs/tasks.md`
+   and print a migration hint recommending permanent `specs/phases/phase-<NN>/` directories.
+
+Once `<TASKS_FILE>` is resolved:
+
+1. Use `grep` to locate the task ID in `<TASKS_FILE>`.
+2. Read the full task block using `read_file` — capture: **Objective** / **Goal**, **Implementation Steps** / **Steps**, **Validation** / **Verification**, **Dependencies**, and any linked docs or specs.
+3. If the task references sibling spec files (e.g. `specs/phases/phase-<NN>/plan.md` or `validation.md`), read the relevant sections before proceeding.
 
 For detailed tool-selection heuristics and file-reading strategies, see
 [`task-implement/references/implementation-guide.md`](references/implementation-guide.md).

@@ -41,7 +41,7 @@ Normal response:
 
 ## Workflow structure
 
-1. **Locate the Verification block** — `grep` + `read_file` on `specs/tasks.md`; notes Expected changes
+1. **Locate the Verification block** — resolves `specs/phases/phase-<NN>/tasks.md` (via 3-step phase resolution, with legacy fallback); `grep` + `read_file` for task commands and Expected changes
 2. **Confirm expected files exist** — `glob` or `read_file` for each listed file; stops if missing
 3. **Run task-specific verification** — each command one at a time; stops on first failure
 4. **Run the broader test suite** — toolchain detected from project root files; runs each applicable suite inline

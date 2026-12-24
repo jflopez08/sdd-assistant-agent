@@ -33,11 +33,11 @@ Follow these steps to validate a completed task from a `tasks.md` file.
 | Stage | Task Verification — runs task checks and broader regression suites |
 | Runs after | task-implement |
 | Runs before | task-commit |
-| Inputs expected | Task ID, **Verification** block, and **Expected changes** from `specs/tasks.md` |
+| Inputs expected | Task ID, **Validation** / **Verification** block, and **Expected changes** from the resolved `tasks.md` |
 
 ## Operating Assumptions
 
-- The target task exists in `specs/tasks.md` and implementation changes are present locally.
+- The target task exists in the active phase file `specs/phases/phase-<NN>/tasks.md` (resolved via the 3-step phase resolution rule below), or in a user-specified tasks file, and implementation changes are present locally.
 - Project language toolchains are installed for detected manifests (`go.mod`, `Cargo.toml`, `pyproject.toml`).
 - Step 4 QA suites run inline in the active context using the detected toolchain commands.
 
@@ -53,9 +53,23 @@ Follow these steps to validate a completed task from a `tasks.md` file.
 
 ## Step 1 — Locate the Task's Verification Block
 
-1. If the user provided a task ID, use `grep` to find it in `specs/tasks.md` (canonical SDD path)
-   or the tasks file the user points at.
-2. Read the full task block with `read_file` — extract the **Verification** commands verbatim.
+Resolve the target `tasks.md` path deterministically using the **3-step phase resolution rule**
+(unless the user passed an explicit file path):
+
+1. **Explicit `--phase <NN>` or task-ID prefix:** If `--phase <NN>` is provided, or if the task
+   ID matches `T<N>-XX` (e.g. `T32-04` → `phase-32`, `T3A-01` → `phase-03`), zero-pad `<N>` to
+   two digits and target `specs/phases/phase-<NN>/tasks.md`.
+2. **Active status header scan:** Otherwise, scan `specs/phases/phase-*/tasks.md` for
+   `Status: 🔵 Active` or `Status: 🔵 In Progress`.
+   - Exactly **1** match → use that phase's `tasks.md`.
+   - **> 1** match → halt and call `ask_followup_question` so the user selects the target phase.
+3. **Legacy fallback:** If no active phase directory exists, fall back to root `specs/tasks.md`
+   and print a migration hint recommending permanent `specs/phases/phase-<NN>/` directories.
+
+Once `<TASKS_FILE>` is resolved:
+
+1. Use `grep` to locate the task ID in `<TASKS_FILE>`.
+2. Read the full task block with `read_file` — extract the **Validation** / **Verification** commands verbatim.
 3. Also note any **Expected changes** listed — use these to confirm the right files were touched.
 
 ## Step 2 — Confirm Expected Files Exist

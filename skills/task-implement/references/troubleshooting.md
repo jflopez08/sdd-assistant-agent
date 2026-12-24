@@ -27,36 +27,40 @@ task implementation workflow, covering symptom, root cause, and actionable resol
 - **Out-of-phase task:** The requested task belongs to a future or past phase that is not part of the active roadmap file.
 
 ### Resolution
-1. Verify the exact format of task identifiers in the active tasks file:
+1. Confirm the resolved `<TASKS_FILE>` path via the 3-step phase resolution rule
+   (`specs/phases/phase-<NN>/tasks.md` from `--phase <NN>` / `T<N>-XX` prefix → active status
+   header scan → legacy root `specs/tasks.md` fallback).
+2. Verify the exact format of task identifiers in `<TASKS_FILE>`:
    ```bash
-   grep -E "^\| T[0-9]+" docs/tasks.md || grep -E "^\| T[0-9]+" specs/tasks.md
+   grep -E "^\| T[0-9]+" "<TASKS_FILE>"
    ```
-2. Check available tasks across the active specification:
+3. Check available task detail blocks across `<TASKS_FILE>`:
    ```bash
-   grep -E "### T[0-9]+" specs/tasks.md
+   grep -E "^### T[0-9]+" "<TASKS_FILE>"
    ```
-3. Confirm with the user if the task ID was mistyped, or inspect `specs/plan.md` to identify the correct phase and task identifier.
+4. Confirm with the user if the task ID was mistyped, or inspect `specs/plan.md` / `specs/phases/phase-*/tasks.md` to identify the correct phase and task identifier.
 
 ---
 
 ## 2. Spec File Missing
 
 ### Symptom
-- The workflow attempts to locate `tasks.md` (e.g. at `docs/tasks.md` or `specs/tasks.md`), but the file cannot be opened or read.
+- The 3-step phase resolution rule cannot find `specs/phases/phase-<NN>/tasks.md` or legacy `specs/tasks.md`.
 - File discovery tools (`read_file`, `glob`, `list_files`) return errors indicating the file does not exist.
 
 ### Root Cause
-- **Path mismatch:** The project stores task specifications under `specs/tasks.md` rather than `docs/tasks.md` (or vice-versa).
+- **Path mismatch:** The project stores task specifications under a permanent `specs/phases/phase-<NN>/tasks.md` directory rather than root `specs/tasks.md` (or vice-versa in a legacy repo).
+- **Multiple active phases:** More than one `specs/phases/phase-*/tasks.md` header shows `Status: 🔵 Active` / `Status: 🔵 In Progress` — stop and ask via `ask_followup_question`.
 - **Uninitialized SDD project:** The project has not yet been initialized with SDD documentation templates or the phase planning step was skipped.
 - **Incorrect working directory:** Commands are executing in a subfolder rather than the project root workspace directory.
 
 ### Resolution
-1. Search the workspace for the tasks document:
+1. Search the workspace for phase and legacy task documents:
    ```bash
-   find . -maxdepth 3 -name "tasks.md"
+   grep -lE "Status:.*(Active|In Progress)" specs/phases/phase-*/tasks.md 2>/dev/null || find . -maxdepth 4 -name "tasks.md"
    ```
-2. If located under an alternate path (such as `specs/tasks.md`), adjust the file path reference and proceed.
-3. If no `tasks.md` exists, stop and inform the user that the task specification file is missing and must be created via the planning workflow (e.g. `sdd-populate-tasks` or `sdd-docs`).
+2. If found only at legacy root `specs/tasks.md`, proceed with a migration hint pointing to `specs/phases/phase-<NN>/tasks.md`.
+3. If no `tasks.md` exists, stop and inform the user that the task specification file is missing and must be created via the planning workflow (`sdd-plan` followed by `sdd-tasks`).
 
 ---
 
@@ -71,9 +75,9 @@ task implementation workflow, covering symptom, root cause, and actionable resol
 - **Unrecorded task completion:** A predecessor task was implemented, but its status marker in `tasks.md` was not updated to `[x]`.
 
 ### Resolution
-1. Check the status of all listed predecessor tasks in `tasks.md`:
+1. Check the status of all listed predecessor tasks in `<TASKS_FILE>` (resolved `specs/phases/phase-<NN>/tasks.md` or legacy `specs/tasks.md`):
    ```bash
-   grep "^| <PREDECESSOR-ID>" specs/tasks.md
+   grep "^| <PREDECESSOR-ID>" "<TASKS_FILE>"
    ```
 2. If the predecessor is genuinely incomplete:
    - Stop implementation immediately.

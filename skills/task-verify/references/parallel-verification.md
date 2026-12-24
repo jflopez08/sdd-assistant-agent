@@ -106,7 +106,7 @@ continue collecting the other results, then report the overall failure and every
 ## Surface Partial Failures
 
 Always distinguish `PASS`, `FAIL`, `BLOCKED`, `CANCELLED`, and `NOT RUN`. A partial failure is not a
-successful verification run. The coordinator should:
+successful verification run. The verification report should:
 
 1. List every suite and its status, including suites that passed.
 2. Identify the first failure and all additional failures or blocking issues.
