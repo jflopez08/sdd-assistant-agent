@@ -81,5 +81,40 @@
       "Does not create root specs/tasks.md or specs/validation.md",
       "Hands off to sdd-plan, sdd-tasks, and sdd-validation with the <= 1,000-line reminder"
     ]
+  },
+  {
+    "id": 8,
+    "prompt": "Run /sdd-rotate-phase --phase 33 --stage phase-branch before I open the phase PR.",
+    "expected_output": "The skill executes the pre-PR phase-branch stage only: runs sdd-status readiness checks on specs/phases/phase-33/, asks for confirmation via ask_followup_question, flips Status to Status: 🔒 Frozen in place across specs/phases/phase-33/{plan,tasks,validation}.md, and writes 7-section specs/phases/phase-33/notes.md using date +%Y-%m-%d. It touches zero shared root files (specs/plan.md, specs/phases/README.md, CHANGELOG.md, specs/spec-index.md, specs/risk-register.md, specs/decisions.md, VERSION) and does not scaffold phase-34.",
+    "expectations": [
+      "Selects --stage phase-branch and runs full readiness checks before any mutation",
+      "Gates file updates with ask_followup_question before modifying artifacts",
+      "Freezes specs/phases/phase-33/{plan,tasks,validation}.md in place and writes 7-section notes.md",
+      "Touches zero shared root files (specs/plan.md, specs/phases/README.md, CHANGELOG.md, specs/spec-index.md, specs/risk-register.md, specs/decisions.md, VERSION)",
+      "Does not scaffold specs/phases/phase-34/ and recommends running --stage post-merge after the PR merges"
+    ]
+  },
+  {
+    "id": 9,
+    "prompt": "The Phase 33 PR just merged to main. Run /sdd-rotate-phase --phase 33 --stage post-merge.",
+    "expected_output": "The skill executes the post-merge stage on the base branch: verifies specs/phases/phase-33/{plan,tasks,validation}.md are already Status: 🔒 Frozen and notes.md exists and is non-empty with all 7 headings, gates edits via ask_followup_question, updates shared living files (specs/plan.md roadmap row, specs/phases/README.md, CHANGELOG.md, and applicable spec-index.md/risk-register.md) without modifying the frozen phase artifacts, and offers optional --scaffold-next for phase-34.",
+    "expectations": [
+      "Verifies precondition that specs/phases/phase-33/ artifacts are already Status: 🔒 Frozen and notes.md is non-empty",
+      "Does not re-trigger the already-frozen halt guard during --stage post-merge",
+      "Leaves specs/phases/phase-33/{plan,tasks,validation,notes}.md untouched",
+      "Updates shared living files (specs/plan.md, specs/phases/README.md, CHANGELOG.md, and applicable spec-index.md/risk-register.md)",
+      "Gates shared living file edits with ask_followup_question"
+    ]
+  },
+  {
+    "id": 10,
+    "prompt": "I am on branch feature/phase-33. Run /sdd-rotate-phase --stage phase-branch without passing --phase.",
+    "expected_output": "With --phase omitted, the skill applies Step 1.5 branch-name inference by checking git branch --show-current against ^(feature/)?phase-?0*([0-9]+), captures 33, zero-pads it to 33, resolves specs/phases/phase-33/ automatically before falling back to Step 2 active header scan, records Step 1.5 in the report summary, and proceeds with --stage phase-branch closeout.",
+    "expectations": [
+      "Applies Step 1.5 branch-name inference using git branch --show-current when --phase is omitted",
+      "Matches feature/phase-33 against ^(feature/)?phase-?0*([0-9]+) and resolves specs/phases/phase-33/",
+      "Does not require Step 2 active status header scanning when Step 1.5 resolves uniquely",
+      "Reports Step 1.5 as the resolution step and runs --stage phase-branch without touching shared root files"
+    ]
   }
 ]

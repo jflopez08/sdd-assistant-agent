@@ -14,6 +14,7 @@ Reference for common scenarios encountered during freeze-in-place `sdd-rotate-ph
 - [6 — First Phase (`phase-01` → `phase-02`)](#6--first-phase-phase-01--phase-02)
 - [7 — Risk Register Items at Rotation](#7--risk-register-items-at-rotation)
 - [8 — Legacy Root-Layout Repository](#8--legacy-root-layout-repository)
+- [9 — Two-Stage Closeout (`--stage phase-branch` / `--stage post-merge`)](#9--two-stage-closeout---stage-phase-branch----stage-post-merge)
 
 ---
 
@@ -178,3 +179,42 @@ active `specs/phases/phase-<NN>/` directory.
 3. Offer the user:
    - Migrate to permanent `specs/phases/phase-<NN>/` paths first (recommended), or
    - Abort rotation until layout migration is approved and completed.
+
+---
+
+## 9 — Two-Stage Closeout (`--stage phase-branch` / `--stage post-merge`)
+
+**Condition:** Parallel or branch-per-phase execution (`DEC-P33-02`, `DEC-P33-03`) where editing
+shared root living files on a phase PR would cause merge conflicts with other open phases.
+
+**Branch-name inference (Step 1.5):** When `--phase <NN>` is omitted, inspect
+`git branch --show-current`. If it matches `^(feature/)?phase-?0*([0-9]+)`, zero-pad the
+captured number and resolve `specs/phases/phase-<NN>/` automatically before falling back to
+active-header scanning.
+
+**Stage 1 — Pre-PR on `phase/<NN>-*` (`--stage phase-branch`):**
+
+1. Run readiness checks (Step 2: all tasks `[x]`, zero pending `"✅ PAS[S]"` gates, `<= 1,000`
+   lines for Phase 32+).
+2. Flip `specs/phases/phase-<NN>/{plan,tasks,validation}.md` in place to `Status: 🔒 Frozen`.
+3. Write 7-section `specs/phases/phase-<NN>/notes.md` using `date +%Y-%m-%d`.
+4. Touch **zero** shared root files: do not edit `specs/plan.md`, `specs/phases/README.md`,
+   `CHANGELOG.md`, `specs/spec-index.md`, `specs/risk-register.md`, `specs/decisions.md`, or
+   `VERSION`.
+5. Commit only `specs/phases/phase-<NN>/` and open/merge the phase PR via `task-merge` /
+   `git-workflows`.
+
+**Stage 2 — Post-merge on `<base-branch>` (`--stage post-merge`):**
+
+1. Verify the current branch is `<base-branch>` (not a phase branch) and that
+   `specs/phases/phase-<NN>/{plan,tasks,validation}.md` already read `Status: 🔒 Frozen` with a
+   non-empty 7-section `specs/phases/phase-<NN>/notes.md`. Halt if any check fails.
+2. Update shared living documents (`specs/plan.md` roadmap row, `specs/phases/README.md`,
+   `CHANGELOG.md`, and applicable `specs/spec-index.md` / `specs/risk-register.md`) without
+   modifying the already-frozen phase artifacts.
+3. Optionally pass `--scaffold-next` to create `specs/phases/phase-<NN+1>/` headers only.
+4. Commit only the updated living docs (and optional scaffold) as
+   `chore(sdd): post-merge closeout for phase-<NN>`.
+
+**Default (`--stage full`):** Single-branch workflows omit `--stage` and execute Stages 1 and
+2 in a single pass with no behavior change.

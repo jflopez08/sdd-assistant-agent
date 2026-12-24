@@ -59,7 +59,7 @@ task's Validation block pass (Rule C-12).
 | T33-05 | Remove deprecated `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md`; align `git-workflows-runner.md` | B | T33-04 | [x] |
 | T33-06 | Enhance `skills/task-merge/` (`--base`, `--strategy`, phase-PR gate) and update cross-skill refs | B | T33-04 | [x] |
 | T33-07 | Add branch-name phase inference & conflict-avoidance guardrails across `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status` & personas | C | T33-03, T33-04 | [x] |
-| T33-08 | Add two-stage closeout (`--stage phase-branch` / `--stage post-merge`) to `skills/sdd-rotate-phase/` & `sdd-snapshot-agent.md` | C | T33-07 | [ ] |
+| T33-08 | Add two-stage closeout (`--stage phase-branch` / `--stage post-merge`) to `skills/sdd-rotate-phase/` & `sdd-snapshot-agent.md` | C | T33-07 | [x] |
 | T33-09 | Update `modes/sdd-workflower.yaml` and `install.sh` / `install.ps1` (`--clean` retired assets + Phase 32 venv/`$pyExe` fixes) | C | T33-02, T33-05, T33-06, T33-07, T33-08 | [ ] |
 | T33-10 | Synchronize `AGENTS.md`, `skills/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` | D | T33-05, T33-09 | [ ] |
 | T33-11 | Run full CI suite, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit | E | T33-10 | [ ] |
@@ -359,7 +359,7 @@ grep -rnE "task-commit|quick-commit" skills/sdd-status/SKILL.md skills/sdd-statu
 
 ### T33-08 — Add two-stage closeout (`--stage phase-branch` / `--stage post-merge`) to `skills/sdd-rotate-phase/` & `sdd-snapshot-agent.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Enable conflict-free phase closeout on parallel phase branches by supporting two-stage rotation (`phase-branch` pre-PR vs `post-merge` on base branch) while preserving single-stage closeout as default.
 
@@ -386,6 +386,8 @@ grep -E "phase-branch|post-merge" skills/sdd-rotate-phase/SKILL.md | head -n 10
 ```
 
 **Gate:** `sdd-rotate-phase` and `sdd-snapshot-agent.md` support two-stage closeout + default full closeout and pass validation (`EC-33-C2`, `V33-07`).
+
+**Task record:** 2026-12-24 — `skills/sdd-rotate-phase/SKILL.md` (`315L`, `10` evals, `PASS`) & `sdd-snapshot-agent.md` (`15/15` personas `PASS`) support `--stage full|phase-branch|post-merge` and Step 1.5 inference.
 
 ---
 

@@ -8,6 +8,7 @@ next section until the current one passes.
 
 ## Contents
 
+- [Two-Stage Closeout Scope Matrix](#two-stage-closeout-scope-matrix)
 - [1 — Readiness Check (`sdd-status`)](#1--readiness-check-sdd-status)
 - [2 — Approval Gate](#2--approval-gate)
 - [3 — Freeze Artifacts in Place](#3--freeze-artifacts-in-place)
@@ -19,15 +20,34 @@ next section until the current one passes.
 
 ---
 
+## Two-Stage Closeout Scope Matrix
+
+| Checklist Section | `--stage phase-branch` | `--stage post-merge` | `--stage full` *(default)* |
+|-------------------|:----------------------:|:--------------------:|:--------------------------:|
+| 1 — Readiness Check | Run (must not be frozen) | Precondition check only (must be frozen + non-empty `notes.md`) | Run (must not be frozen) |
+| 2 — Approval Gate | Required | Required | Required |
+| 3 — Freeze Artifacts in Place | Run | Skip (already frozen) | Run |
+| 4 — 7-Section `notes.md` | Write | Verify only | Write |
+| 5 — Living Document Updates | **Skip (zero root edits)** | Run | Run |
+| 6 — Optional Next-Phase Scaffold | Skip | Optional (`--scaffold-next`) | Optional (`--scaffold-next`) |
+| 7 — Post-Rotation Verification | Phase-local + zero root edits | Living docs + no root stubs | All checks |
+
+---
+
 ## 1 — Readiness Check (`sdd-status`)
 
 Run read-only checks against the resolved `specs/phases/phase-<NN>/` directory before editing
 any file:
 
-- [ ] Target phase resolved deterministically (explicit `--phase <NN>` / ID prefix, or single
-  `Status: 🔵 Active` / `🔵 In Progress` match)
+- [ ] Target phase resolved deterministically (Step 1 explicit `--phase <NN>` / ID prefix,
+  Step 1.5 `git branch --show-current` matching `^(feature/)?phase-?0*([0-9]+)`, or Step 2
+  single `Status: 🔵 Active` / `🔵 In Progress` match)
 - [ ] All three phase files exist: `plan.md`, `tasks.md`, `validation.md`
-- [ ] Phase is not already `Status: 🔒 Frozen` and `notes.md` does not already exist
+- [ ] (`full` / `phase-branch`) Phase is not already `Status: 🔒 Frozen` and `notes.md` does
+  not already exist
+- [ ] (`post-merge`) Phase artifacts **are** already `Status: 🔒 Frozen`, `notes.md` exists
+  and is non-empty (`test -s`) with all 7 required headings, and current branch is
+  `<base-branch>`
 - [ ] Every Task Index row and task block in `tasks.md` is `[x]` (zero `[ ]` or `[-]`, or
   explicit descope/carryover decision confirmed)
 - [ ] Zero pending gates in `validation.md`:
@@ -156,6 +176,12 @@ done
 # No root tasks.md or validation.md stubs created
 test ! -f specs/tasks.md && test ! -f specs/validation.md \
   && echo "OK: no root stubs" || echo "FAIL: root stub present"
+
+# For --stage phase-branch ONLY: confirm zero shared root files modified
+git diff --name-only -- \
+  specs/plan.md specs/phases/README.md CHANGELOG.md \
+  specs/spec-index.md specs/risk-register.md specs/decisions.md VERSION \
+  | awk 'END { print (NR == 0 ? "OK: zero shared root files touched" : "FAIL: shared root files modified") }'
 ```
 
 ---
