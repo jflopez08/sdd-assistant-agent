@@ -9,8 +9,7 @@ Provides a single map of how a skill and its companions fit together. Part 1 lis
 lifecycle in workflow order, with a hand-off artifact for each stage. Part 2 lists the
 scenario-triggered specialized skills. A text-art lifecycle matrix and a quick-reference table
 complete the map. A "Companion linkage rules" block states that skills are referenced by name
-only and that no skill requires another to run. The block matches the one in
-`companion-skills.md`.
+only and that no skill requires another to run.
 
 Use this template when a skill has three or more companions and users need one place to see
 which skill to invoke at each lifecycle moment.
@@ -70,10 +69,10 @@ were removed, and the linkage rules block was added.
 
 - The `## Contents` section is present, lists every following `##` heading, resolves with GitHub
   slug rules, and ends with `---`.
-- Every companion listed in `references/companion-skills.md` appears in this map.
+- Every companion mentioned in the skill's `SKILL.md` appears in this map.
 - The lifecycle matrix shows every skill from both parts at its lifecycle moment.
 - Skills are referenced by name only. No tier-folder paths and no absolute paths appear in the
   authored file, and nothing implies a check that a skill exists in a repository folder.
-- The "Companion linkage rules" block is present and matches the one in `companion-skills.md`.
+- The "Companion linkage rules" block is present.
 - The Quick Reference table covers the most common "which skill do I use?" decisions.
 - No source-skill-specific references appear in a derived file.

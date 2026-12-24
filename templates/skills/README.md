@@ -32,9 +32,7 @@ each skill tier. Use the tier that matches where the skill will live in the repo
 | `SKILL.specialized.md` variant | — | Preferred | — |
 | `SKILL.minimal.md` variant | — | — | Preferred |
 | `skill-quality-checklist.md` | Required (review gate) | Required (review gate) | Recommended |
-| `references/companion-skills.md` | Recommended | Optional | Optional |
 | `references/cross-skill-map.md` | Recommended | Optional | — |
-| `references/subagent-guide.md` | Required if `uses_subagents: true` | Required if `uses_subagents: true` | Required if `uses_subagents: true` (switch to a variant that carries the delegation section) |
 | `references/troubleshooting.md` | Recommended | Recommended | Optional |
 | `references/file-output.md` | Recommended for a skill that persists a file | Optional | Optional |
 | `install-test-report.md.template` | Recommended | Recommended | Optional |
@@ -136,8 +134,6 @@ Every reference file carries a `## Contents` section (DEC-15-02, DEC-15-07).
 
 | File | Description | Companion doc |
 |------|-------------|---------------|
-| [`references/companion-skills.md`](references/companion-skills.md) | Catalogue of companion skills with lifecycle guidance and example invocations | [`references/companion-skills.md.doc.md`](references/companion-skills.md.doc.md) |
 | [`references/cross-skill-map.md`](references/cross-skill-map.md) | Comprehensive skill matrix, lifecycle flow diagram, and quick-reference selection table | [`references/cross-skill-map.md.doc.md`](references/cross-skill-map.md.doc.md) |
-| [`references/subagent-guide.md`](references/subagent-guide.md) | Call patterns, variable tables, output schemas, verification scripts, and failure modes for delegatable agent personas | [`references/subagent-guide.md.doc.md`](references/subagent-guide.md.doc.md) |
 | [`references/troubleshooting.md`](references/troubleshooting.md) | Common failure modes with Symptom / Diagnosis / Remediation structure | [`references/troubleshooting.md.doc.md`](references/troubleshooting.md.doc.md) |
 | [`references/file-output.md`](references/file-output.md) | Output location, file name, timestamp, case id, collision, redaction, git-ignore, and hand-off rules for a skill that persists a file | [`references/file-output.md.doc.md`](references/file-output.md.doc.md) |
