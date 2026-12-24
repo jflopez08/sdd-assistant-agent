@@ -679,7 +679,7 @@
 
 ---
 
-### R-30: Removing `## Subagent Delegation` leaves incomplete steps or dangling references
+### R-30: Removing Subagent Delegation leaves incomplete steps or dangling references
 
 - **Severity:** H | **Probability:** M | **Status:** 🟡 Monitored
 - **Description:** Stripping `## Subagent Delegation`, `spawn_subagent` calls, `references/subagent-guide.md`, and `references/companion-skills.md` from the 13 skills that previously delegated could leave incomplete inline step instructions or broken markdown links.
