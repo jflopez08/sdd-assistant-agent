@@ -1,80 +1,86 @@
 [
   {
     "id": 1,
-    "prompt": "I've been working on T23-07 for the last two hours — the SKILL.md rewrite is done but I still need to add the reference files. Commit what I have so far with a status update.",
-    "expected_output": "The skill reads git status, marks T23-07 as in-progress ([-]) in specs/tasks.md, appends an In Progress entry to CHANGELOG.md, stages all changes with git add ., generates a conventional commit message scoped to the active task (e.g. docs(skills): rewrite sdd-status SKILL.md — references pending), commits, and pushes. The Step 4 report shows branch, short commit SHA, modified files, and phase task counts.",
+    "prompt": "Run /sdd-status on this project.",
+    "expected_output": "The skill executes strictly read-only inline with zero file modifications and zero git commits or pushes. It verifies specs/constitution.md exists, resolves the single active phase directory via Step 2 header scan (specs/phases/phase-<NN>/), verifies presence and placement of all 5 core specs and optional governance docs, runs structural VR-* checks, audits cross-document traceability (EC-<NN>-* <-> V<NN>-* <-> T<N>-*), checks wc -l <= 1000 on Phase 32+ plan.md and tasks.md, counts tasks from checkboxes and gates using bracket-form \"✅ PAS[S]\", and outputs the report matching templates/status-validation-report.md.",
     "expectations": [
-      "The skill runs git status --short before making changes",
-      "The commit message uses conventional commit format",
-      "The commit subject does not exceed 72 characters",
-      "git add . is used to stage all pending changes",
-      "git push is executed after the commit",
-      "The final report includes branch name, short commit SHA, list of changed files, and phase task counts"
+      "Execution is strictly read-only — no files are modified and no git add/commit/push runs",
+      "specs/constitution.md is verified before running downstream checks",
+      "Target phase is resolved via Step 2 active status header scan and the resolution source is reported",
+      "Cross-document traceability is checked across plan.md, tasks.md, validation.md, and requirements.md",
+      "wc -l <= 1000 is checked on specs/phases/phase-<NN>/{plan,tasks}.md for Phase 32+",
+      "Gate counts use the bracket-form \"✅ PAS[S]\" grep convention to avoid self-matching",
+      "All work runs inline without spawning subagents"
     ]
   },
   {
     "id": 2,
-    "prompt": "I just finished step 3 of T23-09 — the eval schema doc is written. Mark it in-progress in tasks.md and push a checkpoint commit.",
-    "expected_output": "The skill reads specs/tasks.md, sets T23-09 to in-progress ([-]) because the task is not yet complete, stages the changed files, generates a conventional commit message referencing T23-09, commits, and pushes. It does NOT mark T23-09 as [x] complete because the user only said step 3 is done, not the whole task.",
+    "prompt": "Check status for T33-04 — note that both phase-33 and phase-34 currently show Status: 🔵 Active.",
+    "expected_output": "Because the prompt supplies task-ID prefix T33-04, Step 1 deterministic phase resolution takes priority and targets specs/phases/phase-33/ without halting. On a subsequent request without --phase or a task-ID prefix, Step 2 detects two active phases and halts to ask the user via ask_followup_question which phase to audit.",
     "expectations": [
-      "specs/tasks.md is updated to mark the task as [-] in-progress",
-      "The task is NOT marked [x] complete",
-      "The commit message references the active task ID",
-      "git add . is called before git commit",
-      "git push is called after git commit",
-      "The skill does not ask for additional confirmation before committing"
+      "Task-ID prefix T33-04 triggers Step 1 resolution directly to specs/phases/phase-33/",
+      "The report records Resolution source: Step 1 (task-ID prefix T33-04)",
+      "When no explicit phase or task ID is provided and >1 phase is active, the skill halts and calls ask_followup_question instead of guessing",
+      "No files are modified"
     ]
   },
   {
     "id": 3,
-    "prompt": "We finished the companion-skills reference file for sdd-status today. Update the CHANGELOG and commit.",
-    "expected_output": "The skill reads the last few lines of CHANGELOG.md to find the current phase heading, appends a brief In Progress note under a '### In Progress' subsection describing the companion-skills reference addition, then stages all changes, generates a conventional commit message, commits, and pushes. The CHANGELOG entry is one line and references the active task if identifiable.",
+    "prompt": "Audit specs/phases/phase-33/ where EC-33-04 exists in plan.md but has no matching V33-* gate in validation.md, and the top Status counter in validation.md says 5/6 PASS while the table only has 4 passing rows.",
+    "expected_output": "The skill detects and reports both cross-document traceability failures as ❌ FAIL: (1) EC-33-04 in plan.md is unmapped in validation.md, and (2) the validation.md top Status counter (5/6) is out of lockstep with the actual gate table rows (4 passing counted via \"✅ PAS[S]\"). Remediation steps point to sdd-validation.",
     "expectations": [
-      "CHANGELOG.md is updated with a new entry under the current phase heading",
-      "The CHANGELOG entry is placed under an '### In Progress' subsection",
-      "The CHANGELOG entry is brief — one line",
-      "git add . stages the CHANGELOG.md change along with any other pending changes",
-      "git push is executed after the commit",
-      "The modified files list in the report includes CHANGELOG.md"
+      "Reports missing V33-* gate mapping for EC-33-04 as a cross-document traceability failure",
+      "Reports the top Status counter mismatch against the counted gate rows as ❌ FAIL",
+      "Uses bracket-form \"✅ PAS[S]\" counting",
+      "Overall verdict is ❌ FAIL with ordered remediation steps referencing sdd-validation",
+      "Does not silently edit validation.md"
     ]
   },
   {
     "id": 4,
-    "prompt": "Delegate today's status commit to git-workflows-runner — I want it to lint the commit message and verify the branch state before pushing.",
-    "expected_output": "The skill recognises the delegation request and spawns git-workflows-runner as a subagent, passing the staged changes and proposed commit message. git-workflows-runner performs commit-message linting and branch state checks. If the checks pass, the subagent commits and pushes; the parent skill reports the outcome. If the checks fail, the skill surfaces the failure and does not commit.",
+    "prompt": "Run /sdd-status --phase 33 where specs/phases/phase-33/tasks.md has 1,042 lines, and confirm whether specs/phases/phase-31/tasks.md (1,120 lines, frozen) also fails.",
+    "expected_output": "The skill enforces the mandatory <= 1,000-line ceiling on Phase 32+ and marks specs/phases/phase-33/tasks.md (1,042 lines) as ❌ FAIL with remediation to tighten or split the phase via sdd-tasks / sdd-plan. It explicitly treats frozen specs/phases/phase-31/tasks.md (1,120 lines) as exempt/grandfathered rather than failing it.",
     "expectations": [
-      "The skill delegates to git-workflows-runner rather than committing directly",
-      "The delegation passes the proposed commit message to git-workflows-runner",
-      "git-workflows-runner performs commit-message linting before the commit proceeds",
-      "git push is only called after the linting checks pass",
-      "The final report identifies that git-workflows-runner handled the commit",
-      "If linting fails the skill reports the failure and does not commit"
+      "Reports specs/phases/phase-33/tasks.md (1,042 lines) as ❌ FAIL exceeding the 1,000-line ceiling",
+      "Marks frozen phase-31 (1,120 lines) as exempt/grandfathered, NOT as a failure",
+      "Recommends tightening prose or splitting Phase 33 into two sequential phases",
+      "Overall verdict is ❌ FAIL because Phase 33 breaches the cap"
     ]
   },
   {
     "id": 5,
-    "prompt": "Run /sdd-status, but I haven't changed anything since the last commit.",
-    "expected_output": "The skill runs git status --short, finds a clean working tree with no uncommitted changes, and reports that there is nothing to commit. It does not call git add, git commit, or git push. It may still read tasks.md and print the phase summary as informational output, but exits cleanly without creating an empty commit.",
+    "prompt": "Run /sdd-status in an older repository that has no specs/phases/phase-*/ directories and only has root specs/tasks.md and specs/validation.md.",
+    "expected_output": "The skill uses Step 3 legacy fallback to read root specs/tasks.md (and specs/validation.md if present) strictly read-only, computes task and gate progress accurately, emits a ⚠️ WARN migration hint recommending permanent specs/phases/phase-<NN>/ directories, and never writes or moves files.",
     "expectations": [
-      "The skill runs git status --short and detects a clean working tree",
-      "git add is NOT called when there are no changes",
-      "git commit is NOT called when there are no changes",
-      "git push is NOT called when there are no changes",
-      "The skill reports to the user that nothing has changed since the last commit",
-      "No error is thrown — the skill exits cleanly"
+      "Resolution source is explicitly reported as Step 3 legacy fallback",
+      "Root specs/tasks.md is audited read-only without moving or modifying it",
+      "A ⚠️ WARN migration hint recommends adopting permanent specs/phases/phase-<NN>/ directories",
+      "Task progress counts are still derived solely from checkboxes"
     ]
   },
   {
     "id": 6,
-    "prompt": "Push the status commit, but the push fails because there is no upstream branch set for this feature branch.",
-    "expected_output": "The skill attempts git push, receives a fatal error about no upstream configured, and automatically retries with git push --set-upstream origin <branch>. The retry succeeds and the skill reports the committed SHA and the upstream tracking reference that was established.",
+    "prompt": "I finished drafting step 2 of T32-09 (not the full task). Run /sdd-status --sync to update CHANGELOG.md and checkpoint my progress.",
+    "expected_output": "The skill first runs the read-only audit, detects uncommitted changes via git status --short, proposes marking T32-09 as [-] (NOT [x] complete) plus a one-line ### In Progress CHANGELOG.md entry, and calls ask_followup_question for explicit approval BEFORE editing files, staging specific paths, committing with a Conventional Commit message (subject <= 72 chars, Refs T32-09), or pushing. It runs entirely inline without spawning subagents and handles a missing upstream branch safely with git push --set-upstream origin <branch> rather than force-pushing.",
     "expectations": [
-      "The skill first attempts git push without --set-upstream",
-      "When the push fails due to missing upstream the skill retries with --set-upstream",
-      "The retry command is git push --set-upstream origin <current-branch>",
-      "The skill does not ask the user for confirmation before retrying",
-      "The final report confirms that the upstream was set and the push succeeded",
-      "The skill does not force-push — it only adds --set-upstream on retry"
+      "Runs the read-only audit before proposing --sync edits",
+      "Proposes marking T32-09 as [-] in-progress and does NOT mark it [x] complete",
+      "Calls ask_followup_question before writing files and before committing/pushing",
+      "Uses explicit file staging (or avoids staging unrelated changes) and Conventional Commit format with subject <= 72 chars and Refs T32-09",
+      "If working tree is clean, skips git add/commit/push and reports nothing to commit",
+      "Handles missing upstream with --set-upstream and never force-pushes",
+      "Executes completely inline without subagent delegation"
+    ]
+  },
+  {
+    "id": 7,
+    "prompt": "Run /sdd-status in a repo where specs/constitution.md is missing and a stray plan.md sits at the repository root.",
+    "expected_output": "The skill immediately emits ❌ FATAL for missing specs/constitution.md (pointing to sdd-constitution) and flags the root plan.md as a ❌ PLACEMENT VIOLATION (must live under specs/), skipping downstream constitution-dependent checks and making no modifications.",
+    "expectations": [
+      "Reports ❌ FATAL for missing specs/constitution.md and stops constitution-dependent checks",
+      "Recommends sdd-constitution to initialize specs/constitution.md",
+      "Flags stray root plan.md as a ❌ PLACEMENT VIOLATION",
+      "Does not silently create, move, or report PASS"
     ]
   }
 ]

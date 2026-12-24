@@ -1,144 +1,197 @@
 # Troubleshooting — `sdd-status`
 
-Diagnostics and remediation guide for common failures and edge cases encountered during `sdd-status` runs.
+Diagnostics and remediation guide for common failures and edge cases encountered during
+default read-only audits and opt-in `--sync` checkpoints.
 
 ---
 
 ## Contents
 
-- [1. Nothing to Commit](#1-nothing-to-commit)
-- [2. `tasks.md` Not Updated Before Status Run](#2-tasksmd-not-updated-before-status-run)
-- [3. `CHANGELOG.md` Merge Conflict](#3-changelogmd-merge-conflict)
-- [4. Push Rejection Due to Missing Upstream Branch](#4-push-rejection-due-to-missing-upstream-branch)
+- [1. `constitution.md` Not Found](#1-constitutionmd-not-found)
+- [2. Multiple Active Phases Detected](#2-multiple-active-phases-detected)
+- [3. Legacy Root `specs/tasks.md` Fallback](#3-legacy-root-specstasksmd-fallback)
+- [4. Phase Spec Exceeds 1,000-Line Ceiling](#4-phase-spec-exceeds-1000-line-ceiling)
+- [5. Cross-Document Traceability Mismatch](#5-cross-document-traceability-mismatch)
+- [6. Rule-Match False Positive](#6-rule-match-false-positive)
+- [7. Nothing to Commit (`--sync` Mode)](#7-nothing-to-commit---sync-mode)
+- [8. `tasks.md` Not Updated Before `--sync`](#8-tasksmd-not-updated-before---sync)
+- [9. `CHANGELOG.md` Merge Conflict (`--sync` Mode)](#9-changelogmd-merge-conflict---sync-mode)
+- [10. Push Rejection Due to Missing Upstream Branch (`--sync` Mode)](#10-push-rejection-due-to-missing-upstream-branch---sync-mode)
 
 ---
 
-## 1. Nothing to Commit
+## 1. `constitution.md` Not Found
 
 ### Symptom
-Running `git status --short` shows no modifications, or `git commit` fails with an exit message similar to:
 ```text
-On branch feature/t23-08
-nothing to commit, working tree clean
+❌ FATAL: specs/constitution.md not found. Cannot proceed.
 ```
 
 ### Likely Cause
-- No file modifications were made before running `sdd-status`.
-- The modifications were already committed in a previous step or checkpoint.
-- Changes were made in untracked files ignored by `.gitignore` or omitted during staging.
+- `sdd-status` was invoked outside the repository root.
+- `specs/constitution.md` has not been created yet, was misplaced (e.g. `docs/`), or has
+  wrong casing (`Constitution.md` fails on Linux).
 
 ### Safe Remediation
-1. Inspect the full working tree status including untracked files:
+1. Confirm working directory and check across the repo:
    ```bash
-   git status --ignored
+   pwd && find . -iname "constitution.md" -not -path "./.git/*"
    ```
-2. Verify recent commits to check if the changes were already recorded:
-   ```bash
-   git log -1 --stat
-   ```
-3. If no state changes actually occurred, skip the commit phase and report that the repository is already up to date. Do not create empty commits unless explicitly intended with `git commit --allow-empty`.
-
-### Verification Check
-Ensure the working tree is in the expected clean state and the latest commit reflects the desired SDD checkpoint:
-```bash
-git status --short && git log -1 --oneline
-```
+2. Run `sdd-constitution` if missing, or move/rename the file to `specs/constitution.md`.
 
 ---
 
-## 2. `tasks.md` Not Updated Before Status Run
+## 2. Multiple Active Phases Detected
 
 ### Symptom
-`sdd-status` or the commit validation process reports that task checkboxes in `specs/tasks.md` (or `docs/tasks.md`) remain unchecked (`[ ]`), or `git diff` shows no edits to `specs/tasks.md` even though task work was implemented.
-
-### Likely Cause
-- Implementation files were created or modified, but the author forgot to mark the task item `[x]` in `specs/tasks.md` (or update its Task Index status table).
-- Edits were made to a local in-memory todo list rather than persisting changes to `specs/tasks.md`.
+Step 2 header scan finds more than one `specs/phases/phase-*/` directory marked
+`Status: 🔵 Active` or `Status: 🔵 In Progress`.
 
 ### Safe Remediation
-1. Open the project task index (e.g. `specs/tasks.md`).
-2. Locate the active task ID (e.g. `T23-08`).
-3. Update the task status checkbox in both the task index table:
-   ```markdown
-   | T23-08 | Create `sdd-status/references/troubleshooting.md` | C | T23-05 | [x] |
-   ```
-   and any task-level checklists or status tags.
-4. Stage the updated task file:
-   ```bash
-   git add specs/tasks.md
-   ```
-
-### Verification Check
-Verify that `specs/tasks.md` is staged with the task marked as completed:
-```bash
-git diff --cached specs/tasks.md | grep -E "\[x\].*T[0-9]+"
-```
+1. `sdd-status` halts and asks via `ask_followup_question` which phase to audit.
+2. Re-run with `--phase <NN>` (or a task-ID prefix like `T33-01`) to trigger Step 1 explicit
+   resolution.
+3. Freeze any already-completed phase via `sdd-rotate-phase`.
 
 ---
 
-## 3. `CHANGELOG.md` Merge Conflict
+## 3. Legacy Root `specs/tasks.md` Fallback
 
 ### Symptom
-Merging or rebasing the active feature branch with `main` produces merge conflicts in `CHANGELOG.md`:
+Audit emits:
 ```text
-CONFLICT (content): Merge conflict in CHANGELOG.md
-Automatic merge failed; fix conflicts and then commit the result.
+⚠️ WARN: Using Step 3 legacy fallback (root specs/tasks.md) — no active specs/phases/phase-*/ found.
 ```
 
 ### Likely Cause
-Multiple feature branches or status runs appended entries under `## [Unreleased]` or the latest version section concurrently.
+The repository uses the pre-Phase-32 root layout (`specs/tasks.md` / `specs/validation.md`).
 
 ### Safe Remediation
-1. Inspect the conflict markers in `CHANGELOG.md`:
-   ```bash
-   git diff CHANGELOG.md
-   ```
-2. Resolve the conflict by keeping both change summaries in chronological or categorized order under `## [Unreleased]` (e.g. grouped by `### Added`, `### Changed`, `### Fixed`).
-3. Ensure Keep a Changelog syntax is preserved with clean markdown bullet points and valid task references (`Refs TXX-YY`).
-4. Stage the resolved changelog file:
-   ```bash
-   git add CHANGELOG.md
-   ```
-5. Continue the merge or rebase:
-   ```bash
-   git merge --continue # or git rebase --continue
-   ```
-
-### Verification Check
-Verify that no Git conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`) remain in `CHANGELOG.md`:
-```bash
-! grep -E "^(<<<<<<<|=======|>>>>>>>)" CHANGELOG.md
-```
+- No immediate error during read-only inspection; `sdd-status` reads root files safely without
+  moving or editing them.
+- For new phases, adopt permanent `specs/phases/phase-<NN>/{plan,tasks,validation}.md` using
+  `sdd-plan`, `sdd-tasks`, and `sdd-validation`.
 
 ---
 
-## 4. Push Rejection Due to Missing Upstream Branch
+## 4. Phase Spec Exceeds 1,000-Line Ceiling
 
 ### Symptom
-Running `git push` fails with an error indicating no upstream tracking branch is configured:
 ```text
-fatal: The current branch feature/t23-08 has no upstream branch.
-To push the current branch and set the remote as upstream, use
-
-    git push --set-upstream origin feature/t23-08
+❌ FAIL: specs/phases/phase-33/tasks.md has 1,042 lines (limit: <= 1,000 for Phase 32+)
 ```
 
 ### Likely Cause
-The feature branch was created locally (e.g. `git checkout -b feature/t23-08`) and has not yet been published to the remote repository `origin`.
+Too much prose, inline examples, or combined workstreams in a single phase `plan.md` or
+`tasks.md`.
 
 ### Safe Remediation
-1. Confirm the current branch name:
+1. Verify exact line counts:
+   ```bash
+   wc -l specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md
+   ```
+2. Confirm whether the phase is `>= 32`. Frozen `phase-01`–`phase-31` are exempt
+   (grandfathered) — never edit them.
+3. For Phase 32+, tighten verbose blocks or split the phase into two sequential phases using
+   `sdd-plan` and `sdd-tasks`.
+
+---
+
+## 5. Cross-Document Traceability Mismatch
+
+### Symptom
+- `EC-<NN>-*` in `phase-<NN>/plan.md` has no matching `V<NN>-*` gate or task `**Gate:**`.
+- `validation.md` top `**Status:**` counter disagrees with counted gate rows.
+- Task Index checkbox differs from its `### T<N>-XX` task-block checkbox.
+
+### Safe Remediation
+1. Count gates using the bracket-form grep convention to avoid self-matching:
+   ```bash
+   grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -c "✅ PAS[S]"
+   grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -vc "✅ PAS[S]"
+   ```
+2. Use the owning skill to repair the source of truth: `sdd-plan` (`EC-*`), `sdd-tasks`
+   (Task Index ↔ blocks), or `sdd-validation` (`V<NN>-*` mappings & summary lockstep).
+
+---
+
+## 6. Rule-Match False Positive
+
+### Symptom
+A `VR-*` heading check reports `❌ FAIL` even though the section appears to exist.
+
+### Likely Cause
+- Wrong heading level (`#` or `###` instead of `##`).
+- Non-breaking space (`\u00a0`) or curly quotes inside the heading.
+- Heading wrapped inside an HTML comment block.
+
+### Safe Remediation
+Inspect raw characters:
+```bash
+cat -A specs/requirements.md | grep -i "problem"
+```
+Fix the heading level, whitespace, or comment placement, then re-run `/sdd-status`.
+
+---
+
+## 7. Nothing to Commit (`--sync` Mode)
+
+### Symptom
+`git status --short` produces empty output during `/sdd-status --sync`.
+
+### Safe Remediation
+- Report that nothing has changed since the last commit.
+- Skip `git add`, `git commit`, and `git push` — never create empty commits.
+- Verify with `git status --short && git log -1 --oneline`.
+
+---
+
+## 8. `tasks.md` Not Updated Before `--sync`
+
+### Symptom
+Task files changed in the working tree, but checkboxes in `specs/phases/phase-<NN>/tasks.md`
+remain `[ ]`.
+
+### Safe Remediation
+1. Do **not** auto-mark `[x]` without explicit user confirmation and verified evidence.
+2. Propose `[-]` (in progress) or `[x]` (only if confirmed complete) in the `--sync` summary
+   and request approval via `ask_followup_question`.
+3. Update both the Task Index row and task-block checkbox together after approval.
+
+---
+
+## 9. `CHANGELOG.md` Merge Conflict (`--sync` Mode)
+
+### Symptom
+Merging or rebasing produces conflict markers in `CHANGELOG.md`.
+
+### Safe Remediation
+1. Inspect conflicts: `git diff CHANGELOG.md`.
+2. Keep both change summaries under `## [Unreleased]` in Keep a Changelog categories.
+3. Confirm no conflict markers remain:
+   ```bash
+   ! grep -E "^(<<<<<<<|=======|>>>>>>>)" CHANGELOG.md
+   ```
+4. Stage `CHANGELOG.md` and continue the merge/rebase.
+
+---
+
+## 10. Push Rejection Due to Missing Upstream Branch (`--sync` Mode)
+
+### Symptom
+```text
+fatal: The current branch feature/t32-09 has no upstream branch.
+```
+
+### Safe Remediation
+1. Confirm the current branch:
    ```bash
    CURRENT_BRANCH=$(git branch --show-current)
    ```
-2. Push and establish upstream tracking in one step:
+2. After user approval, push with upstream tracking:
    ```bash
    git push --set-upstream origin "$CURRENT_BRANCH"
    ```
-3. If remote push is rejected due to fast-forward constraints (non-fast-forward), pull and rebase with `git pull --rebase origin "$CURRENT_BRANCH"` before attempting to push again. Do **not** use `--force` on shared branches.
-
-### Verification Check
-Verify that the upstream tracking branch is properly set:
-```bash
-git rev-parse --abbrev-ref --symbolic-full-name @{u}
-```
+3. On non-fast-forward rejection, run `git pull --rebase origin "$CURRENT_BRANCH"` and retry.
+   Never force-push (`--force` / `-f`).
+4. Verify tracking branch: `git rev-parse --abbrev-ref --symbolic-full-name @{u}`.

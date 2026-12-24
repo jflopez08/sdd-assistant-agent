@@ -58,7 +58,7 @@ task's Validation block pass (Rule C-12).
 | T32-08 | Create `skills/sdd-governance/` (`decisions`, `risk-register`, `spec-index`) | B | T32-01 | [x] |
 | T32-06 | Create `skills/sdd-tasks/` (absorbs `sdd-populate-tasks`, ≤ 1,000-line rule) | B | T32-05 | [x] |
 | T32-07 | Create `skills/sdd-validation/` (`phase-file-examples/validation.md` schema) | B | T32-05, T32-06 | [x] |
-| T32-09 | Consolidate `sdd-validate` into `skills/sdd-status/` (cross-doc + progress audit) | C | T32-03, T32-04, T32-05, T32-06, T32-07, T32-08 | [ ] |
+| T32-09 | Consolidate `sdd-validate` into `skills/sdd-status/` (cross-doc + progress audit) | C | T32-03, T32-04, T32-05, T32-06, T32-07, T32-08 | [x] |
 | T32-12 | Update `task-implement`, `task-verify`, `task-commit`, `task-merge` with 3-step phase resolution | D | T32-06, T32-07 | [x] |
 | T32-10 | Refactor `skills/sdd-rotate-phase/` for freeze-in-place rotation and 7-section `notes.md` | C | T32-05, T32-06, T32-07, T32-09 | [ ] |
 | T32-11 | Deprecate and remove 4 legacy SDD skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) | C | T32-09, T32-10 | [ ] |
@@ -354,7 +354,7 @@ grep -c "^| SPEC-17[0-5] \|^| SPEC-169 " specs/spec-index.md
 
 ### T32-09 — Consolidate `sdd-validate` into `skills/sdd-status/` (cross-doc + progress audit)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Refactor `skills/sdd-status/` to absorb `sdd-validate` as a read-only-by-default cross-document integrity auditor and phase-progress reporter across all 5 core specs and governance docs, with optional gated checkpointing.
 
@@ -380,6 +380,8 @@ grep -c "^| SPEC-17[0-5] \|^| SPEC-169 " specs/spec-index.md
 ```
 
 **Gate:** `skills/sdd-status/` consolidates `sdd-validate`, enforces cross-doc integrity and the ≤ 1,000-line rule, refreshes evals, and passes `validate-skill.sh` (`EC-32-C1`).
+
+**Task record:** 2026-12-23 — `./scripts/validate-skill.sh skills/sdd-status` PASS + `1,000` grep OK (`SKILL.md` 277L, 7 eval cases, 74 TOC/relative links OK).
 
 ---
 

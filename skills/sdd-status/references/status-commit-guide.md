@@ -1,7 +1,8 @@
 # Status Commit Guide — `sdd-status`
 
-Normative reference for the content and Git behavior of an SDD status commit. Follow these
-rules whenever `sdd-status` produces a checkpoint commit or a completed-task commit.
+Normative reference for **opt-in `--sync` mode** only. Default `/sdd-status` is strictly
+read-only and never edits files, stages, commits, or pushes. Every write, commit, and push in
+`--sync` mode requires explicit user approval via `ask_followup_question`.
 
 ---
 
@@ -19,13 +20,14 @@ rules whenever `sdd-status` produces a checkpoint commit or a completed-task com
 
 ## 1. What to Stage
 
-Stage **only** files that are direct outputs of the current status run. Before running
-`git add`, scan `git status --short` and categorise each changed file:
+Stage **only** files that are direct outputs of the current `--sync` checkpoint. Before
+running `git add`, scan `git status --short` and categorize each changed file:
 
 | Category | Action |
 |----------|--------|
-| SDD documents (`specs/tasks.md`, `specs/plan.md`, `CHANGELOG.md`) | ✅ Stage |
-| Skill files modified as part of the task (`sdd-status/...`, `<skill>/SKILL.md`) | ✅ Stage |
+| SDD documents (`specs/phases/phase-<NN>/tasks.md`, `specs/plan.md`, `CHANGELOG.md`) | ✅ Stage (after approval) |
+| Legacy root `specs/tasks.md` (only during fallback repos) | ✅ Stage (only if user approved editing) |
+| Skill files modified as part of the task (`skills/<skill>/...`) | ✅ Stage |
 | New reference or template files created by the task | ✅ Stage |
 | Unrelated working-tree changes (other tasks, experiments, scratch files) | ❌ Do not stage |
 | Build artifacts, IDE config, or temp files | ❌ Do not stage |
@@ -33,21 +35,19 @@ Stage **only** files that are direct outputs of the current status run. Before r
 **Procedure:**
 ```bash
 git status --short          # review all changed files
-git add <file1> <file2>     # stage only SDD-related files
-# OR, if all working-tree changes belong to this status run:
-git add .
+git add <file1> <file2>     # prefer explicit file paths
 ```
 
-When in doubt, stage individual files explicitly rather than using `git add .`.
+Always prefer explicit file paths over blind `git add .` when unrelated or untracked files
+may be present. Never mutate a `Status: 🔒 Frozen` phase directory (`phase-01`–`phase-31`).
 
 ---
 
 ## 2. Commit Message Format
 
-All status commits use [Conventional Commits](https://www.conventionalcommits.org/). The full
-format is:
+All `--sync` commits use Conventional Commits:
 
-```
+```text
 <type>(<scope>): <imperative subject, ≤72 chars>
 
 <optional body — what changed and why, wrapped at 72 chars>
@@ -66,9 +66,6 @@ Refs <TASK-ID>
 | `refactor` | Structural change to an existing skill or reference with no new capability |
 | `test` | Eval or test-only changes |
 
-Status commits for reference-file creation (Workstream C) use `docs`.
-Status commits that add a new script or capability use `feat`.
-
 ### 2.2 Scope Selection
 
 Use the primary workstream or module as the scope:
@@ -78,52 +75,48 @@ Use the primary workstream or module as the scope:
 | Reference Files | `references` |
 | Templates | `templates` |
 | Script Modernization | `scripts` |
-| Skill Rewrite | `skills` (or the specific skill directory name) |
+| Skill Authoring | `skills` (or the specific skill directory name) |
 | SDD Phase Close | `sdd` |
 
 ### 2.3 Subject Line Rules
 
 - Imperative mood: "add", "create", "update" — not "added", "adding".
-- ≤72 characters.
+- `<= 72` characters.
 - No trailing period.
 - No markdown in the subject line.
 
 ### 2.4 Body Rules
 
-The body is optional for single-file commits with self-evident subject lines. Include a body
-when:
-- Multiple files were changed across different areas.
-- The reason for the change is not obvious from the subject.
-- The commit covers a multi-task scope.
-
-Wrap body lines at 72 characters.
+Include a body when multiple files changed across different areas, when the rationale is not
+obvious from the subject, or when the commit covers multiple tasks. Wrap lines at 72
+characters.
 
 ### 2.5 Task ID Trailer
 
-End every status commit with a task ID trailer:
+End every `--sync` commit with a task ID trailer matching the resolved `tasks.md` exactly:
 
-```
-Refs T23-07
-```
-
-When a single commit covers multiple tasks, list them all:
-
-```
-Refs T23-07, T23-08
+```text
+Refs T32-09
 ```
 
-Use the task IDs exactly as they appear in `specs/tasks.md`.
+For multiple tasks:
+
+```text
+Refs T32-09, T32-10
+```
 
 ---
 
 ## 3. Push / Defer Rules
 
+Always confirm push vs. defer with the user via `ask_followup_question`.
+
 ### 3.1 Push Immediately
 
-Push the commit immediately when **any** of the following are true:
-- The commit marks a task as fully complete (`[x]` in `tasks.md`).
-- The current session is ending and the work is at a stable checkpoint.
-- Another contributor or CI process needs the changes.
+Recommend pushing immediately when **any** of the following hold:
+- The commit marks a confirmed task complete (`[x]` in `tasks.md`).
+- The session is ending at a stable checkpoint.
+- Another contributor or CI workflow needs the branch state.
 
 ```bash
 git push
@@ -133,13 +126,12 @@ git push --set-upstream origin <branch>
 
 ### 3.2 Defer the Push
 
-Defer the push (commit locally, do not push yet) when:
-- More task steps will follow in the same session and the commit is a mid-task checkpoint.
-- The commit is an intermediate draft that will be amended before review.
+Recommend deferring (local commit only) when:
+- More task steps will follow in the same session.
+- The commit is an intermediate draft to be refined before review.
 
 > **Do not** force-push (`--force` or `-f`) to fix a non-fast-forward rejection.
-> If `git push` fails with a non-fast-forward error, stop and resolve the upstream divergence
-> by rebasing: `git pull --rebase origin <branch>`.
+> Stop and resolve upstream divergence cleanly via `git pull --rebase origin <branch>`.
 
 ---
 
@@ -152,68 +144,64 @@ Defer the push (commit locally, do not push yet) when:
 | Push rejected (non-fast-forward) | `git pull --rebase origin <branch>`, then retry |
 | Push rejected for any other reason | Stop and report — do not force-push |
 
-Status commits always go to the current feature branch. Never push a status commit directly to
+Status checkpoint commits always go to the active feature branch — never push directly to
 `main`.
 
 ---
 
 ## 5. CHANGELOG.md Update Rules
 
-Update [`CHANGELOG.md`](../../CHANGELOG.md) as part of a status commit when:
-- A task is **fully complete** — add a `### Added` / `### Changed` / `### Fixed` entry under
-  the current `[Unreleased]` section.
+Update `CHANGELOG.md` during `--sync` mode (after `ask_followup_question` approval) when:
+- A confirmed task is **fully complete** — add a `### Added` / `### Changed` / `### Fixed`
+  entry under `## [Unreleased]`.
 - Meaningful in-progress work has accumulated since the last log entry — add or update a
-  `### In Progress` subsection under the current phase heading.
+  one-line bullet under `### In Progress`.
 
-Do **not** update `CHANGELOG.md` for trivial in-progress checkpoints (e.g., adding a single
-comment or fixing a typo in a draft file).
+Skip `CHANGELOG.md` updates for trivial checkpoints (e.g., fixing a typo in a draft file).
 
 Format for an in-progress note:
 ```markdown
 ### In Progress
-- T23-07: add `sdd-status/references/status-commit-guide.md`
+- T32-09: add `sdd-status/references/cross-doc-validation.md`
 ```
 
 Format for a completed task entry:
 ```markdown
-### Added
-- `sdd-status/references/status-commit-guide.md` — normative status commit reference (T23-07)
+### Changed
+- `sdd-status` — consolidated cross-doc validation into read-only default audit (T32-09)
 ```
 
 ---
 
 ## 6. Release Trigger Rules
 
-A status commit does **not** automatically trigger a release. A release is triggered when:
-1. A phase is fully complete (all tasks `[x]`) **and** `sdd-rotate-phase` is run, **or**
-2. The user explicitly invokes the `sdd-workflower` mode release pipeline or `release-prepare`.
+A `--sync` checkpoint commit does **not** trigger a release. A release is triggered only when:
+1. All phase tasks and gates pass **and** the release workflow runs, **or**
+2. The user explicitly invokes `release-prepare`.
 
-Status commits accumulate in `CHANGELOG.md` under `[Unreleased]`. The release pipeline
-promotes `[Unreleased]` to a versioned section and tags the repository.
-
-> If you are unsure whether a status commit should trigger a release, it should not.
-> Use [`release-prepare`](../../release-prepare/SKILL.md) to determine the next version and
-> draft release notes before tagging.
+Checkpoints accumulate in `CHANGELOG.md` under `[Unreleased]` until `release-prepare`
+promotes them into a versioned release section.
 
 ---
 
 ## Quick Reference
 
+```text
+# Minimal --sync commit — single reference file added
+docs(references): add cross-doc-validation.md
+
+Consolidate structural VR-* checks, traceability matrix, line ceiling,
+and bracket-form gate counting conventions into sdd-status.
+
+Refs T32-09
 ```
-# Minimal status commit — single reference file added
-docs(references): create status-commit-guide.md
 
-Normative guide for staging, commit format, push rules, CHANGELOG
-updates, and release triggers for sdd-status checkpoints.
+```text
+# Multi-file --sync commit
+docs(sdd-status): update commit guide and troubleshooting refs
 
-Refs T23-07
-```
+Align opt-in --sync rules with permanent phase directories and
+ask_followup_question approval gates.
 
-```
-# Multi-task status commit
-docs(references): add status-commit-guide and troubleshooting refs
-
-Covers all required sections for Workstream C reference files.
-
-Refs T23-07, T23-08
+Refs T32-09
 ```
