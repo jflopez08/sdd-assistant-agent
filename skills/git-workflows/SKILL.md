@@ -1,232 +1,317 @@
 ---
 name: git-workflows
-description: Manage Git workflows including branching, commits, pull requests, and repository maintenance. Use when the user asks for Git operations, workflow guidance, branch management, pull request help, commit conventions, or version control best practices. Also trigger for phrases like "create a branch", "write a commit message", "rebase", "resolve merge conflict", "cherry-pick", "stash changes", "clean up branches", or "squash commits".
+description: Unified Git workflow skill covering tracked task and phase commits with PRs, ad-hoc /quick-commit commits without a PR, branching, base-branch syncing, git worktree management, conflict resolution, and repository maintenance. Use when the user asks to commit a verified task or phase (including --no-pr and --base options), says /quick-commit or wants to push miscellaneous changes directly, asks to create or clean up branches, rebase, sync, cherry-pick, stash, manage worktrees, write a Conventional Commit message, resolve merge conflicts, or recover Git history.
 metadata:
   author: "Product Excellence Office"
   version: "1.26.0"
   display_name: Git Workflows
-  short_description: Guides Git operations — branching, commits, rebasing, conflict resolution, and repo maintenance — with safe defaults.
+  short_description: Unified Git operations for tracked task/phase commits and PRs, /quick-commit ad-hoc pushes, branching, syncing, worktrees, and conflict resolution.
   iconName: wrench
   example_prompts:
-    - "Create a feature branch for this task"
-    - "Write a conventional commit message for my changes"
-    - "How do I rebase my branch onto main?"
-    - "Help me resolve this merge conflict"
-    - "Clean up my local branches"
+    - "Commit and open a PR for verified task T33-04"
+    - "Commit task T33-04 on phase/33-consolidation with --no-pr"
+    - "/quick-commit these typo and config fixes"
+    - "Set up a git worktree for phase/34-metrics from origin/main"
+    - "Rebase my branch onto main and help resolve merge conflicts"
 ---
 
-Guide Git operations with safe defaults and clear workflow recommendations. Prefer focused, reversible steps over broad Git changes.
+# Git Workflows
 
-## Use When
+Execute local Git operations, tracked task/phase commits and PRs, ad-hoc `/quick-commit` pushes,
+branching, syncing, worktrees, and conflict recovery with safe, reversible defaults. This skill
+consolidates the former `task-commit` and `quick-commit` skills into one workflow under
+`rules/sdd-rules.md`.
 
-Use this skill when the user:
-- asks for Git operations like branch, commit, merge, rebase, stash, or cherry-pick
-- wants Git workflow or best-practice guidance
-- needs help with pull requests or code reviews
-- wants branch cleanup or repository maintenance guidance
-- needs help with Git history management or troubleshooting
+> **Remote GitHub API / CI / Release operations:** For PR review threads, labels, Actions status,
+> or GitHub Releases beyond PR creation, use `github-cli`. For merging PRs, hand off to `task-merge`.
 
-## Do Not Use When
+## Workflow Selection
 
-- Committing a verified task with a PR — use `task-commit`.
-- Ad-hoc commits without a PR — use `quick-commit`.
-- Remote GitHub API, PR, or Actions operations — use `github-cli`.
-
-## Routed From
-
-| Upstream | Why it routes here |
-|----------|--------------------|
-| task-commit | Branching, commit conventions, and push troubleshooting |
-| task-merge | Rebase, conflict resolution, and `--force-with-lease` guidance |
-| quick-commit | Branch-naming and Conventional Commits rules |
-| User request | Direct local Git workflow or history-recovery help |
+| Request type | Workflow |
+|--------------|----------|
+| Verified task from `tasks.md` or phase PR (supports `--no-pr`, `--base <branch>`) | **Workflow 1 — Tracked Task / Phase Commit & PR** |
+| `/quick-commit` or ad-hoc out-of-band change (no `tasks.md` task, no PR) | **Workflow 2 — Quick Commit (Ad-hoc / Out-of-Band)** |
+| Branch creation/cleanup, base-branch sync, `git worktree`, rebase/merge conflicts, recovery | **Workflow 3 — Branching, Syncing, Worktrees & Conflict Resolution** |
 
 ## Operating Assumptions
 
-- Commands run inside an initialized Git repository with `git` installed.
-- Remote URLs and authentication are already configured when pushing or fetching.
-- Destructive history or branch operations require explicit user confirmation.
-
----
+- Commands run inside an initialized Git repository with `git` installed and remote auth configured when pushing or fetching.
+- All Git operations, commit validation, and PR creation run inline in the active context.
+- For Workflow 1, `task-verify` (or all phase validation gates for a phase PR) has already passed, and task metadata is resolved from `specs/phases/phase-<NN>/tasks.md`.
+- For Workflow 2, changes are miscellaneous/out-of-band and unrelated to any active `tasks.md` task.
+- All confirmation gates follow `rules/sdd-rules.md` (`C-01`, `C-02`, `C-14`, `C-15`, `C-16`, `C-19`).
 
 ## ⚠️ Mandatory Rules
 
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| Confirm before running destructive Git actions (hard reset, `--force` push, branch deletion, or history rewrite). Prefer `--force-with-lease` over `--force`. | Do not execute `--force` push, `git reset --hard`, branch deletion, or history rewrites without explicit confirmation. |
-| Review `git diff --staged` before committing to prevent committing secrets, tokens, or generated artifacts. | Do not commit secrets, credentials, sensitive data, or unreviewed staged changes. |
+| Never commit or push directly to `main`, `master`, `develop`, or the configured `<base-branch>` without explicit user approval via `ask_followup_question` (`C-01`). In `/quick-commit`, always surface the protected-branch advisory warning first. | Do not commit or push directly to a protected/base branch without explicit confirmation. |
+| Never force-push (`C-02`). On non-fast-forward rejection, stop, inspect divergence, and report to the user. Prefer `--force-with-lease` only after explicit approval on a personal branch. | Do not retry a rejected push with `--force` or rewrite shared history without confirmation. |
+| Confirm proposed commit message and staged file list before committing (`C-15`), confirm target remote and branch before pushing (`C-19`), and present PR title, target `<base-branch>`, and full body before opening a PR (`C-16`). | Do not commit unreviewed staged files, push without branch confirmation, or open a PR silently. |
+| Stop immediately on detached HEAD in `/quick-commit` (`git branch --show-current` empty) and review `git status` / `git diff --staged` before staging so no secrets, credentials, or artifacts are committed (`C-10`). | Do not commit/push from detached HEAD or run `git add .` blindly when flagged files appear. |
+| Confirm before any destructive action (`git reset --hard`, `git branch -D`, `git worktree remove --force`, history rewrite) (`C-03`). Never skip PR creation when `create_pull_request` is unavailable — output `gh pr create` instead (`C-14`). | Do not execute destructive Git commands unconfirmed or drop PR creation on tool absence. |
 
-## Reference files
-
-Detailed command references, examples, and deep-dive guidance live in companion files. Read the
-relevant file when the user's request goes beyond the quick patterns below:
+## Reference Files
 
 | Topic | File |
 |-------|------|
-| Branch naming, trunk-based vs GitFlow, stale-branch cleanup | [`reference/branching.md`](reference/branching.md) |
-| Conventional Commits, type taxonomy, interactive rebase, `git log` recipes | [`reference/commits.md`](reference/commits.md) |
-| PR lifecycle, title format, review etiquette, merge strategies, post-merge cleanup | [`reference/pull-requests.md`](reference/pull-requests.md) |
-| Detached HEAD, undo commit, reflog recovery, conflict resolution, lost stash | [`reference/troubleshooting.md`](reference/troubleshooting.md) |
+| Branch naming, branch-per-phase (`phase/<NN>-<slug>`), 6 conflict-avoidance guardrails, advisory branches, base sync, `git worktree`, cleanup | [`references/branching.md`](references/branching.md) |
+| Conventional Commits, type/scope rules, task vs. quick-commit rules, validators, amend/squash/rebase, `git log` | [`references/commits.md`](references/commits.md) |
+| Configurable `--base` detection, `--no-pr` mode, task/phase PR creation, `gh` fallback, merge/squash strategy trade-offs | [`references/pull-requests.md`](references/pull-requests.md) |
+| Detached HEAD, protected-branch block, commit-lint errors, non-fast-forward, worktree cleanup, conflicts, reflog, stash, submodules | [`references/troubleshooting.md`](references/troubleshooting.md) |
+
+Templates live in [`templates/`](templates/) (`commit-message.md`, `commit-message.txt`, `.gitmessage`,
+`pr-body.md`, `pr-description.md`). Scripts live in [`scripts/`](scripts/) (`validate_commit.sh`,
+`validate_commit.py`, `clean_branches.sh`, `setup_hooks.sh`).
 
 ---
 
-## Core guidance
+## Workflow 1 — Tracked Task / Phase Commit & PR
 
-### Branch naming
+Use after `task-verify` passes for a tracked task (per-task PR default, or `--no-pr` commit-only
+mode on a phase branch) or when opening a phase PR after all phase tasks pass.
 
-Format: `<type>/<short-description>`
+### Flags
 
-Common types: `feature/`, `fix/`, `hotfix/`, `refactor/`, `docs/`, `test/`, `chore/`
+- `--no-pr` — Commit and push the verified task to the current phase branch (`phase/<NN>-<slug>` or `feature/phase-<NN>`) without opening a per-task PR.
+- `--base <branch>` — Explicit target base branch for the PR (overrides auto-detection).
+- `--phase <NN>` — Explicit phase number for `tasks.md` resolution.
 
-Examples: `feature/add-csv-export`, `fix/handle-empty-input`, `docs/update-readme`
-
-For naming conventions, trunk-based vs GitFlow trade-offs, lifetime policies, and cleanup
-patterns — see [`reference/branching.md`](reference/branching.md).
-
-### Commit messages
-
-Use Conventional Commits:
-
-```text
-<type>(<scope>): <subject>
-
-<body>
-
-<footer>
-```
-
-Common types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `perf`, `build`, `ci`, `revert`
-
-Example:
-```text
-feat(api): add user authentication endpoint
-
-Implement JWT-based authentication with refresh tokens.
-Includes middleware for protected routes.
-
-Closes #123
-```
-
-For the full type taxonomy, scope rules, body/footer conventions, amend patterns, interactive
-rebase workflows, and `git log` recipes — see [`reference/commits.md`](reference/commits.md).
-
-### Pull request titles
-
-Format: `<type>: <clear description>`
-
-Examples: `feat: Add user authentication system`, `fix: Handle null values in form validation`
-
-For the full PR lifecycle — description templates, review etiquette, force-push safety,
-merge strategy trade-offs, draft PRs, and post-merge cleanup — see
-[`reference/pull-requests.md`](reference/pull-requests.md).
-
----
-
-## Common workflows
-
-### Feature development
+### Step 1 — Verify Branch State
 
 ```bash
-git checkout -b feature/new-feature
-git add .
-git commit -m "feat: implement new feature"
-git push -u origin feature/new-feature
-gh pr create --title "feat: Add new feature" --body "Description"
+git branch --show-current
 ```
 
-### Update a feature branch
+- On `feature/<task-id-lowercase>` → per-task PR branch.
+- On `phase/<NN>-<slug>` or `feature/phase-<NN>` → branch-per-phase branch (use `--no-pr` for intermediate task commits; omit `--no-pr` for the final phase PR).
+- On `main` / `master` / `develop` → halt and create a task or phase branch (`git checkout -b feature/<task-id-lowercase>` or `git checkout -b phase/<NN>-<slug> <base-branch>`). Ask via `ask_followup_question` if already on an unexpected branch.
+
+### Step 2 — Confirm Verification & Mark Task `[x]`
+
+1. Confirm `task-verify` passed for the task (or all phase gates passed for a phase PR). If not, stop and run `task-verify` first (`C-13`).
+2. Resolve `<TASKS_FILE>` using the **3-step + Step 1.5 phase resolution rule**:
+   - **Step 1 (Explicit `--phase <NN>` or task-ID prefix):** If `--phase <NN>` is passed, or the task ID matches `T<N>-XX` (e.g. `T33-04` → `phase-33`, `T3A-01` → `phase-03`), zero-pad `<N>` to two digits → `specs/phases/phase-<NN>/tasks.md`.
+   - **Step 1.5 (Branch-name phase inference):** Otherwise, match the current branch against `^(feature/)?phase-?0*([0-9]+)` (e.g. `phase/33-consolidation` → `phase-33`, `feature/phase-7` → `phase-07`) and target `specs/phases/phase-<NN>/tasks.md`.
+   - **Step 2 (Active status header scan):** Otherwise, scan `specs/phases/phase-*/tasks.md` for `Status: 🔵 Active` or `Status: 🔵 In Progress` (if > 1 match, halt and ask via `ask_followup_question`).
+   - **Step 3 (Legacy fallback):** If no active phase directory exists, fall back to root `specs/tasks.md` with a migration hint.
+3. Mark the verified task `[x]` in `<TASKS_FILE>` before staging (`C-12`, `D-14`). On concurrent phase branches, defer edits to shared root living files (`CHANGELOG.md`, `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`, `VERSION`) until post-merge closeout.
+
+### Step 3 — Review Diff & Stage Files
+
+```bash
+git status
+git diff --stat
+```
+
+Flag unrelated edits, secrets, or generated artifacts (see [`references/troubleshooting.md`](references/troubleshooting.md#unexpected-files-in-diff)). Stage only task/phase files (`git add <file1> <file2> ...`).
+
+### Step 4 — Draft, Validate & Confirm Commit Message (`C-15`)
+
+Follow [`references/commits.md`](references/commits.md) and [`templates/commit-message.md`](templates/commit-message.md):
+- Subject: `<type>(<scope>): <imperative summary>` — ≤ 50 chars ideal (72 hard cap), no trailing period.
+- Body (optional): explain *why*, wrap at 72 chars.
+- Footer: `Refs <TASK-ID>` (or `Refs Phase <NN>`); `BREAKING CHANGE:` when `!` is used.
+
+Validate the subject line:
+
+```bash
+printf '%s\n' "<subject>" | bash skills/git-workflows/scripts/validate_commit.sh
+# or portable Python validator:
+python3 skills/git-workflows/scripts/validate_commit.py "<subject>"
+```
+
+Present the staged file list and proposed commit message via `ask_followup_question` (`C-15`). After
+approval, commit using separate `-m` flags for subject, body, and footer.
+
+### Step 5 — Push Branch (`C-19`)
+
+Confirm target remote and branch via `ask_followup_question` (`C-19`), then push:
+
+```bash
+git push origin <current-branch>
+# If no upstream is configured yet:
+git push --set-upstream origin <current-branch>
+```
+
+On non-fast-forward rejection, stop immediately and never force-push (`C-02`). See
+[`references/troubleshooting.md`](references/troubleshooting.md#non-fast-forward-push-rejection).
+
+### Step 6 — Open Pull Request (Skip When `--no-pr`)
+
+- **If `--no-pr` is set:** Stop here and report commit SHA, branch pushed, files committed, and next task ID from `<TASKS_FILE>`.
+- **Otherwise:** Resolve `<base-branch>` in precedence order (details in [`references/pull-requests.md`](references/pull-requests.md#configurable-base-branch-detection---base)):
+  1. Explicit `--base <branch>` flag.
+  2. Existing PR `baseRefName` (`gh pr view --json baseRefName --jq '.baseRefName'`).
+  3. Remote default: `git branch -r | grep -E 'origin/(main|master)$'` (prefer `main`).
+  4. Missing/ambiguous → halt and ask via `ask_followup_question`.
+- Populate [`templates/pr-body.md`](templates/pr-body.md) with Task/Phase ID, base branch, goal, summary of changes, and verification status.
+- Present title, target `<base-branch>`, and full body via `ask_followup_question` (`C-16`).
+- Open via `create_pull_request` when available; otherwise output the equivalent `gh pr create` command (`C-14`).
+
+### Step 7 — Report & Hand-off
+
+Report: commit SHA (`git log -1 --oneline`), branch pushed, PR URL (or `gh pr create` command /
+`--no-pr` commit-only note), and next task ID (if applicable). For PR merge, hand off to `task-merge`.
+
+---
+
+## Workflow 2 — Quick Commit (Ad-hoc / Out-of-Band)
+
+Triggered by `/quick-commit`, "quick commit these changes", "push this hotfix directly", "commit
+and push without a PR", or similar ad-hoc changes unrelated to any `tasks.md` task. No PR is opened.
+
+### Step 1 — Review Working Tree
+
+```bash
+git status
+git diff --stat
+```
+
+Show staged, unstaged, and untracked files. Explicitly flag secrets, credentials, build artifacts,
+or temp files before proceeding.
+
+### Step 2 — Detect Current Branch (Detached-HEAD & Protected-Branch Guards)
+
+```bash
+git branch --show-current
+```
+
+- **Detached HEAD (empty output):** Stop immediately. Tell the user HEAD is detached and use `ask_followup_question` to choose a branch (create new branch or switch to existing) before continuing.
+- **Protected branch (`main`, `master`, or `develop` — exact match):** Surface the advisory warning below and require explicit confirmation via `ask_followup_question` before continuing (`DEC-021`, `C-01`):
+
+```text
+⚠️  ADVISORY WARNING ─────────────────────────────────────────────────────────
+You are about to push directly to '<branch-name>'.
+
+This branch is treated as protected at most remotes. Direct pushes bypass
+pull-request review and may trigger branch-protection rules.
+
+Remote branch protection rules are the authoritative gate — if protections
+are enabled on the remote, this push will be rejected regardless.
+
+Do you want to proceed? (yes / no)
+─────────────────────────────────────────────────────────────────────────────
+```
+
+- On **no**, cancel and note that local changes remain intact.
+- **Any other branch:** Confirm the branch name and continue without warning.
+
+See [`references/branching.md`](references/branching.md#advisory-warning-protected-branches) for
+full advisory rules and bypass guidance.
+
+### Step 3 — Stage Files
+
+Ask via `ask_followup_question` whether to stage all changes (`git add .`) or specific files
+(`git add <file1> <file2> ...`). Never run `git add .` blindly when flagged files appear.
+
+### Step 4 — Draft, Validate & Confirm Commit Message (`C-15`)
+
+Draft a Conventional Commit message (`<type>(<scope>): <imperative summary>`, ≤ 72 chars, no trailing
+period; omit body for trivial changes; add `BREAKING CHANGE:` footer when `!` is used). Validate:
+
+```bash
+printf '%s\n' "<subject>" | bash skills/git-workflows/scripts/validate_commit.sh
+# or:
+python3 skills/git-workflows/scripts/validate_commit.py "<subject>"
+```
+
+If validation fails, revise and re-validate. Confirm the staged file list and proposed message via
+`ask_followup_question` (`C-15`), then commit:
+
+```bash
+git commit -m "<subject>"
+```
+
+### Step 5 — Confirm & Push (`C-19`)
+
+Confirm target remote and branch via `ask_followup_question` (`C-19`), then push:
+
+```bash
+git push origin <branch>
+# If no upstream is configured:
+git push --set-upstream origin <branch>
+```
+
+- **Non-fast-forward rejection:** Stop and never force-push (`C-02`). Report divergence so the user can pull/rebase manually.
+- **Remote branch-protection rejection:** Keep the local commit intact, report the full error, and offer to create a feature branch and open a PR using Workflow 1.
+
+### Step 6 — Confirm Result
+
+Report commit SHA (`git log -1 --oneline`), branch pushed, files committed, and push status.
+
+---
+
+## Workflow 3 — Branching, Syncing, Worktrees & Conflict Resolution
+
+Use for branch lifecycle management, periodic syncing, parallel local checkouts, conflict recovery,
+hooks, and repository maintenance.
+
+### Branch Creation & Safe Cleanup
+
+```bash
+# Task branch (per-task PR) or phase branch (branch-per-phase PR)
+git checkout -b feature/<task-id-lowercase> <base-branch>
+git checkout -b phase/<NN>-<slug> <base-branch>
+
+# Inspect merged branches (safe cleanup — confirm before deleting)
+bash skills/git-workflows/scripts/clean_branches.sh --base <base-branch> --dry-run
+# Or directly:
+git branch --merged <base-branch>
+git branch -d <merged-branch>     # safe delete only; confirm before -D
+git fetch --prune origin
+```
+
+Follow the **6 conflict-avoidance guardrails** in [`references/branching.md`](references/branching.md#six-branch-per-phase-conflict-avoidance-guardrails)
+(disjoint ownership, pre-allocated phase-scoped IDs, shared-root-file deferral, two-stage
+`sdd-rotate-phase`, periodic base sync, and `git worktree` isolation).
+
+### Periodic Base-Branch Sync
 
 ```bash
 git fetch origin
-git rebase origin/main
-git push --force-with-lease
+git log --oneline --left-right origin/<base-branch>...HEAD
+
+# Personal / single-author branch:
+git rebase origin/<base-branch>
+# Shared multi-commit phase branch (avoids rewriting shared SHAs):
+git merge origin/<base-branch>
 ```
 
-### Resolve merge conflicts
+### Parallel Local Work (`git worktree`)
 
 ```bash
-git rebase origin/main
-# edit conflicted files, then:
+# Create a linked worktree outside the main repo root
+git fetch origin
+git worktree add -b phase/<NN>-<slug> ../<repo>-phase-<NN> origin/<base-branch>
+
+# List active worktrees
+git worktree list
+
+# Remove clean worktree & prune stale entries after PR merge
+git worktree remove ../<repo>-phase-<NN>
+git worktree prune
+```
+
+### Conflict Resolution & Phase PR Merge Strategy
+
+```bash
+# After editing conflict markers (<<<<<<<, =======, >>>>>>>):
 git add <resolved-files>
-git rebase --continue
-# to abandon: git rebase --abort
+git rebase --continue   # or: git merge --continue / git cherry-pick --continue
+# Escape hatch:
+git rebase --abort      # or: git merge --abort / git cherry-pick --abort
 ```
 
-### Stash work in progress
+- **Merge strategy guidance:** Default to `--strategy rebase` for single-task PRs (linear history). For divergent multi-commit phase PRs, recommend `--strategy merge` (`--no-ff`) or `--strategy squash` to avoid repeated per-commit rebase conflicts (`D-06`, [`references/pull-requests.md`](references/pull-requests.md#merge-strategy-trade-offs)).
+- **Other recipes:** For `commit-msg` hook installation, run `bash skills/git-workflows/scripts/setup_hooks.sh --dry-run`. For stash, cherry-pick, detached HEAD, `git reset`, `git reflog`, and submodule recovery, consult [`references/troubleshooting.md`](references/troubleshooting.md).
 
-```bash
-git stash save "WIP: feature description"
-git stash list
-git stash pop        # apply most-recent and drop it
-git stash apply stash@{0}  # apply without dropping
-```
+## Hand-off
 
-### Cherry-pick a commit
-
-```bash
-git cherry-pick <commit-hash>          # apply and commit
-git cherry-pick -n <commit-hash>       # apply without committing
-```
-
-### Compare branches
-
-```bash
-git log main..feature                  # commits in feature not in main
-git diff main..feature -- path/to/file # file differences
-```
-
----
-
-## Safety checks
-
-Before committing:
-- run tests; check types and linting if applicable
-- review staged diff with `git diff --staged`
-- confirm no secrets or sensitive data are included
-
-Before pushing:
-- keep commits atomic and focused
-- ensure commit messages follow convention
-- verify tests pass on current branch
-
-Before merging:
-- ensure PR approval is complete and CI passes
-- resolve conflicts
-- update branch against target if needed
-
----
-
-## Troubleshooting
-
-Quick reference for the most common recovery patterns:
-
-| Situation | Command |
-|-----------|---------|
-| Undo last commit, keep changes | `git reset --soft HEAD~1` |
-| Undo last commit, discard changes | `git reset --hard HEAD~1` |
-| Recover deleted branch | `git reflog` then `git checkout -b recovered <hash>` |
-| Move uncommitted work to correct branch | `git stash` → `git checkout correct-branch` → `git stash pop` |
-
-For full recovery procedures — detached HEAD, reflog-based branch recovery, conflict resolution
-during rebase, lost stash, and submodule sync — see
-[`reference/troubleshooting.md`](reference/troubleshooting.md).
-
----
-
-## Best practices
-
-- Commit often with small, focused diffs
-- Write clear commit messages following Conventional Commits
-- Keep branches short-lived; clean up merged branches regularly
-- Review your own diff before opening a PR
-- Rebase or sync regularly to reduce conflicts
-- Test before pushing
-- Never commit secrets or generated artifacts
-- Use descriptive branch and tag names
-
----
-
-## Boundaries
-
-Provide guidance and commands, but do not assume destructive Git actions are safe without confirmation. Be explicit before recommending force-push, hard reset, branch deletion, or history rewrite.
+| Workflow | Produces | Next step / skill |
+|----------|----------|-------------------|
+| Workflow 1 (PR opened) | Pushed branch + PR URL (or `gh pr create` command) | `task-merge` |
+| Workflow 1 (`--no-pr`) | Task marked `[x]`, committed & pushed on phase branch | Next task in `tasks.md`, or final phase PR |
+| Workflow 2 (`/quick-commit`) | Validated commit pushed directly (no PR) | Done |
+| Workflow 3 (Branch/Sync/Worktree) | Updated/recovered branch or worktree state | Resume task/phase work |

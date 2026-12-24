@@ -4094,7 +4094,7 @@ Support both per-task PRs (default) and **branch-per-phase execution** across th
 
 - [x] Decision recorded in specs/decisions.md (T33-01)
 - [x] `rules/sdd-rules.md` and `specs/constitution.md` authorize branch-per-phase, `--base`, and `--strategy` (T33-02, T33-03)
-- [ ] `skills/git-workflows/` implements `--no-pr`, `--base <branch>`, and `phase/<NN>-*` support (T33-04)
+- [x] `skills/git-workflows/` implements `--no-pr`, `--base <branch>`, and `phase/<NN>-*` support (T33-04)
 - [ ] `skills/task-merge/` implements `--base <branch>`, `--strategy rebase|squash|merge`, and phase-PR verification (T33-06)
 
 ---
@@ -4175,7 +4175,7 @@ Codify **six mandatory branch-per-phase conflict-avoidance guardrails** across `
 
 - [x] Decision recorded in specs/decisions.md (T33-01)
 - [x] All 6 guardrails codified across `rules/sdd-rules.md` and `specs/constitution.md` (T33-02, T33-03)
-- [ ] `git worktree` recipes and periodic sync guidance added to `skills/git-workflows/` (T33-04)
+- [x] `git worktree` recipes and periodic sync guidance added to `skills/git-workflows/` (T33-04)
 - [ ] Guardrails added to `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status`, and `task-merge` (T33-06, T33-07)
 
 ---
@@ -4256,7 +4256,7 @@ Unify `quick-commit`, `task-commit`, and `git-workflows` into **`skills/git-work
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T33-01)
-- [ ] `skills/git-workflows/` consolidated, `reference/` merged into `references/`, `SKILL.md <= 500` lines, Checks 1–10 passing (T33-04)
+- [x] `skills/git-workflows/` consolidated, `reference/` merged into `references/`, `SKILL.md <= 500` lines, Checks 1–10 passing (T33-04)
 - [ ] `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md` removed; 20 skills & 15 personas pass CI (T33-05)
 - [ ] Cross-skill refs, `modes/sdd-workflower.yaml`, and docs updated with zero dangling retired references (T33-06, T33-09, T33-10)
 

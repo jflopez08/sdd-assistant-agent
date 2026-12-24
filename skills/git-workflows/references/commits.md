@@ -13,6 +13,8 @@ patterns, interactive rebase workflows, and `git log` query recipes.
 - [Scope Guidelines](#scope-guidelines)
 - [Subject-Line Rules](#subject-line-rules)
 - [Body and Footer Conventions](#body-and-footer-conventions)
+- [Workflow-Specific Conventions (Task/Phase vs. Quick Commit)](#workflow-specific-conventions-taskphase-vs-quick-commit)
+- [Commit Message Validators](#commit-message-validators)
 - [git commit --amend Patterns](#git-commit---amend-patterns)
 - [Multi-Commit Squash Strategies](#multi-commit-squash-strategies)
 - [Interactive Rebase Workflows](#interactive-rebase-workflows)
@@ -232,6 +234,55 @@ Co-authored-by: Jane Smith <jane@example.com>
 
 ---
 
+## Workflow-Specific Conventions (Task/Phase vs. Quick Commit)
+
+Both consolidated commit workflows in `git-workflows` enforce the same 11 Conventional Commit types
+and scope rules above, with a few workflow-specific requirements:
+
+| Aspect | Tracked Task / Phase Commit (Workflow 1) | Quick Commit `/quick-commit` (Workflow 2) |
+|--------|------------------------------------------|-------------------------------------------|
+| Prerequisite | `task-verify` passed; task marked `[x]` in resolved `specs/phases/phase-<NN>/tasks.md` | Ad-hoc / out-of-band change unrelated to any `tasks.md` task |
+| Subject length | Aim for ≤ 50 chars (72 hard cap) | ≤ 72 chars |
+| Scope | Optional lowercase kebab-case subsystem (e.g. `git-workflows`, `api`) | Optional; advisory only (teams define vocabulary) |
+| Body | Explain *why*, wrap at 72 chars; omit if obvious | Omit for trivial typos/config tweaks |
+| Footer | Always include `Refs <TASK-ID>` (e.g. `Refs T33-04`); `BREAKING CHANGE:` when `!` used | `BREAKING CHANGE:` required when `!` used; issue refs optional |
+| Validation | Confirm proposed message + staged file list via `ask_followup_question` (`C-15`) | Validate subject via `validate_commit.sh` or `validate_commit.py`, confirm via `ask_followup_question` (`C-15`) |
+
+---
+
+## Commit Message Validators
+
+This skill ships two aligned validators enforcing the exact same 11 commit types (`feat`, `fix`,
+`docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`) and scope regex
+(`^[a-z0-9][a-z0-9._/-]*$`):
+
+| Validator | Runtime | Best For | Usage |
+|-----------|---------|----------|-------|
+| `scripts/validate_commit.sh` | Bash (no extra deps) | Canonical linter for git hooks (`setup_hooks.sh`), shell scripts, CI | `printf '%s\n' "<subject>" \| bash skills/git-workflows/scripts/validate_commit.sh` or `... validate_commit.sh <file>` (supports `--allow-pattern <regex>`) |
+| `scripts/validate_commit.py` | Python 3 stdlib | Portable validation in pure-Python/Windows runners and `/quick-commit` | `python3 skills/git-workflows/scripts/validate_commit.py "<subject>"` or `... --file <path>` |
+
+### Exit codes
+
+- **`validate_commit.sh`:** `0` = valid, `1` = invalid/empty/bad option or unreadable file.
+- **`validate_commit.py`:** `0` = valid (advisory `WARNING:` on stderr for non-standard scopes), `1` = invalid type/format or description > 72 chars, `2` = `--file` path not found or unreadable.
+
+### Quick examples
+
+```bash
+# Bash validator (canonical)
+printf '%s\n' "feat(auth): add login endpoint" | bash skills/git-workflows/scripts/validate_commit.sh
+printf '%s\n' "WIP: checkpoint" | bash skills/git-workflows/scripts/validate_commit.sh --allow-pattern '^WIP: .+$'
+
+# Python validator (portable)
+python3 skills/git-workflows/scripts/validate_commit.py "docs(readme): fix typo in install section"
+python3 skills/git-workflows/scripts/validate_commit.py --file .git/COMMIT_EDITMSG
+```
+
+**Both accept:** `feat(auth): add login endpoint`, `fix(api)!: remove legacy endpoint`
+**Both reject:** `wip stuff`, empty messages
+
+---
+
 ## git commit --amend Patterns
 
 `--amend` rewrites the most recent commit. **Only amend commits that have not been pushed to a
@@ -271,7 +322,7 @@ git commit --amend --no-edit --reset-author
 
 > **Warning:** `--amend` on a commit already on a shared remote branch requires
 > `git push --force-with-lease`. Prefer `--force-with-lease` over `--force` — it aborts if the
-> remote has commits you haven't fetched. See `reference/pull-requests.md` for details.
+> remote has commits you haven't fetched. See [`references/pull-requests.md`](./pull-requests.md) for details.
 
 ---
 

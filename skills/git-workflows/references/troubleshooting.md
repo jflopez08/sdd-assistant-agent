@@ -7,6 +7,13 @@ A practical guide to diagnosing and recovering from common Git failure modes wit
 ## Contents
 
 - [Detached HEAD Recovery](#detached-head-recovery)
+- [Protected Branch Push Blocked or Missing Confirmation](#protected-branch-push-blocked-or-missing-confirmation)
+- [Commit Message Fails Conventional Commits Validation](#commit-message-fails-conventional-commits-validation)
+- [No Upstream Set — Push Rejected](#no-upstream-set--push-rejected)
+- [Non-Fast-Forward Push Rejection](#non-fast-forward-push-rejection)
+- [`create_pull_request` Tool Unavailable](#create_pull_request-tool-unavailable)
+- [Unexpected Files in Diff](#unexpected-files-in-diff)
+- [Worktree Cleanup & Branch-Already-Checked-Out Errors](#worktree-cleanup--branch-already-checked-out-errors)
 - [Undoing Commits (`--soft`, `--mixed`, `--hard`)](#undoing-commits---soft---mixed---hard)
 - [Reflog-Based Branch and Commit Recovery](#reflog-based-branch-and-commit-recovery)
 - [Conflict Resolution (Rebase and Merge)](#conflict-resolution-rebase-and-merge)
@@ -92,6 +99,123 @@ git branch feature/recovered-work abc1234
 # 3. Switch to the newly created branch
 git switch feature/recovered-work
 ```
+
+---
+
+## Protected Branch Push Blocked or Missing Confirmation
+
+**Symptom:** A `/quick-commit` push targets `main`, `master`, or `develop` without explicit user
+confirmation, or the remote rejects the push due to branch-protection rules.
+
+**Diagnosis:**
+
+```bash
+git branch --show-current
+git status --short --branch
+```
+
+**Remediation:**
+
+- **Missing local confirmation:** Stop, surface the advisory warning block, and ask explicitly via `ask_followup_question`. Only proceed if the user confirms **yes**.
+- **Remote branch-protection rejection:** Never retry with `--force` (`C-02`). Keep the local commit intact, offer to create a feature branch (`git checkout -b fix/<slug>`), push it, and open a PR.
+
+---
+
+## Commit Message Fails Conventional Commits Validation
+
+**Symptom:** `validate_commit.sh` or `validate_commit.py` rejects the proposed subject due to an
+invalid type, missing colon/space, bad scope characters, or description exceeding 72 characters.
+
+**Diagnosis:**
+
+```bash
+printf '%s\n' "docs(readme): fix install typo" | bash skills/git-workflows/scripts/validate_commit.sh
+python3 skills/git-workflows/scripts/validate_commit.py "docs(readme): fix install typo"
+printf '%s' "docs(readme): fix install typo" | wc -c
+```
+
+**Remediation:**
+
+- Revise the subject to `<type>(<scope>): <imperative summary>` (≤ 50 chars ideal, ≤ 72 chars hard cap, no trailing period; see [`commits.md`](./commits.md)).
+- Confirm the revised message via `ask_followup_question` (`C-15`) and re-validate before committing. Never bypass validation.
+
+---
+
+## No Upstream Set — Push Rejected
+
+**Symptom:** `git push origin <branch>` fails with `fatal: The current branch has no upstream branch`.
+
+**Resolution:**
+
+```bash
+git push --set-upstream origin <branch>
+```
+
+Subsequent pushes can use `git push` or `git push origin <branch>`.
+
+---
+
+## Non-Fast-Forward Push Rejection
+
+**Symptom:** Push fails with `! [rejected] ... (non-fast-forward)` because the remote contains
+commits not present locally.
+
+**Resolution (`C-02` — never force-push):**
+
+1. Stop immediately and inspect divergence:
+   ```bash
+   git fetch origin
+   git log --oneline --left-right HEAD...origin/<branch>
+   ```
+2. Present options to the user via `ask_followup_question`: integrate manually via `git pull --rebase origin <branch>` (or `git merge origin/<branch>`), resolve any conflicts, re-run verification, and push cleanly. Never retry with `--force` or `--force-with-lease` without explicit approval.
+
+---
+
+## `create_pull_request` Tool Unavailable
+
+**Symptom:** Built-in `create_pull_request` tool is unavailable after committing and pushing.
+
+**Resolution (`C-14`):** Detect `<base-branch>` (`--base` flag → existing PR `baseRefName` →
+`origin/main`/`origin/master`), then output the equivalent `gh pr create` command:
+
+```bash
+gh pr create \
+  --head <branch> \
+  --base <base-branch> \
+  --title "<commit subject>" \
+  --body "<task/phase ID, goal, summary of changes, verification status>"
+```
+
+If neither `origin/main` nor `origin/master` exists and no `--base` was given, ask the user via
+`ask_followup_question`.
+
+---
+
+## Unexpected Files in Diff
+
+**Symptom:** `git status` or `git diff --stat` lists untracked files, secrets, build artifacts, or
+changes unrelated to the task.
+
+**Resolution:** Stop before staging. Inspect paths with `git status --short` and `git diff`. Stage
+only files belonging to the task (`git add <file1> <file2> ...`). Leave unrelated edits untouched
+and ask the user via `ask_followup_question` how to handle them. Never run `git add .` blindly
+when flagged files appear.
+
+---
+
+## Worktree Cleanup & Branch-Already-Checked-Out Errors
+
+**Symptom A:** `fatal: '<branch>' is already checked out at '<path>'`.
+- Git allows each branch in only one worktree at a time. Switch to `<path>` or create a separate branch (`git worktree add -b <new-branch> <new-path> origin/<base-branch>`).
+
+**Symptom B:** Stale or manually deleted worktree directory still appears in `git worktree list`.
+```bash
+git worktree prune --dry-run
+git worktree prune
+```
+
+**Symptom C:** `git worktree remove` refuses because of modified/untracked files or lock.
+- Inspect `git -C <path> status` before deciding. Never pass `--force` without explicit user confirmation via `ask_followup_question`. For an intentionally locked worktree: `git worktree unlock <path>` then `git worktree remove <path>`.
 
 ---
 
@@ -463,3 +587,6 @@ git submodule update --init --recursive --force
 | Abort conflicted rebase | `git rebase --abort` | Safe |
 | Recover dropped stash | `git stash apply <stash-commit-sha>` | Safe |
 | Init missing submodules | `git submodule update --init --recursive` | Safe |
+| Set upstream on first push | `git push --set-upstream origin <branch>` | Safe |
+| Inspect non-fast-forward divergence | `git log --oneline --left-right HEAD...origin/<branch>` | Safe |
+| Remove clean worktree / prune stale | `git worktree remove <path>` / `git worktree prune` | Safe |
