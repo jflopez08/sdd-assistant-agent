@@ -13,7 +13,6 @@ metadata:
     - "Create a pull request for task T-05"
     - "git commit for this task"
     - "Stage and push task T-02 changes to GitHub"
-  uses_subagents: false
 ---
 
 # Task Commit
@@ -149,27 +148,3 @@ Confirm:
 | Produces | Committed feature branch, pushed remote ref, and opened pull request |
 | Next skill | task-merge |
 | Hand-off condition | Commit pushed and PR URL (or fallback `gh pr create` command) reported |
-
-## Companion Skills and Agent Personas
-
-Use these skills and agent personas alongside `task-commit`. Invoke them when the indicated condition is met — they are never mandatory. For full descriptions, example invocations, and reference file links, see [`references/companion-skills.md`](./references/companion-skills.md).
-
-### Companion Skills
-
-| Skill | When to invoke |
-|-------|---------------|
-| git-workflows | Branching, commit history cleanup, rebase, push troubleshooting |
-| github-cli | PR creation via `gh` CLI, reviewers, labels, milestones, draft PRs |
-| go-qa | Go project — `go test`, `go vet`, `golangci-lint` |
-| rust-qa | Rust project — `cargo test`, `cargo clippy`, `cargo fmt` |
-| python-qa | Python project — `pytest`, `ruff`, `mypy` |
-| release-prepare | Task completes a workstream and a version bump is needed |
-| release-publish | Release notes exist and the version tag is ready to cut |
-
-### Delegatable Agent Personas
-
-`task-commit` does not spawn dedicated subagents. It executes the commit, push, and PR-creation steps inline in the main context.
-
-### Subagent Usage Patterns
-
-N/A — this skill runs entirely in the main context. No subagent delegation is performed by `task-commit`.

@@ -177,7 +177,6 @@ to render results due to malformed `evals.json`, `grading.json`, or `train.json`
 
 ## See Also
 
-- [`companion-skills.md`](companion-skills.md) — skills to invoke alongside `subagent-creator`
 - [`persona-design-patterns.md`](persona-design-patterns.md) — advanced persona patterns and annotated examples
 - [`tooling-and-evals.md`](tooling-and-evals.md) — quick reference, script CLI flags, and eval viewer usage
 - [`testing-workflow.md`](testing-workflow.md) — full eval and iteration loop

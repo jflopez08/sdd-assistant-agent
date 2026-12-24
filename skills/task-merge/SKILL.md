@@ -13,7 +13,6 @@ metadata:
     - "Approve and merge T-05"
     - "task-merge — the PR is ready"
     - "Merge the pull request after reviewing the diff"
-  uses_subagents: false
 ---
 
 # Task Merge
@@ -242,37 +241,10 @@ Summarise:
 
 ---
 
-## Companion Skills and Agent Personas
-
-Use these skills and agent personas alongside `task-merge`. Activate the relevant skill for the pipeline phase noted — do not activate all at once. For full usage notes and example invocation patterns, see [`references/companion-skills.md`](references/companion-skills.md).
-
-### Companion Skills
-
-| Skill | When to activate |
-|-------|-----------------|
-| git-workflows | Phase 4 — rebase, conflict resolution, branch hygiene, `force-with-lease` patterns |
-| github-cli | Phase 1 (surface PR), Phase 4 (`gh pr merge`), Phase 5 (confirm state), `gh` fallback |
-| go-qa | Phase 2 Tests dimension — re-run `go test ./...` on a Go repository |
-| rust-qa | Phase 2 Tests dimension — re-run `cargo test` on a Rust repository |
-| python-qa | Phase 2 Tests dimension — re-run `pytest` on a Python repository |
-| release-prepare | Post-Phase 5 — draft release notes when this merge closes a workstream |
-| release-publish | Post-Phase 5 — tag, build, and publish after `release-prepare` is complete |
-
-### Delegatable Agent Personas
-
-`task-merge` does not spawn dedicated subagents. It reviews and merges PRs inline in the main context. If the test suite must be re-run before approval, activate the appropriate QA companion skill (`go-qa`, `rust-qa`, or `python-qa`) directly.
-
-### Subagent Usage Patterns
-
-N/A — this skill runs entirely in the main context. No subagent delegation is performed by `task-merge`.
-
----
-
 ## Reference Files
 
 | File | Contents |
 |---|---|
 | [`references/review-checklist.md`](references/review-checklist.md) | Full five-dimension checklist, scoring guide, blocking rules, example findings |
 | [`references/merge-strategies.md`](references/merge-strategies.md) | Rebase vs. merge vs. squash trade-offs, `force-with-lease` guidance, GHE semantics, manual fallback |
-| [`references/companion-skills.md`](references/companion-skills.md) | Detailed invocation guidance for all companion skills |
 | [`references/troubleshooting.md`](references/troubleshooting.md) | Common failure patterns with root cause and resolution |

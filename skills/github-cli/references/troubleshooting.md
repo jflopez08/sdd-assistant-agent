@@ -183,7 +183,6 @@ during `--paginate` queries or rapid polling loops.
 
 ## See Also
 
-- [`companion-skills.md`](companion-skills.md) — skills to invoke alongside `github-cli`
 - [`pull-requests.md`](pull-requests.md) — pull request creation, review, and merge commands
 - [`issues.md`](issues.md) — issue querying, creation, and labeling reference
 - [`repositories.md`](repositories.md) — repository inspection, defaults, and fork workflows

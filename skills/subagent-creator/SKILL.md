@@ -13,14 +13,12 @@ metadata:
     - "Build a subagent that helps me write IBM documentation"
     - "Create a data science subagent persona"
     - "Write a custom agent that researches public web sources only"
-  uses_subagents: false
 ---
 
 # Subagent Creator
 
 A guided workflow for designing and deploying specialist subagents and custom agents as `.md` files in `~/.bob/agents/`.
 
-For companion skills, see [`references/companion-skills.md`](references/companion-skills.md).
 For common failure modes and remediation, see [`references/troubleshooting.md`](references/troubleshooting.md).
 
 > **Note:** If you read this file directly rather than via `use_skill`, call `use_skill("subagent-creator")` first for proper context loading.
@@ -420,21 +418,3 @@ Read them when you want to run the eval loop, improve the skill instructions, or
 - `eval-viewer/generate_review.py` — Serves or statically exports (`--static review.html`) self-contained HTML eval reviews (uses `eval-viewer/viewer.html`; do not edit directly).
 
 For full CLI invocations, flags, and usage details, see [`references/tooling-and-evals.md`](references/tooling-and-evals.md#scripts).
-
----
-
-## Companion Skills and Agent Personas
-
-Use these skills alongside `subagent-creator` when authoring or validating extensions.
-
-### Companion Skills
-
-| Skill | When to invoke |
-|-------|---------------|
-| skill-creator | Creating or iterating on a `SKILL.md` that delegates to the new persona |
-| sdd-docs | Documenting persona governance or delegation decisions in `specs/` |
-| git-workflows | Committing new agent definitions with Conventional Commits |
-
-### Subagent Usage Patterns
-
-N/A — this skill runs entirely in the main context.
