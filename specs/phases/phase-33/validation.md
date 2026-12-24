@@ -2,7 +2,7 @@
 
 **Phase:** 33 — Branch-per-Phase Workflow, Conflict-Avoidance Guardrails, Single `rules/sdd-rules.md`, Unified `git-workflows` Skill & Release 1.27.0
 
-**Status:** 🔵 Active — 9 of 15 gates passed (9 pre-tag passed, 3 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 11 of 15 gates passed (11 pre-tag passed, 1 pre-tag pending, 3 release pending)
 
 ---
 
@@ -55,8 +55,8 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V33-07 | `skills/sdd-rotate-phase/` (+ `sdd-snapshot-agent.md`) implements two-stage closeout (`--stage phase-branch` / `--stage post-merge`) alongside full default | `./scripts/validate-skill.sh skills/sdd-rotate-phase && ./scripts/ci-validate-personas.sh && grep -q "phase-branch" skills/sdd-rotate-phase/SKILL.md` | ✅ PASS (2026-12-24) | T33-08 | EC-33-C2 |
 | V33-08 | `modes/sdd-workflower.yaml` parses cleanly (single `sdd-rules.md`, 20 skills, 15 personas); `install.sh` / `install.ps1` `--clean` removes 4 retired rules, 2 skills, 1 persona (+ Phase 32 venv/`$pyExe` fixes) | Venv PyYAML parse of `modes/sdd-workflower.yaml`; `bash -n install.sh`; `grep -q "pyExe" install.ps1` fails (`0` matches) | ✅ PASS (2026-12-24) | T33-09 | EC-33-C3 |
 | V33-09 | `AGENTS.md`, `skills/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` synced with zero dangling active refs | `grep -c "sdd-rules.md" AGENTS.md README.md docs/ARCHITECTURE.md docs/INSTALL.md` (all `>= 1`); zero dangling retired skill/persona refs | ✅ PASS (2026-12-24) | T33-10 | EC-33-D1 |
-| V33-10 | Full CI suite passes with zero errors | `./scripts/ci-test.sh all && ./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh` exits 0 | ⬜ PENDING | T33-11 | EC-33-E1 |
-| V33-11 | Installer dry run lists 20 skills, 15 personas, 1 rule file; `--clean --dry-run` flags all 7 retired artifacts with replacement hints | `HOME=$(mktemp -d) bash install.sh --dry-run` and seeded `--clean --dry-run` | ⬜ PENDING | T33-11 | EC-33-E2 |
+| V33-10 | Full CI suite passes with zero errors | `./scripts/ci-test.sh all && ./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh` exits 0 | ✅ PASS (2026-12-24) | T33-11 | EC-33-E1 |
+| V33-11 | Installer dry run lists 20 skills, 15 personas, 1 rule file; `--clean --dry-run` flags all 7 retired artifacts with replacement hints | `HOME=$(mktemp -d) bash install.sh --dry-run` and seeded `--clean --dry-run` | ✅ PASS (2026-12-24) | T33-11 | EC-33-E2 |
 | V33-12 | Phase 33 `plan.md` & `tasks.md` `<= 1000` lines; `phase-01`..`phase-32` & `phase-file-examples/` unmodified; zero open `🔴` risks | `wc -l specs/phases/phase-33/plan.md specs/phases/phase-33/tasks.md` (both `<= 1000`); `git diff --name-status 65811f3 -- specs/phases/phase-01 specs/phases/phase-32 phase-file-examples` (empty); `grep -c "🔴 Open" specs/risk-register.md` (`0`) | ⬜ PENDING | T33-11, T33-12 | EC-33-E3 |
 
 ### Release Gates (V33-13 to V33-15)
@@ -92,6 +92,6 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | B — Unified `git-workflows`, Deprecations & `task-merge` | V33-03, V33-04, V33-05 | pre-tag | 3 | 0 |
 | C — Multi-Branch SDD, Two-Stage Rotation, Mode & Installers | V33-06, V33-07, V33-08 | pre-tag | 3 | 0 |
 | D — Docs & Scoped `AGENTS.md` Sync | V33-09 | pre-tag | 1 | 0 |
-| E — Validation & Audit | V33-10, V33-11, V33-12 | pre-tag | 0 | 3 |
+| E — Validation & Audit | V33-10, V33-11, V33-12 | pre-tag | 2 | 1 |
 | F — Release `v1.27.0` | V33-13, V33-14, V33-15 | release | 0 | 3 |
-| **Total** | **15** | — | **9** | **6** |
+| **Total** | **15** | — | **11** | **4** |
