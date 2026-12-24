@@ -100,11 +100,23 @@
     "trigger": true
   },
   {
-    "query": "run the full test suite before pushing",
-    "trigger": false
+    "query": "commit and push these README typo fixes directly without a PR",
+    "trigger": true
   },
   {
-    "query": "quick commit and push to main — no PR",
+    "query": "commit verified task T33-04 on phase/33-consolidation with --no-pr",
+    "trigger": true
+  },
+  {
+    "query": "commit my verified changes and open a pull request targeting main",
+    "trigger": true
+  },
+  {
+    "query": "set up a git worktree for phase/34-metrics from origin/main",
+    "trigger": true
+  },
+  {
+    "query": "run the full test suite before pushing",
     "trigger": false
   },
   {
@@ -112,7 +124,7 @@
     "trigger": false
   },
   {
-    "query": "create a pull request for my changes",
+    "query": "merge the approved pull request for task T33-04",
     "trigger": false
   },
   {

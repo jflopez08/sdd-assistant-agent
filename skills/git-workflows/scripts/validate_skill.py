@@ -20,8 +20,8 @@ from pathlib import Path
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 
 # Repo root is two levels above the skill root
-# (repo_root/git-workflows/scripts/validate_skill.py  →  repo_root)
-REPO_ROOT = SKILL_ROOT.parent
+# (repo_root/skills/git-workflows/scripts/validate_skill.py  →  repo_root)
+REPO_ROOT = SKILL_ROOT.parent.parent
 
 VALIDATE_SCRIPT = REPO_ROOT / "scripts" / "validate-skill.sh"
 

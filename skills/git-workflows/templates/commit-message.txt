@@ -1,9 +1,9 @@
 # Conventional Commits template
 # ─────────────────────────────────────────────────────────────────────────────
 # Use this file as your commit editor template:
-#   git config commit.template git-workflows/templates/commit-message.txt
+#   git config commit.template skills/git-workflows/templates/commit-message.txt
 # Or for a single commit:
-#   git commit --template git-workflows/templates/commit-message.txt
+#   git commit --template skills/git-workflows/templates/commit-message.txt
 #
 # Lines starting with '#' are stripped from the final message by git.
 # ─────────────────────────────────────────────────────────────────────────────
@@ -78,5 +78,5 @@
 #   [ ] No trailing period
 #   [ ] Breaking change has ! and a BREAKING CHANGE: footer
 #
-# Full reference: git-workflows/references/commits.md
+# Full reference: skills/git-workflows/references/commits.md
 # ─────────────────────────────────────────────────────────────────────────────

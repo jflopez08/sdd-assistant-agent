@@ -104,7 +104,7 @@ git switch feature/recovered-work
 
 ## Protected Branch Push Blocked or Missing Confirmation
 
-**Symptom:** A `/quick-commit` push targets `main`, `master`, or `develop` without explicit user
+**Symptom:** A direct ad-hoc push (Workflow 2) targets `main`, `master`, or `develop` without explicit user
 confirmation, or the remote rejects the push due to branch-protection rules.
 
 **Diagnosis:**

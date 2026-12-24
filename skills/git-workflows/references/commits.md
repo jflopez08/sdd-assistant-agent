@@ -13,7 +13,7 @@ patterns, interactive rebase workflows, and `git log` query recipes.
 - [Scope Guidelines](#scope-guidelines)
 - [Subject-Line Rules](#subject-line-rules)
 - [Body and Footer Conventions](#body-and-footer-conventions)
-- [Workflow-Specific Conventions (Task/Phase vs. Quick Commit)](#workflow-specific-conventions-taskphase-vs-quick-commit)
+- [Workflow-Specific Conventions (Tracked vs. Direct Commit)](#workflow-specific-conventions-tracked-vs-direct-commit)
 - [Commit Message Validators](#commit-message-validators)
 - [git commit --amend Patterns](#git-commit---amend-patterns)
 - [Multi-Commit Squash Strategies](#multi-commit-squash-strategies)
@@ -234,12 +234,12 @@ Co-authored-by: Jane Smith <jane@example.com>
 
 ---
 
-## Workflow-Specific Conventions (Task/Phase vs. Quick Commit)
+## Workflow-Specific Conventions (Tracked vs. Direct Commit)
 
-Both consolidated commit workflows in `git-workflows` enforce the same 11 Conventional Commit types
+Both commit workflows in `git-workflows` enforce the same 11 Conventional Commit types
 and scope rules above, with a few workflow-specific requirements:
 
-| Aspect | Tracked Task / Phase Commit (Workflow 1) | Quick Commit `/quick-commit` (Workflow 2) |
+| Aspect | Tracked Task / Phase Commit (Workflow 1) | Direct Commit & Push (Workflow 2) |
 |--------|------------------------------------------|-------------------------------------------|
 | Prerequisite | `task-verify` passed; task marked `[x]` in resolved `specs/phases/phase-<NN>/tasks.md` | Ad-hoc / out-of-band change unrelated to any `tasks.md` task |
 | Subject length | Aim for ≤ 50 chars (72 hard cap) | ≤ 72 chars |
@@ -259,7 +259,7 @@ This skill ships two aligned validators enforcing the exact same 11 commit types
 | Validator | Runtime | Best For | Usage |
 |-----------|---------|----------|-------|
 | `scripts/validate_commit.sh` | Bash (no extra deps) | Canonical linter for git hooks (`setup_hooks.sh`), shell scripts, CI | `printf '%s\n' "<subject>" \| bash skills/git-workflows/scripts/validate_commit.sh` or `... validate_commit.sh <file>` (supports `--allow-pattern <regex>`) |
-| `scripts/validate_commit.py` | Python 3 stdlib | Portable validation in pure-Python/Windows runners and `/quick-commit` | `python3 skills/git-workflows/scripts/validate_commit.py "<subject>"` or `... --file <path>` |
+| `scripts/validate_commit.py` | Python 3 stdlib | Portable validation in pure-Python/Windows runners and direct ad-hoc commits | `python3 skills/git-workflows/scripts/validate_commit.py "<subject>"` or `... --file <path>` |
 
 ### Exit codes
 

@@ -23,7 +23,7 @@
 | Field | Required | Rules |
 |-------|----------|-------|
 | `<type>` | Yes | One of: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert` |
-| `(<scope>)` | Optional | Lowercase kebab-case subsystem (e.g. `git-workflows`, `auth`, `api`); advisory on `/quick-commit` |
+| `(<scope>)` | Optional | Lowercase kebab-case subsystem (e.g. `git-workflows`, `auth`, `api`); advisory on direct ad-hoc commits |
 | `!` | Optional | Append after type/scope for breaking changes (`feat!:`, `feat(api)!:`) and include `BREAKING CHANGE:` footer |
 | `<subject>` | Yes | Imperative mood, lowercase after colon, no trailing period, ≤ 50 chars ideal (72 chars hard cap) |
 | `<body>` | Optional | Blank line after subject; wrap at 72 chars; explain *why* not *what*; omit for trivial changes |
@@ -44,7 +44,7 @@ incrementally without opening a per-task PR.
 Refs T33-04
 ```
 
-### Quick Commit / Out-of-Band (Workflow 2)
+### Direct Commit / Out-of-Band (Workflow 2)
 
 ```text
 docs(readme): fix typo in installation section

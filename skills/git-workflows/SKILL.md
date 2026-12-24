@@ -1,25 +1,24 @@
 ---
 name: git-workflows
-description: Unified Git workflow skill covering tracked task and phase commits with PRs, ad-hoc /quick-commit commits without a PR, branching, base-branch syncing, git worktree management, conflict resolution, and repository maintenance. Use when the user asks to commit a verified task or phase (including --no-pr and --base options), says /quick-commit or wants to push miscellaneous changes directly, asks to create or clean up branches, rebase, sync, cherry-pick, stash, manage worktrees, write a Conventional Commit message, resolve merge conflicts, or recover Git history.
+description: Unified Git workflow skill covering tracked task and phase commits with PRs, direct ad-hoc commits without a PR, branching, base-branch syncing, git worktree management, conflict resolution, and repository maintenance. Use when the user asks to commit a verified task or phase (including --no-pr and --base options), wants to commit and push miscellaneous changes directly without a PR, asks to create or clean up branches, rebase, sync, cherry-pick, stash, manage worktrees, write a Conventional Commit message, resolve merge conflicts, or recover Git history.
 metadata:
   author: "Product Excellence Office"
   version: "1.27.0"
   display_name: Git Workflows
-  short_description: Unified Git operations for tracked task/phase commits and PRs, /quick-commit ad-hoc pushes, branching, syncing, worktrees, and conflict resolution.
+  short_description: Unified Git operations for tracked task/phase commits and PRs, direct ad-hoc pushes, branching, syncing, worktrees, and conflict resolution.
   iconName: wrench
   example_prompts:
     - "Commit and open a PR for verified task T33-04"
     - "Commit task T33-04 on phase/33-consolidation with --no-pr"
-    - "/quick-commit these typo and config fixes"
+    - "Commit and push these typo and config fixes directly without a PR"
     - "Set up a git worktree for phase/34-metrics from origin/main"
     - "Rebase my branch onto main and help resolve merge conflicts"
 ---
 
 # Git Workflows
 
-Execute local Git operations, tracked task/phase commits and PRs, ad-hoc `/quick-commit` pushes,
-branching, syncing, worktrees, and conflict recovery with safe, reversible defaults. This skill
-consolidates the former `task-commit` and `quick-commit` skills into one workflow under
+Execute local Git operations, tracked task/phase commits and PRs, direct ad-hoc pushes,
+branching, syncing, worktrees, and conflict recovery with safe, reversible defaults under
 `rules/sdd-rules.md`.
 
 > **Remote GitHub API / CI / Release operations:** For PR review threads, labels, Actions status,
@@ -30,7 +29,7 @@ consolidates the former `task-commit` and `quick-commit` skills into one workflo
 | Request type | Workflow |
 |--------------|----------|
 | Verified task from `tasks.md` or phase PR (supports `--no-pr`, `--base <branch>`) | **Workflow 1 — Tracked Task / Phase Commit & PR** |
-| `/quick-commit` or ad-hoc out-of-band change (no `tasks.md` task, no PR) | **Workflow 2 — Quick Commit (Ad-hoc / Out-of-Band)** |
+| Ad-hoc or out-of-band change (no `tasks.md` task, no PR) | **Workflow 2 — Direct Commit & Push (Ad-hoc / Out-of-Band)** |
 | Branch creation/cleanup, base-branch sync, `git worktree`, rebase/merge conflicts, recovery | **Workflow 3 — Branching, Syncing, Worktrees & Conflict Resolution** |
 
 ## Operating Assumptions
@@ -46,10 +45,10 @@ consolidates the former `task-commit` and `quick-commit` skills into one workflo
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| Never commit or push directly to `main`, `master`, `develop`, or the configured `<base-branch>` without explicit user approval via `ask_followup_question` (`C-01`). In `/quick-commit`, always surface the protected-branch advisory warning first. | Do not commit or push directly to a protected/base branch without explicit confirmation. |
+| Never commit or push directly to `main`, `master`, `develop`, or the configured `<base-branch>` without explicit user approval via `ask_followup_question` (`C-01`). In Workflow 2 (Direct Commit & Push), always surface the protected-branch advisory warning first. | Do not commit or push directly to a protected/base branch without explicit confirmation. |
 | Never force-push (`C-02`). On non-fast-forward rejection, stop, inspect divergence, and report to the user. Prefer `--force-with-lease` only after explicit approval on a personal branch. | Do not retry a rejected push with `--force` or rewrite shared history without confirmation. |
 | Confirm proposed commit message and staged file list before committing (`C-15`), confirm target remote and branch before pushing (`C-19`), and present PR title, target `<base-branch>`, and full body before opening a PR (`C-16`). | Do not commit unreviewed staged files, push without branch confirmation, or open a PR silently. |
-| Stop immediately on detached HEAD in `/quick-commit` (`git branch --show-current` empty) and review `git status` / `git diff --staged` before staging so no secrets, credentials, or artifacts are committed (`C-10`). | Do not commit/push from detached HEAD or run `git add .` blindly when flagged files appear. |
+| Stop immediately on detached HEAD in Workflow 2 (`git branch --show-current` empty) and review `git status` / `git diff --staged` before staging so no secrets, credentials, or artifacts are committed (`C-10`). | Do not commit/push from detached HEAD or run `git add .` blindly when flagged files appear. |
 | Confirm before any destructive action (`git reset --hard`, `git branch -D`, `git worktree remove --force`, history rewrite) (`C-03`). Never skip PR creation when `create_pull_request` is unavailable — output `gh pr create` instead (`C-14`). | Do not execute destructive Git commands unconfirmed or drop PR creation on tool absence. |
 
 ## Reference Files
@@ -57,7 +56,7 @@ consolidates the former `task-commit` and `quick-commit` skills into one workflo
 | Topic | File |
 |-------|------|
 | Branch naming, branch-per-phase (`phase/<NN>-<slug>`), 6 conflict-avoidance guardrails, advisory branches, base sync, `git worktree`, cleanup | [`references/branching.md`](references/branching.md) |
-| Conventional Commits, type/scope rules, task vs. quick-commit rules, validators, amend/squash/rebase, `git log` | [`references/commits.md`](references/commits.md) |
+| Conventional Commits, type/scope rules, tracked vs. direct commit rules, validators, amend/squash/rebase, `git log` | [`references/commits.md`](references/commits.md) |
 | Configurable `--base` detection, `--no-pr` mode, task/phase PR creation, `gh` fallback, merge/squash strategy trade-offs | [`references/pull-requests.md`](references/pull-requests.md) |
 | Detached HEAD, protected-branch block, commit-lint errors, non-fast-forward, worktree cleanup, conflicts, reflog, stash, submodules | [`references/troubleshooting.md`](references/troubleshooting.md) |
 
@@ -157,10 +156,10 @@ Report: commit SHA (`git log -1 --oneline`), branch pushed, PR URL (or `gh pr cr
 
 ---
 
-## Workflow 2 — Quick Commit (Ad-hoc / Out-of-Band)
+## Workflow 2 — Direct Commit & Push (Ad-hoc / Out-of-Band)
 
-Triggered by `/quick-commit`, "quick commit these changes", "push this hotfix directly", "commit
-and push without a PR", or similar ad-hoc changes unrelated to any `tasks.md` task. No PR is opened.
+Triggered when the user asks to commit and push miscellaneous, ad-hoc, or out-of-band changes
+directly without a PR (unrelated to any `tasks.md` task). No PR is opened.
 
 ### Step 1 — Review Working Tree
 
@@ -313,5 +312,5 @@ git rebase --abort      # or: git merge --abort / git cherry-pick --abort
 |----------|----------|-------------------|
 | Workflow 1 (PR opened) | Pushed branch + PR URL (or `gh pr create` command) | `task-merge` |
 | Workflow 1 (`--no-pr`) | Task marked `[x]`, committed & pushed on phase branch | Next task in `tasks.md`, or final phase PR |
-| Workflow 2 (`/quick-commit`) | Validated commit pushed directly (no PR) | Done |
+| Workflow 2 (Direct Commit & Push) | Validated commit pushed directly (no PR) | Done |
 | Workflow 3 (Branch/Sync/Worktree) | Updated/recovered branch or worktree state | Resume task/phase work |
