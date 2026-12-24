@@ -51,7 +51,7 @@ task's Validation block pass (Rule C-12).
 | Task ID | Title | Workstream | Dependencies | Done |
 |---------|-------|------------|--------------|------|
 | T32-01 | Record `DEC-P32-01`–`DEC-P32-06`, `RSK-P32-*` risks, and `SPEC-169`–`SPEC-175` | A | — | [x] |
-| T32-02 | Align SDD spec agent personas and validate all 16 personas | A | T32-01 | [ ] |
+| T32-02 | Align SDD spec agent personas and validate all 16 personas | A | T32-01 | [x] |
 | T32-03 | Create `skills/sdd-constitution/` | B | T32-01 | [ ] |
 | T32-04 | Create `skills/sdd-requirements/` | B | T32-01 | [ ] |
 | T32-05 | Create `skills/sdd-plan/` (absorbs `sdd-plan-next-phase`, ≤ 1,000-line rule) | B | T32-01 | [ ] |
@@ -118,7 +118,7 @@ grep -c "^| SPEC-17[0-5] \|^| SPEC-169 " specs/spec-index.md
 
 ### T32-02 — Align SDD spec agent personas and validate all 16 personas
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Verify the 3 newly created SDD spec personas and update `sdd-status-analyzer.md` and `sdd-snapshot-agent.md` to support permanent `specs/phases/phase-<NN>/` resolution and freeze-in-place semantics.
 
@@ -145,6 +145,8 @@ grep -c "^| SPEC-17[0-5] \|^| SPEC-169 " specs/spec-index.md
 ```
 
 **Gate:** All 16 personas pass `scripts/ci-validate-personas.sh` and `agent_personas/AGENTS.md` matches the directory inventory (`EC-32-A2`).
+
+**Task record:** 2026-12-23 — `./scripts/ci-validate-personas.sh` exit 0 (Parity PASS, Schema 16/16, Skill-group 16/16, 0 warnings); `agent_personas/AGENTS.md` 1:1 match (16/16).
 
 ---
 
