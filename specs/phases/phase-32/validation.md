@@ -2,7 +2,7 @@
 
 **Phase:** 32 — 8-Skill SDD Lifecycle, Permanent `specs/phases/phase-##/` Layout, Spec Personas & Release 1.26.0
 
-**Status:** 🔵 Active — 13 of 17 gates passed (1 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 14 of 17 gates passed (0 pre-tag pending, 3 release pending)
 
 ---
 
@@ -59,7 +59,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V32-11 | CI ≤ 1,000-line phase-spec check passes; root `specs/tasks.md` & `specs/validation.md` retired; `constitution.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md` synced | `./scripts/ci-lint.sh && test ! -f specs/tasks.md && test ! -f specs/validation.md` | ✅ PASS (2026-12-23) | T32-14 | EC-32-D3 |
 | V32-12 | Full CI suite passes with zero errors | `./scripts/ci-test.sh all && ./scripts/ci-lint.sh` exits 0 | ✅ PASS (2026-12-23) | T32-15 | EC-32-E1 |
 | V32-13 | Installer dry run lists 22 skills and 16 personas; `--clean` handles the 4 retired skills | `HOME=$(mktemp -d) bash install.sh --dry-run` (22 skills, 16 personas) | ✅ PASS (2026-12-23) | T32-15 | EC-32-E2 |
-| V32-14 | Phase 32 `plan.md` and `tasks.md` are `<= 1000` lines; `phase-01`..`phase-31` & `phase-file-examples/` unmodified; zero open `🔴` risks | `wc -l specs/phases/phase-32/plan.md specs/phases/phase-32/tasks.md` (both `<= 1000`); `git diff --name-status 98d71a4 -- specs/phases/phase-01 specs/phases/phase-31 phase-file-examples` (empty) | ⬜ PENDING | T32-15, T32-16 | EC-32-E3 |
+| V32-14 | Phase 32 `plan.md` and `tasks.md` are `<= 1000` lines; `phase-01`..`phase-31` & `phase-file-examples/` unmodified; zero open `🔴` risks | `wc -l specs/phases/phase-32/plan.md specs/phases/phase-32/tasks.md` (both `<= 1000`); `git diff --name-status 98d71a4 -- specs/phases/phase-01 specs/phases/phase-31 phase-file-examples` (empty) | ✅ PASS (2026-12-23) | T32-15, T32-16 | EC-32-E3 |
 
 ### Release Gates (V32-15 to V32-17)
 
@@ -76,7 +76,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 <!-- Populated by T32-16 (pre-tag gates V32-01..V32-14) and T32-18 (release gates V32-15..V32-17).
      Label every entry as either "re-run" or "cited". -->
 
-### V32-01 to V32-14 — Pre-tag Gates (In Progress)
+### V32-01 to V32-14 — Pre-tag Gates (14/14 Passed — `T32-16`, 2026-12-23)
 
 - **V32-01 (cited, T32-01, 2026-12-23):** `DEC-P32-01`–`DEC-P32-06` (`6`), `RSK-P32-01`–`RSK-P32-06` (`6`), and `SPEC-169`–`SPEC-175` (`7`) verified with zero historical deletions.
 - **V32-02 (cited, T32-02, 2026-12-23):** `./scripts/ci-validate-personas.sh` exited 0 (Parity PASS, Schema 16/16, Skill-group 16/16, 0 errors/warnings); `agent_personas/AGENTS.md` matches 16/16.
@@ -91,6 +91,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 - **V32-11 (cited, T32-14, 2026-12-23):** `scripts/ci-lint.sh` Pass 3 added (22/22 skills; `plan.md` 162/1000, `tasks.md` 656/1000; synthetic 1001L FAIL verified); root stubs absent; `constitution.md` v1.17, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `specs/spec-index.md` synced.
 - **V32-12 (re-run, T32-15, 2026-12-23):** `./scripts/ci-test.sh all` exit 0 (22/22 skills, 16/16 personas, 21/21 unit tests, 11/11 syntax); `./scripts/ci-lint.sh` exit 0 (22/22 skills, 2/2 phase specs).
 - **V32-13 (re-run, T32-15, 2026-12-23):** `install.sh --dry-run` lists 22 skills, 16 personas, 4 rules; `install.sh --clean --dry-run` flags all 4 retired skills with replacement hints.
+- **V32-14 (re-run, T32-15/T32-16, 2026-12-23):** `specs/phases/phase-32/plan.md` (`162L`) and `tasks.md` (`658L`) both `<= 1000`; `git diff --name-status 98d71a4 -- specs/phases/phase-01..phase-31 phase-file-examples` empty; `RSK-P32-01`–`RSK-P32-06` marked `🟢 Mitigated` (0 open `🔴` risks).
 
 ### V32-15 to V32-17 — Release Gates (Pending `T32-18`)
 
@@ -106,6 +107,6 @@ _Pending execution._
 | B — Core & Governance Skills | V32-03, V32-04, V32-05 | pre-tag | 3 | 0 |
 | C — Status, Rotate & Deprecation | V32-06, V32-07, V32-08 | pre-tag | 3 | 0 |
 | D — Task Skills, Mode, CI & Docs | V32-09, V32-10, V32-11 | pre-tag | 3 | 0 |
-| E — Validation & Audit | V32-12, V32-13, V32-14 | pre-tag | 2 | 1 |
+| E — Validation & Audit | V32-12, V32-13, V32-14 | pre-tag | 3 | 0 |
 | F — Release `v1.26.0` | V32-15, V32-16, V32-17 | release | 0 | 3 |
-| **Total** | **17** | — | **13** | **4** |
+| **Total** | **17** | — | **14** | **3** |

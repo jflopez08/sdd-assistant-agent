@@ -65,7 +65,7 @@ task's Validation block pass (Rule C-12).
 | T32-13 | Update `modes/sdd-workflower.yaml` and verify `install.sh` / `install.ps1` `--clean` behavior | D | T32-02, T32-09, T32-10, T32-11, T32-12 | [x] |
 | T32-14 | Add CI ≤ 1,000-line phase-spec check, verify root `tasks.md`/`validation.md` absent, sync constitution & docs | D | T32-11, T32-12, T32-13 | [x] |
 | T32-15 | Run full CI validation, installer dry runs, line-count & frozen-history audit | E | T32-14 | [x] |
-| T32-16 | Record pre-tag gates `V32-01`–`V32-14` in `specs/phases/phase-32/validation.md` | E | T32-15 | [ ] |
+| T32-16 | Record pre-tag gates `V32-01`–`V32-14` in `specs/phases/phase-32/validation.md` | E | T32-15 | [x] |
 | T32-17 | Bump `VERSION` to `1.26.0`, sync 22 skills, draft `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T32-16 | [ ] |
 | T32-18 | Merge release PR, tag & publish `v1.26.0`, close `V32-15`–`V32-17`, freeze Phase 32 & write `notes.md` | F | T32-17 | [ ] |
 
@@ -577,7 +577,7 @@ wc -l specs/phases/phase-32/plan.md specs/phases/phase-32/tasks.md
 
 ### T32-16 — Record pre-tag gates `V32-01`–`V32-14` in `specs/phases/phase-32/validation.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Record cited and re-run evidence for all 14 pre-tag gates in `specs/phases/phase-32/validation.md` and confirm zero open `🔴` risks before release preparation.
 
@@ -599,6 +599,8 @@ grep -E "^\| V32-(0[1-9]|1[0-4]) " specs/phases/phase-32/validation.md | grep -v
 ```
 
 **Gate:** All 14 pre-tag gates (`V32-01`–`V32-14`) are `✅ PASS` with recorded evidence and zero open `🔴` risks (`EC-32-E3`).
+
+**Task record:** 2026-12-23 — `V32-01`–`V32-14` all `✅ PASS` (`0` pending); `RSK-P32-01`–`RSK-P32-06` marked `🟢 Mitigated`; `0` open `🔴` risks.
 
 ---
 
