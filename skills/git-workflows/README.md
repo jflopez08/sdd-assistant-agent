@@ -15,7 +15,7 @@ resolution, and repository maintenance.
      (`phase/<NN>-<slug>`, `feature/phase-<NN>`).
    - Flags: `--no-pr` (commit-only mode on phase branches), `--base <branch>` (configurable target
      base detection), `--phase <NN>`.
-   - Uses 3-step + Step 1.5 branch-name phase inference (`^(feature/)?phase-?0*([0-9]+)`), marks
+   - Uses 3-step + Step 1.5 branch-name phase inference (`^(feature/)?phase[-/]?0*([0-9]+)`), marks
      verified tasks `[x]` in `specs/phases/phase-<NN>/tasks.md`, validates commit messages, confirms
      commit/push/PR gates (`C-15`, `C-16`, `C-19`), and falls back to `gh pr create` (`C-14`).
 2. **Workflow 2 — Quick Commit (Ad-hoc / Out-of-Band)** (replaces `quick-commit`)

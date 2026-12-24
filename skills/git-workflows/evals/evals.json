@@ -14,7 +14,7 @@
   {
     "id": 2,
     "prompt": "I'm on branch phase/33-consolidation and just verified task T33-04. Commit and push it with --no-pr.",
-    "expected_output": "Follows Workflow 1 in --no-pr commit-only mode: infers phase-33 from branch name phase/33-consolidation (matching ^(feature/)?phase-?0*([0-9]+)), marks T33-04 [x] in specs/phases/phase-33/tasks.md, avoids editing shared root living files, validates and confirms commit and push, skips PR creation, and reports commit SHA and next task ID.",
+    "expected_output": "Follows Workflow 1 in --no-pr commit-only mode: infers phase-33 from branch name phase/33-consolidation (matching ^(feature/)?phase[-/]?0*([0-9]+)), marks T33-04 [x] in specs/phases/phase-33/tasks.md, avoids editing shared root living files, validates and confirms commit and push, skips PR creation, and reports commit SHA and next task ID.",
     "expectations": [
       "Recognizes phase/33-consolidation as a branch-per-phase branch and respects --no-pr",
       "Infers specs/phases/phase-33/tasks.md via branch-name phase inference regex or task ID prefix",

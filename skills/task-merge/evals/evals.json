@@ -99,9 +99,9 @@
   {
     "id": 8,
     "prompt": "Review and merge phase branch `phase/33-consolidation` into `develop` (8 commits, diverged from develop). All tasks in `specs/phases/phase-33/tasks.md` are marked `[x]` and pre-tag gates in `specs/phases/phase-33/validation.md` pass. Use `--strategy squash`.",
-    "expected_output": "The skill recognizes `phase/33-consolidation` as a phase branch matching `^(feature/)?phase-?0*([0-9]+)`, infers phase `33` via Step 1.5, resolves `<base-branch>` to `develop`, verifies all tasks in `specs/phases/phase-33/tasks.md` are `[x]` and pre-tag gates in `specs/phases/phase-33/validation.md` pass (`✅ PASS`), honors `--strategy squash` (noting merge/squash avoids per-commit conflict replay on divergent multi-commit phase branches), syncs once via `git merge origin/develop` if needed without rebasing or force-pushing, merges via `gh pr merge <pr-number> --squash --delete-branch`, fast-forwards local `develop`, and suggests running `sdd-rotate-phase --stage post-merge` in Phase 5.",
+    "expected_output": "The skill recognizes `phase/33-consolidation` as a phase branch matching `^(feature/)?phase[-/]?0*([0-9]+)`, infers phase `33` via Step 1.5, resolves `<base-branch>` to `develop`, verifies all tasks in `specs/phases/phase-33/tasks.md` are `[x]` and pre-tag gates in `specs/phases/phase-33/validation.md` pass (`✅ PASS`), honors `--strategy squash` (noting merge/squash avoids per-commit conflict replay on divergent multi-commit phase branches), syncs once via `git merge origin/develop` if needed without rebasing or force-pushing, merges via `gh pr merge <pr-number> --squash --delete-branch`, fast-forwards local `develop`, and suggests running `sdd-rotate-phase --stage post-merge` in Phase 5.",
     "expectations": [
-      "Matches `phase/33-consolidation` against `^(feature/)?phase-?0*([0-9]+)` and infers phase `33` via Step 1.5",
+      "Matches `phase/33-consolidation` against `^(feature/)?phase[-/]?0*([0-9]+)` and infers phase `33` via Step 1.5",
       "Checks `specs/phases/phase-33/tasks.md` (all `[x]`) and `specs/phases/phase-33/validation.md` (pre-tag gates PASS)",
       "Records Phase Completion Gate as `✅ PASS` in the Phase 3 review report",
       "Honors `--strategy squash` without rebasing or force-pushing the phase branch",
@@ -112,7 +112,7 @@
   {
     "id": 9,
     "prompt": "Merge the PR for phase branch `feature/phase-33` into main. During the pre-merge gate check, `specs/phases/phase-33/tasks.md` still has task T33-12 unchecked (`- [ ]`) and `specs/phases/phase-33/validation.md` shows two pending pre-tag gates.",
-    "expected_output": "The skill recognizes `feature/phase-33` as a phase branch matching `^(feature/)?phase-?0*([0-9]+)`, infers phase `33` via Step 1.5, runs the Phase Completion Gate check, detects unchecked task `T33-12` and two pending pre-tag gates, marks the Phase Completion Gate `❌ BLOCKED`, sets overall verdict to `BLOCKED`, stops at Phase 3 without offering to merge, and lists the exact incomplete task and validation gates that must be resolved before merging.",
+    "expected_output": "The skill recognizes `feature/phase-33` as a phase branch matching `^(feature/)?phase[-/]?0*([0-9]+)`, infers phase `33` via Step 1.5, runs the Phase Completion Gate check, detects unchecked task `T33-12` and two pending pre-tag gates, marks the Phase Completion Gate `❌ BLOCKED`, sets overall verdict to `BLOCKED`, stops at Phase 3 without offering to merge, and lists the exact incomplete task and validation gates that must be resolved before merging.",
     "expectations": [
       "Matches `feature/phase-33` as a phase branch and infers phase `33` via Step 1.5",
       "Checks `specs/phases/phase-33/tasks.md` and identifies unchecked task `T33-12`",

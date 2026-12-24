@@ -106,7 +106,7 @@ Resolve the target `specs/phases/phase-<NN>/` directory in strict priority order
 1. **Explicit target:** Use `--phase <NN>`, or derive zero-padded `<NN>` from a task-ID prefix
    (`T<N>-XX`) or gate-ID prefix (`V<NN>-XX`).
 1.5. **Branch-name inference:** If Step 1 is not supplied, inspect `git branch --show-current`.
-   If it matches `^(feature/)?phase-?0*([0-9]+)` (e.g., `phase/33-multi-branch`,
+   If it matches `^(feature/)?phase[-/]?0*([0-9]+)` (e.g., `phase/33-multi-branch`,
    `feature/phase-33`, or `phase-09-core`), zero-pad the captured number and resolve
    `specs/phases/phase-<NN>/` automatically before falling back to Step 2.
 2. **Active status header scan:** Scan `specs/phases/phase-*/tasks.md` and

@@ -254,7 +254,7 @@ across directories:
      gate-ID prefix (`V<N>-XX`) → `specs/phases/phase-<NN>/`.
   2. **Step 1.5 (Branch-name phase inference, `DEC-P33-02`):** when no explicit `--phase <NN>`,
      task-ID, or gate-ID is supplied, inspect `git branch --show-current`; if it matches
-     `^(feature/)?phase-?0*([0-9]+)`, zero-pad the captured number and resolve
+     `^(feature/)?phase[-/]?0*([0-9]+)`, zero-pad the captured number and resolve
      `specs/phases/phase-<NN>/` automatically before falling back to Step 2.
   3. **Step 2 (Active status header scan):** scan `specs/phases/phase-*/tasks.md` (or
      `plan.md`) for `Status: 🔵 Active` / `🔵 In Progress`. Multiple concurrent `Status: 🔵 Active`

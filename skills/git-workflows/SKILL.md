@@ -93,7 +93,7 @@ git branch --show-current
 1. Confirm `task-verify` passed for the task (or all phase gates passed for a phase PR). If not, stop and run `task-verify` first (`C-13`).
 2. Resolve `<TASKS_FILE>` using the **3-step + Step 1.5 phase resolution rule**:
    - **Step 1 (Explicit `--phase <NN>` or task-ID prefix):** If `--phase <NN>` is passed, or the task ID matches `T<N>-XX` (e.g. `T33-04` → `phase-33`, `T3A-01` → `phase-03`), zero-pad `<N>` to two digits → `specs/phases/phase-<NN>/tasks.md`.
-   - **Step 1.5 (Branch-name phase inference):** Otherwise, match the current branch against `^(feature/)?phase-?0*([0-9]+)` (e.g. `phase/33-consolidation` → `phase-33`, `feature/phase-7` → `phase-07`) and target `specs/phases/phase-<NN>/tasks.md`.
+   - **Step 1.5 (Branch-name phase inference):** Otherwise, match the current branch against `^(feature/)?phase[-/]?0*([0-9]+)` (e.g. `phase/33-consolidation` → `phase-33`, `feature/phase-7` → `phase-07`) and target `specs/phases/phase-<NN>/tasks.md`.
    - **Step 2 (Active status header scan):** Otherwise, scan `specs/phases/phase-*/tasks.md` for `Status: 🔵 Active` or `Status: 🔵 In Progress` (if > 1 match, halt and ask via `ask_followup_question`).
    - **Step 3 (Legacy fallback):** If no active phase directory exists, fall back to root `specs/tasks.md` with a migration hint.
 3. Mark the verified task `[x]` in `<TASKS_FILE>` before staging (`C-12`, `D-14`). On concurrent phase branches, defer edits to shared root living files (`CHANGELOG.md`, `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`, `VERSION`) until post-merge closeout.

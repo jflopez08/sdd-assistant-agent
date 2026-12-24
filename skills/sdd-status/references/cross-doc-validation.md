@@ -44,7 +44,7 @@ Resolve the target `specs/phases/phase-<NN>/` directory in strict priority order
 1. **Explicit target:** `--phase <NN>`, task-ID prefix (`T<N>-XX`), or gate-ID prefix
    (`V<NN>-XX`) → zero-padded `specs/phases/phase-<NN>/`.
 1.5. **Branch-name inference:** If Step 1 is not supplied, inspect `git branch --show-current`.
-   If it matches `^(feature/)?phase-?0*([0-9]+)` (e.g., `phase/33-*`, `feature/phase-33`,
+   If it matches `^(feature/)?phase[-/]?0*([0-9]+)` (e.g., `phase/33-*`, `feature/phase-33`,
    `phase-09-*`), zero-pad the captured number and resolve `specs/phases/phase-<NN>/`
    automatically before falling back to Step 2.
 2. **Active status header scan:** Scan `specs/phases/phase-*/tasks.md` and
@@ -61,7 +61,7 @@ Read-only helper snippet:
 ```bash
 # Step 1.5: branch-name inference
 BRANCH=$(git branch --show-current 2>/dev/null || true)
-if [[ "$BRANCH" =~ ^(feature/)?phase-?0*([0-9]+) ]]; then
+if [[ "$BRANCH" =~ ^(feature/)?phase[-/]?0*([0-9]+) ]]; then
   printf 'specs/phases/phase-%02d/\n' "$((10#${BASH_REMATCH[2]}))"
 fi
 

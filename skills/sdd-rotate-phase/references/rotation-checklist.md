@@ -40,7 +40,7 @@ Run read-only checks against the resolved `specs/phases/phase-<NN>/` directory b
 any file:
 
 - [ ] Target phase resolved deterministically (Step 1 explicit `--phase <NN>` / ID prefix,
-  Step 1.5 `git branch --show-current` matching `^(feature/)?phase-?0*([0-9]+)`, or Step 2
+  Step 1.5 `git branch --show-current` matching `^(feature/)?phase[-/]?0*([0-9]+)`, or Step 2
   single `Status: 🔵 Active` / `🔵 In Progress` match)
 - [ ] All three phase files exist: `plan.md`, `tasks.md`, `validation.md`
 - [ ] (`full` / `phase-branch`) Phase is not already `Status: 🔒 Frozen` and `notes.md` does

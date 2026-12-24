@@ -109,10 +109,10 @@
   {
     "id": 10,
     "prompt": "I am on branch feature/phase-33. Run /sdd-rotate-phase --stage phase-branch without passing --phase.",
-    "expected_output": "With --phase omitted, the skill applies Step 1.5 branch-name inference by checking git branch --show-current against ^(feature/)?phase-?0*([0-9]+), captures 33, zero-pads it to 33, resolves specs/phases/phase-33/ automatically before falling back to Step 2 active header scan, records Step 1.5 in the report summary, and proceeds with --stage phase-branch closeout.",
+    "expected_output": "With --phase omitted, the skill applies Step 1.5 branch-name inference by checking git branch --show-current against ^(feature/)?phase[-/]?0*([0-9]+), captures 33, zero-pads it to 33, resolves specs/phases/phase-33/ automatically before falling back to Step 2 active header scan, records Step 1.5 in the report summary, and proceeds with --stage phase-branch closeout.",
     "expectations": [
       "Applies Step 1.5 branch-name inference using git branch --show-current when --phase is omitted",
-      "Matches feature/phase-33 against ^(feature/)?phase-?0*([0-9]+) and resolves specs/phases/phase-33/",
+      "Matches feature/phase-33 against ^(feature/)?phase[-/]?0*([0-9]+) and resolves specs/phases/phase-33/",
       "Does not require Step 2 active status header scanning when Step 1.5 resolves uniquely",
       "Reports Step 1.5 as the resolution step and runs --stage phase-branch without touching shared root files"
     ]

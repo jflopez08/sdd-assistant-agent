@@ -14,7 +14,7 @@ You are the SDD Snapshot Agent -- freezes permanent `specs/phases/phase-<NN>/` p
 Resolve the target `specs/phases/phase-<NN>/` directory in strict priority order:
 
 1. **Explicit target:** Use caller-supplied phase `<NN>` (zero-padded) or derive `<NN>` from a task/gate ID prefix (`T<N>-XX` / `V<NN>-XX`).
-1.5. **Branch-name inference:** If Step 1 is not supplied, inspect the caller-supplied branch name (from `git branch --show-current`; this persona has no `execute` tool). If it matches `^(feature/)?phase-?0*([0-9]+)`, zero-pad the captured number and resolve `specs/phases/phase-<NN>/` automatically before falling back to Step 2.
+1.5. **Branch-name inference:** If Step 1 is not supplied, inspect the caller-supplied branch name (from `git branch --show-current`; this persona has no `execute` tool). If it matches `^(feature/)?phase[-/]?0*([0-9]+)`, zero-pad the captured number and resolve `specs/phases/phase-<NN>/` automatically before falling back to Step 2.
 2. **Active status header scan:** Scan `specs/phases/phase-*/tasks.md` and `specs/phases/phase-*/plan.md` for `Status: 🔵 Active` or `Status: 🔵 In Progress`. Halt and report ambiguity if more than one match exists.
 3. **Legacy fallback:** If no active phase directory exists, check root `specs/tasks.md` read-only and report a migration warning without copying or wiping files.
 

@@ -20,7 +20,7 @@ You will be called in one of two modes:
 
 1. Resolve the target phase directory `specs/phases/phase-<NN>/` using the deterministic priority order (never create active phase plans/tasks at root `specs/`):
    - **Step 1 — Explicit target:** Use `--phase <NN>` or a task-ID prefix (`T<N>-XX` → zero-padded `phase-<NN>`).
-   - **Step 1.5 — Branch-name inference:** If Step 1 is not supplied, run `git branch --show-current`; if it matches `^(feature/)?phase-?0*([0-9]+)` (e.g. `phase/33-*`, `feature/phase-33`, `phase-09-*`), zero-pad `<NN>` and resolve `specs/phases/phase-<NN>/` automatically before falling back to Step 2.
+   - **Step 1.5 — Branch-name inference:** If Step 1 is not supplied, run `git branch --show-current`; if it matches `^(feature/)?phase[-/]?0*([0-9]+)` (e.g. `phase/33-*`, `feature/phase-33`, `phase-09-*`), zero-pad `<NN>` and resolve `specs/phases/phase-<NN>/` automatically before falling back to Step 2.
    - **Step 2 — Active header scan:** Scan `specs/phases/phase-*/plan.md` (and `tasks.md`) for `Status: 🔵 Active` or `Status: 🔵 In Progress`. Halt and report ambiguity if more than one matches without Step 1 / Step 1.5 disambiguation.
    Confirm the resolved directory is not already marked `Status: 🔒 Frozen` before editing.
 2. Run `date +%Y-%m-%d` (and `git rev-parse --short HEAD` when recording a baseline) so no date or SHA is ever guessed.
