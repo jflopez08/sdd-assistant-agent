@@ -57,7 +57,7 @@
 | 4 legacy skills removed (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) | C | T32-11 | refactor |
 | `task-implement`, `task-verify`, `task-commit`, `task-merge` updated with 3-step phase resolution | D | T32-12 | authoring |
 | `modes/sdd-workflower.yaml` updated; `install.sh`/`install.ps1` `--clean` orphan support verified | D | T32-13 | authoring |
-| CI ≤ 1,000-line check added; root `specs/tasks.md` & `specs/validation.md` retired; `constitution.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md` synced | D | T32-14 | governance |
+| CI ≤ 1,000-line check added; `constitution.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md` synced | D | T32-14 | governance |
 | Full CI suite (`ci-test.sh all`, `ci-lint.sh`), installer dry run, line-count & frozen-history audit | E | T32-15 | validation |
 | Pre-tag gates `V32-01`–`V32-14` recorded in `specs/phases/phase-32/validation.md` | E | T32-16 | validation |
 | `VERSION` → `1.26.0`, 22 skills synced, `CHANGELOG.md` & `RELEASE_NOTES.md` validated, `release.sh --dry-run` | F | T32-17 | release |
@@ -84,7 +84,7 @@
 #### Workstream D — Downstream Task Skills, Mode, CI Tooling & Governance Sync (`T32-12`–`T32-14`)
 - Update `task-implement`, `task-verify`, `task-commit`, and `task-merge` to resolve `specs/phases/phase-<NN>/tasks.md` via the 3-step algorithm (with legacy root fallback) and refresh `task-verify/evals/evals.json`.
 - Update `modes/sdd-workflower.yaml` to orchestrate the 8-skill lifecycle (`sdd-constitution` → `sdd-requirements` → `sdd-plan` → `sdd-tasks` → `sdd-validation` → `sdd-status`), register the 3 new SDD spec personas, and reflect permanent phase paths.
-- Update `install.sh` / `install.ps1` `--clean` orphan reporting if needed, add automated ≤ 1,000-line check for `specs/phases/phase-32+/{plan,tasks}.md` in `scripts/ci-lint.sh`, remove temporary root `specs/tasks.md` and `specs/validation.md` pointers, and synchronize `specs/constitution.md` (§2.2, §7.5 = 22 skills), `AGENTS.md`, `skills/AGENTS.md`, `README.md`, and `docs/ARCHITECTURE.md`.
+- Update `install.sh` / `install.ps1` `--clean` orphan reporting if needed, add automated ≤ 1,000-line check for `specs/phases/phase-32+/{plan,tasks}.md` in `scripts/ci-lint.sh`, confirm legacy root `specs/tasks.md` and `specs/validation.md` remain absent, and synchronize `specs/constitution.md` (§2.2, §7.5 = 22 skills), `AGENTS.md`, `skills/AGENTS.md`, `README.md`, and `docs/ARCHITECTURE.md`.
 
 #### Workstream E — Validation & Quality Gates (`T32-15`–`T32-16`)
 - Execute `scripts/ci-test.sh all`, `scripts/ci-lint.sh`, `install.sh --dry-run` (22 skills, 16 personas), line-count verification (`wc -l <= 1000`), and frozen-history verification (`specs/phases/phase-01`..`phase-31` unmodified).
@@ -119,7 +119,7 @@
 | `specs/decisions.md` | `DEC-P32-01`–`DEC-P32-06` appended | T32-01 | Append-only |
 | `specs/risk-register.md` | `RSK-P32-*` added and mitigated | T32-01, T32-16 | Zero 🔴 at close |
 | `specs/spec-index.md` | `SPEC-169`–`SPEC-175` added and promoted | T32-01, T32-14 | Retired specs marked Superseded |
-| `specs/tasks.md`, `specs/validation.md` | Redirect pointer during Phase 32; removed in `T32-14` | planning, T32-14 | Retired after migration |
+| `specs/tasks.md`, `specs/validation.md` | Removed at Phase 32 planning; verified absent in `T32-14` | planning, T32-14 | Retired |
 | `AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `specs/AGENTS.md` | Updated in same PRs as structural changes (§9.3) | planning, T32-02, T32-14 | Mandatory §9.3 |
 | `README.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md` | Synced to 22 skills, 16 personas, permanent layout, `[1.26.0]` | T32-14, T32-17 | |
 

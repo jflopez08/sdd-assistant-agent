@@ -63,7 +63,7 @@ task's Validation block pass (Rule C-12).
 | T32-10 | Refactor `skills/sdd-rotate-phase/` for freeze-in-place rotation and 7-section `notes.md` | C | T32-05, T32-06, T32-07, T32-09 | [ ] |
 | T32-11 | Deprecate and remove 4 legacy SDD skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) | C | T32-09, T32-10 | [ ] |
 | T32-13 | Update `modes/sdd-workflower.yaml` and verify `install.sh` / `install.ps1` `--clean` behavior | D | T32-02, T32-09, T32-10, T32-11, T32-12 | [ ] |
-| T32-14 | Add CI ≤ 1,000-line phase-spec check, retire root `tasks.md`/`validation.md`, sync constitution & docs | D | T32-11, T32-12, T32-13 | [ ] |
+| T32-14 | Add CI ≤ 1,000-line phase-spec check, verify root `tasks.md`/`validation.md` absent, sync constitution & docs | D | T32-11, T32-12, T32-13 | [ ] |
 | T32-15 | Run full CI validation, installer dry runs, line-count & frozen-history audit | E | T32-14 | [ ] |
 | T32-16 | Record pre-tag gates `V32-01`–`V32-14` in `specs/phases/phase-32/validation.md` | E | T32-15 | [ ] |
 | T32-17 | Bump `VERSION` to `1.26.0`, sync 22 skills, draft `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T32-16 | [ ] |
@@ -488,15 +488,14 @@ grep -cE "sdd-docs|sdd-plan-next-phase|sdd-populate-tasks|sdd-validate" modes/sd
 
 ---
 
-### T32-14 — Add CI ≤ 1,000-line phase-spec check, retire root pointers & sync governance docs
+### T32-14 — Add CI ≤ 1,000-line phase-spec check, verify root stubs absent & sync governance docs
 
 - [ ] **Complete**
 
-**Objective:** Enforce the ≤ 1,000-line phase-spec limit in CI scripts, remove legacy root `specs/tasks.md` and `specs/validation.md` redirect stubs, and synchronize all governance/architecture documentation.
+**Objective:** Enforce the ≤ 1,000-line phase-spec limit in CI scripts, verify legacy root `specs/tasks.md` and `specs/validation.md` remain absent, and synchronize all governance/architecture documentation.
 
 **Expected changes:**
 - `scripts/ci-lint.sh` (modified — enforce `wc -l <= 1000` for `specs/phases/phase-32+/{plan,tasks}.md`)
-- `specs/tasks.md` and `specs/validation.md` (deleted — retired now that all skills use `specs/phases/phase-<NN>/`)
 - `specs/constitution.md` (modified — §2.2, §7.5 updated to 22 managed skills; Version 1.17)
 - `AGENTS.md`, `skills/AGENTS.md`, `scripts/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `specs/spec-index.md` (modified)
 
@@ -504,7 +503,7 @@ grep -cE "sdd-docs|sdd-plan-next-phase|sdd-populate-tasks|sdd-validate" modes/sd
 
 **Implementation Steps:**
 1. Add a check in `scripts/ci-lint.sh` verifying that for every `specs/phases/phase-<NN>/` with `NN >= 32`, `plan.md` and `tasks.md` (when present) do not exceed 1,000 lines (`wc -l <= 1000`), exiting non-zero on violation.
-2. Delete the legacy redirect stubs `specs/tasks.md` and `specs/validation.md`.
+2. Confirm legacy root `specs/tasks.md` and `specs/validation.md` remain absent (`test ! -f`).
 3. Update `specs/constitution.md` (§2.2 dependency diagram, §7.5 22-skill list, §9.2 Version 1.17), `AGENTS.md`, `skills/AGENTS.md`, `scripts/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md` (§2.4), and promote `SPEC-169`–`SPEC-175` in `specs/spec-index.md`.
 
 **Validation:**
