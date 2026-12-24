@@ -55,22 +55,6 @@ Normal response:
 5. **STEP 4 — Package and install:** Package via `python -m scripts.package_skill`, verify the
    archive, and optionally offer global installation into `~/.bob/skills/`.
 
-## Companion skills
-
-| Skill | When to invoke |
-|-------|---------------|
-| subagent-creator | Designing a dedicated agent persona referenced by a skill with `uses_subagents: true` |
-| sdd-docs | Recording skill architecture decisions or capability entries in `specs/` |
-| git-workflows | Committing new or updated skills with Conventional Commits |
-| python-qa | Testing or linting Python helper scripts bundled with a skill |
-| sdd-validate | Validating repository SDD specs affected by SDD skill changes |
-
-## Subagent usage
-
-`uses_subagents: false` — this skill runs entirely in the main context and does not require
-subagents for its core authoring workflow (optional eval workflows document platform-specific
-isolation options in `references/`).
-
 ## See also
 
 - [`SKILL.md`](./SKILL.md) — full LLM-facing instructions

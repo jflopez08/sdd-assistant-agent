@@ -140,7 +140,6 @@ due to malformed `evals.json` or `grading.json` files.
 
 ## See Also
 
-- [`companion-skills.md`](companion-skills.md) — skills to invoke alongside `skill-creator`
 - [`authoring-and-packaging.md`](authoring-and-packaging.md) — skill anatomy, progressive disclosure, and packaging walkthrough
 - [`testing-workflow.md`](testing-workflow.md) — eval testing and iteration workflow
 - [`schemas.md`](schemas.md) — JSON structures for eval and grading artifacts

@@ -13,14 +13,12 @@ metadata:
     - "I want to make a skill for code review workflows"
     - "Improve my existing data-analysis skill"
     - "Run evals on my skill to test it"
-  uses_subagents: false
 ---
 
 # Skill Creator
 
 A skill for creating new skills and iteratively improving them.
 
-For companion skills, see [`references/companion-skills.md`](references/companion-skills.md).
 For common failure modes and remediation, see [`references/troubleshooting.md`](references/troubleshooting.md).
 
 > **Note:** If you arrived here by reading this file directly rather than via `use_skill`, call `use_skill("skill-creator")` first for proper context loading.
@@ -308,21 +306,3 @@ For the expanded platform summaries, see [`references/authoring-and-packaging.md
 - `agents/analyzer.md` - How to analyze why one version beat another
 
 Good luck!
-
----
-
-## Companion Skills and Agent Personas
-
-Use these skills alongside `skill-creator` when authoring and publishing skills.
-
-### Companion Skills
-
-| Skill | When to invoke |
-|-------|---------------|
-| subagent-creator | Designing a dedicated agent persona referenced by a skill with `uses_subagents: true` |
-| sdd-docs | Recording skill architecture decisions or specs in `specs/` |
-| git-workflows | Committing new or updated skills with Conventional Commits |
-
-### Subagent Usage Patterns
-
-N/A — this skill runs entirely in the main context.
