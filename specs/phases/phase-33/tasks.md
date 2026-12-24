@@ -53,7 +53,7 @@ task's Validation block pass (Rule C-12).
 | Task ID | Title | Workstream | Dependencies | Done |
 |---------|-------|------------|--------------|------|
 | T33-01 | Record `DEC-P33-01`–`DEC-P33-06`, `RSK-P33-01`–`RSK-P33-06`, and `SPEC-176`–`SPEC-181` | A | — | [x] |
-| T33-02 | Consolidate `rules/01-critical.md`–`04-documentation.md` into `rules/sdd-rules.md` and update `rules/AGENTS.md` | A | T33-01 | [ ] |
+| T33-02 | Consolidate `rules/01-critical.md`–`04-documentation.md` into `rules/sdd-rules.md` and update `rules/AGENTS.md` | A | T33-01 | [x] |
 | T33-03 | Amend `specs/constitution.md` (§1.4, §2.2, §2.5, §2.6, §6.3, §7.5, §7.6 + Phase 32 legacy path cleanup) | A | T33-01 | [ ] |
 | T33-04 | Consolidate `quick-commit`, `task-commit`, and `git-workflows` into `skills/git-workflows/` | B | T33-01, T33-02, T33-03 | [ ] |
 | T33-05 | Remove deprecated `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md`; align `git-workflows-runner.md` | B | T33-04 | [ ] |
@@ -123,7 +123,7 @@ grep -cE "^\| SPEC-(17[6-9]|18[01]) " specs/spec-index.md
 
 ### T33-02 — Consolidate `rules/01-critical.md`–`04-documentation.md` into `rules/sdd-rules.md` and update `rules/AGENTS.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Replace the 4 numbered rule files in `rules/` with one canonical `rules/sdd-rules.md` while preserving all rule IDs, refreshing stale references, and updating `rules/AGENTS.md`.
 
@@ -155,6 +155,8 @@ echo "All rule ID bounds verified"
 ```
 
 **Gate:** Only `rules/sdd-rules.md` and `rules/AGENTS.md` exist under `rules/`, all rule IDs are preserved, and stale path/branching rules are updated (`EC-33-A2`, `V33-02`).
+
+**Task record:** 2026-12-24 — Created `rules/sdd-rules.md` (`121` lines, `91/91` exact rule IDs preserved `C-00`–`C-19`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-23`); deleted 4 numbered rule files; updated `rules/AGENTS.md`.
 
 ---
 
