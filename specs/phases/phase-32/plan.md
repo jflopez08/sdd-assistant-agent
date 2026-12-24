@@ -143,8 +143,8 @@
 - [x] **EC-32-D1:** `task-implement`, `task-verify`, `task-commit`, and `task-merge` support 3-step `specs/phases/phase-<NN>/` resolution and pass `scripts/validate-skill.sh`.
 - [x] **EC-32-D2:** `modes/sdd-workflower.yaml` parses cleanly and orchestrates the 8-skill lifecycle and 16 personas.
 - [x] **EC-32-D3:** CI ≤ 1,000-line phase-spec check implemented; legacy root `specs/tasks.md` and `specs/validation.md` removed; `constitution.md`, all `AGENTS.md` files, `README.md`, and `docs/ARCHITECTURE.md` synchronized.
-- [ ] **EC-32-E1:** `scripts/ci-test.sh all` and `scripts/ci-lint.sh` exit 0.
-- [ ] **EC-32-E2:** `install.sh --dry-run` lists 22 skills and 16 personas; `--clean` handles the 4 retired skills.
+- [x] **EC-32-E1:** `scripts/ci-test.sh all` and `scripts/ci-lint.sh` exit 0.
+- [x] **EC-32-E2:** `install.sh --dry-run` lists 22 skills and 16 personas; `--clean` handles the 4 retired skills.
 - [ ] **EC-32-E3:** `specs/phases/phase-32/plan.md` and `tasks.md` are both `<= 1000` lines; `specs/phases/phase-01`..`phase-31` unmodified; zero open `🔴` risks.
 - [ ] **EC-32-F1:** `VERSION` is `1.26.0` and all 22 `skills/*/SKILL.md` `metadata.version` values equal `"1.26.0"`.
 - [ ] **EC-32-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh` and `CHANGELOG.md` contains `[1.26.0]`.

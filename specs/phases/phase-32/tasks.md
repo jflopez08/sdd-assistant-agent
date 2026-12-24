@@ -64,7 +64,7 @@ task's Validation block pass (Rule C-12).
 | T32-11 | Deprecate and remove 4 legacy SDD skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) | C | T32-09, T32-10 | [x] |
 | T32-13 | Update `modes/sdd-workflower.yaml` and verify `install.sh` / `install.ps1` `--clean` behavior | D | T32-02, T32-09, T32-10, T32-11, T32-12 | [x] |
 | T32-14 | Add CI ≤ 1,000-line phase-spec check, verify root `tasks.md`/`validation.md` absent, sync constitution & docs | D | T32-11, T32-12, T32-13 | [x] |
-| T32-15 | Run full CI validation, installer dry runs, line-count & frozen-history audit | E | T32-14 | [ ] |
+| T32-15 | Run full CI validation, installer dry runs, line-count & frozen-history audit | E | T32-14 | [x] |
 | T32-16 | Record pre-tag gates `V32-01`–`V32-14` in `specs/phases/phase-32/validation.md` | E | T32-15 | [ ] |
 | T32-17 | Bump `VERSION` to `1.26.0`, sync 22 skills, draft `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T32-16 | [ ] |
 | T32-18 | Merge release PR, tag & publish `v1.26.0`, close `V32-15`–`V32-17`, freeze Phase 32 & write `notes.md` | F | T32-17 | [ ] |
@@ -548,7 +548,7 @@ grep -cE "sdd-docs|sdd-plan-next-phase|sdd-populate-tasks|sdd-validate" modes/sd
 
 ### T32-15 — Run full CI validation, installer dry runs, line-count & frozen-history audit
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Execute all automated CI suites, installer dry runs, line-count audits, and frozen-history checks before signing off pre-tag gates.
 
@@ -570,6 +570,8 @@ wc -l specs/phases/phase-32/plan.md specs/phases/phase-32/tasks.md
 ```
 
 **Gate:** All CI suites, installer dry runs (22 skills / 16 personas), ≤ 1,000-line checks, and frozen-history checks pass (`EC-32-E1`, `EC-32-E2`, `EC-32-E3`).
+
+**Task record:** 2026-12-23 — `ci-test.sh all` exit 0 (22/22 skills, 16/16 personas, 21/21 unit tests, 11/11 syntax); `ci-lint.sh` exit 0; `install.sh --dry-run` (22 skills, 16 personas) & `--clean --dry-run` OK; `plan.md` 162L, `tasks.md` 658L; frozen history diff empty.
 
 ---
 
