@@ -55,16 +55,15 @@ The Markdown body must include:
 - **`## Output Constraints`** as the **final section heading** of the prompt (`DEC-P30-01`),
   defining the exact output structure/JSON schema the persona must return.
 
-## Current Persona Inventory (16 files)
+## Current Persona Inventory (15 files)
 
 | File | Purpose |
 |------|---------|
 | `gh-workflows-runner.md` | GitHub CLI operations subagent |
-| `git-workflows-runner.md` | Git operations subagent |
+| `git-workflows-runner.md` | Local Git operations subagent aligned with unified `git-workflows` (commit lint, branch/phase/worktree audit, hooks) |
 | `qa-runner-go.md` | Go `go test`, `go vet`, and lint subagent |
 | `qa-runner-python.md` | Python `pytest`, `ruff`, and type-check subagent |
 | `qa-runner-rust.md` | Rust `cargo test`, `clippy`, and `rustfmt` subagent |
-| `quick-commit-agent.md` | Miscellaneous quick-commit subagent |
 | `release-changelog-validator.md` | CHANGELOG format validation subagent |
 | `release-preflight-clean-tree.md` | Pre-release clean working tree check |
 | `release-preflight-tag-check.md` | Pre-release tag existence check |
@@ -75,6 +74,8 @@ The Markdown body must include:
 | `sdd-spec-author.md` | Repo-wide living SDD specification author (`specs/*.md`) |
 | `sdd-spec-validator.md` | Strictly read-only SDD schema, cross-doc, and line-limit validator |
 | `sdd-status-analyzer.md` | Phase `tasks.md` progress analysis subagent (3-step resolution + legacy fallback) |
+
+> **Retired in Phase 33 (`DEC-P33-05`):** `quick-commit-agent.md` was retired when `quick-commit`, `task-commit`, and `git-workflows` were consolidated into the unified `skills/git-workflows/` skill (subagent-free per `DEC-P31-01`). Local Git checks run through `git-workflows-runner.md`.
 
 ## Subagent-Creator Consultation (Mandatory)
 

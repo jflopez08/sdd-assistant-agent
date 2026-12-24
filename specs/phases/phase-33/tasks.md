@@ -56,7 +56,7 @@ task's Validation block pass (Rule C-12).
 | T33-02 | Consolidate `rules/01-critical.md`–`04-documentation.md` into `rules/sdd-rules.md` and update `rules/AGENTS.md` | A | T33-01 | [x] |
 | T33-03 | Amend `specs/constitution.md` (§1.4, §2.2, §2.5, §2.6, §6.3, §7.5, §7.6 + Phase 32 legacy path cleanup) | A | T33-01 | [x] |
 | T33-04 | Consolidate `quick-commit`, `task-commit`, and `git-workflows` into `skills/git-workflows/` | B | T33-01, T33-02, T33-03 | [x] |
-| T33-05 | Remove deprecated `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md`; align `git-workflows-runner.md` | B | T33-04 | [ ] |
+| T33-05 | Remove deprecated `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md`; align `git-workflows-runner.md` | B | T33-04 | [x] |
 | T33-06 | Enhance `skills/task-merge/` (`--base`, `--strategy`, phase-PR gate) and update cross-skill refs | B | T33-04 | [ ] |
 | T33-07 | Add branch-name phase inference & conflict-avoidance guardrails across `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status` & personas | C | T33-03, T33-04 | [ ] |
 | T33-08 | Add two-stage closeout (`--stage phase-branch` / `--stage post-merge`) to `skills/sdd-rotate-phase/` & `sdd-snapshot-agent.md` | C | T33-07 | [ ] |
@@ -241,7 +241,7 @@ grep -E "worktree|--no-pr|--base|phase/<NN>" skills/git-workflows/SKILL.md | hea
 
 ### T33-05 — Remove deprecated `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md`; align `git-workflows-runner.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Remove the two consolidated skills and the obsolete `quick-commit-agent.md` persona, align `git-workflows-runner.md`, and verify 20 skills / 15 personas pass CI validation.
 
@@ -272,6 +272,8 @@ find agent_personas -maxdepth 1 -name '*.md' ! -name 'AGENTS.md' | wc -l
 ```
 
 **Gate:** Deprecated directories/persona deleted, 20 skills and 15 personas pass CI validators with zero errors (`EC-33-B2`, `V33-04`).
+
+**Task record:** 2026-12-24 — Deleted `skills/quick-commit/`, `skills/task-commit/`, `agent_personas/quick-commit-agent.md`; aligned `git-workflows-runner.md` & `agent_personas/AGENTS.md` (`20` skills, `15` personas).
 
 ---
 
