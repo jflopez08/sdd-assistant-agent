@@ -55,7 +55,7 @@ task's Validation block pass (Rule C-12).
 | T32-03 | Create `skills/sdd-constitution/` | B | T32-01 | [x] |
 | T32-04 | Create `skills/sdd-requirements/` | B | T32-01 | [x] |
 | T32-05 | Create `skills/sdd-plan/` (absorbs `sdd-plan-next-phase`, ≤ 1,000-line rule) | B | T32-01 | [ ] |
-| T32-08 | Create `skills/sdd-governance/` (`decisions`, `risk-register`, `spec-index`) | B | T32-01 | [ ] |
+| T32-08 | Create `skills/sdd-governance/` (`decisions`, `risk-register`, `spec-index`) | B | T32-01 | [x] |
 | T32-06 | Create `skills/sdd-tasks/` (absorbs `sdd-populate-tasks`, ≤ 1,000-line rule) | B | T32-05 | [ ] |
 | T32-07 | Create `skills/sdd-validation/` (`phase-file-examples/validation.md` schema) | B | T32-05, T32-06 | [ ] |
 | T32-09 | Consolidate `sdd-validate` into `skills/sdd-status/` (cross-doc + progress audit) | C | T32-03, T32-04, T32-05, T32-06, T32-07, T32-08 | [ ] |
@@ -313,7 +313,7 @@ grep -c "^| SPEC-17[0-5] \|^| SPEC-169 " specs/spec-index.md
 
 ### T32-08 — Create `skills/sdd-governance/` (`decisions`, `risk-register`, `spec-index`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Create `skills/sdd-governance/` owning creation, append/update, and validation of the three optional repo-wide governance documents (`specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`).
 
@@ -339,6 +339,8 @@ grep -c "^| SPEC-17[0-5] \|^| SPEC-169 " specs/spec-index.md
 ```
 
 **Gate:** `skills/sdd-governance/` passes `scripts/validate-skill.sh` Checks 1–10 (`EC-32-B3`).
+
+**Task record:** 2026-12-23 — `./scripts/validate-skill.sh skills/sdd-governance` exit 0 (`PASS: sdd-governance`, Checks 1–10, `SKILL.md` 230L, 6 eval cases, TOC anchors & links OK).
 
 ---
 

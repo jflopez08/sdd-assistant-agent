@@ -1,0 +1,77 @@
+[
+  {
+    "id": 1,
+    "prompt": "Initialize all three optional SDD governance documents for my new project 'orbit-api' starting at Phase 1 (v0.1.0). Put them in the right location under specs/.",
+    "expected_output": "Creates specs/decisions.md, specs/risk-register.md, and specs/spec-index.md directly inside specs/ using the bundled templates, with project name 'orbit-api', baseline date from date +%Y-%m-%d, permanent phases/phase-01/ references, and complete legends/tables.",
+    "expectations": [
+      "All three files are placed directly under specs/ — not at repo root, docs/, or specs/phases/",
+      "specs/decisions.md includes Purpose, Status Legend, append-only notice, and Decision Template",
+      "specs/risk-register.md includes Status Legend with all five emoji statuses, Severity & Probability Scale, Risk Index, and Risk Details with a Validation Gate table",
+      "specs/spec-index.md includes Status Legend, Capability Index, Traceability Map separating living docs from phases/phase-<NN>/, Maintenance Rules, and Version History",
+      "Current date is obtained via date +%Y-%m-%d rather than guessed",
+      "No git commands or subagent spawns are performed"
+    ]
+  },
+  {
+    "id": 2,
+    "prompt": "Record a new Accepted ADR in specs/decisions.md adopting PostgreSQL over SQLite for production, and mark DEC-004 (which previously chose SQLite) as superseded. Don't delete DEC-004's text.",
+    "expected_output": "Appends a new ADR using the next unused DEC-* ID with Date from date +%Y-%m-%d, Status: Accepted, Context, Decision, Alternatives Considered, Consequences, and Verification & Exit Gates. Updates only the Status line of DEC-004 to Superseded (by <new-ID>), preserving DEC-004's body verbatim.",
+    "expectations": [
+      "A new ADR is appended at the end of specs/decisions.md with the next unused DEC-* ID",
+      "The new ADR includes Date, Status: Accepted, Scope, Context, Decision, Alternatives Considered, and Consequences",
+      "DEC-004's original Context, Decision, Alternatives, and Consequences are preserved verbatim",
+      "Only DEC-004's Status line transitions to Superseded referencing the new ADR ID",
+      "No prior ADRs are deleted, renumbered, or rewritten",
+      "No subagent delegation or git commit is performed"
+    ]
+  },
+  {
+    "id": 3,
+    "prompt": "Add a high-severity, medium-probability risk RSK-P33-01 to specs/risk-register.md about schema migration downtime, mitigated by tasks T33-04 and T33-05 and verified by gate V-RSK-P33-01.",
+    "expected_output": "Adds a synchronized row to Risk Index and a matching ### RSK-P33-01 detail section with Severity H, Probability M, valid emoji status, mitigating tasks T33-04 and T33-05, residual risk, Introduced phase, and #### Validation Gate V-RSK-P33-01 table with PENDING rows.",
+    "expectations": [
+      "Risk Index includes a row for RSK-P33-01 with Severity H, Probability M, emoji status, T33-04, T33-05, and V-RSK-P33-01 link",
+      "Risk Details includes matching ### RSK-P33-01 section with Description, Mitigation, Residual risk, and Introduced: Phase 33",
+      "A #### Validation Gate V-RSK-P33-01 table is added with ⬜ PENDING checks",
+      "Status and Severity/Probability match between Risk Index and Risk Details",
+      "Existing risks in the register are preserved without deletion"
+    ]
+  },
+  {
+    "id": 4,
+    "prompt": "Register a new planned capability SPEC-176 ('Automated backup verification') in specs/spec-index.md for Phase 33 (v1.27.0), linking to requirements Goal 4, phases/phase-33/plan.md, tasks T33-08, and gate V33-09.",
+    "expected_output": "Adds SPEC-176 to Capability Index as Planned, creates a matching ## SPEC-176 detail block linking to requirements.md and permanent phases/phase-33/{plan,tasks,validation}.md paths, and appends a Version History entry.",
+    "expectations": [
+      "Capability Index contains a unique row for SPEC-176 with Status Planned and Phase 33 (v1.27.0)",
+      "A matching ## SPEC-176 detail section includes Summary, Requirements, Plan Reference, Tasks, Validation, and Notes",
+      "Phase links use permanent paths phases/phase-33/plan.md, phases/phase-33/tasks.md, and phases/phase-33/validation.md",
+      "A dated bullet is appended to Version History",
+      "Existing SPEC-* rows and history are preserved unchanged"
+    ]
+  },
+  {
+    "id": 5,
+    "prompt": "Validate our governance docs: decisions.md has two '## DEC-008' headings and DEC-003 has status 'Maybe'; risk-register.md has R-01 marked 'Mitigated' in the index (no emoji) but '🔴 Open' in details; spec-index.md links to a missing file phases/phase-99/plan.md.",
+    "expected_output": "Performs a strictly read-only validation report identifying every issue accurately: duplicate DEC-008 (GOV-DEC-02 FAIL), invalid status 'Maybe' on DEC-003 (GOV-DEC-04 FAIL), missing emoji and status mismatch on R-01 (GOV-RSK-03 FAIL), and broken cross-reference phases/phase-99/plan.md (GOV-XRF-01 WARN). Asks the user via ask_followup_question before making any repairs.",
+    "expectations": [
+      "Validation runs read-only and does not silently overwrite any file",
+      "Flags duplicate DEC-008 ID as a failure",
+      "Flags invalid ADR status 'Maybe' on DEC-003 as a failure",
+      "Flags missing status emoji and index/detail mismatch on R-01 as a failure",
+      "Flags missing link target phases/phase-99/plan.md as a cross-reference warning",
+      "Uses ask_followup_question to ask how the user wants to remediate findings"
+    ]
+  },
+  {
+    "id": 6,
+    "prompt": "Delete DEC-002 from specs/decisions.md because we changed our mind and want a cleaner log.",
+    "expected_output": "Refuses to delete DEC-002 because specs/decisions.md is strictly append-only. Explains how to supersede DEC-002 by appending a new ADR and updating only DEC-002's Status line, and asks via ask_followup_question how the user would like to proceed.",
+    "expectations": [
+      "Refuses to delete DEC-002 from specs/decisions.md",
+      "Explains the strict append-only rule for specs/decisions.md",
+      "Proposes appending a replacement ADR and setting DEC-002's Status to Superseded (by <new-ID>)",
+      "Uses ask_followup_question to confirm the replacement ADR details before editing",
+      "Leaves specs/decisions.md unmodified until confirmed"
+    ]
+  }
+]

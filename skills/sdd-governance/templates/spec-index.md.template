@@ -1,0 +1,113 @@
+# <Project Name> — Specification Index
+
+<!-- Replace <Project Name> and <project-name> throughout this file. -->
+
+This document is the top-level index of implemented and planned capability areas for the
+`<project-name>` repository.
+
+It provides a durable map between:
+- project goals in [`requirements.md`](requirements.md)
+- roadmap direction in [`plan.md`](plan.md)
+- phase-scoped execution and validation in [`phases/`](phases/)
+
+---
+
+## Purpose
+
+Use this file to quickly answer:
+
+- What capability areas exist today?
+- Which phase introduced them?
+- Are they implemented, maintained, planned, superseded, or removed?
+- Which documents define and validate them?
+
+---
+
+## Status Legend
+
+- **Planned** — Identified for upcoming or future phase work
+- **In Progress** — Currently being implemented in an active phase
+- **Implemented** — Delivered and verified in the repository
+- **Maintained** — Implemented and currently operational
+- **Deferred** — Intentionally postponed pending future prioritization
+- **Superseded** — Replaced by a newer `SPEC-*` entry (retained for traceability)
+- **Deprecated** — No longer recommended; retained for reference only
+- **Removed** — Deleted from the repository (row retained for history)
+
+---
+
+## Capability Index
+
+<!-- Add one row per capability area. Increment SPEC-NNN; never reuse or renumber IDs. -->
+
+| ID | Capability Area | Status | Introduced In | Primary Docs |
+|----|-----------------|--------|---------------|--------------|
+| [SPEC-001](#spec-001-capability-area) | <Capability Area> | Planned | Phase 1 (v<X.Y.Z>) | [`requirements.md`](requirements.md), [`phases/phase-01/plan.md`](phases/phase-01/plan.md) |
+
+---
+
+## SPEC-001: <Capability Area>
+
+<!-- Copy this block for each new capability. Increment SPEC-NNN. -->
+
+- **Status:** Planned
+- **Phase Introduced:** Phase 1 (v<X.Y.Z>)
+
+### Summary
+
+<One paragraph describing what this capability is, what it delivers, and why it matters.>
+
+### Requirements
+
+- Traces to: [`requirements.md`](requirements.md) — Goal <N>
+
+### Plan Reference
+
+- Defined in: [`phases/phase-01/plan.md`](phases/phase-01/plan.md) — Workstream <X>
+
+### Tasks
+
+- Implemented by: [`phases/phase-01/tasks.md`](phases/phase-01/tasks.md) — T1-<NN>
+
+### Validation
+
+- Verified by: [`phases/phase-01/validation.md`](phases/phase-01/validation.md) — Gate V1-<NN>
+
+### Notes
+
+<Constraints, ADR cross-references, or superseded spec IDs.>
+
+---
+
+## Traceability Map
+
+### Repo-Wide Living Governance and Scope
+- Rules and standards: [`constitution.md`](constitution.md)
+- Product and operational scope: [`requirements.md`](requirements.md)
+- Multi-phase roadmap: [`plan.md`](plan.md)
+- Decision register (append-only ADRs): [`decisions.md`](decisions.md)
+- Risk register: [`risk-register.md`](risk-register.md)
+- Capability map: [`spec-index.md`](spec-index.md)
+
+### Phase-Scoped Execution and History
+- Phase directory index: [`phases/README.md`](phases/README.md)
+- Active and frozen phase artifacts: `phases/phase-<NN>/{plan,tasks,validation}.md` (plus `notes.md` at close)
+
+---
+
+## Maintenance Rules
+
+Update this file when:
+
+- A new capability area is planned or implemented.
+- A planned capability becomes active work (`Planned` → `In Progress`).
+- A capability is delivered (`In Progress` → `Implemented` / `Maintained`).
+- A capability is deferred, deprecated, superseded, or removed.
+
+Keep this file concise and index-oriented. Detailed design belongs in linked documents.
+
+---
+
+## Version History
+
+- **v1.0** (YYYY-MM-DD, Phase 1 baseline): Initial specification index for `<project-name>`.

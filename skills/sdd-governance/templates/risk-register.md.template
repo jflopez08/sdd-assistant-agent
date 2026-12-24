@@ -1,0 +1,87 @@
+# <Project Name> — Risk Register
+
+<!-- Replace <Project Name> and Phase metadata throughout this file. -->
+
+**Version:** 1.0 (Phase <N> baseline)
+**Scope:** Phase <N> — <Phase title>
+**Review cycle:** At each phase boundary, or after any release incident.
+
+> Cross-reference: [`plan.md`](plan.md) and [`phases/phase-<NN>/plan.md`](phases/phase-<NN>/plan.md)
+> hold phase-level technical scope. This register tracks risk state, mitigating tasks, and
+> verification gates across phases.
+
+---
+
+## Status Legend
+
+| Status | Meaning |
+|--------|---------|
+| 🟢 Mitigated | Control is in place and verified (`✅ PASS` gate evidence recorded) |
+| 🟡 Monitored | Control exists but requires ongoing observation |
+| 🔵 Accepted | Risk acknowledged; no active mitigation planned |
+| 🔴 Open | No mitigation in place; action required before closeout |
+| ⏸ Deferred | Mitigation intentionally planned for a future phase |
+
+---
+
+## Severity & Probability Scale
+
+| Rating | Severity | Probability |
+|--------|----------|-------------|
+| H | High — core functionality broken or impact visible to users | High — likely within 90 days |
+| M | Medium — degraded experience, recoverable | Medium — possible within 90 days |
+| L | Low — minor friction, no user impact | Low — unlikely within 90 days |
+
+---
+
+## Risk Index
+
+<!--
+Add one row per risk. Use sequential IDs (R-01 / R-001) or phase-scoped IDs (RSK-P<NN>-<XX>)
+matching repo convention. Link each ID to its detail block and each gate to its Validation Gate.
+-->
+
+| ID | Title | Severity | Probability | Status | Mitigating Task(s) | Validation Gate |
+|----|-------|----------|-------------|--------|--------------------|-----------------|
+| [RSK-P<NN>-01](#rsk-pnn-01-first-risk) | <Short risk title> | M | M | 🔴 Open | T<N>-01 | [V-RSK-P<NN>-01](#validation-gate-v-rsk-pnn-01) |
+
+---
+
+## Risk Details
+
+### RSK-P<NN>-01: First Risk
+
+- **Severity:** M | **Probability:** M | **Status:** 🔴 Open
+- **Description:** <What could go wrong? Describe the failure mode clearly.>
+- **Mitigation:** <What control is in place or planned to prevent or reduce this risk?>
+- **Residual risk:** <What risk remains after mitigation?>
+- **Introduced:** Phase <N>
+
+#### Validation Gate V-RSK-P<NN>-01
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| <What to verify> | <Expected outcome or gate ID> | ⬜ PENDING | |
+| <What to verify> | <Expected outcome or gate ID> | ⬜ PENDING | |
+
+---
+
+<!--
+Add additional risk entries following the same pattern (never delete closed/mitigated entries):
+
+### RSK-P<NN>-02: <Risk Title>
+
+- **Severity:** H | **Probability:** L | **Status:** 🟡 Monitored
+- **Description:** ...
+- **Mitigation:** ...
+- **Residual risk:** ...
+- **Introduced:** Phase <N>
+
+#### Validation Gate V-RSK-P<NN>-02
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| ... | ... | ⬜ PENDING | |
+
+---
+-->
