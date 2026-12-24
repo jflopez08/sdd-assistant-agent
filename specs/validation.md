@@ -14,7 +14,7 @@
 
 | Gate | Task | Required | Result | Evidence |
 |------|------|----------|--------|----------|
-| `templates/skills/references/subagent-guide.md*` and `templates/skills/references/companion-skills.md*` are deleted | T31-01 | ✅ Yes | [ ] | `test ! -e templates/skills/references/subagent-guide.md && test ! -e templates/skills/references/subagent-guide.md.doc.md && test ! -e templates/skills/references/companion-skills.md && test ! -e templates/skills/references/companion-skills.md.doc.md` |
+| `templates/skills/references/subagent-guide.md*` and `templates/skills/references/companion-skills.md*` are deleted | T31-01 | ✅ Yes | [x] | `DELETED OK` — all 4 files removed via `rm`; `SKILL*.md` and `SKILL*.md.doc.md` grep clean (`T31-01`) |
 | All remaining files in `templates/skills/` have zero references to `uses_subagents`, `## Subagent Delegation`, `## Companion Skills and Agent Personas`, `subagent-guide.md`, `companion-skills.md`, or `spawn_subagent` | T31-01, T31-02 | ✅ Yes | [ ] | `test -z "$(grep -rn 'uses_subagents\|subagent-guide\|companion-skills\|Companion Skills and Agent Personas\|Subagent Delegation\|spawn_subagent' templates/skills/)"` |
 
 ### Workstream B — Clean All 20 `skills/` Directories (Remove Subagent References, Companion Sections & Files)

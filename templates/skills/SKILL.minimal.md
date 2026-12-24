@@ -1,10 +1,10 @@
 ---
 # FRONTMATTER RULES (Constitution §1.1)
 # - Field order is mandatory: name → description → metadata (author, version,
-#   display_name, short_description, iconName, example_prompts, uses_subagents).
+#   display_name, short_description, iconName, example_prompts).
 # - metadata.author must always be exactly: "Product Excellence Office"
 # - metadata.version must be a quoted three-part semver string, e.g. "1.0.0"
-# - After uses_subagents, you MAY add these optional fields (no others):
+# - After example_prompts, you MAY add these optional fields (no others):
 #     argument-hint: "[hint text]"
 #     user-invocable: true        # default true
 #     disable-model-invocation: false   # default false
@@ -22,7 +22,6 @@ metadata:
     - "<Trigger phrase 1>"
     - "<Trigger phrase 2>"
     - "<Trigger phrase 3>"
-  uses_subagents: false
 ---
 
 <!--
@@ -48,7 +47,6 @@ PORTABILITY CONTRACT
 
 <!--
 Keep this table short. The first row is inherited from the base template and must be kept.
-This variant has no delegation row: a skill that delegates work must use a variant that carries it.
 -->
 
 | Rule | ❌ Never do this |
@@ -68,9 +66,3 @@ switch to the base SKILL.md template and move detail into references/.
 1. <Step 1 — concrete, imperative action.>
 2. <Step 2 — concrete, imperative action.>
 3. <Step 3 — concrete, imperative action.>
-
-<!--
-This skill runs entirely in the main context (uses_subagents: false). This variant carries no
-subagent delegation section. A skill with delegatable work MUST switch to a template variant
-that carries the Subagent Delegation section (SKILL.md, SKILL.core.md, or SKILL.specialized.md).
--->

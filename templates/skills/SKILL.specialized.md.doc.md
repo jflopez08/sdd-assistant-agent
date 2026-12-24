@@ -29,7 +29,6 @@ All placeholders from the base template apply (see `SKILL.md.doc.md`). Variant-s
 | `<Exclusion N>` | Do Not Use When | Similar situations handled elsewhere; name the better skill |
 | `<upstream-skill>` | Routed From table | Name of an upstream skill (no path) |
 | Routed From rows | Routed From table | Why each upstream skill or the user routes here |
-| `<companion-skill-1>` | Companion Skills and Agent Personas section | Names of skills invoked alongside this skill |
 
 ---
 
@@ -42,23 +41,9 @@ into `references/` and link to it.
 
 ### Allowed optional frontmatter fields
 
-After `uses_subagents`, only these optional fields are allowed: `argument-hint: "[hint text]"`,
+After `example_prompts`, only these optional fields are allowed: `argument-hint: "[hint text]"`,
 `user-invocable: true` (default), and `disable-model-invocation: false` (default). No other custom
 fields are allowed without a constitution update.
-
-### `uses_subagents` consistency
-
-- `true`: the author MUST unwrap both pre-written comment blocks (the bold row after the
-  Mandatory Rules table, and the `## Subagent Delegation` section before the companion skills
-  section), replace every placeholder, keep and fill the `### Subagent Usage Patterns` block,
-  and add `references/subagent-guide.md` (`validate-skill.sh` check 8).
-- `false`: delete both pre-written comment blocks entirely, including their comment text, and
-  keep only the line `N/A — this skill runs entirely in the main context.`
-  (`validate-skill.sh` check 9 warns if the literal `spawn_subagent` appears anywhere in the
-  body, comments included).
-
-The template ships with `uses_subagents: false`, the two conditional blocks, and the N/A line
-already in place.
 
 ### `ask_followup_question` is mandatory
 

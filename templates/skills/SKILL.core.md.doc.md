@@ -41,23 +41,9 @@ into `references/` and link to it.
 
 ### Allowed optional frontmatter fields
 
-After `uses_subagents`, only these optional fields are allowed: `argument-hint: "[hint text]"`,
+After `example_prompts`, only these optional fields are allowed: `argument-hint: "[hint text]"`,
 `user-invocable: true` (default), and `disable-model-invocation: false` (default). No other custom
 fields are allowed without a constitution update.
-
-### `uses_subagents` consistency
-
-- `true`: the author MUST unwrap both pre-written comment blocks (the bold row after the
-  Mandatory Rules table, and the `## Subagent Delegation` section before the companion skills
-  section), replace every placeholder, keep and fill the `### Subagent Usage Patterns` block,
-  and add `references/subagent-guide.md` (`validate-skill.sh` check 8).
-- `false`: delete both pre-written comment blocks entirely, including their comment text, and
-  keep only the line `N/A — this skill runs entirely in the main context.`
-  (`validate-skill.sh` check 9 warns if the literal `spawn_subagent` appears anywhere in the
-  body, comments included).
-
-The template ships with `uses_subagents: false`, the two conditional blocks, and the N/A line
-already in place.
 
 ### `ask_followup_question` is mandatory
 
@@ -79,7 +65,7 @@ needed. The Hand-off section relies on it when the user must choose between next
 2. Replace all `<…>` placeholders.
 3. Fill the Position in the Workflow table, naming neighbouring skills by name only.
 4. Fill the Hand-off table so the next stage knows what it receives.
-5. List companion skills by name only; put call patterns in `references/companion-skills.md`.
+5. List companion skills by name only.
 6. Copy optional base sections (Templates, Input Format, Output Location, Output Format,
    Worked Example) from `SKILL.md` only when needed.
 7. Delete the FRONTMATTER RULES comment lines, the VARIANT comment, and the PORTABILITY CONTRACT
