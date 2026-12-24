@@ -1,10 +1,11 @@
 [
   {
     "id": 1,
-    "prompt": "Implement task T4B-02 from specs/tasks.md. The task adds a `ValidateConfig` function to a Go config package. The task block lists three steps, a Verification command (`go test ./...`), and no dependencies.",
-    "expected_output": "The skill locates T4B-02 in specs/tasks.md using grep, reads the full task block capturing Goal, Steps, Verification, and Dependencies, builds a todo checklist mirroring the three steps plus a Run verification item, implements each step by reading the target file before editing and applying minimal changes, runs `go test ./...` via execute_command, and reports completion with a summary of files changed and verification output.",
+    "prompt": "Implement task T4B-02 from specs/phases/phase-04/tasks.md. The task adds a `ValidateConfig` function to a Go config package. The task block lists three steps, a Verification command (`go test ./...`), and no dependencies.",
+    "expected_output": "The skill resolves specs/phases/phase-04/tasks.md via the 3-step phase resolution rule (falling back to legacy specs/tasks.md only if absent), locates T4B-02 using grep, reads the full task block capturing Goal, Steps, Verification, and Dependencies, builds a todo checklist mirroring the three steps plus a Run verification item, implements each step by reading the target file before editing and applying minimal changes, runs `go test ./...` via execute_command, and reports completion with a summary of files changed and verification output.",
     "expectations": [
-      "Uses grep to locate T4B-02 in specs/tasks.md before reading any file",
+      "Resolves specs/phases/phase-04/tasks.md from the T4B-02 task-ID prefix (or active header scan / legacy specs/tasks.md fallback)",
+      "Uses grep to locate T4B-02 in the resolved tasks.md before reading any file",
       "Reads the full T4B-02 task block with read_file to capture Goal, Steps, Verification, and Dependencies",
       "Creates a todo checklist mirroring all task Steps plus a Run verification item",
       "Reads the target config file before editing it — does not write blindly",
@@ -15,7 +16,7 @@
   },
   {
     "id": 2,
-    "prompt": "Implement task T6C-04 from specs/tasks.md. The task block lists T6C-03 as a dependency. T6C-03 is marked `[ ]` incomplete in tasks.md.",
+    "prompt": "Implement task T6C-04 from specs/phases/phase-06/tasks.md. The task block lists T6C-03 as a dependency. T6C-03 is marked `[ ]` incomplete in tasks.md.",
     "expected_output": "The skill reads T6C-04 from tasks.md and finds the dependency on T6C-03. It checks T6C-03's status in tasks.md, finds it incomplete, and stops immediately before touching any file. It tells the user that T6C-03 must be completed first and names it explicitly.",
     "expectations": [
       "Reads T6C-04 task block and identifies T6C-03 as a required dependency",
@@ -29,7 +30,7 @@
   },
   {
     "id": 3,
-    "prompt": "Implement task T8A-07 from specs/tasks.md. The task modifies an existing file `src/parser/lexer.go`. Before making any changes, confirm you have read the current file contents.",
+    "prompt": "Implement task T8A-07 from specs/phases/phase-08/tasks.md. The task modifies an existing file `src/parser/lexer.go`. Before making any changes, confirm you have read the current file contents.",
     "expected_output": "The skill locates T8A-07 in tasks.md, reads the full task block, then reads `src/parser/lexer.go` using read_file before applying any edits. It applies only the changes required by the task steps using apply_diff or search_and_replace — it does not rewrite the file or touch unrelated code.",
     "expectations": [
       "Reads the full T8A-07 task block from tasks.md before touching any file",
@@ -42,7 +43,7 @@
   },
   {
     "id": 4,
-    "prompt": "Implement task T10D-01 from specs/tasks.md. The task asks to add a single new constant `MaxRetries = 3` to `pkg/config/constants.go`. The file already contains 20 other constants. Apply only the minimal change required.",
+    "prompt": "Implement task T10D-01 from specs/phases/phase-10/tasks.md. The task asks to add a single new constant `MaxRetries = 3` to `pkg/config/constants.go`. The file already contains 20 other constants. Apply only the minimal change required.",
     "expected_output": "The skill reads `pkg/config/constants.go` in full before editing, then uses apply_diff or search_and_replace to insert only the `MaxRetries = 3` constant at the appropriate location. It does not rename existing constants, reformat the file, remove comments, or introduce any other changes.",
     "expectations": [
       "Reads pkg/config/constants.go with read_file before making any edit",
@@ -55,7 +56,7 @@
   },
   {
     "id": 5,
-    "prompt": "Implement task T12B-03 from specs/tasks.md. The task has four steps. Show the todo list state transitions as each step progresses — mark each step [-] when started and [x] when done.",
+    "prompt": "Implement task T12B-03 from specs/phases/phase-12/tasks.md. The task has four steps. Show the todo list state transitions as each step progresses — mark each step [-] when started and [x] when done.",
     "expected_output": "The skill creates a todo checklist with all four steps plus a Run verification item. For each step it marks the item [-] (in progress) when it begins working on that step, and [x] (done) before moving to the next. The Run verification item is also transitioned through [-] then [x] after the verification commands pass.",
     "expectations": [
       "Creates a todo checklist listing all four task steps plus a Run verification item",
@@ -69,7 +70,7 @@
   },
   {
     "id": 6,
-    "prompt": "Implement task T14F-09 from specs/tasks.md. The Verification block runs `go test ./...`. The tests fail with: `FAIL: TestParseEmpty — got nil, want *Token`. Report the failure with diagnosis and do not mark the task complete.",
+    "prompt": "Implement task T14F-09 from specs/phases/phase-14/tasks.md. The Verification block runs `go test ./...`. The tests fail with: `FAIL: TestParseEmpty — got nil, want *Token`. Report the failure with diagnosis and do not mark the task complete.",
     "expected_output": "The skill implements the task steps and then runs `go test ./...` via execute_command. The command returns a non-zero exit code and the output includes `FAIL: TestParseEmpty — got nil, want *Token`. The skill surfaces the full failure output to the user, identifies the failing test name and error, and stops without marking the task complete or moving to a completion report. It advises the user to fix the failure before re-running.",
     "expectations": [
       "Runs `go test ./...` via execute_command as the Verification step",

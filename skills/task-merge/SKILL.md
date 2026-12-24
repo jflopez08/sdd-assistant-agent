@@ -39,6 +39,7 @@ rebase (`gh pr merge --rebase`).
 
 - Commands run inside an initialized Git repository with remote `origin` configured.
 - The `gh` CLI is available on `PATH` and authenticated (or manual fallback is used).
+- When reporting the next task ID from `tasks.md`, resolve `specs/phases/phase-<NN>/tasks.md` using the 3-step phase resolution rule in Phase 5 (with legacy root `specs/tasks.md` fallback).
 - Merging defaults to local rebase + `--force-with-lease` + `gh pr merge --rebase`.
 
 ## ⚠️ Mandatory Rules
@@ -227,7 +228,10 @@ Summarise:
   ```
 - Commit(s) landed (run `git log main -n 3 --oneline`)
 - Branch deleted: remote `origin/<branch>` (by `--delete-branch`) and local `<branch>`
-- Suggested next step: next task ID from `tasks.md` (if applicable)
+- Suggested next step: next task ID from `<TASKS_FILE>` (if applicable), resolved via the **3-step phase resolution rule**:
+  1. Explicit `--phase <NN>` or task-ID prefix (`T<N>-XX` → `specs/phases/phase-<NN>/tasks.md`, zero-padded two digits).
+  2. Active status header scan across `specs/phases/phase-*/tasks.md` for `Status: 🔵 Active` or `Status: 🔵 In Progress` (halt and call `ask_followup_question` if > 1 match).
+  3. Legacy fallback to root `specs/tasks.md` (with migration hint pointing to `specs/phases/phase-<NN>/`).
 
 ---
 

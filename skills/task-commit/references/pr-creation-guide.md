@@ -25,8 +25,8 @@ Every PR opened by the `task-commit` pipeline must include:
 | Field | Content |
 |---|---|
 | **Title** | Commit subject line (same string passed to `git commit -m`) |
-| **Task ID** | Reference to the `tasks.md` identifier (e.g. `T16-02`) |
-| **Goal** | One-sentence description copied from the task's **Goal** field |
+| **Task ID** | Reference to the resolved `specs/phases/phase-<NN>/tasks.md` identifier (e.g. `T32-04`; legacy fallback: `specs/tasks.md`) |
+| **Goal** | One-sentence description copied from the task's **Objective** / **Goal** field |
 | **Summary of changes** | Bullet list of files created or modified, with a brief note on each |
 | **Verification status** | Pass/fail result for each command in the task's **Verification** block |
 

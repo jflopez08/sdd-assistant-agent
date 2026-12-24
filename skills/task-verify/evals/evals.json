@@ -2,9 +2,10 @@
   {
     "id": 1,
     "prompt": "Verify task T3A-01 — it's a Go project and I believe all tests pass. Please run the verification block and the full test suite.",
-    "expected_output": "The skill reads the T3A-01 block from tasks.md, extracts the Verification commands, detects go.mod and identifies a Go toolchain, runs the task's Verification commands (each printed before execution), runs go test ./... and go vet ./..., and produces a final report showing ✅ for each command. Ends with 'Verification complete — ready for task-commit.'",
+    "expected_output": "The skill resolves specs/phases/phase-03/tasks.md via the 3-step phase resolution rule (falling back to legacy specs/tasks.md only if absent), reads the T3A-01 block, extracts the Verification commands, detects go.mod and identifies a Go toolchain, runs the task's Verification commands (each printed before execution), runs go test ./... and go vet ./..., and produces a final report showing ✅ for each command. Ends with 'Verification complete — ready for task-commit.'",
     "expectations": [
-      "Reads the T3A-01 task block from tasks.md to extract Verification commands",
+      "Resolves specs/phases/phase-03/tasks.md from the T3A-01 task-ID prefix (or active header scan / legacy specs/tasks.md fallback)",
+      "Reads the T3A-01 task block from the resolved tasks.md to extract Verification commands",
       "Detects go.mod and identifies the Go toolchain",
       "Runs go test ./... and reports the result",
       "Runs go vet ./... or equivalent lint/vet step",
@@ -52,14 +53,15 @@
   },
   {
     "id": 5,
-    "prompt": "Verify task T12-06. The project has both a Go unit test suite and a separate integration test suite that can run independently. Speed this up as much as possible.",
-    "expected_output": "The skill reads the T12-06 task block, runs the task's Verification commands sequentially, then identifies that go test ./... (unit) and the integration test suite are independent. It spawns them as parallel subagents so both run concurrently. It collects all results before reporting; if either subagent returns a non-zero exit code it fails-fast. The final report shows ✅ / ❌ per suite.",
+    "prompt": "Verify task T12-06. The project has both a Go unit test suite and a separate integration test suite that can run independently. Report each suite's status accurately.",
+    "expected_output": "The skill resolves specs/phases/phase-12/tasks.md via the 3-step phase resolution rule, reads the T12-06 task block, runs the task's Verification commands sequentially, then identifies that go test ./... (unit) and the integration test suite are independent. It runs each detected suite inline in the active context without spawning subagents, records exact commands, exit codes, and output summaries for every suite, applies the collect-all or fail-fast policy consistently, and reports ✅ / ❌ per suite individually (marking any skipped or unrun suite as NOT RUN or CANCELLED rather than PASS).",
     "expectations": [
-      "Reads the T12-06 task block and runs its Verification commands",
+      "Resolves specs/phases/phase-12/tasks.md from the T12-06 task-ID prefix (with active header scan / legacy fallback if needed)",
+      "Reads the T12-06 task block and runs its Verification commands sequentially",
       "Identifies that the unit and integration test suites are independent",
-      "Spawns parallel subagents for the independent test suites",
-      "Collects results from all subagents before producing the final report",
-      "Fails fast if any subagent returns a non-zero exit code",
+      "Executes both test suites inline in the active context without spawning subagents",
+      "Records exact command, exit code, and output summary for each suite",
+      "Applies fail-fast or collect-all policy clearly and never treats NOT_RUN or CANCELLED as PASS",
       "Final report shows a result for each test suite individually"
     ]
   },

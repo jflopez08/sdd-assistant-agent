@@ -6,7 +6,7 @@ All fields are required when opening a PR for a completed task.
 -->
 
 **Task ID:** `<TASK-ID>`
-**Goal:** `<One-sentence task goal from tasks.md>`
+**Goal:** `<One-sentence task objective/goal from specs/phases/phase-<NN>/tasks.md (or legacy specs/tasks.md)>`
 
 ## Summary of Changes
 

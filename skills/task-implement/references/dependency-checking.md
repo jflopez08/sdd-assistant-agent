@@ -37,10 +37,11 @@ immediately after the workstream declaration:
 | `**Depends on:** T17-01, T17-02, T17-03` | Multiple predecessor task IDs (comma-separated) |
 | `**Depends on:** T17-01 – T17-17` | Range shorthand — every task from T17-01 through T17-17 |
 
-Extract the raw dependency list with:
+Extract the raw dependency list from the resolved `<TASKS_FILE>` (e.g.
+`specs/phases/phase-<NN>/tasks.md`, resolved via the 3-step phase resolution rule in `SKILL.md`):
 
 ```bash
-grep -A3 "### <TASK-ID>" docs/tasks.md | grep "Depends on"
+grep -A3 "### <TASK-ID>" "<TASKS_FILE>" | grep -E "Depends on|Dependencies"
 ```
 
 A value of `—` (em-dash) means no dependencies; skip the rest of this guide and proceed directly
@@ -61,10 +62,10 @@ The summary table at the top of `tasks.md` has a `Status` column:
 | T17-02 | Create `task-implement/references/dependency-checking.md`  | B | — | [ ] |
 ```
 
-Locate the relevant row with `grep`:
+Locate the relevant row with `grep` in `<TASKS_FILE>` (e.g. `specs/phases/phase-<NN>/tasks.md`):
 
 ```bash
-grep "^| <TASK-ID>" docs/tasks.md
+grep "^| <TASK-ID>" "<TASKS_FILE>"
 ```
 
 ### Step 2 — Read the status marker
@@ -81,7 +82,7 @@ For a definitive answer, locate the task's detail block and check for any comple
 the heading:
 
 ```bash
-grep -A2 "### <TASK-ID>" docs/tasks.md
+grep -A2 "### <TASK-ID>" "<TASKS_FILE>"
 ```
 
 If the status table shows `[x]` and the task heading block has no outstanding checklist items,
@@ -96,7 +97,7 @@ A predecessor is **blocking** when its status marker is `[ ]` (pending) or `[-]`
 Quick detection command (returns non-empty output when the task is NOT yet complete):
 
 ```bash
-grep "^| <TASK-ID>" docs/tasks.md | grep -v "\[x\]"
+grep "^| <TASK-ID>" "<TASKS_FILE>" | grep -v "\[x\]"
 ```
 
 If this command returns output, the predecessor is incomplete and the current task **must not
@@ -106,7 +107,7 @@ proceed**.
 
 ```bash
 # Check whether T17-01 is complete before running T17-14
-grep "^| T17-01" docs/tasks.md | grep -v "\[x\]"
+grep "^| T17-01" specs/phases/phase-17/tasks.md | grep -v "\[x\]"
 # Empty output → T17-01 is complete; safe to proceed
 # Non-empty output → T17-01 is still pending or in progress; must stop
 ```

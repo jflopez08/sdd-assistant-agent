@@ -26,21 +26,21 @@ Question: `Commit the task I just finished`
 
 Normal response:
 > ```
-> Branch: feature/t28-10
-> Files:  12 new README.md files (all within scope — staging all)
+> Branch: feature/t32-03
+> Files:  6 new files under skills/sdd-constitution/ (all within scope — staging all)
 >
 > Proposed commit message:
->   docs(skills): create README.md for 12 skills missing one
+>   feat(skills): add sdd-constitution skill for phase 32
 >
->   Add README.md to quick-commit, release-prepare, release-publish,
->   sdd-plan-next-phase, sdd-populate-tasks, sdd-rotate-phase, sdd-status,
->   sdd-validate, task-commit, task-implement, task-merge, task-verify.
->   Refs T28-10
+>   Add SKILL.md, README.md, references/, template, and evals for
+>   sdd-constitution (part of the 8-skill SDD lifecycle alongside sdd-requirements,
+>   sdd-plan, sdd-tasks, sdd-validation, sdd-governance, sdd-status, sdd-rotate-phase).
+>   Refs T32-03
 >
 > Committed: a3f2c1d
-> Pushed:    origin/feature/t28-10
+> Pushed:    origin/feature/t32-03
 > PR:        https://github.ibm.com/jfls/sdd-workflower-agent/pull/47
-> Next task: T28-11
+> Next task: T32-04
 > ```
 
 ## Workflow structure
