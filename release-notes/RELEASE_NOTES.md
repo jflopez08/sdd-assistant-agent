@@ -1,21 +1,38 @@
-## [v1.26.0] - 2026-12-23
+## [v1.27.0] - 2026-12-24
 
 ### Added
-- **`specs/decisions.md` (`DEC-P32-01`–`DEC-P32-06`)** — accepted ADRs adopting the 8-skill SDD lifecycle and deprecation of 4 legacy skills (`DEC-P32-01`), permanent `specs/phases/phase-<NN>/` freeze-in-place layout and 3-step phase resolution (`DEC-P32-02`), `phase-file-examples/` canonical formatting standard (`DEC-P32-03`), mandatory ≤ 1,000-line ceiling on Phase 32+ `plan.md` and `tasks.md` (`DEC-P32-04`), SDD spec subagent persona architecture (`DEC-P32-05`), and `MINOR` release `v1.26.0` with `--clean` upgrade guidance (`DEC-P32-06`) (`T32-01`).
-- **6 new subagent-free SDD skills (`skills/sdd-*`)** — added `sdd-constitution` (owns `specs/constitution.md`), `sdd-requirements` (owns `specs/requirements.md`), `sdd-plan` (owns living `specs/plan.md` roadmap and `specs/phases/phase-<NN>/plan.md`, absorbing `sdd-plan-next-phase` with the ≤ 1,000-line rule), `sdd-tasks` (owns `specs/phases/phase-<NN>/tasks.md`, absorbing `sdd-populate-tasks` with topological ordering, cycle detection, and the ≤ 1,000-line rule), `sdd-validation` (owns `specs/phases/phase-<NN>/validation.md` with `V<NN>-*` ↔ `EC-<NN>-*` ↔ `T<N>-*` gate mapping), and `sdd-governance` (owns `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index.md`); all pass `scripts/validate-skill.sh` Checks 1–10 (`T32-03`–`T32-08`).
-- **3 new SDD spec custom-agent personas (`agent_personas/`)** — added `sdd-spec-author.md` (living specs), `sdd-phase-planner.md` (bounded `specs/phases/phase-<NN>/` authoring enforcing ≤ 1,000 lines), and `sdd-spec-validator.md` (read-only cross-doc and line-limit audits), bringing the bundle to 16 validated custom-agent personas (`scripts/ci-validate-personas.sh`) (`T32-02`).
-- **CI ≤ 1,000-line phase-spec check (`scripts/ci-lint.sh` Pass 3)** — enforces `wc -l <= 1000` on `specs/phases/phase-<NN>/{plan,tasks}.md` for all phases `NN >= 32` while leaving frozen phases `phase-01`–`phase-31` immutable (`T32-14`).
-- **`specs/phases/phase-32/`** — first permanent freeze-in-place phase directory (`plan.md`, `tasks.md`, `validation.md`) formatted after `phase-file-examples/` (`T32-01`–`T32-16`).
+- **`specs/decisions.md` (`DEC-P33-01`–`DEC-P33-06`)** — accepted ADRs adopting branch-per-phase execution with configurable `--base <branch>` and `--strategy rebase|squash|merge` (`DEC-P33-01`), Step 1.5 branch-name phase inference and two-stage `sdd-rotate-phase` closeout (`DEC-P33-02`), six conflict-avoidance guardrails with `git worktree` recipes (`DEC-P33-03`), consolidation of `rules/01-critical.md`–`04-documentation.md` into single `rules/sdd-rules.md` (`DEC-P33-04`), unification of `quick-commit`, `task-commit`, and `git-workflows` into `skills/git-workflows/` (`DEC-P33-05`), and `MINOR` release `v1.27.0` with `--clean` upgrade guidance (`DEC-P33-06`).
+- **Branch-per-phase workflow (`SPEC-176`)** — work on `phase/<NN>-<slug>` or `feature/phase-<NN>` branches (alongside per-task `feature/<task-id-lowercase>`) with `--no-pr` intermediate commits, configurable `--base <branch>`, `--strategy rebase|squash|merge`, and a phase-completion PR gate across `skills/git-workflows/` and `skills/task-merge/`.
+- **Branch-name phase inference & two-stage `sdd-rotate-phase` (`SPEC-178`)** — Step 1.5 infers the active phase from the current branch via `^(feature/)?phase[-/]?0*([0-9]+)`, and `sdd-rotate-phase` / `sdd-snapshot-agent.md` support `--stage phase-branch|post-merge|full` so branch-side freezing and post-merge living-doc updates stay conflict-free.
+- **Six conflict-avoidance guardrails & `git worktree` recipes (`SPEC-177`)** — covers disjoint ownership, phase-scoped IDs, shared-root-file deferral, periodic base sync, `merge`/`squash` for divergent phase PRs, and `git worktree` isolation across SDD lifecycle skills, `skills/git-workflows/references/branching.md`, and personas.
 
 ### Changed
-- **Upgrade Note (`RSK-P32-01`) — upgrading from `v1.25.0`:** reinstall with `install.sh --clean` (macOS/Linux) or `install.ps1 -Clean` (Windows), or manually remove `~/.bob/skills/{sdd-docs,sdd-plan-next-phase,sdd-populate-tasks,sdd-validate}`, to avoid stale skill matches alongside the new 8-skill SDD lifecycle (`T32-13`, `T32-17`).
-- **Consolidated `skills/sdd-status/` (absorbs `sdd-validate`)** — refactored as a read-only-by-default cross-document integrity auditor and progress reporter across all 5 core specs, governance docs, and the ≤ 1,000-line ceiling, with opt-in gated `--sync` checkpointing and refreshed subagent-free `evals/evals.json` (`T32-09`).
-- **Freeze-in-place `skills/sdd-rotate-phase/`** — replaced copy-and-wipe and root `plan.md` trimming with in-place `Status: 🔵 Active` → `Status: 🔒 Frozen` metadata transitions, 7-section `notes.md` generation matching `phase-file-examples/notes.md`, roadmap/`README.md`/`CHANGELOG.md` updates, optional `phase-<NN+1>/` scaffolding, and refreshed subagent-free `evals/evals.json` (`T32-10`).
-- **Permanent `specs/phases/phase-<NN>/` layout & deterministic 3-step phase resolution** — updated `task-implement`, `task-verify`, `task-commit`, `task-merge`, `sdd-status-analyzer.md`, and `sdd-snapshot-agent.md` to resolve active tasks via (1) explicit `--phase <NN>` or task-ID prefix `T<N>-XX`, (2) active status header scan under `specs/phases/phase-*/`, and (3) legacy root `specs/tasks.md` fallback with migration hint (`DEC-P32-02`); refreshed eval fixtures in `task-verify` and `task-implement` (`T32-02`, `T32-12`).
-- **`modes/sdd-workflower.yaml` & installers** — updated the custom mode to orchestrate the 8-skill SDD lifecycle, register all 16 personas, and use permanent `specs/phases/phase-<NN>/` paths; verified `install.sh` and `install.ps1` `--clean` orphan reporting for the 4 retired skills (`T32-13`).
-- **Governance & documentation refresh** — updated `specs/constitution.md` (v1.17: §2.6 permanent layout and ≤ 1,000-line rule, §2.2 dependency diagram, §7.5 22-skill list), `AGENTS.md`, scoped `AGENTS.md` files, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `specs/spec-index.md` (`SPEC-169`–`SPEC-175` promoted to `Implemented`; retired legacy SDD specs marked `Superseded`), and `specs/risk-register.md` (`RSK-P32-01`–`RSK-P32-06` mitigated) (`T32-14`, `T32-16`).
-- **`VERSION` & `skills/*/SKILL.md`** — bumped `VERSION` to `1.26.0` and synchronized `metadata.version: "1.26.0"` across all 22 `skills/*/SKILL.md` files via `scripts/sync-skill-versions.sh` (`T32-17`).
+- **Upgrade Guide (REQUIRED action when upgrading from `v1.26.0`):** run the installer with `--clean` (macOS/Linux) or `-Clean` (Windows) to remove all 7 retired artifacts and prevent stale rules, skills, or personas from shadowing the new consolidated layout:
+  ```bash
+  # macOS / Linux
+  ./install.sh --clean
+  ```
+  ```powershell
+  # Windows (PowerShell)
+  .\install.ps1 -Clean
+  ```
+  **Retired artifacts removed by `--clean` / `-Clean` (7 total):**
+  - Rules (4): `~/.bob/rules/01-critical.md`, `02-code-style.md`, `03-testing.md`, `04-documentation.md` → replaced by `~/.bob/rules/sdd-rules.md`
+  - Skills (2): `~/.bob/skills/quick-commit/`, `~/.bob/skills/task-commit/` → replaced by `~/.bob/skills/git-workflows/`
+  - Persona (1): `~/.bob/agents/quick-commit-agent.md` → replaced by `~/.bob/agents/git-workflows-runner.md`
+  - Note: on Windows, paths live under `%USERPROFILE%\.bob\`. Upgrades from `v1.25.0` or earlier also remove the 4 Phase 32 retired skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`).
+- **Single consolidated `rules/sdd-rules.md` (`SPEC-179`)** — consolidates all 91 rules (`C-00`–`C-19`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-23`) into one file with intra-file precedence (`C-00` Critical Rules highest), amending `specs/constitution.md` §2.5.
+- **Unified `skills/git-workflows/` (`SPEC-180`)** — absorbs `task-commit` and `quick-commit` into one subagent-free skill (Workflow 1: tracked task/phase commits & PRs; Workflow 2: ad-hoc commits), adds `scripts/validate_commit.py` and commit/PR templates, and refreshes `agent_personas/git-workflows-runner.md` (**20 skills**, **15 personas**).
+- **Enhanced `skills/task-merge/`** — adds `--base <branch>`, `--strategy rebase|squash|merge`, and phase-PR gate enforcement against `specs/phases/phase-<NN>/validation.md`.
+- **`modes/sdd-workflower.yaml`, installers & docs (`SPEC-181`)** — updated custom mode, `install.sh` / `install.ps1` cleanup logic, `specs/constitution.md` (v1.18), `AGENTS.md` files, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `specs/spec-index.md`, and `specs/risk-register.md`.
+- **`VERSION` & `skills/*/SKILL.md`** — bumped `VERSION` to `1.27.0` and synchronized `metadata.version: "1.27.0"` across all 20 `skills/*/SKILL.md` files via `scripts/sync-skill-versions.sh`.
 
 ### Removed
-- **4 legacy SDD skills** — removed `skills/sdd-docs/`, `skills/sdd-plan-next-phase/`, `skills/sdd-populate-tasks/`, and `skills/sdd-validate/` (replaced by the 8-skill SDD lifecycle; net bundle count: 22 skills) (`T32-11`).
-- **Legacy root phase stubs & trimming guide** — retired root `specs/tasks.md` and `specs/validation.md` in favor of permanent `specs/phases/phase-<NN>/` paths, and removed obsolete `skills/sdd-rotate-phase/references/plan-md-trimming-guide.md` (`T32-10`, `T32-14`).
+- **4 numbered rule files** — removed `rules/01-critical.md`, `rules/02-code-style.md`, `rules/03-testing.md`, and `rules/04-documentation.md` (replaced by `rules/sdd-rules.md`).
+- **2 retired git skills & 1 retired persona** — removed `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md` (replaced by `skills/git-workflows/` and `agent_personas/git-workflows-runner.md`).
+- **Legacy `skills/git-workflows/reference/` directory** — replaced by canonical `skills/git-workflows/references/`.
+
+### Fixed
+- **Step 1.5 phase-branch regex slash separator** — updated phase-branch inference across 23 files to allow slash separators (`^(feature/)?phase[-/]?0*([0-9]+)`).
+- **Phase 32 installer carryover fixes (`SPEC-181`)** — `install.sh` now creates Python validation venvs with `--system-site-packages` and verifies `import yaml`; `install.ps1` invokes `$py.Source` instead of `$pyExe`.
+- **Constitution legacy-path cleanups** — corrected `agents/` → `agent_personas/` in `specs/constitution.md` §1.4 and removed stale root `specs/tasks.md` reference in §2.5.

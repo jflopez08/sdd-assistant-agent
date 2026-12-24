@@ -872,14 +872,14 @@
 - **Severity:** M | **Probability:** H | **Status:** 🟢 Mitigated
 - **Description:** Users upgrading from `v1.26.0` to `v1.27.0` without `--clean` / `-Clean` retain the 4 retired numbered rule files (`01-critical.md`, `02-code-style.md`, `03-testing.md`, `04-documentation.md`) alongside the new consolidated `rules/sdd-rules.md`, risking duplicate or conflicting rule instructions in Bob.
 - **Mitigation:** `T33-09` updates `install.sh --clean` and `install.ps1 -Clean` to detect and remove the 4 retired numbered rule files with replacement hints; `T33-11` verifies `--clean --dry-run` against a seeded stale install; `T33-13` documents `--clean` / `-Clean` reinstall and manual removal in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` (`DEC-P33-04`, `DEC-P33-06`).
-- **Residual risk:** Low; `install.sh` / `install.ps1` `--clean`/`-Clean` and dry-run detection verified (`V33-08`, `V33-11`). Release-notes guidance (`V33-14`) completes in `T33-13`.
+- **Residual risk:** Low; `install.sh` / `install.ps1` `--clean`/`-Clean`, dry-run detection (`V33-08`, `V33-11`), and release-notes upgrade guide (`T33-13`, `validate-changelog.sh` OK) verified. Formal `V33-14` sign-off occurs in `T33-14`.
 - **Introduced:** Phase 33
 
 #### Validation Gate V-RSK-P33-01
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `install.sh --clean --dry-run` flags all 4 retired numbered rule files and release notes document `--clean` upgrade guidance | `V33-08`, `V33-11`, and `V33-14` pass | ✅ PASS (2026-12-24) | `V33-08` (`T33-09`, `9f14f89`: `install.sh` `bash -n` OK, `install.ps1` `-Clean` parity) and `V33-11` (`T33-11`, `a4fc755`: `--clean --dry-run` flagged 7/7 retired artifacts incl. 4 numbered rules). `V33-14`: ⬜ PENDING (`T33-13`). |
+| `install.sh --clean --dry-run` flags all 4 retired numbered rule files and release notes document `--clean` upgrade guidance | `V33-08`, `V33-11`, and `V33-14` pass | ✅ PASS (2026-12-24) | `V33-08` (`T33-09`, `9f14f89`: `install.sh` `bash -n` OK, `install.ps1` `-Clean` parity), `V33-11` (`T33-11`, `a4fc755`: `--clean --dry-run` flagged 7/7 retired artifacts incl. 4 numbered rules), and `T33-13` (`CHANGELOG.md` `[v1.27.0]` & `RELEASE_NOTES.md` `--clean` Upgrade Guide pass `validate-changelog.sh`). |
 
 ---
 
@@ -888,14 +888,14 @@
 - **Severity:** M | **Probability:** H | **Status:** 🟢 Mitigated
 - **Description:** Users upgrading from `v1.26.0` to `v1.27.0` without `--clean` / `-Clean` retain the retired `quick-commit` and `task-commit` skill directories and `quick-commit-agent.md` persona alongside unified `skills/git-workflows/`, creating overlapping trigger phrases and outdated delegation surfaces.
 - **Mitigation:** `T33-09` updates `install.sh --clean` and `install.ps1 -Clean` to detect and remove `quick-commit`, `task-commit`, and `quick-commit-agent.md` with replacement hints; `T33-11` verifies seeded `--clean --dry-run`; `T33-13` documents upgrade cleanup in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` (`DEC-P33-05`, `DEC-P33-06`).
-- **Residual risk:** Low; `install.sh` / `install.ps1` `--clean`/`-Clean` and dry-run detection verified (`V33-08`, `V33-11`). Release-notes guidance (`V33-14`) completes in `T33-13`.
+- **Residual risk:** Low; `install.sh` / `install.ps1` `--clean`/`-Clean`, dry-run detection (`V33-08`, `V33-11`), and release-notes upgrade guide (`T33-13`, `validate-changelog.sh` OK) verified. Formal `V33-14` sign-off occurs in `T33-14`.
 - **Introduced:** Phase 33
 
 #### Validation Gate V-RSK-P33-02
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `install.sh --clean --dry-run` flags `quick-commit`, `task-commit`, and `quick-commit-agent.md` and release notes document `--clean` upgrade guidance | `V33-08`, `V33-11`, and `V33-14` pass | ✅ PASS (2026-12-24) | `V33-08` (`T33-09`, `9f14f89`: `install.sh` `bash -n` OK, `install.ps1` `-Clean` parity) and `V33-11` (`T33-11`, `a4fc755`: `--clean --dry-run` flagged 7/7 retired artifacts incl. `quick-commit`, `task-commit`, `quick-commit-agent.md`). `V33-14`: ⬜ PENDING (`T33-13`). |
+| `install.sh --clean --dry-run` flags `quick-commit`, `task-commit`, and `quick-commit-agent.md` and release notes document `--clean` upgrade guidance | `V33-08`, `V33-11`, and `V33-14` pass | ✅ PASS (2026-12-24) | `V33-08` (`T33-09`, `9f14f89`: `install.sh` `bash -n` OK, `install.ps1` `-Clean` parity), `V33-11` (`T33-11`, `a4fc755`: `--clean --dry-run` flagged 7/7 retired artifacts incl. `quick-commit`, `task-commit`, `quick-commit-agent.md`), and `T33-13` (`CHANGELOG.md` `[v1.27.0]` & `RELEASE_NOTES.md` `--clean` Upgrade Guide pass `validate-changelog.sh`). |
 
 ---
 

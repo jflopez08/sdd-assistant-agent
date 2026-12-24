@@ -4296,5 +4296,5 @@ Publish Phase 33 as **`v1.27.0` (`1.26.0` → `1.27.0`, `MINOR` bump)** with exp
 
 - [x] Decision recorded in specs/decisions.md (T33-01)
 - [x] `install.sh` and `install.ps1` `--clean` / `-Clean` handling verified for all 7 retired artifacts + Phase 32 fixes (T33-09, T33-11)
-- [ ] `VERSION` set to `1.27.0`, 20 skills synced, and `CHANGELOG.md` / `RELEASE_NOTES.md` validated (T33-13)
+- [x] `VERSION` set to `1.27.0`, 20 skills synced, and `CHANGELOG.md` / `RELEASE_NOTES.md` validated (T33-13)
 - [ ] Tag `v1.27.0` and GitHub release published (T33-14)

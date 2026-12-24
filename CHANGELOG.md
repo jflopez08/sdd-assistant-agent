@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.27.0] - 2026-12-24
+
+### Added
+- **`specs/decisions.md` (`DEC-P33-01`–`DEC-P33-06`)** — accepted ADRs adopting branch-per-phase execution with configurable `--base <branch>` and `--strategy rebase|squash|merge` (`DEC-P33-01`), Step 1.5 branch-name phase inference and two-stage `sdd-rotate-phase` closeout (`DEC-P33-02`), six conflict-avoidance guardrails with `git worktree` recipes (`DEC-P33-03`), consolidation of `rules/01-critical.md`–`04-documentation.md` into single `rules/sdd-rules.md` (`DEC-P33-04`), unification of `quick-commit`, `task-commit`, and `git-workflows` into `skills/git-workflows/` (`DEC-P33-05`), and `MINOR` release `v1.27.0` with `--clean` upgrade guidance (`DEC-P33-06`) (`T33-01`).
+- **Branch-per-phase workflow (`SPEC-176`)** — supports `phase/<NN>-<slug>` and `feature/phase-<NN>` branches alongside per-task `feature/<task-id-lowercase>` branches, adding `--no-pr` intermediate commits, configurable `--base <branch>`, `--strategy rebase|squash|merge`, and a phase-completion PR gate across `skills/git-workflows/` and `skills/task-merge/` (`T33-04`, `T33-06`).
+- **Branch-name phase inference & two-stage closeout (`SPEC-178`)** — added Step 1.5 branch-name inference using regex `^(feature/)?phase[-/]?0*([0-9]+)` and extended `skills/sdd-rotate-phase/` and `agent_personas/sdd-snapshot-agent.md` with `--stage phase-branch|post-merge|full` two-stage phase rotation (`T33-07`, `T33-08`).
+- **Six conflict-avoidance guardrails & `git worktree` recipes (`SPEC-177`)** — documented disjoint ownership, phase-scoped IDs, shared-root-file deferral, periodic base sync, `merge`/`squash` for divergent phase PRs, and `git worktree` isolation across SDD lifecycle skills, `skills/git-workflows/references/branching.md`, and personas (`T33-04`, `T33-07`).
+
+### Changed
+- **Upgrade Guide (`RSK-P33-01`, `RSK-P33-02`) — upgrading from `v1.26.0`:** reinstall with `install.sh --clean` (macOS/Linux) or `install.ps1 -Clean` (Windows) to automatically remove all 7 retired artifacts (or remove them manually):
+  - Retired rules (4): `~/.bob/rules/{01-critical.md,02-code-style.md,03-testing.md,04-documentation.md}` (replaced by `~/.bob/rules/sdd-rules.md`)
+  - Retired skills (2): `~/.bob/skills/{quick-commit,task-commit}` (replaced by `~/.bob/skills/git-workflows/`)
+  - Retired persona (1): `~/.bob/agents/quick-commit-agent.md` (replaced by `~/.bob/agents/git-workflows-runner.md`)
+  - On Windows, replace `~/.bob/` with `%USERPROFILE%\.bob\`. Users upgrading from `v1.25.0` or earlier should also let `--clean` / `-Clean` remove the 4 Phase 32 retired skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`).
+- **Consolidated single `rules/sdd-rules.md` (`SPEC-179`)** — merged all 91 rules (`C-00`–`C-19`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-23`) into a single `rules/sdd-rules.md` file with intra-file precedence (`C-00`), amending `specs/constitution.md` §2.5 and updating `rules/AGENTS.md` (`T33-02`, `T33-03`).
+- **Unified `skills/git-workflows/` (`SPEC-180`)** — absorbed `quick-commit` and `task-commit` into a single subagent-free `skills/git-workflows/` skill (Workflow 1: tracked task/phase commits & PRs; Workflow 2: ad-hoc commits), added `scripts/validate_commit.py` and `templates/{commit-message,pr-body}.md`, consolidated `references/`, and updated `agent_personas/git-workflows-runner.md` (bundle totals: **20 skills**, **15 personas**) (`T33-04`, `T33-05`).
+- **Enhanced `skills/task-merge/`** — added `--base <branch>`, `--strategy rebase|squash|merge`, and phase-PR gate enforcement aligned with `specs/phases/phase-<NN>/validation.md` (`T33-06`).
+- **`modes/sdd-workflower.yaml` & installers (`SPEC-181`)** — updated the custom mode for single `rules/sdd-rules.md`, 20 skills, and 15 personas; updated `install.sh --clean` and `install.ps1 -Clean` to detect and remove all 7 Phase 33 retired artifacts with replacement guidance (`T33-09`).
+- **Governance & documentation refresh** — amended `specs/constitution.md` to v1.18 (§1.3, §1.4, §2.2, §2.5, §2.6, §6.3, §7.5, §7.6), refreshed `AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `rules/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `specs/spec-index.md` (`SPEC-176`–`SPEC-181` promoted to `Implemented`; superseded specs marked), and `specs/risk-register.md` (`RSK-P33-01`–`RSK-P33-06` mitigated) (`T33-03`, `T33-10`, `T33-11`).
+- **`VERSION` & `skills/*/SKILL.md`** — bumped `VERSION` to `1.27.0` and synchronized `metadata.version: "1.27.0"` across all 20 `skills/*/SKILL.md` files via `scripts/sync-skill-versions.sh` (`T33-13`).
+
+### Removed
+- **4 numbered rule files** — removed `rules/01-critical.md`, `rules/02-code-style.md`, `rules/03-testing.md`, and `rules/04-documentation.md` (consolidated into `rules/sdd-rules.md`) (`T33-02`).
+- **2 retired git skills & 1 retired persona** — removed `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md` (consolidated into `skills/git-workflows/` and `agent_personas/git-workflows-runner.md`; net bundle: 20 skills, 15 personas) (`T33-05`).
+- **Legacy `skills/git-workflows/reference/` directory** — replaced by canonical `skills/git-workflows/references/` during unification (`T33-04`).
+
+### Fixed
+- **Step 1.5 phase-branch regex slash separator** — fixed phase-branch inference regex across 23 files to allow slash separators (`^(feature/)?phase[-/]?0*([0-9]+)`) (`d391e76`).
+- **Phase 32 installer carryover fixes (`SPEC-181`)** — ensured `install.sh` creates Python validation venvs with `--system-site-packages` and verifies `import yaml`; fixed `install.ps1` to invoke `$py.Source` rather than `$pyExe` (`T33-09`).
+- **Constitution legacy-path cleanups** — fixed legacy `agents/` → `agent_personas/` in `specs/constitution.md` §1.4 and removed stale root `specs/tasks.md` reference in §2.5 (`T33-03`).
+
+---
+
 ## [v1.26.0] - 2026-12-23
 
 ### Added
