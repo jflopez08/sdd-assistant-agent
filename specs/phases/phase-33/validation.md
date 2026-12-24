@@ -2,7 +2,7 @@
 
 **Phase:** 33 — Branch-per-Phase Workflow, Conflict-Avoidance Guardrails, Single `rules/sdd-rules.md`, Unified `git-workflows` Skill & Release 1.27.0
 
-**Status:** 🔵 Active — 12 of 15 gates passed (12 pre-tag passed, 3 release pending)
+**Status:** 🔒 Frozen — 15 of 15 gates passed (12 pre-tag passed, 3 release passed)
 
 ---
 
@@ -63,9 +63,9 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
-| V33-13 | `VERSION` is `1.27.0` and all 20 `skills/*/SKILL.md` `metadata.version` values equal `"1.27.0"` | `cat VERSION`; `grep -h "  version:" skills/*/SKILL.md \| sort \| uniq -c` (`20   version: "1.27.0"`) | ⬜ PENDING | T33-13, T33-14 | EC-33-F1 |
-| V33-14 | Release notes validate cleanly and `CHANGELOG.md` contains `[v1.27.0]` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.27.0\]" CHANGELOG.md` (`1`) | ⬜ PENDING | T33-13, T33-14 | EC-33-F2 |
-| V33-15 | Tag `v1.27.0` and GitHub release published; Phase 33 frozen in place with 7-section `specs/phases/phase-33/notes.md` | `git tag -l v1.27.0`; `test -s specs/phases/phase-33/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-33/plan.md specs/phases/phase-33/tasks.md specs/phases/phase-33/validation.md` | ⬜ PENDING | T33-14 | EC-33-F3 |
+| V33-13 | `VERSION` is `1.27.0` and all 20 `skills/*/SKILL.md` `metadata.version` values equal `"1.27.0"` | `cat VERSION`; `grep -h "  version:" skills/*/SKILL.md \| sort \| uniq -c` (`20   version: "1.27.0"`) | ✅ PASS (2026-12-24) | T33-13, T33-14 | EC-33-F1 |
+| V33-14 | Release notes validate cleanly and `CHANGELOG.md` contains `[v1.27.0]` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.27.0\]" CHANGELOG.md` (`1`) | ✅ PASS (2026-12-24) | T33-13, T33-14 | EC-33-F2 |
+| V33-15 | Tag `v1.27.0` and GitHub release published; Phase 33 frozen in place with 7-section `specs/phases/phase-33/notes.md` | `git tag -l v1.27.0`; `test -s specs/phases/phase-33/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-33/plan.md specs/phases/phase-33/tasks.md specs/phases/phase-33/validation.md` | ✅ PASS (2026-12-24) | T33-14 | EC-33-F3 |
 
 ---
 
@@ -89,9 +89,11 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 - **V33-11 (cited, T33-11 `a4fc755`, 2026-12-24):** `install.sh --dry-run` lists `20/15/1` (skills/personas/rule file); seeded `install.sh --clean --dry-run` flags `7/7` retired artifacts with replacement hints.
 - **V33-12 (re-run, T33-11 `a4fc755` / T33-12, 2026-12-24):** `wc -l specs/phases/phase-33/plan.md specs/phases/phase-33/tasks.md` returned `158` and `597` (both `<= 1000`); `git diff --name-status 65811f3 -- specs/phases/phase-01..phase-32 phase-file-examples` empty; `RSK-P33-01`–`RSK-P33-06` transitioned to `🟢 Mitigated` in `specs/risk-register.md` (`0` open `🔴` risk data rows).
 
-### V33-13 to V33-15 — Release Gates (Pending — `T33-14`)
+### V33-13 to V33-15 — Release Gates (3/3 Passed — `T33-14`, 2026-12-24)
 
-- _Pending release cut (`T33-13`), tag `v1.27.0` publication, and freeze-in-place closeout (`T33-14`)._
+- **V33-13 (re-run, T33-14, 2026-12-24):** `cat VERSION` returned `1.27.0`; `grep -h "  version:" skills/*/SKILL.md | sort | uniq -c` returned `20   version: "1.27.0"` (plus 1 unrelated inline example `search:  version: "1.8"` in `skills/release-prepare/SKILL.md:292`).
+- **V33-14 (re-run, T33-14, 2026-12-24):** `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md` returned `OK: release-notes/RELEASE_NOTES.md passes all release notes validation checks.`; `grep -c "\[v1.27.0\]" CHANGELOG.md` returned `1`.
+- **V33-15 (re-run, T33-14, 2026-12-24):** Release PR #21 rebase-merged into `main` at `fadf4b0`; `git tag -l v1.27.0` returned `v1.27.0`; non-draft GitHub release published at `https://github.com/jflopez08/sdd-workflower-agent/releases/tag/v1.27.0`; `specs/phases/phase-33/{plan,tasks,validation}.md` frozen in place (`Status: 🔒 Frozen`) and 7-section `specs/phases/phase-33/notes.md` created.
 
 ---
 
@@ -104,5 +106,5 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | C — Multi-Branch SDD, Two-Stage Rotation, Mode & Installers | V33-06, V33-07, V33-08 | pre-tag | 3 | 0 |
 | D — Docs & Scoped `AGENTS.md` Sync | V33-09 | pre-tag | 1 | 0 |
 | E — Validation & Audit | V33-10, V33-11, V33-12 | pre-tag | 3 | 0 |
-| F — Release `v1.27.0` | V33-13, V33-14, V33-15 | release | 0 | 3 |
-| **Total** | **15** | — | **12** | **3** |
+| F — Release `v1.27.0` | V33-13, V33-14, V33-15 | release | 3 | 0 |
+| **Total** | **15** | — | **15** | **0** |

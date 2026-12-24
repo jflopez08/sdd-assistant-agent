@@ -6,7 +6,7 @@
 
 **Target Release:** `v1.27.0`
 
-**Status:** 🔵 Active
+**Status:** 🔒 Frozen
 
 ---
 
@@ -65,7 +65,7 @@ task's Validation block pass (Rule C-12).
 | T33-11 | Run full CI suite, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit | E | T33-10 | [x] |
 | T33-12 | Record pre-tag gates `V33-01`–`V33-12` in `specs/phases/phase-33/validation.md` and mitigate `RSK-P33-*` | E | T33-11 | [x] |
 | T33-13 | Bump `VERSION` to `1.27.0`, sync 20 skills, update `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T33-12 | [x] |
-| T33-14 | Merge release PR, tag & publish `v1.27.0`, close `V33-13`–`V33-15`, freeze Phase 33 & write `notes.md` | F | T33-13 | [ ] |
+| T33-14 | Merge release PR, tag & publish `v1.27.0`, close `V33-13`–`V33-15`, freeze Phase 33 & write `notes.md` | F | T33-13 | [x] |
 
 **Parallel opportunities:** `T33-02` and `T33-03` can run in parallel after `T33-01`; `T33-05`,
 `T33-06`, and `T33-07` can run in parallel once `T33-04` stabilizes `skills/git-workflows/`.
@@ -573,7 +573,7 @@ DRY_RUN=true ./scripts/release.sh 1.27.0
 
 ### T33-14 — Merge release PR, tag & publish `v1.27.0`, close `V33-13`–`V33-15`, freeze Phase 33 & write `notes.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Land the release PR, publish tag `v1.27.0` and its GitHub release, sign off the 3 release gates, freeze Phase 33 artifacts in place, write 7-section `notes.md`, and mark Phase 33 complete in living roadmap docs.
 
@@ -599,3 +599,5 @@ test -s specs/phases/phase-33/notes.md
 ```
 
 **Gate:** Tag `v1.27.0` and GitHub release published, 15/15 gates `✅ PASS`, Phase 33 frozen in place with 7-section `notes.md`, and living docs updated (`EC-33-F1`–`EC-33-F3`, `V33-13`–`V33-15`).
+
+**Task record:** 2026-12-24 — PR #21 rebase-merged into `main` at `fadf4b0`, annotated tag `v1.27.0` pushed & non-draft GitHub release published; `V33-13`–`V33-15` `✅ PASS` (`15/15`), Phase 33 frozen in place with 7-section `notes.md`, `specs/plan.md`, `specs/phases/README.md`, and `DEC-P33-06` updated.

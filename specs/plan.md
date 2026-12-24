@@ -36,7 +36,7 @@
 | Phase 30 | `persona-creator` → `subagent-creator` Rename, Bob Custom Agent Alignment & Persona CI Validation | ✅ Complete | v1.23.0 → v1.24.0 |
 | Phase 31 | Remove Subagent Delegation, Companion Sections & `uses_subagents` from Skills | ✅ Complete | v1.24.0 → v1.25.0 |
 | Phase 32 | 8-Skill SDD Lifecycle, Permanent `specs/phases/phase-##/` Layout, Spec Personas & Release 1.26.0 ([phase-32/plan.md](phases/phase-32/plan.md)) | ✅ Complete | v1.25.0 → v1.26.0 |
-| Phase 33 | Branch-per-Phase Workflow, Rules Consolidation (`sdd-rules.md`), Unified `git-workflows` & Release 1.27.0 ([phase-33/plan.md](phases/phase-33/plan.md)) | 🔵 In Progress | v1.26.0 → v1.27.0 |
+| Phase 33 | Branch-per-Phase Workflow, Rules Consolidation (`sdd-rules.md`), Unified `git-workflows` & Release 1.27.0 ([phase-33/plan.md](phases/phase-33/plan.md), PR #21) | ✅ Complete | v1.26.0 → v1.27.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
