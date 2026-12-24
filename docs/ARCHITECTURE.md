@@ -73,9 +73,9 @@ sdd-workflower-agent/
 │   ├── release-publish/
 │   ├── git-workflows/
 │   ├── github-cli/
-│   ├── go-qa/
-│   ├── python-qa/
-│   ├── rust-qa/
+│   ├── qa-go/
+│   ├── qa-python/
+│   ├── qa-rust/
 │   ├── quick-commit/
 │   ├── subagent-creator/
 │   └── skill-creator/
@@ -208,9 +208,9 @@ and the canonical authoring templates in `templates/skills/` (adapted to the fla
 
 | Skill Directory | Display Name | Primary Trigger Phrases | Purpose |
 |---|---|---|---|
-| `go-qa` | Go QA | "write a Go test", "set up golangci-lint", "Go coverage" | Comprehensive Go QA: `go test`, `golangci-lint`, `gofmt`, table-driven tests, and benchmarks. |
-| `python-qa` | Python QA | "write a pytest test", "set up ruff", "configure mypy", "Python coverage" | Comprehensive Python QA: `pytest`, `ruff`, `mypy`/`pyright`, parametrized fixtures, and coverage. |
-| `rust-qa` | Rust QA | "write a Rust test", "run clippy", "add criterion benchmarks", "Rust coverage" | Comprehensive Rust QA: `cargo test`, `clippy`, `rustfmt`, `criterion` benchmarks, and unsafe detection. |
+| `qa-go` | Go QA | "write a Go test", "set up golangci-lint", "Go coverage" | Comprehensive Go QA: `go test`, `golangci-lint`, `gofmt`, table-driven tests, and benchmarks. |
+| `qa-python` | Python QA | "write a pytest test", "set up ruff", "configure mypy", "Python coverage" | Comprehensive Python QA: `pytest`, `ruff`, `mypy`/`pyright`, parametrized fixtures, and coverage. |
+| `qa-rust` | Rust QA | "write a Rust test", "run clippy", "add criterion benchmarks", "Rust coverage" | Comprehensive Rust QA: `cargo test`, `clippy`, `rustfmt`, `criterion` benchmarks, and unsafe detection. |
 
 ### Complementary — Authoring
 
@@ -252,9 +252,9 @@ parity, and `use_skill()` ↔ `skill` group consistency are enforced by
 |---|---|---|---|
 | `gh-workflows-runner` | gh-workflows-runner | `git-workflows` | Queries a GitHub repository via `gh` CLI and returns a structured report on open PRs, failing workflows, issue backlog health, and release readiness. |
 | `git-workflows-runner` | git-workflows-runner | `git-workflows` | Runs local Git checks and lint scripts against a local repository and returns a structured report. |
-| `qa-runner-go` | qa-runner-go | `go-qa` | Runs Go unit tests, linting, and formatting checks against a target module and returns a structured QA report. |
-| `qa-runner-python` | qa-runner-python | `python-qa` | Runs Python unit tests, ruff linting, mypy type checks, and format checks against a target project and returns a structured QA report. |
-| `qa-runner-rust` | qa-runner-rust | `rust-qa` | Runs Rust unit tests, clippy, rustfmt, and unsafe detection against a target workspace and returns a structured QA report. |
+| `qa-runner-go` | qa-runner-go | `qa-go` | Runs Go unit tests, linting, and formatting checks against a target module and returns a structured QA report. |
+| `qa-runner-python` | qa-runner-python | `qa-python` | Runs Python unit tests, ruff linting, mypy type checks, and format checks against a target project and returns a structured QA report. |
+| `qa-runner-rust` | qa-runner-rust | `qa-rust` | Runs Rust unit tests, clippy, rustfmt, and unsafe detection against a target workspace and returns a structured QA report. |
 | `quick-commit-agent` | quick-commit-agent | `quick-commit` | Generates a conventional commit message, validates it with `validate_commit.py`, then commits and pushes to the target branch. |
 | `release-changelog-validator` | release-changelog-validator | `release-prepare` | Reads `RELEASE_NOTES.md` against `references/changelog-format.md` and returns a structured pass/fail report with line-level errors. |
 | `release-preflight-clean-tree` | release-preflight-clean-tree | `release-prepare` | Pre-release preflight: runs `git status --short` and reports whether the working tree is clean before tagging. |
@@ -396,7 +396,7 @@ User: "/sdd-rotate-phase"
   └─────────────────────┘
 ```
 
-### QA Check Pipeline (Language Skills: `go-qa`, `python-qa`, `rust-qa`)
+### QA Check Pipeline (Language Skills: `qa-go`, `qa-python`, `qa-rust`)
 
 ```
 User: "run all Go checks"

@@ -106,7 +106,7 @@ customModes:
       - `release-publish`: Tag, build, package, and publish a GitHub release.
       - `git-workflows`: Safe Git operations (branch, rebase, conflict resolution).
       - `quick-commit`: Stage misc changes and push without a PR.
-      - `go-qa`, `python-qa`, `rust-qa`: Language-specific QA suites (available for Go,
+      - `qa-go`, `qa-python`, `qa-rust`: Language-specific QA suites (available for Go,
         Python, and Rust projects — activate only when the target project uses that language,
         as determined by dynamic spec inspection in operating rule 0).
 
@@ -293,7 +293,7 @@ customModes:
 
       **STEP 2: Delegate**
       Use `use_skill` with the most appropriate review skill (e.g., `technical-writing-review`,
-      `caveman-review`, or a language-specific QA skill such as `go-qa`). Pass the file paths,
+      `caveman-review`, or a language-specific QA skill such as `qa-go`). Pass the file paths,
       review type, and any compliance thresholds defined in the constitution.
 
       **STEP 3: Present Results**

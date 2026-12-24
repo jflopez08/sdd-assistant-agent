@@ -18,10 +18,10 @@ Given the required inputs below, you must:
    `blocking_issues` populated and all other output fields set to their null defaults.
 2. Validate `scope` is one of `unit`, `lint`, `types`, or `all`. If invalid, return immediately
    with a descriptive `blocking_issues` entry.
-3. Call `use_skill("python-qa")` to load the `python-qa` skill check rules and locate
+3. Call `use_skill("qa-python")` to load the `qa-python` skill check rules and locate
    `run_checks.sh` relative to the working directory:
    ```
-   python-qa/scripts/run_checks.sh
+   qa-python/scripts/run_checks.sh
    ```
    If the script is not found at that path, check `scripts/run_checks.sh`. If neither
    exists, set `blocking_issues` to "run_checks.sh not found" and return.
@@ -44,7 +44,7 @@ Given the required inputs below, you must:
 - Never run `pip install`, `pip uninstall`, or any package-management command.
 - Never run `git` commands of any kind.
 - Never run checks outside the `project_root` directory.
-- Always load the `python-qa` skill via `use_skill("python-qa")` for Python QA script and check rules.
+- Always load the `qa-python` skill via `use_skill("qa-python")` for Python QA script and check rules.
 - Always return all six schema fields; use `null` or `"N/A"` rather than omitting a field.
 - If `run_checks.sh` exits non-zero, that is a normal QA outcome — parse the output and
   populate the schema; do not treat it as an unrecoverable error.

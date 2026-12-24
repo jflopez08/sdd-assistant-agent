@@ -52,9 +52,9 @@ The **sdd-workflower agent for Bob** is a coherent bundle of a custom mode, a se
 
 | Skill | Trigger | Purpose |
 |-------|---------|---------|
-| [`go-qa`](skills/go-qa/SKILL.md) | "write Go tests", "set up golangci-lint" | Go: `go test`, `golangci-lint`, `gofmt`, benchmarks |
-| [`python-qa`](skills/python-qa/SKILL.md) | "write pytest tests", "set up ruff" | Python: `pytest`, `ruff`, `mypy`/`pyright`, fixtures |
-| [`rust-qa`](skills/rust-qa/SKILL.md) | "write Rust tests", "run clippy" | Rust: `cargo test`, `clippy`, `rustfmt`, `criterion` |
+| [`qa-go`](skills/qa-go/SKILL.md) | "write Go tests", "set up golangci-lint" | Go: `go test`, `golangci-lint`, `gofmt`, benchmarks |
+| [`qa-python`](skills/qa-python/SKILL.md) | "write pytest tests", "set up ruff" | Python: `pytest`, `ruff`, `mypy`/`pyright`, fixtures |
+| [`qa-rust`](skills/qa-rust/SKILL.md) | "write Rust tests", "run clippy" | Rust: `cargo test`, `clippy`, `rustfmt`, `criterion` |
 
 ### Complementary — Authoring
 
@@ -139,9 +139,9 @@ The sdd-workflower agent enforces a canonical project layout. See `specs/` for f
 │   ├── release-publish/
 │   ├── git-workflows/
 │   ├── github-cli/
-│   ├── go-qa/
-│   ├── python-qa/
-│   ├── rust-qa/
+│   ├── qa-go/
+│   ├── qa-python/
+│   ├── qa-rust/
 │   ├── quick-commit/
 │   ├── subagent-creator/
 │   └── skill-creator/

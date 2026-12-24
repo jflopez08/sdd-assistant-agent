@@ -18,12 +18,12 @@ on one another at runtime.
 |-----------|-----------|----------|
 | `github-cli/` | github-cli | Version Control |
 | `git-workflows/` | git-workflows | Version Control |
-| `go-qa/` | go-qa | Language QA |
-| `python-qa/` | python-qa | Language QA |
+| `qa-go/` | qa-go | Language QA |
+| `qa-python/` | qa-python | Language QA |
 | `quick-commit/` | quick-commit | Version Control |
 | `release-prepare/` | release-prepare | Release |
 | `release-publish/` | release-publish | Release |
-| `rust-qa/` | rust-qa | Language QA |
+| `qa-rust/` | qa-rust | Language QA |
 | `sdd-docs/` | sdd-docs | SDD Lifecycle |
 | `sdd-plan-next-phase/` | sdd-plan-next-phase | SDD Lifecycle |
 | `sdd-populate-tasks/` | sdd-populate-tasks | SDD Lifecycle |
@@ -105,8 +105,8 @@ All 20 directories in `skills/` are **managed** — activate `skill-creator` bef
 them (see `specs/constitution.md` §7.5):
 
 ```
-github-cli/        git-workflows/     go-qa/              python-qa/
-quick-commit/      release-prepare/   release-publish/    rust-qa/
+github-cli/        git-workflows/     qa-go/              qa-python/
+quick-commit/      release-prepare/   release-publish/    qa-rust/
 sdd-docs/          sdd-plan-next-phase/ sdd-populate-tasks/ sdd-rotate-phase/
 sdd-status/        sdd-validate/      skill-creator/      subagent-creator/
 task-commit/       task-implement/    task-merge/         task-verify/

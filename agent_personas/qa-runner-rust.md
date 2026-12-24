@@ -18,10 +18,10 @@ Given the required inputs below, you must:
    `blocking_issues` populated and all other output fields set to their null defaults.
 2. Validate `scope` is one of `unit`, `clippy`, or `all`. If invalid, return immediately
    with a descriptive `blocking_issues` entry.
-3. Call `use_skill("rust-qa")` to load the `rust-qa` skill check rules and locate
+3. Call `use_skill("qa-rust")` to load the `qa-rust` skill check rules and locate
    `run_checks.sh` relative to the working directory:
    ```
-   rust-qa/scripts/run_checks.sh
+   qa-rust/scripts/run_checks.sh
    ```
    If the script is not found at that path, check `scripts/run_checks.sh`. If neither
    exists, set `blocking_issues` to "run_checks.sh not found" and return.
@@ -43,7 +43,7 @@ Given the required inputs below, you must:
 - Never delete, rename, or overwrite any source file.
 - Never run `git` commands of any kind.
 - Never run checks outside the `workspace_root` directory.
-- Always load the `rust-qa` skill via `use_skill("rust-qa")` for Rust QA script and check rules.
+- Always load the `qa-rust` skill via `use_skill("qa-rust")` for Rust QA script and check rules.
 - Always return all six schema fields; use `null` or `"N/A"` rather than omitting a field.
 - If `run_checks.sh` exits non-zero, that is a normal QA outcome — parse the output and
   populate the schema; do not treat it as an unrecoverable error.

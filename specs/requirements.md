@@ -97,7 +97,7 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
    - *Spec & Phase Management*: `sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-rotate-phase`, `sdd-status`, `sdd-validate`.
    - *Task Execution*: `task-implement`, `task-verify`, `task-commit`, `task-merge`.
    - *Release Management*: `release-prepare`, `release-publish`.
-   - *Version Control, GitHub & QA*: `git-workflows`, `github-cli`, `quick-commit`, `go-qa`, `python-qa`, `rust-qa`.
+   - *Version Control, GitHub & QA*: `git-workflows`, `github-cli`, `quick-commit`, `qa-go`, `qa-python`, `qa-rust`.
    - *Skill & Persona Authoring*: `skill-creator`, `subagent-creator` (backed by canonical templates in `templates/skills/` and `templates/modes/`).
 
 2. **Custom Mode Orchestration** — Provide `modes/sdd-workflower.yaml` configuring role definition, custom instructions,
@@ -182,7 +182,7 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
 
 ### Flow 4: Independently Invocable Custom Agents & Parallel Checks
 
-1. Skills (`release-publish`, `task-verify`, `go-qa`, `python-qa`, `rust-qa`, etc.) execute their checks cleanly inline without skill-level `spawn_subagent` calls.
+1. Skills (`release-publish`, `task-verify`, `qa-go`, `qa-python`, `qa-rust`, etc.) execute their checks cleanly inline without skill-level `spawn_subagent` calls.
 2. When a user or custom mode (`modes/sdd-workflower.yaml`) wants isolated execution, it invokes a standalone custom agent from `agent_personas/` (e.g. `@agent:release-preflight-test-suite`).
 3. The custom agent executes in an isolated context (invoking skills via `use_skill` when declared in `groups:`) and returns a compact structured summary.
 

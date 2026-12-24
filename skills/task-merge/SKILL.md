@@ -96,8 +96,8 @@ it passes cleanly. Full checklist, scoring guide, blocking rules, and example fi
 - **Security** — no hardcoded secrets; input validated; no new attack surface; sensitive data not logged
 - **Architecture & Alignment** — respects layer boundaries; no unjustified new dependencies; aligns with scope
 
-If the test suite needs to be re-run, activate the appropriate QA companion skill (`go-qa`,
-`rust-qa`, or `python-qa`) before recording the Tests verdict.
+If the test suite needs to be re-run, activate the appropriate QA companion skill (`qa-go`,
+`qa-rust`, or `qa-python`) before recording the Tests verdict.
 
 ---
 
