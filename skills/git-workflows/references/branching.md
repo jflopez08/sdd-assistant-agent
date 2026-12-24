@@ -100,7 +100,7 @@ six guardrails when running concurrent phases (`DEC-P33-03`):
 
 ## Advisory-Warning (Protected) Branches
 
-Direct commits/pushes via `/quick-commit` apply an **advisory warning** (not a hard block) when
+Direct ad-hoc commits/pushes (Workflow 2) apply an **advisory warning** (not a hard block) when
 `git branch --show-current` matches one of these exact branch names (`DEC-021`):
 
 | Pattern | Rationale |

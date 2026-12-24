@@ -7,8 +7,8 @@ viewer.html template.
 
 Usage:
     python3 generate_review.py --skill-dir <path-to-skill> --output review.html
-    python3 generate_review.py --skill-dir quick-commit --output out/quick-commit-review.html
-    python3 generate_review.py --skill-dir quick-commit --grading path/to/grading.json --output out/review.html
+    python3 generate_review.py --skill-dir skills/git-workflows --output out/git-workflows-review.html
+    python3 generate_review.py --skill-dir skills/git-workflows --grading path/to/grading.json --output out/review.html
 
 No dependencies beyond the Python stdlib are required.
 """
@@ -166,8 +166,8 @@ def main() -> None:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Examples:\n"
-            "  python3 generate_review.py --skill-dir quick-commit --output review.html\n"
-            "  python3 generate_review.py --skill-dir quick-commit"
+            "  python3 generate_review.py --skill-dir skills/git-workflows --output review.html\n"
+            "  python3 generate_review.py --skill-dir skills/git-workflows"
             " --grading results/grading.json --output review.html\n"
         ),
     )
