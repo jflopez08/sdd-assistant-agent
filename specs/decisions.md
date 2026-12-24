@@ -3894,7 +3894,7 @@ Adopt a **permanent freeze-in-place phase layout** (codified in `specs/constitut
 - [x] Decision recorded in specs/decisions.md (T32-01)
 - [x] Phase-aware SDD skills and 4 task-* skills implement 3-step resolution (T32-05–T32-07, T32-09–T32-10, T32-12)
 - [x] Legacy root specs/tasks.md and specs/validation.md verified absent (T32-14)
-- [ ] Frozen phases phase-01..phase-31 confirmed unmodified (T32-15)
+- [x] Frozen phases phase-01..phase-31 confirmed unmodified (T32-15)
 
 ---
 
@@ -3934,7 +3934,7 @@ Adopt **`phase-file-examples/`** as the read-only canonical formatting standard 
 
 - [x] Decision recorded in specs/decisions.md (T32-01)
 - [x] sdd-plan, sdd-tasks, sdd-validation, and sdd-rotate-phase templates aligned to phase-file-examples/ (T32-05–T32-07, T32-10)
-- [ ] phase-file-examples/ confirmed unmodified against baseline 98d71a4 (T32-15)
+- [x] phase-file-examples/ confirmed unmodified against baseline 98d71a4 (T32-15)
 
 ---
 
@@ -3974,7 +3974,7 @@ Enforce a **hard ≤ 1,000-line ceiling (`wc -l <= 1000`)** on both `specs/phase
 - [x] Decision recorded in specs/decisions.md (T32-01)
 - [x] sdd-plan, sdd-tasks, and sdd-status document and enforce ≤ 1,000-line cap (T32-05, T32-06, T32-09)
 - [x] scripts/ci-lint.sh enforces wc -l <= 1000 for phase-32+/{plan,tasks}.md (T32-14)
-- [ ] Phase 32 plan.md and tasks.md verified <= 1000 lines (T32-15)
+- [x] Phase 32 plan.md and tasks.md verified <= 1000 lines (T32-15)
 
 ---
 
@@ -4052,6 +4052,6 @@ Publish Phase 32 as **`v1.26.0` (`1.25.0` → `1.26.0`, `MINOR` bump)** with exp
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T32-01)
-- [ ] install.sh and install.ps1 --clean behavior verified for the 4 retired skills (T32-13, T32-15)
+- [x] install.sh and install.ps1 --clean behavior verified for the 4 retired skills (T32-13, T32-15)
 - [ ] VERSION set to 1.26.0, 22 skills synced, and CHANGELOG.md / RELEASE_NOTES.md validated (T32-17)
 - [ ] Tag v1.26.0 and GitHub release published (T32-18)
