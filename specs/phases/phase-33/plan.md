@@ -141,7 +141,7 @@
 - [x] **EC-33-D1:** `AGENTS.md`, `skills/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` are synchronized with zero dangling references to retired skills, personas, or numbered rule files.
 - [x] **EC-33-E1:** `scripts/ci-test.sh all`, `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-validate-personas.sh` exit 0.
 - [x] **EC-33-E2:** `install.sh --dry-run` and `--clean --dry-run` report 20 skills, 15 personas, 1 rule file, and clean removal of retired artifacts.
-- [ ] **EC-33-E3:** `specs/phases/phase-33/plan.md` and `tasks.md` are both `<= 1000` lines; `specs/phases/phase-01`–`phase-32` unmodified; zero open `🔴` risks.
+- [x] **EC-33-E3:** `specs/phases/phase-33/plan.md` and `tasks.md` are both `<= 1000` lines; `specs/phases/phase-01`–`phase-32` unmodified; zero open `🔴` risks.
 - [ ] **EC-33-F1:** `VERSION` is `1.27.0` and all 20 `skills/*/SKILL.md` `metadata.version` values equal `"1.27.0"`.
 - [ ] **EC-33-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh` and `CHANGELOG.md` contains `[v1.27.0]`.
 - [ ] **EC-33-F3:** Tag `v1.27.0` and GitHub release published; Phase 33 artifacts frozen in place with 7-section `specs/phases/phase-33/notes.md`.
