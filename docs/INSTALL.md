@@ -256,12 +256,12 @@ Each skill corresponds to a subdirectory under `skills/` in the repository
 | Skill                  | Description                                                              |
 |------------------------|--------------------------------------------------------------------------|
 | `git-workflows`        | Git operations: branching, commits, rebases, and repository maintenance   |
-| `go-qa`                | Go code quality: `go test`, `go vet`, `golangci-lint`, and `gofmt`      |
-| `python-qa`            | Python code quality: `pytest`, `ruff`, `mypy`/`pyright`, and fixtures    |
+| `qa-go`                | Go code quality: `go test`, `go vet`, `golangci-lint`, and `gofmt`      |
+| `qa-python`            | Python code quality: `pytest`, `ruff`, `mypy`/`pyright`, and fixtures    |
 | `quick-commit`         | Commit and push miscellaneous changes directly to main                   |
 | `release-prepare`      | Analyze git log, propose version bump, and write release notes           |
 | `release-publish`      | Tag the repo, run sync script, create GitHub release                     |
-| `rust-qa`              | Rust code quality: `cargo test`, `clippy`, `rustfmt`, and `cargo audit`  |
+| `qa-rust`              | Rust code quality: `cargo test`, `clippy`, `rustfmt`, and `cargo audit`  |
 | `sdd-docs`             | Create and maintain spec-driven development documents                    |
 | `sdd-plan-next-phase`  | Draft the next phase section in `specs/plan.md` from current exit status  |
 | `sdd-populate-tasks`   | Generate `specs/tasks.md` task blocks from a phase plan in `specs/plan.md` |

@@ -91,9 +91,9 @@ Normal response:
 |-------|-----------------|
 | git-workflows | Rebase, conflict resolution, `force-with-lease` patterns |
 | github-cli | `gh pr merge`, PR surface, state confirmation |
-| go-qa | Re-run `go test ./...` before approval on a Go project |
-| rust-qa | Re-run `cargo test` before approval on a Rust project |
-| python-qa | Re-run `pytest` before approval on a Python project |
+| qa-go | Re-run `go test ./...` before approval on a Go project |
+| qa-rust | Re-run `cargo test` before approval on a Rust project |
+| qa-python | Re-run `pytest` before approval on a Python project |
 | release-prepare | Draft release notes when this merge closes a workstream |
 | release-publish | Tag and publish after `release-prepare` is complete |
 
@@ -101,7 +101,7 @@ Normal response:
 
 `task-merge` runs entirely in the main context. No subagent delegation is performed.
 If the test suite must be re-run before approval, activate the appropriate QA companion
-skill (`go-qa`, `rust-qa`, or `python-qa`) directly — they are inline companions, not subagents.
+skill (`qa-go`, `qa-rust`, or `qa-python`) directly — they are inline companions, not subagents.
 
 ## See also
 

@@ -292,8 +292,8 @@ This file should remain concise and index-oriented. Detailed design belongs in l
   supplemented by automated CI validation (`scripts/validate-skill.sh` Checks 1–10).
 - **Current State:** Active procedural rule backed by automated Checks 1–10 in `scripts/validate-skill.sh`.
 - **Managed directories (20):**
-  `github-cli`, `git-workflows`, `go-qa`, `python-qa`, `quick-commit`,
-  `release-prepare`, `release-publish`, `rust-qa`, `sdd-docs`, `sdd-plan-next-phase`,
+  `github-cli`, `git-workflows`, `qa-go`, `qa-python`, `quick-commit`,
+  `release-prepare`, `release-publish`, `qa-rust`, `sdd-docs`, `sdd-plan-next-phase`,
   `sdd-populate-tasks`, `sdd-rotate-phase`, `sdd-status`, `sdd-validate`, `skill-creator`,
   `subagent-creator`, `task-commit`, `task-implement`, `task-merge`, `task-verify`
 

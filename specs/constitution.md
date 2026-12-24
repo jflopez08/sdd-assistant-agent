@@ -420,9 +420,9 @@ When any file inside the following 20 managed skill directories is **created, mo
 enhanced**, the agent **must** activate the `skill-creator` skill before applying changes:
 
 ```
-skills/github-cli/          skills/git-workflows/      skills/go-qa/
-skills/python-qa/           skills/quick-commit/       skills/release-prepare/
-skills/release-publish/     skills/rust-qa/            skills/sdd-docs/
+skills/github-cli/          skills/git-workflows/      skills/qa-go/
+skills/qa-python/           skills/quick-commit/       skills/release-prepare/
+skills/release-publish/     skills/qa-rust/            skills/sdd-docs/
 skills/sdd-plan-next-phase/ skills/sdd-populate-tasks/ skills/sdd-rotate-phase/
 skills/sdd-status/          skills/sdd-validate/       skills/skill-creator/
 skills/subagent-creator/    skills/task-commit/        skills/task-implement/

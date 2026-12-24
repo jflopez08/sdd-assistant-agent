@@ -37,12 +37,12 @@ misleading verification.
 After identifying the project toolchain, run language-specific checks inline using the matching
 QA commands and guidance:
 
-- **Go (`go.mod`):** follow `go-qa` (`go test ./...`, `go vet ./...`, `golangci-lint run`,
+- **Go (`go.mod`):** follow `qa-go` (`go test ./...`, `go vet ./...`, `golangci-lint run`,
   `gofmt -l .`) and record test, lint, coverage, and blocking-issue results.
-- **Rust (`Cargo.toml`):** follow `rust-qa` (`cargo test`, `cargo clippy --all-targets -- -D warnings`,
+- **Rust (`Cargo.toml`):** follow `qa-rust` (`cargo test`, `cargo clippy --all-targets -- -D warnings`,
   `cargo fmt -- --check`) and record test, Clippy, formatting, coverage, unsafe-usage, and
   blocking-issue results.
-- **Python (`pyproject.toml` / `setup.py`):** follow `python-qa` (`pytest`, `ruff check .`,
+- **Python (`pyproject.toml` / `setup.py`):** follow `qa-python` (`pytest`, `ruff check .`,
   `ruff format --check .`, `mypy`/`pyright`) and record test, Ruff, type, formatting, coverage,
   and blocking-issue results.
 

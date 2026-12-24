@@ -64,9 +64,9 @@ Normal response:
 |-------|---------------|
 | git-workflows | Branch management, stash/rebase, merge-conflict resolution |
 | github-cli | PR creation and GitHub operations |
-| go-qa | Go project test suite, vet, and lint |
-| rust-qa | Rust project test suite, Clippy, and fmt check |
-| python-qa | Python project test suite, type-check, and lint |
+| qa-go | Go project test suite, vet, and lint |
+| qa-rust | Rust project test suite, Clippy, and fmt check |
+| qa-python | Python project test suite, type-check, and lint |
 | release-prepare | Changelog and version bump after the final task in a release milestone |
 | release-publish | Tagging, publishing, and distributing a release |
 

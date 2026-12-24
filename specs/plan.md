@@ -176,8 +176,8 @@ sdd-workflower-agent/
 ├── CHANGELOG.md            # Keep a Changelog format; updated per release
 ├── skills/                 # [Phase 25] All skill directories consolidated here
 │   ├── git-workflows/
-│   ├── go-qa/
-│   ├── python-qa/
+│   ├── qa-go/
+│   ├── qa-python/
 │   ├── quick-commit/
 │   ├── release-prepare/
 │   ├── release-publish/
@@ -187,7 +187,7 @@ sdd-workflower-agent/
 │   ├── sdd-rotate-phase/
 │   ├── sdd-status/
 │   ├── sdd-validate/
-│   ├── rust-qa/
+│   ├── qa-rust/
 │   ├── task-commit/
 │   ├── task-implement/
 │   ├── task-merge/

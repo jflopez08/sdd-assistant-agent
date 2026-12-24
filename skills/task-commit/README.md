@@ -61,9 +61,9 @@ Normal response:
 |-------|---------------|
 | git-workflows | Branching, commit history cleanup, rebase, push troubleshooting |
 | github-cli | PR creation via `gh` CLI, reviewers, labels, milestones, draft PRs |
-| go-qa | Go project — `go test`, `go vet`, `golangci-lint` |
-| rust-qa | Rust project — `cargo test`, `cargo clippy`, `cargo fmt` |
-| python-qa | Python project — `pytest`, `ruff`, `mypy` |
+| qa-go | Go project — `go test`, `go vet`, `golangci-lint` |
+| qa-rust | Rust project — `cargo test`, `cargo clippy`, `cargo fmt` |
+| qa-python | Python project — `pytest`, `ruff`, `mypy` |
 | release-prepare | Task completes a workstream and a version bump is needed |
 | release-publish | Release notes exist and the version tag is ready to cut |
 

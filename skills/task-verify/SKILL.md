@@ -86,8 +86,8 @@ checks, and integration suites) and record the exact command, exit code, and out
 every suite. Follow [`references/parallel-verification.md`](references/parallel-verification.md)
 for suite independence, collect-all vs. fail-fast policies, and partial-failure reporting.
 
-**Language-specific QA guidance:** Consult `go-qa` (`go.mod`), `rust-qa` (`Cargo.toml`), or
-`python-qa` (`pyproject.toml` / `setup.py`) for language-specific flags and rules.
+**Language-specific QA guidance:** Consult `qa-go` (`go.mod`), `qa-rust` (`Cargo.toml`), or
+`qa-python` (`pyproject.toml` / `setup.py`) for language-specific flags and rules.
 
 ## Step 5 — Report Results
 
