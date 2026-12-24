@@ -69,7 +69,7 @@
 | [R-31](#r-31-deleting-ci-validate-openerssh-breaks-skill-lintyml-or-ci-testsh) | Deleting `scripts/ci-validate-openers.sh` breaks `.github/workflows/skill-lint.yml` or `scripts/ci-test.sh` | M | M | 🟢 Mitigated | T31-08/T31-09 update `.github/workflows/skill-lint.yml`, `scripts/ci-test.sh`, and `scripts/AGENTS.md` before local CI verification | [V-R31](#validation-gate-v-r31) |
 | [R-32](#r-32-validate-skillsh-rejects-subagent-creatorskillmd-for-spawn_subagent-mention) | `scripts/validate-skill.sh` rejects `skills/subagent-creator/SKILL.md` if it mentions `spawn_subagent` while documenting Bob's tool groups | M | M | 🟢 Mitigated | T31-03/T31-07 keep exhaustive tool-name listings (including `spawn_subagent`) in `skills/subagent-creator/references/tooling-and-evals.md` (`DEC-P31-03`) | [V-R32](#validation-gate-v-r32) |
 | [R-33](#r-33-constitutionmd-and-skill-creator-drift-from-new-validator-checks) | `specs/constitution.md` and `skills/skill-creator/` drift out of sync with the new subagent-free validator checks | M | M | 🟢 Mitigated | T31-04/T31-10 update `specs/constitution.md`, `templates/skills/`, and `skills/skill-creator/` in the same PR and verify with `validate-skill.sh` 20/20 | [V-R33](#validation-gate-v-r33) |
-| [R-34](#r-34-stale-subagent-guidemd-or-companion-skillsmd-left-on-user-machines-after-upgrade) | Users upgrading to `v1.25.0` retain stale `references/subagent-guide.md` or `references/companion-skills.md` files in `~/.bob/skills/<skill>/references/` | L | M | 🟡 Monitored | T31-12 documents removed reference files and clean-reinstall (`--clean`) note in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` | [V-R34](#validation-gate-v-r34) |
+| [R-34](#r-34-stale-subagent-guidemd-or-companion-skillsmd-left-on-user-machines-after-upgrade) | Users upgrading to `v1.25.0` retain stale `references/subagent-guide.md` or `references/companion-skills.md` files in `~/.bob/skills/<skill>/references/` | L | M | 🟢 Mitigated | T31-12 documents removed reference files and clean-reinstall (`--clean`) note in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` | [V-R34](#validation-gate-v-r34) |
 
 ---
 
@@ -745,7 +745,7 @@
 
 ### R-34: Stale `subagent-guide.md` or `companion-skills.md` left on user machines after upgrade
 
-- **Severity:** L | **Probability:** M | **Status:** 🟡 Monitored
+- **Severity:** L | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Users upgrading to `v1.25.0` by running the installer over an existing `~/.bob/skills/` directory without `--clean` will retain stale `references/subagent-guide.md` and `references/companion-skills.md` files from `v1.24.0` or earlier.
 - **Mitigation:** `T31-12` documents the removed reference files and recommends reinstalling with `--clean` (or removing stale files) in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`.
 - **Residual risk:** Low; non-destructive and clearly communicated in release notes.
@@ -755,4 +755,4 @@
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` document removed reference files and `--clean` reinstall guidance | Migration note present in `1.25.0` release notes | ⬜ PENDING | |
+| `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` document removed reference files and `--clean` reinstall guidance | Migration note present in `1.25.0` release notes | ✅ PASS | Explicit `R-34` upgrade cleanup note (`--clean` reinstall / manual removal of `~/.bob/skills/<skill>/references/subagent-guide.md` and `companion-skills.md`) included in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`; `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md` exits 0 (`T31-12`). |

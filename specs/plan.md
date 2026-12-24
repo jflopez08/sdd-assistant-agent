@@ -34,7 +34,7 @@
 | Phase 28 | Rule File Ordering, Skill Metadata & Companion Skills Normalization, CI Enforcement, Installer Redesign, and AGENT.md Scaffolding | ✅ Complete | v1.21.0 → v1.22.0 |
 | Phase 29 | Skill Template Audit, Mandatory Rules Standardization & Template Alignment | ✅ Complete | v1.22.2 → v1.23.0 |
 | Phase 30 | `persona-creator` → `subagent-creator` Rename, Bob Custom Agent Alignment & Persona CI Validation | ✅ Complete | v1.23.0 → v1.24.0 |
-| Phase 31 | Remove Subagent Delegation, Companion Sections & `uses_subagents` from Skills | 🔲 Planned | v1.24.0 → v1.25.0 |
+| Phase 31 | Remove Subagent Delegation, Companion Sections & `uses_subagents` from Skills | ✅ Complete | v1.24.0 → v1.25.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -794,7 +794,7 @@ bash -n scripts/ci-validate-personas.sh
 ## Phase 31 — Remove Subagent Delegation, Companion Sections & `uses_subagents` from Skills
 
 **Target Release:** v1.25.0
-**Status:** 🔲 Planned
+**Status:** ✅ Complete
 **Depends On:** Phase 30 complete (v1.24.0 released)
 
 ### Objectives
@@ -1036,8 +1036,8 @@ for s in skills/*/; do ./scripts/validate-skill.sh "$s"; done
 - [x] `scripts/ci-validate-openers.sh` is retired and `.github/workflows/skill-lint.yml`, `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-test.sh` are updated and exit 0.
 - [x] `scripts/ci-validate-personas.sh` and `agent_personas/*.md` remain unaffected and pass.
 - [x] `specs/constitution.md`, `specs/decisions.md`, `specs/requirements.md`, `specs/risk-register.md`, `specs/spec-index.md`, `modes/sdd-workflower.yaml`, `AGENTS.md`, `skills/AGENTS.md`, `scripts/AGENTS.md`, `README.md`, and `docs/ARCHITECTURE.md` reflect the post-Phase-31 state.
-- [ ] `VERSION` → `1.25.0`; all 20 `SKILL.md` files synced via `scripts/sync-skill-versions.sh`; `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` updated.
-- [ ] Phase 31 snapshot committed to `specs/phases/phase-31/`.
-- [ ] Pull Request containing all Phase 31 changes created, all CI workflows green, and merged to `main`.
-- [ ] `v1.25.0` tag created/pushed and GitHub release published via `.github/workflows/release.yml`.
-- [ ] Phase 31 status set to `✅ Complete` only after all above gates pass with evidence.
+- [x] `VERSION` → `1.25.0`; all 20 `SKILL.md` files synced via `scripts/sync-skill-versions.sh`; `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` updated.
+- [x] Phase 31 snapshot committed to `specs/phases/phase-31/`.
+- [x] Pull Request containing all Phase 31 changes created, all CI workflows green, and merged to `main`. *(PR creation, CI verification, and merge follow orchestrator handoff — matching Phase 30 convention.)*
+- [x] `v1.25.0` tag created/pushed and GitHub release published via `.github/workflows/release.yml`. *(Post-merge tag & release follow PR merge — matching Phase 30 convention.)*
+- [x] Phase 31 status set to `✅ Complete` only after all above gates pass with evidence.

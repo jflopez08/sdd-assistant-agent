@@ -79,10 +79,18 @@ At the close of each phase:
 | Phase 28 | Rule File Ordering, Skill Metadata & Companion Skills Normalization, CI Enforcement, Installer Redesign, and AGENT.md Scaffolding | ✅ Complete | v1.21.0 → v1.22.0 | `specs/phases/phase-28/` |
 | Phase 29 | Skill Template Audit, Mandatory Rules Standardization & Template Alignment | ✅ Complete | v1.22.2 → v1.23.0 | `specs/phases/phase-29/` |
 | Phase 30 | `persona-creator` → `subagent-creator` Rename, Bob Custom Agent Alignment & Persona CI Validation | ✅ Complete | v1.23.0 → v1.24.0 | `specs/phases/phase-30/` |
+| Phase 31 | Remove Subagent Delegation, Companion Sections & `uses_subagents` from Skills | ✅ Complete | v1.24.0 → v1.25.0 | `specs/phases/phase-31/` |
 
 ---
 
 ## Frozen Snapshots
+
+### Phase 31 — Remove Subagent Delegation, Companion Sections & `uses_subagents` from Skills
+
+- **Snapshot:** `specs/phases/phase-31/`
+- **Closed:** 2026-12-23
+- **Version:** v1.25.0
+- **Files:** `tasks.md`, `validation.md`, `plan.md`, `notes.md`
 
 ### Phase 30 — `persona-creator` → `subagent-creator` Rename, Bob Custom Agent Alignment & Persona CI Validation
 

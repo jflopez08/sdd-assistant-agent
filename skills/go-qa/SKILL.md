@@ -3,7 +3,7 @@ name: go-qa
 description: Comprehensive Go quality assurance guidance covering testing (go test), linting (golangci-lint), type safety, formatting (gofmt/goimports), and code quality. Use when the user asks for test creation, linting setup, code quality improvements, or CI/CD quality checks for Go projects. Also trigger for phrases like "write a Go test", "set up golangci-lint", "add table-driven tests", "run go vet", "add benchmarks", "configure pre-commit hooks for Go", or "Go coverage".
 metadata:
   author: "Product Excellence Office"
-  version: "1.24.0"
+  version: "1.25.0"
   display_name: Go QA
   short_description: Comprehensive Go QA — go test, golangci-lint, gofmt, table-driven tests, benchmarks, and CI/CD integration.
   iconName: checkmark

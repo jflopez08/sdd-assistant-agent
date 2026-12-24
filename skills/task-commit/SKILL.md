@@ -3,7 +3,7 @@ name: task-commit
 description: Use when the user wants to commit, push, or create a PR for a completed and verified task from tasks.md (e.g. "commit the task", "push and open a PR", "create a pull request for T3A-01", "git commit for this task"). Stages changed files, writes a conventional commit message, pushes, and opens a PR against main/master.
 metadata:
   author: "Product Excellence Office"
-  version: "1.24.0"
+  version: "1.25.0"
   display_name: Task Commit
   short_description: Stages, commits, pushes, and opens a PR for a completed and verified task from tasks.md.
   iconName: commit

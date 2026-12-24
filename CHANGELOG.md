@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.25.0] - 2026-12-23
+
+### Added
+- **`specs/decisions.md` (`DEC-P31-01`–`DEC-P31-04`)** — accepted ADRs adopting a subagent-free skill architecture (`DEC-P31-01`), retiring `scripts/ci-validate-openers.sh` (`DEC-P31-02`), enforcing a uniform zero-exemption `spawn_subagent` prohibition across all 20 `SKILL.md` files (`DEC-P31-03`), and removing the `uses_subagents` inspection clause from `modes/sdd-workflower.yaml` while preserving mode-level awareness of `agent_personas/` (`DEC-P31-04`) (`T31-03`).
+- **`specs/phases/phase-31/`** — frozen Phase 31 snapshot (`plan.md`, `tasks.md`, `validation.md`, `notes.md`) and `specs/phases/README.md` update (`T31-12`).
+
+### Changed
+- **Subagent-free skill architecture across all 20 `skills/` directories** — removed `metadata.uses_subagents`, `## Subagent Delegation`, `## Companion Skills and Agent Personas`, bold mandatory subagent-offload rows in `## ⚠️ Mandatory Rules`, and all `spawn_subagent` / subagent-persona delegation calls across all 20 `skills/*/SKILL.md` files, `skills/*/README.md`, and remaining `skills/*/references/*.md` files so every skill executes cleanly inline (max `SKILL.md` length: 428 lines — `github-cli`; `skills/subagent-creator/references/tooling-and-evals.md` retains Bob's built-in tool catalogue per `DEC-P31-03`) (`T31-04`–`T31-07`). Custom agents under `agent_personas/*.md` remain independently invocable and validated. **Upgrade cleanup (`R-34`):** users upgrading from `v1.24.0` or earlier should reinstall with `--clean` (or manually remove stale `references/subagent-guide.md` and `references/companion-skills.md` files from `~/.bob/skills/<skill>/references/`).
+- **Subagent-free `templates/skills/`** — updated all 4 `SKILL*.md` templates and `.doc.md` guides, `skill-quality-checklist.md*`, `README.md`, `references/troubleshooting.md*`, and `references/cross-skill-map.md*` to remove `uses_subagents`, delegation sections, companion sections, and obsolete reference links (`T31-01`, `T31-02`).
+- **`scripts/validate-skill.sh` (Checks 1–10)** — replaced legacy `uses_subagents` / `subagent-guide.md` / `## Subagent Delegation` checks with explicit forbid checks rejecting `metadata.uses_subagents`, `references/subagent-guide.md`, `references/companion-skills.md`, `## Subagent Delegation`, `## Companion Skills and Agent Personas`, `YOU MUST ALWAYS OFFLOAD AND DELEGATE`, and `spawn_subagent` uniformly across all 20 `SKILL.md` files with zero exemptions (`DEC-P31-03`); updated `.github/workflows/skill-lint.yml`, `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-test.sh` while keeping `scripts/ci-validate-personas.sh` intact (`T31-08`, `T31-09`).
+- **`modes/sdd-workflower.yaml` (`DEC-P31-04`)** — removed the `uses_subagents` metadata inspection clause while preserving mode-level discovery and awareness of `agent_personas/` and `~/.bob/agents` (`T31-10`).
+- **Governance & documentation refresh** — updated `specs/constitution.md` (v1.15), `AGENTS.md`, `skills/AGENTS.md`, `scripts/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `specs/requirements.md`, `specs/spec-index.md` (`SPEC-164`–`SPEC-168` promoted to `Implemented`; `SPEC-143`, `SPEC-144`, `SPEC-145`, `SPEC-154` marked `Superseded`), and `specs/risk-register.md` (`R-23` closed; `R-30`–`R-34` mitigated with `V-R30`–`V-R34` evidence) (`T31-10`, `T31-11`, `T31-12`).
+- **`VERSION` & `skills/*/SKILL.md`** — bumped `VERSION` to `1.25.0` and synchronized `metadata.version: "1.25.0"` across all 20 `skills/*/SKILL.md` files via `scripts/sync-skill-versions.sh` (`T31-12`).
+
+### Removed
+- **Obsolete skill & template reference files** — deleted all 14 `skills/*/references/subagent-guide.md` files, all 20 `skills/*/references/companion-skills.md` files, and the 4 template counterparts under `templates/skills/references/` (`subagent-guide.md`, `subagent-guide.md.doc.md`, `companion-skills.md`, `companion-skills.md.doc.md`) (`T31-01`, `T31-04`).
+- **`scripts/ci-validate-openers.sh`** — retired and deleted per `DEC-P31-02`, with invocation steps removed from `.github/workflows/skill-lint.yml` and documentation updated in `scripts/AGENTS.md` (`T31-08`, `T31-09`, `T31-10`).
+
+---
+
 ## [v1.24.0] - 2026-12-23
 
 ### Added

@@ -3,7 +3,7 @@ name: release-publish
 description: Use when the user wants to cut a release, tag and publish binaries, run the release pipeline, or push a version tag. Trigger for phrases like "cut the release", "tag and publish", "run the release pipeline for v1.9.0", "publish the release", "/release-publish v1.9.0", or "push the release tag". Also use after /release-prepare has produced release-notes/RELEASE_NOTES.md.
 metadata:
   author: "Product Excellence Office"
-  version: "1.24.0"
+  version: "1.25.0"
   display_name: Release Publish
   short_description: Executes the full release pipeline — git tag, build, package, GitHub release, and changelog update — using build-release.sh when available.
   iconName: deploy
