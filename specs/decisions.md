@@ -745,7 +745,7 @@ skill surfaces the error to the user and stops — it does not silently retry.
 ## DEC-018: New SDD skill scope boundaries (`sdd-validate`, `sdd-plan-next-phase`)
 
 - **Date:** Phase 5
-- **Status:** Accepted
+- **Status:** Superseded (by DEC-P32-01)
 - **Scope:** Skill design — new skill scope
 - **Related Docs:** [`plan.md §Phase 5 Workstream A`](plan.md), [`spec-index.md SPEC-032`](spec-index.md), [`tasks.md T5-01–T5-02`](tasks.md), [`specs/new-skill-candidates.md`](new-skill-candidates.md)
 
@@ -3800,3 +3800,258 @@ Resolve `DEC-NEEDED-P31-03` by **removing the `uses_subagents` metadata inspecti
 
 - [x] Decision recorded in specs/decisions.md (T31-03)
 - [x] uses_subagents inspection clause removed from modes/sdd-workflower.yaml while preserving agent_personas/ awareness (T31-10)
+
+---
+
+## DEC-P32-01: 8-Skill SDD Lifecycle & Deprecation of 4 Legacy Skills
+
+- **Date:** 2026-12-23 (Phase 32)
+- **Status:** Accepted
+- **Scope:** SDD Skill Architecture & Repository Skill Inventory
+- **Related Docs:** [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-01, T32-03–T32-11, [`spec-index.md`](spec-index.md) SPEC-169–SPEC-172, [`DEC-018`](#dec-018-new-sdd-skill-scope-boundaries-sdd-validate-sdd-plan-next-phase), [`DEC-P31-01`](#dec-p31-01-subagent-free-skill-architecture)
+
+### Context
+
+The legacy 6-skill SDD lifecycle (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`, `sdd-status`, `sdd-rotate-phase`) combined five distinct core documents inside the monolithic `sdd-docs` skill while splitting planning, task population, and validation across overlapping skills with inconsistent phase-path assumptions. As the repository matured to enforce subagent-free skills (`DEC-P31-01`) and permanent phase directories (`DEC-P32-02`), these boundaries created redundant templates, ambiguous routing, and drift between documentation creators and validators.
+
+### Decision
+
+Replace the legacy 6-skill SDD lifecycle with a focused **8-skill SDD lifecycle** (all subagent-free per `DEC-P31-01`, passing `scripts/validate-skill.sh` Checks 1–10), bringing total repository skills from 20 to **22** (`20 − 4 + 6 = 22`):
+
+- **5 Core Spec Skills (each owning Create · Update · Validate for its target doc(s)):**
+  1. `sdd-constitution` — owns `specs/constitution.md`.
+  2. `sdd-requirements` — owns `specs/requirements.md`.
+  3. `sdd-plan` — owns root `specs/plan.md` roadmap/architecture and `specs/phases/phase-<NN>/plan.md` (absorbs `sdd-plan-next-phase`).
+  4. `sdd-tasks` — owns `specs/phases/phase-<NN>/tasks.md` derivation from `plan.md`, topological ordering, and schema (absorbs `sdd-populate-tasks`).
+  5. `sdd-validation` — owns `specs/phases/phase-<NN>/validation.md` gate mapping (`V<NN>-*` ↔ `EC-<NN>-*` ↔ `T<N>-*`).
+- **1 Governance Skill:** `sdd-governance` — owns optional repo-wide `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index.md`.
+- **1 Consolidated Auditor & Progress Skill:** `sdd-status` (absorbs `sdd-validate`) — read-only-by-default cross-document consistency audit across the 5 core specs, governance docs, ≤ 1,000-line ceiling, and phase progress report, with optional gated checkpointing.
+- **1 Freeze-in-Place Rotation Skill:** `sdd-rotate-phase` — validates completion, freezes `specs/phases/phase-<NN>/{plan,tasks,validation}.md` in place (`Status: 🔒 Frozen`), writes 7-section `notes.md`, updates root `specs/plan.md`, `specs/phases/README.md`, and `CHANGELOG.md`, and optionally scaffolds `phase-<NN+1>/`.
+- **Deprecate and remove 4 legacy skills** once replacements pass validation: `sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, and `sdd-validate`.
+- Supersede [`DEC-018`](#dec-018-new-sdd-skill-scope-boundaries-sdd-validate-sdd-plan-next-phase).
+
+### Alternatives Considered
+
+- **Keep monolithic `sdd-docs` and patch it for permanent phase paths** — Rejected. Leaves all 5 core documents and 3 governance documents bundled in one overloaded skill, pushing prose into dense references and keeping validation/creation ownership blurred.
+- **Retain `sdd-validate` separately from `sdd-status`** — Rejected. Every phase audit needs both structural/cross-document checks and task/gate progress counts; consolidating `sdd-validate` into read-only-by-default `sdd-status` provides a single entry point.
+- **Keep deprecated skills as redirect stubs** — Rejected. Stale stubs bloat the skill inventory UI, trigger ambiguous skill matching, and diverge from the `v1.26.0` clean-break design.
+
+### Consequences
+
+- Every core SDD document has exactly one owning skill supporting Create, Update, and Validate.
+- `DEC-018` is marked `Superseded (by DEC-P32-01)`.
+- Repository skill count changes from 20 to 22 (`sdd-constitution`, `sdd-requirements`, `sdd-plan`, `sdd-tasks`, `sdd-validation`, `sdd-governance` added; `sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate` removed).
+- Downstream task skills, `modes/sdd-workflower.yaml`, `specs/constitution.md`, `AGENTS.md`, `README.md`, and `docs/ARCHITECTURE.md` must update to the 8-skill names.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T32-01)
+- [ ] Six new skills created and pass scripts/validate-skill.sh Checks 1–10 (T32-03–T32-08)
+- [ ] sdd-status consolidated and sdd-rotate-phase refactored (T32-09, T32-10)
+- [ ] Four legacy skills removed and 22/22 skills pass scripts/ci-validate.sh (T32-11)
+
+---
+
+## DEC-P32-02: Permanent `specs/phases/phase-<NN>/` Freeze-in-Place Layout & 3-Step Phase Resolution
+
+- **Date:** 2026-12-23 (Phase 32)
+- **Status:** Accepted
+- **Scope:** Repository Specification Layout & Phase Resolution Protocol
+- **Related Docs:** [`constitution.md`](constitution.md) §2.6, [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-01, T32-05–T32-07, T32-09–T32-10, T32-12, T32-14, [`spec-index.md`](spec-index.md) SPEC-173
+
+### Context
+
+Historically, active phase artifacts lived at root `specs/tasks.md` and `specs/validation.md` and were copied into `specs/phases/phase-<NN>/` at rotation time, then wiped and trimmed from root `specs/plan.md`. That copy-and-wipe model caused merge conflicts across concurrent branches, risked losing execution history during resets, and broke relative links whenever files moved from `specs/` into `specs/phases/phase-<NN>/`.
+
+### Decision
+
+Adopt a **permanent freeze-in-place phase layout** (codified in `specs/constitution.md` §2.6):
+
+- **Repo-wide living documents (`specs/` root):** `constitution.md`, `requirements.md`, `plan.md` (Architecture, Roadmap Overview table, and Phase Dependencies only), `decisions.md`, `risk-register.md`, and `spec-index.md`.
+- **Phase-scoped documents (`specs/phases/phase-<NN>/`):** `plan.md`, `tasks.md`, `validation.md`, and `notes.md` (written at phase close). Created at their permanent path from day one and never moved.
+- **Freeze-in-place rotation:** At phase close, status headers transition `Status: 🔵 Active` → `Status: 🔒 Frozen` in place; root `specs/tasks.md` and `specs/validation.md` are retired and remain absent.
+- **Historical immutability:** Frozen snapshots `specs/phases/phase-01/` through `specs/phases/phase-31/` are never modified.
+- **Deterministic 3-step phase resolution** across all phase-aware `sdd-*` and `task-*` skills:
+  1. Explicit `--phase <NN>` argument or task-ID prefix (`T<N>-XX` → `specs/phases/phase-<NN>/`).
+  2. Active status header scan across `specs/phases/phase-*/tasks.md` (or `plan.md`) matching `Status: 🔵 Active` or `🔵 In Progress` (prompting via `ask_followup_question` if ambiguous).
+  3. Legacy fallback to root `specs/tasks.md` when no active phase directory exists, emitting a migration hint.
+
+### Alternatives Considered
+
+- **Move completed phases to `specs/frozen/`** — Rejected. Still moves files on disk and breaks every link recorded during active execution.
+- **Keep root `specs/tasks.md` and `specs/validation.md` as symlinks** — Rejected. Breaks cross-platform portability (Windows) and adds confusing dual paths in git diffs.
+- **Require `--phase` on every task invocation with no fallback** — Rejected. Adds unnecessary friction for single-active-phase repos and breaks compatibility with older legacy repos still using root `specs/tasks.md`.
+
+### Consequences
+
+- Relative links inside and across phase documents remain permanently valid.
+- Rotation eliminates copy-and-wipe and root `plan.md` trimming (`references/plan-md-trimming-guide.md` is removed in `T32-10`).
+- Legacy repositories adopting updated skills continue to function via Step 3 fallback with clear migration guidance.
+- All phase-aware skills and task skills (`task-implement`, `task-verify`, `task-commit`, `task-merge`) must implement the 3-step resolution order.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T32-01)
+- [ ] Phase-aware SDD skills and 4 task-* skills implement 3-step resolution (T32-05–T32-07, T32-09–T32-10, T32-12)
+- [ ] Legacy root specs/tasks.md and specs/validation.md verified absent (T32-14)
+- [ ] Frozen phases phase-01..phase-31 confirmed unmodified (T32-15)
+
+---
+
+## DEC-P32-03: `phase-file-examples/` Canonical Formatting Standard
+
+- **Date:** 2026-12-23 (Phase 32)
+- **Status:** Accepted
+- **Scope:** Phase Document Templates & Schemas (`plan.md`, `tasks.md`, `validation.md`, `notes.md`)
+- **Related Docs:** [`phase-file-examples/`](../phase-file-examples/), [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-01, T32-05–T32-07, T32-10, [`spec-index.md`](spec-index.md) SPEC-173
+
+### Context
+
+Prior phase snapshots varied in header format, exit-criteria labeling, task-index ordering, gate tables, and retrospective structure. The repository now contains canonical reference examples under `phase-file-examples/` (`plan.md`, `tasks.md`, `validation.md`, `notes.md`), providing a proven, scannable template for consistent phase authoring and automated checks.
+
+### Decision
+
+Adopt **`phase-file-examples/`** as the read-only canonical formatting standard for all Phase 32+ phase-scoped SDD documents:
+
+- **`plan.md`:** Header metadata (`Project`, `Phase`, `Status`, `Target Release`, `Planned On`, `Baseline`), lifecycle notice, Objectives, Deliverables table, Workstreams, Non-Goals, Specs Update Tracker, Dependencies, `EC-<NN>-*` Exit Criteria, and Maintainer Decisions.
+- **`tasks.md`:** Header metadata, lifecycle notice, Overview with workstream counts, dependency-tiered Task Index, Conventions, and workstream-grouped task blocks (`- [ ] **Complete**`, Objective, Expected changes, Dependencies, Implementation Steps, Validation, Gate, `**Task record:**`).
+- **`validation.md`:** Header status summary, lifecycle notice, baseline ref, two marking points (pre-tag vs. release), bracket-form evidence check convention (`"✅ PAS[S]"`), `V<NN>-*` gate tables mapped to `EC-<NN>-*`, Evidence Section (`re-run` / `cited`), and Gate Coverage Summary.
+- **`notes.md`:** 7-section retrospective matching `phase-file-examples/notes.md`.
+- `phase-file-examples/` itself remains read-only and is never modified during Phase 32 execution.
+
+### Alternatives Considered
+
+- **Allow each phase or skill to define freeform markdown layouts** — Rejected. Prevents reliable automated auditing in `sdd-status`, breaks consistency for reviewers, and obscures traceability from `EC-<NN>-*` to `V<NN>-*`.
+- **Copy `phase-file-examples/` verbatim into every skill directory without parameterization** — Rejected. Skills require parameterized templates (`templates/*.template`) derived from the canonical format, keeping `phase-file-examples/` as the single reference baseline.
+
+### Consequences
+
+- `sdd-plan`, `sdd-tasks`, `sdd-validation`, and `sdd-rotate-phase` share uniform schemas across their templates and validation rules.
+- `sdd-status` can mechanically verify cross-document traceability (`EC-<NN>-*` ↔ `T<N>-*` ↔ `V<NN>-*`).
+- Phase 32 artifacts (`specs/phases/phase-32/{plan,tasks,validation}.md`) serve as the first live Phase 32+ implementation of this standard.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T32-01)
+- [ ] sdd-plan, sdd-tasks, sdd-validation, and sdd-rotate-phase templates aligned to phase-file-examples/ (T32-05–T32-07, T32-10)
+- [ ] phase-file-examples/ confirmed unmodified against baseline 98d71a4 (T32-15)
+
+---
+
+## DEC-P32-04: Mandatory ≤ 1,000-Line Ceiling on `specs/phases/phase-<NN>/{plan,tasks}.md` for Phase 32+
+
+- **Date:** 2026-12-23 (Phase 32)
+- **Status:** Accepted
+- **Scope:** Phase Specification Size Governance & CI Enforcement
+- **Related Docs:** [`constitution.md`](constitution.md) §2.6, [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-01, T32-05, T32-06, T32-09, T32-14, T32-15, [`spec-index.md`](spec-index.md) SPEC-174
+
+### Context
+
+Several earlier phase specification files grew overly large, reducing readability for humans and consuming excessive context windows for agents working across tasks. Setting an explicit, mechanically enforced ceiling ensures phases stay modular, scannable, and right-sized without rewriting historical frozen snapshots.
+
+### Decision
+
+Enforce a **hard ≤ 1,000-line ceiling (`wc -l <= 1000`)** on both `specs/phases/phase-<NN>/plan.md` and `specs/phases/phase-<NN>/tasks.md` for **Phase 32 and all subsequent phases (`NN >= 32`)**:
+
+- Historical frozen snapshots (`phase-01` through `phase-31`) are grandfathered and remain untouched.
+- If a phase's `plan.md` or `tasks.md` would exceed 1,000 lines, authors must tighten prose/tables or **split the work into two sequential phases** rather than waiving the limit.
+- Enforced procedurally by `sdd-plan`, `sdd-tasks`, `sdd-status`, `sdd-phase-planner`, and `sdd-spec-validator`, and automatically by `scripts/ci-lint.sh` (exiting non-zero on violation).
+
+### Alternatives Considered
+
+- **Advisory soft guideline only (no CI failure)** — Rejected. Soft limits erode steadily over consecutive phases; CI enforcement keeps every phase sustainably bounded.
+- **Retroactively trim `phase-01` through `phase-31` to fit under 1,000 lines** — Rejected. Violates frozen-history immutability and risks distorting historical audit records.
+- **500-line cap matching `SKILL.md`** — Rejected. `SKILL.md` files are reusable agent instructions with `references/` extraction; phase `plan.md` and `tasks.md` carry self-contained task specs, validation commands, and exit criteria where 1,000 lines is the practical balance.
+
+### Consequences
+
+- Phase planning and task decomposition stay tightly scoped and easy to inspect in a single read.
+- `scripts/ci-lint.sh` deterministically fails PRs introducing `phase-32+/{plan,tasks}.md` over 1,000 lines.
+- Oversized initiatives split cleanly across sequential phases.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T32-01)
+- [ ] sdd-plan, sdd-tasks, and sdd-status document and enforce ≤ 1,000-line cap (T32-05, T32-06, T32-09)
+- [ ] scripts/ci-lint.sh enforces wc -l <= 1000 for phase-32+/{plan,tasks}.md (T32-14)
+- [ ] Phase 32 plan.md and tasks.md verified <= 1000 lines (T32-15)
+
+---
+
+## DEC-P32-05: SDD Spec Subagent Persona Architecture
+
+- **Date:** 2026-12-23 (Phase 32)
+- **Status:** Accepted
+- **Scope:** Standalone Custom Agents (`agent_personas/`) for SDD Specification Workflows
+- **Related Docs:** [`constitution.md`](constitution.md) §7.6, [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-01, T32-02, T32-13, [`agent_personas/AGENTS.md`](../agent_personas/AGENTS.md), [`DEC-P31-01`](#dec-p31-01-subagent-free-skill-architecture), [`spec-index.md`](spec-index.md) SPEC-175
+
+### Context
+
+Under [`DEC-P31-01`](#dec-p31-01-subagent-free-skill-architecture), skills under `skills/` are strictly subagent-free, while independently invocable custom agents under `agent_personas/` remain a first-class IBM Bob capability that can invoke skills via `use_skill(...)`. Previously, only `sdd-status-analyzer.md` and `sdd-snapshot-agent.md` covered SDD workflows; dedicated personas were missing for authoring living specs, planning bounded phases, and performing read-only cross-doc validation.
+
+### Decision
+
+Establish a **5-persona SDD custom-agent suite** within the 16-persona `agent_personas/` directory (all compliant with official IBM Bob schema and `scripts/ci-validate-personas.sh`):
+
+- **`sdd-spec-author.md`** — authors and updates living specification documents via `use_skill("sdd-constitution")`, `use_skill("sdd-requirements")`, and `use_skill("sdd-governance")`.
+- **`sdd-phase-planner.md`** — plans bounded phases directly at `specs/phases/phase-<NN>/` (`<= 1,000` lines) via `use_skill("sdd-plan")`, `use_skill("sdd-tasks")`, and `use_skill("sdd-validation")`.
+- **`sdd-spec-validator.md`** — performs read-only cross-document integrity, traceability, and line-count audits via `use_skill("sdd-status")`.
+- **`sdd-status-analyzer.md`** (aligned) — updated for 3-step `specs/phases/phase-<NN>/tasks.md` resolution with legacy root fallback.
+- **`sdd-snapshot-agent.md`** (aligned) — updated for freeze-in-place rotation (`Status: 🔒 Frozen`) and 7-section `notes.md`.
+- All personas remain decoupled from skill internals (skills never delegate to personas; modes and users may invoke personas independently via `@agent:<name>` or `spawn_subagent`).
+
+### Alternatives Considered
+
+- **Embed persona delegation back into SDD `SKILL.md` files** — Rejected. Directly violates `DEC-P31-01` and reintroduces tightly coupled subagent boilerplate inside skills.
+- **Create one monolithic `sdd-agent` persona for all SDD tasks** — Rejected. Mixes write privileges for specs, phase planning, and read-only auditing, undermining least-privilege tool scoping (`groups:` / `allowTools:` / `denyTools:`).
+
+### Consequences
+
+- `agent_personas/` expands cleanly from 13 to 16 validated custom agents.
+- Users and `modes/sdd-workflower.yaml` gain least-privilege specialists for authoring, planning, auditing, progress analysis, and freeze-in-place rotation.
+- Zero regression against the subagent-free `skills/` invariant (`DEC-P31-01`).
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T32-01)
+- [ ] All 16 personas aligned and pass scripts/ci-validate-personas.sh (T32-02)
+- [ ] modes/sdd-workflower.yaml registers the 3 new SDD spec personas (T32-13)
+
+---
+
+## DEC-P32-06: `MINOR` Version Bump to `v1.26.0` with `--clean` Upgrade Guidance
+
+- **Date:** 2026-12-23 (Phase 32)
+- **Status:** Accepted
+- **Scope:** Release Versioning & Upgrade Communication (`v1.26.0`)
+- **Related Docs:** [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`phases/phase-32/tasks.md`](phases/phase-32/tasks.md) T32-01, T32-13, T32-17, T32-18, [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`risk-register.md`](risk-register.md) RSK-P32-01
+
+### Context
+
+Phase 32 adds 6 new SDD skills, consolidates/removes 4 legacy SDD skills, introduces 3 new SDD custom-agent personas, adopts permanent `specs/phases/phase-<NN>/` freeze-in-place paths (retaining legacy root `specs/tasks.md` fallback), and enforces a ≤ 1,000-line ceiling on Phase 32+ `plan.md` / `tasks.md`. Under repository versioning policy (`CONTRIBUTING.md`), we needed to decide between a `MINOR` (`1.26.0`) or `MAJOR` (`2.0.0`) release bump and specify upgrade handling for existing installs containing the 4 retired skills.
+
+### Decision
+
+Publish Phase 32 as **`v1.26.0` (`1.25.0` → `1.26.0`, `MINOR` bump)** with explicit `--clean` upgrade guidance:
+
+- Legacy repositories using root `specs/tasks.md` remain supported via the Step 3 resolution fallback (`DEC-P32-02`), preserving backward compatibility for end users' projects.
+- `install.sh` and `install.ps1` `--clean` behavior is verified to flag/clean the 4 retired skill directories (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) from `~/.bob/skills/`.
+- `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` prominently document the 8-skill lifecycle, permanent phase layout, ≤ 1,000-line rule, 3 new spec personas, and the recommended `--clean` reinstall (or manual removal of the 4 retired directories) to prevent stale skill triggers (`RSK-P32-01`).
+
+### Alternatives Considered
+
+- **`MAJOR` bump to `v2.0.0`** — Rejected. Consistent with prior skill consolidations (`v1.19.0` removing `task-run` / `release-run`, `v1.24.0` renaming `persona-creator`), backward-compatible fallback keeps this repository on the `1.x` minor cadence.
+- **`PATCH` bump to `v1.25.1`** — Rejected. Phase 32 adds significant new capabilities (6 skills, 3 personas, new layout and CI enforcement), exceeding patch scope.
+
+### Consequences
+
+- `VERSION` bumps `1.25.0` → `1.26.0` and all 22 `skills/*/SKILL.md` files sync to `"1.26.0"` in `T32-17`.
+- Release notes give existing users clear, actionable `--clean` upgrade instructions mitigating `RSK-P32-01`.
+- Annotated tag `v1.26.0` is created only after all 14 pre-tag gates (`V32-01`–`V32-14`) pass.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T32-01)
+- [ ] install.sh and install.ps1 --clean behavior verified for the 4 retired skills (T32-13, T32-15)
+- [ ] VERSION set to 1.26.0, 22 skills synced, and CHANGELOG.md / RELEASE_NOTES.md validated (T32-17)
+- [ ] Tag v1.26.0 and GitHub release published (T32-18)

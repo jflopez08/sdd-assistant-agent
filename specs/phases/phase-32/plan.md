@@ -132,7 +132,7 @@
 
 ### Exit Criteria
 
-- [ ] **EC-32-A1:** `DEC-P32-01`–`DEC-P32-06`, `RSK-P32-*`, and `SPEC-169`–`SPEC-175` recorded in `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index.md`.
+- [x] **EC-32-A1:** `DEC-P32-01`–`DEC-P32-06`, `RSK-P32-*`, and `SPEC-169`–`SPEC-175` recorded in `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index.md`.
 - [ ] **EC-32-A2:** All 16 agent personas in `agent_personas/` (including `sdd-spec-author`, `sdd-phase-planner`, `sdd-spec-validator`, and aligned `sdd-status-analyzer` / `sdd-snapshot-agent`) pass `scripts/ci-validate-personas.sh`.
 - [ ] **EC-32-B1:** `skills/sdd-constitution/` and `skills/sdd-requirements/` exist and pass `scripts/validate-skill.sh` (Checks 1–10).
 - [ ] **EC-32-B2:** `skills/sdd-plan/` and `skills/sdd-tasks/` exist, pass `scripts/validate-skill.sh`, follow `phase-file-examples/`, and enforce `wc -l <= 1000`.

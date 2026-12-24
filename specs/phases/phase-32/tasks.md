@@ -50,7 +50,7 @@ task's Validation block pass (Rule C-12).
 
 | Task ID | Title | Workstream | Dependencies | Done |
 |---------|-------|------------|--------------|------|
-| T32-01 | Record `DEC-P32-01`–`DEC-P32-06`, `RSK-P32-*` risks, and `SPEC-169`–`SPEC-175` | A | — | [ ] |
+| T32-01 | Record `DEC-P32-01`–`DEC-P32-06`, `RSK-P32-*` risks, and `SPEC-169`–`SPEC-175` | A | — | [x] |
 | T32-02 | Align SDD spec agent personas and validate all 16 personas | A | T32-01 | [ ] |
 | T32-03 | Create `skills/sdd-constitution/` | B | T32-01 | [ ] |
 | T32-04 | Create `skills/sdd-requirements/` | B | T32-01 | [ ] |
@@ -84,7 +84,7 @@ task's Validation block pass (Rule C-12).
 
 ### T32-01 — Record `DEC-P32-01`–`DEC-P32-06`, `RSK-P32-*` risks, and `SPEC-169`–`SPEC-175`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Lock all Phase 32 architectural decisions, risks, and capability spec entries in the repo-wide governance registers before authoring begins.
 
@@ -111,6 +111,8 @@ grep -c "^| SPEC-17[0-5] \|^| SPEC-169 " specs/spec-index.md
 ```
 
 **Gate:** All 6 decisions, 6 risks, and 7 spec-index entries exist with zero deletions to prior historical records (`EC-32-A1`).
+
+**Task record:** 2026-12-23 — `grep -c "^## DEC-P32-" specs/decisions.md` = `6`, `grep -c "^| RSK-P32-" specs/risk-register.md` = `6`, `grep -cE "^\| SPEC-(169|17[0-5]) " specs/spec-index.md` = `7`; zero historical deletions.
 
 ---
 

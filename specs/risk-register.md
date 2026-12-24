@@ -1,7 +1,7 @@
 # SDD Workflow Skills — Risk Register
 
-**Version:** 1.8 (Phase 31 baseline — v1.25.0 target)
-**Scope:** Phases 1–31 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment & Subagent-Free Skills
+**Version:** 1.9 (Phase 32 baseline — v1.26.0 target)
+**Scope:** Phases 1–32 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle & Permanent Phase Directories
 **Review cycle:** At each phase boundary, or after any release incident.
 
 > Cross-reference: [`plan.md` — Risks & Tradeoffs](plan.md#risks--tradeoffs) contains
@@ -70,6 +70,12 @@
 | [R-32](#r-32-validate-skillsh-rejects-subagent-creatorskillmd-for-spawn_subagent-mention) | `scripts/validate-skill.sh` rejects `skills/subagent-creator/SKILL.md` if it mentions `spawn_subagent` while documenting Bob's tool groups | M | M | 🟢 Mitigated | T31-03/T31-07 keep exhaustive tool-name listings (including `spawn_subagent`) in `skills/subagent-creator/references/tooling-and-evals.md` (`DEC-P31-03`) | [V-R32](#validation-gate-v-r32) |
 | [R-33](#r-33-constitutionmd-and-skill-creator-drift-from-new-validator-checks) | `specs/constitution.md` and `skills/skill-creator/` drift out of sync with the new subagent-free validator checks | M | M | 🟢 Mitigated | T31-04/T31-10 update `specs/constitution.md`, `templates/skills/`, and `skills/skill-creator/` in the same PR and verify with `validate-skill.sh` 20/20 | [V-R33](#validation-gate-v-r33) |
 | [R-34](#r-34-stale-subagent-guidemd-or-companion-skillsmd-left-on-user-machines-after-upgrade) | Users upgrading to `v1.25.0` retain stale `references/subagent-guide.md` or `references/companion-skills.md` files in `~/.bob/skills/<skill>/references/` | L | M | 🟢 Mitigated | T31-12 documents removed reference files and clean-reinstall (`--clean`) note in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` | [V-R34](#validation-gate-v-r34) |
+| RSK-P32-01 | Stale legacy skill installs left in `~/.bob/skills/` on upgrade (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) | M | H | 🟡 Monitored | T32-13 verifies `--clean` installer support; T32-17 documents `--clean` upgrade guidance in `CHANGELOG.md` and `RELEASE_NOTES.md` | [V-RSK-P32-01](#validation-gate-v-rsk-p32-01) |
+| RSK-P32-02 | Legacy repositories using root `specs/tasks.md` fail to resolve active tasks | M | M | 🟡 Monitored | T32-05–T32-07, T32-09–T32-10, T32-12 implement Step 3 fallback to root `specs/tasks.md` with migration hint | [V-RSK-P32-02](#validation-gate-v-rsk-p32-02) |
+| RSK-P32-03 | Multi-active-phase ambiguity during status header scan | M | L | 🟡 Monitored | T32-06, T32-09, T32-12 enforce deterministic 3-step resolution and `ask_followup_question` disambiguation when multiple phases are active | [V-RSK-P32-03](#validation-gate-v-rsk-p32-03) |
+| RSK-P32-04 | Phase `plan.md` or `tasks.md` breaches the 1,000-line ceiling (`NN >= 32`) | H | M | 🟡 Monitored | T32-05, T32-06, T32-09 enforce limit procedurally; T32-14 adds CI check in `scripts/ci-lint.sh`; T32-15 audits Phase 32 line counts | [V-RSK-P32-04](#validation-gate-v-rsk-p32-04) |
+| RSK-P32-05 | Mode or persona drift vs. the 8-skill SDD lifecycle and freeze-in-place paths | M | M | 🟡 Monitored | T32-02 aligns 5 SDD personas (`ci-validate-personas.sh`); T32-13 updates `modes/sdd-workflower.yaml` with zero deprecated-skill references | [V-RSK-P32-05](#validation-gate-v-rsk-p32-05) |
+| RSK-P32-06 | Eval fixture staleness (pre-Phase-31 subagent assertions remain in `evals/evals.json`) | L | M | 🟡 Monitored | T32-09, T32-10, T32-12 refresh `evals/evals.json` in `sdd-status`, `sdd-rotate-phase`, and `task-verify` | [V-RSK-P32-06](#validation-gate-v-rsk-p32-06) |
 
 ---
 
@@ -756,3 +762,99 @@
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
 | `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` document removed reference files and `--clean` reinstall guidance | Migration note present in `1.25.0` release notes | ✅ PASS | Explicit `R-34` upgrade cleanup note (`--clean` reinstall / manual removal of `~/.bob/skills/<skill>/references/subagent-guide.md` and `companion-skills.md`) included in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`; `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md` exits 0 (`T31-12`). |
+
+---
+
+### RSK-P32-01: Stale skill installs on upgrade (4 retired legacy skills left in `~/.bob/skills/`)
+
+- **Severity:** M | **Probability:** H | **Status:** 🟡 Monitored
+- **Description:** Users upgrading from `v1.25.0` to `v1.26.0` without `--clean` retain the 4 removed legacy skill directories (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) inside `~/.bob/skills/`, causing overlapping trigger phrases and outdated workflows alongside the new 8-skill lifecycle.
+- **Mitigation:** `T32-13` verifies `install.sh` and `install.ps1` `--clean` behavior detects/removes the 4 retired skill directories; `T32-15` tests `--clean --dry-run` against a synthetic stale skill dir; `T32-17` prominently documents `--clean` reinstall and manual removal in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` (`DEC-P32-06`).
+- **Residual risk:** Low once release notes and `--clean` dry-run checks are verified (`V32-13`, `V32-16`).
+- **Introduced:** Phase 32
+
+#### Validation Gate V-RSK-P32-01
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `install.sh --clean --dry-run` flags/handles the 4 retired skills and release notes document `--clean` upgrade guidance | `V32-13` and `V32-16` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P32-02: Legacy root `specs/tasks.md` repos
+
+- **Severity:** M | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** Downstream repositories still organized around the pre-Phase-32 root `specs/tasks.md` and `specs/validation.md` layout could fail when running updated `sdd-*` or `task-*` skills that expect `specs/phases/phase-<NN>/`.
+- **Mitigation:** `DEC-P32-02` mandates a 3-step phase resolution algorithm across `sdd-plan`, `sdd-tasks`, `sdd-validation`, `sdd-status`, `sdd-rotate-phase`, `task-implement`, `task-verify`, `task-commit`, and `task-merge`: Step 3 falls back to root `specs/tasks.md` when no active `specs/phases/phase-*/` directory exists and prints a non-blocking migration hint pointing to `specs/constitution.md` §2.6.
+- **Residual risk:** Low; preserves full compatibility while guiding incremental adoption.
+- **Introduced:** Phase 32
+
+#### Validation Gate V-RSK-P32-02
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| Phase-aware SDD and `task-*` skills document Step 3 fallback to root `specs/tasks.md` with migration hint | `V32-04`, `V32-06`, `V32-09` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P32-03: Multi-active-phase ambiguity during header scan
+
+- **Severity:** M | **Probability:** L | **Status:** 🟡 Monitored
+- **Description:** If a repository accidentally has two `specs/phases/phase-*/tasks.md` (or `plan.md`) files marked `Status: 🔵 Active` or `🔵 In Progress` at the same time (e.g., during parallel planning of `phase-<NN+1>/`), Step 2 header scanning could pick the wrong phase silently.
+- **Mitigation:** Under `DEC-P32-02`, Step 1 (`--phase <NN>` or task-ID prefix `T<N>-XX`) takes strict priority over scanning; when Step 2 finds more than one active phase directory, skills must stop and disambiguate via `ask_followup_question` rather than guessing.
+- **Residual risk:** Low; deterministic prompt-on-ambiguity prevents silent cross-phase edits.
+- **Introduced:** Phase 32
+
+#### Validation Gate V-RSK-P32-03
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `sdd-status`, `sdd-tasks`, and `task-*` skills halt and ask via `ask_followup_question` on multi-active-phase conflicts | `V32-04`, `V32-06`, `V32-09` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P32-04: Phase `plan.md` / `tasks.md` 1,000-line limit breach
+
+- **Severity:** H | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** Feature-heavy phases could expand `specs/phases/phase-<NN>/plan.md` or `tasks.md` past the mandatory 1,000-line ceiling (`DEC-P32-04`, `specs/constitution.md` §2.6), eroding readability and agent context budgets.
+- **Mitigation:** `sdd-plan` (`T32-05`), `sdd-tasks` (`T32-06`), and `sdd-status` (`T32-09`) enforce `wc -l <= 1000` with explicit split-phase guidance; `T32-14` adds an automated check to `scripts/ci-lint.sh` failing any `specs/phases/phase-<NN>/{plan,tasks}.md` with `NN >= 32` exceeding 1,000 lines; `T32-15` verifies Phase 32 files directly.
+- **Residual risk:** Low once enforced in `scripts/ci-lint.sh` (`V32-11`, `V32-14`).
+- **Introduced:** Phase 32
+
+#### Validation Gate V-RSK-P32-04
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `scripts/ci-lint.sh` fails on `phase-32+/{plan,tasks}.md` > 1,000 lines and Phase 32 files are both `<= 1000` lines | `V32-11`, `V32-12`, and `V32-14` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P32-05: Mode / persona drift vs. 8-skill lifecycle
+
+- **Severity:** M | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** After replacing 4 legacy SDD skills with 6 new ones and updating phase paths to `specs/phases/phase-<NN>/`, `modes/sdd-workflower.yaml` or `agent_personas/*.md` could still invoke deprecated skill names (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) or reference copy-and-wipe rotation semantics.
+- **Mitigation:** `T32-02` audits all 5 SDD personas against the 8-skill names and validates all 16 personas via `scripts/ci-validate-personas.sh`; `T32-13` updates `modes/sdd-workflower.yaml` and asserts zero grep hits for deprecated skill names plus valid YAML syntax via venv PyYAML.
+- **Residual risk:** Low; mechanically checked by `V32-02` and `V32-10`.
+- **Introduced:** Phase 32
+
+#### Validation Gate V-RSK-P32-05
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `scripts/ci-validate-personas.sh` exits 0 (16/16) and `modes/sdd-workflower.yaml` has zero deprecated-skill references | `V32-02` and `V32-10` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P32-06: Eval fixture staleness (pre-Phase-31 subagent assertions)
+
+- **Severity:** L | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** Existing `evals/evals.json` files inside refactored skills (`sdd-status`, `sdd-rotate-phase`, `task-verify`) may retain pre-Phase-31 assertions expecting `spawn_subagent` delegation or `subagent-guide.md` references, causing misleading eval failures under the subagent-free contract (`DEC-P31-01`).
+- **Mitigation:** `T32-09` (`sdd-status`), `T32-10` (`sdd-rotate-phase`), and `T32-12` (`task-verify`) refresh `evals/evals.json` to assert inline subagent-free execution and valid JSON structure, verified during `scripts/validate-skill.sh` and `T32-15`.
+- **Residual risk:** Low; new skills (`T32-03`–`T32-08`) are authored with subagent-free evals from day one.
+- **Introduced:** Phase 32
+
+#### Validation Gate V-RSK-P32-06
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| Refreshed `evals/evals.json` in `sdd-status`, `sdd-rotate-phase`, and `task-verify` contain zero pre-Phase-31 subagent assertions and pass JSON validation | `V32-06`, `V32-07`, `V32-09` pass | ⬜ PENDING | |
