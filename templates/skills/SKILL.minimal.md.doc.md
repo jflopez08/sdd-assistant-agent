@@ -37,19 +37,9 @@ should stay far below it; if it grows, move to the base template and use `refere
 
 ### Allowed optional frontmatter fields
 
-After `uses_subagents`, only these optional fields are allowed: `argument-hint: "[hint text]"`,
+After `example_prompts`, only these optional fields are allowed: `argument-hint: "[hint text]"`,
 `user-invocable: true` (default), and `disable-model-invocation: false` (default). No other custom
 fields are allowed without a constitution update.
-
-### `uses_subagents` consistency
-
-The template ships with `uses_subagents: false` and carries no pre-written bold row, no
-`## Subagent Delegation` section, and no Subagent Usage Patterns section. Delegation is mandatory
-for any skill that sets `uses_subagents: true`, so a skill with delegatable work MUST switch to
-`SKILL.md`, `SKILL.core.md`, or `SKILL.specialized.md`, which carry the pre-written blocks, and add
-`references/subagent-guide.md` (`validate-skill.sh` check 8). The two retained comments in this
-variant do not contain the literal `spawn_subagent`, because `validate-skill.sh` check 9 warns if
-it appears in the body while the flag is `false`.
 
 ### `ask_followup_question` is mandatory
 
