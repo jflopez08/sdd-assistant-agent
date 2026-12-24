@@ -40,7 +40,7 @@ Tasks are ordered strictly to align with the alphabetical workstream order defin
 |---------|-------|------------|------|--------|
 | T31-01 | Delete obsolete template reference files and update all 4 `SKILL*.md` templates and `.doc.md` guides in `templates/skills/` | A | — | [x] |
 | T31-02 | Update supporting template files (`skill-quality-checklist.md*`, `README.md`, `references/troubleshooting.md*`, `references/cross-skill-map.md*`) in `templates/skills/` | A | T31-01 | [x] |
-| T31-03 | Resolve Phase 31 skill-contract decisions (`DEC-NEEDED-P31-01`–`03`) and record ADRs in `specs/decisions.md` | B | T31-02 | [ ] |
+| T31-03 | Resolve Phase 31 skill-contract decisions (`DEC-NEEDED-P31-01`–`03`) and record ADRs in `specs/decisions.md` | B | T31-02 | [x] |
 | T31-04 | Delete all 14 `subagent-guide.md` and 20 `companion-skills.md` files under `skills/` and update `skills/skill-creator/` | B | T31-02, T31-03 | [ ] |
 | T31-05 | Clean the 6 SDD lifecycle skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-rotate-phase`, `sdd-status`, `sdd-validate`) | B | T31-04 | [ ] |
 | T31-06 | Clean the 7 QA, release, and verification skills (`go-qa`, `python-qa`, `rust-qa`, `quick-commit`, `release-prepare`, `release-publish`, `task-verify`) | B | T31-04 | [ ] |
