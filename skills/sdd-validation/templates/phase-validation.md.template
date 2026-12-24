@@ -1,0 +1,87 @@
+# Validation — <project-name>
+
+**Phase:** <N> — <Phase Title>
+
+**Status:** 🔵 Active — 0 of <TOTAL> gates passed (<PRE_COUNT> pre-tag pending, <REL_COUNT> release pending)
+
+---
+
+> **Lifecycle notice**
+>
+> **Permanent path (`specs/constitution.md` §2.6):** This file lives permanently at
+> `specs/phases/phase-<NN>/validation.md` and is never moved on phase rotation. At Phase <N>
+> close, its status transitions from `🔵 Active` to `🔒 Frozen` in place.
+>
+> **Prior phase validation** is frozen under `specs/phases/phase-01/validation.md` through
+> [`specs/phases/phase-<PREV>/validation.md`](../phase-<PREV>/validation.md).
+
+---
+
+## Introduction
+
+This document tracks the acceptance-criteria evidence and gate sign-offs for Phase <N>
+(<Phase Title>). Every gate `V<NN>-01` through `V<NN>-<TOTAL>` maps directly to an `EC-<NN>-*`
+exit criterion in [`specs/phases/phase-<NN>/plan.md`](plan.md) and owning task(s) in
+[`specs/phases/phase-<NN>/tasks.md`](tasks.md).
+
+**Baseline ref:** Planning baseline commit `<FULL_SHA>` (`<SHORT_SHA>`, `VERSION` `<VERSION>`,
+planned on `<YYYY-MM-DD>`).
+
+**Two marking points:**
+- **Pre-tag gates (`V<NN>-01` to `V<NN>-<PRE_END>`):** marked `✅ PASS` by `<PRE_OWNER>` after
+  each evidence command has run; the annotated tag `v<TARGET_VERSION>` may be created only
+  after all `<PRE_COUNT>` pre-tag gates show `✅ PASS`.
+- **Release gates (`V<NN>-<REL_START>` to `V<NN>-<TOTAL>`):** marked `✅ PASS` by `<REL_OWNER>`
+  after release publication and freeze-in-place closeout.
+
+**Evidence labelling:** Each gate entry below is labelled either **re-run** (executed during
+the closing task) or **cited** (captured in an earlier task's `**Task record:**`). Gate status
+checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its own grep.
+
+---
+
+## Phase <N> Gate Tables
+
+### Pre-tag Gates (V<NN>-01 to V<NN>-<PRE_END>)
+
+| Gate | Description | Evidence command | Status | Owner | EC |
+|------|-------------|-----------------|--------|-------|----|
+| V<NN>-01 | <Acceptance criterion summary> | `<read-only verification command>` | ⬜ PENDING | T<N>-01 | EC-<NN>-A1 |
+| V<NN>-02 | <Acceptance criterion summary> | `<read-only verification command>` | ⬜ PENDING | T<N>-02 | EC-<NN>-A2 |
+
+### Release Gates (V<NN>-<REL_START> to V<NN>-<TOTAL>)
+
+| Gate | Description | Evidence command | Status | Owner | EC |
+|------|-------------|-----------------|--------|-------|----|
+| V<NN>-<REL_START> | `VERSION` is `<TARGET_VERSION>` and all skill versions match | `cat VERSION`; `grep -h "  version:" skills/*/SKILL.md \| sort \| uniq -c` | ⬜ PENDING | T<N>-XX | EC-<NN>-F1 |
+| V<NN>-<TOTAL> | Tag `v<TARGET_VERSION>` and release published; Phase <N> frozen in place with `notes.md` | `git tag -l v<TARGET_VERSION>`; `test -s specs/phases/phase-<NN>/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md specs/phases/phase-<NN>/validation.md` | ⬜ PENDING | T<N>-YY | EC-<NN>-F2 |
+
+---
+
+## Evidence Section
+
+<!-- Populate during pre-tag sign-off (<PRE_OWNER>) and release closeout (<REL_OWNER>).
+     Label every entry as either "re-run" or "cited" with an ISO date (date +%Y-%m-%d). -->
+
+### V<NN>-01 to V<NN>-<PRE_END> — Pre-tag Gates (Pending `<PRE_OWNER>`)
+
+_Pending execution._
+
+<!-- Example entries:
+- **V<NN>-01 (cited, T<N>-01, YYYY-MM-DD):** `<command>` exited 0 (<key result>).
+- **V<NN>-02 (re-run, YYYY-MM-DD):** `<command>` exited 0 (<key result>).
+-->
+
+### V<NN>-<REL_START> to V<NN>-<TOTAL> — Release Gates (Pending `<REL_OWNER>`)
+
+_Pending execution._
+
+---
+
+## Gate Coverage Summary
+
+| Workstream | Gates | Stage | ✅ PASS | ⬜ PENDING |
+|------------|-------|-------|---------|-----------|
+| A — <Workstream Name> | V<NN>-01, V<NN>-02 | pre-tag | 0 | 2 |
+| F — Release `v<TARGET_VERSION>` | V<NN>-<REL_START>, V<NN>-<TOTAL> | release | 0 | 2 |
+| **Total** | **<TOTAL>** | — | **0** | **<TOTAL>** |
