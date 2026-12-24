@@ -1,28 +1,50 @@
 ---
 name: sdd-status
-description: Update project status, commit progress, and sync documentation in a spec-driven development project. Use this skill whenever you need to commit in-progress SDD work, sync tasks.md status, update CHANGELOG.md, or push a progress snapshot without completing a full phase. Also trigger for "/sdd-status", "update the project status and commit progress", "sync SDD docs and push a status commit", "commit my SDD progress", or "checkpoint the current work".
+description: Audit SDD project health, validate cross-document integrity against specs/constitution.md, enforce the 1000-line phase spec limit, and report task and gate progress read-only by default. Use for "/sdd-status", checking phase progress, validating specs/ compliance and EC/V/T traceability, auditing line limits, or falling back to legacy specs/tasks.md. Also supports an opt-in gated --sync checkpoint mode to update CHANGELOG.md, confirmed task markers, and commit progress.
 metadata:
   author: "Product Excellence Office"
   version: "1.25.0"
   display_name: Status (SDD)
-  short_description: Updates project status, syncs SDD documentation, and commits progress in a spec-driven development project.
+  short_description: Read-only cross-document integrity auditor and progress reporter for spec-driven development with an opt-in gated --sync checkpoint mode.
   iconName: status
   example_prompts:
     - "/sdd-status"
-    - "Update the project status and commit progress"
-    - "Sync the SDD docs and push a status commit"
-    - "/sdd-status \"feat(utils): implement network utilities\""
-    - "Commit my SDD progress with a status update"
+    - "Audit the active phase specs for cross-doc traceability and progress"
+    - "/sdd-status --phase 32"
+    - "Check if the active phase plan and tasks stay within the 1,000-line limit"
+    - "/sdd-status --sync \"docs(skills): checkpoint phase 32 progress\""
+  argument-hint: "[--phase <NN> | --sync [\"<commit-msg>\"]]"
   user-invocable: true
   disable-model-invocation: false
 ---
 
-# Status Update (SDD)
+# SDD Status
 
-Sync the current state of the SDD project, update documentation, and commit progress.
+Read-only-by-default **cross-document integrity auditor and phase-progress reporter** for
+spec-driven development (`specs/`). Verifies presence, placement, structural compliance,
+cross-document traceability, the mandatory **<= 1,000-line** phase-spec ceiling, and task/gate
+progress across the five core SDD specs and optional governance docs.
 
-For commit message conventions and scope guidance, see
-[`references/commit-patterns.md`](references/commit-patterns.md).
+Mid-phase syncing (`CHANGELOG.md`, confirmed task markers, and optional commit/push) is
+preserved strictly as an **opt-in gated `--sync` mode**.
+
+**Supporting files:**
+
+- [`references/cross-doc-validation.md`](references/cross-doc-validation.md) — 3-step phase
+  resolution, `VR-*` structural rules, governance doc checks, traceability matrix, 1,000-line
+  ceiling, and `"✅ PAS[S]"` counting conventions.
+- [`references/commit-patterns.md`](references/commit-patterns.md) — Conventional Commits
+  format and scope examples (opt-in `--sync` mode only).
+- [`references/status-commit-guide.md`](references/status-commit-guide.md) — staging, commit,
+  push, upstream, and `CHANGELOG.md` rules (opt-in `--sync` mode only).
+- [`references/troubleshooting.md`](references/troubleshooting.md) — diagnostics for audit and
+  `--sync` failure modes.
+- [`templates/status-validation-report.md`](templates/status-validation-report.md) — canonical
+  read-only audit report template.
+- [`templates/status-report.md`](templates/status-report.md) — checkpoint report template
+  (`--sync` mode).
+- [`templates/status-commit-message.md`](templates/status-commit-message.md) — annotated commit
+  message template (`--sync` mode).
 
 ---
 
@@ -30,120 +52,205 @@ For commit message conventions and scope guidance, see
 
 | Aspect | Description |
 |--------|-------------|
-| Stage | Mid-Phase Checkpoint — syncs `specs/tasks.md` and `CHANGELOG.md` with Git |
-| Runs after | task-implement or in-progress work |
-| Runs before | task-commit (when finished) or sdd-rotate-phase (at phase close) |
-| Inputs expected | Active `specs/tasks.md`, working tree changes, and optional commit message |
+| Stage | Cross-Document Audit & Progress Gate — default read-only check; opt-in `--sync` checkpoint |
+| Runs after | `sdd-constitution`, `sdd-requirements`, `sdd-plan`, `sdd-tasks`, `sdd-validation`, `sdd-governance`, or `task-implement` |
+| Runs before | `task-commit`, release preparation, or `sdd-rotate-phase` |
+| Inputs expected | `specs/` root with `constitution.md`, living specs, active `specs/phases/phase-<NN>/` (or legacy root `specs/tasks.md`) |
+
+---
 
 ## Operating Assumptions
 
-- Commands run at the repository root with `specs/tasks.md` and `CHANGELOG.md` present.
-- Tasks are marked `[x]` only after explicit user confirmation.
-- All analysis, documentation updates, commits, and remote checks execute inline in the active context.
+- Commands run from the repository root containing `specs/`.
+- All five core SDD specs live inside `specs/`: living `specs/constitution.md`,
+  `specs/requirements.md`, and `specs/plan.md`, plus permanent phase-scoped
+  `specs/phases/phase-<NN>/{plan,tasks,validation}.md`.
+- Optional repo-wide governance docs (`specs/decisions.md`, `specs/risk-register.md`,
+  `specs/spec-index.md`) are audited when present.
+- Historical frozen phases (`phase-01` through `phase-31`) are immutable and grandfathered from
+  the `<= 1,000`-line ceiling.
+- Default execution is **strictly read-only**: it runs only read-only checks (`date +%Y-%m-%d`,
+  `git status --short`, `wc -l`, `grep`, `find`) and never edits files, stages, commits, or
+  pushes.
+- Never guess dates, commit SHAs, line counts, task totals, or gate statuses.
+
+---
 
 ## ⚠️ Mandatory Rules
 
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| Do not mark tasks `[x]` complete unless the user has confirmed completion. | Never infer completion from prose or commit history alone. |
+| Default to **strictly read-only** execution; enter write/commit actions **only** on explicit `--sync` (or explicit user request) after approval via `ask_followup_question`. | Do not edit files, update `CHANGELOG.md`, run `git add`, commit, or push during a default `/sdd-status` run. |
+| Halt immediately with `❌ FATAL` if `specs/constitution.md` is missing or if multiple phases report `Status: 🔵 Active` (ask via `ask_followup_question`). | Do not skip past a missing constitution or guess which active phase to audit. |
+| Enforce `wc -l <= 1000` on `specs/phases/phase-<NN>/{plan,tasks}.md` for Phase 32+ (`NN >= 32`); exempt frozen `phase-01`–`phase-31`. | Do not waive, omit, or silently pass a Phase 32+ plan or tasks file exceeding 1,000 lines. |
+| Always use the bracket form **`"✅ PAS[S]"`** in automated gate-counting greps against `validation.md` so self-quoting gate rows never skew totals. | Do not use plain `"✅ PASS"` in automated gate-counting grep commands. |
+| Never mark a task `[x]` complete in `--sync` mode without explicit user confirmation and verified evidence, and never modify a `Status: 🔒 Frozen` phase. | Do not infer task completion from git log/prose alone or mutate frozen phase history. |
 
 ---
 
-## Usage
+## Modes of Operation
 
-```text
-/sdd-status
+| Mode | Trigger | Behavior |
+|------|---------|----------|
+| **Default (Read-Only Audit)** | `/sdd-status`, `/sdd-status --phase <NN>`, audit/progress/validation requests | Strictly read-only. Resolves phase, checks presence/placement, validates `VR-*` rules, audits cross-doc traceability, enforces `<= 1,000`-line cap, counts tasks & gates, emits report. |
+| **Opt-in Checkpoint (`--sync`)** | `/sdd-status --sync`, `/sdd-status --sync "<msg>"`, explicit request to sync/checkpoint/commit progress | Runs the read-only audit first, then gates every write/commit/push step behind explicit `ask_followup_question` approval. |
+
+---
+
+## Deterministic 3-Step Phase Resolution
+
+Resolve the target `specs/phases/phase-<NN>/` directory in strict priority order:
+
+1. **Explicit target:** Use `--phase <NN>`, or derive zero-padded `<NN>` from a task-ID prefix
+   (`T<N>-XX`) or gate-ID prefix (`V<NN>-XX`).
+2. **Active status header scan:** Scan `specs/phases/phase-*/tasks.md` and
+   `specs/phases/phase-*/plan.md` for `Status: 🔵 Active` or `Status: 🔵 In Progress`.
+   - Exactly **1** match → select that phase directory.
+   - **> 1** matches → **halt** and ask the user via `ask_followup_question` which phase to
+     target.
+3. **Legacy fallback:** When no active phase directory exists, check root `specs/tasks.md`
+   (and root `specs/validation.md` if present). Audit read-only and emit a **migration hint**
+   recommending permanent `specs/phases/phase-<NN>/` directories.
+
+Record both the resolved path and the step (`Step 1`, `Step 2`, or `Step 3 legacy fallback`) in
+the report header. Full bash helpers are in
+[`references/cross-doc-validation.md`](references/cross-doc-validation.md#3-step-phase-resolution).
+
+---
+
+## Default Workflow (Strictly Read-Only)
+
+### Step 1 — Verify `specs/` Root & Resolve Target Phase
+
+1. Confirm `specs/` exists at the repository root and `specs/constitution.md` is present.
+   If either is missing, emit `❌ FATAL` and stop immediately (remediation: run
+   `sdd-constitution`).
+2. Resolve the target phase using the **Deterministic 3-Step Phase Resolution** above.
+3. Run `date +%Y-%m-%d` and `git status --short` (read-only) for report context.
+
+### Step 2 — Inventory & Check Placement Policy
+
+1. Check presence of all **5 core specs** (living root + resolved phase directory):
+   - `specs/constitution.md`
+   - `specs/requirements.md`
+   - `specs/plan.md`
+   - `specs/phases/phase-<NN>/plan.md`
+   - `specs/phases/phase-<NN>/tasks.md`
+   - `specs/phases/phase-<NN>/validation.md`
+   (In Step 3 legacy fallback, check root `specs/tasks.md` and `specs/validation.md` read-only
+   and attach a `⚠️ WARN` migration hint.)
+2. Check optional repo-wide governance docs when present: `specs/decisions.md`,
+   `specs/risk-register.md`, `specs/spec-index.md`.
+3. Verify **placement policy**: none of `constitution.md`, `requirements.md`, `plan.md`,
+   `tasks.md`, or `validation.md` may appear outside `specs/` (e.g., repo root or `docs/`).
+   Flag any match as `❌ PLACEMENT VIOLATION`.
+4. Check sibling phase snapshots under `specs/phases/phase-*/`: flag missing `notes.md` on
+   `Status: 🔒 Frozen` phases as `⚠️ WARN`.
+
+### Step 3 — Validate Structural Sections & Policy Invariants
+
+Apply the `VR-*` rules in
+[`references/cross-doc-validation.md`](references/cross-doc-validation.md):
+
+- **`specs/constitution.md` (`VR-CONST-*`):** §1 Coding Standards (required fields + forbidden
+  patterns), §2 Architecture Rules (§2.6 phase layout & 1,000-line cap), §7 Agent Rules, §8
+  Versioning.
+- **`specs/requirements.md` (`VR-REQ-*`):** Problem Statement, Goals, Users/Personas (advisory:
+  Non-Goals, Success Criteria).
+- **`specs/plan.md` (`VR-PLAN-*`):** Architecture Overview, Roadmap Overview table with `Phase`
+  status, Phase Dependencies.
+- **`specs/phases/phase-<NN>/plan.md` (`VR-PPLAN-*`):** Status header, Objectives,
+  Deliverables, Workstreams, Dependencies, `EC-<NN>-*` Exit Criteria.
+- **`specs/phases/phase-<NN>/tasks.md` (`VR-TASKS-*`):** Status header, dependency-tiered Task
+  Index, `### T<N>-XX` task blocks with Objective/Validation/Dependencies/Gate fields.
+- **`specs/phases/phase-<NN>/validation.md` (`VR-VAL-*`):** Status header with counter,
+  Pre-tag vs. Release gate sections, Gate Coverage Summary, dated `re-run`/`cited` evidence.
+- **Optional governance docs:** `DEC-*` uniqueness (`decisions.md`), status + mitigating
+  tasks/gates (`risk-register.md`), capability table (`spec-index.md`).
+
+### Step 4 — Audit Cross-Document Traceability
+
+Verify bidirectional consistency across the active phase and living specs:
+
+1. **`requirements.md` ↔ `plan.md`:** Active phase objectives align with documented goals and
+   `constitution.md` constraints; root `specs/plan.md` roadmap status matches the active
+   phase's `Status:` header.
+2. **`plan.md` ↔ `tasks.md`:** Every `EC-<NN>-*` exit criterion is referenced by at least one
+   task **Gate**; every Task Index row maps 1:1 to a `### T<N>-XX` block with matching
+   completion status (`[x]` ↔ `- [x] **Complete**`); no dependency points to a task below it.
+3. **`plan.md` ↔ `validation.md`:** Every `EC-<NN>-*` criterion maps to at least one `V<NN>-*`
+   gate.
+4. **`tasks.md` ↔ `validation.md`:** Every `V<NN>-*` gate references valid `T<N>-*` task IDs;
+   every `**Task record:**` cited in evidence matches an existing task.
+5. **Governance links (if present):** `RSK-P<NN>-*` risks reference valid task IDs and gates.
+6. **Summary lockstep:** Top `**Status:**` counter in `validation.md` matches the Gate
+   Coverage Summary totals and actual gate table row counts.
+
+### Step 5 — Enforce Phase Spec Line Ceiling (`<= 1,000` Lines)
+
+For every phase directory with `NN >= 32` (always including the resolved target phase when
+`NN >= 32`), check:
+
+```bash
+wc -l specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md
 ```
 
-Or with an optional commit message:
+- `<= 1,000` lines → `✅ PASS`.
+- `> 1,000` lines → `❌ FAIL` (remediation: tighten prose or split into two sequential phases
+  via `sdd-plan` / `sdd-tasks`).
+- Frozen historical phases (`phase-01` through `phase-31`) → `⏭️ Exempt (grandfathered)`.
 
-```text
-/sdd-status "feat(utils): implement network utilities"
-```
+### Step 6 — Compute Task & Gate Progress Counts
 
----
-
-## Step 1 — Analyze Current State
-
-1. Run `git status --short` to identify uncommitted changes.
-2. Read `specs/tasks.md` to determine which phase is active and count tasks derived solely
-   from their checkbox characters (`[x]` complete, `[-]` in progress, `[ ]` pending). Note
-   in-progress task IDs and the next pending task ID.
-3. Read the last few lines of `CHANGELOG.md` to understand what the last logged entry was.
-
----
-
-## Step 2 — Update Documentation
-
-1. **`specs/tasks.md`** — Ensure in-progress tasks are marked `[-]` and completed tasks are
-   marked `[x]`. Do not mark tasks complete unless the user has confirmed completion.
-
-2. **`CHANGELOG.md`** (root) — Append an in-progress note if meaningful work has accumulated
-   since the last log entry. Use the `### In Progress` subsection under the current phase heading.
-   Keep entries brief (one line each).
-
-3. **Consistency check** — Verify that any file listed as "Expected changes" for completed tasks
-   in `specs/tasks.md` actually exists. Report discrepancies but do not block the commit.
-
----
-
-## Step 3 — Git Operations
-
-1. Stage all pending changes:
+1. **Tasks** (from resolved `tasks.md` Task Index checkboxes only): count `[x]` complete,
+   `[-]` in progress, `[ ]` pending, total, and completion percentage; list active/next task ID.
+2. **Gates** (from resolved `validation.md` using bracket-form grep to avoid self-matching):
    ```bash
-   git add .
+   grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -c "✅ PAS[S]"
+   grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -vc "✅ PAS[S]"
    ```
+   Report Pre-tag and Release counts separately when separated in `validation.md`.
 
-2. Generate a commit message using conventional commit format if the user did not supply one:
-   - Determine the primary scope from the task IDs completed (e.g. `feat(auth)`, `fix(search)`).
-   - Use the task goal as the subject line, trimmed to 72 characters.
-   - Example: `feat(jira): implement rate limiter token bucket`
-   - For full scope and type guidance, see [`references/commit-patterns.md`](references/commit-patterns.md).
+### Step 7 — Emit Read-Only Audit Report
 
-3. Commit:
-   ```bash
-   git commit -m "<message>"
-   ```
+Render the structured report from
+[`templates/status-validation-report.md`](templates/status-validation-report.md) with:
+header metadata, overall verdict (`✅ PASS`, `⚠️ WARN`, or `❌ FAIL`), document inventory &
+placement check, `<= 1,000`-line check table, `VR-*` findings, cross-doc traceability matrix,
+task & gate progress snapshot, and ordered remediation steps.
 
-4. Push:
-   ```bash
-   git push
-   ```
-   If working on a **feature branch** and the status commit should be visible for review, use
-   `github-cli` to open a PR after pushing.
+Conclude with the exact verdict line and make **zero** file or git mutations.
 
 ---
 
-## Step 4 — Report Summary
+## Opt-In Mode: Mid-Phase Checkpoint (`--sync`)
 
-Print:
-```text
-✅ Status committed
+Run **only** when the user invokes `/sdd-status --sync` (or explicitly requests syncing,
+updating `CHANGELOG.md`, or committing/pushing progress). Execute Steps 1–7 above first, then:
 
-Branch:   <branch>
-Commit:   <short sha> — <message>
-Modified: <list of changed files>
-Phase:    Phase XX — <N> tasks complete, <M> in progress, <P> remaining
-```
-
----
-
-## Conventional Commit Format
-
-| Type | When to use |
-|------|------------|
-| `feat(<scope>)` | New capability or task delivered |
-| `fix(<scope>)` | Bug fix |
-| `docs(<scope>)` | Documentation only |
-| `chore(<scope>)` | Build scripts, tooling, non-feature changes |
-| `refactor(<scope>)` | Code change without feature or fix |
-| `test(<scope>)` | Test-only changes |
-
-The scope should be the primary module, package, or feature area touched.
-
-For multi-scope commits and workstream-specific examples, see
-[`references/commit-patterns.md`](references/commit-patterns.md).
+1. **Inspect working tree:** Run `git status --short`. If the working tree is clean, report
+   that nothing has changed since the last commit and stop — do not run `git add`, `git commit`,
+   or `git push`.
+2. **Propose documentation edits & gate approval:** Draft updates for:
+   - Resolved `specs/phases/phase-<NN>/tasks.md` (mark `[-]` for active work; mark `[x]`
+     **only** for tasks the user explicitly confirmed with verified evidence; never touch a
+     `Status: 🔒 Frozen` phase or legacy root file without migration confirmation).
+   - `CHANGELOG.md` (`### In Progress` one-liner or completed-task entry under `[Unreleased]`,
+     skipping trivial typo checkpoints).
+   Present the exact diff summary and call `ask_followup_question` for explicit approval before
+   writing any file.
+3. **Apply approved doc updates** and run consistency checks on changed files.
+4. **Stage, commit, and push (gated):** Present the explicit `git add <files>` list (never
+   blindly `git add .` when unrelated changes exist), Conventional Commit message (per
+   [`references/commit-patterns.md`](references/commit-patterns.md) and
+   [`references/status-commit-guide.md`](references/status-commit-guide.md), subject `<= 72`
+   chars, `Refs <TASK-ID>` trailer), and push/defer option. Ask via `ask_followup_question`
+   before committing or pushing.
+   - If `git push` fails due to missing upstream, retry with
+     `git push --set-upstream origin <branch>`. Never force-push.
+5. **Emit checkpoint summary** using [`templates/status-report.md`](templates/status-report.md)
+   showing branch, short commit SHA, modified files, and updated phase counts.
 
 ---
 
@@ -151,9 +258,9 @@ For multi-scope commits and workstream-specific examples, see
 
 | Aspect | Description |
 |--------|-------------|
-| Produces | Synced `specs/tasks.md`, updated `CHANGELOG.md`, and committed status checkpoint |
-| Next skill | task-implement, task-commit, or sdd-rotate-phase |
-| Hand-off condition | Status commit pushed and task counts reported accurately |
+| Produces | Read-only cross-document audit & progress report (or, in `--sync` mode, approved checkpoint commit + summary) |
+| Next skill | `sdd-constitution` / `sdd-requirements` / `sdd-plan` / `sdd-tasks` / `sdd-validation` / `sdd-governance` (to fix findings), `task-implement` / `task-commit` (to continue tasks), or `sdd-rotate-phase` (when all tasks and gates pass) |
+| Hand-off condition | Report delivered cleanly; resolve all `❌ FAIL` findings before phase rotation or release tagging |
 
 ---
 
@@ -161,6 +268,10 @@ For multi-scope commits and workstream-specific examples, see
 
 | Document | Contents |
 |----------|----------|
-| [`references/commit-patterns.md`](references/commit-patterns.md) | Conventional commit format, scope examples per SDD workstream, type guide, multi-scope guidance |
-| [`references/status-commit-guide.md`](references/status-commit-guide.md) | Normative rules for status commit content and Git behavior |
-| [`references/troubleshooting.md`](references/troubleshooting.md) | Diagnostics and remediation for common `sdd-status` failures and edge cases |
+| [`references/cross-doc-validation.md`](references/cross-doc-validation.md) | 3-step phase resolution, `VR-*` rules, governance checks, traceability matrix, `<= 1,000`-line rule, `"✅ PAS[S]"` counting |
+| [`references/commit-patterns.md`](references/commit-patterns.md) | Conventional Commit format, scopes, and examples (`--sync` mode) |
+| [`references/status-commit-guide.md`](references/status-commit-guide.md) | Staging, commit message, push/defer, upstream, and `CHANGELOG.md` rules (`--sync` mode) |
+| [`references/troubleshooting.md`](references/troubleshooting.md) | Diagnostics and remediation for audit and `--sync` failure modes |
+| [`templates/status-validation-report.md`](templates/status-validation-report.md) | Canonical read-only audit and progress report template |
+| [`templates/status-report.md`](templates/status-report.md) | Checkpoint report template (`--sync` mode) |
+| [`templates/status-commit-message.md`](templates/status-commit-message.md) | Annotated commit message template (`--sync` mode) |
