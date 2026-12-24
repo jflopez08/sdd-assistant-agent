@@ -78,5 +78,5 @@
 #   [ ] No trailing period
 #   [ ] Breaking change has ! and a BREAKING CHANGE: footer
 #
-# Full reference: git-workflows/reference/commits.md
+# Full reference: git-workflows/references/commits.md
 # ─────────────────────────────────────────────────────────────────────────────

@@ -8,6 +8,9 @@ review etiquette, force-push safety, merge strategy trade-offs, draft PRs, and p
 ## Contents
 
 - [PR Title Format](#pr-title-format)
+- [Configurable Base Branch Detection (`--base`)](#configurable-base-branch-detection---base)
+- [Commit-Only Mode (`--no-pr`) on Phase Branches](#commit-only-mode---no-pr-on-phase-branches)
+- [Task and Phase PR Creation (`create_pull_request` & `gh` Fallback)](#task-and-phase-pr-creation-create_pull_request--gh-fallback)
 - [Description Templates](#description-templates)
 - [Draft Pull Requests](#draft-pull-requests)
 - [Review Etiquette](#review-etiquette)
@@ -57,6 +60,96 @@ chore(deps): upgrade axios from 1.3 to 1.7
 | `revert` | Reverts a previous commit |
 | `build` | Build system or compilation changes |
 | `ci` | CI configuration changes |
+
+---
+
+## Configurable Base Branch Detection (`--base`)
+
+Never hard-code `main` when opening or inspecting PRs. Resolve `<base-branch>` using this exact
+precedence order:
+
+1. **Explicit flag:** `--base <branch>` provided by the user or caller.
+2. **Existing PR metadata:** If a PR already exists for the current branch, query its target:
+   ```bash
+   gh pr view --json baseRefName --jq '.baseRefName' 2>/dev/null
+   ```
+3. **Remote default detection:** Check available integration branches:
+   ```bash
+   git branch -r | grep -E 'origin/(main|master)$'
+   ```
+   - If `origin/main` exists → `main` (preferred if both exist).
+   - If only `origin/master` exists → `master`.
+4. **Ambiguous / missing:** Halt and ask the user to specify `<base-branch>` via `ask_followup_question`.
+
+---
+
+## Commit-Only Mode (`--no-pr`) on Phase Branches
+
+When executing multiple tasks on a single branch-per-phase branch (`phase/<NN>-<slug>` or
+`feature/phase-<NN>`), pass `--no-pr` to commit and push each verified task **without** opening a
+PR per task:
+
+- Marks the task `[x]` in the resolved `specs/phases/phase-<NN>/tasks.md`.
+- Stages, validates, confirms (`C-15`), commits, and pushes (`C-19`) the task changes to the phase branch.
+- Skips PR creation and reports commit SHA, pushed branch, and next task ID.
+- After all tasks and validation gates in the phase pass, run pre-PR closeout (`sdd-rotate-phase --stage phase-branch`) and open a single **phase PR** against `<base-branch>` (without `--no-pr`).
+
+---
+
+## Task and Phase PR Creation (`create_pull_request` & `gh` Fallback)
+
+### Required PR Body Fields
+
+Every task or phase PR opened by `git-workflows` must include (see [`templates/pr-body.md`](../templates/pr-body.md)):
+
+| Field | Task PR | Phase PR |
+|-------|---------|----------|
+| **Title** | Conventional commit subject line | `feat(phase-<NN>): <phase title>` (or matching Conventional type) |
+| **Task / Phase ID** | e.g. `T33-04` (from resolved `specs/phases/phase-<NN>/tasks.md`) | e.g. `Phase 33` (`T33-01`–`T33-14`) |
+| **Goal** | One-sentence task objective/goal | Phase objectives summary |
+| **Summary of changes** | Bullet list of files created/modified | Grouped summary across workstreams/commits |
+| **Verification status** | Pass/fail for task Verification commands | All phase tasks `[x]` and pre-tag gates passed |
+
+### Primary Path — `create_pull_request` Tool
+
+Before opening any PR, present the title, target `<base-branch>`, and full body via
+`ask_followup_question` (`C-16`). When `create_pull_request` is available:
+
+```text
+create_pull_request(
+  head  = "<current-branch>",       // e.g. "feature/t33-04" or "phase/33-consolidation"
+  base  = "<base-branch>",          // from --base detection order above
+  title = "<conventional title>",
+  body  = "<PR body from templates/pr-body.md>"
+)
+```
+
+### Fallback Path — `gh pr create`
+
+If `create_pull_request` is unavailable (`C-14`), output the equivalent `gh` CLI command (never skip
+PR creation):
+
+```bash
+gh pr create \
+  --head <current-branch> \
+  --base <base-branch> \
+  --title "<conventional title>" \
+  --body "$(cat <<'EOF'
+**Task / Phase:** <TASK-ID or Phase NN>
+**Goal:** <one-sentence goal>
+
+## Summary of Changes
+- <file> — <brief description>
+
+## Verification Status
+- [x] <command 1> — PASSED
+- [x] <command 2> — PASSED
+EOF
+)"
+```
+
+> **Extended PR operations** (reviewers, labels, milestones, CI checks): see the
+> [`github-cli`](../../github-cli/SKILL.md) skill.
 
 ---
 
@@ -410,11 +503,17 @@ with rebase workflows.
 
 | Priority | Strategy |
 |----------|----------|
-| Linear history + clean `main` | Squash merge or rebase merge |
-| Full commit traceability | Merge commit or rebase merge |
+| Single-task PR (default, linear history) | **Rebase merge** (`--strategy rebase`) |
+| Divergent multi-commit phase branch (preserve task history) | **Merge commit** (`--strategy merge`, `--no-ff`) |
+| Divergent multi-commit phase branch (clean single commit on base) | **Squash merge** (`--strategy squash`) |
 | Easy single-commit revert | Squash merge (one commit to revert) |
 | Preserve authorship per commit | Merge commit or rebase merge |
 | Bisect-friendly history | Rebase merge or squash merge |
+
+> **Guidance for divergent phase PRs:** Replaying many interdependent task commits onto a fast-moving
+> `<base-branch>` can trigger repeated per-commit conflicts. Prefer **merge commit** (retains task
+> commit granularity) or **squash merge** (single atomic commit on `<base-branch>`), and confirm the
+> chosen strategy via `ask_followup_question` (`C-17`).
 
 ### Checking available merge options on GitHub
 

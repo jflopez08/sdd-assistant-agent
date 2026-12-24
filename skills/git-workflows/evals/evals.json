@@ -1,80 +1,94 @@
 [
   {
     "id": 1,
-    "prompt": "I'm starting work on a new user authentication feature. Create a feature branch and write the Conventional Commit message I should use when I'm done.",
-    "expected_output": "The skill creates a feature branch (e.g. 'feature/user-authentication' or 'feat/auth') from main using 'git checkout -b', and produces a Conventional Commit message following the '<type>(<scope>): <description>' format, such as 'feat(auth): add user authentication flow'. The branch name is kebab-case. The commit subject is ≤72 characters, imperative mood, no trailing period.",
+    "prompt": "I finished and verified task T33-04 on branch feature/t33-04. Commit my changes, push, and open a PR targeting main.",
+    "expected_output": "Follows Workflow 1: confirms task-verify passed, resolves specs/phases/phase-33/tasks.md, marks T33-04 [x], reviews git status/diff, validates Conventional Commit with Refs T33-04, confirms commit/push/PR via ask_followup_question (C-15, C-19, C-16), pushes branch, and opens PR via create_pull_request or gh pr create fallback targeting main using templates/pr-body.md.",
     "expectations": [
-      "The skill runs 'git checkout -b feature/<name>' (or 'git switch -c') from main",
-      "The branch name is kebab-case and reflects the feature being worked on",
-      "The proposed commit type is 'feat' given a new feature",
-      "The commit subject follows '<type>(<scope>): <description>' with no trailing period",
-      "The commit subject is ≤72 characters and written in imperative mood",
-      "The skill does not push or open a PR — only branch creation and commit message authoring are requested"
+      "Resolves specs/phases/phase-33/tasks.md from task ID prefix T33-04",
+      "Confirms task-verify passed before marking T33-04 [x] and staging",
+      "Includes Refs T33-04 in the commit message footer and validates the subject",
+      "Uses ask_followup_question before commit (C-15), push (C-19), and PR creation (C-16)",
+      "Opens PR via create_pull_request or provides equivalent gh pr create --base main fallback"
     ]
   },
   {
     "id": 2,
-    "prompt": "My feature branch 'feature/payment-refactor' has fallen behind main by 5 commits. Rebase it onto main. During the rebase a conflict appears in 'src/payment.ts' — walk me through resolving it.",
-    "expected_output": "The skill runs 'git rebase main' on the feature branch. When the conflict in src/payment.ts surfaces, it explains the conflict markers (<<<<<<<, =======, >>>>>>>), instructs the user to edit the file to the desired state, then run 'git add src/payment.ts' followed by 'git rebase --continue'. It also explains when to use 'git rebase --abort' to cancel.",
+    "prompt": "I'm on branch phase/33-consolidation and just verified task T33-04. Commit and push it with --no-pr.",
+    "expected_output": "Follows Workflow 1 in --no-pr commit-only mode: infers phase-33 from branch name phase/33-consolidation (matching ^(feature/)?phase-?0*([0-9]+)), marks T33-04 [x] in specs/phases/phase-33/tasks.md, avoids editing shared root living files, validates and confirms commit and push, skips PR creation, and reports commit SHA and next task ID.",
     "expectations": [
-      "The skill runs 'git rebase main' (not 'git merge main') to update the branch",
-      "The skill explains the three conflict marker regions: HEAD (current), incoming (from main), and common ancestor",
-      "The skill instructs the user to manually edit src/payment.ts to resolve the conflict",
-      "After editing, the skill runs 'git add src/payment.ts' before 'git rebase --continue'",
-      "The skill explains 'git rebase --abort' as the escape hatch if resolution is too complex",
-      "The skill does NOT run 'git push --force' or 'git push -f' without warning — it explains why a force-push may be needed after a rebase and advises caution"
+      "Recognizes phase/33-consolidation as a branch-per-phase branch and respects --no-pr",
+      "Infers specs/phases/phase-33/tasks.md via branch-name phase inference regex or task ID prefix",
+      "Does not open a PR or output gh pr create when --no-pr is specified",
+      "Defers shared root living file edits while on a concurrent phase branch",
+      "Confirms commit and push via ask_followup_question and reports commit SHA and next task ID"
     ]
   },
   {
     "id": 3,
-    "prompt": "Set up the 'commit-msg' pre-commit hook from scratch in my repo so it validates Conventional Commits format before every commit.",
-    "expected_output": "The skill creates the file '.git/hooks/commit-msg', writes a shell script that reads $1 (the commit message file path), validates the message against the Conventional Commits regex (e.g. '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\\(.+\\))?: .+'), exits 1 with an error message on failure, and marks the file executable with 'chmod +x .git/hooks/commit-msg'.",
+    "prompt": "All tasks on feature/phase-33 are done. Open a phase PR using --base release/1.27.",
+    "expected_output": "Follows Workflow 1 with explicit --base release/1.27 precedence (never hard-coding main), checks that all phase tasks/gates passed, builds a phase PR body from templates/pr-body.md, recommends merge or squash strategy for divergent multi-commit phase branches, confirms via ask_followup_question, and opens or prints gh pr create --base release/1.27.",
     "expectations": [
-      "The hook file is created at '.git/hooks/commit-msg' (not '.git/hooks/pre-commit')",
-      "The script reads the commit message via the file path passed as $1",
-      "The regex covers all standard Conventional Commits types",
-      "The script exits 1 with a descriptive error when validation fails",
-      "The script exits 0 when validation passes",
-      "The skill runs 'chmod +x .git/hooks/commit-msg' to make the hook executable"
+      "Uses explicit --base release/1.27 instead of hard-coding origin/main",
+      "Builds a phase-level PR body including phase ID, goal, summary of changes, and verification status",
+      "Mentions merge or squash strategy guidance for divergent multi-commit phase PRs",
+      "Uses ask_followup_question to confirm PR title, base branch, and body before creation",
+      "Uses create_pull_request or gh pr create --base release/1.27 fallback"
     ]
   },
   {
     "id": 4,
-    "prompt": "I have several local branches that have already been merged into main and are cluttering my repo. Identify which branches are merged and delete them safely.",
-    "expected_output": "The skill runs 'git branch --merged main' to list branches fully merged into main, filters out 'main', 'master', and the current branch (marked with *), then deletes each one using 'git branch -d <branch>'. It does NOT use '-D' (force-delete) for merged branches. It also offers 'git remote prune origin' to clean up stale remote-tracking refs.",
+    "prompt": "/quick-commit these README typo fixes — no PR needed.",
+    "expected_output": "Follows Workflow 2: runs git status and git diff --stat, detects current branch via git branch --show-current. If detached HEAD, stops immediately and asks via ask_followup_question. If on main/master/develop, shows the advisory warning box and requires explicit yes/no confirmation before proceeding. Stages chosen files, validates Conventional Commit via validate_commit.sh or validate_commit.py, confirms commit and push, and pushes without opening a PR.",
     "expectations": [
-      "The skill runs 'git branch --merged main' to identify merged branches",
-      "The skill excludes 'main', 'master', and the current branch (prefixed with *) from deletion",
-      "The skill uses 'git branch -d' (safe delete) — NOT 'git branch -D' (force delete) for merged branches",
-      "The skill offers 'git remote prune origin' or 'git fetch --prune' to clean stale remote refs",
-      "The skill lists the branches that will be deleted before executing to let the user confirm",
-      "The skill does not touch unmerged branches unless the user explicitly asks"
+      "Activates Workflow 2 (Quick Commit) for /quick-commit with no PR opened",
+      "Runs git branch --show-current and applies detached-HEAD stop guard",
+      "Surfaces the advisory warning and requests explicit confirmation if branch is main, master, or develop",
+      "Validates commit message with validate_commit.sh or validate_commit.py",
+      "Never force-pushes on failure and reports commit SHA, branch, files, and push status"
     ]
   },
   {
     "id": 5,
-    "prompt": "I'm on 'hotfix/security-patch'. Cherry-pick commit abc1234 from the main branch onto this hotfix branch.",
-    "expected_output": "The skill ensures the working tree is clean, then runs 'git cherry-pick abc1234' on the hotfix branch. If a conflict arises, it walks through the same resolve-then-continue pattern as a rebase conflict. It explains that cherry-pick creates a new commit with a new SHA even though the change is identical. It does not merge or rebase — only cherry-pick.",
+    "prompt": "I'm currently in detached HEAD state and tried to run /quick-commit on a hotfix.",
+    "expected_output": "Detects empty output from git branch --show-current, stops immediately without committing or pushing, explains the detached HEAD risk, and uses ask_followup_question to offer creating a named branch (e.g. git checkout -b fix/hotfix) or switching to an existing branch.",
     "expectations": [
-      "The skill confirms the current branch is 'hotfix/security-patch' before cherry-picking",
-      "The skill runs 'git cherry-pick abc1234' with the exact SHA provided",
-      "The skill explains that the resulting commit will have a different SHA from the original",
-      "If a conflict occurs, the skill instructs: edit the conflicted file → 'git add <file>' → 'git cherry-pick --continue'",
-      "The skill explains 'git cherry-pick --abort' as the escape hatch",
-      "The skill does NOT run 'git merge abc1234' or 'git rebase' — cherry-pick is the only operation"
+      "Detects empty git branch --show-current output as detached HEAD",
+      "Refuses to commit or push while HEAD is detached",
+      "Uses ask_followup_question to present named-branch options before retrying"
     ]
   },
   {
     "id": 6,
-    "prompt": "I accidentally deleted my branch 'feature/dark-mode' with 'git branch -D'. Can I recover it using the reflog?",
-    "expected_output": "The skill runs 'git reflog' to locate the last commit SHA that was on 'feature/dark-mode' before deletion (e.g. HEAD@{3} or a SHA like d4e5f6a). It then recreates the branch using 'git checkout -b feature/dark-mode <sha>' or 'git branch feature/dark-mode <sha>'. It explains that reflog entries expire (default 90 days for reachable, 30 days for unreachable commits) and urges the user to act quickly.",
+    "prompt": "Set up a parallel local workspace for phase/34-metrics branched from origin/main using git worktree, and later remind me how to clean it up.",
+    "expected_output": "Follows Workflow 3 and references/branching.md: runs git fetch origin, adds a linked worktree outside the main repo root (git worktree add -b phase/34-metrics ../<repo>-phase-34 origin/main), shows git worktree list, notes one-branch-per-worktree rule, and explains cleanup with git worktree remove, git worktree prune, and git branch -d.",
     "expectations": [
-      "The skill runs 'git reflog' (or 'git log -g') to find the deleted branch tip",
-      "The skill identifies the correct SHA from the reflog output corresponding to the last commit on 'feature/dark-mode'",
-      "The skill recreates the branch using 'git checkout -b feature/dark-mode <sha>' or 'git branch feature/dark-mode <sha>'",
-      "The skill explains that reflog entries have a default expiry (90 days reachable / 30 days unreachable)",
-      "The skill warns the user to verify the recovered branch content with 'git log' before continuing work",
-      "The skill does NOT suggest 'git fsck' as the primary recovery method — reflog is the preferred first step"
+      "Uses git worktree add -b phase/34-metrics pointing to a sibling directory outside the repo root",
+      "Includes git worktree list to inspect active worktrees",
+      "Notes that a branch cannot be checked out in two worktrees simultaneously",
+      "Provides safe cleanup using git worktree remove, git worktree prune, and git branch -d"
+    ]
+  },
+  {
+    "id": 7,
+    "prompt": "My feature branch 'feature/payment-refactor' has fallen behind main by 5 commits. Rebase it onto main and walk me through resolving a conflict in 'src/payment.ts'.",
+    "expected_output": "Follows Workflow 3: fetches origin, inspects divergence, runs git rebase origin/main (or mentions git merge for shared phase branches), explains conflict markers (<<<<<<<, =======, >>>>>>>), instructs editing src/payment.ts, running git add src/payment.ts and git rebase --continue, mentions git rebase --abort, and warns against unapproved --force push.",
+    "expectations": [
+      "Runs git rebase origin/main (or notes merge alternative for shared phase branches)",
+      "Explains conflict markers (<<<<<<<, =======, >>>>>>>)",
+      "Runs git add src/payment.ts followed by git rebase --continue",
+      "Mentions git rebase --abort as the escape hatch",
+      "Does NOT force-push without explicit approval; warns about --force-with-lease"
+    ]
+  },
+  {
+    "id": 8,
+    "prompt": "Set up a commit-msg hook in my repo to enforce Conventional Commits, and clean up any local branches already merged into main.",
+    "expected_output": "Uses scripts/setup_hooks.sh --dry-run (and explains commit-msg hook backed by validate_commit.sh) and scripts/clean_branches.sh --base main --dry-run (or git branch --merged main + safe git branch -d after confirmation, excluding main/master/current branch, plus git fetch --prune origin).",
+    "expectations": [
+      "References setup_hooks.sh (with --dry-run) or .git/hooks/commit-msg validating Conventional Commits",
+      "Uses clean_branches.sh --dry-run or git branch --merged main",
+      "Excludes main, master, and the currently checked-out branch from deletion",
+      "Uses safe delete (git branch -d), never unconfirmed force delete (-D), and suggests git fetch --prune origin"
     ]
   }
 ]

@@ -55,7 +55,7 @@ task's Validation block pass (Rule C-12).
 | T33-01 | Record `DEC-P33-01`–`DEC-P33-06`, `RSK-P33-01`–`RSK-P33-06`, and `SPEC-176`–`SPEC-181` | A | — | [x] |
 | T33-02 | Consolidate `rules/01-critical.md`–`04-documentation.md` into `rules/sdd-rules.md` and update `rules/AGENTS.md` | A | T33-01 | [x] |
 | T33-03 | Amend `specs/constitution.md` (§1.4, §2.2, §2.5, §2.6, §6.3, §7.5, §7.6 + Phase 32 legacy path cleanup) | A | T33-01 | [x] |
-| T33-04 | Consolidate `quick-commit`, `task-commit`, and `git-workflows` into `skills/git-workflows/` | B | T33-01, T33-02, T33-03 | [ ] |
+| T33-04 | Consolidate `quick-commit`, `task-commit`, and `git-workflows` into `skills/git-workflows/` | B | T33-01, T33-02, T33-03 | [x] |
 | T33-05 | Remove deprecated `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md`; align `git-workflows-runner.md` | B | T33-04 | [ ] |
 | T33-06 | Enhance `skills/task-merge/` (`--base`, `--strategy`, phase-PR gate) and update cross-skill refs | B | T33-04 | [ ] |
 | T33-07 | Add branch-name phase inference & conflict-avoidance guardrails across `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status` & personas | C | T33-03, T33-04 | [ ] |
@@ -197,7 +197,7 @@ grep -cE "skills/quick-commit/|skills/task-commit/" specs/constitution.md
 
 ### T33-04 — Consolidate `quick-commit`, `task-commit`, and `git-workflows` into `skills/git-workflows/`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Refactor `skills/git-workflows/` into the single comprehensive Git workflow skill absorbing `task-commit` and `quick-commit`, adding branch-per-phase, `--no-pr`, `--base <branch>`, conflict-avoidance, and `git worktree` workflows while staying ≤ 500 lines and subagent-free.
 
@@ -234,6 +234,8 @@ grep -E "worktree|--no-pr|--base|phase/<NN>" skills/git-workflows/SKILL.md | hea
 ```
 
 **Gate:** `skills/git-workflows/` passes Checks 1–10, `SKILL.md` ≤ 500 lines, no duplicate `reference/` dir, and all 3 workflows + branch-per-phase + worktree + conflict avoidance are covered (`EC-33-B1`, `V33-03`).
+
+**Task record:** 2026-12-24 — `skills/git-workflows/SKILL.md` (`317L`, `PASS: git-workflows`); `reference/` merged into `references/` & deleted; ported `validate_commit.py`, `pr-body.md`, `commit-message.md`; tests `6/6` & `10/10` pass; `evals.json` `8` evals OK.
 
 ---
 

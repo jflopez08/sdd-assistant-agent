@@ -8,7 +8,12 @@ and cleanup patterns.
 ## Contents
 
 - [Naming Conventions](#naming-conventions)
+- [Branch-per-Phase Naming and Lifecycle](#branch-per-phase-naming-and-lifecycle)
+- [Six Branch-per-Phase Conflict-Avoidance Guardrails](#six-branch-per-phase-conflict-avoidance-guardrails)
+- [Advisory-Warning (Protected) Branches](#advisory-warning-protected-branches)
 - [Trunk-Based Development vs. GitFlow](#trunk-based-development-vs-gitflow)
+- [Periodic Base-Branch Sync](#periodic-base-branch-sync)
+- [Parallel Local Work with `git worktree`](#parallel-local-work-with-git-worktree)
 - [Branch Lifetime Policies](#branch-lifetime-policies)
 - [Stale-Branch Detection](#stale-branch-detection)
 - [Local and Remote Cleanup Patterns](#local-and-remote-cleanup-patterns)
@@ -29,6 +34,7 @@ Branch names are lowercase, hyphen-separated, and prefixed with a type that sign
 | `docs/` | Documentation-only change | `docs/update-api-reference` |
 | `test/` | Adding or updating automated tests | `test/add-cart-integration-tests` |
 | `chore/` | Tooling, config, dependency updates | `chore/upgrade-node-20` |
+| `phase/` | Branch-per-phase SDD delivery (`phase/<NN>-<slug>`) | `phase/33-consolidation` |
 
 ### Rules
 
@@ -37,6 +43,92 @@ Branch names are lowercase, hyphen-separated, and prefixed with a type that sign
 - **Include a task or ticket ID** when one exists: `feature/t13-02-branching-reference`.
 - **Keep names short but meaningful.** A branch name is read in `git log --oneline`; aim for ≤ 50 characters after the prefix.
 - **Avoid generic names** like `feature/stuff` or `fix/bug` — names must communicate the change.
+
+---
+
+## Branch-per-Phase Naming and Lifecycle
+
+In SDD workflows (per `rules/sdd-rules.md` `S-25` / `D-23`), teams may choose between two branch models:
+
+| Model | Branch pattern | Commit / PR cadence | Recommended merge strategy |
+|-------|----------------|---------------------|----------------------------|
+| **Per-task PR (default)** | `feature/<task-id-lowercase>` (e.g. `feature/t33-04`) | One branch and PR per task | `rebase` (linear history) |
+| **Branch-per-phase PR** | `phase/<NN>-<slug>` or `feature/phase-<NN>` (e.g. `phase/33-consolidation`, `feature/phase-33`) | Multiple task commits using `--no-pr`; one phase PR after all tasks pass | `merge` or `squash` for divergent multi-commit branches |
+
+### Branch-Name Phase Inference
+
+When resolving the active `specs/phases/phase-<NN>/tasks.md`, the branch name provides Step 1.5
+inference (after explicit `--phase <NN>` or `T<N>-XX` task-ID prefix, before active-status scan):
+
+- Regex: `^(feature/)?phase-?0*([0-9]+)`
+- Examples:
+  - `phase/33-consolidation` → `phase-33` → `specs/phases/phase-33/`
+  - `phase/7-auth` → `phase-07` → `specs/phases/phase-07/`
+  - `feature/phase-12` → `phase-12` → `specs/phases/phase-12/`
+
+Capture group 2 is zero-padded to two digits (`NN`).
+
+### Branch-per-Phase Workflow Overview
+
+1. Cut the phase branch from the configured `<base-branch>` (default: `main`):
+   ```bash
+   git checkout -b phase/<NN>-<slug> <base-branch>
+   ```
+2. Commit each verified task incrementally with `--no-pr` (marks task `[x]` in `specs/phases/phase-<NN>/tasks.md`, commits, and pushes without opening a per-task PR).
+3. Periodically sync `<base-branch>` into the phase branch (see [Periodic Base-Branch Sync](#periodic-base-branch-sync)).
+4. When all phase tasks pass and validation gates are green, run pre-PR phase freeze (`sdd-rotate-phase --stage phase-branch`), then open a single phase PR targeting `<base-branch>`.
+5. After the phase PR merges, run post-merge closeout (`sdd-rotate-phase --stage post-merge`) on `<base-branch>` to update shared root living documents.
+
+---
+
+## Six Branch-per-Phase Conflict-Avoidance Guardrails
+
+Parallel phase branches accumulate merge conflicts unless teams prevent overlap up front. Apply all
+six guardrails when running concurrent phases (`DEC-P33-03`):
+
+1. **Disjoint file/module ownership planning:** During `sdd-plan`, declare the files and modules each phase owns. Avoid overlapping edits across concurrent phases; extract shared prerequisites into a small precursor PR merged to `<base-branch>` first.
+2. **Pre-allocated phase numbers and phase-scoped IDs:** Assign distinct phase numbers (`phase-<NN>`) before branching and use phase-scoped identifiers everywhere (`T<NN>-XX`, `V<NN>-XX`, `DEC-P<NN>-<XX>`, `RSK-P<NN>-<XX>`). Never reuse counters across parallel branches.
+3. **Defer edits to shared root living files:** While a phase branch is open concurrently with other phases, defer edits to shared root files — `CHANGELOG.md`, `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`, and `VERSION` — until post-merge closeout or a dedicated integration PR.
+4. **Two-stage `sdd-rotate-phase` closeout:**
+   - `--stage phase-branch` (pre-PR): freeze `specs/phases/phase-<NN>/{plan,tasks,validation}.md` in place and write `specs/phases/phase-<NN>/notes.md` strictly inside the phase directory.
+   - `--stage post-merge` (post-PR on `<base-branch>`): update shared root living documents after the PR lands.
+   (Single-stage closeout remains the default when no parallel branches are active.)
+5. **Periodic base-branch sync and appropriate merge strategy:** Sync `<base-branch>` into long-lived phase branches regularly (after each upstream merge or daily on active teams) to resolve drift incrementally. For divergent multi-commit phase PRs, prefer `merge` or `squash` over rebasing a long shared history.
+6. **`git worktree` isolation for concurrent local phase work:** Use separate working directories via `git worktree add` when working on two or more phase branches locally at the same time — avoiding repeated branch switches, stash churn, and build-cache invalidation.
+
+---
+
+## Advisory-Warning (Protected) Branches
+
+Direct commits/pushes via `/quick-commit` apply an **advisory warning** (not a hard block) when
+`git branch --show-current` matches one of these exact branch names (`DEC-021`):
+
+| Pattern | Rationale |
+|---------|-----------|
+| `main` | Default integration branch; direct pushes bypass PR review at most remotes |
+| `master` | Legacy default integration branch; same risk profile as `main` |
+| `develop` | Common integration branch in GitFlow; typically protected in larger teams |
+
+The match is exact: `maintenance` or `developer-notes` do **not** trigger the warning.
+
+### Remote Branch Protection Is the Authoritative Gate
+
+The advisory warning is informational — it prompts conscious intent before direct push, but the
+remote host's branch-protection rules (required reviews, status checks, linear history) remain the
+authoritative gate. If protections are enabled on the remote, the push will be rejected regardless.
+
+### Branches Safe for Direct Push
+
+Any branch whose full name is not `main`, `master`, or `develop` (e.g. `feature/*`, `fix/*`,
+`hotfix/*`, `release/*`, `chore/*`, `docs/*`, `refactor/*`, `phase/*`) proceeds without the
+advisory warning.
+
+### Bypass Guidance & Team Conventions
+
+- **Small teams / solo repos:** Respond **yes** to the advisory for trivial fixes, typos, or version bumps when remote protection permits.
+- **Medium teams (3–10 contributors):** Reserve direct pushes for emergency hotfixes with team acknowledgement; use PRs otherwise.
+- **Large teams (10+ contributors):** Enforce strict remote branch protection; treat any advisory prompt as a signal to stop, create a feature branch, and open a PR.
+- **If the remote rejects the push:** Never retry with `--force`. Keep the local commit intact, create a branch (`git checkout -b fix/<slug>`), push it, and open a PR.
 
 ---
 
@@ -113,6 +205,99 @@ develop  ──●──●──●──●───────────�
 
 ---
 
+## Periodic Base-Branch Sync
+
+Long-lived phase branches drift quickly from `<base-branch>`. Sync regularly to catch conflicts
+while changes are still small.
+
+### Inspect divergence first
+
+```bash
+git fetch origin
+git log --oneline --left-right origin/<base-branch>...HEAD
+```
+
+### Option A — Rebase (best for single-author or unshared feature branches)
+
+```bash
+git fetch origin
+git rebase origin/<base-branch>
+# Resolve any conflicts, then:
+git add <resolved-files>
+git rebase --continue
+# Safe update for personal branch (only after explicit user confirmation):
+git push --force-with-lease origin <branch>
+```
+
+> **Rule (`C-02`):** Never force-push automatically. If a branch is shared across engineers or a
+> non-fast-forward rejection occurs, stop and confirm with the user via `ask_followup_question`.
+
+### Option B — Merge (best for shared or multi-commit phase branches)
+
+```bash
+git fetch origin
+git merge origin/<base-branch>
+# Resolve any conflicts, then:
+git add <resolved-files>
+git merge --continue
+git push origin <branch>
+```
+
+Merging `<base-branch>` into a phase branch avoids rewriting shared commit SHAs and never requires
+force-pushing.
+
+---
+
+## Parallel Local Work with `git worktree`
+
+`git worktree` attaches additional working directories to the same Git object store so you can keep
+multiple phase branches checked out simultaneously without stashing or switching.
+
+### Create a worktree for a phase branch
+
+```bash
+# New phase branch from origin/main in a sibling directory
+git fetch origin
+git worktree add -b phase/34-metrics ../repo-phase-34 origin/main
+
+# Existing local or remote phase branch
+git worktree add ../repo-phase-33 phase/33-consolidation
+```
+
+### List active worktrees
+
+```bash
+git worktree list
+```
+
+Example output:
+```text
+/path/to/repo           a1b2c3d [main]
+/path/to/repo-phase-33  e4f5g6h [phase/33-consolidation]
+/path/to/repo-phase-34  i7j8k9l [phase/34-metrics]
+```
+
+### Remove and prune worktrees after PR merge
+
+```bash
+# Remove a clean linked worktree (never deletes the branch itself)
+git worktree remove ../repo-phase-33
+
+# Prune stale administrative entries if a directory was deleted manually
+git worktree prune
+
+# Then delete the merged branch safely
+git branch -d phase/33-consolidation
+```
+
+### Worktree rules & caveats
+
+- **One branch per worktree:** Git forbids checking out the same branch in two worktrees simultaneously. If a branch is already checked out elsewhere, switch to that directory or create a distinct branch.
+- **Keep worktrees outside the main repo root** (e.g. `../<repo>-phase-<NN>`) to avoid polluting `git status`, globs, or test discovery.
+- **Shared `.git` config & reflog:** Commits, stashes, and remotes are shared across worktrees; local untracked files (`.env`, build caches, `node_modules`) are per-worktree.
+
+---
+
 ## Branch Lifetime Policies
 
 Limiting how long a branch lives keeps the repository clean and reduces integration risk.
@@ -128,6 +313,7 @@ Limiting how long a branch lives keeps the repository clean and reduces integrat
 | `docs/` | ≤ 3 business days |
 | `test/` | ≤ 3 business days |
 | `chore/` | ≤ 2 business days |
+| `phase/` (branch-per-phase) | Duration of the phase; sync `<base-branch>` regularly |
 | `release/*` (GitFlow) | Duration of release process only |
 
 ### Enforcement Strategies
@@ -296,4 +482,12 @@ git push origin --delete feature/my-feature
 
 # Prune stale remote-tracking refs
 git fetch --prune origin
+
+# Create a phase branch from a configurable base branch
+git checkout -b phase/33-consolidation origin/<base-branch>
+
+# Add / list / remove a linked worktree for parallel phase work
+git worktree add ../repo-phase-34 -b phase/34-metrics origin/main
+git worktree list
+git worktree remove ../repo-phase-34 && git worktree prune
 ```
