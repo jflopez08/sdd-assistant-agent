@@ -48,7 +48,7 @@ Tasks are ordered strictly to align with the alphabetical workstream order defin
 | T31-08 | Update `scripts/validate-skill.sh` to enforce the subagent-free skill contract and retire `scripts/ci-validate-openers.sh` | C | T31-03 | [x] |
 | T31-09 | Update `.github/workflows/skill-lint.yml`, `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-test.sh` and run full local validation | C | T31-05, T31-06, T31-07, T31-08 | [x] |
 | T31-10 | Update `specs/constitution.md`, `modes/sdd-workflower.yaml`, and scoped `AGENTS.md` files (`AGENTS.md`, `skills/AGENTS.md`, `scripts/AGENTS.md`) | D | T31-03, T31-08 | [x] |
-| T31-11 | Refresh `README.md`, `docs/ARCHITECTURE.md`, `specs/requirements.md`, `specs/spec-index.md`, and `specs/risk-register.md` for post-Phase-31 state | D | T31-09, T31-10 | [ ] |
+| T31-11 | Refresh `README.md`, `docs/ARCHITECTURE.md`, `specs/requirements.md`, `specs/spec-index.md`, and `specs/risk-register.md` for post-Phase-31 state | D | T31-09, T31-10 | [x] |
 | T31-12 | Snapshot Phase 31, bump `VERSION` to `1.25.0`, update changelog/release notes, open/verify/merge PR, and tag `v1.25.0` | E | T31-09, T31-11 | [ ] |
 
 ---
