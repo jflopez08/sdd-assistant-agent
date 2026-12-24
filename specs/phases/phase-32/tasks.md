@@ -62,7 +62,7 @@ task's Validation block pass (Rule C-12).
 | T32-12 | Update `task-implement`, `task-verify`, `task-commit`, `task-merge` with 3-step phase resolution | D | T32-06, T32-07 | [x] |
 | T32-10 | Refactor `skills/sdd-rotate-phase/` for freeze-in-place rotation and 7-section `notes.md` | C | T32-05, T32-06, T32-07, T32-09 | [x] |
 | T32-11 | Deprecate and remove 4 legacy SDD skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) | C | T32-09, T32-10 | [x] |
-| T32-13 | Update `modes/sdd-workflower.yaml` and verify `install.sh` / `install.ps1` `--clean` behavior | D | T32-02, T32-09, T32-10, T32-11, T32-12 | [ ] |
+| T32-13 | Update `modes/sdd-workflower.yaml` and verify `install.sh` / `install.ps1` `--clean` behavior | D | T32-02, T32-09, T32-10, T32-11, T32-12 | [x] |
 | T32-14 | Add CI ≤ 1,000-line phase-spec check, verify root `tasks.md`/`validation.md` absent, sync constitution & docs | D | T32-11, T32-12, T32-13 | [ ] |
 | T32-15 | Run full CI validation, installer dry runs, line-count & frozen-history audit | E | T32-14 | [ ] |
 | T32-16 | Record pre-tag gates `V32-01`–`V32-14` in `specs/phases/phase-32/validation.md` | E | T32-15 | [ ] |
@@ -485,7 +485,7 @@ for s in task-implement task-verify task-commit task-merge; do ./scripts/validat
 
 ### T32-13 — Update `modes/sdd-workflower.yaml` and verify `install.sh` / `install.ps1` `--clean`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Update `modes/sdd-workflower.yaml` to orchestrate the 8-skill SDD lifecycle, permanent phase paths, and 16 personas, and ensure `install.sh` / `install.ps1` `--clean` flags warn or clean up the 4 deprecated skills.
 
@@ -509,6 +509,8 @@ grep -cE "sdd-docs|sdd-plan-next-phase|sdd-populate-tasks|sdd-validate" modes/sd
 ```
 
 **Gate:** `modes/sdd-workflower.yaml` parses cleanly with zero stale deprecated-skill references and installers support clean upgrades (`EC-32-D2`).
+
+**Task record:** 2026-12-23 — Venv PyYAML OK (1 mode, 10 groups, 8/8 skills, 16/16 personas); deprecated skill grep = `0`; `bash -n install.sh` exit 0; `--clean --dry-run` verified on synthetic stale dir.
 
 ---
 

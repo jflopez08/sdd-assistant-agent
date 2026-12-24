@@ -1,4 +1,4 @@
-# install.ps1 — Install or upgrade sdd-workflower-agent skills, agents, rules, and mode on Windows
+﻿# install.ps1 — Install or upgrade sdd-workflower-agent skills, agents, rules, and mode on Windows
 #
 # Usage:
 #   .\install.ps1 [-Version <tag>] [-DryRun] [-Clean] [-Help]
@@ -7,7 +7,7 @@
 #   -Version <tag>   Install a specific release tag (e.g. v1.22.0).
 #                    Without this flag the installer copies from the local working tree.
 #   -DryRun          Print all intended actions without modifying any files.
-#   -Clean           Remove stale unordered rule filenames and warn about orphaned skills.
+#   -Clean           Remove stale unordered rule filenames and retired skills; warn about other orphaned skills.
 #   -Help            Print usage text and exit.
 #
 # Environment variables (set before running):
@@ -94,7 +94,7 @@ Flags:
   -Version <tag>   Install a specific release tag (e.g. -Version v1.22.0).
                    Without this flag the installer copies from the local working tree.
   -DryRun          Print all intended actions without modifying any files.
-  -Clean           Remove stale unordered rule filenames and warn about orphaned skills.
+  -Clean           Remove stale unordered rule filenames and retired skills; warn about other orphaned skills.
   -Help            Print this help text and exit.
 
 Environment variables:
@@ -571,7 +571,7 @@ print(f"[ok] {'replaced' if replaced else 'appended'} sdd-workflower entry")
 }
 
 # ---------------------------------------------------------------------------
-# -Clean: remove stale unordered rule filenames; warn about orphaned skills
+# -Clean: remove stale rules and retired skills; warn about orphaned skills
 # ---------------------------------------------------------------------------
 function Invoke-Clean {
     param([string[]]$SkillDirs)
@@ -596,11 +596,36 @@ function Invoke-Clean {
     }
     if ($removedRules -eq 0) { Write-Info "  No stale rule filenames found." }
 
+    # Deprecated skill directories retired in v1.26.0 (Phase 32)
+    $deprecatedSkills = @("sdd-docs", "sdd-plan-next-phase", "sdd-populate-tasks", "sdd-validate")
+    $removedSkills    = 0
+
+    if (Test-Path $SkillsDir) {
+        foreach ($skillName in $deprecatedSkills) {
+            if ($SkillDirs -contains $skillName) { continue }
+            $deprecatedPath = Join-Path $SkillsDir $skillName
+            if (Test-Path $deprecatedPath) {
+                if ($DryRun) {
+                    Write-DryRun "  Would remove deprecated skill (retired in v1.26.0): $deprecatedPath"
+                } else {
+                    Remove-Item -Recurse -Force $deprecatedPath
+                    Write-Warn "  Removed deprecated skill (retired in v1.26.0): $deprecatedPath"
+                }
+                $removedSkills++
+            }
+        }
+    }
+    if ($removedSkills -eq 0) {
+        Write-Info "  No deprecated skill directories found."
+    } else {
+        Write-Info "  Replacements: sdd-docs -> sdd-constitution/sdd-requirements/sdd-plan/sdd-tasks/sdd-validation/sdd-governance; sdd-plan-next-phase -> sdd-plan; sdd-populate-tasks -> sdd-tasks; sdd-validate -> sdd-status."
+    }
+
     if (Test-Path $SkillsDir) {
         $orphaned = 0
         Get-ChildItem -Path $SkillsDir -Directory | ForEach-Object {
             $skillName = $_.Name
-            if ($SkillDirs -notcontains $skillName) {
+            if (($SkillDirs -notcontains $skillName) -and ($deprecatedSkills -notcontains $skillName)) {
                 Write-Warn "  Orphaned skill (not in current release): $skillName at $($_.FullName)"
                 $orphaned++
             }

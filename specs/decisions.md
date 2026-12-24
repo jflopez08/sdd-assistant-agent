@@ -4015,7 +4015,7 @@ Establish a **5-persona SDD custom-agent suite** within the 16-persona `agent_pe
 
 - [x] Decision recorded in specs/decisions.md (T32-01)
 - [x] All 16 personas aligned and pass scripts/ci-validate-personas.sh (T32-02)
-- [ ] modes/sdd-workflower.yaml registers the 3 new SDD spec personas (T32-13)
+- [x] modes/sdd-workflower.yaml registers the 3 new SDD spec personas (T32-13)
 
 ---
 
