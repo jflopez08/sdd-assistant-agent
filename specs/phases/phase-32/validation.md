@@ -1,0 +1,99 @@
+# Validation — sdd-workflower-agent
+
+**Phase:** 32 — 8-Skill SDD Lifecycle, Permanent `specs/phases/phase-##/` Layout, Spec Personas & Release 1.26.0
+
+**Status:** 🔵 Active — 0 of 17 gates passed (14 pre-tag, 3 release)
+
+---
+
+> **Lifecycle notice**
+>
+> **Permanent path (`specs/constitution.md` §2.6):** This file lives permanently at
+> `specs/phases/phase-32/validation.md` and is never moved on phase rotation. At Phase 32 close,
+> its status transitions from `🔵 Active` to `🔒 Frozen` in place.
+>
+> **Prior phase validation** is frozen under `specs/phases/phase-01/validation.md` through
+> [`specs/phases/phase-31/validation.md`](../phase-31/validation.md).
+
+---
+
+## Introduction
+
+This document tracks the acceptance-criteria evidence and gate sign-offs for Phase 32 (8-Skill
+SDD Lifecycle, Permanent `specs/phases/phase-##/` Layout, Spec Personas & Release `v1.26.0`).
+Every gate `V32-01` through `V32-17` maps directly to an `EC-32-*` exit criterion in
+[`specs/phases/phase-32/plan.md`](plan.md).
+
+**Baseline ref:** Planning baseline commit `98d71a426ba0949f4fc8baa5aa9d69b0689ecffa` (`98d71a4`,
+`VERSION` `1.25.0`, planned on `2026-12-23`).
+
+**Two marking points:**
+- **Pre-tag gates (`V32-01` to `V32-14`):** marked `✅ PASS` by `T32-16` after each evidence
+  command has run; the annotated tag `v1.26.0` may be created only after all 14 pre-tag gates
+  show `✅ PASS`.
+- **Release gates (`V32-15` to `V32-17`):** marked `✅ PASS` by `T32-18` after release
+  publication and freeze-in-place closeout.
+
+**Evidence labelling:** Each gate section below is labelled either **re-run** (executed during
+the closing task) or **cited** (captured in an earlier task's `**Task record:**`). Gate status
+checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its own grep.
+
+---
+
+## Phase 32 Gate Tables
+
+### Pre-tag Gates (V32-01 to V32-14)
+
+| Gate | Description | Evidence command | Status | Owner | EC |
+|------|-------------|-----------------|--------|-------|----|
+| V32-01 | `DEC-P32-01`–`DEC-P32-06`, `RSK-P32-*`, and `SPEC-169`–`SPEC-175` recorded | `grep -c "^## DEC-P32-" specs/decisions.md` (`6`); `grep -c "^| RSK-P32-" specs/risk-register.md` (`6`); `grep -cE "^\| SPEC-(169\|17[0-5]) " specs/spec-index.md` (`7`) | ⬜ PENDING | T32-01 | EC-32-A1 |
+| V32-02 | All 16 agent personas pass `scripts/ci-validate-personas.sh` (parity, schema, skill-group) | `./scripts/ci-validate-personas.sh` exits 0 with 16/16 pass | ⬜ PENDING | T32-02 | EC-32-A2 |
+| V32-03 | `sdd-constitution` and `sdd-requirements` pass `scripts/validate-skill.sh` (Checks 1–10) | `./scripts/validate-skill.sh skills/sdd-constitution && ./scripts/validate-skill.sh skills/sdd-requirements` | ⬜ PENDING | T32-03, T32-04 | EC-32-B1 |
+| V32-04 | `sdd-plan` and `sdd-tasks` pass `validate-skill.sh` and enforce `phase-file-examples/` format + ≤ 1,000-line ceiling | `./scripts/validate-skill.sh skills/sdd-plan && ./scripts/validate-skill.sh skills/sdd-tasks` | ⬜ PENDING | T32-05, T32-06 | EC-32-B2 |
+| V32-05 | `sdd-validation` and `sdd-governance` pass `scripts/validate-skill.sh` (Checks 1–10) | `./scripts/validate-skill.sh skills/sdd-validation && ./scripts/validate-skill.sh skills/sdd-governance` | ⬜ PENDING | T32-07, T32-08 | EC-32-B3 |
+| V32-06 | `sdd-status` consolidates `sdd-validate` (read-only default, 5-core cross-doc checks, ≤ 1,000-line audit, refreshed evals) | `./scripts/validate-skill.sh skills/sdd-status` | ⬜ PENDING | T32-09 | EC-32-C1 |
+| V32-07 | `sdd-rotate-phase` implements freeze-in-place rotation + 7-section `notes.md` (obsolete trimming guide removed) | `./scripts/validate-skill.sh skills/sdd-rotate-phase && test ! -f skills/sdd-rotate-phase/references/plan-md-trimming-guide.md` | ⬜ PENDING | T32-10 | EC-32-C2 |
+| V32-08 | 4 deprecated skills removed (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`); skill count equals 22 | `find skills -maxdepth 2 -name SKILL.md \| wc -l` (`22`) and `./scripts/ci-validate.sh` exits 0 | ⬜ PENDING | T32-11 | EC-32-C3 |
+| V32-09 | `task-implement`, `task-verify`, `task-commit`, `task-merge` support 3-step `specs/phases/phase-##/` resolution and pass `validate-skill.sh` | `for s in task-implement task-verify task-commit task-merge; do ./scripts/validate-skill.sh "skills/$s"; done` | ⬜ PENDING | T32-12 | EC-32-D1 |
+| V32-10 | `modes/sdd-workflower.yaml` parses cleanly (venv PyYAML) and has 0 references to deprecated skills | Venv YAML parse + `grep -cE "sdd-docs\|sdd-plan-next-phase\|sdd-populate-tasks\|sdd-validate" modes/sdd-workflower.yaml` (`0`) | ⬜ PENDING | T32-13 | EC-32-D2 |
+| V32-11 | CI ≤ 1,000-line phase-spec check passes; root `specs/tasks.md` & `specs/validation.md` retired; `constitution.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md` synced | `./scripts/ci-lint.sh && test ! -f specs/tasks.md && test ! -f specs/validation.md` | ⬜ PENDING | T32-14 | EC-32-D3 |
+| V32-12 | Full CI suite passes with zero errors | `./scripts/ci-test.sh all && ./scripts/ci-lint.sh` exits 0 | ⬜ PENDING | T32-15 | EC-32-E1 |
+| V32-13 | Installer dry run lists 22 skills and 16 personas; `--clean` handles the 4 retired skills | `HOME=$(mktemp -d) bash install.sh --dry-run` (22 skills, 16 personas) | ⬜ PENDING | T32-15 | EC-32-E2 |
+| V32-14 | Phase 32 `plan.md` and `tasks.md` are `<= 1000` lines; `phase-01`..`phase-31` & `phase-file-examples/` unmodified; zero open `🔴` risks | `wc -l specs/phases/phase-32/plan.md specs/phases/phase-32/tasks.md` (both `<= 1000`); `git diff --name-status 98d71a4 -- specs/phases/phase-01 specs/phases/phase-31 phase-file-examples` (empty) | ⬜ PENDING | T32-15, T32-16 | EC-32-E3 |
+
+### Release Gates (V32-15 to V32-17)
+
+| Gate | Description | Evidence command | Status | Owner | EC |
+|------|-------------|-----------------|--------|-------|----|
+| V32-15 | `VERSION` is `1.26.0` and all 22 `skills/*/SKILL.md` `metadata.version` values equal `"1.26.0"` | `cat VERSION`; `grep -h "  version:" skills/*/SKILL.md \| sort \| uniq -c` (`22   version: "1.26.0"`) | ⬜ PENDING | T32-17, T32-18 | EC-32-F1 |
+| V32-16 | Release notes validate cleanly and `CHANGELOG.md` contains `[1.26.0]` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[1.26.0\]" CHANGELOG.md` (`1`) | ⬜ PENDING | T32-17, T32-18 | EC-32-F2 |
+| V32-17 | Tag `v1.26.0` and GitHub release published; Phase 32 frozen in place with 7-section `specs/phases/phase-32/notes.md` | `git tag -l v1.26.0`; `test -s specs/phases/phase-32/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-32/plan.md specs/phases/phase-32/tasks.md specs/phases/phase-32/validation.md` | ⬜ PENDING | T32-18 | EC-32-F3 |
+
+---
+
+## Evidence Section
+
+<!-- Populated by T32-16 (pre-tag gates V32-01..V32-14) and T32-18 (release gates V32-15..V32-17).
+     Label every entry as either "re-run" or "cited". -->
+
+### V32-01 to V32-14 — Pre-tag Gates (Pending `T32-16`)
+
+_Pending execution._
+
+### V32-15 to V32-17 — Release Gates (Pending `T32-18`)
+
+_Pending execution._
+
+---
+
+## Gate Coverage Summary
+
+| Workstream | Gates | Stage | ✅ PASS | ⬜ PENDING |
+|------------|-------|-------|---------|-----------|
+| A — Governance & Personas | V32-01, V32-02 | pre-tag | 0 | 2 |
+| B — Core & Governance Skills | V32-03, V32-04, V32-05 | pre-tag | 0 | 3 |
+| C — Status, Rotate & Deprecation | V32-06, V32-07, V32-08 | pre-tag | 0 | 3 |
+| D — Task Skills, Mode, CI & Docs | V32-09, V32-10, V32-11 | pre-tag | 0 | 3 |
+| E — Validation & Audit | V32-12, V32-13, V32-14 | pre-tag | 0 | 3 |
+| F — Release `v1.26.0` | V32-15, V32-16, V32-17 | release | 0 | 3 |
+| **Total** | **17** | — | **0** | **17** |

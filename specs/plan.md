@@ -35,6 +35,7 @@
 | Phase 29 | Skill Template Audit, Mandatory Rules Standardization & Template Alignment | ✅ Complete | v1.22.2 → v1.23.0 |
 | Phase 30 | `persona-creator` → `subagent-creator` Rename, Bob Custom Agent Alignment & Persona CI Validation | ✅ Complete | v1.23.0 → v1.24.0 |
 | Phase 31 | Remove Subagent Delegation, Companion Sections & `uses_subagents` from Skills | ✅ Complete | v1.24.0 → v1.25.0 |
+| Phase 32 | 8-Skill SDD Lifecycle, Permanent `specs/phases/phase-##/` Layout, Spec Personas & Release 1.26.0 ([phase-32/plan.md](phases/phase-32/plan.md)) | 🔵 In Progress | v1.25.0 → v1.26.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -137,6 +138,15 @@
   WS-D (`specs/`, governance, mode, and documentation refresh) runs once WS-A through WS-C
   stabilize. WS-E (PR creation, CI verification, merge, and `v1.25.0` tag release) is terminal
   and begins only after all prior workstreams pass validation.
+- Phase 32 depends on Phase 31 (v1.25.0 released). Detailed Phase 32 plan, tasks, and
+  validation live permanently at [`specs/phases/phase-32/`](phases/phase-32/) per
+  `specs/constitution.md` §2.6 (`plan.md` and `tasks.md` capped at ≤ 1,000 lines). WS-A
+  (decisions, risks, spec personas) precedes WS-B (6 new skills: `sdd-constitution`,
+  `sdd-requirements`, `sdd-plan`, `sdd-tasks`, `sdd-validation`, `sdd-governance`), which
+  precedes WS-C (consolidated `sdd-status`, freeze-in-place `sdd-rotate-phase`, and removal of
+  4 deprecated skills) and WS-D (`task-*` phase resolution, `modes/sdd-workflower.yaml`, CI
+  line-limit check, and doc sync); WS-E (validation & pre-tag gates) precedes WS-F (`v1.26.0`
+  release and freeze-in-place closeout).
 
 ---
 

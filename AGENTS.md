@@ -29,7 +29,7 @@ phase management through task execution, QA, and release automation.
 |-----------|---------|
 | `skills/` | 20 skill directories, each with a `SKILL.md` |
 | `templates/` | Canonical authoring templates (`templates/skills/`, `templates/modes/`) |
-| `agent_personas/` | 13 agent persona Markdown files |
+| `agent_personas/` | 16 agent persona Markdown files |
 | `rules/` | 4 reusable rule files (`01-critical.md` … `04-documentation.md`) |
 | `specs/` | SDD specification documents (constitution, plan, tasks, validation, decisions …) |
 | `scripts/` | Release automation and CI helpers |

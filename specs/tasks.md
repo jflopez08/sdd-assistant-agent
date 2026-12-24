@@ -1,8 +1,6 @@
-# Tasks — Phase 32
+# Tasks — Phase 32 (Moved to Permanent Phase Directory)
 
-> Phase: Phase 32 | Status: 🔵 In Progress
-
-> **Previous phases:** Phase 31 tasks are archived in [`specs/phases/phase-31/tasks.md`](phases/phase-31/tasks.md); Phase 30 tasks are archived in [`specs/phases/phase-30/tasks.md`](phases/phase-30/tasks.md).
-
-## Task List
-<!-- Tasks will be added here as planning for Phase 32 proceeds -->
+> **Redirect (`specs/constitution.md` §2.6):** Active Phase 32 tasks live permanently at
+> [`specs/phases/phase-32/tasks.md`](phases/phase-32/tasks.md) (`Status: 🔵 Active`, `<= 1000`
+> lines). This legacy root stub will be retired in `T32-14` once all skills migrate to the
+> permanent `specs/phases/phase-<NN>/` layout.
