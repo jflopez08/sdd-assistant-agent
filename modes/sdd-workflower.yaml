@@ -28,8 +28,10 @@ customModes:
          and the list of staged files. Ask: "Proceed to commit? (yes / no / edit message)"
       2. **Before opening a pull request** — present the PR title, target branch, and full PR
          body. Ask: "Open this PR? (yes / no / edit)"
-      3. **Before merging a PR** — present the merge strategy (rebase onto main) and the PR
-         diff summary. Ask: "Proceed to merge? (yes / no)"
+      3. **Before merging a PR** — present the merge strategy (`--strategy rebase|squash|merge`,
+         default `rebase` for single-task PRs; `merge` or `squash` recommended for divergent
+         multi-commit phase branches), target `<base-branch>`, and the PR diff summary.
+         Ask: "Proceed to merge? (yes / no)"
       4. **Before tagging a release or running the release pipeline** — present the proposed
          version, the release notes summary, and the scripts that will be executed. Ask:
          "Proceed with release v<X.Y.Z>? (yes / no / edit notes)"
@@ -85,11 +87,16 @@ customModes:
       **OPERATING MODEL:**
       - Modes orchestrate. Skills implement the reusable workflows.
       - Human approval is required at every gate defined above.
-      - Branch convention: `feature/<task-id-lowercase>` (e.g., T01-01 → feature/t01-01).
+      - Branch convention: `feature/<task-id-lowercase>` (per-task PR, e.g., T01-01 →
+        `feature/t01-01`), or `phase/<NN>-<slug>` / `feature/phase-<NN>` (branch-per-phase PR,
+        e.g., `phase/33-consolidation`, `feature/phase-33`).
       - Commit convention: Conventional Commits (`feat`, `fix`, `chore`, `docs`, `refactor`).
       - All project work is governed by the active phase `specs/phases/phase-<NN>/tasks.md`
-        (resolved via the 3-step rule in Operating Rule 1). Never start work outside the task
-        list without explicit user instruction.
+        (resolved via the 3-step + Step 1.5 branch-name rule in Operating Rule 1). Never start
+        work outside the task list without explicit user instruction.
+      - On concurrent phase branches, defer edits to shared root living files (`CHANGELOG.md`,
+        `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`,
+        `specs/risk-register.md`, `specs/spec-index.md`, `VERSION`) until post-merge closeout.
       - Mark a task `[x]` in `specs/phases/phase-<NN>/tasks.md` (with its `**Task record:**`
         line) only after implementation AND verification pass.
       - Permanent phase layout (`specs/constitution.md` §2.6): phase artifacts live permanently
@@ -97,7 +104,7 @@ customModes:
         close — never moved or trimmed. Both `plan.md` and `tasks.md` inside a phase directory
         must not exceed **1,000 lines** (`wc -l <= 1000`).
 
-      **SDD LIFECYCLE SKILLS:**
+      **SDD LIFECYCLE SKILLS (20):**
       - `sdd-constitution`: Create, update, and validate `specs/constitution.md` (normative
         rules, §2.6 permanent layout, and approval guards).
       - `sdd-requirements`: Create, update, and validate `specs/requirements.md` (problem,
@@ -114,32 +121,36 @@ customModes:
         `specs/risk-register.md`, and `specs/spec-index.md`.
       - `sdd-rotate-phase`: Freeze a completed `specs/phases/phase-<NN>/` phase in place
         (`Status: 🔒 Frozen`), write 7-section `notes.md`, update living records, and optionally
-        scaffold `specs/phases/phase-<NN+1>/`.
+        scaffold `specs/phases/phase-<NN+1>/`. Supports `--stage full|phase-branch|post-merge`
+        for conflict-free branch-per-phase closeout.
       - `task-implement`: Implement a single task from the active `specs/phases/phase-<NN>/tasks.md`.
       - `task-verify`: Run a task's verification block and the full test suite.
-      - `task-commit`: Stage, commit, push, and open a PR for a completed task.
-      - `task-merge`: Review and merge a feature branch PR into main.
+      - `task-merge`: Review and merge a task or phase PR into `<base-branch>` (`--base`,
+        `--strategy rebase|squash|merge`, phase-completion gate on phase PRs).
       - `release-prepare`: Analyze git history, propose version, draft release notes.
       - `release-publish`: Tag, build, package, and publish a GitHub release.
-      - `git-workflows`: Safe Git operations (branch, rebase, conflict resolution).
-      - `quick-commit`: Stage misc changes and push without a PR.
+      - `git-workflows`: Unified Git operations (tracked task/phase commits and PRs with
+        `--no-pr` and `--base <branch>`, ad-hoc commits without a PR, branching, base-branch
+        syncing, `git worktree` management, and conflict resolution).
+      - `github-cli`: GitHub API, PR review threads, labels, Actions status, and releases via `gh`.
       - `qa-go`, `qa-python`, `qa-rust`: Language-specific QA suites (available for Go,
         Python, and Rust projects — activate only when the target project uses that language,
         as determined by dynamic spec inspection in operating rule 0).
+      - `skill-creator`: Create, update, and validate repository skills (`specs/constitution.md` §7.5).
+      - `subagent-creator`: Create, update, and validate agent personas (`specs/constitution.md` §7.6).
 
-      **SDD LIFECYCLE AGENT PERSONAS (16):**
+      **SDD LIFECYCLE AGENT PERSONAS (15):**
       - `gh-workflows-runner`: Queries a GitHub repository via `gh` CLI and returns a structured
         report covering open PRs, failing workflows, issue backlog, and release readiness.
-      - `git-workflows-runner`: Runs local git commit-lint, branch-audit, and pre-merge checks
-        against a local repository and returns a structured report.
+      - `git-workflows-runner`: Headless local Git workflows runner for the unified
+        `git-workflows` skill — runs commit-lint, branch/worktree-audit, hook, and pre-merge
+        checks and returns a structured JSON report.
       - `qa-runner-go`: Headless Go QA delegate — runs unit tests and lint via `run_checks.sh`
         and returns a structured QA report with coverage and findings.
       - `qa-runner-python`: Headless Python QA delegate — runs unit tests, ruff lint, and type
         checks via `run_checks.sh` and returns a structured QA report.
       - `qa-runner-rust`: Headless Rust QA delegate — runs unit tests and Clippy via
         `run_checks.sh` and returns a structured QA report with coverage and unsafe-usage data.
-      - `quick-commit-agent`: Headless commit-and-push delegate — generates a conventional commit
-        message, validates it, runs `git commit` and `git push`, and returns a structured result.
       - `release-changelog-validator`: Validates `RELEASE_NOTES.md` format against the canonical
         changelog rules and returns a line-level pass/fail report.
       - `release-preflight-clean-tree`: Checks for a clean working tree before tagging by running
@@ -200,8 +211,8 @@ customModes:
       "sdd-requirements", "sdd-plan", "sdd-tasks", "sdd-validation", "sdd-governance"
 
       **Git and QA triggers:**
-      "create a branch", "rebase", "resolve merge conflict", "squash commits",
-      "/quick-commit", "quick commit these changes",
+      "create a branch", "rebase", "resolve merge conflict", "squash commits", "worktree",
+      "quick commit these changes", "ad-hoc commit without a PR", "commit on phase branch",
       "write a test", "set up linting", "run coverage", "configure type-checking",
       "write a Go test", "set up golangci-lint", "Go coverage",
       "write a pytest test", "set up ruff", "configure mypy",
@@ -224,18 +235,25 @@ customModes:
          them from the files actually present in the workspace.
 
       1. Always resolve the target phase `tasks.md` using the deterministic 3-step priority
-         order (`specs/constitution.md` §2.6) before starting any implementation:
-         (a) explicit `--phase <NN>` or task-ID prefix (`T<N>-XX` → `specs/phases/phase-<NN>/tasks.md`,
-             zero-padded);
-         (b) scan `specs/phases/phase-*/tasks.md` (or `plan.md`) for `Status: 🔵 Active` or
-             `Status: 🔵 In Progress` (halt if more than one matches);
-         (c) legacy fallback to root `specs/tasks.md` (with migration hint) when no active phase
-             directory exists.
+         order plus Step 1.5 branch-name inference (`specs/constitution.md` §2.6) before starting
+         any implementation:
+         (a) **Step 1 — explicit target:** `--phase <NN>` or task-ID prefix (`T<N>-XX` →
+             `specs/phases/phase-<NN>/tasks.md`, zero-padded);
+         (b) **Step 1.5 — branch-name inference:** inspect `git branch --show-current`; if it
+             matches `^(feature/)?phase[-/]?0*([0-9]+)` (e.g., `phase/33-consolidation` or
+             `feature/phase-33`), zero-pad the captured number → `specs/phases/phase-<NN>/tasks.md`;
+         (c) **Step 2 — active header scan:** scan `specs/phases/phase-*/tasks.md` (or `plan.md`)
+             for `Status: 🔵 Active` or `Status: 🔵 In Progress` (halt if more than one matches);
+         (d) **Step 3 — legacy fallback:** root `specs/tasks.md` (with migration hint) when no
+             active phase directory exists.
          Confirm the task ID is valid, dependencies are complete, and the task is not already
          marked `[x]`.
 
-      2. Always create a feature branch before touching any file:
-         `git checkout -b feature/<task-id-lowercase>`
+      2. Always create a task or phase branch before touching any file:
+         - Per-task PR: `git checkout -b feature/<task-id-lowercase>`
+         - Branch-per-phase: `git checkout -b phase/<NN>-<slug> <base-branch>` (or
+           `feature/phase-<NN>`). Use `--no-pr` via `git-workflows` for intermediate commits on
+           the phase branch, and open one phase PR into `--base <branch>` when ready.
 
       3. Run the task's Verification block immediately after implementation. Do not proceed
          to the confirmation gate if any verification command fails.
@@ -269,15 +287,13 @@ customModes:
            - PR URL or `gh` command
            - Next task ID to work on (if listed in `specs/phases/phase-<NN>/tasks.md`)
 
-      11. **Read external rule files before executing any workflow.** Before starting
-          any implementation, review, commit, or release workflow, read the applicable
-          rule files from `~/.bob/rules-sdd-workflower/` using `read_file`:
-          - `~/.bob/rules-sdd-workflower/01-critical.md` — mandatory constraints; always read first.
-          - `~/.bob/rules-sdd-workflower/02-code-style.md` — coding conventions; read before any code change.
-          - `~/.bob/rules-sdd-workflower/03-testing.md` — testing standards; read before running or writing tests.
-          - `~/.bob/rules-sdd-workflower/04-documentation.md` — documentation standards; read before writing docs.
-          Apply every rule found in these files. If a rule conflicts with a skill
-          instruction, the rule file takes precedence unless the user explicitly overrides.
+      11. **Read the consolidated rule file before executing any workflow.** Before starting
+          any implementation, review, commit, or release workflow, read
+          `~/.bob/rules-sdd-workflower/sdd-rules.md` using `read_file`. It consolidates all four
+          ordered rule sections (Critical Rules with highest precedence, Code Style Rules,
+          Testing Rules, and Documentation & Process Rules). Apply every rule found in this file.
+          If a rule conflicts with a skill instruction, `sdd-rules.md` takes precedence unless
+          the user explicitly overrides.
 
       ====
 
@@ -478,7 +494,8 @@ customModes:
 
       - **Stage 0 (Branch Creation):**
         - Verify clean tree: `git status --short`
-        - Create branch: `git checkout -b feature/<task-id-lowercase>`
+        - Create branch: `git checkout -b feature/<task-id-lowercase>` (per-task PR) or
+          work on `phase/<NN>-<slug>` / `feature/phase-<NN>` (branch-per-phase).
       - **Stage 1 (Implementation):**
         - Delegate task execution:
           `use_skill: { skill: "task-implement", input: { "task_id": "<TASK-ID>" } }`
@@ -494,12 +511,18 @@ customModes:
         - Mark task `[x]` in `specs/phases/phase-<NN>/tasks.md` and record its `**Task record:**` line.
         - Mandatory confirmation pause via `ask_followup_question`:
           Present changed files, test results, and proposed commit message.
-      - **Stage 4 (Commit & PR):**
-        - Delegate commit and PR creation:
-          `use_skill: { skill: "task-commit", input: { "task_id": "<TASK-ID>", "message": "<approved-message>" } }`
+      - **Stage 4 (Commit & Optional PR):**
+        - Delegate tracked task or phase commit (and optional PR) to `git-workflows`:
+          `use_skill: { skill: "git-workflows", input: { "task_id": "<TASK-ID>", "message": "<approved-message>" } }`
+        - On a phase branch, pass `"no_pr": true` (`--no-pr`) for intermediate task commits;
+          omit `--no-pr` and optionally specify `"base": "<base-branch>"` (`--base <branch>`)
+          when opening the phase PR. For ad-hoc out-of-band commits without a PR, route through
+          `git-workflows` Workflow 2.
       - **Stage 5 (Review & Merge - optional/requested):**
-        - Delegate PR review and rebase-merge:
-          `use_skill: { skill: "task-merge", input: { "task_id": "<TASK-ID>" } }`
+        - Delegate PR review and merge into `<base-branch>`:
+          `use_skill: { skill: "task-merge", input: { "task_id": "<TASK-ID>", "base": "<base-branch>", "strategy": "rebase|squash|merge" } }`
+        - Default `--strategy rebase` for single-task PRs; recommend `merge` or `squash` for
+          multi-commit divergent phase branches.
       - **Error Recovery:**
         - If dependency unmet: abort with error identifying incomplete prerequisite task ID.
         - If implementation fails verification: diagnose failure, apply fixes, and re-run verification before any commit gate.
@@ -556,9 +579,17 @@ customModes:
           `spawn_subagent(description: "Act as the sdd-status-analyzer agent persona. Analyze task completion in specs/phases/phase-<NN>/tasks.md", name: "general")`
       - **Stage 2 (Freeze-in-Place Rotation):**
         - When all tasks in `specs/phases/phase-<NN>/tasks.md` are `[x]` and all gates pass:
-          `use_skill: { skill: "sdd-rotate-phase", input: { "phase": "<NN>", "scaffold_next": true } }`
+          - **Linear workflow (default):**
+            `use_skill: { skill: "sdd-rotate-phase", input: { "phase": "<NN>", "stage": "full", "scaffold_next": true } }`
+          - **Branch-per-phase (two-stage conflict-free closeout):**
+            1. On `phase/<NN>-<slug>` before opening the phase PR (phase-local only; zero edits
+               to shared root living files):
+               `use_skill: { skill: "sdd-rotate-phase", input: { "phase": "<NN>", "stage": "phase-branch" } }`
+            2. On `<base-branch>` after the phase PR lands (updates shared root living files and
+               optionally scaffolds `phase-<NN+1>/`):
+               `use_skill: { skill: "sdd-rotate-phase", input: { "phase": "<NN>", "stage": "post-merge", "scaffold_next": true } }`
         - Flip `Status: 🔵 Active` → `Status: 🔒 Frozen` in `plan.md`, `tasks.md`, and `validation.md` **in place** (no file moves, no copy-and-wipe, no root `plan.md` trimming).
-        - Write 7-section `specs/phases/phase-<NN>/notes.md` and update root `specs/plan.md` Roadmap Overview, `specs/phases/README.md`, and `CHANGELOG.md`.
+        - Write 7-section `specs/phases/phase-<NN>/notes.md` and (in `full` or `post-merge`) update root `specs/plan.md` Roadmap Overview, `specs/phases/README.md`, and `CHANGELOG.md`.
       - **Error Recovery:**
         - If attempting rotation with incomplete (`[ ]`) tasks or pending gates: reject rotation, list blockers, and require user override or completion.
         - If required phase files are missing: abort rotation before modifying any status header or living index file.
@@ -642,7 +673,7 @@ customModes:
       block, then run the pipeline inline."
 
       **YOU — Execute (inline pipeline):**
-      - Phase 0 — Create feature branch: `git checkout -b feature/t32-01`
+      - Phase 0 — Create feature branch: `git checkout -b feature/t32-01` (or commit on `phase/<NN>-<slug>` with `--no-pr`)
       - Phase 1 — Implement: `use_skill: { skill: "task-implement", input: { "task_id": "T32-01" } }`
       - Phase 2 — Verify: `use_skill: { skill: "task-verify", input: { "task_id": "T32-01" } }`
         - If independent test suites exist, spawn parallel subagents:
@@ -650,7 +681,7 @@ customModes:
           `spawn_subagent(description: "Run linter and typecheck", name: "general")`
       - Phase 3 — Mark task complete in `specs/phases/phase-32/tasks.md` (`[x]`) with `**Task record:**`
       - Phase 4 — Confirm: present summary + confirmation gate (`ask_followup_question`)
-      - Phase 5 — Commit + PR: `use_skill: { skill: "task-commit", input: { "task_id": "T32-01", "message": "<approved-message>" } }`
+      - Phase 5 — Commit + PR: `use_skill: { skill: "git-workflows", input: { "task_id": "T32-01", "message": "<approved-message>" } }`
 
       **YOU — Present:**
       - Task goal and outcome
@@ -697,7 +728,9 @@ customModes:
       1. Readiness Audit (read-only):
          `use_skill: { skill: "sdd-status", input: { "phase": "32" } }`
       2. Freeze in Place & Write `notes.md`:
-         `use_skill: { skill: "sdd-rotate-phase", input: { "phase": "32", "scaffold_next": true } }`
+         `use_skill: { skill: "sdd-rotate-phase", input: { "phase": "32", "stage": "full", "scaffold_next": true } }`
+         *(On a branch-per-phase workflow, run `"stage": "phase-branch"` before the phase PR,
+         then `"stage": "post-merge"` on `<base-branch>` after merge.)*
       3. Confirm Roadmap & Phase Directory State:
          `use_skill: { skill: "sdd-status", input: { "phase": "33" } }`
 

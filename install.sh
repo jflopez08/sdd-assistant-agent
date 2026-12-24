@@ -8,7 +8,7 @@
 #   --version <tag>   Install a specific release tag (e.g. v1.22.2).
 #                     Without this flag the installer copies from the local working tree.
 #   --dry-run         Print all actions without modifying any destination files.
-#   --clean           Remove stale unordered rule filenames and retired skills; warn about other orphaned skills.
+#   --clean           Remove stale/retired rules, retired skills, and retired personas; warn about other orphaned skills.
 #   --help            Print this usage text and exit.
 #
 # Environment variables (export before running or piping to bash):
@@ -110,7 +110,7 @@ Flags:
   --version <tag>   Install a specific release tag (e.g. --version v1.22.0).
                     Without this flag the installer copies from the local working tree.
   --dry-run         Print all intended actions without modifying any files.
-  --clean           Remove stale unordered rule filenames and retired skills; warn about other orphaned skills.
+  --clean           Remove stale/retired rules, retired skills, and retired personas; warn about other orphaned skills.
   --help            Print this help text and exit 0.
 
 Environment variables:
@@ -132,7 +132,7 @@ EOF
 }
 
 # ---------------------------------------------------------------------------
-# Discover skill directories dynamically (any skills/ subdirectory containing SKILL.md)
+# Discover skill directories dynamically (any skills/ subdirectory containing SKILL.md; active tree: 20 skills)
 # ---------------------------------------------------------------------------
 discover_skills() {
     # REPO_DIR is set by set_repo_dir() — either the local tree or a downloaded tarball
@@ -343,7 +343,7 @@ install_skills() {
 }
 
 # ---------------------------------------------------------------------------
-# Install agent persona files
+# Install agent persona files (active tree: 15 personas)
 # ---------------------------------------------------------------------------
 install_agents() {
     local agents_src="${REPO_DIR}/agent_personas"
@@ -385,7 +385,7 @@ install_agents() {
 }
 
 # ---------------------------------------------------------------------------
-# Install rule files to ~/.bob/rules-sdd-workflower/
+# Install rules (active tree: 1 consolidated rule file, sdd-rules.md) to ~/.bob/rules-sdd-workflower/
 # ---------------------------------------------------------------------------
 install_rules() {
     local rules_src="${REPO_DIR}/rules"
@@ -468,8 +468,10 @@ install_mode() {
     local venv_dir
     venv_dir=$(mktemp -d)
     trap 'rm -rf "${venv_dir:-}"' RETURN
-    python3 -m venv "${venv_dir}" >/dev/null 2>&1
-    "${venv_dir}/bin/pip" install --quiet pyyaml >/dev/null 2>&1
+    python3 -m venv --system-site-packages "${venv_dir}" >/dev/null 2>&1
+    if ! "${venv_dir}/bin/python3" -c "import yaml" >/dev/null 2>&1; then
+        "${venv_dir}/bin/pip" install --quiet pyyaml >/dev/null 2>&1
+    fi
 
     local py_exit=0
     "${venv_dir}/bin/python3" - "${mode_src}" "${custom_modes}" "${tmp_out}" <<'PYEOF' || py_exit=$?
@@ -586,17 +588,23 @@ PYEOF
 }
 
 # ---------------------------------------------------------------------------
-# --clean: remove stale rules and retired skills; warn about orphaned skills
+# --clean: remove stale/retired rules, skills, and personas; warn about orphaned skills
 # ---------------------------------------------------------------------------
 run_clean() {
     log_info "Running --clean: checking for stale artifacts..."
 
     # Stale unordered rule filenames (pre-Phase-28 names without numeric prefix)
+    # and numbered rule files retired in v1.27.0 (Phase 33, consolidated into sdd-rules.md)
     local stale_rules=("critical.md" "code-style.md" "testing.md" "documentation.md")
+    local retired_rules=("01-critical.md" "02-code-style.md" "03-testing.md" "04-documentation.md")
     local removed_rules=0
+    local removed_retired_rules=0
 
     if [ -d "${RULES_DIR}" ]; then
         for fname in "${stale_rules[@]}"; do
+            if [ -f "${REPO_DIR}/rules/${fname}" ]; then
+                continue
+            fi
             local stale_path="${RULES_DIR}/${fname}"
             if [ -f "${stale_path}" ]; then
                 if ${FLAG_DRY_RUN}; then
@@ -608,18 +616,41 @@ run_clean() {
                 ((removed_rules++)) || true
             fi
         done
+
+        for fname in "${retired_rules[@]}"; do
+            if [ -f "${REPO_DIR}/rules/${fname}" ]; then
+                continue
+            fi
+            local retired_rule_path="${RULES_DIR}/${fname}"
+            if [ -f "${retired_rule_path}" ]; then
+                if ${FLAG_DRY_RUN}; then
+                    log_dry "  Would remove retired rule (retired in v1.27.0): ${retired_rule_path} (replacement: sdd-rules.md)"
+                else
+                    rm -f "${retired_rule_path}"
+                    log_warn "  Removed retired rule (retired in v1.27.0): ${retired_rule_path} (replacement: sdd-rules.md)"
+                fi
+                ((removed_rules++)) || true
+                ((removed_retired_rules++)) || true
+            fi
+        done
     fi
 
     if [ "${removed_rules}" -eq 0 ]; then
-        log_info "  No stale rule filenames found."
+        log_info "  No stale or retired rule files found."
+    elif [ "${removed_retired_rules}" -gt 0 ]; then
+        log_info "  Rule replacement: 01-critical.md/02-code-style.md/03-testing.md/04-documentation.md -> sdd-rules.md."
     fi
 
-    # Deprecated skill directories retired in v1.26.0 (Phase 32)
-    local deprecated_skills=("sdd-docs" "sdd-plan-next-phase" "sdd-populate-tasks" "sdd-validate")
+    # Deprecated skill directories retired in v1.26.0 (Phase 32) and v1.27.0 (Phase 33)
+    local deprecated_skills_p32=("sdd-docs" "sdd-plan-next-phase" "sdd-populate-tasks" "sdd-validate")
+    local deprecated_skills_p33=("quick-commit" "task-commit")
+    local deprecated_skills=("${deprecated_skills_p32[@]}" "${deprecated_skills_p33[@]}")
     local removed_skills=0
+    local removed_skills_p32=0
+    local removed_skills_p33=0
 
     if [ -d "${SKILLS_DIR}" ]; then
-        for skill_name in "${deprecated_skills[@]}"; do
+        for skill_name in "${deprecated_skills_p32[@]}"; do
             local in_release=false
             for s in "${SKILL_DIRS[@]}"; do
                 if [ "${s}" = "${skill_name}" ]; then
@@ -639,6 +670,31 @@ run_clean() {
                     log_warn "  Removed deprecated skill (retired in v1.26.0): ${deprecated_path}"
                 fi
                 ((removed_skills++)) || true
+                ((removed_skills_p32++)) || true
+            fi
+        done
+
+        for skill_name in "${deprecated_skills_p33[@]}"; do
+            local in_release=false
+            for s in "${SKILL_DIRS[@]}"; do
+                if [ "${s}" = "${skill_name}" ]; then
+                    in_release=true
+                    break
+                fi
+            done
+            if ${in_release}; then
+                continue
+            fi
+            local deprecated_path="${SKILLS_DIR}/${skill_name}"
+            if [ -d "${deprecated_path}" ]; then
+                if ${FLAG_DRY_RUN}; then
+                    log_dry "  Would remove deprecated skill (retired in v1.27.0): ${deprecated_path} (replacement: git-workflows)"
+                else
+                    rm -rf "${deprecated_path}"
+                    log_warn "  Removed deprecated skill (retired in v1.27.0): ${deprecated_path} (replacement: git-workflows)"
+                fi
+                ((removed_skills++)) || true
+                ((removed_skills_p33++)) || true
             fi
         done
     fi
@@ -646,7 +702,40 @@ run_clean() {
     if [ "${removed_skills}" -eq 0 ]; then
         log_info "  No deprecated skill directories found."
     else
-        log_info "  Replacements: sdd-docs -> sdd-constitution/sdd-requirements/sdd-plan/sdd-tasks/sdd-validation/sdd-governance; sdd-plan-next-phase -> sdd-plan; sdd-populate-tasks -> sdd-tasks; sdd-validate -> sdd-status."
+        if [ "${removed_skills_p32}" -gt 0 ]; then
+            log_info "  Skill replacements (v1.26.0): sdd-docs -> sdd-constitution/sdd-requirements/sdd-plan/sdd-tasks/sdd-validation/sdd-governance; sdd-plan-next-phase -> sdd-plan; sdd-populate-tasks -> sdd-tasks; sdd-validate -> sdd-status."
+        fi
+        if [ "${removed_skills_p33}" -gt 0 ]; then
+            log_info "  Skill replacements (v1.27.0): quick-commit -> git-workflows; task-commit -> git-workflows."
+        fi
+    fi
+
+    # Deprecated agent personas retired in v1.27.0 (Phase 33)
+    local deprecated_agents=("quick-commit-agent.md")
+    local removed_agents=0
+
+    if [ -d "${AGENTS_DIR}" ]; then
+        for agent_name in "${deprecated_agents[@]}"; do
+            if [ -f "${REPO_DIR}/agent_personas/${agent_name}" ]; then
+                continue
+            fi
+            local deprecated_agent_path="${AGENTS_DIR}/${agent_name}"
+            if [ -f "${deprecated_agent_path}" ]; then
+                if ${FLAG_DRY_RUN}; then
+                    log_dry "  Would remove deprecated persona (retired in v1.27.0): ${deprecated_agent_path} (replacement: git-workflows-runner.md)"
+                else
+                    rm -f "${deprecated_agent_path}"
+                    log_warn "  Removed deprecated persona (retired in v1.27.0): ${deprecated_agent_path} (replacement: git-workflows-runner.md)"
+                fi
+                ((removed_agents++)) || true
+            fi
+        done
+    fi
+
+    if [ "${removed_agents}" -eq 0 ]; then
+        log_info "  No deprecated agent personas found."
+    else
+        log_info "  Persona replacement (v1.27.0): quick-commit-agent.md -> git-workflows-runner.md."
     fi
 
     # Warn about other orphaned skill directories (installed but not in current release)

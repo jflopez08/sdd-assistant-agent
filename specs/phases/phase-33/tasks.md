@@ -60,7 +60,7 @@ task's Validation block pass (Rule C-12).
 | T33-06 | Enhance `skills/task-merge/` (`--base`, `--strategy`, phase-PR gate) and update cross-skill refs | B | T33-04 | [x] |
 | T33-07 | Add branch-name phase inference & conflict-avoidance guardrails across `sdd-plan`, `sdd-tasks`, `sdd-governance`, `sdd-status` & personas | C | T33-03, T33-04 | [x] |
 | T33-08 | Add two-stage closeout (`--stage phase-branch` / `--stage post-merge`) to `skills/sdd-rotate-phase/` & `sdd-snapshot-agent.md` | C | T33-07 | [x] |
-| T33-09 | Update `modes/sdd-workflower.yaml` and `install.sh` / `install.ps1` (`--clean` retired assets + Phase 32 venv/`$pyExe` fixes) | C | T33-02, T33-05, T33-06, T33-07, T33-08 | [ ] |
+| T33-09 | Update `modes/sdd-workflower.yaml` and `install.sh` / `install.ps1` (`--clean` retired assets + Phase 32 venv/`$pyExe` fixes) | C | T33-02, T33-05, T33-06, T33-07, T33-08 | [x] |
 | T33-10 | Synchronize `AGENTS.md`, `skills/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` | D | T33-05, T33-09 | [ ] |
 | T33-11 | Run full CI suite, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit | E | T33-10 | [ ] |
 | T33-12 | Record pre-tag gates `V33-01`–`V33-12` in `specs/phases/phase-33/validation.md` and mitigate `RSK-P33-*` | E | T33-11 | [ ] |
@@ -393,7 +393,7 @@ grep -E "phase-branch|post-merge" skills/sdd-rotate-phase/SKILL.md | head -n 10
 
 ### T33-09 — Update `modes/sdd-workflower.yaml` and `install.sh` / `install.ps1` (`--clean` retired assets + Phase 32 venv/`$pyExe` fixes)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Align the Bob mode orchestrator and both end-user installers with the single `sdd-rules.md` file, 20 skills, 15 personas, branch-per-phase workflow, `--clean` retired-asset removal, and Phase 32 carryover installer fixes.
 
@@ -427,6 +427,8 @@ grep -n "pyExe" install.ps1 || echo "0 undefined pyExe refs"
 ```
 
 **Gate:** `modes/sdd-workflower.yaml` parses cleanly with single `sdd-rules.md`, 20 skills, 15 personas; both installers handle `--clean` for all retired artifacts and fix the Phase 32 carryovers (`EC-33-C3`, `V33-08`).
+
+**Task record:** 2026-12-24 — `modes/sdd-workflower.yaml` PyYAML OK (`20` skills, `15` personas, `sdd-rules.md`, `0` retired refs); `bash -n install.sh` OK; `0` `pyExe` refs in `install.ps1`; `--dry-run`, `--clean --dry-run` (`7/7` retired flagged), & old-tag guard OK.
 
 ---
 
