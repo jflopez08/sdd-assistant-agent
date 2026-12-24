@@ -146,8 +146,8 @@
 - [x] **EC-32-E1:** `scripts/ci-test.sh all` and `scripts/ci-lint.sh` exit 0.
 - [x] **EC-32-E2:** `install.sh --dry-run` lists 22 skills and 16 personas; `--clean` handles the 4 retired skills.
 - [x] **EC-32-E3:** `specs/phases/phase-32/plan.md` and `tasks.md` are both `<= 1000` lines; `specs/phases/phase-01`..`phase-31` unmodified; zero open `🔴` risks.
-- [ ] **EC-32-F1:** `VERSION` is `1.26.0` and all 22 `skills/*/SKILL.md` `metadata.version` values equal `"1.26.0"`.
-- [ ] **EC-32-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh` and `CHANGELOG.md` contains `[1.26.0]`.
+- [x] **EC-32-F1:** `VERSION` is `1.26.0` and all 22 `skills/*/SKILL.md` `metadata.version` values equal `"1.26.0"`.
+- [x] **EC-32-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh` and `CHANGELOG.md` contains `[1.26.0]`.
 - [ ] **EC-32-F3:** Tag `v1.26.0` and GitHub release published; Phase 32 artifacts frozen in place with 7-section `specs/phases/phase-32/notes.md`.
 
 ### Maintainer Decisions Resolved (Planning)

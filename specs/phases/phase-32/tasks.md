@@ -66,7 +66,7 @@ task's Validation block pass (Rule C-12).
 | T32-14 | Add CI ≤ 1,000-line phase-spec check, verify root `tasks.md`/`validation.md` absent, sync constitution & docs | D | T32-11, T32-12, T32-13 | [x] |
 | T32-15 | Run full CI validation, installer dry runs, line-count & frozen-history audit | E | T32-14 | [x] |
 | T32-16 | Record pre-tag gates `V32-01`–`V32-14` in `specs/phases/phase-32/validation.md` | E | T32-15 | [x] |
-| T32-17 | Bump `VERSION` to `1.26.0`, sync 22 skills, draft `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T32-16 | [ ] |
+| T32-17 | Bump `VERSION` to `1.26.0`, sync 22 skills, draft `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T32-16 | [x] |
 | T32-18 | Merge release PR, tag & publish `v1.26.0`, close `V32-15`–`V32-17`, freeze Phase 32 & write `notes.md` | F | T32-17 | [ ] |
 
 **Parallel opportunities:** `T32-02`, `T32-03`, `T32-04`, `T32-05`, and `T32-08` can run in parallel after `T32-01`; `T32-09` and `T32-12` can run in parallel once `T32-03`–`T32-08` pass.
@@ -608,7 +608,7 @@ grep -E "^\| V32-(0[1-9]|1[0-4]) " specs/phases/phase-32/validation.md | grep -v
 
 ### T32-17 — Bump `VERSION` to `1.26.0`, sync 22 skills, draft release notes & dry-run release
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Prepare release `v1.26.0` by bumping `VERSION`, syncing all 22 `SKILL.md` files, updating `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`, and rehearsing `scripts/release.sh --dry-run`.
 
@@ -632,6 +632,8 @@ test "$(cat VERSION)" = "1.26.0" && ./scripts/ci-validate.sh && ./scripts/valida
 ```
 
 **Gate:** `VERSION` is `1.26.0`, all 22 skills match `"1.26.0"`, changelog/release notes validate cleanly, and `release.sh --dry-run` exits 0 (`EC-32-F1`, `EC-32-F2`).
+
+**Task record:** 2026-12-23 — `VERSION` = `1.26.0`; 22/22 `SKILL.md` synced; `validate-changelog.sh` PASS (`[v1.26.0]`); `ci-validate.sh` & `ci-lint.sh` exit 0; `DRY_RUN=true ./scripts/release.sh 1.26.0` exit 0.
 
 ---
 
