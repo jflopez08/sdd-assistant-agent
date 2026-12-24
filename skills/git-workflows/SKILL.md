@@ -3,7 +3,7 @@ name: git-workflows
 description: Unified Git workflow skill covering tracked task and phase commits with PRs, ad-hoc /quick-commit commits without a PR, branching, base-branch syncing, git worktree management, conflict resolution, and repository maintenance. Use when the user asks to commit a verified task or phase (including --no-pr and --base options), says /quick-commit or wants to push miscellaneous changes directly, asks to create or clean up branches, rebase, sync, cherry-pick, stash, manage worktrees, write a Conventional Commit message, resolve merge conflicts, or recover Git history.
 metadata:
   author: "Product Excellence Office"
-  version: "1.26.0"
+  version: "1.27.0"
   display_name: Git Workflows
   short_description: Unified Git operations for tracked task/phase commits and PRs, /quick-commit ad-hoc pushes, branching, syncing, worktrees, and conflict resolution.
   iconName: wrench

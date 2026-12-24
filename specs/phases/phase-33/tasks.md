@@ -64,7 +64,7 @@ task's Validation block pass (Rule C-12).
 | T33-10 | Synchronize `AGENTS.md`, `skills/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` | D | T33-05, T33-09 | [x] |
 | T33-11 | Run full CI suite, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit | E | T33-10 | [x] |
 | T33-12 | Record pre-tag gates `V33-01`–`V33-12` in `specs/phases/phase-33/validation.md` and mitigate `RSK-P33-*` | E | T33-11 | [x] |
-| T33-13 | Bump `VERSION` to `1.27.0`, sync 20 skills, update `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T33-12 | [ ] |
+| T33-13 | Bump `VERSION` to `1.27.0`, sync 20 skills, update `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T33-12 | [x] |
 | T33-14 | Merge release PR, tag & publish `v1.27.0`, close `V33-13`–`V33-15`, freeze Phase 33 & write `notes.md` | F | T33-13 | [ ] |
 
 **Parallel opportunities:** `T33-02` and `T33-03` can run in parallel after `T33-01`; `T33-05`,
@@ -536,7 +536,7 @@ grep -E "^\|.*🔴 Open" specs/risk-register.md || echo "0 open risks"
 
 ### T33-13 — Bump `VERSION` to `1.27.0`, sync 20 skills, update `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Prepare the `v1.27.0` release artifacts, synchronize all 20 skill versions, document upgrade `--clean` steps, and pass release dry-run validation.
 
@@ -566,6 +566,8 @@ DRY_RUN=true ./scripts/release.sh 1.27.0
 ```
 
 **Gate:** Version `1.27.0` synced across 20/20 skills, release notes valid, and `release.sh` dry run exits 0 (`EC-33-F1`, `EC-33-F2`, `V33-13`, `V33-14`).
+
+**Task record:** 2026-12-24 — `VERSION` = `1.27.0`, `README.md` = `1.27.0`, `20/20` skills synced; `CHANGELOG.md` `[v1.27.0]` & `RELEASE_NOTES.md` pass `validate-changelog.sh`; `ci-validate.sh`, `ci-lint.sh`, `ci-validate-personas.sh` exit 0.
 
 ---
 
