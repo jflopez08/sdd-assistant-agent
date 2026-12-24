@@ -2,7 +2,7 @@
 
 **Project:** `sdd-workflower-agent`  
 **Phase:** 32 — 8-Skill SDD Lifecycle, Permanent `specs/phases/phase-##/` Layout, Spec Personas & Release 1.26.0  
-**Status:** 🔵 Active  
+**Status:** 🔒 Frozen  
 **Target Release:** Git tag `v1.26.0` (`1.25.0` → `1.26.0`, MINOR)  
 **Planned On:** 2026-12-23  
 **Baseline:** `VERSION` `1.25.0`; planning baseline commit `98d71a426ba0949f4fc8baa5aa9d69b0689ecffa` (`98d71a4`); prior frozen phase `specs/phases/phase-31/`
@@ -148,7 +148,7 @@
 - [x] **EC-32-E3:** `specs/phases/phase-32/plan.md` and `tasks.md` are both `<= 1000` lines; `specs/phases/phase-01`..`phase-31` unmodified; zero open `🔴` risks.
 - [x] **EC-32-F1:** `VERSION` is `1.26.0` and all 22 `skills/*/SKILL.md` `metadata.version` values equal `"1.26.0"`.
 - [x] **EC-32-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh` and `CHANGELOG.md` contains `[1.26.0]`.
-- [ ] **EC-32-F3:** Tag `v1.26.0` and GitHub release published; Phase 32 artifacts frozen in place with 7-section `specs/phases/phase-32/notes.md`.
+- [x] **EC-32-F3:** Tag `v1.26.0` and GitHub release published; Phase 32 artifacts frozen in place with 7-section `specs/phases/phase-32/notes.md`.
 
 ### Maintainer Decisions Resolved (Planning)
 

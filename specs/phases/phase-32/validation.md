@@ -2,7 +2,7 @@
 
 **Phase:** 32 — 8-Skill SDD Lifecycle, Permanent `specs/phases/phase-##/` Layout, Spec Personas & Release 1.26.0
 
-**Status:** 🔵 Active — 14 of 17 gates passed (0 pre-tag pending, 3 release pending)
+**Status:** 🔒 Frozen — 17 of 17 gates passed (14 pre-tag, 3 release)
 
 ---
 
@@ -65,9 +65,9 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
-| V32-15 | `VERSION` is `1.26.0` and all 22 `skills/*/SKILL.md` `metadata.version` values equal `"1.26.0"` | `cat VERSION`; `grep -h "  version:" skills/*/SKILL.md \| sort \| uniq -c` (`22   version: "1.26.0"`) | ⬜ PENDING | T32-17, T32-18 | EC-32-F1 |
-| V32-16 | Release notes validate cleanly and `CHANGELOG.md` contains `[v1.26.0]` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.26.0\]" CHANGELOG.md` (`1`) | ⬜ PENDING | T32-17, T32-18 | EC-32-F2 |
-| V32-17 | Tag `v1.26.0` and GitHub release published; Phase 32 frozen in place with 7-section `specs/phases/phase-32/notes.md` | `git tag -l v1.26.0`; `test -s specs/phases/phase-32/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-32/plan.md specs/phases/phase-32/tasks.md specs/phases/phase-32/validation.md` | ⬜ PENDING | T32-18 | EC-32-F3 |
+| V32-15 | `VERSION` is `1.26.0` and all 22 `skills/*/SKILL.md` `metadata.version` values equal `"1.26.0"` | `cat VERSION`; `grep -h "  version:" skills/*/SKILL.md \| sort \| uniq -c` (`22   version: "1.26.0"`) | ✅ PASS (2026-12-23) | T32-17, T32-18 | EC-32-F1 |
+| V32-16 | Release notes validate cleanly and `CHANGELOG.md` contains `[v1.26.0]` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.26.0\]" CHANGELOG.md` (`1`) | ✅ PASS (2026-12-23) | T32-17, T32-18 | EC-32-F2 |
+| V32-17 | Tag `v1.26.0` and GitHub release published; Phase 32 frozen in place with 7-section `specs/phases/phase-32/notes.md` | `git tag -l v1.26.0`; `test -s specs/phases/phase-32/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-32/plan.md specs/phases/phase-32/tasks.md specs/phases/phase-32/validation.md` | ✅ PASS (2026-12-23) | T32-18 | EC-32-F3 |
 
 ---
 
@@ -93,9 +93,11 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 - **V32-13 (re-run, T32-15, 2026-12-23):** `install.sh --dry-run` lists 22 skills, 16 personas, 4 rules; `install.sh --clean --dry-run` flags all 4 retired skills with replacement hints.
 - **V32-14 (re-run, T32-15/T32-16, 2026-12-23):** `specs/phases/phase-32/plan.md` (`162L`) and `tasks.md` (`658L`) both `<= 1000`; `git diff --name-status 98d71a4 -- specs/phases/phase-01..phase-31 phase-file-examples` empty; `RSK-P32-01`–`RSK-P32-06` marked `🟢 Mitigated` (0 open `🔴` risks).
 
-### V32-15 to V32-17 — Release Gates (Pending `T32-18`)
+### V32-15 to V32-17 — Release Gates (3/3 Passed — `T32-18`, 2026-12-23)
 
-_Pending execution._
+- **V32-15 (cited/re-run, T32-17/T32-18, 2026-12-23):** `VERSION` is `1.26.0`; all 22 `skills/*/SKILL.md` `metadata.version` lines equal `"1.26.0"`; `DRY_RUN=true ./scripts/release.sh 1.26.0` exit 0.
+- **V32-16 (cited/re-run, T32-17/T32-18, 2026-12-23):** `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md` exit 0; `CHANGELOG.md` contains `[v1.26.0]` (`1`).
+- **V32-17 (re-run, T32-18, 2026-12-23):** PR #18 rebased and merged to `main`; annotated tag `v1.26.0` pushed and non-draft GitHub release published at `https://github.com/jflopez08/sdd-workflower-agent/releases/tag/v1.26.0`; `specs/phases/phase-32/{plan,tasks,validation}.md` frozen in place (`Status: 🔒 Frozen`); 7-section `specs/phases/phase-32/notes.md` created.
 
 ---
 
@@ -108,5 +110,5 @@ _Pending execution._
 | C — Status, Rotate & Deprecation | V32-06, V32-07, V32-08 | pre-tag | 3 | 0 |
 | D — Task Skills, Mode, CI & Docs | V32-09, V32-10, V32-11 | pre-tag | 3 | 0 |
 | E — Validation & Audit | V32-12, V32-13, V32-14 | pre-tag | 3 | 0 |
-| F — Release `v1.26.0` | V32-15, V32-16, V32-17 | release | 0 | 3 |
-| **Total** | **17** | — | **14** | **3** |
+| F — Release `v1.26.0` | V32-15, V32-16, V32-17 | release | 3 | 0 |
+| **Total** | **17** | — | **17** | **0** |

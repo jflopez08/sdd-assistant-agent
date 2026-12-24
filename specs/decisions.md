@@ -4054,4 +4054,4 @@ Publish Phase 32 as **`v1.26.0` (`1.25.0` → `1.26.0`, `MINOR` bump)** with exp
 - [x] Decision recorded in specs/decisions.md (T32-01)
 - [x] install.sh and install.ps1 --clean behavior verified for the 4 retired skills (T32-13, T32-15)
 - [x] VERSION set to 1.26.0, 22 skills synced, and CHANGELOG.md / RELEASE_NOTES.md validated (T32-17)
-- [ ] Tag v1.26.0 and GitHub release published (T32-18)
+- [x] Tag v1.26.0 and GitHub release published (T32-18)
