@@ -4215,7 +4215,7 @@ Consolidate all four numbered rule files into a **single canonical `rules/sdd-ru
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T33-01)
-- [ ] `rules/sdd-rules.md` created with all `C-*`/`S-*`/`T-*`/`D-*` IDs preserved; 4 numbered files deleted; `rules/AGENTS.md` updated (T33-02)
+- [x] `rules/sdd-rules.md` created with all `C-*`/`S-*`/`T-*`/`D-*` IDs preserved; 4 numbered files deleted; `rules/AGENTS.md` updated (T33-02)
 - [ ] `specs/constitution.md` §2.5 amended to codify single `rules/sdd-rules.md` (T33-03)
 - [ ] `modes/sdd-workflower.yaml` and `install.sh`/`install.ps1` `--clean` updated for `sdd-rules.md` and retired file cleanup (T33-09)
 
