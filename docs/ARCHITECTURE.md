@@ -33,10 +33,15 @@ isolated workloads (e.g., running QA checks or freezing phase artifacts).
   Pass 3.
 - **Skill-per-command**: Each Bob skill owns one well-bounded workflow (e.g., `task-implement`,
   `release-publish`). Skills compose by calling each other sequentially; they do not share state.
-- **Independently invocable custom agents**: Skills are subagent-free and execute inline.
-  Custom agents in `agent_personas/` remain independently invocable via `@agent:<name>` or
-  custom modes, and can invoke skills via `use_skill`. Personas are read-only or write-only by
-  contract and return structured JSON.
+- **Independently invocable custom agents & `allowedSubagents:` orchestration**: Skills remain
+  strictly subagent-free (`DEC-P31-01`) and execute inline. Custom agents in `agent_personas/`
+  are independently invocable via `@agent:<name>` and are declared in `modes/sdd-workflower.yaml`
+  under IBM Bob's native `allowedSubagents:` flat multi-line YAML block-list (15/15 parity).
+  `modes/sdd-workflower.yaml` retains only critical orchestrator rules inline (deferring all 95
+  normative rules to `rules/sdd-rules.md`) and enforces mandatory per-workflow subagent
+  delegation (`C-20`), while personas apply least-privilege `groups:` scoping (read-only,
+  write-only, or scoped single-task execution without recursive orchestration or unconfirmed
+  git/release mutations) and return structured JSON.
 - **Conventional commits — per-task PR or branch-per-phase**: Support both per-task branches
   (`feature/<task-id-lowercase>`) and branch-per-phase execution (`phase/<NN>-<slug>` or
   `feature/phase-<NN>`). Phase branches allow `--no-pr` intermediate task commits, configurable
@@ -68,10 +73,10 @@ sdd-workflower-agent/
 ├── CHANGELOG.md                     # Keep a Changelog format; updated on every release
 │
 ├── modes/                           # Custom Bob mode definitions
-│   └── sdd-workflower.yaml          # SDD Workflower orchestrator mode
+│   └── sdd-workflower.yaml          # SDD Workflower orchestrator mode (critical rules, allowedSubagents, mandatory delegation)
 │
 ├── rules/                           # Consolidated rule file (installed to ~/.bob/rules-sdd-workflower/)
-│   └── sdd-rules.md                 # Critical (C-00…C-19), Code Style (S-01…S-33), Testing (T-01…T-15), Docs/Process (D-01…D-23)
+│   └── sdd-rules.md                 # 95 prefix-formatted rules: Critical (C-00…C-20), Code Style (S-01…S-33), Testing (T-01…T-15), Docs/Process (D-01…D-26)
 │
 ├── skills/                          # All 20 Bob skill directories
 │   ├── sdd-constitution/
@@ -98,22 +103,22 @@ sdd-workflower-agent/
 │   ├── skills/                      # Skill templates (SKILL.core.md, SKILL.specialized.md, SKILL.md, references/)
 │   └── modes/                       # Mode definition templates
 │
-├── agent_personas/                  # 15 headless subagent persona Markdown files
+├── agent_personas/                  # 15 custom-agent persona Markdown files (1:1 parity with allowedSubagents)
 │   ├── gh-workflows-runner.md
 │   ├── git-workflows-runner.md
 │   ├── qa-runner-go.md
 │   ├── qa-runner-python.md
 │   ├── qa-runner-rust.md
 │   ├── release-changelog-validator.md
-│   ├── release-preflight-clean-tree.md
-│   ├── release-preflight-tag-check.md
-│   ├── release-preflight-test-suite.md
+│   ├── release-preflight-checker.md
 │   ├── release-qa-reviewer.md
 │   ├── sdd-phase-planner.md
 │   ├── sdd-snapshot-agent.md
 │   ├── sdd-spec-author.md
 │   ├── sdd-spec-validator.md
-│   └── sdd-status-analyzer.md
+│   ├── task-implementer.md
+│   ├── task-reviewer.md
+│   └── task-verifier.md
 │
 ├── docs/                            # User-facing reference documentation
 │   ├── INSTALL.md
@@ -243,9 +248,14 @@ and the canonical authoring templates in `templates/skills/` (adapted to the fla
 ## Agent Persona Inventory
 
 Agent personas are custom-agent Markdown files (`.md`) located in `agent_personas/`.
-They remain independently invocable in Bob via `@agent:<name>` or custom modes (not delegated
-from skills), and can invoke skills via `use_skill`. Personas are contract-bound: they
-either read or write, never both, and always return a structured JSON result.
+They remain independently invocable in Bob via `@agent:<name>` and are declared in
+`modes/sdd-workflower.yaml` under IBM Bob's native `allowedSubagents:` flat multi-line YAML
+block-list (15/15 exact parity; never delegated from inside `skills/` per `DEC-P31-01`).
+Within `modes/sdd-workflower.yaml`, every defined workflow explicitly assigns its required
+subagent persona(s) under mandatory delegation (`C-20`), while mutating git/PR/merge/release
+actions remain behind parent confirmation gates. Personas follow least-privilege `groups:`
+scoping (e.g., `task-implementer` declares `read`, `edit`, `execute`, `mcp`, `skill`, `todo`
+while excluding `mode`, `subagent`, `subtask`, `workflow`) and return structured JSON.
 
 Each persona conforms to the official IBM Bob custom-agent Markdown schema (replacing legacy
 `tools:` frontmatter):
@@ -269,21 +279,23 @@ parity, and `use_skill()` ↔ `skill` group consistency are enforced by
 
 | Persona File (without extension) | Display Name | Related Skill | Role |
 |---|---|---|---|
-| `gh-workflows-runner` | gh-workflows-runner | `git-workflows` | Queries a GitHub repository via `gh` CLI and returns a structured report on open PRs, failing workflows, issue backlog health, and release readiness. |
+| `gh-workflows-runner` | gh-workflows-runner | `git-workflows`, `github-cli` | Queries a GitHub repository via `gh` CLI and returns a structured report on open PRs, failing workflows, issue backlog health, and release readiness. |
 | `git-workflows-runner` | git-workflows-runner | `git-workflows` | Runs local Git checks (`commit-lint`, `branch-audit` with phase-branch and `git worktree` awareness, `pre-merge`, hooks) and returns a structured JSON report. |
 | `qa-runner-go` | qa-runner-go | `qa-go` | Runs Go unit tests, linting, and formatting checks against a target module and returns a structured QA report. |
 | `qa-runner-python` | qa-runner-python | `qa-python` | Runs Python unit tests, ruff linting, mypy type checks, and format checks against a target project and returns a structured QA report. |
 | `qa-runner-rust` | qa-runner-rust | `qa-rust` | Runs Rust unit tests, clippy, rustfmt, and unsafe detection against a target workspace and returns a structured QA report. |
-| `release-changelog-validator` | release-changelog-validator | `release-prepare` | Reads `RELEASE_NOTES.md` against `references/changelog-format.md` and returns a structured pass/fail report with line-level errors. |
-| `release-preflight-clean-tree` | release-preflight-clean-tree | `release-prepare` | Pre-release preflight: runs `git status --short` and reports whether the working tree is clean before tagging. |
-| `release-preflight-tag-check` | release-preflight-tag-check | `release-prepare` | Pre-release preflight: checks whether the target git tag already exists before tagging. |
-| `release-preflight-test-suite` | release-preflight-test-suite | `release-prepare` | Pre-release preflight: runs `scripts/ci-test.sh` (or `go test ./...` as fallback) and reports pass/fail before tagging. |
+| `release-changelog-validator` | release-changelog-validator | `release-prepare` | Reads `RELEASE_NOTES.md` and `CHANGELOG.md` against `references/changelog-format.md` and returns a structured pass/fail report with line-level errors. |
+| `release-preflight-checker` | release-preflight-checker | `release-prepare` | Consolidated, language-agnostic release preflight checker (`clean-tree`, `tag-check`, and dynamically discovered `test-suite` per `D-22`); accepts `version`, optional `scope`, and optional `test_command`. |
 | `release-qa-reviewer` | release-qa-reviewer | `release-prepare` | Post-publish QA specialist: verifies git tag reachability, GitHub release visibility, CHANGELOG head entry, and install script version references. |
-| `sdd-phase-planner` | sdd-phase-planner | `sdd-plan`, `sdd-tasks`, `sdd-validation` | Permanent `specs/phases/phase-NN/` artifact author creating/updating `plan.md`, `tasks.md`, and `validation.md` while enforcing the ≤ 1,000-line ceiling. |
-| `sdd-snapshot-agent` | sdd-snapshot-agent | `sdd-rotate-phase` | Write-only: freezes `specs/phases/phase-NN/` artifacts in place (`Status: 🔒 Frozen`) and writes 7-section `notes.md`. |
+| `sdd-phase-planner` | sdd-phase-planner | `sdd-plan`, `sdd-tasks`, `sdd-validation` | Permanent `specs/phases/phase-NN/` artifact author strictly scoped to `create \| update` for `plan.md`, `tasks.md`, and `validation.md` while enforcing the ≤ 1,000-line ceiling (phase freeze/closeout belongs exclusively to `sdd-snapshot-agent`). |
+| `sdd-snapshot-agent` | sdd-snapshot-agent | `sdd-rotate-phase` | Sole owner of freeze-in-place phase rotation (`full` / `phase-branch` / `post-merge`), flipping `Status: 🔒 Frozen` and writing 7-section `notes.md`. |
 | `sdd-spec-author` | sdd-spec-author | `sdd-constitution`, `sdd-requirements`, `sdd-governance`, `sdd-plan` | Repo-wide living SDD specification author managing `specs/*.md` documents. |
-| `sdd-spec-validator` | sdd-spec-validator | `sdd-status`, `sdd-validation` | Strictly read-only SDD schema, cross-doc traceability, and ≤ 1,000-line validator. |
-| `sdd-status-analyzer` | sdd-status-analyzer | `sdd-status` | Read-only: resolves `specs/phases/phase-<NN>/tasks.md` (with legacy `specs/tasks.md` fallback), analyzes task checkboxes by workstream, and returns structured status summaries. |
+| `sdd-spec-validator` | sdd-spec-validator | `sdd-status`, `sdd-validation` | Strictly read-only SDD schema, cross-doc traceability, and ≤ 1,000-line validator plus fast `scope: "status-only"` `tasks.md` progress analyst with Step 1.5 branch-name inference. |
+| `task-implementer` | task-implementer | `task-implement` | Full single-task implementation specialist (`groups:` `read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`, `subagent`, `subtask`, `workflow`) executing task steps and validation while keeping commits, PRs, tags, and merges behind parent confirmation gates. |
+| `task-reviewer` | task-reviewer | `task-merge` | Independent, strictly read-only 5-dimension PR/diff reviewer evaluating task and phase branches against `specs/constitution.md`, `rules/sdd-rules.md`, and active `tasks.md`. |
+| `task-verifier` | task-verifier | `task-verify` | Headless, language-agnostic task verification runner resolving active `tasks.md` (`D-25`), discovering project toolchains dynamically (`D-22`), executing `**Validation:**` blocks + optional test suites, and returning dated JSON evidence. |
+
+> **Phase 34 retirement & migration (`DEC-P34-02`, `DEC-P34-03`):** Four retired personas were consolidated in `v1.28.0` and are detected/removed by `install.sh --clean` / `install.ps1 -Clean`: `sdd-status-analyzer.md` → `sdd-spec-validator.md`; `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and `release-preflight-test-suite.md` → `release-preflight-checker.md`.
 
 ---
 
@@ -291,45 +303,53 @@ parity, and `use_skill()` ↔ `skill` group consistency are enforced by
 
 ### Task Execution Pipeline
 
-The `sdd-workflower` mode orchestrates the full task execution pipeline end-to-end.
+The `sdd-workflower` mode orchestrates the full task execution pipeline end-to-end with
+mandatory per-workflow subagent delegation (`allowedSubagents:` + `C-20`), keeping
+confirmation gates and mutating commit/push/PR/merge actions in the parent thread.
 
 ```
-User: "run task T25-34"
+User: "run task T34-09"
          │
          ▼
   ┌─────────────────┐
-  │  Phase 0        │  Per-task: git checkout -b feature/t33-04 <base>
-  │  Create Branch  │  Branch-per-phase: git checkout -b phase/33-slug <base>
-  │                 │  (or git worktree add ../repo-phase-33 origin/<base>)
+  │  Stage 0        │  Per-task: git checkout -b feature/t34-09 <base>
+  │  Create Branch  │  Branch-per-phase: git checkout -b phase/34-slug <base>
+  │  (parent mode)  │  (or git worktree add ../repo-phase-34 origin/<base>)
   └────────┬────────┘
            │
            ▼
   ┌─────────────────┐
-  │  Phase 1        │  Read tasks.md → check dependencies
-  │  Implement      │  Execute task steps
-  │                 │  Run task verification commands
-  │                 │  Mark task [x] in tasks.md
+  │  Stage 1        │  Delegate → task-implementer (use_skill("task-implement"))
+  │  Implement      │  Read tasks.md → check dependencies → execute steps
+  │  (subagent)     │  No git commits, pushes, tags, or PR creation
   └────────┬────────┘
            │
            ▼
   ┌─────────────────┐
-  │  Phase 2        │  Confirm expected files exist
-  │  Verify         │  Re-run verification block
-  │                 │  Run full test suite
-  │                 │  (inline or via standalone agents)
+  │  Stage 2        │  Delegate → task-verifier (Validation block + D-22 suite)
+  │  Verify         │  + applicable qa-runner-{go,python,rust} in parallel
+  │  (subagents)    │  Return dated JSON evidence
   └────────┬────────┘
            │
            ▼
   ┌─────────────────┐
-  │  ⏸ Pause        │  Present diff summary + proposed commit message
-  │  Confirmation   │  Wait for explicit user approval
+  │  Stage 3        │  Mark task [x] + dated Task record in tasks.md
+  │  ⏸ Confirmation │  Present diff summary + proposed commit message
+  │  (parent mode)  │  Wait for explicit user approval (Gate 1)
   └────────┬────────┘
            │
            ▼
   ┌─────────────────┐
-  │  Phase 3        │  git-workflows (Workflow 1): add → commit → push
-  │  Commit + PR    │  --no-pr on intermediate phase commits, or
-  │                 │  gh pr create --base <base-branch>
+  │  Stage 4        │  Delegate → git-workflows-runner & gh-workflows-runner
+  │  Commit + PR    │  Parent (confirmed) → git-workflows (Workflow 1):
+  │                 │  add → commit → push (--no-pr or gh pr create --base)
+  └────────┬────────┘
+           │
+           ▼
+  ┌─────────────────┐
+  │  Stage 5        │  Delegate → task-reviewer (read-only 5-dimension review)
+  │  Review & Merge │  Parent (Gate 3 confirmed) → task-merge
+  │  (optional)     │  (--strategy rebase|squash|merge → <base-branch>)
   └─────────────────┘
 ```
 
@@ -339,52 +359,45 @@ User: "run task T25-34"
 User: "do the full release" (via `sdd-workflower` mode)
          │
          ▼
-  ┌──────────────────────────────────────────────┐
-  │  Pre-release preflight (parallel subagents)  │
-  │                                              │
-  │  ┌──────────────────────────┐                │
-  │  │  release-preflight-      │ git status     │
-  │  │  clean-tree              │ → clean? yes   │
-  │  └──────────────────────────┘                │
-  │                                              │
-  │  ┌──────────────────────────┐                │
-  │  │  release-preflight-      │ git tag list   │
-  │  │  tag-check               │ → tag free?    │
-  │  └──────────────────────────┘                │
-  │                                              │
-  │  ┌──────────────────────────┐                │
-  │  │  release-preflight-      │ ci-test.sh     │
-  │  │  test-suite              │ → tests pass?  │
-  │  └──────────────────────────┘                │
-  └─────────────────┬────────────────────────────┘
-                    │  All three must pass
-                    ▼
+  ┌────────────────────────────────────────────────────────┐
+  │  Stage 1: release-prepare + Parallel Preflight Audit   │
+  │                                                        │
+  │  ┌───────────────────────────────┐                     │
+  │  │  release-preflight-checker    │ clean-tree,         │
+  │  │  (consolidated, D-22)         │ tag-check,          │
+  │  │                               │ discovered tests    │
+  │  └───────────────────────────────┘                     │
+  │                                                        │
+  │  ┌───────────────────────────────┐                     │
+  │  │  release-changelog-validator  │ RELEASE_NOTES.md &  │
+  │  │                               │ CHANGELOG.md format │
+  │  └───────────────────────────────┘                     │
+  │                                                        │
+  │  ┌───────────────────────────────┐                     │
+  │  │  gh-workflows-runner          │ open PRs, CI status │
+  │  │                               │ & release readiness │
+  │  └───────────────────────────────┘                     │
+  └──────────────────────────┬─────────────────────────────┘
+                             │  All Stage 1 checks must pass
+                             ▼
   ┌─────────────────────┐
-  │  release-prepare    │  git log since last tag
-  │                     │  Propose version bump (semver)
-  │                     │  Draft RELEASE_NOTES.md
-  │                     │  Validate changelog format inline
+  │  Stage 2            │  Present preflight summary, version & release notes
+  │  ⏸ Review Pause     │  Wait for explicit approval (Gate 4)
+  │  (parent mode)      │
   └──────────┬──────────┘
              │
              ▼
   ┌─────────────────────┐
-  │  ⏸ Review Pause     │  Present release notes to user
-  │                     │  Wait for explicit approval
+  │  Stage 3            │  Parent (confirmed) → release-publish:
+  │  Publish            │  git tag vX.Y.Z → git push --tags
+  │  (parent mode)      │  gh release create → update CHANGELOG.md
   └──────────┬──────────┘
              │
              ▼
   ┌─────────────────────┐
-  │  release-publish    │  git tag vX.Y.Z → git push --tags
-  │                     │  gh release create
-  │                     │  Update CHANGELOG.md
-  │                     │  Run post-publish QA checks
-  └──────────┬──────────┘
-             │
-             ▼
-  ┌─────────────────────┐
-  │  Post-publish QA    │  Verify: tag reachable, release visible,
-  │  (release-qa-       │  CHANGELOG head entry, install scripts updated
-  │   reviewer)         │
+  │  Post-publish QA    │  Delegate → release-qa-reviewer:
+  │  (subagent)         │  Verify tag reachable, release visible,
+  │                     │  CHANGELOG head entry, install scripts updated
   └─────────────────────┘
 ```
 
@@ -458,18 +471,17 @@ User: "run all Go checks"
 
 ## Skill Interactions
 
-The following summarizes how the `sdd-workflower` mode orchestrates skills and how skills
-compose inline (skills do **not** delegate to subagents; standalone custom agents in
-`agent_personas/` are invoked independently via `@agent:<name>` or modes and can invoke
-skills via `use_skill`):
+The following summarizes how `modes/sdd-workflower.yaml` orchestrates workflows using
+`allowedSubagents:` (mandatory per-workflow delegation per `C-20`, with critical-only inline
+rules pointing to `rules/sdd-rules.md`) and how skills compose inline (skills never delegate
+to subagents per `DEC-P31-01`; personas invoke skills via `use_skill`):
 
 | Orchestrator / Skill | Calls / Uses | When |
 |---|---|---|
-| `sdd-workflower` mode | `task-implement`, `task-verify`, `git-workflows` | Full task pipeline (Phase 1, 2, 3) |
-| `sdd-workflower` mode | `release-prepare`, `release-publish` | Full release pipeline |
-| `sdd-workflower` mode | `agent_personas/*` (optional, standalone) | Mode-level orchestration of isolated checks/preflights |
+| `sdd-workflower` mode | `allowedSubagents:` (15 personas via `spawn_subagent`) | Mandatory per-workflow delegation across Code Review, SDD Setup/Planning, Task Execution, Release Preflight/QA, and Phase Cadence/Rotation |
+| `sdd-workflower` mode | `git-workflows`, `task-merge`, `release-prepare`, `release-publish`, `sdd-status --sync` | Parent-mode execution behind mandatory `ask_followup_question` confirmation gates |
 | `sdd-rotate-phase` | `sdd-status` (skill) | Read-only phase readiness audit before freeze-in-place rotation |
-| Custom agents (`agent_personas/*`) | `skills/*` via `use_skill` | Independently invoked persona leveraging a focused skill |
+| Custom agents (`agent_personas/*`) | `skills/*` via `use_skill` | Delegated or independently invoked persona leveraging a focused skill |
 
 ---
 
@@ -490,13 +502,16 @@ The following normative documents govern the conventions enforced by these skill
 
 Rule definitions live in the single consolidated file [`rules/sdd-rules.md`](../rules/sdd-rules.md)
 (installed to `~/.bob/rules-sdd-workflower/sdd-rules.md` by the installer). Consolidated from the
-former four numbered files in Phase 33 (`DEC-P33-04`), it organizes all rules into four ordered
+former four numbered files in Phase 33 (`DEC-P33-04`) and expanded in Phase 34 (`DEC-P34-06`) by
+consolidating non-critical orchestrator rules out of `modes/sdd-workflower.yaml` (keeping only
+critical orchestrator rules inline in the mode), it holds **95 rules** formatted as leading-prefix
+bullets (`- (<PREFIX>-<NN>) <Rule-definition>`, zero trailing suffix IDs) across four ordered
 sections with intra-file precedence — **Critical Rules** overrides all other sections on conflict
 (`C-00`). See [`specs/constitution.md §2.5`](../specs/constitution.md) for the consolidation policy.
 
-| Precedence | Section in `rules/sdd-rules.md` | Rule Set | Rule IDs |
-|---|---|---|---|
-| 1 (highest) | Critical Rules (Highest Precedence) | Mandatory constraints | C-00 … C-19 |
-| 2 | Code Style Rules | Coding conventions | S-01 … S-33 |
-| 3 | Testing Rules | Testing standards | T-01 … T-15 |
-| 4 | Documentation & Process Rules | Documentation & process standards | D-01 … D-23 |
+| Precedence | Section in `rules/sdd-rules.md` | Rule Set | Rule IDs | Count |
+|---|---|---|---|---|
+| 1 (highest) | Critical Rules (Highest Precedence) | Mandatory constraints | C-00 … C-20 | 21 |
+| 2 | Code Style Rules | Coding conventions | S-01 … S-33 | 33 |
+| 3 | Testing Rules | Testing standards | T-01 … T-15 | 15 |
+| 4 | Documentation & Process Rules | Documentation & process standards | D-01 … D-26 | 26 |

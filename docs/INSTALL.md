@@ -125,7 +125,7 @@ Both `install.sh` and `install.ps1` support the following flags:
 |---|---|---|
 | `--version <tag>` | `-Version <tag>` | Download and install a specific release tag (e.g. `v1.22.2`). Without this flag the installer uses the local working tree. |
 | `--dry-run` | `-DryRun` | Print all intended actions without modifying any destination files. Exit 0. |
-| `--clean` | `-Clean` | Remove stale unordered rule filenames (`critical.md`, etc.), the 4 numbered rule files retired in v1.27.0 (`01-critical.md`–`04-documentation.md`), retired skill directories (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate` from v1.26.0; `quick-commit`, `task-commit` from v1.27.0), and the retired persona (`quick-commit-agent.md` from v1.27.0); warn about other orphaned skill directories not present in the current release. |
+| `--clean` | `-Clean` | Remove stale unordered rule filenames (`critical.md`, etc.), the 4 numbered rule files retired in v1.27.0 (`01-critical.md`–`04-documentation.md`), retired skill directories (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate` from v1.26.0; `quick-commit`, `task-commit` from v1.27.0), and retired agent personas (`quick-commit-agent.md` from v1.27.0; `sdd-status-analyzer.md`, `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and `release-preflight-test-suite.md` from v1.28.0); warn about other orphaned skill directories not present in the current release. |
 | `--help` | `-Help` | Print usage text and exit 0. |
 
 ---
@@ -279,22 +279,23 @@ Each of the **20 skills** corresponds to a subdirectory under `skills/` in the r
 ### Agents (`~/.bob/agents/`)
 
 All **15** custom-agent persona Markdown (`.md`) files in the repository's `agent_personas/`
-directory are copied to `~/.bob/agents/`. They are independently invocable via `@agent:<name>`
-or custom modes.
+directory are copied to `~/.bob/agents/`. They are registered in `modes/sdd-workflower.yaml`
+under `allowedSubagents:` for mandatory per-workflow delegation (`C-20`) and remain independently
+invocable via `@agent:<name>`.
 
 ### Rules (`~/.bob/rules-sdd-workflower/`)
 
-The single consolidated rule file `rules/sdd-rules.md` is copied to
-`~/.bob/rules-sdd-workflower/sdd-rules.md`. The `sdd-workflower` mode reads this file at runtime
-before executing any workflow, applying its four ordered sections (Critical Rules overrides all
-other sections on conflict, `C-00`):
+The single consolidated rule file `rules/sdd-rules.md` (95 rules in canonical `- (Letter-##)`
+prefix format) is copied to `~/.bob/rules-sdd-workflower/sdd-rules.md`. The `sdd-workflower`
+mode reads this file at runtime before executing any workflow, applying its four ordered
+sections (Critical Rules overrides all other sections on conflict, `C-00`):
 
 | Precedence | Section in `sdd-rules.md` | Contents |
 |------------|---------------------------|----------|
-| 1 (highest) | Critical Rules (Highest Precedence) | Mandatory constraints (`C-00` … `C-19`) |
-| 2 | Code Style Rules | Coding conventions (`S-01` … `S-33`) |
-| 3 | Testing Rules | Testing standards (`T-01` … `T-15`) |
-| 4 | Documentation & Process Rules | Documentation and process standards (`D-01` … `D-23`) |
+| 1 (highest) | Critical Rules (Highest Precedence) | Mandatory constraints (`C-00` … `C-20`, 21 rules) |
+| 2 | Code Style Rules | Coding conventions (`S-01` … `S-33`, 33 rules) |
+| 3 | Testing Rules | Testing standards (`T-01` … `T-15`, 15 rules) |
+| 4 | Documentation & Process Rules | Documentation and process standards (`D-01` … `D-26`, 26 rules) |
 
 ---
 
@@ -335,8 +336,16 @@ retired and consolidated:
 - **1 retired agent persona** → `git-workflows-runner.md`:
   - `quick-commit-agent.md`
 
+When upgrading from v1.27.0 or earlier to **v1.28.0+**, four additional legacy agent personas were
+retired and consolidated (with replacement hints reported during cleanup):
+
+- **1 retired SDD status persona** → `sdd-spec-validator.md`:
+  - `sdd-status-analyzer.md`
+- **3 retired release preflight personas** → `release-preflight-checker.md`:
+  - `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, `release-preflight-test-suite.md`
+
 Run `--clean` (macOS/Linux) or `-Clean` (Windows PowerShell) after upgrading to remove stale rule
-files, retired skill directories, and the retired persona:
+files, retired skill directories, and retired personas:
 
 ```bash
 bash install.sh --clean
