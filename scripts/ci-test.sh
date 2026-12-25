@@ -5,7 +5,8 @@
 # Exercises all automated checks available in the repository:
 #   - SKILL.md metadata validation (via ci-validate.sh)
 #   - Agent persona validation (via ci-validate-personas.sh & test_validate_agent.py)
-#   - Shell script syntax checking (via bash -n)
+#   - Shell script syntax checking (via bash -n on scripts/*.sh and install.sh)
+#   - PowerShell AST syntax checking (via pwsh on install.ps1, when pwsh is installed)
 #
 # Usage:
 #   ./scripts/ci-test.sh [test-type]
@@ -13,7 +14,7 @@
 # Test types:
 #   validate — run ci-validate.sh metadata checks only
 #   personas — run ci-validate-personas.sh and validate_agent.py unit tests
-#   syntax   — run bash -n on every .sh file under scripts/
+#   syntax   — run bash -n on scripts/*.sh and install.sh, plus pwsh AST check on install.ps1
 #   all      — run validate, personas, then syntax (default)
 #
 # Exit codes:
@@ -107,7 +108,7 @@ run_syntax() {
 
     local failed=0
 
-    for f in "${SCRIPT_DIR}"/*.sh; do
+    for f in "${SCRIPT_DIR}"/*.sh "${PROJECT_ROOT}/install.sh"; do
         set +e
         bash -n "${f}" 2>/dev/null
         local rc=$?
@@ -120,6 +121,22 @@ run_syntax() {
             ((failed++)) || true
         fi
     done
+
+    if command -v pwsh >/dev/null 2>&1; then
+        set +e
+        INSTALL_PS1_PATH="${PROJECT_ROOT}/install.ps1" pwsh -NoProfile -NonInteractive -Command '$errors = $null; [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $env:INSTALL_PS1_PATH).Path, [ref]$null, [ref]$errors); if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.ToString() }; exit 1 }'
+        local ps_rc=$?
+        set -e
+
+        if [ "${ps_rc}" -eq 0 ]; then
+            echo -e "${GREEN}OK:   install.ps1 (pwsh AST)${NC}"
+        else
+            echo -e "${RED}FAIL: install.ps1 (pwsh AST)${NC}"
+            ((failed++)) || true
+        fi
+    else
+        log_warn "pwsh is not installed locally — skipping install.ps1 AST syntax check (enforced in GitHub Actions)."
+    fi
 
     echo ""
 

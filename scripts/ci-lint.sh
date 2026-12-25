@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 #
-# ci-lint.sh — Validate SKILL.md metadata/structure and Phase 32+ phase-spec line limits
+# ci-lint.sh — Validate SKILL.md metadata/structure, Phase 32+ phase specs, and rules/sdd-rules.md
 #
 # Pass 1: Every SKILL.md contains required frontmatter fields and valid YAML.
 # Pass 2: Structural and subagent-free skill checks via validate-skill.sh.
 # Pass 3: For every specs/phases/phase-<NN>/ with numeric NN >= 32, plan.md and
 #         tasks.md (when present) must not exceed 1,000 lines (wc -l <= 1000).
 #         Historical phase-01..phase-31 are exempt.
+# Pass 4: rules/sdd-rules.md exists, zero stray rules/[0-9][0-9]-*.md files exist,
+#         every rule bullet matches `^- \([CSTD]-[0-9]{2}\) ` (>= 95 rules), and
+#         zero lines end with a trailing suffix ` \([CSTD]-[0-9]{2}\)$`.
 #
 # Usage:
 #   ./scripts/ci-lint.sh [--fix]
@@ -15,8 +18,8 @@
 #   --fix   Run sync-skill-versions.sh after detecting only metadata.version mismatches
 #
 # Exit codes:
-#   0   All SKILL.md and Phase 32+ phase-spec checks pass
-#   1   One or more SKILL.md or Phase 32+ phase-spec checks fail
+#   0   All SKILL.md, Phase 32+ phase-spec, and rules/sdd-rules.md checks pass
+#   1   One or more SKILL.md, Phase 32+ phase-spec, or rules/sdd-rules.md checks fail
 #   2   VERSION file not found
 #
 # Output format (stdout):
@@ -285,15 +288,97 @@ PYEOF
 
     echo ""
 
+    # ─── Pass 4: rules/sdd-rules.md prefix format & stray numbered rule files ──
+    log_info "Checking rules/sdd-rules.md prefix format and stray numbered rule files..."
+    echo ""
+
+    local rules_failed=0
+    local rules_count=0
+    local rules_result
+    local rules_rc
+
+    set +e
+    rules_result=$(python3 - <<'PYEOF'
+import glob
+import os
+import re
+import sys
+
+errors = []
+rules_file = os.path.join("rules", "sdd-rules.md")
+
+if not os.path.isfile(rules_file):
+    print(f"FAIL: {rules_file} not found")
+    sys.exit(1)
+
+stray_files = sorted(glob.glob(os.path.join("rules", "[0-9][0-9]-*.md")))
+if stray_files:
+    for sf in stray_files:
+        errors.append(f"FAIL: stray numbered rule file found: {sf}")
+
+prefix_re = re.compile(r"^- \([CSTD]-[0-9]{2}\) ")
+suffix_re = re.compile(r" \([CSTD]-[0-9]{2}\)$")
+
+with open(rules_file, encoding="utf-8") as fh:
+    lines = fh.read().splitlines()
+
+rule_count = 0
+bad_bullets = 0
+trailing_suffixes = 0
+
+for lineno, line in enumerate(lines, start=1):
+    if suffix_re.search(line):
+        errors.append(f"FAIL: {rules_file}:{lineno} — trailing rule ID suffix found: {line}")
+        trailing_suffixes += 1
+    if line.startswith("- "):
+        if prefix_re.match(line):
+            rule_count += 1
+        else:
+            errors.append(
+                f"FAIL: {rules_file}:{lineno} — bullet does not match '^- ([CSTD]-[0-9]{{2}}) ': {line}"
+            )
+            bad_bullets += 1
+
+if rule_count < 95:
+    errors.append(f"FAIL: {rules_file} — expected at least 95 rule bullets, found {rule_count}")
+
+if errors:
+    for err in errors:
+        print(err)
+    sys.exit(1)
+
+print(
+    f"OK:   {rules_file} ({rule_count} rules, 0 stray numbered files, 0 malformed bullets, 0 trailing suffixes)"
+)
+sys.exit(0)
+PYEOF
+)
+    rules_rc=$?
+    set -e
+
+    if [ "${rules_rc}" -ne 0 ]; then
+        echo -e "${RED}${rules_result}${NC}"
+        rules_failed=1
+    else
+        echo -e "${GREEN}${rules_result}${NC}"
+    fi
+
+    echo ""
+
     # Summary
     local total="${#skill_files[@]}"
     local passed=$((total - failed))
+    local rules_status="PASS"
+    if [ "${rules_failed}" -ne 0 ]; then
+        rules_status="FAIL"
+    fi
     log_info "Skill results: ${passed}/${total} passed, ${failed} failed."
     log_info "Phase-spec results: $((phase_spec_checked - phase_spec_failed))/${phase_spec_checked} passed, ${phase_spec_failed} failed."
+    log_info "Rules results: ${rules_status}"
 
-    if [ "${failed}" -gt 0 ] || [ "${phase_spec_failed}" -gt 0 ]; then
-        # If --fix and all failures are version-only (with no phase-spec failures), attempt auto-fix
-        if "${FIX_MODE}" && [ "${phase_spec_failed}" -eq 0 ] && [ "${version_only_fails}" -eq "${failed}" ]; then
+    if [ "${failed}" -gt 0 ] || [ "${phase_spec_failed}" -gt 0 ] || [ "${rules_failed}" -gt 0 ]; then
+        # If --fix and all failures are version-only (with no phase-spec or rules failures), attempt auto-fix
+        if "${FIX_MODE}" && [ "${phase_spec_failed}" -eq 0 ] && [ "${rules_failed}" -eq 0 ] && [ "${version_only_fails}" -eq "${failed}" ]; then
             echo ""
             log_warn "--fix flag set and all failures are version-only — running sync-skill-versions.sh..."
             if "${SCRIPT_DIR}/sync-skill-versions.sh"; then
@@ -312,11 +397,14 @@ PYEOF
             if [ "${phase_spec_failed}" -gt 0 ]; then
                 log_error "${phase_spec_failed} Phase 32+ phase-spec file(s) exceed ${phase_spec_limit} lines."
             fi
+            if [ "${rules_failed}" -gt 0 ]; then
+                log_error "rules/sdd-rules.md check failed."
+            fi
         fi
         exit 1
     fi
 
-    log_success "All ${total} SKILL.md files and ${phase_spec_checked} Phase 32+ phase-spec file(s) passed linting."
+    log_success "All ${total} SKILL.md files, ${phase_spec_checked} Phase 32+ phase-spec file(s), and rules/sdd-rules.md passed linting."
 }
 
 main "$@"

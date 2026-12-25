@@ -2,13 +2,16 @@
 #
 # ci-validate-personas.sh — Validate all agent persona files under agent_personas/
 #
-# Performs three checks:
+# Performs four checks:
 #   1. Validator parity — scripts/validate_agent.py matches
 #      skills/subagent-creator/scripts/validate_agent.py (prevents drift per R-26)
 #   2. Schema validation — runs scripts/validate_agent.py on every
 #      agent_personas/*.md file (excluding AGENTS.md)
 #   3. use_skill() ↔ skill group consistency — if a persona body (after closing
 #      ---) contains use_skill(, its YAML frontmatter groups: list includes "skill"
+#   4. Mode parity — modes/sdd-workflower.yaml allowedSubagents matches the exact
+#      set of agent_personas/*.md stems (no duplicates) and every persona stem
+#      appears in customModes[0].customInstructions
 #
 # Usage:
 #   ./scripts/ci-validate-personas.sh [--dry-run]
@@ -93,9 +96,10 @@ main() {
     local schema_failed=0
     local skill_passed=0
     local skill_failed=0
+    local mode_parity_failed=0
 
     # ─── Check 1: Validator parity ───────────────────────────────────────────
-    log_info "Check 1/3: Validator parity (validate_agent.py)..."
+    log_info "Check 1/4: Validator parity (validate_agent.py)..."
     echo ""
 
     local canonical_validator="${SCRIPT_DIR}/validate_agent.py"
@@ -131,7 +135,7 @@ main() {
     local total="${#persona_files[@]}"
 
     # ─── Check 2: Schema validation ──────────────────────────────────────────
-    log_info "Check 2/3: Schema validation (${total} persona file(s))..."
+    log_info "Check 2/4: Schema validation (${total} persona file(s))..."
     echo ""
 
     for f in "${persona_files[@]+"${persona_files[@]}"}"; do
@@ -156,7 +160,7 @@ main() {
     echo ""
 
     # ─── Check 3: use_skill( ↔ skill group consistency ───────────────────────
-    log_info "Check 3/3: use_skill( <-> skill group consistency (${total} persona file(s))..."
+    log_info "Check 3/4: use_skill( <-> skill group consistency (${total} persona file(s))..."
     echo ""
 
     for f in "${persona_files[@]+"${persona_files[@]}"}"; do
@@ -223,17 +227,121 @@ PYEOF
 
     echo ""
 
+    # ─── Check 4: modes/sdd-workflower.yaml allowedSubagents & customInstructions ─
+    log_info "Check 4/4: modes/sdd-workflower.yaml allowedSubagents parity & customInstructions coverage..."
+    echo ""
+
+    local mode_result
+    local mode_rc
+    set +e
+    mode_result=$("${VENV_DIR}/bin/python3" - <<'PYEOF'
+import os
+import sys
+import yaml
+
+mode_path = os.path.join("modes", "sdd-workflower.yaml")
+personas_dir = "agent_personas"
+
+if not os.path.isfile(mode_path):
+    print(f"FAIL: {mode_path} not found")
+    sys.exit(1)
+
+try:
+    with open(mode_path, encoding="utf-8") as fh:
+        data = yaml.safe_load(fh)
+except (OSError, yaml.YAMLError) as exc:
+    print(f"FAIL: {mode_path} — failed to read/parse YAML: {exc}")
+    sys.exit(1)
+
+custom_modes = data.get("customModes") if isinstance(data, dict) else None
+if not isinstance(custom_modes, list) or not custom_modes or not isinstance(custom_modes[0], dict):
+    print(f"FAIL: {mode_path} — customModes[0] mapping not found")
+    sys.exit(1)
+
+mode = custom_modes[0]
+allowed_list = mode.get("allowedSubagents")
+if not isinstance(allowed_list, list) or not all(isinstance(x, str) for x in allowed_list):
+    print(f"FAIL: {mode_path} — customModes[0].allowedSubagents must be a list of strings")
+    sys.exit(1)
+
+custom_instructions = mode.get("customInstructions")
+if not isinstance(custom_instructions, str):
+    print(f"FAIL: {mode_path} — customModes[0].customInstructions must be a string")
+    sys.exit(1)
+
+persona_stems = sorted(
+    os.path.splitext(name)[0]
+    for name in os.listdir(personas_dir)
+    if name.endswith(".md") and name != "AGENTS.md" and os.path.isfile(os.path.join(personas_dir, name))
+)
+
+errors = []
+if len(allowed_list) != len(set(allowed_list)):
+    seen = set()
+    dups = sorted({x for x in allowed_list if x in seen or seen.add(x)})
+    errors.append(f"FAIL: {mode_path} — duplicate entries in allowedSubagents: {', '.join(dups)}")
+
+expected_set = set(persona_stems)
+actual_set = set(allowed_list)
+missing_in_mode = sorted(expected_set - actual_set)
+extra_in_mode = sorted(actual_set - expected_set)
+
+if missing_in_mode:
+    errors.append(
+        f"FAIL: {mode_path} — missing from allowedSubagents: {', '.join(missing_in_mode)}"
+    )
+if extra_in_mode:
+    errors.append(
+        f"FAIL: {mode_path} — extra entries in allowedSubagents (no persona file): {', '.join(extra_in_mode)}"
+    )
+
+missing_in_instructions = sorted(
+    stem for stem in persona_stems if stem not in custom_instructions
+)
+if missing_in_instructions:
+    errors.append(
+        f"FAIL: {mode_path} — persona stem(s) missing from customInstructions: {', '.join(missing_in_instructions)}"
+    )
+
+if errors:
+    for err in errors:
+        print(err)
+    sys.exit(1)
+
+print(
+    f"OK:   {mode_path} — {len(allowed_list)}/{len(persona_stems)} allowedSubagents match with 0 duplicates; all stems referenced in customInstructions"
+)
+sys.exit(0)
+PYEOF
+)
+    mode_rc=$?
+    set -e
+
+    if [ "${mode_rc}" -eq 0 ]; then
+        echo -e "${GREEN}${mode_result}${NC}"
+    else
+        echo -e "${RED}${mode_result}${NC}"
+        mode_parity_failed=1
+    fi
+
+    echo ""
+
     # ─── Summary ─────────────────────────────────────────────────────────────
     local parity_status="PASS"
     if [ "${parity_failed}" -ne 0 ]; then
         parity_status="FAIL"
     fi
+    local mode_parity_status="PASS"
+    if [ "${mode_parity_failed}" -ne 0 ]; then
+        mode_parity_status="FAIL"
+    fi
 
     log_info "Parity:       ${parity_status}"
     log_info "Schema:       ${schema_passed}/${total} passed."
     log_info "Skill-group:  ${skill_passed}/${total} passed."
+    log_info "Mode-parity:  ${mode_parity_status}"
 
-    if [ "${parity_failed}" -gt 0 ] || [ "${schema_failed}" -gt 0 ] || [ "${skill_failed}" -gt 0 ]; then
+    if [ "${parity_failed}" -gt 0 ] || [ "${schema_failed}" -gt 0 ] || [ "${skill_failed}" -gt 0 ] || [ "${mode_parity_failed}" -gt 0 ]; then
         echo ""
         log_error "Agent persona validation failed."
         exit 1

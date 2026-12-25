@@ -64,7 +64,7 @@ task's Validation block pass (Rule C-12).
 | T35-07 | Create `agent_personas/qa-runner-bash.md` leveraging `qa-bash` | C | T35-05 | [x] |
 | T35-08 | Create `agent_personas/qa-runner-powershell.md` leveraging `qa-powershell` | C | T35-06 | [x] |
 | T35-10 | Update `modes/sdd-workflower.yaml` (23 skills, 17 `allowedSubagents:`, Bash/PS QA & Stage 5 `task-review`/`task-merge`) | D | T35-04, T35-07, T35-08 | [x] |
-| T35-11 | Promote CI parity gates (`ci-lint.sh`, `ci-validate-personas.sh`, `ci-test.sh`) & add `pwsh` AST check in `.github/workflows/` | D | T35-09, T35-10 | [ ] |
+| T35-11 | Promote CI parity gates (`ci-lint.sh`, `ci-validate-personas.sh`, `ci-test.sh`) & add `pwsh` AST check in `.github/workflows/` | D | T35-09, T35-10 | [x] |
 | T35-12 | Synchronize `AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `README.md`, and `specs/spec-index.md` | D | T35-02, T35-11 | [ ] |
 | T35-13 | Run full CI suite (`23/23` skills, `17/17` personas, mode & rules parity), installer dry-run, `release.sh --dry-run`, line-count & frozen-history audit | E | T35-12 | [ ] |
 | T35-14 | Record pre-tag gates `V35-01`–`V35-13` in `specs/phases/phase-35/validation.md` and mitigate `RSK-P35-*` | E | T35-13 | [ ] |
@@ -442,7 +442,7 @@ Expected: `OK: 17/17 allowedSubagents & customInstructions parity` and exit 0.
 
 ### T35-11 — Promote CI Parity Gates & Add `install.ps1` `pwsh` AST Syntax Check
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Close Phase 34 Carryover items #2 and #3 by promoting `rules/sdd-rules.md` prefix checking, `modes/sdd-workflower.yaml` `allowedSubagents:` parity checking, and `install.ps1` `pwsh` AST syntax checking into the CI scripts and GitHub Actions workflows.
 
@@ -470,6 +470,7 @@ VENV_DIR=$(mktemp -d) && python3 -m venv --system-site-packages "$VENV_DIR" && (
 Expected: exit 0 on all checks; `Workflows OK`.
 
 **Gate:** `V35-10` (`EC-35-D3`)
+**Task record:** Verified 2026-12-24 — `ci-lint.sh` (`23/23` skills, `8/8` phase specs, `95` rules), `ci-validate-personas.sh` (`17/17`, `Mode-parity: PASS`), `ci-test.sh all` (`21/21` unit tests, `12/12` shell syntax, `pwsh` warn), workflow YAML OK (`V35-10` PASS).
 
 ---
 
