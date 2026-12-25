@@ -65,7 +65,7 @@ task's Validation block pass (Rule C-12).
 | T34-09 | Update `modes/sdd-workflower.yaml` (critical rules only, `allowedSubagents:`, mandatory delegation & per-workflow subagents) and `install.sh` / `install.ps1` (`--clean`) | D | T34-03, T34-04, T34-05, T34-06, T34-07, T34-08 | [x] |
 | T34-10 | Synchronize `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` | D | T34-02, T34-09 | [x] |
 | T34-11 | Run full CI suite, rules format & mode `allowedSubagents` checks, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit | E | T34-10 | [x] |
-| T34-12 | Record pre-tag gates `V34-01`–`V34-11` in `specs/phases/phase-34/validation.md` and mitigate `RSK-P34-*` | E | T34-11 | [ ] |
+| T34-12 | Record pre-tag gates `V34-01`–`V34-11` in `specs/phases/phase-34/validation.md` and mitigate `RSK-P34-*` | E | T34-11 | [x] |
 | T34-13 | Bump `VERSION` to `1.28.0`, sync 20 skills, update `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T34-12 | [ ] |
 | T34-14 | Merge release PR, tag & publish `v1.28.0`, close `V34-12`–`V34-14`, freeze Phase 34 & write `notes.md` | F | T34-13 | [ ] |
 
@@ -511,7 +511,7 @@ Expected: all CI scripts exit 0; 95 prefix-formatted rules; both line counts `<=
 
 ### T34-12 — Record Pre-Tag Gates `V34-01`–`V34-11` and Mitigate `RSK-P34-*`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Record dated, labelled (`re-run` / `cited`) evidence for all 11 pre-tag gates in `specs/phases/phase-34/validation.md` and transition `RSK-P34-01`–`RSK-P34-06` to `🟢 Mitigated`.
 
@@ -536,6 +536,7 @@ grep -c "🔴 Open" specs/risk-register.md || true
 Expected: `11`, `3`, `0`.
 
 **Gate:** `V34-11` (`EC-34-E2`)
+**Task record:** Verified 2026-12-24 — `V34-01`–`V34-11` recorded `✅ PASS` with dated cited/re-run evidence (`11` pass / `3` pending); `RSK-P34-01`–`RSK-P34-06` transitioned to `🟢 Mitigated` (`0` open `🔴` risk data rows); `plan.md` 172L & `tasks.md` 608L (`<= 1000`); frozen diff empty (`V34-11` PASS).
 
 ---
 

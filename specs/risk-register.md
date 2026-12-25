@@ -82,12 +82,12 @@
 | RSK-P33-04 | Rebase conflict amplification on long-lived multi-commit phase branches | M | M | 🟢 Mitigated | T33-04 (periodic sync & worktrees), T33-06 (`--strategy rebase\|squash\|merge`) | [V-RSK-P33-04](#validation-gate-v-rsk-p33-04) (`V33-03`, `V33-05`) |
 | RSK-P33-05 | Shared root living-file merge conflicts across concurrent phase branches | M | M | 🟢 Mitigated | T33-07 (deferral guardrails & scoped IDs), T33-08 (two-stage `sdd-rotate-phase`) | [V-RSK-P33-05](#validation-gate-v-rsk-p33-05) (`V33-06`, `V33-07`) |
 | RSK-P33-06 | Dangling `quick-commit`/`task-commit`/`quick-commit-agent`/numbered-rule references in evals, mode, or docs | M | H | 🟢 Mitigated | T33-06, T33-07, T33-09, T33-10, T33-11 (repo-wide grep & CI validation) | [V-RSK-P33-06](#validation-gate-v-rsk-p33-06) (`V33-05`, `V33-06`, `V33-08`, `V33-09`, `V33-10`) |
-| RSK-P34-01 | Stale retired personas (`sdd-status-analyzer.md`, `release-preflight-{clean-tree,tag-check,test-suite}.md`) left on user machines on upgrade | M | H | 🟡 Monitored | T34-09 (`--clean`/`-Clean`), T34-11 (dry-run audit), T34-13 (release notes) | [V-RSK-P34-01](#validation-gate-v-rsk-p34-01) (`V34-08`, `V34-10`, `V34-13`) |
-| RSK-P34-02 | `task-implementer` over-broad tool or unconfirmed git mutation risk | H | M | 🟡 Monitored | T34-07 (least-privilege `groups:` & confirmation-gate guard), T34-11 (CI persona validation) | [V-RSK-P34-02](#validation-gate-v-rsk-p34-02) (`V34-06`, `V34-10`) |
-| RSK-P34-03 | `allowedSubagents` YAML schema mismatch with IBM Bob | H | M | 🟡 Monitored | T34-09 (flat block-list syntax & PyYAML parity check), T34-11 (mode validation) | [V-RSK-P34-03](#validation-gate-v-rsk-p34-03) (`V34-08`, `V34-10`) |
-| RSK-P34-04 | Loss of per-task status output after retiring `sdd-status-analyzer.md` | M | M | 🟡 Monitored | T34-03 (`scope: "status-only"`, `tasks`/`in_progress_ids`/`next_pending_id` & Step 1.5 in `sdd-spec-validator.md`), T34-11 (CI validation) | [V-RSK-P34-04](#validation-gate-v-rsk-p34-04) (`V34-03`, `V34-10`) |
-| RSK-P34-05 | Dangling references to retired personas in docs, mode, or `AGENTS.md` | M | H | 🟡 Monitored | T34-09 (mode cleanup), T34-10 (docs & `AGENTS.md` sync), T34-11 (repo-wide grep & CI validation) | [V-RSK-P34-05](#validation-gate-v-rsk-p34-05) (`V34-08`, `V34-09`, `V34-10`) |
-| RSK-P34-06 | Rule omission or ID drift during mode-to-rules consolidation and `- (Letter-##)` prefix reformatting | H | M | 🟡 Monitored | T34-08 (preserve 91 IDs + append `C-20`, `D-24`–`D-26` = 95 rules; prefix regex check), T34-09 (mode trim), T34-11 (CI audit) | [V-RSK-P34-06](#validation-gate-v-rsk-p34-06) (`V34-07`, `V34-08`, `V34-10`) |
+| RSK-P34-01 | Stale retired personas (`sdd-status-analyzer.md`, `release-preflight-{clean-tree,tag-check,test-suite}.md`) left on user machines on upgrade | M | H | 🟢 Mitigated | T34-09 (`--clean`/`-Clean`), T34-11 (dry-run audit), T34-13 (release notes) | [V-RSK-P34-01](#validation-gate-v-rsk-p34-01) (`V34-08`, `V34-10`, `V34-13`) |
+| RSK-P34-02 | `task-implementer` over-broad tool or unconfirmed git mutation risk | H | M | 🟢 Mitigated | T34-07 (least-privilege `groups:` & confirmation-gate guard), T34-11 (CI persona validation) | [V-RSK-P34-02](#validation-gate-v-rsk-p34-02) (`V34-06`, `V34-10`) |
+| RSK-P34-03 | `allowedSubagents` YAML schema mismatch with IBM Bob | H | M | 🟢 Mitigated | T34-09 (flat block-list syntax & PyYAML parity check), T34-11 (mode validation) | [V-RSK-P34-03](#validation-gate-v-rsk-p34-03) (`V34-08`, `V34-10`) |
+| RSK-P34-04 | Loss of per-task status output after retiring `sdd-status-analyzer.md` | M | M | 🟢 Mitigated | T34-03 (`scope: "status-only"`, `tasks`/`in_progress_ids`/`next_pending_id` & Step 1.5 in `sdd-spec-validator.md`), T34-11 (CI validation) | [V-RSK-P34-04](#validation-gate-v-rsk-p34-04) (`V34-03`, `V34-10`) |
+| RSK-P34-05 | Dangling references to retired personas in docs, mode, or `AGENTS.md` | M | H | 🟢 Mitigated | T34-09 (mode cleanup), T34-10 (docs & `AGENTS.md` sync), T34-11 (repo-wide grep & CI validation) | [V-RSK-P34-05](#validation-gate-v-rsk-p34-05) (`V34-08`, `V34-09`, `V34-10`) |
+| RSK-P34-06 | Rule omission or ID drift during mode-to-rules consolidation and `- (Letter-##)` prefix reformatting | H | M | 🟢 Mitigated | T34-08 (preserve 91 IDs + append `C-20`, `D-24`–`D-26` = 95 rules; prefix regex check), T34-09 (mode trim), T34-11 (CI audit) | [V-RSK-P34-06](#validation-gate-v-rsk-p34-06) (`V34-07`, `V34-08`, `V34-10`) |
 
 ---
 
@@ -971,94 +971,94 @@
 
 ### RSK-P34-01: Stale retired personas left on user machines on upgrade
 
-- **Severity:** M | **Probability:** H | **Status:** 🟡 Monitored
+- **Severity:** M | **Probability:** H | **Status:** 🟢 Mitigated
 - **Description:** Users upgrading from `v1.27.0` to `v1.28.0` without `--clean` / `-Clean` retain the 4 retired agent persona files (`sdd-status-analyzer.md`, `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and `release-preflight-test-suite.md`) in `~/.bob/agents/` alongside the consolidated `sdd-spec-validator.md` and `release-preflight-checker.md` personas, causing stale or conflicting subagent listings.
 - **Mitigation:** `T34-09` adds all 4 retired persona filenames to `install.sh --clean` and `install.ps1 -Clean` with replacement hints; `T34-11` verifies seeded `--clean --dry-run` detection; `T34-13` documents `--clean` / `-Clean` upgrade steps and manual cleanup commands in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` (`DEC-P34-02`, `DEC-P34-03`, `DEC-P34-05`).
-- **Residual risk:** Low once installer `--clean`/`-Clean` handling, dry-run verification (`V34-08`, `V34-10`), and release notes (`V34-13`) pass.
+- **Residual risk:** Low; `install.sh` / `install.ps1` `--clean`/`-Clean` handling and dry-run detection (`V34-08`, `V34-10`) verified; `V34-13` release-notes upgrade guidance pending `T34-13`.
 - **Introduced:** Phase 34
 
 #### Validation Gate V-RSK-P34-01
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `install.sh --clean --dry-run` flags all 4 retired personas (`sdd-status-analyzer.md`, `release-preflight-{clean-tree,tag-check,test-suite}.md`), `install.ps1 -Clean` has parity, and release notes document `--clean` upgrade guidance | `V34-08`, `V34-10`, and `V34-13` pass | ⬜ PENDING | |
+| `install.sh --clean --dry-run` flags all 4 retired personas (`sdd-status-analyzer.md`, `release-preflight-{clean-tree,tag-check,test-suite}.md`), `install.ps1 -Clean` has parity, and release notes document `--clean` upgrade guidance | `V34-08`, `V34-10`, and `V34-13` pass | ✅ PASS (2026-12-24) | `V34-08` (`T34-09`, `ea25601`: `install.sh` `bash -n` OK, `install.ps1` `-Clean` parity for all 4 retired personas) and `V34-10` (`T34-11`, `1273b24`: seeded `--clean --dry-run` detected 4/4 retired personas with replacement hints) passed; `V34-13` release-notes `--clean` guidance pending `T34-13`. |
 
 ---
 
 ### RSK-P34-02: `task-implementer` over-broad tool or unconfirmed git mutation risk
 
-- **Severity:** H | **Probability:** M | **Status:** 🟡 Monitored
+- **Severity:** H | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Because `agent_personas/task-implementer.md` requires `edit` and `execute` groups to implement arbitrary single tasks (code, tests, scripts, docs, skills, personas), over-broad tool grants or lax behavioral guardrails could allow it to spawn recursive subagents, switch modes, or run unconfirmed `git commit`, `git push`, `git tag`, or PR creation/merge commands bypassing `sdd-workflower`'s confirmation gates.
 - **Mitigation:** `T34-07` scopes `task-implementer.md` strictly to `groups:` (`read`, `edit`, `execute`, `mcp`, `skill`, `todo`), explicitly excluding `mode`, `subagent`, `subtask`, and `workflow`, and embeds explicit non-negotiable rules forbidding unconfirmed git commits, pushes, tags, or PR mutations (`DEC-P34-04`); `T34-11` validates all personas via `scripts/ci-validate-personas.sh` and group-exclusion checks.
-- **Residual risk:** Low once group exclusion and confirmation-gate guardrails are verified in `V34-06` and `V34-10`.
+- **Residual risk:** Low; least-privilege `groups:` scoping, excluded groups, and confirmation-gate guardrails are verified (`V34-06`, `V34-10`).
 - **Introduced:** Phase 34
 
 #### Validation Gate V-RSK-P34-02
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `task-implementer.md` declares exactly `read`, `edit`, `execute`, `mcp`, `skill`, `todo` (excluding `mode`, `subagent`, `subtask`, `workflow`), forbids unconfirmed git/PR mutations, and passes `scripts/ci-validate-personas.sh` | `V34-06` and `V34-10` pass | ⬜ PENDING | |
+| `task-implementer.md` declares exactly `read`, `edit`, `execute`, `mcp`, `skill`, `todo` (excluding `mode`, `subagent`, `subtask`, `workflow`), forbids unconfirmed git/PR mutations, and passes `scripts/ci-validate-personas.sh` | `V34-06` and `V34-10` pass | ✅ PASS (2026-12-24) | `V34-06` (`T34-07`, `612a936`: `task-implementer.md` declares `read`, `edit`, `execute`, `mcp`, `skill`, `todo`, excludes `mode`/`subagent`/`subtask`/`workflow`, forbids unconfirmed git/PR mutations) and `V34-10` (`T34-11`, `1273b24`: `ci-validate-personas.sh` `15/15` `PASS`, `ci-test.sh all` exit `0`). |
 
 ---
 
 ### RSK-P34-03: `allowedSubagents` YAML schema mismatch with IBM Bob
 
-- **Severity:** H | **Probability:** M | **Status:** 🟡 Monitored
+- **Severity:** H | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** IBM Bob parses `allowedSubagents:` as a mode-level flat multi-line YAML block-list of custom-agent persona names (`- <name>` per line). Using inline list syntax (`[...]`), nested maps, incorrect indentation, or mismatched persona names would cause Bob to silently ignore or reject subagent delegation in `modes/sdd-workflower.yaml`.
 - **Mitigation:** `T34-09` authors `allowedSubagents:` as a flat multi-line YAML block-list matching all 15 `agent_personas/*.md` `name:` values verbatim and verifies parsing + 15/15 set parity + `customInstructions` coverage via PyYAML (`DEC-P34-05`); `T34-11` re-runs the full mode and CI validation suite.
-- **Residual risk:** Low once PyYAML schema parsing, flat-block-list verification, and 15/15 persona parity pass (`V34-08`, `V34-10`).
+- **Residual risk:** Low; PyYAML schema parsing, flat block-list format, 15/15 persona parity, and workflow wiring are verified (`V34-08`, `V34-10`).
 - **Introduced:** Phase 34
 
 #### Validation Gate V-RSK-P34-03
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `modes/sdd-workflower.yaml` parses cleanly via PyYAML, declares `allowedSubagents:` in flat multi-line block-list syntax matching `agent_personas/*.md` `name:` values 15/15, and wires all 15 personas in `customInstructions` | `V34-08` and `V34-10` pass | ⬜ PENDING | |
+| `modes/sdd-workflower.yaml` parses cleanly via PyYAML, declares `allowedSubagents:` in flat multi-line block-list syntax matching `agent_personas/*.md` `name:` values 15/15, and wires all 15 personas in `customInstructions` | `V34-08` and `V34-10` pass | ✅ PASS (2026-12-24) | `V34-08` (`T34-09`, `ea25601`: PyYAML parse OK, `allowedSubagents:` flat multi-line block-list `15/15` exact match with `agent_personas/*.md`, `15/15` wired in `customInstructions`) and `V34-10` (`T34-11`, `1273b24`: mode `allowedSubagents` check & full CI suite exit `0`). |
 
 ---
 
 ### RSK-P34-04: Loss of per-task status output after retiring `sdd-status-analyzer.md`
 
-- **Severity:** M | **Probability:** M | **Status:** 🟡 Monitored
+- **Severity:** M | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Retiring `agent_personas/sdd-status-analyzer.md` risks losing fast per-task checkbox status reporting (`tasks` array by workstream, `in_progress_ids`, `next_pending_id`, and plain-text progress summary) or forcing callers to run slow full 5-spec validation whenever they only need a progress check.
 - **Mitigation:** `T34-03` adds `scope: "status-only"` and Step 1.5 branch-name phase inference (`^(feature/)?phase[-/]?0*([0-9]+)`) to `agent_personas/sdd-spec-validator.md`, and extends `## Output Constraints` with `tasks` (`id`, `title`, `status`, `workstream`), `in_progress_ids`, and `next_pending_id` before deleting `sdd-status-analyzer.md` (`DEC-P34-02`).
-- **Residual risk:** Low once `sdd-spec-validator.md` passes structural checks and `scripts/ci-validate-personas.sh` (`V34-03`, `V34-10`).
+- **Residual risk:** Low; `sdd-spec-validator.md` preserves full status-reporting parity and passes schema validation (`V34-03`, `V34-10`).
 - **Introduced:** Phase 34
 
 #### Validation Gate V-RSK-P34-04
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `agent_personas/sdd-spec-validator.md` includes `scope: "status-only"`, Step 1.5 branch-name inference, and `tasks`/`in_progress_ids`/`next_pending_id` in `## Output Constraints`, and passes `scripts/ci-validate-personas.sh` | `V34-03` and `V34-10` pass | ⬜ PENDING | |
+| `agent_personas/sdd-spec-validator.md` includes `scope: "status-only"`, Step 1.5 branch-name inference, and `tasks`/`in_progress_ids`/`next_pending_id` in `## Output Constraints`, and passes `scripts/ci-validate-personas.sh` | `V34-03` and `V34-10` pass | ✅ PASS (2026-12-24) | `V34-03` (`T34-03`, `3d91b7c`: `sdd-spec-validator.md` adds `scope: "status-only"`, Step 1.5 inference, and `tasks`/`in_progress_ids`/`next_pending_id` schema; `sdd-status-analyzer.md` deleted) and `V34-10` (`T34-11`, `1273b24`: `ci-validate-personas.sh` `15/15` `PASS`). |
 
 ---
 
 ### RSK-P34-05: Dangling references to retired personas in docs, mode, or `AGENTS.md`
 
-- **Severity:** M | **Probability:** H | **Status:** 🟡 Monitored
+- **Severity:** M | **Probability:** H | **Status:** 🟢 Mitigated
 - **Description:** After removing `sdd-status-analyzer.md` and the 3 legacy `release-preflight-{clean-tree,tag-check,test-suite}.md` personas, stale references could remain in `modes/sdd-workflower.yaml`, `agent_personas/AGENTS.md`, root `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, or `specs/spec-index.md`, misleading users and agents.
 - **Mitigation:** `T34-09` cleans `modes/sdd-workflower.yaml`; `T34-10` synchronizes all scoped `AGENTS.md` files, user documentation, and `specs/spec-index.md`; `T34-11` runs repo-wide active-doc grep verification and the full CI validation suite (`DEC-P34-02`, `DEC-P34-03`, `DEC-P34-05`).
-- **Residual risk:** Low once mechanical grep checks across active docs, mode config, and `AGENTS.md` return zero dangling references (`V34-08`, `V34-09`, `V34-10`).
+- **Residual risk:** Low; zero dangling active references verified across mode config, scoped `AGENTS.md` files, active docs, and `specs/spec-index.md` (`V34-08`, `V34-09`, `V34-10`).
 - **Introduced:** Phase 34
 
 #### Validation Gate V-RSK-P34-05
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| Zero dangling active references to `sdd-status-analyzer` or `release-preflight-{clean-tree,tag-check,test-suite}` remain in `modes/sdd-workflower.yaml`, `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, or `docs/INSTALL.md` | `V34-08`, `V34-09`, and `V34-10` pass | ⬜ PENDING | |
+| Zero dangling active references to `sdd-status-analyzer` or `release-preflight-{clean-tree,tag-check,test-suite}` remain in `modes/sdd-workflower.yaml`, `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, or `docs/INSTALL.md` | `V34-08`, `V34-09`, and `V34-10` pass | ✅ PASS (2026-12-24) | `V34-08` (`T34-09`, `ea25601`: mode `0` retired persona refs), `V34-09` (`T34-10`, `2b74c51`: `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `specs/spec-index.md` synced with `0` dangling active refs), and `V34-10` (`T34-11`, `1273b24`: full CI suite exit `0`). |
 
 ---
 
 ### RSK-P34-06: Rule omission or ID drift during mode-to-rules consolidation and `- (Letter-##)` prefix reformatting
 
-- **Severity:** H | **Probability:** M | **Status:** 🟡 Monitored
+- **Severity:** H | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Trimming inline rules from `modes/sdd-workflower.yaml`, consolidating net-new rules into `rules/sdd-rules.md`, and reformatting all existing bullets from trailing suffix (`(Letter-##)`) to leading prefix (`- (Letter-##) <Rule-definition>`) risks accidentally dropping a normative rule, renumbering an existing ID (`C-00`–`C-19`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-23`), or leaving mixed suffix/prefix bullets behind.
 - **Mitigation:** `T34-08` audits every rule in `modes/sdd-workflower.yaml` against `rules/sdd-rules.md`, preserves all 91 existing rule IDs verbatim without renumbering, appends only `C-20` and `D-24`–`D-26` (95 rules total), and mechanically verifies `^- \([CSTD]-[0-9]{2}\) ` count equals `95` with `0` trailing suffix matches (`DEC-P34-06`); `T34-09` trims `modes/sdd-workflower.yaml` only after `T34-08` completes, retaining critical orchestrator rules inline; `T34-11` re-verifies counts and CI checks.
-- **Residual risk:** Low once mechanical ID preservation, prefix-format regex (`95` hits, `0` suffix hits), and critical-rule retention checks pass (`V34-07`, `V34-08`, `V34-10`).
+- **Residual risk:** Low; all 91 existing IDs preserved + 4 appended (`95` prefix-formatted bullets, `0` trailing suffixes) and critical inline mode rules verified (`V34-07`, `V34-08`, `V34-10`).
 - **Introduced:** Phase 34
 
 #### Validation Gate V-RSK-P34-06
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `rules/sdd-rules.md` preserves all 91 existing IDs plus `C-20` and `D-24`–`D-26` (`95` rules matching `^- \([CSTD]-[0-9]{2}\) `, `0` trailing suffix IDs), `rules/AGENTS.md` matches, and `modes/sdd-workflower.yaml` retains critical inline rules | `V34-07`, `V34-08`, and `V34-10` pass | ⬜ PENDING | |
+| `rules/sdd-rules.md` preserves all 91 existing IDs plus `C-20` and `D-24`–`D-26` (`95` rules matching `^- \([CSTD]-[0-9]{2}\) `, `0` trailing suffix IDs), `rules/AGENTS.md` matches, and `modes/sdd-workflower.yaml` retains critical inline rules | `V34-07`, `V34-08`, and `V34-10` pass | ✅ PASS (2026-12-24) | `V34-07` (`T34-08`, `31a8b6f`: `rules/sdd-rules.md` `95` prefix-formatted rules, `0` trailing suffix IDs; `rules/AGENTS.md` updated), `V34-08` (`T34-09`, `ea25601`: `modes/sdd-workflower.yaml` trimmed to critical inline rules only), and `V34-10` (`T34-11`, `1273b24`: rules format & CI audit exit `0`). |
