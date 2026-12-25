@@ -10,7 +10,7 @@ Resolves `<base-branch>` (`--base <branch>` → `gh pr view --json baseRefName` 
 and `<TASKS_FILE>` deterministically (including Step 1.5 branch-name inference via
 `^(feature/)?phase[-/]?0*([0-9]+)`). Inspects the full diff across five dimensions
 (`Correctness & Code Quality / Spec Adherence`, `Tests`, `Naming & Style`, `Security`,
-`Architecture & Alignment`) against `specs/constitution.md`, `rules/sdd-rules.md`, and the active
+`Architecture & Alignment`) against `specs/constitution.md`, `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`), and the active
 `tasks.md`. On phase-branch PRs, also verifies that all in-scope tasks are `[x]`, pre-tag gates in
 `validation.md` are `✅ PASS`, and zero frozen phase directories were modified. Never edits files,
 never mutates git state, and never merges PRs.
@@ -70,7 +70,7 @@ Overall: APPROVED
 - Resolves `<base-branch>` and `<TASKS_FILE>` (with Step 1.5 branch-name inference)
 
 **Phase 2 — Load governing standards & run phase-PR gate**
-- Reads `specs/constitution.md`, `rules/sdd-rules.md`, active `tasks.md`, and (for phase PRs) `validation.md` / `plan.md`
+- Reads `specs/constitution.md`, `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`), active `tasks.md`, and (for phase PRs) `validation.md` / `plan.md`
 - Audits all tasks `[x]`, pre-tag gates `✅ PASS`, and frozen-phase immutability
 
 **Phase 3 — Strictly read-only 5-dimension diff review**
