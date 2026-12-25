@@ -2,7 +2,7 @@
 
 **Phase:** 37 — `sdd-assistant` Issue Remediation (`#38`–`#50`), Built-In Subagent Support & Surgical Installer Uninstall
 
-**Status:** 🔵 Active — 7 of 15 gates passed (5 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 8 of 15 gates passed (4 pre-tag pending, 3 release pending)
 
 ---
 
@@ -53,7 +53,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V37-06 | Issues `#42` & `#46` resolved in `skills/task-review/`, `agent_personas/task-reviewer.md`, and `agent_personas/release-preflight-checker.md` | `! grep -rn 'rules/sdd-rules.md' skills/task-review/ agent_personas/task-reviewer.md && grep -q 'base_branch' agent_personas/release-preflight-checker.md && ./scripts/validate-skill.sh skills/task-review && ./scripts/ci-validate-personas.sh` | ✅ PASS (2026-12-25) | T37-06 | EC-37-C2 |
 | V37-07 | Issues `#45`, `#48`, `#50` (and rules parts of `#42`, `#46`) resolved in `rules/sdd-rules.md` (`95` rules intact, conditional 5th section, zero undefined refs, `D-15` `none (<reason>)`, `D-22` `<base-branch>`, `D-25` Step 4) | `test "$(grep -cE '^- \([CSTD]-[0-9]{2}\) ' rules/sdd-rules.md)" -eq 95 && grep -q '^## Skills-Repository Rules' rules/sdd-rules.md && ! grep -qE 'Gate V-03\|Workstream A\|Workstream B\|§3\.1' rules/sdd-rules.md && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-25) | T37-07 | EC-37-C3 |
 | V37-08 | `install.sh` (`-u`/`--uninstall`) and `install.ps1` (`-Uninstall`/`-u`) implement surgical, idempotent removal across global & workspace scopes with `--dry-run`, env overrides, and offline/piped support | `bash -n install.sh && bash install.sh --help \| grep -q -- '--uninstall' && grep -q '\[Alias("u")\]' install.ps1 && ./scripts/ci-test.sh syntax` | ✅ PASS (2026-12-25) | T37-08, T37-09 | EC-37-D1 |
-| V37-09 | Automated uninstall integration test suite passes (global, workspace, `--dry-run`, preservation of unrelated user assets, idempotency, offline piped run) | `test -x scripts/tests/test_install_uninstall.sh && bash scripts/tests/test_install_uninstall.sh && ./scripts/ci-test.sh all` | ⬜ PENDING | T37-10 | EC-37-D2 |
+| V37-09 | Automated uninstall integration test suite passes (global, workspace, `--dry-run`, preservation of unrelated user assets, idempotency, offline piped run) | `test -x scripts/tests/test_install_uninstall.sh && bash scripts/tests/test_install_uninstall.sh && ./scripts/ci-test.sh all` | ✅ PASS (2026-12-25) | T37-10 | EC-37-D2 |
 | V37-10 | All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-203`–`SPEC-209` `Implemented`) synchronized | `grep -q -- '--uninstall' AGENTS.md README.md docs/INSTALL.md && grep -q 'explore' AGENTS.md agent_personas/AGENTS.md docs/ARCHITECTURE.md && test "$(grep -cE '^\| SPEC-20[3-9] .*Implemented' specs/spec-index.md)" -eq 7` | ⬜ PENDING | T37-11 | EC-37-E1 |
 | V37-11 | Full CI suite passes (`ci-test.sh all`, `ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`) and all 13 GitHub issues (`#38`–`#50`) are closed citing resolving commit SHAs | `./scripts/ci-test.sh all && ./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh`; `gh issue list --state open` shows `0` open issues in `#38`–`#50` | ⬜ PENDING | T37-12 | EC-37-E2 |
 | V37-12 | Phase 37 `plan.md` & `tasks.md` `<= 1000` lines; frozen `phase-01`..`phase-36` & `phase-file-examples/` unmodified; zero open `🔴` risks | `wc -l specs/phases/phase-37/plan.md specs/phases/phase-37/tasks.md` (both `<= 1000`); `git diff --name-status 35a7597 -- specs/phases/phase-01 specs/phases/phase-36 phase-file-examples` (empty); `grep -c "^\| RSK-.*🔴 Open" specs/risk-register.md` (`0`) | ⬜ PENDING | T37-12, T37-13 | EC-37-E3 |
@@ -84,7 +84,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | A — Governance & Constitution | V37-01, V37-02 | pre-tag | 2 | 0 |
 | B — Tool-Contract & Delegation Fixes (`#38`–`#40`) | V37-03, V37-04 | pre-tag | 2 | 0 |
 | C — Paths, Release, Scoping & Missing `specs/` (`#41`–`#50`) | V37-05, V37-06, V37-07 | pre-tag | 2 | 1 |
-| D — Surgical Installer Uninstall & Tests | V37-08, V37-09 | pre-tag | 1 | 1 |
+| D — Surgical Installer Uninstall & Tests | V37-08, V37-09 | pre-tag | 2 | 0 |
 | E — Governance Sync & Full Validation | V37-10, V37-11, V37-12 | pre-tag | 0 | 3 |
 | F — Release `v1.31.0` & Freeze-in-Place Closeout | V37-13, V37-14, V37-15 | release | 0 | 3 |
-| **Total** | **15** | — | **7** | **8** |
+| **Total** | **15** | — | **8** | **7** |
