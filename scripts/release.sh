@@ -277,10 +277,19 @@ create_gh_release() {
         return
     fi
 
-    GH_HOST="${GH_HOST}" "${gh_cmd[@]}" || {
+    if GH_HOST="${GH_HOST}" gh release view "${TAG}" >/dev/null 2>&1; then
+        log_warn "GitHub release ${TAG} already exists — skipping creation"
+        return
+    fi
+
+    if ! GH_HOST="${GH_HOST}" "${gh_cmd[@]}"; then
+        if GH_HOST="${GH_HOST}" gh release view "${TAG}" >/dev/null 2>&1; then
+            log_warn "GitHub release ${TAG} was created concurrently (e.g. by GitHub Actions) — continuing"
+            return
+        fi
         log_error "gh release create failed"
         exit 4
-    }
+    fi
     log_success "GitHub release ${TAG} created"
 }
 

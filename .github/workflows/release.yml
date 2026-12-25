@@ -30,12 +30,22 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          TAG="${{ github.ref_name }}"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "GitHub release ${TAG} already exists — skipping creation."
+            exit 0
+          fi
+
           if [ -f "release-notes/RELEASE_NOTES.md" ]; then
-            gh release create "${{ github.ref_name }}" \
-              --title "Release ${{ github.ref_name }}" \
-              --notes-file release-notes/RELEASE_NOTES.md
+            create_cmd=(gh release create "${TAG}" --title "Release ${TAG}" --notes-file release-notes/RELEASE_NOTES.md)
           else
-            gh release create "${{ github.ref_name }}" \
-              --title "Release ${{ github.ref_name }}" \
-              --generate-notes
+            create_cmd=(gh release create "${TAG}" --title "Release ${TAG}" --generate-notes)
+          fi
+
+          if ! "${create_cmd[@]}"; then
+            if gh release view "${TAG}" >/dev/null 2>&1; then
+              echo "GitHub release ${TAG} was created concurrently — continuing."
+              exit 0
+            fi
+            exit 1
           fi
