@@ -3,7 +3,7 @@ name: task-merge
 description: Use when the user wants to sync and merge an open task or phase pull request created by sdd-workflower or git-workflows (e.g. "merge the PR", "task-merge", "merge the feature branch", "merge T35-04", "merge phase/35-task-review-qa-shell-ci into develop with --strategy squash"). Runs lightweight pre-merge guardrails (review-status check recommending task-review if unreviewed, halting on BLOCKED or NEEDS CHANGES, and phase-PR completion checks), enforces confirmation gates (C-17 / C-19), then merges into the resolved base branch via rebase, squash, or merge commit. Do not use for read-only PR or diff reviews — route those to task-review.
 metadata:
   author: "Product Excellence Office"
-  version: "1.28.0"
+  version: "1.29.0"
   display_name: Task Merge
   short_description: Runs lightweight pre-merge guardrails and merges an open task or phase PR into the target base branch.
   iconName: merge

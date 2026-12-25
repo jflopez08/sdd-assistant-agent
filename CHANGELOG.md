@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.29.0] - 2026-12-24
+
+### Added
+- **`specs/decisions.md` (`DEC-P35-01`–`DEC-P35-06`)** — accepted ADRs splitting `task-merge` into read-only `task-review` and merge-only `task-merge` with lightweight pre-merge guardrails (`DEC-P35-01`), adding `skills/qa-bash/` and `skills/qa-powershell/` following `qa-{go,python,rust}` conventions (`DEC-P35-02`), adding read-only `qa-runner-bash.md` and `qa-runner-powershell.md` personas (`DEC-P35-03`), aligning default host/repo to `github.com/jflopez08/sdd-workflower-agent` with `scripts/release.sh --dry-run` (`DEC-P35-04`), promoting rules prefix, mode `allowedSubagents:` parity, and `install.ps1` `pwsh` AST checks into CI (`DEC-P35-05`), and publishing `MINOR` release `v1.29.0` (`DEC-P35-06`) (`T35-01`).
+- **Read-only `skills/task-review/` (`SPEC-188`)** — extracted the 5-dimension PR/diff review, deterministic base-branch and Step 1.5 phase inference, phase-PR completion gate audit (`tasks.md`, `validation.md`, zero frozen-phase mutations), and structured verdict (`APPROVED` / `NEEDS CHANGES` / `BLOCKED`) into a standalone subagent-free skill (with migrated `references/review-checklist.md` and `templates/review-report.md`), paired 1:1 with `agent_personas/task-reviewer.md` (`T35-03`).
+- **Bash & PowerShell QA skills (`SPEC-190`, `SPEC-191`)** — added `skills/qa-bash/` (`bash -n`, `shellcheck`, `shfmt`, `bats-core`) and `skills/qa-powershell/` (PowerShell AST parser, `PSScriptAnalyzer`, `Pester` v5, `pwsh` / Windows PowerShell 5.1+) mirroring `qa-{go,python,rust}` with `references/`, `templates/`, `scripts/{run_checks.sh,bootstrap_qa.sh,validate_skill.py}`, `evals/`, and graceful missing-tool reporting (`T35-05`, `T35-06`).
+- **Companion Bash & PowerShell QA personas (`SPEC-190`, `SPEC-191`)** — added strictly read-only `agent_personas/qa-runner-bash.md` and `agent_personas/qa-runner-powershell.md` (`groups: read, execute, skill`) leveraging `qa-bash` and `qa-powershell` with structured JSON `## Output Constraints` (net bundle: **23 skills**, **17 agent personas**, **1 rule file** / **95 rules**) (`T35-07`, `T35-08`).
+- **Promoted CI parity gates (`SPEC-193`)** — added Pass 4 canonical `- (Letter-##)` prefix & zero-trailing-suffix rules check in `scripts/ci-lint.sh`, Check 4 `modes/sdd-workflower.yaml` `allowedSubagents:` + `customInstructions` parity gate in `scripts/ci-validate-personas.sh`, `install.sh` syntax check plus conditional `pwsh` AST syntax check on `install.ps1` in `scripts/ci-test.sh`, unconditional `pwsh` AST syntax check in `.github/workflows/skill-lint.yml`, and expanded `paths:` triggers across `.github/workflows/skill-lint.yml` (`rules/**`, `modes/sdd-workflower.yaml`, `install.sh`, `install.ps1`) and `.github/workflows/agent-persona-lint.yml` (`modes/sdd-workflower.yaml`) (`T35-11`).
+- **`scripts/release.sh` CLI flags (`SPEC-192`)** — added `--dry-run` (retaining `DRY_RUN=true` backward compatibility) and `-h`/`--help` usage flags with order-independent argument parsing (`T35-09`).
+
+### Changed
+- **Merge-only `skills/task-merge/` (`SPEC-189`)** — refactored `skills/task-merge/` to merge-only PR integration (`--strategy rebase|squash|merge`, `--base <branch>`, push, `gh pr merge --delete-branch`, local cleanup) without duplicating the 5-dimension diff review; added lightweight pre-merge guardrails (review-status prompt recommending `task-review`, `BLOCKED` verdict halt, and phase-PR `tasks.md`/`validation.md` gate check) (`T35-04`).
+- **Aligned `agent_personas/task-reviewer.md` (`SPEC-188`)** — re-pointed the strictly read-only PR reviewer persona to `use_skill("task-review")` for clean 1:1 pairing (`T35-03`).
+- **Public GitHub default alignment (`SPEC-192`)** — updated default remote host/repo across `scripts/release.sh` (`GH_HOST=github.com`), `install.sh`, `install.ps1`, `docs/INSTALL.md`, and `README.md` to `https://github.com/jflopez08/sdd-workflower-agent` with optional `GH_TOKEN` guidance while retaining `GH_HOST`, `REPO`, and `GH_TOKEN` overrides for GitHub Enterprise and private forks (`T35-09`, `T35-12`).
+- **`modes/sdd-workflower.yaml` (`SPEC-194`)** — updated for **23 skills**, **17/17** `allowedSubagents:` parity, Bash/PowerShell QA runner wiring (`qa-bash`, `qa-powershell`, `qa-runner-bash`, `qa-runner-powershell`), and Stage 5 `task-review` → gate `C-17` → `task-merge` separation (`T35-10`).
+- **Governance, docs & `AGENTS.md` sync (`SPEC-193`, `SPEC-194`)** — amended `specs/constitution.md` to v1.20 (23 skills, 17 personas, CI parity gates); synchronized `AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`, `README.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `specs/spec-index.md` (`SPEC-188`–`SPEC-194` promoted to `Implemented`; `SPEC-022` updated to 23 managed skills), and `specs/risk-register.md` (`RSK-P35-01`–`RSK-P35-06` mitigated) (`T35-02`, `T35-12`, `T35-14`).
+- **`VERSION` & `skills/*/SKILL.md` (`SPEC-194`)** — bumped `VERSION` to `1.29.0` and synchronized `metadata.version: "1.29.0"` across all 23 `skills/*/SKILL.md` files via `scripts/sync-skill-versions.sh` (`T35-15`).
+
+### Removed
+- **Duplicated review assets in `skills/task-merge/` (`SPEC-188`, `SPEC-189`)** — removed `skills/task-merge/references/review-checklist.md` and `skills/task-merge/templates/review-report.md` (migrated to `skills/task-review/`) (`T35-03`, `T35-04`).
+
+---
+
 ## [v1.28.0] - 2026-12-24
 
 ### Added

@@ -6,7 +6,7 @@ The **sdd-workflower agent for Bob** is a coherent bundle of a custom mode, a se
 
 | Metric | Value |
 |--------|-------|
-| **Current Version** | 1.28.0 |
+| **Current Version** | 1.29.0 |
 | **Status** | Stable |
 | **Skills** | 23 |
 | **Agent Personas** | 17 |

@@ -3,7 +3,7 @@ name: sdd-tasks
 description: Create, populate from a phase plan, update, and validate permanent specs/phases/phase-<NN>/tasks.md files for spec-driven development using the phase-file-examples schema, leveled-BFS topological ordering with cycle detection, and a hard 1000-line ceiling (wc -l <= 1000). Absorbs legacy sdd-populate-tasks workflows while keeping task records, checkboxes, and dependencies strictly accurate. Use whenever populating tasks from specs/phases/phase-<NN>/plan.md, creating or updating a phase task list, reordering tasks by dependency tier, checking for dependency cycles, marking a task complete with a Task record, validating tasks.md, or handling an oversized task file.
 metadata:
   author: "Product Excellence Office"
-  version: "1.28.0"
+  version: "1.29.0"
   display_name: SDD Tasks
   short_description: Owns permanent specs/phases/phase-<NN>/tasks.md files with topological ordering, cycle detection, task records, and a hard 1,000-line ceiling.
   iconName: task-add

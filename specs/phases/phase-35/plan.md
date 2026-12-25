@@ -154,8 +154,8 @@
 - [x] **EC-35-D4:** `AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `README.md`, and `specs/spec-index.md` synchronized (`23` skills, `17` personas, `https://github.com/jflopez08/sdd-workflower-agent` install instructions).
 - [x] **EC-35-E1:** Full CI suite (`ci-test.sh all`, `ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`) exits 0 (`23/23` skills, `17/17` personas, rules & mode parity PASS); `install.sh --dry-run` (`23/17/1`) and `./scripts/release.sh --dry-run 1.29.0` verified.
 - [x] **EC-35-E2:** `specs/phases/phase-35/plan.md` and `tasks.md` are both `<= 1000` lines; `specs/phases/phase-01`–`phase-34` and `phase-file-examples/` unmodified; zero open `🔴` risks.
-- [ ] **EC-35-F1:** `VERSION` is `1.29.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.29.0"`.
-- [ ] **EC-35-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh` and `CHANGELOG.md` contains `[v1.29.0]`.
+- [x] **EC-35-F1:** `VERSION` is `1.29.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.29.0"`.
+- [x] **EC-35-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh` and `CHANGELOG.md` contains `[v1.29.0]`.
 - [ ] **EC-35-F3:** Release PR passes all GitHub Actions checks (including `pwsh` AST syntax check on `install.ps1`), tag `v1.29.0` and GitHub release published, and Phase 35 artifacts frozen in place with 7-section `specs/phases/phase-35/notes.md`.
 
 ### Maintainer Decisions Resolved (Planning)
