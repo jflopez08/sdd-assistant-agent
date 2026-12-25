@@ -61,7 +61,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T37-09 | Implement surgical `-Uninstall` (`-u` alias) in `install.ps1` with full parity to `install.sh` | D | — | T37-01 | [x] |
 | T37-10 | Add & execute automated uninstall integration test suite (`scripts/tests/test_install_uninstall.sh`) and wire into `scripts/ci-test.sh` | D | — | T37-08, T37-09 | [x] |
 | T37-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` | E | — | T37-02, T37-05, T37-06, T37-07, T37-10 | [x] |
-| T37-12 | Run full CI suite, uninstall smoke tests, GitHub issue closure audit (`#38`–`#50`), line-limit & frozen-history audits | E | `#38`–`#50` (audit) | T37-11 | [ ] |
+| T37-12 | Run full CI suite, uninstall smoke tests, GitHub issue closure audit (`#38`–`#50`), line-limit & frozen-history audits | E | `#38`–`#50` (audit) | T37-11 | [x] |
 | T37-13 | Record pre-tag gates `V37-01`–`V37-12`, mitigate `RSK-P37-*`, bump `VERSION` → `1.31.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T37-12 | [ ] |
 | T37-14 | Merge release PR, publish tag `v1.31.0` & GitHub release, close `V37-13`–`V37-15`, freeze Phase 37 in place & write 7-section `notes.md` | F | — | T37-13 | [ ] |
 
@@ -510,7 +510,7 @@ Expected: exit 0 on all grep checks; `7` `Implemented` rows for `SPEC-203`–`SP
 
 ### T37-12 — Full CI Suite, Issue-Closure Audit, Line-Limit & Frozen-History Audits
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Verify the entire repository passes every CI check, all 13 GitHub issues (`#38`–`#50`) are closed citing resolving commit SHAs, line ceilings are respected, and frozen history is untouched.
 
@@ -539,6 +539,8 @@ gh issue list --state open --json number --jq '[.[] | select(.number >= 38 and .
 Expected: all CI scripts exit 0; both line counts `<= 1000`; frozen diff empty; open count for `#38`–`#50` is `0`.
 
 **Gate:** `V37-11`, `V37-12` (`EC-37-E2`, `EC-37-E3`)
+
+**Task record:** 2026-12-25 — `ci-test.sh all` (`23/23` skills, `13/13` `gh-cli-workflows`, `54/54` uninstall tests, `17/17` personas, `19` `allowedSubagents`, `21/21` `validate_agent.py`, `16/16` shell syntax), `ci-lint.sh` (`23/23`, `12/12` phase specs, `95` rules), `ci-validate.sh`, and `ci-validate-personas.sh` exit `0`; `plan.md` `200L` / `tasks.md` `612L`; empty frozen diff vs `35a7597`; `#38`–`#50` `13` closed / `0` open / `0` `in-progress`.
 
 ---
 
