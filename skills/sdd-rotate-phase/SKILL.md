@@ -269,7 +269,7 @@ Do **not** trim completed sections out of root `specs/plan.md`.
      - `full`: both sets of paths above.
    - Commit with `chore(sdd): freeze phase-<NN> in place and write notes` (or
      `chore(sdd): post-merge closeout for phase-<NN>` for `--stage post-merge`).
-   - If releasing a tag, coordinate with `release-publish` and `github-cli` (never tag before
+   - If releasing a tag, coordinate with `release-publish` and `gh-cli-workflows` (never tag before
      gates pass). For branch/PR strategy, consult `git-workflows`.
    - Never force-push.
 
@@ -299,7 +299,7 @@ Next steps:
 | Aspect | Description |
 |--------|-------------|
 | Produces | `phase-branch`: in-place frozen `specs/phases/phase-<NN>/{plan,tasks,validation}.md` + 7-section `notes.md` (zero root edits). `post-merge`: updated living docs (`specs/plan.md`, `specs/phases/README.md`, `CHANGELOG.md`, optional `spec-index.md`/`risk-register.md`) + optional `phase-<NN+1>/` scaffold. `full`: both in one pass. |
-| Next skill | After `phase-branch`: `task-merge` / `git-workflows` PR merge, then `sdd-rotate-phase --stage post-merge`. After `post-merge` / `full`: `sdd-plan` → `sdd-tasks` → `sdd-validation` (and `sdd-status` to verify); `release-publish` / `github-cli` when a release tag is involved |
+| Next skill | After `phase-branch`: `task-merge` / `git-workflows` PR merge, then `sdd-rotate-phase --stage post-merge`. After `post-merge` / `full`: `sdd-plan` → `sdd-tasks` → `sdd-validation` (and `sdd-status` to verify); `release-publish` / `gh-cli-workflows` when a release tag is involved |
 | Hand-off condition | Selected `--stage` outputs match the Closeout Modes table, 7-section `notes.md` is complete with verified date, and zero stale root stubs were created |
 
 ---

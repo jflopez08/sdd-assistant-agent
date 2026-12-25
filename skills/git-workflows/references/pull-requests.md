@@ -149,7 +149,7 @@ EOF
 ```
 
 > **Extended PR operations** (reviewers, labels, milestones, CI checks): see the
-> [`github-cli`](../../github-cli/SKILL.md) skill.
+> [`gh-cli-workflows`](../../gh-cli-workflows/SKILL.md) skill.
 
 ---
 

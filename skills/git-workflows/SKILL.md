@@ -22,7 +22,7 @@ branching, syncing, worktrees, and conflict recovery with safe, reversible defau
 `rules/sdd-rules.md`.
 
 > **Remote GitHub API / CI / Release operations:** For PR review threads, labels, Actions status,
-> or GitHub Releases beyond PR creation, use `github-cli`. For merging PRs, hand off to `task-merge`.
+> or GitHub Releases beyond PR creation, use `gh-cli-workflows`. For merging PRs, hand off to `task-merge`.
 
 ## Workflow Selection
 

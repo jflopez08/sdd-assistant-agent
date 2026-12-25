@@ -79,7 +79,7 @@ Normal response:
 |-------|---------------|
 | task-verify | Run full task verification across toolchains after implementation |
 | git-workflows | Conventional commit conventions for test and lint-fix commits |
-| github-cli | Check CI status for shell QA pipelines after pushing |
+| gh-cli-workflows | Check CI status for shell QA pipelines after pushing |
 
 ## See also
 

@@ -61,7 +61,7 @@ conflict resolution, and repository maintenance.
 | Skill | When to invoke |
 |-------|----------------|
 | `task-merge` | Verify, merge (with `--base` / `--strategy`), and clean up after a PR is opened |
-| `github-cli` | Extended GitHub CLI operations (labels, reviewers, Actions CI, GitHub Releases) |
+| `gh-cli-workflows` | Extended GitHub CLI operations (labels, reviewers, Actions CI, GitHub Releases) |
 | `release-prepare` | Version bump commit and release-notes preparation |
 | `release-publish` | Tag creation and release publishing |
 

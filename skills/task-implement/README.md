@@ -64,7 +64,7 @@ Normal response:
 | Skill | When to invoke |
 |-------|---------------|
 | git-workflows | Branch management, stash/rebase, merge-conflict resolution |
-| github-cli | PR creation and GitHub operations |
+| gh-cli-workflows | PR creation and GitHub operations |
 | qa-go | Go project test suite, vet, and lint |
 | qa-rust | Rust project test suite, Clippy, and fmt check |
 | qa-python | Python project test suite, type-check, and lint |

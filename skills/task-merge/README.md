@@ -97,7 +97,7 @@ Normal response:
 |-------|-----------------|
 | `task-review` | Read-only 5-dimension PR/diff review and phase-PR audit — run before `task-merge` |
 | `git-workflows` | Upstream task/phase commits and PRs, rebase, conflict resolution, `force-with-lease` patterns |
-| `github-cli` | `gh pr merge`, PR surface, state confirmation |
+| `gh-cli-workflows` | `gh pr merge`, PR surface, state confirmation |
 | `sdd-rotate-phase` | Stage 2 post-merge closeout (`--stage post-merge`) after a phase-branch PR merges |
 | `release-prepare` | Draft release notes when this merge closes a workstream |
 | `release-publish` | Tag and publish after `release-prepare` is complete |

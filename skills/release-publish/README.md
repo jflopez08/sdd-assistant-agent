@@ -71,7 +71,7 @@ Normal response:
 |-------|---------------|
 | release-prepare | Prerequisite — must produce `release-notes/RELEASE_NOTES.md` first |
 | git-workflows | Tag naming conventions and commit message format |
-| github-cli | Release creation and asset upload when `build-release.sh` is unavailable |
+| gh-cli-workflows | Release creation and asset upload when `build-release.sh` is unavailable |
 | sdd-rotate-phase | When this publish concludes an SDD phase boundary |
 
 ## See also

@@ -67,7 +67,7 @@ The project toolchain is detected from root files:
 | qa-rust | Rust test runners and Clippy | Step 4 — project has `Cargo.toml` |
 | qa-python | Python test runners and linting | Step 4 — project has `pyproject.toml` / `setup.py` |
 | git-workflows | Branch hygiene before committing | Post Step 5 — pre-commit hygiene needed |
-| github-cli | PR creation and CI status | Post Step 5 — `create_pull_request` unavailable |
+| gh-cli-workflows | PR creation and CI status | Post Step 5 — `create_pull_request` unavailable |
 | release-prepare | Next-version decision and release notes | Post Step 5 — last task in a release milestone |
 | release-publish | Tag creation and GitHub release publication | Post Step 5 — after `release-prepare` approved |
 

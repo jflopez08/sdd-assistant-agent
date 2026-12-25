@@ -83,7 +83,7 @@ never at the project root. Do **not** create root `specs/tasks.md` or `specs/val
 | `release-prepare` | Draft `RELEASE_NOTES.md` when the phase carries a version tag |
 | `release-publish` | Tag and publish when the phase boundary is also a release |
 | `git-workflows` | Branch and commit conventions at phase boundaries |
-| `github-cli` | Open a phase-completion PR or publish a GitHub Release |
+| `gh-cli-workflows` | Open a phase-completion PR or publish a GitHub Release |
 
 ## See also
 
