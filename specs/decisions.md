@@ -5307,7 +5307,7 @@ Establish a single canonical definition for each cross-cutting policy, replacing
 - [x] Decision recorded in `specs/decisions.md` incl. `#55` residual ADR (T38-01)
 - [x] `specs/constitution.md` §2.6 (v1.23) and `specs/requirements.md` updated with 4-state `D-25` Step 4 (T38-02)
 - [x] `rules/sdd-rules.md` `D-25` Step 4 updated to canonical 4-state model + 4 standalone/read-only exceptions (T38-03)
-- [ ] `modes/sdd-assistant.yaml` consolidated to single `SUBAGENT DELEGATION` & `NORMATIVE RULES` definitions + 1-line `D-25 Step 4` pointer (T38-04)
+- [x] `modes/sdd-assistant.yaml` consolidated to single `SUBAGENT DELEGATION` & `NORMATIVE RULES` definitions + 1-line `D-25 Step 4` pointer (T38-04)
 - [ ] DRYness audit and `#55`, `#56`, `#58`, `#65`, `#66` closure verified with full CI green (T38-11)
 
 ---
@@ -5352,7 +5352,7 @@ Three drift defects affected skill invocation and rule accuracy:
 
 - [x] Decision recorded in `specs/decisions.md` (T38-01)
 - [x] `rules/sdd-rules.md` `C-14` reworded removing `create_pull_request` (T38-03)
-- [ ] `modes/sdd-assistant.yaml` updated with inline 23-skill tags, count-free `D-25`, and `C-14` summary (T38-04)
+- [x] `modes/sdd-assistant.yaml` updated with inline 23-skill tags, count-free `D-25`, and `C-14` summary (T38-04)
 - [ ] `skills/git-workflows/SKILL.md` and affected SDD/task skills updated with count-free `D-25` and `C-14` (T38-08)
 - [ ] Issues `#57`, `#64`, and `#70` verified closed citing resolving commit SHAs (T38-11)
 
@@ -5487,7 +5487,7 @@ Adopt a binding **post-install portability invariant** across all 4 installed as
 - [x] Decision recorded in `specs/decisions.md` (T38-01)
 - [x] `specs/constitution.md` §2.5 & §7.6 (v1.23) and `specs/requirements.md` codify the portability invariant (T38-02)
 - [x] Portability Correction #2 applied to `rules/sdd-rules.md` (T38-03)
-- [ ] Portability Correction #1 applied to `modes/sdd-assistant.yaml` (T38-04)
+- [x] Portability Correction #1 applied to `modes/sdd-assistant.yaml` (T38-04)
 - [ ] Portability Correction #3 applied to `agent_personas/*.md` (T38-07)
 - [ ] Portability Correction #4 applied to `skills/*/SKILL.md` (T38-08)
 - [ ] `scripts/ci-lint.sh` Pass 5 implemented and green across all 4 asset classes (T38-09)

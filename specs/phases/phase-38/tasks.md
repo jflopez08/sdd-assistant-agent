@@ -54,7 +54,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T38-01 | Record `DEC-P38-01`–`DEC-P38-06` (incl. `#55` residual ADR), `RSK-P38-01`–`RSK-P38-05`, `SPEC-210`–`SPEC-216`, verify `specs/plan.md`, `in-progress` label & `#55`–`#70` baseline | A | `#55`* | — | [x] |
 | T38-02 | Amend `specs/constitution.md` (v1.22 → v1.23) and update `specs/requirements.md` (portability invariant, 4-state `D-25`, closeout branch, universal line cap) | A | — | T38-01 | [x] |
 | T38-03 | Update `rules/sdd-rules.md` (`95` rules preserved): `C-14`, `S-25`/`D-23`, `D-24` (Option 1), `D-25` Step 4 (4-state) + Portability Correction #2 | B | `#58`*, `#59`*, `#60`*, `#61`*, `#63`*, `#64`* | T38-02 | [x] |
-| T38-04 | Consolidate `modes/sdd-assistant.yaml` DRYly: `SUBAGENT DELEGATION`, `NORMATIVE RULES`, count-free `D-25`, `C-14` summary, `D-25 Step 4` pointer, inline-tagged 23-skill `AVAILABLE SKILLS` + Portability Correction #1 | C | `#55`, `#56`, `#57`*, `#58`, `#64`*, `#65`, `#66`, `#70` | T38-03 | [ ] |
+| T38-04 | Consolidate `modes/sdd-assistant.yaml` DRYly: `SUBAGENT DELEGATION`, `NORMATIVE RULES`, count-free `D-25`, `C-14` summary, `D-25 Step 4` pointer, inline-tagged 23-skill `AVAILABLE SKILLS` + Portability Correction #1 | C | `#55`, `#56`, `#57`*, `#58`, `#64`*, `#65`, `#66`, `#70` | T38-03 | [x] |
 | T38-05 | Reorder Task Execution Stages 3–4 & Example 3 in `modes/sdd-assistant.yaml` (`git-workflows-runner` + `commit_message` before Gate 1; Gate 1 → Gate 5 → conditional Gate 2 on `--no-pr`; re-open on failure) | C | `#62`, `#67`*, `#69` | T38-04 | [ ] |
 | T38-06 | Add compact Shared Stage 0 + 1-line landing pointers (`#60`), `chore/phase-<NN>-closeout` post-merge (`#59`*), and repo-agnostic Two-Phase Release Pipeline (`#61`*) in `modes/sdd-assistant.yaml` | C | `#59`*, `#60`, `#61`* | T38-05 | [ ] |
 | T38-07 | Update `agent_personas/` (`git-workflows-runner`, `task-implementer`, `release-preflight-checker`, `sdd-snapshot-agent`, `sdd-phase-planner`, `sdd-spec-validator`) + Portability Correction #3 | D | `#59`*, `#61`, `#67`, `#68` | T38-03 | [ ] |
@@ -211,7 +211,7 @@ Expected: exit `0` on all checks.
 
 ### T38-04 — DRY Consolidation, Rule Loading, Preconditions, `AVAILABLE SKILLS` & Portability #1 in `modes/sdd-assistant.yaml`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Eliminate duplicated delegation, rule-loading, and precondition prose in `modes/sdd-assistant.yaml`, classify all 23 skills inline under `AVAILABLE SKILLS`, and remove repo-only constitution section numbers.
 
@@ -250,6 +250,8 @@ grep -q 'https://github.com/jflopez08/sdd-assistant-agent' modes/sdd-assistant.y
 Expected: exit `0` on all checks.
 
 **Gate:** `V38-04` (`EC-38-C1`)
+
+**Task record:** Completed 2026-12-25 (`modes/sdd-assistant.yaml` -19 lines / 711L; single `SUBAGENT DELEGATION` & `NORMATIVE RULES` definitions with GitHub URL + install commands; 23 inline-tagged skills; count-free `D-25`, `C-14` summary, 1-line `D-25 Step 4` pointer; zero `3-step`/`§2.6`/`§7.5`/`§7.6` leaks; `ci-validate-personas.sh` PASS 17/17 + 19 `allowedSubagents`).
 
 ---
 
