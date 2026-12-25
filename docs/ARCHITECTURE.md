@@ -504,6 +504,51 @@ rules pointing to `.bob/rules-sdd-assistant/sdd-rules.md` workspace-first or glo
 `~/.bob/rules-sdd-assistant/sdd-rules.md`) and how skills compose inline (skills never
 delegate to subagents per `DEC-P31-01`; personas invoke skills via `use_skill`):
 
+### System Architecture
+
+```mermaid
+---
+config:
+  themeVariables:
+    fontFamily: "Arial, sans-serif"
+  flowchart:
+    htmlLabels: false
+    padding: 20
+---
+flowchart TD
+    User(["User Prompt / Slash Command"]):::trigger --> Mode
+
+    Mode["sdd-assistant Mode (Parent)<br/>modes/sdd-assistant.yaml<br/>Critical orchestrator rules inline"]:::parent
+
+    Mode -- "loads 95 rules" --> Rules["Consolidated Rules<br/>sdd-rules.md (C-00..C-20, S, T, D)<br/>.bob/ workspace-first → ~/.bob/ fallback"]:::asset
+
+    Mode -- "spawn_subagent (C-20)<br/>allowedSubagents (17/17)" --> Personas
+
+    subgraph Personas["17 Custom Agent Personas (.bob/agents/ → ~/.bob/agents/)"]
+        direction LR
+        P1["SDD + Planning<br/>spec-author, phase-planner,<br/>spec-validator, snapshot"]:::subagent
+        P2["Task + QA<br/>implementer, verifier,<br/>reviewer, qa-runner-*"]:::subagent
+        P3["Git + Release<br/>git/gh-workflows-runner,<br/>preflight, changelog, qa"]:::subagent
+    end
+
+    Mode --> Gate{{"⏸ Human Confirmation Gates<br/>ask_followup_question"}}:::gate
+    Gate -- "approved mutations" --> MutSkills["Mutating Skills (Parent)<br/>git-workflows, gh-cli-workflows,<br/>task-merge, release-prepare/publish"]:::parent
+
+    Personas -- "use_skill (no recursive delegation)" --> Skills["23 Subagent-Free Skills<br/>DEC-P31-01 · .bob/skills/ → ~/.bob/skills/"]:::asset
+
+    Skills <--> Specs[("specs/ Living Docs +<br/>specs/phases/phase-NN/")]:::storage
+    MutSkills <--> Specs
+
+    style Personas fill:none,stroke:#7c3aed,stroke-width:1.5px,stroke-dasharray:5 5
+
+    classDef trigger fill:#f1f5f9,stroke:#475569,color:#0f172a
+    classDef parent fill:#e8f1fb,stroke:#2563eb,color:#0f172a
+    classDef subagent fill:#f3e8ff,stroke:#7c3aed,color:#1e1b4b
+    classDef gate fill:#fef3c7,stroke:#d97706,color:#451a03
+    classDef asset fill:#ecfdf5,stroke:#059669,color:#064e3b
+    classDef storage fill:#f8fafc,stroke:#64748b,color:#0f172a
+```
+
 | Orchestrator / Skill | Calls / Uses | When |
 |---|---|---|
 | `sdd-assistant` mode | `allowedSubagents:` (17 personas via `spawn_subagent`) | Mandatory per-workflow delegation across Code Review (`task-reviewer` via `task-review` + applicable `qa-runner-*` per `D-22`), SDD Setup/Planning, Task Execution, Release Preflight/QA, and Phase Cadence/Rotation |
