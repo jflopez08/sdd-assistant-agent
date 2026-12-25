@@ -2,7 +2,7 @@
 
 **Phase:** 37 — `sdd-assistant` Issue Remediation (`#38`–`#50`), Built-In Subagent Support & Surgical Installer Uninstall
 
-**Status:** 🔵 Active — 4 of 15 gates passed (8 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 5 of 15 gates passed (7 pre-tag pending, 3 release pending)
 
 ---
 
@@ -48,7 +48,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V37-01 | `DEC-P37-01`–`DEC-P37-06`, `RSK-P37-01`–`RSK-P37-05`, and `SPEC-203`–`SPEC-209` recorded with zero historical deletions; `specs/plan.md` updated; `in-progress` label & `#38` AC verified | `grep -c "^## DEC-P37-" specs/decisions.md` (`6`); `grep -c "^\| RSK-P37-" specs/risk-register.md` (`5`); `grep -cE "^\| SPEC-20[3-9] " specs/spec-index.md` (`7`); `gh label list \| grep -q "in-progress"` | ✅ PASS (2026-12-25) | T37-01 | EC-37-A1 |
 | V37-02 | `specs/constitution.md` amended to v1.22 and `specs/requirements.md` updated (`--uninstall`, built-in `explore`/`general`, conditional Skills-Repository Rules, `D-25` Step 4) | `grep -q "1.22" specs/constitution.md && grep -q -- "--uninstall" specs/constitution.md specs/requirements.md && grep -q "Skills-Repository Rules" specs/constitution.md` | ✅ PASS (2026-12-25) | T37-02 | EC-37-A2 |
 | V37-03 | Issues `#38` & `#39` resolved: built-in `explore`/`general` in `allowedSubagents` (`19` total), zero `name: "general"` in named-persona calls or `C-20`/`T-07`, delegation precedence explicit, `ci-validate-personas.sh` Check 4 passes | `! grep -n 'name: "general"' modes/sdd-assistant.yaml rules/sdd-rules.md && grep -qE '^      - explore$' modes/sdd-assistant.yaml && grep -qE '^      - general$' modes/sdd-assistant.yaml && ./scripts/ci-validate-personas.sh` | ✅ PASS (2026-12-25) | T37-03 | EC-37-B1 |
-| V37-04 | Issue `#40` resolved: zero `use_skill` `skill:`/`input:` object calls in `modes/sdd-assistant.yaml`; all parameters expressed in prose alongside `skill_name` | `! grep -nE 'use_skill:.*(skill:\|input:)' modes/sdd-assistant.yaml && grep -q 'skill_name:' modes/sdd-assistant.yaml` | ⬜ PENDING | T37-04 | EC-37-B2 |
+| V37-04 | Issue `#40` resolved: zero `use_skill` `skill:`/`input:` object calls in `modes/sdd-assistant.yaml`; all parameters expressed in prose alongside `skill_name` | `! grep -nE 'use_skill:.*(skill:\|input:)' modes/sdd-assistant.yaml && grep -q 'skill_name:' modes/sdd-assistant.yaml` | ✅ PASS (2026-12-25) | T37-04 | EC-37-B2 |
 | V37-05 | Issues `#41`, `#43`, `#44`, `#47`, `#49` (and mode parts of `#42`, `#46`, `#50`) resolved in `modes/sdd-assistant.yaml` | `! grep -n 'rules/sdd-rules.md' modes/sdd-assistant.yaml && ! grep -n 'mode.*audit' modes/sdd-assistant.yaml && ! grep -n 'clean on \`main\`' modes/sdd-assistant.yaml && grep -q 'AVAILABLE SKILLS' modes/sdd-assistant.yaml && ./scripts/ci-validate-personas.sh` | ⬜ PENDING | T37-05 | EC-37-C1 |
 | V37-06 | Issues `#42` & `#46` resolved in `skills/task-review/`, `agent_personas/task-reviewer.md`, and `agent_personas/release-preflight-checker.md` | `! grep -rn 'rules/sdd-rules.md' skills/task-review/ agent_personas/task-reviewer.md && grep -q 'base_branch' agent_personas/release-preflight-checker.md && ./scripts/validate-skill.sh skills/task-review && ./scripts/ci-validate-personas.sh` | ⬜ PENDING | T37-06 | EC-37-C2 |
 | V37-07 | Issues `#45`, `#48`, `#50` (and rules parts of `#42`, `#46`) resolved in `rules/sdd-rules.md` (`95` rules intact, conditional 5th section, zero undefined refs, `D-15` `none (<reason>)`, `D-22` `<base-branch>`, `D-25` Step 4) | `test "$(grep -cE '^- \([CSTD]-[0-9]{2}\) ' rules/sdd-rules.md)" -eq 95 && grep -q '^## Skills-Repository Rules' rules/sdd-rules.md && ! grep -qE 'Gate V-03\|Workstream A\|Workstream B\|§3\.1' rules/sdd-rules.md && ./scripts/ci-lint.sh` | ⬜ PENDING | T37-07 | EC-37-C3 |
@@ -82,9 +82,9 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | Workstream | Gates | Stage | ✅ PASS | ⬜ PENDING |
 |------------|-------|-------|---------|-----------|
 | A — Governance & Constitution | V37-01, V37-02 | pre-tag | 2 | 0 |
-| B — Tool-Contract & Delegation Fixes (`#38`–`#40`) | V37-03, V37-04 | pre-tag | 1 | 1 |
+| B — Tool-Contract & Delegation Fixes (`#38`–`#40`) | V37-03, V37-04 | pre-tag | 2 | 0 |
 | C — Paths, Release, Scoping & Missing `specs/` (`#41`–`#50`) | V37-05, V37-06, V37-07 | pre-tag | 0 | 3 |
 | D — Surgical Installer Uninstall & Tests | V37-08, V37-09 | pre-tag | 1 | 1 |
 | E — Governance Sync & Full Validation | V37-10, V37-11, V37-12 | pre-tag | 0 | 3 |
 | F — Release `v1.31.0` & Freeze-in-Place Closeout | V37-13, V37-14, V37-15 | release | 0 | 3 |
-| **Total** | **15** | — | **4** | **11** |
+| **Total** | **15** | — | **5** | **10** |

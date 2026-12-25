@@ -53,7 +53,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T37-01 | Record `DEC-P37-01`–`DEC-P37-06`, `RSK-P37-01`–`RSK-P37-05`, `SPEC-203`–`SPEC-209`, register Phase 37 in `specs/plan.md`, and verify `in-progress` label & `#38` AC | A | `#38` (prep) | — | [x] |
 | T37-02 | Amend `specs/constitution.md` (v1.21 → v1.22) and update `specs/requirements.md` | A | — | T37-01 | [x] |
 | T37-03 | Resolve `#38` & `#39`: add built-in `explore`/`general` to `allowedSubagents`, switch named stages & `C-20`/`T-07` to `name: "<persona>"`, add precedence, update `ci-validate-personas.sh` Check 4 | B | `#38`, `#39` | T37-01 | [x] |
-| T37-04 | Resolve `#40`: replace `use_skill` `skill:`/`input:` objects with `skill_name` + prose parameters in `modes/sdd-assistant.yaml` | B | `#40` | T37-03 | [ ] |
+| T37-04 | Resolve `#40`: replace `use_skill` `skill:`/`input:` objects with `skill_name` + prose parameters in `modes/sdd-assistant.yaml` | B | `#40` | T37-03 | [x] |
 | T37-05 | Resolve `#41`, `#43`, `#44`, `#47`, `#49` (and mode parts of `#42`, `#46`, `#50`) in `modes/sdd-assistant.yaml` | C | `#41`, `#42`*, `#43`, `#44`, `#46`*, `#47`, `#49`, `#50`* | T37-04 | [ ] |
 | T37-06 | Resolve `#42` & `#46` in `skills/task-review/`, `agent_personas/task-reviewer.md`, and `agent_personas/release-preflight-checker.md` | C | `#42`*, `#46`* | T37-02 | [ ] |
 | T37-07 | Resolve `#45`, `#48`, `#50` (and rules parts of `#42`, `#46`) in `rules/sdd-rules.md` (`95` rules preserved, conditional 5th section) | C | `#42`, `#45`, `#46`, `#48`, `#50` | T37-02, T37-03 | [ ] |
@@ -210,7 +210,7 @@ Expected: exit 0 on all checks; `ci-validate-personas.sh` reports `Mode-parity: 
 
 ### T37-04 — Resolve `#40`: Fix `use_skill` Invocations in `modes/sdd-assistant.yaml`
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Replace unsupported `use_skill: { skill: ..., input: ... }` examples with valid `use_skill` calls using `skill_name` and conversational prose for parameters.
 
@@ -234,6 +234,8 @@ grep -q 'skill_name:' modes/sdd-assistant.yaml
 Expected: exit 0 on all checks; zero `skill:` / `input:` object examples remain.
 
 **Gate:** `V37-04` (`EC-37-B2`)
+
+**Task record:** 2026-12-25 — Converted all `use_skill` object examples across Task Execution, Release Pipeline, Phase Cadence, and Flow Examples 3 & 4 to `use_skill(skill_name: "<skill>")` with prose parameters and added Step 5 parameter-passing note; zero `skill:`/`input:` matches, YAML OK, `ci-validate-personas.sh` exit `0`.
 
 ---
 

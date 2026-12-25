@@ -237,7 +237,10 @@ customModes:
          (`Act as the <agent_persona_name> agent persona.`); inline execution is only the
          reported failure fallback. Built-in `explore` and `general` agents are listed in
          `allowedSubagents` for ad-hoc/non-persona exploration or general delegation only. For
-         parent-mode skill stages, invoke `use_skill` with supported arguments only.
+         parent-mode skill stages, invoke `use_skill(skill_name: "<skill>")` — `use_skill`
+         accepts only `skill_name`, so convey skill parameters (such as task ID, base branch,
+         strategy, version, `--no-pr`, or `--sync`) in conversation after activation, not as
+         tool arguments.
       6. **Present Results & Capture Knowledge** — Report verified outcomes, links, evidence,
          and next actions per `D-15`; recommend updating specs, skills, or docs when gaps appear.
 
@@ -422,13 +425,13 @@ customModes:
           `spawn_subagent(description: "Act as the git-workflows-runner agent persona. Run pre-commit, branch/worktree, and Conventional Commit lint checks for task <TASK-ID>.", name: "git-workflows-runner")`
           `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check open PRs and GitHub Actions readiness before opening PR for task <TASK-ID>.", name: "gh-workflows-runner")`
         - After explicit user approval at Gates 1, 2, and 5 (`C-15`, `C-16`, `C-19`), execute the mutating commit/push/PR in parent mode via `use_skill`:
-          `use_skill: { skill: "git-workflows", input: { "task_id": "<TASK-ID>", "message": "<approved-message>" } }`
-          *(Pass `"no_pr": true` on intermediate phase-branch commits; specify `"base": "<base-branch>"` when opening a PR.)*
+          `use_skill(skill_name: "git-workflows")` — then provide `<TASK-ID>` and `<approved-message>` in conversation.
+          *(Request `--no-pr` on intermediate phase-branch commits; specify `--base <base-branch>` when opening a PR.)*
       - **Stage 5 (Pre-Merge Review — `task-reviewer` via `task-review`; Merge — parent mode, optional/requested):**
         - Delegate independent read-only 5-dimension PR/diff review via `task-review` before merge:
           `spawn_subagent(description: "Act as the task-reviewer agent persona. Perform read-only 5-dimension pre-merge review via task-review for task <TASK-ID> / PR #<PR> against <base-branch>.", name: "task-reviewer")`
         - Present findings and merge strategy at Confirmation Gate 3 (`C-17`); only after explicit approval, run merge-only execution (with lightweight pre-merge guardrails) in parent mode:
-          `use_skill: { skill: "task-merge", input: { "task_id": "<TASK-ID>", "base": "<base-branch>", "strategy": "rebase|squash|merge" } }`
+          `use_skill(skill_name: "task-merge")` — then specify `<TASK-ID>`, `--base <base-branch>`, and `--strategy rebase|squash|merge` in conversation.
       - **Error Recovery:**
         - If dependency unmet: abort immediately naming the incomplete prerequisite task ID.
         - If `task-verifier` or `qa-runner-*` fails: return to `task-implementer` to fix and re-verify before any confirmation gate (`C-13`).
@@ -450,8 +453,8 @@ customModes:
       **Required Subagents:** `release-preflight-checker`, `release-changelog-validator`, and `gh-workflows-runner` (Stage 1); `release-qa-reviewer` (Stage 3 post-publish QA). Confirmation gates and mutating tagging/publishing remain in parent mode.
 
       - **Stage 1 (Release Preparation & Parallel Preflight Audit — parent + `release-preflight-checker`, `release-changelog-validator`, `gh-workflows-runner`):**
-        - Analyze commit history and draft version/release notes in parent mode:
-          `use_skill: { skill: "release-prepare", input: { "mode": "audit" } }`
+        - Analyze commit history, propose the next version, and draft release notes in parent mode:
+          `use_skill(skill_name: "release-prepare")`
         - Spawn all three read-only preflight/audit personas in parallel in the same turn:
           `spawn_subagent(description: "Act as the release-preflight-checker agent persona. Run clean-tree, tag-check, and language-agnostic test-suite preflight checks for v<X.Y.Z>.", name: "release-preflight-checker")`
           `spawn_subagent(description: "Act as the release-changelog-validator agent persona. Validate release-notes/RELEASE_NOTES.md and CHANGELOG.md formatting for v<X.Y.Z>.", name: "release-changelog-validator")`
@@ -459,8 +462,8 @@ customModes:
       - **Stage 2 (Confirmation Gate — parent mode):**
         - Present preflight results, proposed version, release notes summary, and scripts at mandatory Confirmation Gate 4 (`C-18`) via `ask_followup_question`.
       - **Stage 3 (Release Publishing — parent mode; Post-Publish QA — `release-qa-reviewer`):**
-        - After explicit user approval, execute mutating tagging and publishing in parent mode:
-          `use_skill: { skill: "release-publish", input: { "version": "<version>", "confirmed": true } }`
+        - After explicit user approval at Gate 4 (`C-18`), execute mutating tagging and publishing in parent mode:
+          `use_skill(skill_name: "release-publish")` — then provide target version `<version>` and note explicit Gate 4 confirmation in conversation.
         - Immediately after publish, delegate post-publish QA verification:
           `spawn_subagent(description: "Act as the release-qa-reviewer agent persona. Verify tag v<X.Y.Z> reachability, GitHub release visibility, CHANGELOG head entry, and install script references.", name: "release-qa-reviewer")`
       - **Error Recovery:**
@@ -485,7 +488,7 @@ customModes:
         - Delegate read-only cross-document audit (`scope: "full"`) or fast per-task/workstream breakdown (`scope: "status-only"`):
           `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" (or \"status-only\") audit for phase <NN> and report task completion breakdown and gate readiness.", name: "sdd-spec-validator")`
         - Only if the user explicitly requests a mid-phase checkpoint commit, invoke opt-in gated sync in parent mode behind Confirmation Gate 1 (`C-15`):
-          `use_skill: { skill: "sdd-status", input: { "sync": true, "message": "<commit-msg>" } }`
+          `use_skill(skill_name: "sdd-status")` — then request `--sync` and provide the approved commit message `<commit-msg>` in conversation.
       - **Stage 2 (Freeze-in-Place Rotation — `sdd-snapshot-agent`):**
         - When all tasks in `specs/phases/phase-<NN>/tasks.md` are `[x]` and all gates pass (`D-07`), delegate phase closeout exclusively to `sdd-snapshot-agent`:
           - **Linear workflow (default — `stage: "full"`):**
@@ -575,10 +578,10 @@ customModes:
       - Stage 2 (`task-verifier` + applicable `qa-runner-*` in parallel):
         `spawn_subagent(description: "Act as the task-verifier agent persona. Run Validation block and test suite for T34-09.", name: "task-verifier")`
       - Stage 3 (parent): Mark `T34-09` `[x]` with dated `**Task record:**` (`date +%Y-%m-%d`) and pause at Confirmation Gate 1 (`ask_followup_question`).
-      - Stage 4 (`git-workflows-runner` & `gh-workflows-runner` checks, then confirmed parent `use_skill("git-workflows")`):
+      - Stage 4 (`git-workflows-runner` & `gh-workflows-runner` checks, then confirmed parent `use_skill(skill_name: "git-workflows")`):
         `spawn_subagent(description: "Act as the git-workflows-runner agent persona. Run pre-commit and Conventional Commit lint checks for T34-09.", name: "git-workflows-runner")`
         `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check open PRs and CI status before opening PR for T34-09.", name: "gh-workflows-runner")`
-      - Stage 5 (optional merge — `task-reviewer` via `task-review`, then Confirmation Gate 3 + parent `use_skill("task-merge")` with lightweight pre-merge guardrails):
+      - Stage 5 (optional merge — `task-reviewer` via `task-review`, then Confirmation Gate 3 + parent `use_skill(skill_name: "task-merge")` with lightweight pre-merge guardrails):
         `spawn_subagent(description: "Act as the task-reviewer agent persona. Run read-only 5-dimension review via task-review for T34-09 PR.", name: "task-reviewer")`
 
       **YOU — Present:**
@@ -596,13 +599,13 @@ customModes:
 
       **YOU — Delegate & Execute:**
       1. Prepare & Parallel Preflight Audit:
-         `use_skill: { skill: "release-prepare", input: { "version": "1.28.0" } }`
+         `use_skill(skill_name: "release-prepare")` — then target version `1.28.0` in conversation.
          `spawn_subagent(description: "Act as the release-preflight-checker agent persona. Run clean-tree, tag-check, and test-suite preflight checks for v1.28.0.", name: "release-preflight-checker")`
          `spawn_subagent(description: "Act as the release-changelog-validator agent persona. Validate release-notes/RELEASE_NOTES.md and CHANGELOG.md for v1.28.0.", name: "release-changelog-validator")`
          `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check CI status and release readiness for v1.28.0.", name: "gh-workflows-runner")`
       2. Confirmation Gate 4 (`C-18`): Mandatory approval pause via `ask_followup_question`.
       3. Publish (parent) & Post-Publish QA (`release-qa-reviewer`):
-         `use_skill: { skill: "release-publish", input: { "version": "1.28.0", "confirmed": true } }`
+         `use_skill(skill_name: "release-publish")` — then target version `1.28.0` with explicit Gate 4 confirmation in conversation.
          `spawn_subagent(description: "Act as the release-qa-reviewer agent persona. Verify tag v1.28.0, GitHub Release, CHANGELOG head entry, and installer refs.", name: "release-qa-reviewer")`
 
       **YOU — Present:**
