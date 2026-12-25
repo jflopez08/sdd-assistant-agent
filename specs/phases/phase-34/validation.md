@@ -2,7 +2,7 @@
 
 **Phase:** 34 — Agent Persona Consolidation, Task Execution Personas, `allowedSubagents` Mode Configuration & Rule Consolidation
 
-**Status:** 🔵 Active — 10 of 14 gates passed (10 pre-tag passed, 1 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 11 of 14 gates passed (11 pre-tag passed, 3 release pending)
 
 ---
 
@@ -56,7 +56,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V34-08 | `modes/sdd-workflower.yaml` retains only critical inline rules, removes prose persona list, declares `allowedSubagents:` (15 personas), adopts `mode-template.yaml` mandatory delegation, assigns all 15 personas across `customInstructions` workflows, and parses cleanly; `install.sh`/`install.ps1` `--clean` removes 4 retired personas | PyYAML `allowedSubagents` + `customInstructions` coverage assertion (`15/15` exact match); `grep -q "SUBAGENT DELEGATION — MANDATORY" modes/sdd-workflower.yaml`; `bash -n install.sh`; `grep -q "sdd-status-analyzer.md" install.sh install.ps1` | ✅ PASS (2026-12-24) | T34-09 | EC-34-D2 |
 | V34-09 | `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` synced with zero dangling active refs | Grep checks for new personas, `allowedSubagents`, and updated rule ranges across docs; zero dangling retired refs | ✅ PASS (2026-12-24) | T34-10 | EC-34-D3 |
 | V34-10 | Full CI suite passes (`20` skills, `15` personas); `install.sh --dry-run` (`20/15/1`) & seeded `--clean --dry-run` flags all 4 newly retired personas | `./scripts/ci-test.sh all && ./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh`; installer dry-run checks | ✅ PASS (2026-12-24) | T34-11 | EC-34-E1 |
-| V34-11 | Phase 34 `plan.md` & `tasks.md` `<= 1000` lines; `phase-01`..`phase-33` & `phase-file-examples/` unmodified; zero open `🔴` risks | `wc -l specs/phases/phase-34/plan.md specs/phases/phase-34/tasks.md` (both `<= 1000`); `git diff --name-status b2db00c -- specs/phases/phase-01 specs/phases/phase-33 phase-file-examples` (empty); `grep -c "🔴 Open" specs/risk-register.md` (`0`) | ⬜ PENDING | T34-11, T34-12 | EC-34-E2 |
+| V34-11 | Phase 34 `plan.md` & `tasks.md` `<= 1000` lines; `phase-01`..`phase-33` & `phase-file-examples/` unmodified; zero open `🔴` risks | `wc -l specs/phases/phase-34/plan.md specs/phases/phase-34/tasks.md` (both `<= 1000`); `git diff --name-status b2db00c -- specs/phases/phase-01 specs/phases/phase-33 phase-file-examples` (empty); `grep -c "🔴 Open" specs/risk-register.md` (`0`) | ✅ PASS (2026-12-24) | T34-11, T34-12 | EC-34-E2 |
 
 ### Release Gates (V34-12 to V34-14)
 
@@ -73,9 +73,19 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 <!-- Populated by T34-12 (pre-tag gates V34-01..V34-11) and T34-14 (release gates V34-12..V34-14).
      Label every entry as either "re-run" or "cited". -->
 
-### V34-01 to V34-11 — Pre-tag Gates
+### V34-01 to V34-11 — Pre-tag Gates (11/11 Passed — `T34-12`, 2026-12-24)
 
-_Pending `T34-12` sign-off._
+- **V34-01 (cited, T34-01 `ec745a2`, 2026-12-24):** `DEC-P34-01`–`DEC-P34-06` (`6`), `RSK-P34-01`–`RSK-P34-06` (`6`), and `SPEC-182`–`SPEC-187` (`6`) appended across `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index.md` with zero historical deletions.
+- **V34-02 (cited, T34-02 `f9529ae`, 2026-12-24):** `specs/constitution.md` amended `v1.18` → `v1.19` (`Phase 34 — v1.28.0`), updating §2.5 (canonical `- (<PREFIX>-<NN>) <Rule-definition>` prefix format, `C-00`–`C-20`/`D-01`–`D-26`, critical-only inline mode rules) and §7.6 (updated 15-persona roster, `allowedSubagents:` flat block-list, and explicit per-workflow subagent delegation).
+- **V34-03 (cited, T34-03 `3d91b7c`, 2026-12-24):** `agent_personas/sdd-phase-planner.md` narrowed to `create | update` (`0` `sdd-rotate-phase`/`notes.md` refs); `agent_personas/sdd-spec-validator.md` adds `scope: "status-only"`, Step 1.5 branch-name inference, and `tasks`/`in_progress_ids`/`next_pending_id` output fields; `agent_personas/sdd-status-analyzer.md` removed; `./scripts/ci-validate-personas.sh` `15/15` `PASS`.
+- **V34-04 (cited, T34-04 `d2b73db`, 2026-12-24):** `agent_personas/release-preflight-checker.md` created (language-agnostic, `0` `go test ./...` hits); legacy `release-preflight-{clean-tree,tag-check,test-suite}.md` removed; `./scripts/ci-validate-personas.sh` `15/15` `PASS`.
+- **V34-05 (cited, T34-05 `b199b82` / T34-06 `8ef9d17`, 2026-12-24):** `agent_personas/task-reviewer.md` (`read`, `execute`, `skill`; `use_skill("task-merge")`, 5-dimension read-only reviewer) and `agent_personas/task-verifier.md` (`read`, `execute`, `skill`; `use_skill("task-verify")`, language-agnostic verification runner) created; `./scripts/ci-validate-personas.sh` `15/15` `PASS`.
+- **V34-06 (cited, T34-07 `612a936`, 2026-12-24):** `agent_personas/task-implementer.md` created with `groups:` (`read`, `edit`, `execute`, `mcp`, `skill`, `todo`), excluding `mode`/`subagent`/`subtask`/`workflow`, with `use_skill("task-implement")` and confirmation-gate guardrails; `./scripts/ci-validate-personas.sh` `15/15` `PASS`.
+- **V34-07 (cited, T34-08 `31a8b6f`, 2026-12-24):** `rules/sdd-rules.md` consolidated to `95` prefix-formatted rules (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`; `95` matches for `^- \([CSTD]-[0-9]{2}\) `, `0` trailing suffix IDs); `rules/AGENTS.md` updated (`95 rules`, `prefix format`).
+- **V34-08 (cited, T34-09 `ea25601`, 2026-12-24):** `modes/sdd-workflower.yaml` trimmed to critical inline rules only, prose persona list removed, `SUBAGENT DELEGATION — MANDATORY` added, PyYAML verified `allowedSubagents:` `15/15` exact match with `agent_personas/*.md` and `15/15` wired in `customInstructions` workflows, `0` retired persona refs; `install.sh` (`bash -n` OK) and `install.ps1` `--clean`/`-Clean` updated for all `4` retired personas with replacement hints.
+- **V34-09 (cited, T34-10 `2b74c51`, 2026-12-24):** `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md` (`1.27.0` preserved), `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` (`SPEC-182`–`SPEC-187` `Implemented`; `SPEC-026`/`033`/`147` `Superseded`) synced with `0` dangling active references.
+- **V34-10 (cited, T34-11 `1273b24`, 2026-12-24):** `./scripts/ci-test.sh all` (`21/21` unit tests, `11/11` shell syntax), `./scripts/ci-lint.sh` (`20/20` skills, `6/6` phase specs), `./scripts/ci-validate.sh` (`20/20`), and `./scripts/ci-validate-personas.sh` (`15/15`) all exited `0`; `rules/sdd-rules.md` (`95` prefix / `0` suffix) and `allowedSubagents` (`15/15`) verified; `install.sh --dry-run` (`20/15/1`) and seeded `--clean --dry-run` (`4/4` newly retired personas detected with replacement hints) passed.
+- **V34-11 (re-run, T34-11 `1273b24` / T34-12, 2026-12-24):** `wc -l specs/phases/phase-34/plan.md specs/phases/phase-34/tasks.md` returned `172` and `608` (both `<= 1000`); `git diff --name-status b2db00c -- specs/phases/phase-01..phase-33 phase-file-examples` returned empty; `RSK-P34-01`–`RSK-P34-06` transitioned to `🟢 Mitigated` in `specs/risk-register.md` (`0` open `🔴` risk data rows).
 
 ### V34-12 to V34-14 — Release Gates
 
@@ -91,6 +101,6 @@ _Pending `T34-14` sign-off._
 | B — SDD & Release Persona Consolidation | V34-03, V34-04 | pre-tag | 2 | 0 |
 | C — New Task Execution & Review Personas | V34-05, V34-06 | pre-tag | 2 | 0 |
 | D — Rules Consolidation, Mode `allowedSubagents`, Installers & Docs | V34-07, V34-08, V34-09 | pre-tag | 3 | 0 |
-| E — Validation & Audit | V34-10, V34-11 | pre-tag | 1 | 1 |
+| E — Validation & Audit | V34-10, V34-11 | pre-tag | 2 | 0 |
 | F — Release `v1.28.0` | V34-12, V34-13, V34-14 | release | 0 | 3 |
-| **Total** | **14** | — | **10** | **4** |
+| **Total** | **14** | — | **11** | **3** |
