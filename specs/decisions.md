@@ -5306,7 +5306,7 @@ Establish a single canonical definition for each cross-cutting policy, replacing
 
 - [x] Decision recorded in `specs/decisions.md` incl. `#55` residual ADR (T38-01)
 - [x] `specs/constitution.md` §2.6 (v1.23) and `specs/requirements.md` updated with 4-state `D-25` Step 4 (T38-02)
-- [ ] `rules/sdd-rules.md` `D-25` Step 4 updated to canonical 4-state model + 4 standalone/read-only exceptions (T38-03)
+- [x] `rules/sdd-rules.md` `D-25` Step 4 updated to canonical 4-state model + 4 standalone/read-only exceptions (T38-03)
 - [ ] `modes/sdd-assistant.yaml` consolidated to single `SUBAGENT DELEGATION` & `NORMATIVE RULES` definitions + 1-line `D-25 Step 4` pointer (T38-04)
 - [ ] DRYness audit and `#55`, `#56`, `#58`, `#65`, `#66` closure verified with full CI green (T38-11)
 
@@ -5351,7 +5351,7 @@ Three drift defects affected skill invocation and rule accuracy:
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T38-01)
-- [ ] `rules/sdd-rules.md` `C-14` reworded removing `create_pull_request` (T38-03)
+- [x] `rules/sdd-rules.md` `C-14` reworded removing `create_pull_request` (T38-03)
 - [ ] `modes/sdd-assistant.yaml` updated with inline 23-skill tags, count-free `D-25`, and `C-14` summary (T38-04)
 - [ ] `skills/git-workflows/SKILL.md` and affected SDD/task skills updated with count-free `D-25` and `C-14` (T38-08)
 - [ ] Issues `#57`, `#64`, and `#70` verified closed citing resolving commit SHAs (T38-11)
@@ -5400,7 +5400,7 @@ Workflow sequencing defects created friction and rule conflicts across non-task 
 
 - [x] Decision recorded in `specs/decisions.md` (T38-01)
 - [x] `specs/constitution.md` §2.6 (v1.23) and `specs/requirements.md` updated with `chore/phase-<NN>-closeout` & two-phase release requirements (T38-02)
-- [ ] `rules/sdd-rules.md` `S-25` & `D-23` updated with canonical non-task branches (T38-03)
+- [x] `rules/sdd-rules.md` `S-25` & `D-23` updated with canonical non-task branches (T38-03)
 - [ ] `modes/sdd-assistant.yaml` Workflow 3 Stages 3–4 & Example 3 reordered with `commit_message`, `--no-pr`, and gate re-open rule (T38-05)
 - [ ] `modes/sdd-assistant.yaml` Shared Stage 0, `chore/phase-<NN>-closeout`, and Two-Phase Release Pipeline added (T38-06)
 - [ ] `agent_personas/` (`git-workflows-runner`, `release-preflight-checker`, `sdd-snapshot-agent`) updated (T38-07)
@@ -5442,7 +5442,7 @@ Adopt maintainer-selected **Option 1** for `#63`:
 
 - [x] Decision recorded in `specs/decisions.md` (T38-01)
 - [x] `specs/constitution.md` §2.6 (v1.23) updated with universal active/new phase ceiling and repo-local grandfather note (T38-02)
-- [ ] `rules/sdd-rules.md` `D-24` updated dropping `"Phase 32+"` and `(specs/constitution.md §2.6)` (T38-03)
+- [x] `rules/sdd-rules.md` `D-24` updated dropping `"Phase 32+"` and `(specs/constitution.md §2.6)` (T38-03)
 - [ ] Affected `skills/sdd-*/SKILL.md` and `skills/sdd-rotate-phase/SKILL.md` updated to universal `D-24` wording (T38-08)
 - [ ] `scripts/ci-lint.sh` Pass 3 extended to enforce `NN >= 32` and any non-`🔒 Frozen` phase (T38-09)
 - [ ] Issue `#63` closed citing resolving commit SHAs and frozen-history diff empty (T38-11)
@@ -5486,7 +5486,7 @@ Adopt a binding **post-install portability invariant** across all 4 installed as
 
 - [x] Decision recorded in `specs/decisions.md` (T38-01)
 - [x] `specs/constitution.md` §2.5 & §7.6 (v1.23) and `specs/requirements.md` codify the portability invariant (T38-02)
-- [ ] Portability Correction #2 applied to `rules/sdd-rules.md` (T38-03)
+- [x] Portability Correction #2 applied to `rules/sdd-rules.md` (T38-03)
 - [ ] Portability Correction #1 applied to `modes/sdd-assistant.yaml` (T38-04)
 - [ ] Portability Correction #3 applied to `agent_personas/*.md` (T38-07)
 - [ ] Portability Correction #4 applied to `skills/*/SKILL.md` (T38-08)

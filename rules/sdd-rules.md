@@ -1,14 +1,11 @@
 # sdd-assistant — Consolidated Rules
 
 This is the single canonical rules file loaded by the Bob `sdd-assistant` mode into its system
-context. It consolidates the former `01-critical.md`–`04-documentation.md` files (Phase 33,
-`DEC-P33-04`, `v1.27.0`) and the non-critical orchestrator rules previously embedded in
-`modes/sdd-assistant.yaml` (Phase 34, `DEC-P34-06`, `v1.28.0`) into five ordered sections
-(four general SDD sections plus one conditional **Skills-Repository Rules** section that applies
-only when dynamic discovery per `D-22` detects `SKILL.md` files in the target repository)
-totalling **95 rules** (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`) without
-renumbering any existing rule ID. Every rule bullet uses the canonical leading prefix format
-`- (<PREFIX>-<NN>) <Rule-definition>`.
+context. It organizes all rules into five ordered sections (four general SDD sections plus one
+conditional **Skills-Repository Rules** section that applies only when dynamic discovery per
+`D-22` detects `SKILL.md` files in the target repository) totalling **95 rules**
+(`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`). Every rule bullet uses the
+canonical leading prefix format `- (<PREFIX>-<NN>) <Rule-definition>`.
 
 **Section Precedence:** On any conflict, rules in **Critical Rules (Highest Precedence)** override
 rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rules**, and
@@ -32,7 +29,7 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 - (C-11) Never log or print values from environment variables that could contain credentials.
 - (C-12) Mark a task `[x]` in the active `specs/phases/phase-<NN>/tasks.md` only after implementation AND verification pass.
 - (C-13) Do not proceed to a confirmation gate if any verification command fails; diagnose and fix first.
-- (C-14) If `create_pull_request` is unavailable, output the equivalent `gh` CLI command instead; do not skip PR creation.
+- (C-14) Open PRs through git-workflows (or gh pr create) only after Gate 2; if neither can run, output the equivalent gh command for the user and do not skip PR creation.
 - (C-15) Before committing: confirm proposed message and staged file list via `ask_followup_question`.
 - (C-16) Before opening a PR: present title, target branch, and full body via `ask_followup_question`.
 - (C-17) Before merging a PR: present merge strategy and diff summary via `ask_followup_question`.
@@ -55,7 +52,7 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 - (S-22) Skill body lines should be kept under 100 characters where practical.
 - (S-23) SKILL.md files must not exceed 500 lines total; move excess prose to `references/` and link from the body.
 - (S-24) No skill body may reference absolute file paths; use relative paths and `~` conventions only.
-- (S-25) Branch naming: `feature/<task-id-lowercase>` for per-task PRs (e.g. T01-01 → `feature/t01-01`), or `phase/<NN>-<slug>` / `feature/phase-<NN>` for branch-per-phase PRs (e.g. `phase/33-consolidation`, `feature/phase-33`).
+- (S-25) Branch naming: `feature/<task-id-lowercase>` for per-task PRs (e.g. T01-01 → `feature/t01-01`), `phase/<NN>-<slug>` / `feature/phase-<NN>` for branch-per-phase PRs (e.g. `phase/33-consolidation`, `feature/phase-33`), and non-task branches: `docs/<slug>` (spec/docs/bootstrap/knowledge capture), `chore/phase-<NN>-closeout` (post-merge closeout), and `release/v<X.Y.Z>` (release preparation).
 - (S-26) Commit messages must follow Conventional Commits (`feat`, `fix`, `chore`, `docs`, `refactor`).
 - (S-27) `VERSION` file: plain semver, no `v` prefix (e.g. `1.1.0`).
 - (S-30) Any agent-run inline `python3 -c` that imports `yaml` must use the venv pattern and clean up afterwards.
@@ -101,9 +98,9 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 - (D-20) Install scripts must print a summary of installed skills and their paths on completion.
 - (D-21) Constitution updates to §7 (Agent Rules) or §8 (Versioning) require explicit maintainer approval via a `docs(specs):` PR.
 - (D-22) Discover target-project context dynamically before every task: read `specs/constitution.md`, `specs/plan.md`, `Makefile`, `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod` in priority order before writing any code or choosing toolchain commands. Resolve `<base-branch>` in 3-step priority order: (1) explicit `--base <branch>` / user instruction → (2) `specs/constitution.md` → (3) repository default branch (`git symbolic-ref refs/remotes/origin/HEAD`, falling back to `main`).
-- (D-23) Create a task or phase branch before touching any file: `git checkout -b feature/<task-id-lowercase>` (per-task PR) or `git checkout -b phase/<NN>-<slug>` / `git checkout -b feature/phase-<NN>` (branch-per-phase PR; use `--no-pr` via `git-workflows` for intermediate commits on a phase branch and open one phase PR into `--base <branch>` when ready).
-- (D-24) Permanent phase layout (`specs/constitution.md` §2.6): phase artifacts live permanently under `specs/phases/phase-<NN>/` with freeze-in-place rotation (`Status: 🔒 Frozen`, never moved or trimmed) and a hard ≤ 1,000-line ceiling (`wc -l <= 1000`) on Phase 32+ `plan.md` and `tasks.md`; never modify frozen phase directories.
-- (D-25) Deterministic phase resolution (4-step + Step 1.5 branch-name inference): resolve the target `specs/phases/phase-<NN>/tasks.md` in priority order — Step 1 (`--phase <NN>` or `T<N>-XX` task-ID prefix, zero-padded) → Step 1.5 (`git branch --show-current` matching `^(feature/)?phase[-/]?0*([0-9]+)`) → Step 2 (active status header scan for `Status: 🔵 Active` or `Status: 🔵 In Progress`, halting if multiple match) → Step 3 (legacy root `specs/tasks.md` fallback with migration hint when no active phase directory exists) → Step 4 (when no phase directory and no legacy `specs/tasks.md` exist, stop, report the missing paths, and offer the SDD Setup & Bootstrap workflow; standalone/read-only workflows allowed without `specs/` are Code & Configuration Review without spec audit, Documentation Search against non-spec docs, ad-hoc Git/GitHub/QA, and standalone `release-prepare`).
+- (D-23) Create an appropriate non-base branch per `S-25` before touching any file — task/phase branches (`git checkout -b feature/<task-id-lowercase>` for per-task PRs, or `git checkout -b phase/<NN>-<slug>` / `git checkout -b feature/phase-<NN>` for branch-per-phase PRs; use `--no-pr` via `git-workflows` for intermediate commits on a phase branch and open one phase PR into `--base <branch>` when ready) or non-task branches per `S-25` (`docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`).
+- (D-24) Permanent phase layout: phase artifacts live permanently under `specs/phases/phase-<NN>/` with freeze-in-place rotation (`Status: 🔒 Frozen`, never moved or trimmed) and a hard <= 1,000-line ceiling (`wc -l <= 1000`) on all active and new `specs/phases/phase-<NN>/{plan,tasks}.md` files (phases already `Status: 🔒 Frozen` before this rule was adopted are exempt); never modify frozen phase directories.
+- (D-25) Deterministic phase resolution: resolve the target `specs/phases/phase-<NN>/tasks.md` in priority order — Step 1 (`--phase <NN>` or `T<N>-XX` task-ID prefix, zero-padded) → Step 1.5 (`git branch --show-current` matching `^(feature/)?phase[-/]?0*([0-9]+)`) → Step 2 (active status header scan for `Status: 🔵 Active` or `Status: 🔵 In Progress`, halting if multiple match) → Step 3 (legacy root `specs/tasks.md` fallback with migration hint when no active phase directory exists) → Step 4 (missing-`specs/` 4-state precondition: State 1 — Uninitialized [neither `specs/constitution.md` nor phase dir / legacy `specs/tasks.md`]: stop, report missing paths, and offer **SDD Setup & Bootstrap**; State 2 — Constitution-only [`specs/constitution.md` present, no phase dir / legacy `specs/tasks.md`]: allow Planning [`phase-01/`] and root spec editing, halt Task Execution / Phase Rotation, and offer Phase 01 Planning; State 3 — Phase-only [phase dir or legacy `specs/tasks.md` present, no `specs/constitution.md`]: halt spec-compliance/governance audits and offer `sdd-constitution` only [do not offer full Bootstrap over existing phase files]; State 4 — Both present: proceed normally via Steps 1 → 1.5 → 2 → 3; standalone/read-only workflows allowed without `specs/` are Code & Configuration Review without spec audit, Documentation Search against non-spec docs, ad-hoc Git/GitHub/QA, and standalone `release-prepare`).
 - (D-26) Documentation conflict & freeze-distinction rule: distinguish active specs from `Status: 🔒 Frozen` phases; never invent paths, filenames, owners, or procedures; when documentation conflicts, state the conflict and escalate to the authoritative owner for review rather than guessing.
 
 ---
