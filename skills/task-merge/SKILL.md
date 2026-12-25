@@ -1,26 +1,31 @@
 ---
 name: task-merge
-description: Use when the user wants to review and merge a PR that was created by the sdd-workflower mode or git-workflows (e.g. "merge the PR", "review and merge", "task-merge", "merge the feature branch", "approve and merge T3A-01", "merge phase/33-consolidation into develop"). Reviews the diff thoroughly for quality, security, and architectural alignment, validates phase completion gates on phase-branch PRs, then merges into the resolved base branch via rebase, squash, or merge commit.
+description: Use when the user wants to sync and merge an open task or phase pull request created by sdd-workflower or git-workflows (e.g. "merge the PR", "task-merge", "merge the feature branch", "merge T35-04", "merge phase/35-task-review-qa-shell-ci into develop with --strategy squash"). Runs lightweight pre-merge guardrails (review-status check recommending task-review if unreviewed, halting on BLOCKED or NEEDS CHANGES, and phase-PR completion checks), enforces confirmation gates (C-17 / C-19), then merges into the resolved base branch via rebase, squash, or merge commit. Do not use for read-only PR or diff reviews — route those to task-review.
 metadata:
   author: "Product Excellence Office"
   version: "1.28.0"
   display_name: Task Merge
-  short_description: Reviews a task or phase PR for quality and security, then merges it into the target base branch.
+  short_description: Runs lightweight pre-merge guardrails and merges an open task or phase PR into the target base branch.
   iconName: merge
   example_prompts:
     - "Merge the PR for task T3A-01"
-    - "Review and merge phase/33-consolidation into develop with --strategy squash"
-    - "Approve and merge T-05 using --base release/2.0"
-    - "task-merge — the PR is ready"
-    - "Merge the pull request after reviewing the diff"
+    - "Merge phase/35-task-review-qa-shell-ci into develop with --strategy squash"
+    - "Merge T-05 using --base release/2.0"
+    - "task-merge — the PR is reviewed and ready"
+    - "Sync and merge the open pull request into main"
 ---
 
 # Task Merge
 
-Reviews the open PR produced by the `sdd-workflower` mode / `git-workflows` (Workflow 1), runs a
-phase-completion gate on phase-branch PRs, gates on an explicit approval step, then merges the
-branch into `<base-branch>` using **`gh pr merge --<strategy>`** so that GitHub Enterprise records
-the PR as **Merged** (not just closed).
+Executes **merge-only** integration for an open task or phase pull request produced by
+`sdd-workflower` / `git-workflows` (Workflow 1), guarded by lightweight pre-merge safety checks
+and explicit confirmation gates (`C-17` / `C-19`). Merges into `<base-branch>` via
+**`gh pr merge --<strategy>`** so GitHub / GitHub Enterprise records the PR as **Merged** (not
+merely closed).
+
+> **Separation of concerns:** This skill does **not** perform a 5-dimension diff review. Run
+> **`task-review`** first for read-only code, test, naming, security, architecture, and
+> frozen-phase auditing.
 
 ⚠️ **Default merge strategy:** `rebase` (`gh pr merge --rebase`) for single-task PRs. For
 multi-commit divergent phase PRs (`phase/<NN>-<slug>` or `feature/phase-<NN>`), recommend
@@ -33,7 +38,7 @@ Never override the default strategy without explicit user instruction.
 |------|---------|
 | `--base <branch>` | Explicit target base branch (overrides `gh pr view --json baseRefName` and default `origin/main` / `origin/master` detection) |
 | `--strategy rebase\|squash\|merge` | Merge strategy override (default: `rebase` for single-task PRs; recommend `merge` or `squash` for multi-commit divergent phase PRs) |
-| `--phase <NN>` | Explicit phase number for phase-PR verification and `tasks.md` resolution |
+| `--phase <NN>` | Explicit phase number for phase-PR completion gate checks and `tasks.md` resolution |
 
 ---
 
@@ -41,62 +46,76 @@ Never override the default strategy without explicit user instruction.
 
 | Aspect | Description |
 |--------|-------------|
-| Stage | Task / Phase Integration — reviews, syncs, and merges an open task or phase PR into `<base-branch>` |
-| Runs after | git-workflows (Workflow 1) |
-| Runs before | Next task-implement, release-prepare, or sdd-rotate-phase (`--stage post-merge`) |
-| Inputs expected | Feature (`feature/<task-id>`) or phase (`phase/<NN>-<slug>` / `feature/phase-<NN>`) branch with an open pull request and clean working tree |
+| Stage | Task / Phase Integration — lightweight pre-merge guardrails, local sync, and PR merge into `<base-branch>` |
+| Runs after | `task-review` (recommended read-only review gate) and `git-workflows` (Workflow 1 PR creation) |
+| Runs before | Next `task-implement`, `release-prepare`, or `sdd-rotate-phase --stage post-merge` |
+| Inputs expected | Feature (`feature/<task-id>`) or phase (`phase/<NN>-<slug>` / `feature/phase-<NN>`) branch with an open pull request, clean working tree, and ideally an `APPROVED` verdict from `task-review` |
+
+## Use When
+
+- An open task PR (`feature/<task-id>`) or phase PR (`phase/<NN>-<slug>` / `feature/phase-<NN>`) is ready to sync and merge.
+- The user wants to run lightweight pre-merge checks and execute `gh pr merge --<strategy> --delete-branch`.
+- Post-merge local `<base-branch>` fast-forward, branch cleanup, parity check, and final report are needed.
+
+## Do Not Use When
+
+- The user wants a **read-only PR or diff review** without merging (e.g., *"review the PR"*, *"audit the diff for security"*, *"check phase gates without merging"*) — route to **`task-review`**.
+- The PR has not been created yet — use **`git-workflows`** (Workflow 1) first.
+- Changes are being prepared into a tagged release or changelog — use **`release-prepare`** / **`release-publish`**.
+- Post-merge shared root living files need rotation after a phase PR lands — run **`sdd-rotate-phase --stage post-merge`**.
 
 ## Operating Assumptions
 
 - Commands run inside an initialized Git repository with remote `origin` configured.
-- The `gh` CLI is available on `PATH` and authenticated (or manual fallback is used).
-- Target `<base-branch>` resolves via `--base <branch>` → `gh pr view --json baseRefName` → detected remote default (`origin/main` or `origin/master`).
-- When resolving `specs/phases/phase-<NN>/tasks.md` (and `validation.md` for phase PRs), use the phase resolution rule with Step 1.5 branch-name inference (`^(feature/)?phase[-/]?0*([0-9]+)`), with legacy root `specs/tasks.md` fallback.
+- The `gh` CLI is available on `PATH` and authenticated (or the manual fallback in [`references/merge-strategies.md`](references/merge-strategies.md) is used).
+- Target `<base-branch>` resolves via `--base <branch>` → `gh pr view --json baseRefName` → detected remote default (`origin/HEAD` → `origin/main` or `origin/master`).
+- Active phase files resolve via deterministic phase resolution including Step 1.5 branch-name inference (`^(feature/)?phase[-/]?0*([0-9]+)`), with legacy root `specs/tasks.md` fallback.
 - Single-task PRs default to local rebase + `--force-with-lease` + `gh pr merge --rebase`; phase-branch PRs support `--strategy merge` or `--strategy squash` to resolve conflicts once rather than per-commit.
 
 ## ⚠️ Mandatory Rules
 
 | Rule | ❌ Never do this |
 |------|-----------------|
-| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| Stop and report whenever the review contains any ❌ blocking finding (including incomplete phase tasks or failed pre-tag gates on phase-branch PRs); require explicit confirmation before merging. | Do not merge a PR with ❌ blocking review findings, unchecked phase tasks, failed pre-tag gates, or without approval. |
-| Default to `rebase` (`gh pr merge --rebase`) after local rebase and `--force-with-lease` for single-task PRs; honor `--strategy rebase\|squash\|merge` when explicitly requested (recommend `merge` or `squash` for multi-commit divergent phase PRs via `ask_followup_question`). | Do not silently squash-merge, merge-commit, fast-forward merge, or `--force` push without explicit user instruction/approval. |
+| Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step (unreviewed PR recommendation, `NEEDS CHANGES` handling, strategy recommendation, and Confirmation Gate `C-17` / `C-19`). | Do not ask in plain prose or execute any mutating git or GitHub command without an explicit answer. |
+| Halt immediately on any `BLOCKED` or `NEEDS CHANGES` review verdict, or on any unchecked task or pending/failing pre-tag gate on a phase-branch PR. Do not duplicate the 5-dimension diff review inline — route unreviewed or blocked reviews to `task-review`. | Do not merge a `BLOCKED` PR, bypass incomplete phase gates, silently merge an unreviewed PR without prompting, or re-run a full 5-dimension review inside `task-merge`. |
+| Enforce Confirmation Gates (`C-17` / `C-19`) before mutating git or GitHub state (`git rebase`, `git merge`, `git push`, `gh pr merge`, `git branch -d`). | Do not mutate branches, push, or merge automatically without explicit confirmation. |
+| Default to `rebase` (`gh pr merge --rebase`) after local rebase and `--force-with-lease` for single-task PRs; honor `--strategy rebase\|squash\|merge` when explicitly requested (recommend `merge` or `squash` for multi-commit divergent phase PRs via `ask_followup_question`). | Do not silently squash-merge, merge-commit, fast-forward merge, push directly to `<base-branch>`, or use `--force` without explicit user instruction/approval. |
 
 ---
 
-## Phase 1 — Identify the Branch, Base Branch, and PR
+## Phase 1 — Identify Branch, Base Branch, PR, and Merge Strategy
 
 1. Check the current branch:
    ```bash
    git branch --show-current
    ```
    If detached or on a protected/base branch (`main`, `master`, `develop`, or the explicit `--base`
-   branch), call `ask_followup_question` to ask which task or phase branch to review. Otherwise use
+   branch), call `ask_followup_question` to ask which task or phase branch to merge. Otherwise use
    the current branch (`<branch>`).
 
 2. Classify `<branch>`:
-   - **Single-task branch:** `feature/<task-id>` (e.g. `feature/t33-06`)
+   - **Single-task branch:** `feature/<task-id>` (e.g., `feature/t35-04`)
    - **Phase branch:** `phase/<NN>-<slug>` or `feature/phase-<NN>` matching
-     `^(feature/)?phase[-/]?0*([0-9]+)` (e.g. `phase/33-consolidation`, `feature/phase-33`)
+     `^(feature/)?phase[-/]?0*([0-9]+)` (e.g., `phase/35-task-review-qa-shell-ci`, `feature/phase-35`)
    If `<branch>` matches neither pattern, confirm with the user via `ask_followup_question` before
    continuing.
 
-3. Surface the PR details via `gh` (including `baseRefName` for base-branch resolution):
+3. Surface PR details via `gh` (including `baseRefName` and review state):
    ```bash
-   gh pr view --json url,title,state,number,baseRefName,headRefName 2>/dev/null || echo "gh CLI not available"
+   gh pr view --json url,title,state,number,baseRefName,headRefName,reviewDecision 2>/dev/null || echo "gh CLI not available"
    ```
-   If available, display the PR number, title, URL, head/base branches, and current state. Store
-   the PR number — it is needed in Phase 4.
+   Display the PR number, title, URL, head/base branches, state, and `reviewDecision` (if present).
+   Store the PR number — it is needed in Phase 4.
 
 4. Resolve `<base-branch>` using this precedence order:
    1. Explicit `--base <branch>` argument.
    2. PR target branch from `gh pr view --json baseRefName --jq '.baseRefName'`.
-   3. Detected default remote branch: check `git symbolic-ref --short refs/remotes/origin/HEAD`
-      (stripping `origin/`), or fall back to whichever of `origin/main` or `origin/master` exists.
-   If `<base-branch>` still cannot be determined unambiguously, halt and ask via
+   3. Detected default remote branch: `git symbolic-ref --short refs/remotes/origin/HEAD`
+      (stripping `origin/`), or whichever of `origin/main` or `origin/master` exists.
+   If `<base-branch>` still cannot be determined unambiguously, halt and call
    `ask_followup_question`.
 
-5. Fetch `<base-branch>` and show the diff summary between `<branch>` and `origin/<base-branch>`:
+5. Fetch `<base-branch>` and display commit and diff summaries (no full diff review):
    ```bash
    git fetch origin <base-branch>
    git log origin/<base-branch>..<branch> --oneline
@@ -106,101 +125,91 @@ Never override the default strategy without explicit user instruction.
 6. Select `<strategy>`:
    - If the user passed `--strategy rebase|squash|merge`, use that value.
    - For a **single-task branch**, default to `rebase`.
-   - For a **phase branch**, inspect the commit count (`git rev-list --count origin/<base-branch>..<branch>`).
+   - For a **phase branch**, inspect commit count (`git rev-list --count origin/<base-branch>..<branch>`).
      If it has multiple commits or has diverged from `origin/<base-branch>`, recommend `merge` or
      `squash` via `ask_followup_question` so conflicts are resolved once rather than per-commit.
 
-7. **Phase-branch PR pre-merge verification gate** (only when `<branch>` matches
-   `^(feature/)?phase[-/]?0*([0-9]+)`):
-   - Infer `<NN>` from `--phase <NN>` if provided, otherwise from the branch-name regex capture
-     group (Step 1.5), zero-padded to two digits (e.g. `phase/33-consolidation` → `33`).
-   - Check `specs/phases/phase-<NN>/tasks.md`: confirm every task is marked `[x]` (no unchecked
-     `- [ ]` task completion rows or incomplete task blocks remain).
-   - Check `specs/phases/phase-<NN>/validation.md`: confirm all pre-tag / pre-merge validation
-     gates pass (no pending `[ ]` or failing `❌` gate items).
-   - Record the phase-gate verdict (`✅ PASS` or `❌ BLOCKED`). Any unchecked task or pending/failing
-     pre-tag gate is a **blocking** finding in Phase 3 — list every incomplete item so it can be
-     resolved before merging.
+---
+
+## Phase 2 — Lightweight Pre-Merge Guardrails
+
+Perform these lightweight checks **without** duplicating `task-review`'s 5-dimension diff review.
+
+### 1. Review Status Guardrail
+
+Inspect whether the PR/branch has a recorded review verdict (from a `task-review` run in the current
+session, user-provided verdict, or `gh pr view --json reviewDecision,reviews`):
+
+- **`BLOCKED` (or GitHub `CHANGES_REQUESTED` with blocking findings):**
+  **Halt immediately.** Do not offer to merge. Report the blocking findings and direct the user to
+  fix them and re-run **`task-review`**.
+- **`NEEDS CHANGES`:**
+  **Halt before merging.** Summarize the reported warnings and call `ask_followup_question` with
+  options: fix warnings first and re-run `task-review` / explicitly accept the warnings and proceed
+  to the Phase 3 confirmation gate / cancel.
+- **Unreviewed (no `task-review` verdict and no approving PR review):**
+  Do **not** perform a 5-dimension diff review inside `task-merge`. Call `ask_followup_question`
+  recommending **`task-review`** first:
+  - Run `task-review` first (recommended)
+  - Proceed to merge without `task-review` (explicit user override)
+  - Cancel
+  If the user chooses to run `task-review`, stop here and hand off to **`task-review`**.
+- **`APPROVED` (clean `task-review` verdict or approved PR review):**
+  Record `✅ REVIEW APPROVED` and proceed.
+
+### 2. Phase-Branch Completion Gate (phase-branch PRs only)
+
+Run whenever `<branch>` matches `^(feature/)?phase[-/]?0*([0-9]+)` or `--phase <NN>` is supplied:
+
+- Infer `<NN>` from `--phase <NN>` if provided, otherwise from the Step 1.5 branch-name regex
+  capture group, zero-padded to two digits (e.g., `phase/35-task-review-qa-shell-ci` → `35`).
+- Check `specs/phases/phase-<NN>/tasks.md`: confirm every in-scope task is marked `[x]` (no
+  unchecked `- [ ]` task rows or incomplete task blocks remain).
+- Check `specs/phases/phase-<NN>/validation.md`: confirm all pre-tag / pre-merge validation gates
+  are `✅ PASS` (no pending `[ ]` or failing `❌` gate items).
+- Record the Phase Completion Gate verdict:
+  - **`✅ PASS`** — all tasks `[x]` and all pre-tag gates `✅ PASS`.
+  - **`❌ BLOCKED`** — list every unchecked task and pending/failing gate, **halt immediately**, and
+    do not offer to merge.
 
 ---
 
-## Phase 2 — Thorough Code Review
+## Phase 3 — Confirmation Gate (`C-17` / `C-19`)
 
-Read the full diff:
-```bash
-git diff origin/<base-branch>..<branch>
-```
-
-Review across all five dimensions. Produce a structured report — do not skip any category, even if
-it passes cleanly. Full checklist, scoring guide, blocking rules, and example findings are in
-[`task-merge/references/review-checklist.md`](references/review-checklist.md).
-
-**Dimensions:**
-
-- **Correctness & Code Quality** — logic is correct; no debug output, dead code, or unrelated changes
-- **Tests** — new behaviour is covered; existing tests not deleted or weakened; suite is green
-- **Naming & Style** — names are clear and consistent; formatting follows project conventions
-- **Security** — no hardcoded secrets; input validated; no new attack surface; sensitive data not logged
-- **Architecture & Alignment** — respects layer boundaries; no unjustified new dependencies; aligns with scope
-
-If the test suite needs to be re-run, activate the appropriate QA companion skill (`qa-go`,
-`qa-rust`, or `qa-python`) before recording the Tests verdict.
-
----
-
-## Phase 3 — Review Gate
-
-Present the review findings (include the **Phase Completion Gate** block for phase-branch PRs):
+Present a concise pre-merge summary and wait for explicit approval via `ask_followup_question`:
 
 ```markdown
-## PR Review: <branch> → <base-branch> (strategy: <strategy>)
+## Pre-Merge Check: <branch> → <base-branch> (strategy: <strategy>)
 
-### ✅ / ❌  Phase Completion Gate (phase-branch PRs only — phase-<NN>)
-<all tasks [x] and validation.md pre-tag gates PASS, or list of incomplete items>
+- **PR:** <#number> — <title> (<url>)
+- **Review status:** ✅ APPROVED / ⚠️ NEEDS CHANGES (accepted) / ⚠️ Unreviewed (override requested) / ❌ BLOCKED
+- **Phase gate (`phase-<NN>`):** ✅ PASS / ❌ BLOCKED / N/A
+- **Commits:** <count> commit(s) (see `git log --oneline` above)
+- **Merge command:** `gh pr merge <pr-number> --<strategy> --delete-branch`
 
-### ✅ / ⚠️ / ❌  Correctness & Code Quality
-<findings or "Clean — no issues found">
-
-### ✅ / ⚠️ / ❌  Tests
-<findings>
-
-### ✅ / ⚠️ / ❌  Naming & Style
-<findings>
-
-### ✅ / ⚠️ / ❌  Security
-<findings>
-
-### ✅ / ⚠️ / ❌  Architecture & Alignment
-<findings>
-
----
-Overall: APPROVED / NEEDS CHANGES / BLOCKED
-
-Proceed to merge into <base-branch> with --strategy <strategy>? (yes / no / fix first)
+Proceed to sync and merge <branch> into <base-branch> with --strategy <strategy>?
 ```
 
-**Legend:** ✅ = clean  ⚠️ = minor issue (merge allowed with note)  ❌ = blocking issue
-
 **Rules:**
-- Any ❌ (including a failed Phase Completion Gate) means **BLOCKED** — do not offer to merge.
-  Stop here and list what must be fixed.
-- One or more ⚠️ means **NEEDS CHANGES** — present the issues, but let the user decide via
-  `ask_followup_question` whether to merge anyway.
-- All ✅ means **APPROVED** — proceed to Phase 4 after user confirms via `ask_followup_question`.
+- If **Review status** or **Phase gate** is **`❌ BLOCKED`**, **stop here** — never offer merge.
+- If **Review status** is **`NEEDS CHANGES`** or **Unreviewed**, require explicit user override
+  confirmation via `ask_followup_question` before proceeding.
+- Otherwise call `ask_followup_question` with: Confirm sync & merge (`--strategy <strategy>`) /
+  Run `task-review` first / Change strategy / Cancel.
 
-**Wait for explicit user confirmation before proceeding.** Do not merge automatically.
+**Wait for explicit user confirmation before executing any command in Phase 4.**
 
 ---
 
 ## Phase 4 — Sync Locally, then Merge via GitHub API
 
-Only proceed if the user confirmed **yes** (or explicitly accepted ⚠️ findings).
+Only proceed after explicit user confirmation in Phase 3.
 
-Syncing is performed **locally first** so conflicts surface interactively and local/remote
-history stays in sync. Once `<branch>` is pushed to `origin`, `gh pr merge` completes through the
-GitHub API — GHE records the PR as **Merged** with no unexpected server-side failure.
+Syncing happens **locally first** so conflicts surface interactively and local/remote history stays
+consistent. Once `<branch>` is pushed to `origin`, `gh pr merge` completes through the GitHub API
+so GHE / GitHub records the PR as **Merged**.
 
-Do **not** push to `<base-branch>` manually — that bypasses the GitHub API and leaves the PR open.
+Do **not** push directly to `<base-branch>` — that bypasses the GitHub API and leaves the PR open.
 
 1. Ensure the working tree is clean:
    ```bash
@@ -250,10 +259,10 @@ Do **not** push to `<base-branch>` manually — that bypasses the GitHub API and
    gh pr merge <pr-number> --<strategy> --delete-branch
    ```
    - `--delete-branch` deletes the remote branch after a successful merge.
-   - This call goes through the GitHub API, so GHE records the PR as **Merged**.
+   - This call goes through the GitHub API, so GitHub / GHE records the PR as **Merged**.
 
    **If `gh` is unavailable**, activate the `github-cli` companion skill or follow the manual
-   fallback sequence in [`task-merge/references/merge-strategies.md`](references/merge-strategies.md).
+   fallback sequence in [`references/merge-strategies.md`](references/merge-strategies.md).
 
 6. Fast-forward local `<base-branch>` to match `origin/<base-branch>`:
    ```bash
@@ -264,8 +273,7 @@ Do **not** push to `<base-branch>` manually — that bypasses the GitHub API and
 
 7. Delete the local branch:
    ```bash
-   # The remote branch was already removed by `--delete-branch`; the local
-   # copy may or may not exist — check first to avoid a fatal error.
+   # Remote branch was already removed by --delete-branch; local copy may or may not exist.
    git branch --list <branch>
    # Only delete if the branch is present locally (non-empty output from above)
    git branch -d <branch>
@@ -282,20 +290,21 @@ Do **not** push to `<base-branch>` manually — that bypasses the GitHub API and
 
 ## Phase 5 — Final Report
 
-Summarise:
+Format the result using [`templates/final-report.md`](templates/final-report.md) and include:
 
 - Branch merged: `<branch>` → `<base-branch>`
 - Merge strategy: `<strategy>` (via `gh pr merge --<strategy>`)
-- Phase gate verdict (phase-branch PRs only): `phase-<NN>` tasks `[x]` and `validation.md` pre-tag gates PASS
-- PR status: confirm **Merged** on GHE by running:
+- Review status recorded (`APPROVED`, `NEEDS CHANGES` override, or unreviewed override)
+- Phase gate verdict (phase-branch PRs only): `phase-<NN>` tasks `[x]` and `validation.md` pre-tag gates `✅ PASS`
+- PR status confirmed by running:
   ```bash
   gh pr view <pr-number> --json state,mergedAt,url
   ```
-- Commit(s) landed (run `git log <base-branch> -n 3 --oneline`)
-- Branch deleted: remote `origin/<branch>` (by `--delete-branch`) and local `<branch>` (or note if already absent)
-- Suggested next step: next task ID from `<TASKS_FILE>` (or `sdd-rotate-phase --stage post-merge` after a phase-branch PR merges, to update shared root living files), resolved via the **phase resolution rule (with Step 1.5 branch-name inference)**:
+- Commit(s) landed (`git log <base-branch> -n 3 --oneline`)
+- Branch cleanup: remote `origin/<branch>` (by `--delete-branch`) and local `<branch>` (or note if already absent)
+- Suggested next step: next task ID from `<TASKS_FILE>` (or `sdd-rotate-phase --stage post-merge` after a phase-branch PR merges), resolved via the **deterministic 4-step phase resolution rule**:
   1. **Step 1:** Explicit `--phase <NN>` or task-ID prefix (`T<N>-XX` → `specs/phases/phase-<NN>/tasks.md`, zero-padded two digits).
-  2. **Step 1.5:** Branch-name inference — if the merged/current branch matches `^(feature/)?phase[-/]?0*([0-9]+)` (e.g. `phase/33-consolidation`, `feature/phase-33`), target `specs/phases/phase-<NN>/tasks.md`.
+  2. **Step 1.5:** Branch-name inference — if the merged/current branch matches `^(feature/)?phase[-/]?0*([0-9]+)`, target `specs/phases/phase-<NN>/tasks.md`.
   3. **Step 2:** Active status header scan across `specs/phases/phase-*/tasks.md` for `Status: 🔵 Active` or `Status: 🔵 In Progress` (halt and call `ask_followup_question` if > 1 match).
   4. **Step 3:** Legacy fallback to root `specs/tasks.md` (with migration hint pointing to `specs/phases/phase-<NN>/`).
 
@@ -305,8 +314,9 @@ Summarise:
 
 | Aspect | Description |
 |--------|-------------|
-| Produces | Merged PR on `<base-branch>`, synced local `<base-branch>`, deleted task/phase branch, and final report |
-| Next skill | task-implement (next task), release-prepare, or sdd-rotate-phase (`--stage post-merge` after a phase PR) |
+| Produces | Merged PR on `<base-branch>`, synced local `<base-branch>`, deleted task/phase branch, and final report (`templates/final-report.md`) |
+| Upstream review | `task-review` (run before `task-merge` whenever the PR is unreviewed or needs re-verification) |
+| Next skill | `task-implement` (next task), `release-prepare`, or `sdd-rotate-phase --stage post-merge` (after a phase PR) |
 | Hand-off condition | PR confirmed `MERGED`, local/remote `<base-branch>` diff empty, and branches cleaned up |
 
 ---
@@ -315,6 +325,6 @@ Summarise:
 
 | File | Contents |
 |---|---|
-| [`references/review-checklist.md`](references/review-checklist.md) | Full five-dimension checklist, scoring guide, blocking rules, example findings |
-| [`references/merge-strategies.md`](references/merge-strategies.md) | Rebase vs. merge vs. squash trade-offs, `force-with-lease` guidance, GHE semantics, manual fallback |
-| [`references/troubleshooting.md`](references/troubleshooting.md) | Common failure patterns with root cause and resolution |
+| [`references/merge-strategies.md`](references/merge-strategies.md) | Rebase vs. merge vs. squash trade-offs, `--force-with-lease` guidance, GHE semantics, manual fallback |
+| [`references/troubleshooting.md`](references/troubleshooting.md) | Common failure patterns with root cause and resolution (including pre-merge guardrail halts) |
+| [`templates/final-report.md`](templates/final-report.md) | Canonical Markdown final merge report template |

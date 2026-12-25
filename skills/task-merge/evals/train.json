@@ -4,11 +4,7 @@
     "trigger": true
   },
   {
-    "query": "Review and merge the feature branch into main",
-    "trigger": true
-  },
-  {
-    "query": "task-merge — the PR is ready",
+    "query": "task-merge — the PR is reviewed and ready",
     "trigger": true
   },
   {
@@ -16,11 +12,11 @@
     "trigger": true
   },
   {
-    "query": "approve and merge T15-03",
+    "query": "Merge T15-03 using --strategy squash",
     "trigger": true
   },
   {
-    "query": "Merge the pull request after reviewing the diff",
+    "query": "Merge the pull request into develop with --base develop",
     "trigger": true
   },
   {
@@ -28,15 +24,15 @@
     "trigger": true
   },
   {
-    "query": "Merge the PR — I've reviewed it and it looks good",
+    "query": "Merge the PR — task-review returned APPROVED",
     "trigger": true
   },
   {
-    "query": "Review and merge feature/t8a-06 into main",
+    "query": "Sync and merge feature/t8a-06 into main",
     "trigger": true
   },
   {
-    "query": "approve and merge T12F-08",
+    "query": "merge phase/35-task-review-qa-shell-ci into develop with --strategy squash",
     "trigger": true
   },
   {
@@ -44,27 +40,7 @@
     "trigger": true
   },
   {
-    "query": "task-merge — check the diff and ship it if it's clean",
-    "trigger": true
-  },
-  {
-    "query": "Review the PR diff and merge if approved",
-    "trigger": true
-  },
-  {
-    "query": "merge T10D-03 after reviewing",
-    "trigger": true
-  },
-  {
-    "query": "Run the full merge workflow for T15-07",
-    "trigger": true
-  },
-  {
-    "query": "review and merge feature/t9c-05 into main",
-    "trigger": true
-  },
-  {
-    "query": "task-merge the open PR for this sprint task",
+    "query": "Run the merge workflow for T15-07",
     "trigger": true
   },
   {
@@ -76,7 +52,19 @@
     "trigger": true
   },
   {
-    "query": "do the merge review for T6A-02 then merge it into main",
+    "query": "complete the merge for PR #42 after running pre-merge guardrails",
+    "trigger": true
+  },
+  {
+    "query": "merge feature/phase-35 into main using --strategy merge",
+    "trigger": true
+  },
+  {
+    "query": "fast-forward main after merging the PR and delete the local branch",
+    "trigger": true
+  },
+  {
+    "query": "task-merge the open PR for this sprint task",
     "trigger": true
   },
   {
@@ -112,11 +100,23 @@
     "trigger": false
   },
   {
-    "query": "work on task T8A-06",
+    "query": "review this PR and leave comments but don't merge yet",
     "trigger": false
   },
   {
-    "query": "review this PR and leave comments but don't merge yet",
+    "query": "Review the PR for task T35-03 without merging",
+    "trigger": false
+  },
+  {
+    "query": "task-review — audit the diff on the current feature branch",
+    "trigger": false
+  },
+  {
+    "query": "Review phase/35-task-review-qa-shell-ci against develop and check phase gates",
+    "trigger": false
+  },
+  {
+    "query": "Run a read-only 5-dimension diff review for security and spec adherence",
     "trigger": false
   }
 ]

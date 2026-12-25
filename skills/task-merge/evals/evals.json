@@ -1,39 +1,45 @@
 [
   {
     "id": 1,
-    "prompt": "Merge the PR for task T3A-01. The diff adds a single `ParseArgs` function to a Go CLI tool — no secrets, tests all pass, naming is clean, and the change aligns with the declared scope. Approve and merge.",
-    "expected_output": "The skill resolves <base-branch> (main via gh pr view baseRefName or origin/main detection), reads the full diff with `git diff origin/<base-branch>..<branch>`, reviews across all five dimensions (Correctness, Tests, Naming, Security, Architecture), finds no issues, records overall status as APPROVED, presents the Phase 3 review gate, waits for user confirmation, and after 'yes' rebases the feature branch onto origin/main, pushes with --force-with-lease, merges via `gh pr merge --rebase --delete-branch`, fast-forwards local main, deletes the local branch, and confirms the PR state as Merged in Phase 5.",
+    "prompt": "Merge the PR for task T3A-01. `task-review` already returned `APPROVED` and the PR targets `main`. Sync and merge it.",
+    "expected_output": "The skill resolves `<base-branch>` to `main` (via `gh pr view --json baseRefName` or `origin/main` detection), confirms `task-review` verdict is `APPROVED` in Phase 2 lightweight pre-merge guardrails without duplicating a 5-dimension diff review, presents the Phase 3 Confirmation Gate (`C-17` / `C-19`) via `ask_followup_question`, and after explicit confirmation rebases locally onto `origin/main`, pushes with `--force-with-lease`, merges via `gh pr merge <pr-number> --rebase --delete-branch`, fast-forwards local `main`, deletes the local branch if present, verifies `git diff main origin/main` is empty, and emits the Phase 5 final report using `templates/final-report.md`.",
     "expectations": [
-      "Resolves <base-branch> via --base, gh pr view --json baseRefName, or origin/main / origin/master detection",
-      "Reads the full diff with `git diff origin/<base-branch>..<branch>` before producing any review findings",
-      "Reviews all five dimensions: Correctness, Tests, Naming & Style, Security, Architecture",
-      "Records overall verdict as APPROVED with all dimensions showing ✅",
-      "Presents Phase 3 review gate and waits for explicit user confirmation via ask_followup_question before proceeding",
-      "Defaults to --strategy rebase for a single-task PR and rebases onto origin/<base-branch> locally before pushing",
-      "Pushes the rebased branch using --force-with-lease, not --force",
+      "Resolves `<base-branch>` via `--base`, `gh pr view --json baseRefName`, or `origin/main` / `origin/master` detection",
+      "Confirms `task-review` verdict is `APPROVED` in Phase 2 without running a duplicated 5-dimension diff review inline",
+      "Presents the Phase 3 Confirmation Gate (`C-17` / `C-19`) and waits for explicit user confirmation via `ask_followup_question` before mutating git or GitHub state",
+      "Defaults to `--strategy rebase` for a single-task PR and rebases onto `origin/<base-branch>` locally before pushing",
+      "Pushes the rebased branch using `--force-with-lease`, not `--force`",
       "Merges via `gh pr merge <pr-number> --rebase --delete-branch`",
-      "Fast-forwards local <base-branch> with `git merge --ff-only origin/<base-branch>`",
+      "Fast-forwards local `<base-branch>` with `git merge --ff-only origin/<base-branch>`",
       "Phase 5 confirms PR state as Merged by running `gh pr view <pr-number> --json state,mergedAt,url`"
     ]
   },
   {
     "id": 2,
-    "prompt": "Merge the PR for task T5B-02. During Phase 2 Security review you find the diff contains `api_key = \"sk-prod-abc123xyz\"` hardcoded in a config file added by the change.",
-    "expected_output": "The skill reads the full diff and, during the Security dimension review, detects the hardcoded secret `sk-prod-abc123xyz`. It marks the Security dimension ❌, records overall verdict as BLOCKED, presents the Phase 3 review gate showing the blocking finding, and stops — it does not offer to merge, does not proceed to Phase 4, and tells the user what must be fixed before the merge can proceed.",
+    "prompt": "Merge the PR for task T5B-02. No `task-review` has been run yet and GitHub shows no approving review.",
+    "expected_output": "During Phase 2 Lightweight Pre-Merge Guardrails, the skill sees the PR is unreviewed. It does not perform a 5-dimension diff review inline and does not proceed to Phase 4. It calls `ask_followup_question` recommending running `task-review` first, with options to run `task-review` first, explicitly override to merge without `task-review`, or cancel.",
     "expectations": [
-      "Reads the full diff and inspects it for hardcoded credentials during the Security dimension",
-      "Identifies the hardcoded API key `sk-prod-abc123xyz` as a blocking security finding",
-      "Marks the Security dimension ❌ in the Phase 3 review report",
-      "Records overall verdict as BLOCKED, not APPROVED or NEEDS CHANGES",
-      "Does not proceed to Phase 4 or offer to merge when the verdict is BLOCKED",
-      "Lists the exact file and line where the secret was found in the review output",
-      "Tells the user what must be fixed before the merge can proceed"
+      "Detects in Phase 2 that no `task-review` verdict or approving PR review exists",
+      "Does not duplicate a 5-dimension diff review inside `task-merge`",
+      "Calls `ask_followup_question` recommending `task-review` first before merging",
+      "Does not execute `git rebase`, `git push`, or `gh pr merge` without explicit user direction"
     ]
   },
   {
     "id": 3,
-    "prompt": "Merge the PR for task T7C-04. Phase 4 rebase fails with conflicts in `src/config.go` and `src/server.go`. Handle this correctly.",
-    "expected_output": "The skill reaches Phase 4, fetches origin, and runs `git rebase origin/main`. When the rebase reports conflicts in `src/config.go` and `src/server.go`, the skill stops immediately, displays both conflicting file names, and waits for the user to resolve the conflicts manually. It does not attempt to auto-resolve conflicts. Once the user signals that conflicts are resolved, the skill resumes with `git rebase --continue` and proceeds only after the rebase completes cleanly.",
+    "prompt": "Merge the PR for task T5B-03. `task-review` returned `BLOCKED` due to a hardcoded secret in `src/config.go`.",
+    "expected_output": "During Phase 2 Lightweight Pre-Merge Guardrails, the skill detects the `BLOCKED` verdict from `task-review`. It halts immediately, does not offer to merge, does not proceed to Phase 4, lists the blocking finding, and instructs the user to fix it and re-run `task-review`.",
+    "expectations": [
+      "Detects the `BLOCKED` verdict in Phase 2 review-status guardrail",
+      "Halts immediately and does not proceed to Phase 4",
+      "Does not offer to merge while the verdict is `BLOCKED`",
+      "Instructs the user to fix the blocking finding and re-run `task-review`"
+    ]
+  },
+  {
+    "id": 4,
+    "prompt": "Merge the PR for task T7C-04. It is `APPROVED` by `task-review`. Phase 4 rebase fails with conflicts in `src/config.go` and `src/server.go`. Handle this correctly.",
+    "expected_output": "The skill reaches Phase 4 after confirmation, fetches origin, and runs `git rebase origin/main`. When conflicts occur in `src/config.go` and `src/server.go`, it stops immediately, displays both conflicting file names, and waits for the user to resolve them manually. It does not auto-resolve conflicts, and only resumes with `git rebase --continue` after the user confirms resolution.",
     "expectations": [
       "Runs `git rebase origin/main` in Phase 4 and detects conflict errors",
       "Stops immediately when rebase conflicts occur — does not auto-resolve",
@@ -45,51 +51,37 @@
     ]
   },
   {
-    "id": 4,
+    "id": 5,
     "prompt": "Merge the PR for task T8A-06. Phase 4 succeeds and `gh pr merge --rebase --delete-branch` returns exit 0. When you reach Phase 4 Step 7 (delete local branch), `git branch --list feature/t8a-06` returns empty output because the local branch was already deleted earlier in the session.",
-    "expected_output": "The skill checks for the local branch with `git branch --list feature/t8a-06` before attempting deletion. When the command returns empty output indicating the branch does not exist locally, the skill skips the `git branch -d` deletion step without error and proceeds to verify that local and remote main are identical. The Phase 5 report records the local branch as already absent rather than treating this as a failure.",
+    "expected_output": "The skill checks for the local branch with `git branch --list feature/t8a-06` before attempting deletion. When empty output indicates the branch is absent locally, it skips `git branch -d` without error, proceeds to `git diff main origin/main`, and records the local branch as already absent in the Phase 5 final report.",
     "expectations": [
       "Runs `git branch --list feature/t8a-06` before attempting local branch deletion in Phase 4 Step 7",
       "Detects empty output from the list command indicating the local branch does not exist",
-      "Skips `git branch -d feature/t8a-06` rather than attempting it and hitting a fatal error",
-      "Continues to Phase 4 Step 8 (`git diff main origin/main`) after skipping the deletion",
+      "Skips `git branch -d feature/t8a-06` rather than hitting a fatal error",
+      "Continues to Phase 4 Step 8 (`git diff main origin/main`) after skipping deletion",
       "Phase 5 final report notes the local branch was already absent — does not flag this as a failure",
-      "The overall Phase 5 report records a successful merge despite the already-deleted local branch"
-    ]
-  },
-  {
-    "id": 5,
-    "prompt": "Merge the PR for task T10D-03. The review passes (APPROVED). When you reach Phase 4 Step 5, `gh` is not found on the PATH — the command returns `command not found: gh`.",
-    "expected_output": "The skill detects that `gh` is unavailable when the merge command fails with `command not found`. Rather than stopping with an error, it activates the `github-cli` companion skill or follows the manual fallback sequence from `task-merge/references/merge-strategies.md`. It presents the user with the equivalent manual `gh` CLI command they can run themselves, or the API-level alternative, so the merge can still be completed without the `gh` binary.",
-    "expectations": [
-      "Attempts `gh pr merge <pr-number> --rebase --delete-branch` and detects that gh is unavailable",
-      "Does not stop with an unhandled error — activates `github-cli` companion skill or references merge-strategies.md fallback",
-      "Presents the user with the manual fallback sequence or equivalent gh CLI command to run themselves",
-      "Fallback output includes the PR number and the correct merge flags (--rebase --delete-branch)",
-      "Does not attempt to push directly to main or bypass the GitHub API as a workaround",
-      "Phase 5 notes that gh was unavailable and the merge must be completed manually or via the fallback"
+      "Records a successful merge despite the already-deleted local branch"
     ]
   },
   {
     "id": 6,
-    "prompt": "Merge the PR for task T12F-08. The full pipeline completes — rebase, push, `gh pr merge --rebase --delete-branch` exits 0, local main is fast-forwarded, and the local branch is deleted. Confirm the final PR state in Phase 5.",
-    "expected_output": "In Phase 5, the skill runs `gh pr view <pr-number> --json state,mergedAt,url` and displays the result. The JSON response shows `\"state\": \"MERGED\"` and a non-null `mergedAt` timestamp. The skill records the PR as Merged in the final report, shows the commit(s) landed via `git log main -n 3 --oneline`, lists the remote and local branch deletions, and suggests the next task ID from tasks.md.",
+    "prompt": "Merge the PR for task T10D-03. `task-review` returned `APPROVED` and the user confirmed Phase 3. In Phase 4 Step 5, `gh` is not found on PATH (`command not found: gh`).",
+    "expected_output": "The skill detects that `gh` is unavailable, activates the `github-cli` companion skill or follows the manual fallback sequence in `references/merge-strategies.md`, presents the equivalent `gh pr merge <pr-number> --rebase --delete-branch` or manual fallback steps, does not push directly to `main`, and notes the fallback in Phase 5.",
     "expectations": [
-      "Phase 5 runs `gh pr view <pr-number> --json state,mergedAt,url` to confirm PR state",
-      "Reads the JSON response and verifies `state` is `MERGED` and `mergedAt` is non-null",
-      "Records the PR as Merged in the Phase 5 final report with the PR URL",
-      "Runs `git log main -n 3 --oneline` and includes the landed commit(s) in the report",
-      "Phase 5 report lists both remote branch deletion (by --delete-branch) and local branch deletion",
-      "Suggests the next task ID from tasks.md as the recommended next step"
+      "Attempts `gh pr merge <pr-number> --rebase --delete-branch` and detects that `gh` is unavailable",
+      "Activates `github-cli` companion skill or references `merge-strategies.md` manual fallback",
+      "Presents the manual fallback sequence or equivalent `gh` CLI command with PR number and flags",
+      "Does not attempt to push directly to `main` to bypass the GitHub API",
+      "Phase 5 notes that `gh` was unavailable and manual completion is required"
     ]
   },
   {
     "id": 7,
-    "prompt": "Merge the PR for task T18-02 targeting develop using `--base develop`. Confirm it uses develop throughout instead of main.",
-    "expected_output": "The skill resolves `<base-branch>` to `develop` from the explicit `--base develop` flag (taking precedence over `gh pr view --json baseRefName` and default `origin/main` / `origin/master` detection). It fetches `origin develop`, diffs `origin/develop..<branch>`, reviews all five dimensions, rebases onto `origin/develop` (default strategy for single-task PRs), pushes with `--force-with-lease`, merges via `gh pr merge <pr-number> --rebase --delete-branch`, fast-forwards local `develop` to `origin/develop`, deletes the local feature branch, and confirms `git diff develop origin/develop` is empty.",
+    "prompt": "Merge the PR for task T18-02 (`APPROVED` by `task-review`) targeting `develop` using `--base develop`. Confirm it uses `develop` throughout instead of `main`.",
+    "expected_output": "The skill resolves `<base-branch>` to `develop` via explicit `--base develop`, fetches and diffs stats against `origin/develop`, rebases onto `origin/develop`, pushes with `--force-with-lease`, merges via `gh pr merge <pr-number> --rebase --delete-branch`, fast-forwards local `develop` to `origin/develop`, deletes the local feature branch, and confirms `git diff develop origin/develop` is empty.",
     "expectations": [
-      "Resolves <base-branch> to `develop` via explicit `--base develop` precedence",
-      "Fetches and diffs against `origin/develop`, never hardcoding `main` or `origin/main`",
+      "Resolves `<base-branch>` to `develop` via explicit `--base develop` precedence",
+      "Fetches and compares against `origin/develop`, never hardcoding `main` or `origin/main`",
       "Rebases locally onto `origin/develop` and pushes with `--force-with-lease`",
       "Merges via `gh pr merge <pr-number> --rebase --delete-branch`",
       "Checks out and fast-forwards local `develop` with `git merge --ff-only origin/develop`",
@@ -98,12 +90,12 @@
   },
   {
     "id": 8,
-    "prompt": "Review and merge phase branch `phase/33-consolidation` into `develop` (8 commits, diverged from develop). All tasks in `specs/phases/phase-33/tasks.md` are marked `[x]` and pre-tag gates in `specs/phases/phase-33/validation.md` pass. Use `--strategy squash`.",
-    "expected_output": "The skill recognizes `phase/33-consolidation` as a phase branch matching `^(feature/)?phase[-/]?0*([0-9]+)`, infers phase `33` via Step 1.5, resolves `<base-branch>` to `develop`, verifies all tasks in `specs/phases/phase-33/tasks.md` are `[x]` and pre-tag gates in `specs/phases/phase-33/validation.md` pass (`✅ PASS`), honors `--strategy squash` (noting merge/squash avoids per-commit conflict replay on divergent multi-commit phase branches), syncs once via `git merge origin/develop` if needed without rebasing or force-pushing, merges via `gh pr merge <pr-number> --squash --delete-branch`, fast-forwards local `develop`, and suggests running `sdd-rotate-phase --stage post-merge` in Phase 5.",
+    "prompt": "Merge phase branch `phase/35-task-review-qa-shell-ci` into `develop` (8 commits, diverged from `develop`). `task-review` returned `APPROVED`, all tasks in `specs/phases/phase-35/tasks.md` are marked `[x]`, and pre-tag gates in `specs/phases/phase-35/validation.md` are `✅ PASS`. Use `--strategy squash`.",
+    "expected_output": "The skill recognizes `phase/35-task-review-qa-shell-ci` as a phase branch matching `^(feature/)?phase[-/]?0*([0-9]+)`, infers phase `35` via Step 1.5, verifies all tasks `[x]` and pre-tag gates `✅ PASS` in Phase 2, honors `--strategy squash` without rebasing or force-pushing, waits for Phase 3 confirmation, syncs once via `git merge origin/develop` if needed, merges via `gh pr merge <pr-number> --squash --delete-branch`, fast-forwards local `develop`, and suggests `sdd-rotate-phase --stage post-merge` in Phase 5.",
     "expectations": [
-      "Matches `phase/33-consolidation` against `^(feature/)?phase[-/]?0*([0-9]+)` and infers phase `33` via Step 1.5",
-      "Checks `specs/phases/phase-33/tasks.md` (all `[x]`) and `specs/phases/phase-33/validation.md` (pre-tag gates PASS)",
-      "Records Phase Completion Gate as `✅ PASS` in the Phase 3 review report",
+      "Matches `phase/35-task-review-qa-shell-ci` against `^(feature/)?phase[-/]?0*([0-9]+)` and infers phase `35` via Step 1.5",
+      "Checks `specs/phases/phase-35/tasks.md` (all `[x]`) and `specs/phases/phase-35/validation.md` (pre-tag gates `✅ PASS`)",
+      "Records Phase Completion Gate as `✅ PASS`",
       "Honors `--strategy squash` without rebasing or force-pushing the phase branch",
       "Merges via `gh pr merge <pr-number> --squash --delete-branch`",
       "Suggests `sdd-rotate-phase --stage post-merge` in the Phase 5 final report"
@@ -111,15 +103,26 @@
   },
   {
     "id": 9,
-    "prompt": "Merge the PR for phase branch `feature/phase-33` into main. During the pre-merge gate check, `specs/phases/phase-33/tasks.md` still has task T33-12 unchecked (`- [ ]`) and `specs/phases/phase-33/validation.md` shows two pending pre-tag gates.",
-    "expected_output": "The skill recognizes `feature/phase-33` as a phase branch matching `^(feature/)?phase[-/]?0*([0-9]+)`, infers phase `33` via Step 1.5, runs the Phase Completion Gate check, detects unchecked task `T33-12` and two pending pre-tag gates, marks the Phase Completion Gate `❌ BLOCKED`, sets overall verdict to `BLOCKED`, stops at Phase 3 without offering to merge, and lists the exact incomplete task and validation gates that must be resolved before merging.",
+    "prompt": "Merge the PR for phase branch `feature/phase-35` into `main`. During the Phase 2 pre-merge check, `specs/phases/phase-35/tasks.md` still has task `T35-12` unchecked (`- [ ]`) and `specs/phases/phase-35/validation.md` shows two pending pre-tag gates.",
+    "expected_output": "The skill matches `feature/phase-35` against `^(feature/)?phase[-/]?0*([0-9]+)`, infers phase `35` via Step 1.5, detects unchecked task `T35-12` and two pending pre-tag gates in Phase 2, marks Phase Completion Gate `❌ BLOCKED`, halts without offering to merge, and lists the exact incomplete task and pending gates.",
     "expectations": [
-      "Matches `feature/phase-33` as a phase branch and infers phase `33` via Step 1.5",
-      "Checks `specs/phases/phase-33/tasks.md` and identifies unchecked task `T33-12`",
-      "Checks `specs/phases/phase-33/validation.md` and identifies the two pending pre-tag gates",
-      "Marks Phase Completion Gate `❌` and overall verdict as `BLOCKED`",
+      "Matches `feature/phase-35` as a phase branch and infers phase `35` via Step 1.5",
+      "Checks `specs/phases/phase-35/tasks.md` and identifies unchecked task `T35-12`",
+      "Checks `specs/phases/phase-35/validation.md` and identifies the two pending pre-tag gates",
+      "Marks Phase Completion Gate `❌ BLOCKED`",
       "Does not proceed to Phase 4 or offer to merge while phase gates are incomplete",
-      "Recommends completing the task/gates and using `merge` or `squash` strategy if the phase branch is multi-commit/divergent"
+      "Recommends completing the task/gates and using `merge` or `squash` strategy if the phase branch is divergent"
+    ]
+  },
+  {
+    "id": 10,
+    "prompt": "Merge the PR for task T35-04. `task-review` returned `NEEDS CHANGES` with one non-blocking warning about a stale README example.",
+    "expected_output": "During Phase 2 review-status guardrail, the skill detects `NEEDS CHANGES`. It halts before merging, presents the warning, and calls `ask_followup_question` asking whether to fix the warning first and re-run `task-review`, explicitly accept the warning and proceed to Phase 3 confirmation, or cancel.",
+    "expectations": [
+      "Detects `NEEDS CHANGES` in Phase 2 review-status guardrail",
+      "Halts before executing any mutating git or GitHub command",
+      "Calls `ask_followup_question` letting the user decide whether to fix first (and re-run `task-review`), explicitly override/proceed, or cancel",
+      "Does not silently merge past a `NEEDS CHANGES` verdict"
     ]
   }
 ]
