@@ -1,6 +1,6 @@
 # sdd-assistant Agent for Bob — Project Constitution
 
-**Version:** 1.21 (Phase 36 — v1.30.0)
+**Version:** 1.22 (Phase 37 — v1.31.0)
 **Applies to:** All contributors, agents, and automated tooling working in this repository (`sdd-assistant-agent`).
 
 ---
@@ -187,13 +187,18 @@ All normative repository rules live in a **single consolidated file**: `rules/sd
 #### File & Section Layout
 
 `rules/` contains exactly two files: `sdd-rules.md` and `AGENTS.md`. Inside `rules/sdd-rules.md`,
-all **95 normative rules** are organized into four ordered sections with preserved ID prefixes
-(`DEC-P34-06`):
+all **95 normative rules** are organized into four core ordered sections plus a conditional
+fifth section, with all existing ID prefixes preserved (`DEC-P34-06`, `DEC-P37-03`):
 
 1. **Critical Rules (Highest Precedence)** — `C-00`–`C-20` (21 rules)
 2. **Code Style Rules** — `S-01`–`S-33` (33 rules)
 3. **Testing Rules** — `T-01`–`T-15` (15 rules)
 4. **Documentation & Process Rules** — `D-01`–`D-26` (26 rules)
+5. **Skills-Repository Rules** *(conditional section, active only when `SKILL.md` files exist per
+   `D-22`; `DEC-P37-03`)* — groups the skills-repository-specific rules relocated from the core
+   sections without adding, removing, or renumbering any of the 95 rule IDs (`C-00`–`C-20`,
+   `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`). Consumer repositories without `SKILL.md` files
+   skip this section while retaining all general rules.
 
 #### Canonical Rule Bullet Format & Mode-Rule Separation
 
@@ -278,6 +283,10 @@ across directories:
      finds multiple ambiguous matches, halt and ask via `ask_followup_question`.
   4. **Step 3 (Legacy fallback):** fall back to root `specs/tasks.md` only when no active phase
      directory exists.
+  5. **Step 4 (Missing-`specs/` fallback, `DEC-P37-04`):** when no phase directory and no legacy
+     `specs/tasks.md` exist (e.g. `specs/` is absent or uninitialized), stop gracefully, report
+     the missing paths, and offer the Setup & Bootstrap workflow rather than failing cryptically
+     or creating `specs/` silently without confirmation.
 - **Concurrent phases, shared-root deferral & two-stage closeout (`DEC-P33-02`, `DEC-P33-03`):**
   When running concurrent phase branches, follow the six conflict-avoidance guardrails:
   (1) disjoint file/module ownership planning, (2) pre-allocated phase-scoped IDs
@@ -387,6 +396,20 @@ Install scripts at the repository root must:
   artifacts: pre-v1.27.0 numbered rule files, retired personas, the legacy `github-cli` skill
   directory, `rules-sdd-workflower/`, and legacy `sdd-workflower` mode entries from
   `custom_modes.yaml` (`DEC-P36-04`).
+- Support surgical uninstall via `-u` / `--uninstall` (`install.sh`) and
+  `[Alias("u")] [switch] $Uninstall` (`install.ps1`) per `DEC-P37-05`:
+  - Remove **only** `sdd-assistant-agent`-owned items (the 23 bundled skills, 17 bundled custom
+    personas, `rules-sdd-assistant/`, and the `slug: sdd-assistant` entry in
+    `custom_modes.yaml`), leaving all unrelated user skills, personas, and custom modes intact.
+  - Work across both global (`~/.bob/`) and workspace (`--workspace <path>` / `-w <path>` or
+    `-Workspace <path>`) scopes, honoring `SKILLS_DIR`, `AGENTS_DIR`, and `RULES_DIR` env-var
+    overrides.
+  - Support `--dry-run` / `-DryRun` preview mode, offline and piped execution (no network calls
+    or repo clone required), and idempotent re-runs (exiting `0` cleanly when already uninstalled).
+  - Create a backup and perform round-trip YAML validation when surgically removing only the
+    `slug: sdd-assistant` entry from `custom_modes.yaml`.
+  - Pair optionally with `--clean` / `-Clean` to also remove legacy `sdd-workflower`,
+    `rules-sdd-workflower/`, and retired `github-cli` leftovers.
 - Be idempotent: safe to run multiple times without leaving stale files.
 - Support `VERSION`, `SKILLS_DIR`, `AGENTS_DIR`, and `RULES_DIR` environment variable overrides.
 - Warn (not fail) if `~/.bob/` does not exist (see DEC-009).
@@ -598,18 +621,24 @@ task-reviewer.md                task-verifier.md
     `scope: "status-only"` (preserving per-task workstream output) and Step 1.5 branch-name
     phase inference (`^(feature/)?phase[-/]?0*([0-9]+)`).
 
-**Mode `allowedSubagents` & Per-Workflow Delegation (`DEC-P34-05`):**
+**Mode `allowedSubagents` & Per-Workflow Delegation (`DEC-P34-05`, `DEC-P37-01`):**
 
 - `modes/sdd-assistant.yaml` **must** declare `allowedSubagents:` at the mode entry level
   (alongside `groups:`) using flat multi-line YAML block-list syntax (`- <persona-name>` per
-  line; inline arrays `[...]` are forbidden) listing all 17 active personas in `agent_personas/`
-  with 1:1 parity (replacing the retired prose persona inventory in `roleDefinition`).
+  line; inline arrays `[...]` are forbidden) requiring exact 1:1 parity with all **17** custom
+  personas in `agent_personas/` **plus** IBM Bob's two built-in agents (`explore`, `general`)
+  for ad-hoc/exploration delegation (`19` entries total, zero duplicates or unknown names;
+  `DEC-P37-01`), replacing the retired prose persona inventory in `roleDefinition`.
+- `explore` and `general` remain **reserved/forbidden** as custom persona filenames under
+  `agent_personas/` (enforced by `scripts/validate_agent.py` and the frontmatter rules below).
 - `modes/sdd-assistant.yaml` **must** specify explicit per-workflow subagent assignments inside
-  `customInstructions` (covering all 17 personas across the defined workflows) and enforce
+  `customInstructions` (covering all 17 custom personas across the defined named workflows,
+  reserving built-in `explore` and `general` for ad-hoc/non-persona delegation) and enforce
   mandatory subagent delegation (`C-20`), while keeping all `skills/` strictly subagent-free per
   §1.3 / `DEC-P31-01` (personas invoke skills via `use_skill(...)`, never the reverse).
-- `scripts/ci-validate-personas.sh` enforces `allowedSubagents:` 1:1 parity with
-  `agent_personas/` and `customInstructions` coverage in CI.
+- `scripts/ci-validate-personas.sh` Check 4 enforces `allowedSubagents:` exact parity with
+  `set(persona_stems) | {"explore", "general"}` (`19` entries) and `customInstructions`
+  coverage of all 17 custom persona stems in CI.
 
 **Official IBM Bob Custom-Agent Schema:**
 
@@ -749,3 +778,4 @@ This rule applies to all contributors, agents, and automated tooling.
 | 1.19 | 2026-12-24 (Phase 34 — v1.28.0) | Phase 34 amendments (`DEC-P34-01`–`DEC-P34-06`, T34-02): amended §2.5 with consolidated 95-rule ID ranges (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`), canonical prefix bullet format `- (<PREFIX>-<NN>) <Rule-definition>` (replacing trailing suffix IDs), and critical-only inline mode rules deferring remaining rules to `rules/sdd-rules.md`; amended §7.6 with the updated 15-persona roster (4 retired: `sdd-status-analyzer.md`, `release-preflight-{clean-tree,tag-check,test-suite}.md`; 4 added: `release-preflight-checker.md`, `task-reviewer.md`, `task-verifier.md`, `task-implementer.md`), narrowed `sdd-phase-planner` & unified `sdd-spec-validator` (`scope: "status-only"` + Step 1.5), flat multi-line YAML block-list `allowedSubagents:` requirement, and explicit per-workflow subagent assignments in `modes/sdd-workflower.yaml` `customInstructions` (keeping `skills/` subagent-free per `DEC-P31-01`) |
 | 1.20 | 2026-12-24 (Phase 35 — v1.29.0) | Phase 35 amendments (T35-02): updated §1.3, §2.2, and §7.5 from 20 to 23 managed skills (added `skills/task-review/`, `skills/qa-bash/`, `skills/qa-powershell/`); updated §7.6 from 15 to 17 active personas (added `qa-runner-bash.md`, `qa-runner-powershell.md`) and noted CI enforcement of `allowedSubagents:` parity and `customInstructions` coverage in `scripts/ci-validate-personas.sh`; updated §2.5 to note CI enforcement of `- (<PREFIX>-<NN>) ` prefix formatting and zero trailing suffix IDs in `scripts/ci-lint.sh` |
 | 1.21 | 2026-12-24 (Phase 36 — v1.30.0) | Phase 36 amendments (`DEC-P36-01`–`DEC-P36-06`, T36-03): rebranded title/repository to `sdd-assistant Agent for Bob` (`sdd-assistant-agent`); replaced legacy `github-cli` with `skills/gh-cli-workflows/` in §7.5 (23 active skills); amended §1.4 to codify `--workspace`/`-w`/`-Workspace` workspace-scoped installation (`<ws>/.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}`) and `--clean`/`-Clean` retirement of `github-cli`, `rules-sdd-workflower/`, and legacy `sdd-workflower` mode entries; updated §2.5 install target to `rules-sdd-assistant/` (workspace-first `.bob/rules-sdd-assistant/sdd-rules.md`, global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`); updated §7.6 mode references to `modes/sdd-assistant.yaml`; added root `LICENSE` (Apache License 2.0) as a governed top-level entry point in §9.3 |
+| 1.22 | 2026-12-25 (Phase 37 — v1.31.0) | Phase 37 amendments (`DEC-P37-01`, `DEC-P37-03`–`DEC-P37-05`, T37-02): amended §1.4 to codify surgical `-u` / `--uninstall` (`install.sh`) and `[Alias("u")] [switch] $Uninstall` (`install.ps1`) across global and workspace scopes with `--dry-run`/`-DryRun`, env-var overrides, offline/piped execution, backup & round-trip YAML validation removing only `slug: sdd-assistant` from `custom_modes.yaml`, optional `--clean`/`-Clean` pairing, and idempotency; amended §2.5 to document the conditional 5th section (**Skills-Repository Rules**, active only when `SKILL.md` files exist per `D-22`) inside single-file `rules/sdd-rules.md`, preserving all 95 rule IDs (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`); amended §2.6 to add Step 4 missing-`specs/` fallback (stop, report missing paths, offer Setup & Bootstrap); amended §7.6 `allowedSubagents:` parity rule to require 17 custom personas plus IBM Bob's two built-in agents (`explore`, `general`; `19` entries total), enforced by `scripts/ci-validate-personas.sh` Check 4 while keeping `explore` and `general` reserved/forbidden as custom persona filenames under `agent_personas/` |

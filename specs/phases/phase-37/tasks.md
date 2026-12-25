@@ -51,7 +51,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---------|-------|------------|--------|--------------|------|
 | T37-01 | Record `DEC-P37-01`–`DEC-P37-06`, `RSK-P37-01`–`RSK-P37-05`, `SPEC-203`–`SPEC-209`, register Phase 37 in `specs/plan.md`, and verify `in-progress` label & `#38` AC | A | `#38` (prep) | — | [x] |
-| T37-02 | Amend `specs/constitution.md` (v1.21 → v1.22) and update `specs/requirements.md` | A | — | T37-01 | [ ] |
+| T37-02 | Amend `specs/constitution.md` (v1.21 → v1.22) and update `specs/requirements.md` | A | — | T37-01 | [x] |
 | T37-03 | Resolve `#38` & `#39`: add built-in `explore`/`general` to `allowedSubagents`, switch named stages & `C-20`/`T-07` to `name: "<persona>"`, add precedence, update `ci-validate-personas.sh` Check 4 | B | `#38`, `#39` | T37-01 | [ ] |
 | T37-04 | Resolve `#40`: replace `use_skill` `skill:`/`input:` objects with `skill_name` + prose parameters in `modes/sdd-assistant.yaml` | B | `#40` | T37-03 | [ ] |
 | T37-05 | Resolve `#41`, `#43`, `#44`, `#47`, `#49` (and mode parts of `#42`, `#46`, `#50`) in `modes/sdd-assistant.yaml` | C | `#41`, `#42`*, `#43`, `#44`, `#46`*, `#47`, `#49`, `#50`* | T37-04 | [ ] |
@@ -127,7 +127,7 @@ Expected: `6`, `5`, `7`, exit 0 on `plan.md` and `in-progress` label checks (zer
 
 ### T37-02 — Amend `specs/constitution.md` (v1.21 → v1.22) & Update `specs/requirements.md`
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Codify Phase 37's architectural and tooling updates in the normative constitution and living requirements specification.
 
@@ -157,6 +157,8 @@ grep -q -- "--uninstall" specs/requirements.md
 Expected: exit 0 on all checks.
 
 **Gate:** `V37-02` (`EC-37-A2`)
+
+**Task record:** 2026-12-25 — Amended `specs/constitution.md` (v1.21 → v1.22: §1.4 `-u`/`--uninstall` & `-Uninstall`/`-u`, §2.5 conditional `Skills-Repository Rules` 5th section, §2.6 Step 4 missing-`specs/` fallback, §7.6 `17` custom personas + `2` built-ins `explore`/`general` = `19` `allowedSubagents`) and updated `specs/requirements.md`; all 5 grep checks passed.
 
 ---
 
