@@ -57,7 +57,7 @@ task's Validation block pass (Rule C-12).
 | Task ID | Title | Workstream | Dependencies | Done |
 |---------|-------|------------|--------------|------|
 | T36-01 | Record `DEC-P36-01`–`DEC-P36-06`, `RSK-P36-01`–`RSK-P36-06`, and `SPEC-195`–`SPEC-202` | A | — | [x] |
-| T36-02 | Unify repository under Apache License 2.0 (add root `LICENSE`, remove `skills/subagent-creator/LICENSE.txt`, keep `skills/skill-creator/LICENSE.txt`) | A | T36-01 | [ ] |
+| T36-02 | Unify repository under Apache License 2.0 (add root `LICENSE`, remove `skills/subagent-creator/LICENSE.txt`, keep `skills/skill-creator/LICENSE.txt`) | A | T36-01 | [x] |
 | T36-03 | Amend `specs/constitution.md` (v1.20 → v1.21) and update `specs/requirements.md` for `SDD Assistant`, `gh-cli-workflows`, workspace install & `LICENSE` | A | T36-01 | [ ] |
 | T36-04 | Rename `skills/github-cli/` → `skills/gh-cli-workflows/` and rewrite `SKILL.md` & `README.md` following `git-workflows` format | B | T36-01 | [ ] |
 | T36-05 | Enhance `skills/gh-cli-workflows/` with `references/` TOCs, `templates/`, `scripts/` (+ tests), `evals/`, and `eval-viewer/` mirroring `git-workflows` | B | T36-04 | [ ] |
@@ -128,7 +128,7 @@ Expected: `6`, `6`, `8` (zero historical entries deleted).
 
 ### T36-02 — Unify Repository Under Apache License 2.0
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Add a canonical Apache License 2.0 `LICENSE` file at repository root while keeping `skills/skill-creator/LICENSE.txt` only and removing the duplicate `skills/subagent-creator/LICENSE.txt`.
 
@@ -155,6 +155,8 @@ find . -maxdepth 3 -iname '*license*' -not -path './.git/*' | sort
 Expected: exit 0; `find` lists exactly `./LICENSE` and `./skills/skill-creator/LICENSE.txt`.
 
 **Gate:** `V36-02` (`EC-36-A2`)
+
+**Task record:** 2026-12-24 — Added canonical Apache 2.0 root `LICENSE`, removed duplicate `skills/subagent-creator/LICENSE.txt`, and retained `skills/skill-creator/LICENSE.txt`. Verified `find` returns exactly 2 license files and `validate-skill.sh skills/subagent-creator` exits `PASS: subagent-creator`.
 
 ---
 
