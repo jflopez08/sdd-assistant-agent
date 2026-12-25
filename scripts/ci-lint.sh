@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 #
-# ci-lint.sh — Validate SKILL.md metadata/structure, Phase 32+ phase specs, and rules/sdd-rules.md
+# ci-lint.sh — Validate SKILL.md metadata/structure, non-frozen phase specs, rules/sdd-rules.md, and post-install portability
 #
 # Pass 1: Every SKILL.md contains required frontmatter fields and valid YAML.
 # Pass 2: Structural and subagent-free skill checks via validate-skill.sh.
-# Pass 3: For every specs/phases/phase-<NN>/ with numeric NN >= 32, plan.md and
-#         tasks.md (when present) must not exceed 1,000 lines (wc -l <= 1000).
-#         Historical phase-01..phase-31 are exempt.
+# Pass 3: For every specs/phases/phase-<NN>/{plan,tasks}.md where numeric NN >= 32
+#         OR the file does not contain a frozen status marker (`Status:.*🔒 Frozen`;
+#         legacy pre-Phase-32 snapshots using `**Status:** ✅ Complete` remain exempt),
+#         the file must not exceed 1,000 lines (wc -l <= 1000).
 # Pass 4: rules/sdd-rules.md exists, zero stray rules/[0-9][0-9]-*.md files exist,
 #         every rule bullet matches `^- \([CSTD]-[0-9]{2}\) ` (>= 95 rules), and
 #         zero lines end with a trailing suffix ` \([CSTD]-[0-9]{2}\)$`.
+# Pass 5: Post-install portability scan across all 4 installed runtime asset classes
+#         (modes/sdd-assistant.yaml, rules/sdd-rules.md, agent_personas/*.md excl.
+#         AGENTS.md, skills/*/SKILL.md) failing on prohibited repo-only references.
 #
 # Usage:
 #   ./scripts/ci-lint.sh [--fix]
@@ -18,8 +22,8 @@
 #   --fix   Run sync-skill-versions.sh after detecting only metadata.version mismatches
 #
 # Exit codes:
-#   0   All SKILL.md, Phase 32+ phase-spec, and rules/sdd-rules.md checks pass
-#   1   One or more SKILL.md, Phase 32+ phase-spec, or rules/sdd-rules.md checks fail
+#   0   All Passes 1–5 (SKILL.md, phase-spec, rules, and portability checks) pass
+#   1   One or more Passes 1–5 checks fail
 #   2   VERSION file not found
 #
 # Output format (stdout):
@@ -79,7 +83,7 @@ preflight() {
 
 # ─── Main ────────────────────────────────────────────────────────────────────
 main() {
-    log_info "ci-lint.sh — SKILL.md metadata completeness and YAML validity check"
+    log_info "ci-lint.sh — SKILL.md, phase-spec, rules, and post-install portability lint (Passes 1–5)"
     echo ""
 
     cd "${PROJECT_ROOT}"
@@ -243,8 +247,8 @@ PYEOF
 
     echo ""
 
-    # ─── Pass 3: Phase 32+ phase-spec line-count check (wc -l <= 1000) ────────
-    log_info "Checking Phase 32+ phase-spec line limits (<= 1,000 lines)..."
+    # ─── Pass 3: Non-frozen & Phase 32+ phase-spec line-count check (<= 1000) ──
+    log_info "Checking Phase 32+ and non-frozen phase-spec line limits (<= 1,000 lines)..."
     echo ""
 
     local phase_spec_checked=0
@@ -260,13 +264,16 @@ PYEOF
                 continue
             fi
             local phase_num=$((10#${BASH_REMATCH[1]}))
-            if [ "${phase_num}" -lt 32 ]; then
-                continue
-            fi
             local spec_name
             for spec_name in plan.md tasks.md; do
                 local spec_path="${phase_dir}/${spec_name}"
                 if [ ! -f "${spec_path}" ]; then
+                    continue
+                fi
+                # Enforce when NN >= 32 OR the file does not contain `Status:.*🔒 Frozen`.
+                # Historical pre-Phase-32 snapshots (phase-01..phase-31) predating the
+                # `🔒 Frozen` marker used `**Status:** ✅ Complete` and stay exempt.
+                if [ "${phase_num}" -lt 32 ] && grep -qE '^(\*\*)?Status:(\*\*)?.*🔒 Frozen|^\*\*Status:\*\*.*✅ Complete' "${spec_path}"; then
                     continue
                 fi
                 local line_count
@@ -283,7 +290,7 @@ PYEOF
     fi
 
     if [ "${phase_spec_checked}" -eq 0 ]; then
-        log_info "No Phase 32+ plan.md/tasks.md files found."
+        log_info "No Phase 32+ or non-frozen plan.md/tasks.md files found."
     fi
 
     echo ""
@@ -365,6 +372,100 @@ PYEOF
 
     echo ""
 
+    # ─── Pass 5: Post-install portability check across 4 runtime asset classes ──
+    log_info "Checking post-install portability across installed runtime assets..."
+    echo ""
+
+    local portability_failed=0
+    local portability_result
+    local portability_rc
+
+    set +e
+    portability_result=$(python3 - <<'PYEOF'
+import glob
+import os
+import re
+import sys
+
+# Collect all 4 installed runtime asset classes (excluding agent_personas/AGENTS.md)
+targets = []
+for fixed in ("modes/sdd-assistant.yaml", "rules/sdd-rules.md"):
+    if os.path.isfile(fixed):
+        targets.append((fixed, True))  # strict_repo_refs=True
+
+for path in sorted(glob.glob(os.path.join("agent_personas", "*.md"))):
+    if os.path.basename(path) == "AGENTS.md":
+        continue
+    targets.append((path, True))
+
+for path in sorted(glob.glob(os.path.join("skills", "*", "SKILL.md"))):
+    targets.append((path, False))
+
+common_patterns = [
+    ("specs/root-files-conventions.md", re.compile(r"specs/root-files-conventions\.md")),
+    ("phase-file-examples", re.compile(r"phase-file-examples")),
+    ("DEC-P[0-9]+", re.compile(r"DEC-P[0-9]+")),
+    ("DEC-0[0-9]+", re.compile(r"DEC-0[0-9]+")),
+    ("specs/constitution.md.*§[0-9]", re.compile(r"specs/constitution\.md.*§[0-9]")),
+    ("§2.6", re.compile(r"§2\.6")),
+    ("§7.[56]", re.compile(r"§7\.[56]")),
+]
+
+# Enforce docs/INSTALL.md & scripts/release.sh only in modes/, rules/, and agent_personas/;
+# skills/release-{prepare,publish}/SKILL.md dynamically detect optional user release scripts.
+non_skill_patterns = [
+    ("docs/INSTALL.md", re.compile(r"docs/INSTALL\.md")),
+    ("scripts/release.sh", re.compile(r"scripts/release\.sh")),
+]
+
+# Prevent false positives (RSK-P38-03) on illustrative sequential ADR examples in sdd-governance.
+dec0_exempt = {"skills/sdd-governance/SKILL.md"}
+
+errors = []
+for filepath, is_non_skill in targets:
+    relpath = filepath.replace(os.sep, "/")
+    patterns = list(common_patterns)
+    if is_non_skill:
+        patterns.extend(non_skill_patterns)
+    try:
+        with open(filepath, encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+    except OSError as exc:
+        errors.append(f"FAIL: {relpath} — cannot read file: {exc}")
+        continue
+
+    for lineno, line in enumerate(lines, start=1):
+        for label, regex in patterns:
+            if label == "DEC-0[0-9]+" and relpath in dec0_exempt:
+                continue
+            if regex.search(line):
+                errors.append(
+                    f"FAIL: {relpath}:{lineno} — matched prohibited pattern '{label}': {line.strip()}"
+                )
+
+if errors:
+    for err in errors:
+        print(err)
+    sys.exit(1)
+
+print(
+    f"OK:   {len(targets)} installed runtime asset file(s) scanned, 0 prohibited repo-only references"
+)
+sys.exit(0)
+PYEOF
+)
+    portability_rc=$?
+    set -e
+
+    if [ "${portability_rc}" -ne 0 ]; then
+        echo -e "${RED}${portability_result}${NC}"
+        portability_failed=1
+    else
+        echo -e "${GREEN}${portability_result}${NC}"
+    fi
+
+    echo ""
+
     # Summary
     local total="${#skill_files[@]}"
     local passed=$((total - failed))
@@ -372,13 +473,18 @@ PYEOF
     if [ "${rules_failed}" -ne 0 ]; then
         rules_status="FAIL"
     fi
+    local portability_status="PASS"
+    if [ "${portability_failed}" -ne 0 ]; then
+        portability_status="FAIL"
+    fi
     log_info "Skill results: ${passed}/${total} passed, ${failed} failed."
     log_info "Phase-spec results: $((phase_spec_checked - phase_spec_failed))/${phase_spec_checked} passed, ${phase_spec_failed} failed."
     log_info "Rules results: ${rules_status}"
+    log_info "Portability results: ${portability_status}"
 
-    if [ "${failed}" -gt 0 ] || [ "${phase_spec_failed}" -gt 0 ] || [ "${rules_failed}" -gt 0 ]; then
-        # If --fix and all failures are version-only (with no phase-spec or rules failures), attempt auto-fix
-        if "${FIX_MODE}" && [ "${phase_spec_failed}" -eq 0 ] && [ "${rules_failed}" -eq 0 ] && [ "${version_only_fails}" -eq "${failed}" ]; then
+    if [ "${failed}" -gt 0 ] || [ "${phase_spec_failed}" -gt 0 ] || [ "${rules_failed}" -gt 0 ] || [ "${portability_failed}" -gt 0 ]; then
+        # If --fix and all failures are version-only (with no phase-spec, rules, or portability failures), attempt auto-fix
+        if "${FIX_MODE}" && [ "${phase_spec_failed}" -eq 0 ] && [ "${rules_failed}" -eq 0 ] && [ "${portability_failed}" -eq 0 ] && [ "${version_only_fails}" -eq "${failed}" ]; then
             echo ""
             log_warn "--fix flag set and all failures are version-only — running sync-skill-versions.sh..."
             if "${SCRIPT_DIR}/sync-skill-versions.sh"; then
@@ -395,16 +501,19 @@ PYEOF
                 fi
             fi
             if [ "${phase_spec_failed}" -gt 0 ]; then
-                log_error "${phase_spec_failed} Phase 32+ phase-spec file(s) exceed ${phase_spec_limit} lines."
+                log_error "${phase_spec_failed} Phase 32+ / non-frozen phase-spec file(s) exceed ${phase_spec_limit} lines."
             fi
             if [ "${rules_failed}" -gt 0 ]; then
                 log_error "rules/sdd-rules.md check failed."
+            fi
+            if [ "${portability_failed}" -gt 0 ]; then
+                log_error "Post-install portability check (Pass 5) failed."
             fi
         fi
         exit 1
     fi
 
-    log_success "All ${total} SKILL.md files, ${phase_spec_checked} Phase 32+ phase-spec file(s), and rules/sdd-rules.md passed linting."
+    log_success "All ${total} SKILL.md files, ${phase_spec_checked} phase-spec file(s), rules/sdd-rules.md, and post-install portability checks passed linting."
 }
 
 main "$@"

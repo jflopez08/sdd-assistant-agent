@@ -5444,7 +5444,7 @@ Adopt maintainer-selected **Option 1** for `#63`:
 - [x] `specs/constitution.md` §2.6 (v1.23) updated with universal active/new phase ceiling and repo-local grandfather note (T38-02)
 - [x] `rules/sdd-rules.md` `D-24` updated dropping `"Phase 32+"` and `(specs/constitution.md §2.6)` (T38-03)
 - [x] Affected `skills/sdd-*/SKILL.md` and `skills/sdd-rotate-phase/SKILL.md` updated to universal `D-24` wording (T38-08)
-- [ ] `scripts/ci-lint.sh` Pass 3 extended to enforce `NN >= 32` and any non-`🔒 Frozen` phase (T38-09)
+- [x] `scripts/ci-lint.sh` Pass 3 extended to enforce `NN >= 32` and any non-`🔒 Frozen` phase (T38-09)
 - [ ] Issue `#63` closed citing resolving commit SHAs and frozen-history diff empty (T38-11)
 
 ---
@@ -5490,7 +5490,7 @@ Adopt a binding **post-install portability invariant** across all 4 installed as
 - [x] Portability Correction #1 applied to `modes/sdd-assistant.yaml` (T38-04)
 - [x] Portability Correction #3 applied to `agent_personas/*.md` (T38-07)
 - [x] Portability Correction #4 applied to `skills/*/SKILL.md` (T38-08)
-- [ ] `scripts/ci-lint.sh` Pass 5 implemented and green across all 4 asset classes (T38-09)
+- [x] `scripts/ci-lint.sh` Pass 5 implemented and green across all 4 asset classes (T38-09)
 - [ ] Governance docs and all 6 `AGENTS.md` files updated describing Pass 5 (T38-10)
 - [ ] Full portability audit green in CI (T38-11)
 
