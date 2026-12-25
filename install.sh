@@ -710,9 +710,17 @@ run_clean() {
         fi
     fi
 
-    # Deprecated agent personas retired in v1.27.0 (Phase 33)
-    local deprecated_agents=("quick-commit-agent.md")
+    # Deprecated agent personas retired in v1.27.0 (Phase 33) and v1.28.0 (Phase 34)
+    local deprecated_agents=(
+        "quick-commit-agent.md"
+        "sdd-status-analyzer.md"
+        "release-preflight-clean-tree.md"
+        "release-preflight-tag-check.md"
+        "release-preflight-test-suite.md"
+    )
     local removed_agents=0
+    local removed_agents_p33=0
+    local removed_agents_p34=0
 
     if [ -d "${AGENTS_DIR}" ]; then
         for agent_name in "${deprecated_agents[@]}"; do
@@ -721,11 +729,29 @@ run_clean() {
             fi
             local deprecated_agent_path="${AGENTS_DIR}/${agent_name}"
             if [ -f "${deprecated_agent_path}" ]; then
+                local retired_ver replacement
+                case "${agent_name}" in
+                    quick-commit-agent.md)
+                        retired_ver="v1.27.0"
+                        replacement="git-workflows-runner.md"
+                        ((removed_agents_p33++)) || true
+                        ;;
+                    sdd-status-analyzer.md)
+                        retired_ver="v1.28.0"
+                        replacement="sdd-spec-validator.md"
+                        ((removed_agents_p34++)) || true
+                        ;;
+                    release-preflight-clean-tree.md|release-preflight-tag-check.md|release-preflight-test-suite.md)
+                        retired_ver="v1.28.0"
+                        replacement="release-preflight-checker.md"
+                        ((removed_agents_p34++)) || true
+                        ;;
+                esac
                 if ${FLAG_DRY_RUN}; then
-                    log_dry "  Would remove deprecated persona (retired in v1.27.0): ${deprecated_agent_path} (replacement: git-workflows-runner.md)"
+                    log_dry "  Would remove deprecated persona (retired in ${retired_ver}): ${deprecated_agent_path} (replacement: ${replacement})"
                 else
                     rm -f "${deprecated_agent_path}"
-                    log_warn "  Removed deprecated persona (retired in v1.27.0): ${deprecated_agent_path} (replacement: git-workflows-runner.md)"
+                    log_warn "  Removed deprecated persona (retired in ${retired_ver}): ${deprecated_agent_path} (replacement: ${replacement})"
                 fi
                 ((removed_agents++)) || true
             fi
@@ -735,7 +761,12 @@ run_clean() {
     if [ "${removed_agents}" -eq 0 ]; then
         log_info "  No deprecated agent personas found."
     else
-        log_info "  Persona replacement (v1.27.0): quick-commit-agent.md -> git-workflows-runner.md."
+        if [ "${removed_agents_p33}" -gt 0 ]; then
+            log_info "  Persona replacement (v1.27.0): quick-commit-agent.md -> git-workflows-runner.md."
+        fi
+        if [ "${removed_agents_p34}" -gt 0 ]; then
+            log_info "  Persona replacements (v1.28.0): sdd-status-analyzer.md -> sdd-spec-validator.md; release-preflight-{clean-tree,tag-check,test-suite}.md -> release-preflight-checker.md."
+        fi
     fi
 
     # Warn about other orphaned skill directories (installed but not in current release)

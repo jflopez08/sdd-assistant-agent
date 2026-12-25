@@ -673,9 +673,17 @@ function Invoke-Clean {
         }
     }
 
-    # Deprecated agent personas retired in v1.27.0 (Phase 33)
-    $deprecatedAgents = @("quick-commit-agent.md")
+    # Deprecated agent personas retired in v1.27.0 (Phase 33) and v1.28.0 (Phase 34)
+    $deprecatedAgents = @(
+        "quick-commit-agent.md",
+        "sdd-status-analyzer.md",
+        "release-preflight-clean-tree.md",
+        "release-preflight-tag-check.md",
+        "release-preflight-test-suite.md"
+    )
     $removedAgents    = 0
+    $removedAgentsP33 = 0
+    $removedAgentsP34 = 0
 
     if (Test-Path $AgentsDir) {
         foreach ($agentName in $deprecatedAgents) {
@@ -683,11 +691,30 @@ function Invoke-Clean {
             if (Test-Path $srcAgent) { continue }
             $deprecatedAgentPath = Join-Path $AgentsDir $agentName
             if (Test-Path $deprecatedAgentPath) {
+                $retiredVer  = ""
+                $replacement = ""
+                switch ($agentName) {
+                    "quick-commit-agent.md" {
+                        $retiredVer  = "v1.27.0"
+                        $replacement = "git-workflows-runner.md"
+                        $removedAgentsP33++
+                    }
+                    "sdd-status-analyzer.md" {
+                        $retiredVer  = "v1.28.0"
+                        $replacement = "sdd-spec-validator.md"
+                        $removedAgentsP34++
+                    }
+                    default {
+                        $retiredVer  = "v1.28.0"
+                        $replacement = "release-preflight-checker.md"
+                        $removedAgentsP34++
+                    }
+                }
                 if ($DryRun) {
-                    Write-DryRun "  Would remove deprecated persona (retired in v1.27.0): $deprecatedAgentPath (replacement: git-workflows-runner.md)"
+                    Write-DryRun "  Would remove deprecated persona (retired in $retiredVer): $deprecatedAgentPath (replacement: $replacement)"
                 } else {
                     Remove-Item -Force $deprecatedAgentPath
-                    Write-Warn "  Removed deprecated persona (retired in v1.27.0): $deprecatedAgentPath (replacement: git-workflows-runner.md)"
+                    Write-Warn "  Removed deprecated persona (retired in $retiredVer): $deprecatedAgentPath (replacement: $replacement)"
                 }
                 $removedAgents++
             }
@@ -696,7 +723,12 @@ function Invoke-Clean {
     if ($removedAgents -eq 0) {
         Write-Info "  No deprecated agent personas found."
     } else {
-        Write-Info "  Persona replacement (v1.27.0): quick-commit-agent.md -> git-workflows-runner.md."
+        if ($removedAgentsP33 -gt 0) {
+            Write-Info "  Persona replacement (v1.27.0): quick-commit-agent.md -> git-workflows-runner.md."
+        }
+        if ($removedAgentsP34 -gt 0) {
+            Write-Info "  Persona replacements (v1.28.0): sdd-status-analyzer.md -> sdd-spec-validator.md; release-preflight-{clean-tree,tag-check,test-suite}.md -> release-preflight-checker.md."
+        }
     }
 
     if (Test-Path $SkillsDir) {

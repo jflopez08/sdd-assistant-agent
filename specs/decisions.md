@@ -4334,7 +4334,7 @@ Establish a strict single-owner boundary between planning and closeout personas:
 
 - [x] Decision recorded in specs/decisions.md (T34-01)
 - [x] `agent_personas/sdd-phase-planner.md` narrowed to `create | update` (`plan.md`, `tasks.md`, `validation.md`) with zero `freeze`/`notes.md`/`sdd-rotate-phase` instructions (T34-03)
-- [ ] `modes/sdd-workflower.yaml` wires `sdd-phase-planner` to planning stages and `sdd-snapshot-agent` exclusively to phase closeout (T34-09)
+- [x] `modes/sdd-workflower.yaml` wires `sdd-phase-planner` to planning stages and `sdd-snapshot-agent` exclusively to phase closeout (T34-09)
 - [ ] `agent_personas/AGENTS.md`, `README.md`, and `docs/ARCHITECTURE.md` synchronized to reflect narrowed boundaries (T34-10)
 
 ---
@@ -4374,7 +4374,7 @@ Consolidate read-only SDD status and validation into **`agent_personas/sdd-spec-
 
 - [x] Decision recorded in specs/decisions.md (T34-01)
 - [x] `agent_personas/sdd-spec-validator.md` adds `scope: "status-only"`, `tasks`/`in_progress_ids`/`next_pending_id` output fields, and Step 1.5 branch-name inference; `agent_personas/sdd-status-analyzer.md` deleted (T34-03)
-- [ ] `modes/sdd-workflower.yaml` routes status/validation stages to `sdd-spec-validator` and `install.sh` / `install.ps1` `--clean` removes stale `sdd-status-analyzer.md` (T34-09)
+- [x] `modes/sdd-workflower.yaml` routes status/validation stages to `sdd-spec-validator` and `install.sh` / `install.ps1` `--clean` removes stale `sdd-status-analyzer.md` (T34-09)
 - [ ] `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` updated with zero dangling active references (T34-10)
 
 ---
@@ -4415,7 +4415,7 @@ Replace the three legacy preflight personas with a single consolidated, language
 
 - [x] Decision recorded in specs/decisions.md (T34-01)
 - [x] `agent_personas/release-preflight-checker.md` created (language-agnostic, zero `go test ./...`) and 3 legacy `release-preflight-*.md` files deleted; passes `ci-validate-personas.sh` (T34-04)
-- [ ] `modes/sdd-workflower.yaml` wires `release-preflight-checker` into Release Pipeline Stage 1 and `install.sh` / `install.ps1` `--clean` removes the 3 retired preflight personas (T34-09)
+- [x] `modes/sdd-workflower.yaml` wires `release-preflight-checker` into Release Pipeline Stage 1 and `install.sh` / `install.ps1` `--clean` removes the 3 retired preflight personas (T34-09)
 - [ ] `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` updated with zero dangling active references (T34-10)
 
 ---
@@ -4462,7 +4462,7 @@ Introduce three purpose-built task lifecycle personas aligned with IBM Bob custo
 - [x] `agent_personas/task-reviewer.md` created (`read`, `execute`, `skill`; read-only 5-dimension reviewer) and passes `ci-validate-personas.sh` (T34-05)
 - [x] `agent_personas/task-verifier.md` created (`read`, `execute`, `skill`; language-agnostic verification runner) and passes `ci-validate-personas.sh` (T34-06)
 - [x] `agent_personas/task-implementer.md` created (`read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`/`subagent`/`subtask`/`workflow`; confirmation-gate safe) and passes `ci-validate-personas.sh` (T34-07)
-- [ ] `modes/sdd-workflower.yaml` registers all 3 `task-*` personas in `allowedSubagents:` and assigns them across Code Review and Task Execution Pipeline workflows (T34-09)
+- [x] `modes/sdd-workflower.yaml` registers all 3 `task-*` personas in `allowedSubagents:` and assigns them across Code Review and Task Execution Pipeline workflows (T34-09)
 - [ ] `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` synchronized (T34-10)
 
 ---
@@ -4504,7 +4504,7 @@ Upgrade `modes/sdd-workflower.yaml` to official IBM Bob `allowedSubagents:` conf
 
 - [x] Decision recorded in specs/decisions.md (T34-01)
 - [x] `specs/constitution.md` §7.6 amended to v1.19 documenting updated 15-persona roster and `allowedSubagents:` governance (T34-02)
-- [ ] `modes/sdd-workflower.yaml` declares `allowedSubagents:` (15/15 parity), adopts mandatory delegation, wires all 15 personas in `customInstructions`, and `install.sh` / `install.ps1` `--clean` handles 4 retired personas (T34-09)
+- [x] `modes/sdd-workflower.yaml` declares `allowedSubagents:` (15/15 parity), adopts mandatory delegation, wires all 15 personas in `customInstructions`, and `install.sh` / `install.ps1` `--clean` handles 4 retired personas (T34-09)
 - [ ] Scoped `AGENTS.md` files, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` synchronized (T34-10)
 - [ ] `VERSION` bumped to `1.28.0`, 20 skills synced, and `CHANGELOG.md` / `RELEASE_NOTES.md` validated with `--clean` upgrade guidance (T34-13)
 - [ ] Tag `v1.28.0` and GitHub release published and Phase 34 frozen in place (T34-14)
@@ -4548,5 +4548,5 @@ Establish `rules/sdd-rules.md` as the single comprehensive rules store with cano
 - [x] Decision recorded in specs/decisions.md (T34-01)
 - [x] `specs/constitution.md` §2.5 amended to v1.19 documenting prefix format, `C-00`–`C-20` / `D-01`–`D-26` ranges, and critical-only inline mode rules (T34-02)
 - [x] `rules/sdd-rules.md` contains all 95 rules (`C-20`, `D-24`–`D-26` appended, 100% `- (Letter-##) ` prefix format, 0 trailing suffixes) and `rules/AGENTS.md` updated (T34-08)
-- [ ] `modes/sdd-workflower.yaml` trimmed to critical inline rules pointing to `~/.bob/rules-sdd-workflower/sdd-rules.md` (T34-09)
+- [x] `modes/sdd-workflower.yaml` trimmed to critical inline rules pointing to `~/.bob/rules-sdd-workflower/sdd-rules.md` (T34-09)
 - [ ] `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, and `specs/spec-index.md` synchronized with updated rule counts and ranges (T34-10)
