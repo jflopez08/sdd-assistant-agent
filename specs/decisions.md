@@ -4869,7 +4869,7 @@ Unify the entire repository under a single canonical **Apache License, Version 2
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T36-01)
-- [ ] Root `LICENSE` created, `skills/subagent-creator/LICENSE.txt` deleted, and `skills/skill-creator/LICENSE.txt` retained (T36-02)
+- [x] Root `LICENSE` created, `skills/subagent-creator/LICENSE.txt` deleted, and `skills/skill-creator/LICENSE.txt` retained (T36-02)
 - [ ] `specs/constitution.md` §9.3 and root `AGENTS.md` / `README.md` updated to reference root `LICENSE` (T36-03, T36-11)
 - [ ] License file audit confirms exactly `./LICENSE` and `./skills/skill-creator/LICENSE.txt` (T36-12)
 
