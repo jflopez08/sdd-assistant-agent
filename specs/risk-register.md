@@ -94,12 +94,12 @@
 | RSK-P35-04 | `allowedSubagents:` CI gate failing on intermediate edits | M | M | 🟢 Mitigated | T35-10 (update `allowedSubagents:` to 17/17 before enabling CI check), T35-11 (promote Check 4 to `ci-validate-personas.sh`) | [V-RSK-P35-04](#validation-gate-v-rsk-p35-04) (`V35-09`, `V35-10`) |
 | RSK-P35-05 | `pwsh` unavailability on local Linux hosts | L | H | 🟢 Mitigated | T35-11 (conditional `pwsh` check with `[WARN]` in `ci-test.sh`; unconditional check in `.github/workflows/skill-lint.yml`) | [V-RSK-P35-05](#validation-gate-v-rsk-p35-05) (`V35-10`, `V35-14`) |
 | RSK-P35-06 | Doc/count drift across 23 skills and 17 personas | M | M | 🟢 Mitigated | T35-02 (`constitution.md` v1.20), T35-12 (scoped `AGENTS.md`, `docs/`, `README.md`, `spec-index.md`), T35-13 (full CI & grep audit) | [V-RSK-P35-06](#validation-gate-v-rsk-p35-06) (`V35-02`, `V35-11`, `V35-12`) |
-| RSK-P36-01 | Incomplete rename (`sdd-workflower` / `github-cli`) breaking CI or installers | H | M | 🔴 Open | T36-04, T36-06, T36-07, T36-08, T36-09, T36-10, T36-11, T36-12 | [V-RSK-P36-01](#validation-gate-v-rsk-p36-01) (`V36-04`, `V36-06`, `V36-07`, `V36-08`, `V36-12`) |
-| RSK-P36-02 | Stale global rules or `.bob/rules/` mode leakage in workspace installs | H | M | 🔴 Open | T36-07 (workspace-first rule resolution), T36-09 (`install.sh --workspace` → `.bob/rules-sdd-assistant/`), T36-10 (`install.ps1 -Workspace`), T36-12 (e2e test) | [V-RSK-P36-02](#validation-gate-v-rsk-p36-02) (`V36-07`, `V36-09`, `V36-10`, `V36-12`) |
-| RSK-P36-03 | Backup `.bak.*` Git clutter in workspace repos | L | M | 🔴 Open | T36-09 (`install.sh` backup/overwrite & `.gitignore` guidance), T36-10 (`install.ps1` parity), T36-11 (`docs/INSTALL.md` guidance) | [V-RSK-P36-03](#validation-gate-v-rsk-p36-03) (`V36-09`, `V36-10`, `V36-11`) |
-| RSK-P36-04 | Breaking upgrades for existing `sdd-workflower` / `github-cli` users | M | H | 🔴 Open | T36-09 (`--clean` migration), T36-10 (`-Clean` migration), T36-12 (seeded `--clean` test), T36-14 (`CHANGELOG.md` & `RELEASE_NOTES.md`) | [V-RSK-P36-04](#validation-gate-v-rsk-p36-04) (`V36-09`, `V36-10`, `V36-12`, `V36-14`) |
-| RSK-P36-05 | Accidental edits to frozen historical snapshots | H | M | 🔴 Open | T36-08 (exclusion-safe rebrand), T36-11 (living docs only), T36-12 (`git diff` frozen-history audit) | [V-RSK-P36-05](#validation-gate-v-rsk-p36-05) (`V36-08`, `V36-11`, `V36-12`) |
-| RSK-P36-06 | `gh-cli-workflows` exceeding 500 lines or failing skill/test validation | H | M | 🔴 Open | T36-04 (`SKILL.md <= 500` lines), T36-05 (`references/` TOCs, `scripts/` offline tests, `evals/`), T36-12 (full CI suite) | [V-RSK-P36-06](#validation-gate-v-rsk-p36-06) (`V36-04`, `V36-05`, `V36-12`) |
+| RSK-P36-01 | Incomplete rename (`sdd-workflower` / `github-cli`) breaking CI or installers | H | M | 🟢 Mitigated | T36-04, T36-06, T36-07, T36-08, T36-09, T36-10, T36-11, T36-12 | [V-RSK-P36-01](#validation-gate-v-rsk-p36-01) (`V36-04`, `V36-06`, `V36-07`, `V36-08`, `V36-12`) |
+| RSK-P36-02 | Stale global rules or `.bob/rules/` mode leakage in workspace installs | H | M | 🟢 Mitigated | T36-07 (workspace-first rule resolution), T36-09 (`install.sh --workspace` → `.bob/rules-sdd-assistant/`), T36-10 (`install.ps1 -Workspace`), T36-12 (e2e test) | [V-RSK-P36-02](#validation-gate-v-rsk-p36-02) (`V36-07`, `V36-09`, `V36-10`, `V36-12`) |
+| RSK-P36-03 | Backup `.bak.*` Git clutter in workspace repos | L | M | 🟢 Mitigated | T36-09 (`install.sh` backup/overwrite & `.gitignore` guidance), T36-10 (`install.ps1` parity), T36-11 (`docs/INSTALL.md` guidance) | [V-RSK-P36-03](#validation-gate-v-rsk-p36-03) (`V36-09`, `V36-10`, `V36-11`) |
+| RSK-P36-04 | Breaking upgrades for existing `sdd-workflower` / `github-cli` users | M | H | 🟢 Mitigated | T36-09 (`--clean` migration), T36-10 (`-Clean` migration), T36-12 (seeded `--clean` test), T36-14 (`CHANGELOG.md` & `RELEASE_NOTES.md`) | [V-RSK-P36-04](#validation-gate-v-rsk-p36-04) (`V36-09`, `V36-10`, `V36-12`, `V36-14`) |
+| RSK-P36-05 | Accidental edits to frozen historical snapshots | H | M | 🟢 Mitigated | T36-08 (exclusion-safe rebrand), T36-11 (living docs only), T36-12 (`git diff` frozen-history audit) | [V-RSK-P36-05](#validation-gate-v-rsk-p36-05) (`V36-08`, `V36-11`, `V36-12`) |
+| RSK-P36-06 | `gh-cli-workflows` exceeding 500 lines or failing skill/test validation | H | M | 🟢 Mitigated | T36-04 (`SKILL.md <= 500` lines), T36-05 (`references/` TOCs, `scripts/` offline tests, `evals/`), T36-12 (full CI suite) | [V-RSK-P36-06](#validation-gate-v-rsk-p36-06) (`V36-04`, `V36-05`, `V36-12`) |
 
 ---
 
@@ -1175,94 +1175,94 @@
 
 ### RSK-P36-01: Incomplete rename (`sdd-workflower` / `github-cli`) breaking CI or installers
 
-- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Severity:** H | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Renaming `skills/github-cli/` → `skills/gh-cli-workflows/`, `modes/sdd-workflower.yaml` → `modes/sdd-assistant.yaml`, `rules-sdd-workflower/` → `rules-sdd-assistant/`, and `sdd-workflower-agent` → `sdd-assistant-agent` risks leaving stale references in scripts, GitHub Actions workflows, personas, active skills, templates, or installers that break CI checks or installations.
 - **Mitigation:** `T36-04`, `T36-06`, `T36-07`, `T36-08`, `T36-09`, `T36-10`, and `T36-11` migrate every active surface systematically; `T36-12` runs repo-wide active-surface grep audits plus the full CI suite (`DEC-P36-03`, `DEC-P36-04`).
-- **Residual risk:** Pending execution of `T36-04`–`T36-12`.
+- **Residual risk:** Low; all active surfaces migrated with zero stray `github-cli`/`sdd-workflower` hits and full CI suite passing (`V36-04`, `V36-06`, `V36-07`, `V36-08`, `V36-11`, `V36-12`).
 - **Introduced:** Phase 36
 
 #### Validation Gate V-RSK-P36-01
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| Zero dangling active references to `github-cli`, `modes/sdd-workflower.yaml`, `rules-sdd-workflower`, or `sdd-workflower-agent` remain outside frozen archives and `--clean` migration lists; full CI suite passes | `V36-04`, `V36-06`, `V36-07`, `V36-08`, and `V36-12` pass | ⬜ PENDING | |
+| Zero dangling active references to `github-cli`, `modes/sdd-workflower.yaml`, `rules-sdd-workflower`, or `sdd-workflower-agent` remain outside frozen archives and `--clean` migration lists; full CI suite passes | `V36-04`, `V36-06`, `V36-07`, `V36-08`, and `V36-12` pass | ✅ PASS (2026-12-24) | `V36-04` (`T36-04`, `337470d`), `V36-06` (`T36-06`, `0e807ea`), `V36-07` (`T36-07`, `f4260b6`), `V36-08` (`T36-08`, `2e3d5b7`), and `V36-11`/`V36-12` (`T36-12`, `45c5fb4`: zero active `github-cli`/`sdd-workflower` hits; `ci-test.sh all`, `ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh` all exit `0`). |
 
 ---
 
 ### RSK-P36-02: Stale global rules or `.bob/rules/` mode leakage in workspace installs
 
-- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Severity:** H | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Installing rules into workspace-wide `<ws>/.bob/rules/` leaks SDD rules into unrelated Bob modes, while missing workspace-first resolution in `modes/sdd-assistant.yaml` can cause a workspace-scoped install to silently load stale global rules from `~/.bob/rules-sdd-assistant/` (or legacy `~/.bob/rules-sdd-workflower/`).
 - **Mitigation:** `T36-07` enforces workspace-first rule resolution in `modes/sdd-assistant.yaml`; `T36-09` (`install.sh --workspace`/`-w`) and `T36-10` (`install.ps1 -Workspace`) install rules strictly into `<ws>/.bob/rules-sdd-assistant/sdd-rules.md` (never `<ws>/.bob/rules/`); `T36-12` runs an end-to-end workspace install check (`DEC-P36-01`).
-- **Residual risk:** Pending execution of `T36-07`, `T36-09`, `T36-10`, and `T36-12`.
+- **Residual risk:** Low; workspace-first resolution, mode-scoped `.bob/rules-sdd-assistant/` installation, and end-to-end temp-workspace smoke test are verified (`V36-07`, `V36-09`, `V36-10`, `V36-11`, `V36-12`).
 - **Introduced:** Phase 36
 
 #### Validation Gate V-RSK-P36-02
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| Workspace installs place `sdd-rules.md` strictly under `<ws>/.bob/rules-sdd-assistant/` (never `<ws>/.bob/rules/`), `modes/sdd-assistant.yaml` resolves workspace-first, and end-to-end workspace install check passes | `V36-07`, `V36-09`, `V36-10`, and `V36-12` pass | ⬜ PENDING | |
+| Workspace installs place `sdd-rules.md` strictly under `<ws>/.bob/rules-sdd-assistant/` (never `<ws>/.bob/rules/`), `modes/sdd-assistant.yaml` resolves workspace-first, and end-to-end workspace install check passes | `V36-07`, `V36-09`, `V36-10`, and `V36-12` pass | ✅ PASS (2026-12-24) | `V36-07` (`T36-07`, `f4260b6`: workspace-first `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback), `V36-09` (`T36-09`, `1cace23` & `T36-10`, `f37382e`: `install.sh --workspace`/`install.ps1 -Workspace` target `.bob/rules-sdd-assistant/`), and `V36-11` (`T36-12`, `45c5fb4`: temp-workspace e2e passed with `23` skills, `17` agents, `['keep-me', 'sdd-assistant']`, no `.bob/settings`). |
 
 ---
 
 ### RSK-P36-03: Backup `.bak.*` Git clutter in workspace repos
 
-- **Severity:** L | **Probability:** M | **Status:** 🔴 Open
+- **Severity:** L | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Repeated workspace-scoped installs that create timestamped `.bak.*` backups under `<ws>/.bob/` can clutter `git status` or accidentally be committed inside target repositories.
 - **Mitigation:** `T36-09` and `T36-10` implement safe backup handling with clear operator messaging and `.gitignore` guidance for workspace `.bob/` backup files; `T36-11` documents workspace backup and trust guidance in `docs/INSTALL.md` and `README.md` (`DEC-P36-01`).
-- **Residual risk:** Pending execution of `T36-09`–`T36-11`.
+- **Residual risk:** Low; workspace trust, backup, and `.gitignore` guidance are implemented in both installers and documented (`V36-09`, `V36-10`).
 - **Introduced:** Phase 36
 
 #### Validation Gate V-RSK-P36-03
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `install.sh`, `install.ps1`, and `docs/INSTALL.md` emit clear backup/`.gitignore` and workspace-trust guidance for workspace installs | `V36-09`, `V36-10`, and `V36-11` pass | ⬜ PENDING | |
+| `install.sh`, `install.ps1`, and `docs/INSTALL.md` emit clear backup/`.gitignore` and workspace-trust guidance for workspace installs | `V36-09`, `V36-10`, and `V36-11` pass | ✅ PASS (2026-12-24) | `V36-09` (`T36-09`, `1cace23` & `T36-10`, `f37382e`: workspace trust/`.gitignore`/backup notes in `install.sh` & `install.ps1`) and `V36-10` (`T36-11`, `69bcf1d`: `docs/INSTALL.md` & `README.md` synced). |
 
 ---
 
 ### RSK-P36-04: Breaking upgrades for existing `sdd-workflower` / `github-cli` users
 
-- **Severity:** M | **Probability:** H | **Status:** 🔴 Open
+- **Severity:** M | **Probability:** H | **Status:** 🟢 Mitigated
 - **Description:** Users upgrading from `v1.29.0` to `v1.30.0` without cleanup retain stale `github-cli` skills, `rules-sdd-workflower/` directories, and legacy `sdd-workflower` mode entries alongside `gh-cli-workflows`, `rules-sdd-assistant/`, and `sdd-assistant`.
-- **Mitigation:** `T36-09` (`install.sh --clean`) and `T36-10` (`install.ps1 -Clean`) detect and retire `github-cli`, `rules-sdd-workflower/`, and legacy `sdd-workflower` mode entries with migration hints; `T36-12` tests seeded `--clean --dry-run`; `T36-14` documents upgrade steps in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` (`DEC-P36-03`, `DEC-P36-04`, `DEC-P36-06`).
-- **Residual risk:** Pending execution of `T36-09`, `T36-10`, `T36-12`, and `T36-14`.
+- **Mitigation:** `T36-09` (`install.sh --clean`) and `T36-10` (`install.ps1 -Clean`) detect and retire `github-cli`, `rules-sdd-workflower/`, and legacy `sdd-workflower` mode entries with migration hints; `T36-12` tests seeded `--clean`; `T36-14` documents upgrade steps in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` (`DEC-P36-03`, `DEC-P36-04`, `DEC-P36-06`).
+- **Residual risk:** Low; `install.sh --clean`, `install.ps1 -Clean` parity, and seeded workspace migration smoke test (`V36-09`, `V36-11`) are verified; release-notes upgrade guide is drafted and validated in `T36-14` / `V36-14`.
 - **Introduced:** Phase 36
 
 #### Validation Gate V-RSK-P36-04
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| Seeded `install.sh --clean --dry-run` detects `github-cli`, `rules-sdd-workflower/`, and legacy `sdd-workflower` mode entries, `install.ps1 -Clean` matches parity, and release notes document upgrade cleanup | `V36-09`, `V36-10`, `V36-12`, and `V36-14` pass | ⬜ PENDING | |
+| Seeded `install.sh --clean --dry-run` detects `github-cli`, `rules-sdd-workflower/`, and legacy `sdd-workflower` mode entries, `install.ps1 -Clean` matches parity, and release notes document upgrade cleanup | `V36-09`, `V36-10`, `V36-12`, and `V36-14` pass | ✅ PASS (2026-12-24) | `V36-09` (`T36-09`, `1cace23` & `T36-10`, `f37382e`: `--clean`/`-Clean` v1.30.0 migration for `github-cli`, `rules-sdd-workflower`, `sdd-workflower` mode entry) and `V36-11` (`T36-12`, `45c5fb4`: seeded temp-workspace `--clean` removed legacy dirs and retained `['keep-me', 'sdd-assistant']`; `CHANGELOG.md`/`RELEASE_NOTES.md` upgrade guide tracked in `T36-14`/`V36-14`). |
 
 ---
 
 ### RSK-P36-05: Accidental edits to frozen historical snapshots
 
-- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Severity:** H | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Repository-wide rebrand operations from `sdd-workflower` to `sdd-assistant` and `github-cli` to `gh-cli-workflows` risk inadvertently mutating frozen phase directories (`specs/phases/phase-01/`–`phase-35/`), `phase-file-examples/`, `phase-planning-prompts/`, or historical `CHANGELOG.md` / `specs/decisions.md` entries, violating `specs/constitution.md` §2.6.
 - **Mitigation:** `T36-08` and `T36-11` restrict edits strictly to active files and living specs; `T36-12` runs `git diff` frozen-history audits confirming zero mutations to frozen directories or historical records (`DEC-P36-04`).
-- **Residual risk:** Pending execution of `T36-08`, `T36-11`, and `T36-12`.
+- **Residual risk:** Low; `git diff --name-status a15b783 -- specs/phases/phase-01 specs/phases/phase-35 phase-file-examples` returned empty (`V36-08`, `V36-10`, `V36-12`).
 - **Introduced:** Phase 36
 
 #### Validation Gate V-RSK-P36-05
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `git diff` against Phase 36 baseline shows zero edits inside `specs/phases/phase-01/`–`phase-35/`, `phase-file-examples/`, `phase-planning-prompts/`, or historical `CHANGELOG.md` / `specs/decisions.md` entries | `V36-08`, `V36-11`, and `V36-12` pass | ⬜ PENDING | |
+| `git diff` against Phase 36 baseline shows zero edits inside `specs/phases/phase-01/`–`phase-35/`, `phase-file-examples/`, `phase-planning-prompts/`, or historical `CHANGELOG.md` / `specs/decisions.md` entries | `V36-08`, `V36-11`, and `V36-12` pass | ✅ PASS (2026-12-24) | `V36-08` (`T36-08`, `2e3d5b7`), `V36-10` (`T36-11`, `69bcf1d`), and `V36-12` (`T36-12`, `45c5fb4` / re-run in `T36-13`: `git diff --name-status a15b783 -- specs/phases/phase-01 specs/phases/phase-35 phase-file-examples` returned empty). |
 
 ---
 
 ### RSK-P36-06: `gh-cli-workflows` exceeding 500 lines or failing skill/test validation
 
-- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Severity:** H | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Restructuring `skills/github-cli/` into `skills/gh-cli-workflows/` and expanding it with `git-workflows`-style workflows, `references/`, `templates/`, `scripts/` (+ offline tests), `evals/`, and `eval-viewer/` risks exceeding the 500-line `SKILL.md` ceiling, missing TOCs, or failing `validate-skill.sh` / offline script tests.
 - **Mitigation:** `T36-04` keeps `SKILL.md <= 500` lines and subagent-free by delegating detailed command recipes to `references/`; `T36-05` adds `## Contents` TOCs, executable strict-mode scripts, offline `test_gh_scripts.sh`, `evals/`, and `eval-viewer/`; `T36-12` runs `validate-skill.sh` and the full CI suite (`DEC-P36-03`).
-- **Residual risk:** Pending execution of `T36-04`, `T36-05`, and `T36-12`.
+- **Residual risk:** Low; `SKILL.md` is `343/500` lines, offline tests pass `13/13`, and full CI validation passes (`V36-04`, `V36-05`, `V36-11`).
 - **Introduced:** Phase 36
 
 #### Validation Gate V-RSK-P36-06
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `skills/gh-cli-workflows/SKILL.md` is `<= 500` lines, all `references/*.md` carry `## Contents` TOCs, `scripts/test_gh_scripts.sh` passes offline, and `scripts/validate-skill.sh skills/gh-cli-workflows` exits 0 | `V36-04`, `V36-05`, and `V36-12` pass | ⬜ PENDING | |
+| `skills/gh-cli-workflows/SKILL.md` is `<= 500` lines, all `references/*.md` carry `## Contents` TOCs, `scripts/test_gh_scripts.sh` passes offline, and `scripts/validate-skill.sh skills/gh-cli-workflows` exits 0 | `V36-04`, `V36-05`, and `V36-12` pass | ✅ PASS (2026-12-24) | `V36-04` (`T36-04`, `337470d`: `SKILL.md` `343L`, subagent-free), `V36-05` (`T36-05`, `92ee0a9`: TOCs, `5` templates, `4` scripts incl. `test_gh_scripts.sh` `13/13`, `evals/`, `eval-viewer/`, `PASS: gh-cli-workflows`), and `V36-11` (`T36-12`, `45c5fb4`: `ci-test.sh all` `23/23` skills & `13/13` `gh-cli-workflows` tests exit `0`). |

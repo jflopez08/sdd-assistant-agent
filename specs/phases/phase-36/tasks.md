@@ -68,7 +68,7 @@ task's Validation block pass (Rule C-12).
 | T36-10 | Implement `-Workspace` installation, `sdd-assistant-agent` defaults, and `-Clean` v1.30.0 migration in `install.ps1` | D | T36-07 | [x] |
 | T36-11 | Synchronize living `specs/`, `docs/`, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files | D | T36-02, T36-03, T36-05, T36-08, T36-09, T36-10 | [x] |
 | T36-12 | Run full CI suite, end-to-end workspace install & `--clean` test, `release.sh --dry-run`, rename/license/line-count/frozen-history audits | E | T36-11 | [x] |
-| T36-13 | Record pre-tag gates `V36-01`–`V36-12` in `specs/phases/phase-36/validation.md` and mitigate `RSK-P36-01`–`RSK-P36-06` | E | T36-12 | [ ] |
+| T36-13 | Record pre-tag gates `V36-01`–`V36-12` in `specs/phases/phase-36/validation.md` and mitigate `RSK-P36-01`–`RSK-P36-06` | E | T36-12 | [x] |
 | T36-14 | Bump `VERSION` to `1.30.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T36-13 | [ ] |
 | T36-15 | Merge release PR, publish tag `v1.30.0` & GitHub release, close `V36-13`–`V36-15`, freeze Phase 36 & write `notes.md` | F | T36-14 | [ ] |
 
@@ -569,7 +569,7 @@ Expected: all CI scripts exit 0 (`23/23` skills, `17/17` personas, `95` rules, `
 
 ### T36-13 — Record Pre-Tag Gates `V36-01`–`V36-12` & Mitigate `RSK-P36-*`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Sign off all 12 pre-tag validation gates in `specs/phases/phase-36/validation.md` with dated cited/re-run evidence and mark all 6 Phase 36 risks mitigated in `specs/risk-register.md`.
 
@@ -593,6 +593,8 @@ grep -c "^| RSK-.*🔴 Open" specs/risk-register.md
 Expected: `12`, `3`, `0`.
 
 **Gate:** `V36-12` (`EC-36-E2`)
+
+**Task record:** 2026-12-24 — Recorded labelled (`cited`/`re-run`) evidence for `V36-01`–`V36-12` (`12 of 15 gates passed`, `12 pre-tag passed, 3 release pending`) in `specs/phases/phase-36/validation.md` and transitioned `RSK-P36-01`–`RSK-P36-06` to `🟢 Mitigated` (`V-RSK-P36-01`–`06` `✅ PASS (2026-12-24)`) in `specs/risk-register.md`. Verified `12`, `3`, `0` open `🔴` risks.
 
 ---
 

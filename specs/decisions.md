@@ -5025,6 +5025,6 @@ Publish Phase 36 as **`MINOR` release `v1.30.0` (`1.29.0` → `1.30.0`)** with c
 - [x] Decision recorded in specs/decisions.md (T36-01)
 - [x] Living specs, docs, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files synchronized (T36-11)
 - [x] Full CI suite, workspace install & `--clean` tests, `release.sh --dry-run`, rename/license/line-count/frozen-history audits pass (T36-12)
-- [ ] Pre-tag gates `V36-01`–`V36-12` recorded `✅ PASS` and `RSK-P36-01`–`RSK-P36-06` transitioned to `🟢 Mitigated` (T36-13)
+- [x] Pre-tag gates `V36-01`–`V36-12` recorded `✅ PASS` and `RSK-P36-01`–`RSK-P36-06` transitioned to `🟢 Mitigated` (T36-13)
 - [ ] `VERSION` bumped to `1.30.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated (T36-14)
 - [ ] Tag `v1.30.0` and GitHub release published, `V36-13`–`V36-15` closed, Phase 36 frozen in place, and `notes.md` created (T36-15)
