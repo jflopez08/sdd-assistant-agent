@@ -58,7 +58,7 @@ task's Validation block pass (Rule C-12).
 |---------|-------|------------|--------------|------|
 | T36-01 | Record `DEC-P36-01`–`DEC-P36-06`, `RSK-P36-01`–`RSK-P36-06`, and `SPEC-195`–`SPEC-202` | A | — | [x] |
 | T36-02 | Unify repository under Apache License 2.0 (add root `LICENSE`, remove `skills/subagent-creator/LICENSE.txt`, keep `skills/skill-creator/LICENSE.txt`) | A | T36-01 | [x] |
-| T36-03 | Amend `specs/constitution.md` (v1.20 → v1.21) and update `specs/requirements.md` for `SDD Assistant`, `gh-cli-workflows`, workspace install & `LICENSE` | A | T36-01 | [ ] |
+| T36-03 | Amend `specs/constitution.md` (v1.20 → v1.21) and update `specs/requirements.md` for `SDD Assistant`, `gh-cli-workflows`, workspace install & `LICENSE` | A | T36-01 | [x] |
 | T36-04 | Rename `skills/github-cli/` → `skills/gh-cli-workflows/` and rewrite `SKILL.md` & `README.md` following `git-workflows` format | B | T36-01 | [ ] |
 | T36-05 | Enhance `skills/gh-cli-workflows/` with `references/` TOCs, `templates/`, `scripts/` (+ tests), `evals/`, and `eval-viewer/` mirroring `git-workflows` | B | T36-04 | [ ] |
 | T36-06 | Migrate `agent_personas/gh-workflows-runner.md` and all active `skills/` from `github-cli` to `gh-cli-workflows` | B | T36-04 | [ ] |
@@ -162,7 +162,7 @@ Expected: exit 0; `find` lists exactly `./LICENSE` and `./skills/skill-creator/L
 
 ### T36-03 — Amend `specs/constitution.md` (v1.20 → v1.21) & Update `specs/requirements.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Update the project's normative constitution and living requirements document to reflect `SDD Assistant` / `sdd-assistant-agent`, `gh-cli-workflows`, workspace-scoped installation, `modes/sdd-assistant.yaml`, `rules-sdd-assistant/`, and root `LICENSE`.
 
@@ -196,6 +196,8 @@ grep -q "gh-cli-workflows" specs/requirements.md
 Expected: exit 0 on all checks.
 
 **Gate:** `V36-03` (`EC-36-A3`)
+
+**Task record:** 2026-12-24 — Amended `specs/constitution.md` (v1.20 → v1.21: `sdd-assistant`, `skills/gh-cli-workflows/`, §1.4 workspace install & `--clean`, §2.5 `rules-sdd-assistant/`, §7.6 `modes/sdd-assistant.yaml`, §9.3 root `LICENSE`) and updated `specs/requirements.md`. Verified all 7 grep checks exit 0.
 
 ---
 
