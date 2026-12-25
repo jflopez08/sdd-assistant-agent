@@ -38,6 +38,7 @@
 | Phase 32 | 8-Skill SDD Lifecycle, Permanent `specs/phases/phase-##/` Layout, Spec Personas & Release 1.26.0 ([phase-32/plan.md](phases/phase-32/plan.md)) | ✅ Complete | v1.25.0 → v1.26.0 |
 | Phase 33 | Branch-per-Phase Workflow, Rules Consolidation (`sdd-rules.md`), Unified `git-workflows` & Release 1.27.0 ([phase-33/plan.md](phases/phase-33/plan.md), PR #21) | ✅ Complete | v1.26.0 → v1.27.0 |
 | Phase 34 | Agent Persona Consolidation, Task Personas, `allowedSubagents` & Rule Consolidation ([phase-34/plan.md](phases/phase-34/plan.md), PR #25) | ✅ Complete | v1.27.0 → v1.28.0 |
+| Phase 35 | `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment ([phase-35/plan.md](phases/phase-35/plan.md)) | 🔵 In Progress | v1.28.0 → v1.29.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -169,6 +170,18 @@
   unlock `modes/sdd-workflower.yaml` (`allowedSubagents:`, mandatory per-workflow delegation,
   critical rules only), installer `--clean` for 4 retired personas, docs/`AGENTS.md` sync, WS-E
   (CI, installer & pre-tag gates), and WS-F (`v1.28.0` release and freeze-in-place closeout).
+- Phase 35 depends on Phase 34 (v1.28.0 released). Detailed Phase 35 plan, tasks, and
+  validation live permanently at [`specs/phases/phase-35/`](phases/phase-35/) per
+  `specs/constitution.md` §2.6 (`plan.md` and `tasks.md` capped at ≤ 1,000 lines). WS-A
+  (governance decisions & constitution v1.20 amendments) unlocks parallel WS-B (`task-review`
+  creation + `task-reviewer` alignment → merge-only `task-merge` with pre-merge guardrails),
+  WS-C (`qa-bash` & `qa-powershell` skills → `qa-runner-bash` & `qa-runner-powershell` personas),
+  and WS-D `T35-09` (`scripts/release.sh` `GH_HOST=github.com` + `--dry-run` and public GitHub
+  `jflopez08/sdd-workflower-agent` defaults in `install.sh`/`install.ps1`), which unlock
+  `modes/sdd-workflower.yaml` (`23` skills, `17/17` `allowedSubagents:`), promoted CI parity
+  gates (`ci-lint.sh`, `ci-validate-personas.sh`, `ci-test.sh` & `.github/workflows/` `pwsh` AST
+  check), scoped `AGENTS.md`/`docs/`/`README.md` sync, WS-E (CI & pre-tag gates), and WS-F
+  (`v1.29.0` release and freeze-in-place closeout).
 
 ---
 
