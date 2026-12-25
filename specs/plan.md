@@ -41,6 +41,7 @@
 | Phase 35 | `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment ([phase-35/plan.md](phases/phase-35/plan.md), PR #28) | ✅ Complete | v1.28.0 → v1.29.0 |
 | Phase 36 | Workspace-Scoped Installation, Apache 2.0 License Unification, `github-cli` → `gh-cli-workflows` Enhancement & `SDD Assistant` Rebrand ([phase-36/plan.md](phases/phase-36/plan.md), PR #32) | ✅ Complete | v1.29.0 → v1.30.0 |
 | Phase 37 | `sdd-assistant` Issue Remediation (`#38`–`#50`), Built-In Subagent Support & Surgical Installer Uninstall ([phase-37/plan.md](phases/phase-37/plan.md), PR #52) | ✅ Complete | v1.30.0 → v1.31.0 |
+| Phase 38 | `sdd-assistant` Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability ([phase-38/plan.md](phases/phase-38/plan.md)) | 🔵 In Progress | v1.31.0 → v1.32.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -213,6 +214,19 @@
   All prior tasks converge in WS-E (`T37-11` governance sync, `T37-12` full CI, `#38`–`#50`
   closure, line-limit & frozen-history audits) and WS-F (`T37-13`–`T37-14` `v1.31.0` release
   and freeze-in-place closeout).
+- Phase 38 depends on Phase 37 (`v1.31.0` released; baseline `6c09798`). Detailed Phase 38
+  plan, tasks, and validation live permanently at [`specs/phases/phase-38/`](phases/phase-38/)
+  per `specs/constitution.md` §2.6 (`plan.md` and `tasks.md` capped at ≤ 1,000 lines). WS-A
+  (`T38-01` governance baseline & `#55` residual ADR → `T38-02` constitution v1.23 &
+  requirements) unlocks WS-B (`T38-03` `rules/sdd-rules.md` `C-14`, `S-25`/`D-23`, `D-24`,
+  `D-25` Step 4 & Portability #2), which unlocks parallel WS-C (`T38-04` → `T38-05` → `T38-06`
+  sequential DRY consolidation, task gates, Shared Stage 0 & Two-Phase Release Pipeline in
+  `modes/sdd-assistant.yaml`) and WS-D (`T38-07` `agent_personas/` & `T38-08` `skills/` +
+  Portability #3/#4). `T38-04`, `T38-07`, and `T38-08` unlock `T38-09` (`scripts/ci-lint.sh`
+  Pass 5 portability guard & Pass 3 non-frozen line-cap enforcement); `T38-06` and `T38-09`
+  converge in WS-E (`T38-10` all 6 `AGENTS.md`, docs & living specs sync; `T38-11` full CI,
+  `#55`–`#70` closure, line-limit & frozen-history audits) and WS-F (`T38-12`–`T38-13` `v1.32.0`
+  release and freeze-in-place closeout via `chore/phase-38-closeout`).
 
 ---
 
