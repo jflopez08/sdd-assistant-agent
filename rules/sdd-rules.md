@@ -35,7 +35,7 @@ rules in **Code Style Rules**, **Testing Rules**, and **Documentation & Process 
 - (C-17) Before merging a PR: present merge strategy and diff summary via `ask_followup_question`.
 - (C-18) Before tagging or releasing: present version, release notes summary, and scripts via `ask_followup_question`.
 - (C-19) Before pushing to a remote branch: confirm target remote and branch name via `ask_followup_question`.
-- (C-20) Mandatory subagent delegation & opener: whenever a workflow designates an `allowedSubagents` persona, delegate via `spawn_subagent` (using `name: "general"`) and begin `description` with `Act as the <agent_persona_name> agent persona.`; inline execution is permitted only as a reported failure fallback, with a scoped exception for trivial single-tool reads or searches.
+- (C-20) Mandatory subagent delegation & opener: whenever a workflow designates an `allowedSubagents` persona, delegate via `spawn_subagent` (using `name: "<persona>"`) and begin `description` with `Act as the <agent_persona_name> agent persona.`; inline execution is permitted only as a reported failure fallback, with a scoped exception for trivial single-tool reads or searches. This mode's mandatory delegation overrides the generic `spawn_subagent` default of doing the work yourself for named-persona workflow stages.
 
 ---
 
@@ -85,7 +85,7 @@ rules in **Code Style Rules**, **Testing Rules**, and **Documentation & Process 
 - (T-04) Every SKILL.md change must pass the YAML validity check in Gate V-03 before committing.
 - (T-05) After any Workstream A or B commit, `find . -name 'SKILL.md' ... | xargs grep -L 'iconName'` must produce no output.
 - (T-06) After any Workstream A or B commit, `find . -name 'SKILL.md' ... | xargs grep -L 'example_prompts'` must produce no output.
-- (T-07) When verification involves independent test suites, spawn them as parallel subagents (`name: "general"`) in the same turn.
+- (T-07) When verification involves independent test suites, spawn them as parallel subagents (each with its own persona `name`) in the same turn.
 - (T-08) Always derive specific test commands from the target project's specs and manifests; never hard-code toolchain commands without first confirming the project uses that toolchain.
 - (T-09) Collect all parallel verification results before continuing; fail-fast on any non-zero exit code.
 - (T-10) Run the task's Verification block immediately after implementation; do not advance to the commit gate until it passes.

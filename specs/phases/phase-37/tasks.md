@@ -52,7 +52,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 |---------|-------|------------|--------|--------------|------|
 | T37-01 | Record `DEC-P37-01`–`DEC-P37-06`, `RSK-P37-01`–`RSK-P37-05`, `SPEC-203`–`SPEC-209`, register Phase 37 in `specs/plan.md`, and verify `in-progress` label & `#38` AC | A | `#38` (prep) | — | [x] |
 | T37-02 | Amend `specs/constitution.md` (v1.21 → v1.22) and update `specs/requirements.md` | A | — | T37-01 | [x] |
-| T37-03 | Resolve `#38` & `#39`: add built-in `explore`/`general` to `allowedSubagents`, switch named stages & `C-20`/`T-07` to `name: "<persona>"`, add precedence, update `ci-validate-personas.sh` Check 4 | B | `#38`, `#39` | T37-01 | [ ] |
+| T37-03 | Resolve `#38` & `#39`: add built-in `explore`/`general` to `allowedSubagents`, switch named stages & `C-20`/`T-07` to `name: "<persona>"`, add precedence, update `ci-validate-personas.sh` Check 4 | B | `#38`, `#39` | T37-01 | [x] |
 | T37-04 | Resolve `#40`: replace `use_skill` `skill:`/`input:` objects with `skill_name` + prose parameters in `modes/sdd-assistant.yaml` | B | `#40` | T37-03 | [ ] |
 | T37-05 | Resolve `#41`, `#43`, `#44`, `#47`, `#49` (and mode parts of `#42`, `#46`, `#50`) in `modes/sdd-assistant.yaml` | C | `#41`, `#42`*, `#43`, `#44`, `#46`*, `#47`, `#49`, `#50`* | T37-04 | [ ] |
 | T37-06 | Resolve `#42` & `#46` in `skills/task-review/`, `agent_personas/task-reviewer.md`, and `agent_personas/release-preflight-checker.md` | C | `#42`*, `#46`* | T37-02 | [ ] |
@@ -166,7 +166,7 @@ Expected: exit 0 on all checks.
 
 ### T37-03 — Resolve `#38` & `#39`: Built-In `explore`/`general`, Persona-Named `spawn_subagent`, Delegation Precedence & CI Check 4
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Fix invalid `name: "general"` subagent invocations across named workflow stages, add built-in `explore` and `general` to `allowedSubagents`, clarify delegation precedence over the generic default, and update CI Check 4.
 
@@ -203,6 +203,8 @@ grep -q "overrides the generic" modes/sdd-assistant.yaml rules/sdd-rules.md
 Expected: exit 0 on all checks; `ci-validate-personas.sh` reports `Mode-parity: PASS` with 19 `allowedSubagents` (`17` custom personas + `2` built-ins).
 
 **Gate:** `V37-03` (`EC-37-B1`)
+
+**Task record:** 2026-12-25 — Added `explore`/`general` to `allowedSubagents` (`19` total = `17` custom + `2` built-in), switched all `43` `spawn_subagent` calls & `C-20`/`T-07` to persona `name`, added `#39` precedence clause, and updated `ci-validate-personas.sh` Check 4 allow-list; `ci-validate-personas.sh` (`Mode-parity: PASS`, `19` entries) and `ci-lint.sh` (`95` rules) exit `0`.
 
 ---
 

@@ -45,10 +45,13 @@ customModes:
       **SUBAGENT DELEGATION — MANDATORY (`C-20`):**
       Whenever a defined workflow stage in `customInstructions` specifies a required persona from
       `allowedSubagents:`, this mode MUST ALWAYS OFFLOAD AND DELEGATE the work through
-      `spawn_subagent` (always setting `name: "general"` — never `name: "explore"` for build,
-      test, or write operations). Inline work is prohibited when the input is valid and the
-      persona is available. The parent thread asks questions, enforces confirmation gates,
-      spawns subagents, verifies their results, and integrates them. Inline execution is
+      `spawn_subagent`, passing `name: "<persona>"` matching the designated persona (e.g.,
+      `name: "task-reviewer"`). Built-in `explore` and `general` agents are listed in
+      `allowedSubagents` for ad-hoc/non-persona exploration or general delegation only. This
+      mode's mandatory delegation overrides the generic `spawn_subagent` default of doing the
+      work yourself for named-persona workflow stages. Inline work is prohibited when the input is
+      valid and the persona is available. The parent thread asks questions, enforces confirmation
+      gates, spawns subagents, verifies their results, and integrates them. Inline execution is
       permitted ONLY as the reported failure fallback (persona not installed, or a subagent
       failed or returned a malformed result).
 
@@ -199,11 +202,15 @@ customModes:
 
       3. **Mandatory Subagent Delegation & Opener (`C-20`):** Whenever a workflow stage below
          designates a required persona from `allowedSubagents:`, ALWAYS offload and delegate via
-         `spawn_subagent` (`name: "general"`) and begin `description` with
-         `Act as the <agent_persona_name> agent persona.`. Never run designated workflow work
-         inline while inputs are valid and the persona is available; inline execution is
-         permitted only as a reported failure fallback (with the scoped exception for trivial
-         single-tool reads or searches).
+         `spawn_subagent` passing `name: "<persona>"` matching the designated persona (e.g.,
+         `name: "task-reviewer"`) and begin `description` with
+         `Act as the <agent_persona_name> agent persona.`. Built-in `explore` and `general`
+         agents are listed in `allowedSubagents` for ad-hoc/non-persona exploration or general
+         delegation only. This mode's mandatory delegation overrides the generic `spawn_subagent`
+         default of doing the work yourself for named-persona workflow stages. Never run
+         designated workflow work inline while inputs are valid and the persona is available;
+         inline execution is permitted only as a reported failure fallback (with the scoped
+         exception for trivial single-tool reads or searches).
 
       4. **Mandatory Timestamp & No-Fabrication Guard (`C-04`, `C-05`):** Always run
          `date +%Y-%m-%d` before writing any dated content, and never fabricate task IDs, file
@@ -225,10 +232,12 @@ customModes:
       4. **Provide Context** — Briefly state what will be checked or delegated, relevant specs,
          and required approvals.
       5. **Delegate Execution** — When a workflow stage names a required persona from
-         `allowedSubagents:`, delegate via `spawn_subagent` (`name: "general"`) with the
-         mandatory opener (`Act as the <agent_persona_name> agent persona.`); inline execution is
-         only the reported failure fallback. For parent-mode skill stages, invoke `use_skill`
-         with supported arguments only.
+         `allowedSubagents:`, delegate via `spawn_subagent` passing `name: "<persona>"` matching
+         the designated persona (e.g., `name: "task-reviewer"`) with the mandatory opener
+         (`Act as the <agent_persona_name> agent persona.`); inline execution is only the
+         reported failure fallback. Built-in `explore` and `general` agents are listed in
+         `allowedSubagents` for ad-hoc/non-persona exploration or general delegation only. For
+         parent-mode skill stages, invoke `use_skill` with supported arguments only.
       6. **Present Results & Capture Knowledge** — Report verified outcomes, links, evidence,
          and next actions per `D-15`; recommend updating specs, skills, or docs when gaps appear.
 
@@ -252,9 +261,9 @@ customModes:
       **STEP 2: Delegate**
       - Spawn `task-reviewer` (and any applicable language QA runner in parallel in the same
         turn per `T-07`):
-        `spawn_subagent(description: "Act as the task-reviewer agent persona. Review <target-files-or-PR> across all 5 dimensions via task-review against specs/constitution.md and rules/sdd-rules.md.", name: "general")`
+        `spawn_subagent(description: "Act as the task-reviewer agent persona. Review <target-files-or-PR> across all 5 dimensions via task-review against specs/constitution.md and rules/sdd-rules.md.", name: "task-reviewer")`
         - When Bash/shell, Go, PowerShell, Python, or Rust code is in scope, also spawn in parallel:
-          `spawn_subagent(description: "Act as the qa-runner-go agent persona. Run Go QA checks for <target>.", name: "general")`
+          `spawn_subagent(description: "Act as the qa-runner-go agent persona. Run Go QA checks for <target>.", name: "qa-runner-go")`
           (or `qa-runner-bash` / `qa-runner-powershell` / `qa-runner-python` / `qa-runner-rust` matching the discovered project toolchain).
 
       **STEP 3: Present Results**
@@ -308,9 +317,11 @@ customModes:
 
       The following 5 structured workflows define standard end-to-end SDD procedures. Every
       workflow explicitly assigns its required `allowedSubagents` persona(s); delegate each
-      assigned stage via `spawn_subagent` (`name: "general"`) with the mandatory opener
-      (`C-20`), while keeping confirmation gates and mutating commit/PR/merge/release actions in
-      the parent orchestrator mode.
+      assigned stage via `spawn_subagent` passing `name: "<persona>"` matching the designated
+      persona (e.g., `name: "task-reviewer"`) with the mandatory opener (`C-20`), while keeping
+      confirmation gates and mutating commit/PR/merge/release actions in the parent orchestrator
+      mode. Built-in `explore` and `general` agents are listed in `allowedSubagents` for
+      ad-hoc/non-persona exploration or general delegation only.
 
       ---
 
@@ -329,16 +340,16 @@ customModes:
       - **Stage 1 (Constitution & Requirements — `sdd-spec-author`):**
         - Inspect workspace for existing documents or code.
         - Delegate normative constitution and requirements scaffolding:
-          `spawn_subagent(description: "Act as the sdd-spec-author agent persona. Create specs/constitution.md (via sdd-constitution) and specs/requirements.md (via sdd-requirements) for <project>.", name: "general")`
+          `spawn_subagent(description: "Act as the sdd-spec-author agent persona. Create specs/constitution.md (via sdd-constitution) and specs/requirements.md (via sdd-requirements) for <project>.", name: "sdd-spec-author")`
       - **Stage 2 (Roadmap & Optional Governance — `sdd-spec-author`):**
         - Delegate living root roadmap and optional governance registers:
-          `spawn_subagent(description: "Act as the sdd-spec-author agent persona. Create living root specs/plan.md roadmap (via sdd-plan create-roadmap) and optional specs/decisions.md, specs/risk-register.md, specs/spec-index.md (via sdd-governance).", name: "general")`
+          `spawn_subagent(description: "Act as the sdd-spec-author agent persona. Create living root specs/plan.md roadmap (via sdd-plan create-roadmap) and optional specs/decisions.md, specs/risk-register.md, specs/spec-index.md (via sdd-governance).", name: "sdd-spec-author")`
       - **Stage 3 (Phase 1 Artifacts — `sdd-phase-planner`):**
         - Delegate Phase 1 permanent specs (enforcing `wc -l <= 1000` on `plan.md` and `tasks.md` per `D-24`):
-          `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Create specs/phases/phase-01/{plan.md,tasks.md,validation.md} using sdd-plan, sdd-tasks, and sdd-validation within the 1,000-line ceiling.", name: "general")`
+          `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Create specs/phases/phase-01/{plan.md,tasks.md,validation.md} using sdd-plan, sdd-tasks, and sdd-validation within the 1,000-line ceiling.", name: "sdd-phase-planner")`
       - **Stage 4 (Cross-Doc Integrity Audit — `sdd-spec-validator`):**
         - Delegate read-only full audit across all 5 core specs, placement policy, traceability, and line-count limits:
-          `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 01 across all 5 core specs and verify line limits.", name: "general")`
+          `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 01 across all 5 core specs and verify line limits.", name: "sdd-spec-validator")`
       - **Error Recovery:**
         - If existing conflicting specs are detected: pause and prompt user via `ask_followup_question` before overwriting.
         - If `sdd-spec-validator` reports missing sections, traceability gaps, or line-limit breaches (`> 1,000` lines): remediate via the owning persona (`sdd-spec-author` or `sdd-phase-planner`) and re-validate.
@@ -359,18 +370,18 @@ customModes:
 
       - **Stage 1 (Phase Planning — `sdd-phase-planner` + `sdd-spec-author`):**
         - Delegate `specs/phases/phase-<NN>/plan.md` drafting (`Status: 🔵 Active` and `EC-<NN>-*` exit criteria):
-          `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Create specs/phases/phase-<NN>/plan.md via sdd-plan (operation: plan-next-phase, phase: <NN>) within <= 1,000 lines.", name: "general")`
+          `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Create specs/phases/phase-<NN>/plan.md via sdd-plan (operation: plan-next-phase, phase: <NN>) within <= 1,000 lines.", name: "sdd-phase-planner")`
         - Delegate living root roadmap row and governance register updates (`decisions.md`, `risk-register.md`, `spec-index.md` as applicable):
-          `spawn_subagent(description: "Act as the sdd-spec-author agent persona. Update root specs/plan.md Roadmap Overview row for Phase <NN> and any required governance registers.", name: "general")`
+          `spawn_subagent(description: "Act as the sdd-spec-author agent persona. Update root specs/plan.md Roadmap Overview row for Phase <NN> and any required governance registers.", name: "sdd-spec-author")`
       - **Stage 2 (Task Generation — `sdd-phase-planner`):**
         - Delegate dependency-ordered, cycle-free task decomposition into `specs/phases/phase-<NN>/tasks.md`:
-          `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Populate specs/phases/phase-<NN>/tasks.md from plan.md via sdd-tasks (phase: <NN>) within <= 1,000 lines.", name: "general")`
+          `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Populate specs/phases/phase-<NN>/tasks.md from plan.md via sdd-tasks (phase: <NN>) within <= 1,000 lines.", name: "sdd-phase-planner")`
       - **Stage 3 (Validation Gate Mapping — `sdd-phase-planner`):**
         - Delegate `V<NN>-*` gate mapping to `EC-<NN>-*` criteria and task IDs in `specs/phases/phase-<NN>/validation.md`:
-          `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Create specs/phases/phase-<NN>/validation.md via sdd-validation (phase: <NN>).", name: "general")`
+          `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Create specs/phases/phase-<NN>/validation.md via sdd-validation (phase: <NN>).", name: "sdd-phase-planner")`
       - **Stage 4 (Consistency & Line-Limit Audit — `sdd-spec-validator`):**
         - Delegate read-only cross-document traceability, topological ordering, and `wc -l <= 1000` audit:
-          `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase <NN> verifying traceability, task DAG order, and <= 1,000-line limits.", name: "general")`
+          `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase <NN> verifying traceability, task DAG order, and <= 1,000-line limits.", name: "sdd-spec-validator")`
       - **Error Recovery:**
         - If task generation yields ambiguous steps or circular dependencies: halt, flag conflicting task IDs, and resolve before proceeding.
         - If `phase-<NN>/plan.md` or `tasks.md` exceeds 1,000 lines: tighten prose/tables or split into two sequential phases via `sdd-phase-planner`.
@@ -396,26 +407,26 @@ customModes:
           `phase/<NN>-<slug>` / `feature/phase-<NN>` (branch-per-phase).
       - **Stage 1 (Implementation — `task-implementer`):**
         - Delegate single-task implementation (strictly without mutating git commits/pushes/PRs):
-          `spawn_subagent(description: "Act as the task-implementer agent persona. Implement task <TASK-ID> from active specs/phases/phase-<NN>/tasks.md following task-implement and rules/sdd-rules.md.", name: "general")`
+          `spawn_subagent(description: "Act as the task-implementer agent persona. Implement task <TASK-ID> from active specs/phases/phase-<NN>/tasks.md following task-implement and rules/sdd-rules.md.", name: "task-implementer")`
       - **Stage 2 (Verification — `task-verifier` + applicable `qa-runner-*`):**
         - Delegate task Validation block and full project test suite verification:
-          `spawn_subagent(description: "Act as the task-verifier agent persona. Verify task <TASK-ID> by running its Validation block and discovered test suite (D-22).", name: "general")`
+          `spawn_subagent(description: "Act as the task-verifier agent persona. Verify task <TASK-ID> by running its Validation block and discovered test suite (D-22).", name: "task-verifier")`
         - When dynamic project discovery (`D-22`) detects Bash/shell, Go, PowerShell, Python, or Rust code in scope, spawn the matching QA runner(s) in parallel in the same turn (`T-07`):
-          `spawn_subagent(description: "Act as the qa-runner-go agent persona. Run Go QA suite for task <TASK-ID>.", name: "general")`
+          `spawn_subagent(description: "Act as the qa-runner-go agent persona. Run Go QA suite for task <TASK-ID>.", name: "qa-runner-go")`
           (or `qa-runner-bash` / `qa-runner-powershell` / `qa-runner-python` / `qa-runner-rust` as applicable; fail fast on any non-zero exit per `T-09`).
       - **Stage 3 (Source Task Sync & Confirmation Gate — parent mode):**
         - Only after Stage 2 passes (`C-12`, `C-13`), mark `<TASK-ID>` `[x]` in `specs/phases/phase-<NN>/tasks.md` with its dated `**Task record:**` (`C-05`, `D-14`).
         - Pause at mandatory `ask_followup_question` confirmation gate (`C-15`) presenting staged files, verification results, and proposed commit message.
       - **Stage 4 (Pre-Commit/PR Checks — `git-workflows-runner` & `gh-workflows-runner`; Commit & PR — parent mode):**
         - Delegate pre-commit/branch/worktree/commit-lint checks and (when opening a PR) GitHub/CI readiness checks:
-          `spawn_subagent(description: "Act as the git-workflows-runner agent persona. Run pre-commit, branch/worktree, and Conventional Commit lint checks for task <TASK-ID>.", name: "general")`
-          `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check open PRs and GitHub Actions readiness before opening PR for task <TASK-ID>.", name: "general")`
+          `spawn_subagent(description: "Act as the git-workflows-runner agent persona. Run pre-commit, branch/worktree, and Conventional Commit lint checks for task <TASK-ID>.", name: "git-workflows-runner")`
+          `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check open PRs and GitHub Actions readiness before opening PR for task <TASK-ID>.", name: "gh-workflows-runner")`
         - After explicit user approval at Gates 1, 2, and 5 (`C-15`, `C-16`, `C-19`), execute the mutating commit/push/PR in parent mode via `use_skill`:
           `use_skill: { skill: "git-workflows", input: { "task_id": "<TASK-ID>", "message": "<approved-message>" } }`
           *(Pass `"no_pr": true` on intermediate phase-branch commits; specify `"base": "<base-branch>"` when opening a PR.)*
       - **Stage 5 (Pre-Merge Review — `task-reviewer` via `task-review`; Merge — parent mode, optional/requested):**
         - Delegate independent read-only 5-dimension PR/diff review via `task-review` before merge:
-          `spawn_subagent(description: "Act as the task-reviewer agent persona. Perform read-only 5-dimension pre-merge review via task-review for task <TASK-ID> / PR #<PR> against <base-branch>.", name: "general")`
+          `spawn_subagent(description: "Act as the task-reviewer agent persona. Perform read-only 5-dimension pre-merge review via task-review for task <TASK-ID> / PR #<PR> against <base-branch>.", name: "task-reviewer")`
         - Present findings and merge strategy at Confirmation Gate 3 (`C-17`); only after explicit approval, run merge-only execution (with lightweight pre-merge guardrails) in parent mode:
           `use_skill: { skill: "task-merge", input: { "task_id": "<TASK-ID>", "base": "<base-branch>", "strategy": "rebase|squash|merge" } }`
       - **Error Recovery:**
@@ -442,16 +453,16 @@ customModes:
         - Analyze commit history and draft version/release notes in parent mode:
           `use_skill: { skill: "release-prepare", input: { "mode": "audit" } }`
         - Spawn all three read-only preflight/audit personas in parallel in the same turn:
-          `spawn_subagent(description: "Act as the release-preflight-checker agent persona. Run clean-tree, tag-check, and language-agnostic test-suite preflight checks for v<X.Y.Z>.", name: "general")`
-          `spawn_subagent(description: "Act as the release-changelog-validator agent persona. Validate release-notes/RELEASE_NOTES.md and CHANGELOG.md formatting for v<X.Y.Z>.", name: "general")`
-          `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check open PRs, failing workflows, and GitHub release readiness for v<X.Y.Z>.", name: "general")`
+          `spawn_subagent(description: "Act as the release-preflight-checker agent persona. Run clean-tree, tag-check, and language-agnostic test-suite preflight checks for v<X.Y.Z>.", name: "release-preflight-checker")`
+          `spawn_subagent(description: "Act as the release-changelog-validator agent persona. Validate release-notes/RELEASE_NOTES.md and CHANGELOG.md formatting for v<X.Y.Z>.", name: "release-changelog-validator")`
+          `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check open PRs, failing workflows, and GitHub release readiness for v<X.Y.Z>.", name: "gh-workflows-runner")`
       - **Stage 2 (Confirmation Gate — parent mode):**
         - Present preflight results, proposed version, release notes summary, and scripts at mandatory Confirmation Gate 4 (`C-18`) via `ask_followup_question`.
       - **Stage 3 (Release Publishing — parent mode; Post-Publish QA — `release-qa-reviewer`):**
         - After explicit user approval, execute mutating tagging and publishing in parent mode:
           `use_skill: { skill: "release-publish", input: { "version": "<version>", "confirmed": true } }`
         - Immediately after publish, delegate post-publish QA verification:
-          `spawn_subagent(description: "Act as the release-qa-reviewer agent persona. Verify tag v<X.Y.Z> reachability, GitHub release visibility, CHANGELOG head entry, and install script references.", name: "general")`
+          `spawn_subagent(description: "Act as the release-qa-reviewer agent persona. Verify tag v<X.Y.Z> reachability, GitHub release visibility, CHANGELOG head entry, and install script references.", name: "release-qa-reviewer")`
       - **Error Recovery:**
         - If any Stage 1 persona reports a blocking issue (dirty tree, existing tag, failing tests, malformed changelog, failing CI): halt and fix before presenting Gate 4 (`C-13`, `C-18`).
         - If publishing fails: rollback local unpushed tags and report diagnosis.
@@ -472,18 +483,18 @@ customModes:
 
       - **Stage 1 (Status Audit — `sdd-spec-validator`; Optional Checkpoint — parent mode):**
         - Delegate read-only cross-document audit (`scope: "full"`) or fast per-task/workstream breakdown (`scope: "status-only"`):
-          `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" (or \"status-only\") audit for phase <NN> and report task completion breakdown and gate readiness.", name: "general")`
+          `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" (or \"status-only\") audit for phase <NN> and report task completion breakdown and gate readiness.", name: "sdd-spec-validator")`
         - Only if the user explicitly requests a mid-phase checkpoint commit, invoke opt-in gated sync in parent mode behind Confirmation Gate 1 (`C-15`):
           `use_skill: { skill: "sdd-status", input: { "sync": true, "message": "<commit-msg>" } }`
       - **Stage 2 (Freeze-in-Place Rotation — `sdd-snapshot-agent`):**
         - When all tasks in `specs/phases/phase-<NN>/tasks.md` are `[x]` and all gates pass (`D-07`), delegate phase closeout exclusively to `sdd-snapshot-agent`:
           - **Linear workflow (default — `stage: "full"`):**
-            `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase <NN> with stage: \"full\" and scaffold_next: true — freeze plan.md/tasks.md/validation.md in place, write 7-section notes.md, and update root living files.", name: "general")`
+            `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase <NN> with stage: \"full\" and scaffold_next: true — freeze plan.md/tasks.md/validation.md in place, write 7-section notes.md, and update root living files.", name: "sdd-snapshot-agent")`
           - **Branch-per-phase (two-stage conflict-free closeout):**
             1. On `phase/<NN>-<slug>` before opening the phase PR (`stage: "phase-branch"`, phase-local only):
-               `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase <NN> with stage: \"phase-branch\" (freeze phase files in place and write notes.md without touching shared root files).", name: "general")`
+               `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase <NN> with stage: \"phase-branch\" (freeze phase files in place and write notes.md without touching shared root files).", name: "sdd-snapshot-agent")`
             2. On `<base-branch>` after the phase PR lands (`stage: "post-merge"`, updates root living files and optionally scaffolds `phase-<NN+1>/`):
-               `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase <NN> with stage: \"post-merge\" and scaffold_next: true.", name: "general")`
+               `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase <NN> with stage: \"post-merge\" and scaffold_next: true.", name: "sdd-snapshot-agent")`
       - **Error Recovery:**
         - If attempting rotation with incomplete (`[ ]`) tasks or pending gates: reject rotation, list blockers from `sdd-spec-validator`, and require user override or completion.
         - If required phase files are missing: abort rotation before modifying any status header or living index file.
@@ -512,11 +523,11 @@ customModes:
 
       **YOU — Delegate & Execute:**
       1. Living root specs (`sdd-spec-author`):
-         `spawn_subagent(description: "Act as the sdd-spec-author agent persona. Scaffold specs/constitution.md, specs/requirements.md, root specs/plan.md roadmap, and optional governance registers.", name: "general")`
+         `spawn_subagent(description: "Act as the sdd-spec-author agent persona. Scaffold specs/constitution.md, specs/requirements.md, root specs/plan.md roadmap, and optional governance registers.", name: "sdd-spec-author")`
       2. Phase 1 permanent specs (`sdd-phase-planner`):
-         `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Create specs/phases/phase-01/{plan.md,tasks.md,validation.md} within the 1,000-line ceiling.", name: "general")`
+         `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Create specs/phases/phase-01/{plan.md,tasks.md,validation.md} within the 1,000-line ceiling.", name: "sdd-phase-planner")`
       3. Full read-only audit (`sdd-spec-validator`):
-         `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 01 across all 5 core specs and line-count limits.", name: "general")`
+         `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 01 across all 5 core specs and line-count limits.", name: "sdd-spec-validator")`
 
       **YOU — Present:**
       - Living root docs (`specs/constitution.md`, `specs/requirements.md`, `specs/plan.md`, plus optional governance registers)
@@ -536,10 +547,10 @@ customModes:
 
       **YOU — Delegate & Execute:**
       1. Phase 2 plan, tasks, and validation gates (`sdd-phase-planner`) + root roadmap update (`sdd-spec-author`):
-         `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Create specs/phases/phase-02/{plan.md,tasks.md,validation.md} within <= 1,000 lines.", name: "general")`
-         `spawn_subagent(description: "Act as the sdd-spec-author agent persona. Add Phase 2 row to root specs/plan.md Roadmap Overview.", name: "general")`
+         `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Create specs/phases/phase-02/{plan.md,tasks.md,validation.md} within <= 1,000 lines.", name: "sdd-phase-planner")`
+         `spawn_subagent(description: "Act as the sdd-spec-author agent persona. Add Phase 2 row to root specs/plan.md Roadmap Overview.", name: "sdd-spec-author")`
       2. Consistency & line-limit audit (`sdd-spec-validator`):
-         `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 02.", name: "general")`
+         `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 02.", name: "sdd-spec-validator")`
 
       **YOU — Present:**
       - Created `specs/phases/phase-02/{plan.md,tasks.md,validation.md}` (`<= 1,000` lines) and updated root `specs/plan.md`
@@ -560,15 +571,15 @@ customModes:
       **YOU — Delegate & Execute:**
       - Stage 0 (parent): Verify clean tree and branch (`feature/t34-09` or `phase/34-...`).
       - Stage 1 (`task-implementer`):
-        `spawn_subagent(description: "Act as the task-implementer agent persona. Implement T34-09 from specs/phases/phase-34/tasks.md.", name: "general")`
+        `spawn_subagent(description: "Act as the task-implementer agent persona. Implement T34-09 from specs/phases/phase-34/tasks.md.", name: "task-implementer")`
       - Stage 2 (`task-verifier` + applicable `qa-runner-*` in parallel):
-        `spawn_subagent(description: "Act as the task-verifier agent persona. Run Validation block and test suite for T34-09.", name: "general")`
+        `spawn_subagent(description: "Act as the task-verifier agent persona. Run Validation block and test suite for T34-09.", name: "task-verifier")`
       - Stage 3 (parent): Mark `T34-09` `[x]` with dated `**Task record:**` (`date +%Y-%m-%d`) and pause at Confirmation Gate 1 (`ask_followup_question`).
       - Stage 4 (`git-workflows-runner` & `gh-workflows-runner` checks, then confirmed parent `use_skill("git-workflows")`):
-        `spawn_subagent(description: "Act as the git-workflows-runner agent persona. Run pre-commit and Conventional Commit lint checks for T34-09.", name: "general")`
-        `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check open PRs and CI status before opening PR for T34-09.", name: "general")`
+        `spawn_subagent(description: "Act as the git-workflows-runner agent persona. Run pre-commit and Conventional Commit lint checks for T34-09.", name: "git-workflows-runner")`
+        `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check open PRs and CI status before opening PR for T34-09.", name: "gh-workflows-runner")`
       - Stage 5 (optional merge — `task-reviewer` via `task-review`, then Confirmation Gate 3 + parent `use_skill("task-merge")` with lightweight pre-merge guardrails):
-        `spawn_subagent(description: "Act as the task-reviewer agent persona. Run read-only 5-dimension review via task-review for T34-09 PR.", name: "general")`
+        `spawn_subagent(description: "Act as the task-reviewer agent persona. Run read-only 5-dimension review via task-review for T34-09 PR.", name: "task-reviewer")`
 
       **YOU — Present:**
       - Task ID and goal, modified files, verification results, commit SHA, PR URL, and next task ID (`D-15`).
@@ -586,13 +597,13 @@ customModes:
       **YOU — Delegate & Execute:**
       1. Prepare & Parallel Preflight Audit:
          `use_skill: { skill: "release-prepare", input: { "version": "1.28.0" } }`
-         `spawn_subagent(description: "Act as the release-preflight-checker agent persona. Run clean-tree, tag-check, and test-suite preflight checks for v1.28.0.", name: "general")`
-         `spawn_subagent(description: "Act as the release-changelog-validator agent persona. Validate release-notes/RELEASE_NOTES.md and CHANGELOG.md for v1.28.0.", name: "general")`
-         `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check CI status and release readiness for v1.28.0.", name: "general")`
+         `spawn_subagent(description: "Act as the release-preflight-checker agent persona. Run clean-tree, tag-check, and test-suite preflight checks for v1.28.0.", name: "release-preflight-checker")`
+         `spawn_subagent(description: "Act as the release-changelog-validator agent persona. Validate release-notes/RELEASE_NOTES.md and CHANGELOG.md for v1.28.0.", name: "release-changelog-validator")`
+         `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check CI status and release readiness for v1.28.0.", name: "gh-workflows-runner")`
       2. Confirmation Gate 4 (`C-18`): Mandatory approval pause via `ask_followup_question`.
       3. Publish (parent) & Post-Publish QA (`release-qa-reviewer`):
          `use_skill: { skill: "release-publish", input: { "version": "1.28.0", "confirmed": true } }`
-         `spawn_subagent(description: "Act as the release-qa-reviewer agent persona. Verify tag v1.28.0, GitHub Release, CHANGELOG head entry, and installer refs.", name: "general")`
+         `spawn_subagent(description: "Act as the release-qa-reviewer agent persona. Verify tag v1.28.0, GitHub Release, CHANGELOG head entry, and installer refs.", name: "release-qa-reviewer")`
 
       **YOU — Present:**
       - `VERSION` bumped to `1.28.0`, `CHANGELOG.md` dated via `date +%Y-%m-%d`, tag & GitHub Release URL, and `release-qa-reviewer` PASS report.
@@ -609,12 +620,12 @@ customModes:
 
       **YOU — Delegate & Execute:**
       1. Readiness Audit (`sdd-spec-validator`):
-         `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 34 verifying all tasks are [x] and all gates pass.", name: "general")`
+         `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 34 verifying all tasks are [x] and all gates pass.", name: "sdd-spec-validator")`
       2. Freeze in Place & Write `notes.md` (`sdd-snapshot-agent`):
-         `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase 34 (stage: \"full\", scaffold_next: true) to freeze artifacts in place, write notes.md, and update root living files.", name: "general")`
+         `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase 34 (stage: \"full\", scaffold_next: true) to freeze artifacts in place, write notes.md, and update root living files.", name: "sdd-snapshot-agent")`
          *(On a branch-per-phase workflow, run `stage: "phase-branch"` before the phase PR, then `stage: "post-merge"` on `<base-branch>` after merge.)*
       3. Confirm Next Phase State (`sdd-spec-validator`):
-         `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"status-only\" check on phase 35.", name: "general")`
+         `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"status-only\" check on phase 35.", name: "sdd-spec-validator")`
 
       **YOU — Present:**
       - Phase 34 frozen in place (`specs/phases/phase-34/{plan.md,tasks.md,validation.md}` marked `Status: 🔒 Frozen`)
@@ -631,9 +642,11 @@ customModes:
       are mandatory at every confirmation gate.
 
       Whenever a workflow stage designates a persona from `allowedSubagents:`, ALWAYS
-      delegate through `spawn_subagent` (`name: "general"`) beginning with
+      delegate through `spawn_subagent` passing `name: "<persona>"` matching the designated
+      persona (e.g., `name: "task-reviewer"`) beginning with
       `Act as the <agent_persona_name> agent persona.`; inline work is permitted only as
-      the reported failure fallback.
+      the reported failure fallback. Built-in `explore` and `general` agents are listed in
+      `allowedSubagents` for ad-hoc/non-persona exploration or general delegation only.
     groups:
       - read
       - edit
@@ -646,6 +659,8 @@ customModes:
       - subagent
       - mode
     allowedSubagents:
+      - explore
+      - general
       - gh-workflows-runner
       - git-workflows-runner
       - qa-runner-bash
