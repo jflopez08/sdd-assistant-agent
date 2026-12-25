@@ -3,7 +3,7 @@ name: sdd-validation
 description: Create, update with dated evidence, and validate permanent specs/phases/phase-<NN>/validation.md gate-tracking files aligned with the phase-file-examples/validation.md schema. Maps V<NN>-* gates to EC-<NN>-* exit criteria in plan.md and T<N>-* tasks in tasks.md, separates Pre-tag from Release marking points, enforces re-run vs cited evidence labels, uses the bracket-form grep convention ("✅ PAS[S]") to avoid self-matching, and keeps the top counter and Gate Coverage Summary synchronized. Use whenever creating a phase validation.md, recording gate PASS evidence, auditing gate coverage, checking pre-tag readiness before tagging a release, or validating phase-<NN>/validation.md.
 metadata:
   author: "Product Excellence Office"
-  version: "1.28.0"
+  version: "1.29.0"
   display_name: SDD Validation
   short_description: Owns permanent specs/phases/phase-<NN>/validation.md files with EC/task gate mapping, pre-tag and release marking points, and evidence tracking.
   iconName: checkmark

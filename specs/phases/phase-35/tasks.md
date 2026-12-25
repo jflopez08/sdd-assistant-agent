@@ -68,7 +68,7 @@ task's Validation block pass (Rule C-12).
 | T35-12 | Synchronize `AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `README.md`, and `specs/spec-index.md` | D | T35-02, T35-11 | [x] |
 | T35-13 | Run full CI suite (`23/23` skills, `17/17` personas, mode & rules parity), installer dry-run, `release.sh --dry-run`, line-count & frozen-history audit | E | T35-12 | [x] |
 | T35-14 | Record pre-tag gates `V35-01`–`V35-13` in `specs/phases/phase-35/validation.md` and mitigate `RSK-P35-*` | E | T35-13 | [x] |
-| T35-15 | Bump `VERSION` to `1.29.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T35-14 | [ ] |
+| T35-15 | Bump `VERSION` to `1.29.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T35-14 | [x] |
 | T35-16 | Merge release PR, publish tag `v1.29.0` & GitHub release, close `V35-14`–`V35-16`, freeze Phase 35 & write `notes.md` | F | T35-15 | [ ] |
 
 **Parallel opportunities:** Tier 1 (`T35-02`, `T35-03`, `T35-05`, `T35-06`, `T35-09`) and Tier 2
@@ -577,7 +577,7 @@ Expected: exit 0.
 
 ### T35-15 — Bump `VERSION` to `1.29.0`, Sync 23 Skills, Update `CHANGELOG.md` & `RELEASE_NOTES.md`, Dry-Run Release
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Prepare release `v1.29.0` (`1.28.0` → `1.29.0`, MINOR) and rehearse the release pipeline using the new `--dry-run` CLI flag.
 
@@ -607,6 +607,7 @@ grep -q "\[v1.29.0\]" CHANGELOG.md
 Expected: exit 0 on all checks.
 
 **Gate:** `V35-14`, `V35-15` (`EC-35-F1`, `EC-35-F2`)
+**Task record:** Verified 2026-12-24 — `VERSION` `1.29.0`, `23/23` `SKILL.md` synced, `README.md` `1.29.0`, `CHANGELOG.md` `[v1.29.0]`, `validate-changelog.sh` OK, CI suites & `release.sh --dry-run 1.29.0` exit 0.
 
 ---
 

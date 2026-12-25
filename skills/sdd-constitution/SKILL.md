@@ -3,7 +3,7 @@ name: sdd-constitution
 description: Create, update, and structurally validate specs/constitution.md for a spec-driven development (SDD) project. Use this skill whenever initializing a project constitution, defining coding, architecture, testing, security, agent, or versioning rules, codifying the permanent specs/phases/phase-<NN>/ layout and 1,000-line phase-spec cap, amending constitution sections with version-history tracking and maintainer approval guards for §7/§8, or validating specs/constitution.md structure. Trigger phrases include "create constitution.md", "initialize project constitution", "update specs/constitution.md", "amend the constitution", "validate constitution.md", "sdd-constitution", "add rule to constitution", or "check constitution compliance".
 metadata:
   author: "Product Excellence Office"
-  version: "1.28.0"
+  version: "1.29.0"
   display_name: SDD Constitution
   short_description: Creates, updates, and structurally validates specs/constitution.md with version history and §7/§8 approval guards.
   iconName: notebook
