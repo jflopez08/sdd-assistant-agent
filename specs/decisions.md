@@ -4832,7 +4832,7 @@ Add workspace-scoped installation to both installers while preserving global `~/
 - [x] `modes/sdd-assistant.yaml` implements workspace-first rule resolution (T36-07)
 - [x] `install.sh` supports `--workspace`/`-w` targeting `<ws>/.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}` (T36-09)
 - [x] `install.ps1` supports `-Workspace` with full feature parity (T36-10)
-- [ ] End-to-end workspace install & backup/trust guidance verified (T36-11, T36-12)
+- [x] End-to-end workspace install & backup/trust guidance verified (T36-11, T36-12)
 
 ---
 
@@ -4871,7 +4871,7 @@ Unify the entire repository under a single canonical **Apache License, Version 2
 - [x] Decision recorded in specs/decisions.md (T36-01)
 - [x] Root `LICENSE` created, `skills/subagent-creator/LICENSE.txt` deleted, and `skills/skill-creator/LICENSE.txt` retained (T36-02)
 - [x] `specs/constitution.md` §9.3 and root `AGENTS.md` / `README.md` updated to reference root `LICENSE` (T36-03, T36-11)
-- [ ] License file audit confirms exactly `./LICENSE` and `./skills/skill-creator/LICENSE.txt` (T36-12)
+- [x] License file audit confirms exactly `./LICENSE` and `./skills/skill-creator/LICENSE.txt` (T36-12)
 
 ---
 
@@ -4911,7 +4911,7 @@ Rename `skills/github-cli/` → **`skills/gh-cli-workflows/`** and bring it to s
 - [x] `skills/github-cli/` renamed to `skills/gh-cli-workflows/` with refactored `SKILL.md` (`<= 500` lines) and `README.md` (T36-04)
 - [x] Companion `references/` TOCs, `templates/`, `scripts/` (+ offline tests), `evals/`, and `eval-viewer/` added and passing (T36-05)
 - [x] `agent_personas/gh-workflows-runner.md` and active `skills/` migrated from `github-cli` to `gh-cli-workflows` (T36-06)
-- [ ] Full skill validation and rename audit pass with zero dangling active `github-cli` refs (T36-12)
+- [x] Full skill validation and rename audit pass with zero dangling active `github-cli` refs (T36-12)
 
 ---
 
@@ -4956,7 +4956,7 @@ Rebrand all active repository surfaces while strictly preserving immutable histo
 - [x] `modes/sdd-workflower.yaml` renamed to `modes/sdd-assistant.yaml` (`slug: sdd-assistant`) and `rules/sdd-rules.md` rebranded (T36-07)
 - [x] `scripts/`, `.github/workflows/`, `templates/modes/`, and active `skills/` rebranded (T36-08)
 - [x] `install.sh --clean` and `install.ps1 -Clean` retire `github-cli`, `rules-sdd-workflower/`, and `sdd-workflower` mode entries (T36-09, T36-10)
-- [ ] Living `specs/`, `docs/`, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files synchronized with zero frozen-history edits (T36-11, T36-12)
+- [x] Living `specs/`, `docs/`, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files synchronized with zero frozen-history edits (T36-11, T36-12)
 
 ---
 
@@ -4988,7 +4988,7 @@ Update `run_sync` in `scripts/release.sh` to propagate `--dry-run` to `scripts/s
 
 - [x] Decision recorded in specs/decisions.md (T36-01)
 - [x] `scripts/release.sh` `run_sync` propagates `--dry-run` when `DRY_RUN=true` (T36-08)
-- [ ] `./scripts/release.sh --dry-run 1.30.0` verified with zero mutated files (T36-12)
+- [x] `./scripts/release.sh --dry-run 1.30.0` verified with zero mutated files (T36-12)
 
 ---
 
@@ -5024,7 +5024,7 @@ Publish Phase 36 as **`MINOR` release `v1.30.0` (`1.29.0` → `1.30.0`)** with c
 
 - [x] Decision recorded in specs/decisions.md (T36-01)
 - [x] Living specs, docs, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files synchronized (T36-11)
-- [ ] Full CI suite, workspace install & `--clean` tests, `release.sh --dry-run`, rename/license/line-count/frozen-history audits pass (T36-12)
+- [x] Full CI suite, workspace install & `--clean` tests, `release.sh --dry-run`, rename/license/line-count/frozen-history audits pass (T36-12)
 - [ ] Pre-tag gates `V36-01`–`V36-12` recorded `✅ PASS` and `RSK-P36-01`–`RSK-P36-06` transitioned to `🟢 Mitigated` (T36-13)
 - [ ] `VERSION` bumped to `1.30.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated (T36-14)
 - [ ] Tag `v1.30.0` and GitHub release published, `V36-13`–`V36-15` closed, Phase 36 frozen in place, and `notes.md` created (T36-15)
