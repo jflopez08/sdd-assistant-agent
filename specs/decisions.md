@@ -4298,3 +4298,255 @@ Publish Phase 33 as **`v1.27.0` (`1.26.0` → `1.27.0`, `MINOR` bump)** with exp
 - [x] `install.sh` and `install.ps1` `--clean` / `-Clean` handling verified for all 7 retired artifacts + Phase 32 fixes (T33-09, T33-11)
 - [x] `VERSION` set to `1.27.0`, 20 skills synced, and `CHANGELOG.md` / `RELEASE_NOTES.md` validated (T33-13)
 - [x] Tag `v1.27.0` and GitHub release published (T33-14)
+
+---
+
+## DEC-P34-01: Narrow `sdd-phase-planner` to `create | update` and Make `sdd-snapshot-agent` Sole Owner of Phase Closeout
+
+- **Date:** 2026-12-24 (Phase 34)
+- **Status:** Accepted
+- **Scope:** SDD Subagent Persona Boundaries (`sdd-phase-planner.md`, `sdd-snapshot-agent.md`)
+- **Related Docs:** [`phases/phase-34/plan.md`](phases/phase-34/plan.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-01, T34-03, T34-09, T34-10, [`DEC-P32-05`](#dec-p32-05-sdd-spec-subagent-personas-sdd-spec-author-sdd-phase-planner-sdd-spec-validator), [`spec-index.md`](spec-index.md) SPEC-182
+
+### Context
+
+Under `DEC-P32-05`, `agent_personas/sdd-phase-planner.md` was given `operation` modes covering both phase planning (`create | update` for `plan.md`, `tasks.md`, `validation.md`) and phase closeout (`freeze`, writing `notes.md`, and calling `use_skill("sdd-rotate-phase")`). Meanwhile, `agent_personas/sdd-snapshot-agent.md` already owns phase closeout, freeze-in-place rotation, and 7-section `notes.md` creation (including Phase 33's two-stage `--stage phase-branch | post-merge` support). Having two personas overlap on phase freeze creates ambiguous delegation boundaries in `modes/sdd-workflower.yaml` and risks divergent closeout behavior.
+
+### Decision
+
+Establish a strict single-owner boundary between planning and closeout personas:
+
+- **Narrow `agent_personas/sdd-phase-planner.md`:** Limit its `description`, identity, operational modes, and `operation` input contract strictly to `create | update` for `specs/phases/phase-<NN>/{plan,tasks,validation}.md`. Remove all `freeze`, `notes.md`, and `use_skill("sdd-rotate-phase")` instructions, remove `"notes.md"` from `line_counts` in `## Output Constraints`, and explicitly note that phase freeze and `notes.md` belong solely to `sdd-snapshot-agent`.
+- **Sole closeout ownership (`sdd-snapshot-agent.md`):** Keep `agent_personas/sdd-snapshot-agent.md` as the sole owner of phase freeze-in-place rotation (`full`, `--stage phase-branch`, `--stage post-merge`) and 7-section `notes.md` generation.
+- **Mode & docs alignment:** Wire `sdd-phase-planner` exclusively to SDD Setup/Planning stages and `sdd-snapshot-agent` exclusively to Phase Cadence & Rotation closeout in `modes/sdd-workflower.yaml`, `agent_personas/AGENTS.md`, `README.md`, and `docs/ARCHITECTURE.md`.
+
+### Alternatives Considered
+
+- **Merge `sdd-snapshot-agent` into `sdd-phase-planner`** — Rejected. Conflates active planning/editing of `plan.md`/`tasks.md`/`validation.md` with phase-closeout rotation and shared root living-file updates (`--stage post-merge`), weakening least-privilege role clarity.
+- **Keep overlapping `freeze` capability in both personas** — Rejected. Perpetuates delegation ambiguity and forces duplicate maintenance whenever rotation workflows evolve.
+
+### Consequences
+
+- Zero responsibility overlap between `sdd-phase-planner` (planning/populating) and `sdd-snapshot-agent` (closing/freezing/rotating).
+- `sdd-phase-planner.md` becomes shorter, clearer, and strictly scoped to `sdd-plan`, `sdd-tasks`, and `sdd-validation`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T34-01)
+- [ ] `agent_personas/sdd-phase-planner.md` narrowed to `create | update` (`plan.md`, `tasks.md`, `validation.md`) with zero `freeze`/`notes.md`/`sdd-rotate-phase` instructions (T34-03)
+- [ ] `modes/sdd-workflower.yaml` wires `sdd-phase-planner` to planning stages and `sdd-snapshot-agent` exclusively to phase closeout (T34-09)
+- [ ] `agent_personas/AGENTS.md`, `README.md`, and `docs/ARCHITECTURE.md` synchronized to reflect narrowed boundaries (T34-10)
+
+---
+
+## DEC-P34-02: Merge `sdd-status-analyzer` into `sdd-spec-validator` (`scope: "status-only"` + Step 1.5) and Retire `sdd-status-analyzer.md`
+
+- **Date:** 2026-12-24 (Phase 34)
+- **Status:** Accepted
+- **Scope:** SDD Read-Only Validation & Status Persona Consolidation (`sdd-spec-validator.md`)
+- **Related Docs:** [`phases/phase-34/plan.md`](phases/phase-34/plan.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-01, T34-03, T34-09, T34-10, [`DEC-P32-01`](#dec-p32-01-consolidate-sdd-lifecycle-to-8-core-skills-retiring-4-legacy-skills), [`DEC-P33-02`](#dec-p33-02-branch-name-phase-inference-step-15--two-stage-sdd-rotate-phase-closeout), [`spec-index.md`](spec-index.md) SPEC-182, [`risk-register.md`](risk-register.md) RSK-P34-01, RSK-P34-04, RSK-P34-05
+
+### Context
+
+In Phase 32 (`DEC-P32-01`), `sdd-validate` was absorbed into `skills/sdd-status/`, leaving one consolidated skill owning both spec validation and progress status reporting. However, `agent_personas/` retained two overlapping read-only personas invoking `use_skill("sdd-status")`: `sdd-spec-validator.md` and `sdd-status-analyzer.md`. Furthermore, `sdd-spec-validator.md` lacked Phase 33's Step 1.5 branch-name phase inference (`^(feature/)?phase[-/]?0*([0-9]+)`).
+
+### Decision
+
+Consolidate read-only SDD status and validation into **`agent_personas/sdd-spec-validator.md`** and retire `agent_personas/sdd-status-analyzer.md`:
+
+- **Add `scope: "status-only"`:** Extend `sdd-spec-validator.md`'s `scope` input (`full | phase-only | root-only | status-only`) so callers can request a fast `tasks.md` progress breakdown and plain-text summary without running full 5-spec cross-consistency checks.
+- **Preserve full status output schema (`RSK-P34-04`):** Extend `## Output Constraints` in `sdd-spec-validator.md` with a `tasks` array (`id`, `title`, `status`, `workstream`), `in_progress_ids`, and `next_pending_id` so every output capability previously offered by `sdd-status-analyzer.md` is preserved.
+- **Add Step 1.5 branch-name phase inference:** Update `sdd-spec-validator.md`'s deterministic phase resolution with Step 1.5 (`^(feature/)?phase[-/]?0*([0-9]+)`), inspecting caller-supplied branch context or read-only `.git/HEAD` (since `sdd-spec-validator` omits the `execute` group).
+- **Retire `sdd-status-analyzer.md`:** Delete `agent_personas/sdd-status-analyzer.md`, route all status/validation workflows in `modes/sdd-workflower.yaml` to `sdd-spec-validator`, add `sdd-status-analyzer.md` to `install.sh --clean` / `install.ps1 -Clean` (`RSK-P34-01`), and scrub all active docs (`RSK-P34-05`).
+
+### Alternatives Considered
+
+- **Keep both `sdd-spec-validator.md` and `sdd-status-analyzer.md` as separate personas** — Rejected. Both are read-only personas wrapping `use_skill("sdd-status")`, duplicating tool permissions, phase-resolution logic, and mode routing without adding least-privilege separation.
+- **Rename `sdd-spec-validator.md` to `sdd-status-analyzer.md`** — Rejected. `sdd-spec-validator` accurately conveys both cross-spec auditing and status verification and aligns with existing Phase 32–33 naming (`sdd-spec-author`, `sdd-phase-planner`, `sdd-spec-validator`).
+
+### Consequences
+
+- One authoritative read-only SDD persona (`sdd-spec-validator`) aligns 1:1 with the consolidated `sdd-status` skill.
+- Zero capability loss for per-task workstream progress reporting (`RSK-P34-04`).
+- Existing users upgrading to `v1.28.0` clean stale `sdd-status-analyzer.md` installs via `--clean` / `-Clean` (`RSK-P34-01`).
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T34-01)
+- [ ] `agent_personas/sdd-spec-validator.md` adds `scope: "status-only"`, `tasks`/`in_progress_ids`/`next_pending_id` output fields, and Step 1.5 branch-name inference; `agent_personas/sdd-status-analyzer.md` deleted (T34-03)
+- [ ] `modes/sdd-workflower.yaml` routes status/validation stages to `sdd-spec-validator` and `install.sh` / `install.ps1` `--clean` removes stale `sdd-status-analyzer.md` (T34-09)
+- [ ] `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` updated with zero dangling active references (T34-10)
+
+---
+
+## DEC-P34-03: Consolidate `release-preflight-{clean-tree,tag-check,test-suite}` into Language-Agnostic `release-preflight-checker`
+
+- **Date:** 2026-12-24 (Phase 34)
+- **Status:** Accepted
+- **Scope:** Release Preflight Subagent Consolidation (`release-preflight-checker.md`)
+- **Related Docs:** [`phases/phase-34/plan.md`](phases/phase-34/plan.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-01, T34-04, T34-09, T34-10, [`spec-index.md`](spec-index.md) SPEC-183, [`risk-register.md`](risk-register.md) RSK-P34-01, RSK-P34-05
+
+### Context
+
+Release preflight verification was previously fragmented across three single-command personas (`release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and `release-preflight-test-suite.md`), all sharing the exact same `groups:` (`read`, `execute`). Spawning three separate subagents for three read-only shell checks adds unnecessary orchestration latency and token overhead. Worse, `release-preflight-test-suite.md` carried a hardcoded `go test ./...` fallback, violating Rule `D-22` (language-agnostic dynamic project discovery).
+
+### Decision
+
+Replace the three legacy preflight personas with a single consolidated, language-agnostic **`agent_personas/release-preflight-checker.md`**:
+
+- **Frontmatter & least-privilege groups:** `name: release-preflight-checker`, single-line `description`, multi-line `groups:` (`read`, `execute`). Strictly read-only on repository files and git refs.
+- **Inputs:** `version` (required for `tag-check` and `all`), optional `scope` (`clean-tree | tag-check | test-suite | all`, default `all`), and optional `test_command`.
+- **Language-agnostic checks:** Executes `clean-tree` (`git status --short`), `tag-check` (`git tag --list "<VERSION>"`), and `test-suite` (using explicit `test_command` or dynamic manifest/test-runner discovery per Rule `D-22` — never hardcoding `go test ./...`), truncating test output to the last 20 lines.
+- **Structured output:** Final `## Output Constraints` section returns structured JSON (`overall_status`, `version`, `checks`, `blocking_issues`, `summary`).
+- **Retire 3 legacy personas:** Delete `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and `release-preflight-test-suite.md`; add all 3 to `install.sh --clean` / `install.ps1 -Clean` (`RSK-P34-01`); update `modes/sdd-workflower.yaml` and all active docs (`RSK-P34-05`).
+
+### Alternatives Considered
+
+- **Keep 3 separate preflight personas and patch `go test ./...` in `release-preflight-test-suite.md`** — Rejected. Retains 3x subagent spawn overhead for trivial read-only checks that share identical tool groups and always run together in Release Pipeline Stage 1.
+- **Merge preflight checks into `release-changelog-validator.md`** — Rejected. `release-changelog-validator` is a read-only document/changelog validator (`read`, `skill` / changelog validation) distinct from git-state and test-suite execution (`execute`).
+
+### Consequences
+
+- Release Pipeline Stage 1 invokes one unified preflight checker (with optional per-check `scope` filtering) instead of three single-command wrappers.
+- Eliminates Go-specific fallback leakage across non-Go repositories (`D-22`).
+- Frees two persona slots in the 15-persona roster while reducing orchestration overhead.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T34-01)
+- [ ] `agent_personas/release-preflight-checker.md` created (language-agnostic, zero `go test ./...`) and 3 legacy `release-preflight-*.md` files deleted; passes `ci-validate-personas.sh` (T34-04)
+- [ ] `modes/sdd-workflower.yaml` wires `release-preflight-checker` into Release Pipeline Stage 1 and `install.sh` / `install.ps1` `--clean` removes the 3 retired preflight personas (T34-09)
+- [ ] `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` updated with zero dangling active references (T34-10)
+
+---
+
+## DEC-P34-04: Introduce `task-reviewer`, `task-verifier`, and `task-implementer` Personas with Least-Privilege `groups:`
+
+- **Date:** 2026-12-24 (Phase 34)
+- **Status:** Accepted
+- **Scope:** Task Execution, Verification & Review Personas (`task-reviewer.md`, `task-verifier.md`, `task-implementer.md`)
+- **Related Docs:** [`phases/phase-34/plan.md`](phases/phase-34/plan.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-01, T34-05, T34-06, T34-07, T34-09, T34-10, [`constitution.md`](constitution.md) §7.6, [`spec-index.md`](spec-index.md) SPEC-184, [`risk-register.md`](risk-register.md) RSK-P34-02
+
+### Context
+
+After consolidating SDD (`DEC-P34-01`, `DEC-P34-02`) and release preflight (`DEC-P34-03`) personas, the repository had specialist subagents for SDD planning/auditing, Git/GitHub workflows, language QA, and releases — but **zero** dedicated personas for the core Task Execution Pipeline (`task-implement`, `task-verify`, `task-merge` review). Consequently, `sdd-workflower` had to run implementation, verification, and PR review inline, bloating the orchestrator's context window and mixing author and reviewer contexts.
+
+### Decision
+
+Introduce three purpose-built task lifecycle personas aligned with IBM Bob custom-agent standards (`skills/subagent-creator`) and least-privilege `groups:` scoping, maintaining the net repository total at **15 personas** (`15 − 4 + 4 = 15`):
+
+1. **`agent_personas/task-reviewer.md`** — Independent, strictly read-only 5-dimension PR/diff reviewer aligned with `use_skill("task-merge")`, `specs/constitution.md`, `rules/sdd-rules.md`, and active `tasks.md`:
+   - `groups:` (`read`, `execute`, `skill`) — `execute` restricted strictly to read-only `git diff`, `git log`, `gh pr view`, and `gh pr diff`. Never modifies files, commits, pushes, or merges.
+2. **`agent_personas/task-verifier.md`** — Language-agnostic task verification and test-suite runner aligned with `use_skill("task-verify")`:
+   - `groups:` (`read`, `execute`, `skill`) — resolves active `specs/phases/phase-<NN>/tasks.md` via Step 1 / Step 1.5 / Step 2 / Step 3, discovers project test toolchains dynamically per Rule `D-22`, runs `**Validation:**` commands and tests without modifying files, and returns structured JSON evidence ready for `**Task record:**` and `validation.md`.
+3. **`agent_personas/task-implementer.md`** — Full single-task implementation specialist aligned with `use_skill("task-implement")` (plus task-mandated skills such as `skill-creator`, `subagent-creator`, `qa-*`, `sdd-*`):
+   - `groups:` (`read`, `edit`, `execute`, `mcp`, `skill`, `todo`) — supports all single-task implementation scenarios (source code, tests, scripts, docs, skills, personas, MCP-backed lookups, and multi-step todo tracking).
+   - **Explicitly excludes** `mode`, `subagent`, `subtask`, and `workflow` to prevent recursive orchestration, runaway subagent spawning, or unauthorized mode switching (`RSK-P34-02`).
+   - **Confirmation-gate safety:** Strictly forbids running `git commit`, `git push`, `git tag`, or PR creation/merge — those mutating git/GitHub actions remain exclusively behind `sdd-workflower`'s mandatory `ask_followup_question` confirmation gates.
+
+### Alternatives Considered
+
+- **Also create mutating `task-merger` or `release-publisher` personas** — Rejected (Phase 34 Non-Goal). Commits, PR merges, and release tags require explicit user confirmation gates in the parent `sdd-workflower` orchestrator.
+- **Give `task-implementer` unrestricted tool groups (including `subagent`, `mode`, `workflow`)** — Rejected. Risks recursive subagent delegation and breaks single-task bounded execution (`RSK-P34-02`).
+- **Omit `mcp` and `todo` from `task-implementer`** — Rejected. Single-task implementation frequently requires MCP-backed documentation/tool lookups and structured multi-step progress tracking.
+
+### Consequences
+
+- Every stage of the Task Execution Pipeline (`task-implementer` → `task-verifier` → `git/gh-workflows-runner` → `task-reviewer`) has a dedicated, context-isolated persona.
+- Independent read-only review (`task-reviewer`) eliminates author bias without risking accidental file or git mutations.
+- `task-implementer` carries the exact minimum privilege needed for arbitrary single-task implementation while blocking recursive orchestration and unconfirmed git mutations (`RSK-P34-02`).
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T34-01)
+- [ ] `agent_personas/task-reviewer.md` created (`read`, `execute`, `skill`; read-only 5-dimension reviewer) and passes `ci-validate-personas.sh` (T34-05)
+- [ ] `agent_personas/task-verifier.md` created (`read`, `execute`, `skill`; language-agnostic verification runner) and passes `ci-validate-personas.sh` (T34-06)
+- [ ] `agent_personas/task-implementer.md` created (`read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`/`subagent`/`subtask`/`workflow`; confirmation-gate safe) and passes `ci-validate-personas.sh` (T34-07)
+- [ ] `modes/sdd-workflower.yaml` registers all 3 `task-*` personas in `allowedSubagents:` and assigns them across Code Review and Task Execution Pipeline workflows (T34-09)
+- [ ] `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` synchronized (T34-10)
+
+---
+
+## DEC-P34-05: Official IBM Bob `allowedSubagents:` Flat List, Mandatory Per-Workflow Subagent Delegation & `MINOR` Release `v1.28.0`
+
+- **Date:** 2026-12-24 (Phase 34)
+- **Status:** Accepted
+- **Scope:** Mode Configuration (`modes/sdd-workflower.yaml`), Delegation Contract & Release `v1.28.0`
+- **Related Docs:** [`phases/phase-34/plan.md`](phases/phase-34/plan.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-01, T34-02, T34-09, T34-10, T34-13, T34-14, [`templates/modes/mode-template.yaml`](../templates/modes/mode-template.yaml), [`DEC-P31-01`](#dec-p31-01-subagent-free-skill-architecture), [`spec-index.md`](spec-index.md) SPEC-186, SPEC-187, [`risk-register.md`](risk-register.md) RSK-P34-01, RSK-P34-03, RSK-P34-05
+
+### Context
+
+`modes/sdd-workflower.yaml` previously listed its 15 personas only as a prose block (`**SDD LIFECYCLE AGENT PERSONAS (15):**`) inside `roleDefinition`, without declaring IBM Bob's native `allowedSubagents:` mode-level YAML key, and without consistently wiring specific subagents into every defined workflow in `customInstructions`. Meanwhile, `templates/modes/mode-template.yaml` establishes a stronger mandatory subagent delegation contract (with explicit failure-fallback rules, trivial-read exception, mandatory opener sentence, and closing reminder). Additionally, retiring 4 personas and adding 4 personas requires a clean upgrade path and release version selection.
+
+### Decision
+
+Upgrade `modes/sdd-workflower.yaml` to official IBM Bob `allowedSubagents:` configuration and mandatory per-workflow delegation, and publish Phase 34 as **`v1.28.0` (`1.27.0` → `1.28.0`, `MINOR` bump)**:
+
+- **Native `allowedSubagents:` flat YAML block-list:** Remove the prose `**SDD LIFECYCLE AGENT PERSONAS (15):**` section from `roleDefinition` and declare `allowedSubagents:` at the mode entry level using flat multi-line YAML block-list syntax (`- <persona-name>` per line, no inline `[...]` lists — matching `RSK-P34-03`) listing all 15 active personas in `agent_personas/`.
+- **Mandatory delegation contract (subagent-free skills preserved):** Adopt `templates/modes/mode-template.yaml`'s mandatory subagent delegation contract (`**SUBAGENT DELEGATION — MANDATORY:**`, mandatory `spawn_subagent` offload with inline execution permitted only as a reported failure fallback, scoped exception for trivial single-tool reads/searches, mandatory opener sentence, and closing reminder) anchored to `allowedSubagents:` and workflow definitions — strictly preserving subagent-free `skills/` (`DEC-P31-01`; never re-introducing retired `uses_subagents` skill metadata).
+- **Explicit per-workflow subagent wiring:** Explicitly name the mandatory subagent persona(s) inside **every workflow in `customInstructions`** (Code & Configuration Review plus all 5 Structured SDD Workflows and their Complete Flow Examples) so all 15 personas in `allowedSubagents:` are wired to their owning workflow stages.
+- **`MINOR` release `v1.28.0` & `--clean` upgrade path:** Publish `v1.28.0` (`1.27.0` → `1.28.0`, consistent with the `1.x` minor cadence in `DEC-P32-06` and `DEC-P33-06`), update `install.sh --clean` and `install.ps1 -Clean` to detect and remove the 4 retired personas (`sdd-status-analyzer.md`, `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, `release-preflight-test-suite.md`) with replacement hints (`RSK-P34-01`), and document the `--clean` upgrade steps prominently in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`.
+
+### Alternatives Considered
+
+- **Keep prose persona listing inside `roleDefinition` without `allowedSubagents:`** — Rejected. Does not leverage IBM Bob's native mode-level subagent allowlist and drifts easily from `agent_personas/`.
+- **Re-introduce `uses_subagents` frontmatter in `skills/*/SKILL.md` to match `mode-template.yaml` verbatim** — Rejected. Directly violates `DEC-P31-01` (subagent-free skills architecture).
+- **`MAJOR` bump to `v2.0.0`** — Rejected. Skill inventory (20), persona count (15), and single-rule-file architecture remain backward compatible with automated `--clean` migration for retired personas.
+
+### Consequences
+
+- IBM Bob receives an authoritative, machine-readable `allowedSubagents:` allowlist matching `agent_personas/` 15/15.
+- Every workflow in `modes/sdd-workflower.yaml` deterministically specifies which specialist subagent(s) to spawn, reducing orchestrator context bloat.
+- `specs/constitution.md` §7.6 must be amended (v1.19) to govern the updated 15-persona roster and `allowedSubagents:` parity.
+- Users upgrading to `v1.28.0` get automated `--clean` / `-Clean` removal of the 4 retired personas (`RSK-P34-01`).
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T34-01)
+- [ ] `specs/constitution.md` §7.6 amended to v1.19 documenting updated 15-persona roster and `allowedSubagents:` governance (T34-02)
+- [ ] `modes/sdd-workflower.yaml` declares `allowedSubagents:` (15/15 parity), adopts mandatory delegation, wires all 15 personas in `customInstructions`, and `install.sh` / `install.ps1` `--clean` handles 4 retired personas (T34-09)
+- [ ] Scoped `AGENTS.md` files, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` synchronized (T34-10)
+- [ ] `VERSION` bumped to `1.28.0`, 20 skills synced, and `CHANGELOG.md` / `RELEASE_NOTES.md` validated with `--clean` upgrade guidance (T34-13)
+- [ ] Tag `v1.28.0` and GitHub release published and Phase 34 frozen in place (T34-14)
+
+---
+
+## DEC-P34-06: Mode-to-Rules Consolidation (`C-20`, `D-24`–`D-26`) & Canonical `- (Letter-##)` Prefix Rule Format
+
+- **Date:** 2026-12-24 (Phase 34)
+- **Status:** Accepted
+- **Scope:** Rules Architecture (`rules/sdd-rules.md`, `rules/AGENTS.md`, `modes/sdd-workflower.yaml`, `specs/constitution.md` §2.5)
+- **Related Docs:** [`constitution.md`](constitution.md) §2.5, [`phases/phase-34/plan.md`](phases/phase-34/plan.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-01, T34-02, T34-08, T34-09, T34-10, [`DEC-P33-04`](#dec-p33-04-consolidation-of-rules01-criticalmd04-documentationmd-into-single-rulessdd-rulesmd), [`spec-index.md`](spec-index.md) SPEC-185, [`risk-register.md`](risk-register.md) RSK-P34-06
+
+### Context
+
+Even after consolidating the four numbered rule files into `rules/sdd-rules.md` in Phase 33 (`DEC-P33-04`), `modes/sdd-workflower.yaml` still embedded a large block of operating rules (`OPERATING MODEL`, `ORCHESTRATOR OPERATING RULES` 0–11, `DOCUMENTATION SEARCH WORKFLOW` Rules), duplicating or fragmenting normative policies across two files and inflating the mode prompt on every turn. In addition, `rules/sdd-rules.md` formatted rule identifiers as trailing suffixes (`- <Rule-definition> (Letter-##)`), making rules harder to scan visually and mechanically by ID.
+
+### Decision
+
+Establish `rules/sdd-rules.md` as the single comprehensive rules store with canonical leading-prefix rule IDs, and trim `modes/sdd-workflower.yaml` to critical orchestrator rules only:
+
+- **Trim inline rules in `modes/sdd-workflower.yaml`:** Retain only the most critical orchestrator rules inline (mandatory confirmation gates, mandatory subagent delegation & opener, mandatory rule-file loading referencing `~/.bob/rules-sdd-workflower/sdd-rules.md`, and mandatory timestamp & no-fabrication guard). Remove duplicated or non-critical operating and search rules once consolidated into `rules/sdd-rules.md`.
+- **Consolidate remaining rules into `rules/sdd-rules.md` without renumbering:** Preserve all 91 existing rule IDs (`C-00`–`C-19`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-23`) verbatim in ID assignment, deduplicate overlapping mode rules, and append net-new consolidated rules at the end of their sections (`C-20` and `D-24`–`D-26`) bringing the total to **95 rules** (`RSK-P34-06`).
+- **Standardize prefix bullet format:** Reformat 100% of rule bullets in `rules/sdd-rules.md` from trailing suffix (`- <Rule-definition> (Letter-##)`) to leading prefix **`- (Letter-##) <Rule-definition>`** (zero trailing suffix IDs remaining).
+- **Codify in governance & docs:** Amend `specs/constitution.md` §2.5 (v1.19) and `rules/AGENTS.md` to document the 95-rule ranges (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`), canonical prefix bullet format, and critical-only inline mode rule policy.
+
+### Alternatives Considered
+
+- **Move every rule out of `modes/sdd-workflower.yaml` (zero inline rules)** — Rejected. Critical orchestrator invariants (confirmation gates, mandatory subagent delegation/opener, rule-file loading pointer, timestamp/no-fabrication guard) must remain in the system prompt so Bob enforces them even before reading external rule files.
+- **Keep trailing suffix `(Letter-##)` format in `rules/sdd-rules.md`** — Rejected. Prefix formatting (`- (Letter-##) <Rule-definition>`) dramatically improves visual scanning, grep/regex auditing (`^- \([CSTD]-[0-9]{2}\) `), and citation lookup.
+- **Renumber rules into a single sequential series when consolidating** — Rejected. Preserving existing IDs maintains 100% backward compatibility with all citations across specs, skills, personas, and frozen phase histories (`DEC-P33-04`).
+
+### Consequences
+
+- `modes/sdd-workflower.yaml` becomes leaner and strictly focused on orchestration, critical guardrails, `allowedSubagents:`, and workflow routing.
+- `rules/sdd-rules.md` holds all 95 normative rules (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`) in a uniform, mechanically verifiable `- (Letter-##) <Rule-definition>` format.
+- Zero existing rule IDs are broken or renumbered (`RSK-P34-06`).
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T34-01)
+- [ ] `specs/constitution.md` §2.5 amended to v1.19 documenting prefix format, `C-00`–`C-20` / `D-01`–`D-26` ranges, and critical-only inline mode rules (T34-02)
+- [ ] `rules/sdd-rules.md` contains all 95 rules (`C-20`, `D-24`–`D-26` appended, 100% `- (Letter-##) ` prefix format, 0 trailing suffixes) and `rules/AGENTS.md` updated (T34-08)
+- [ ] `modes/sdd-workflower.yaml` trimmed to critical inline rules pointing to `~/.bob/rules-sdd-workflower/sdd-rules.md` (T34-09)
+- [ ] `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, and `specs/spec-index.md` synchronized with updated rule counts and ranges (T34-10)
