@@ -2,7 +2,7 @@
 
 **Phase:** 37 — `sdd-assistant` Issue Remediation (`#38`–`#50`), Built-In Subagent Support & Surgical Installer Uninstall
 
-**Status:** 🔵 Active — 12 of 15 gates passed (0 pre-tag pending, 3 release pending)
+**Status:** 🔒 Frozen — 15 of 15 gates passed (12 pre-tag passed, 3 release passed)
 
 ---
 
@@ -62,9 +62,9 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
-| V37-13 | `VERSION` is `1.31.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.31.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.31.0"`) | ⬜ PENDING | T37-13, T37-14 | EC-37-F1 |
-| V37-14 | `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.31.0]`, and `./scripts/release.sh --dry-run 1.31.0` exits 0 | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.31.0\]" CHANGELOG.md` (`1`); `./scripts/release.sh --dry-run 1.31.0` | ⬜ PENDING | T37-13, T37-14 | EC-37-F2 |
-| V37-15 | Release PR passes all GitHub Actions checks (incl. `pwsh` AST check on `install.ps1` & `ci-validate-personas.sh` Check 4); tag `v1.31.0` & GitHub release published; Phase 37 frozen in place with 7-section `specs/phases/phase-37/notes.md` | `git tag -l v1.31.0`; `test -s specs/phases/phase-37/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-37/plan.md specs/phases/phase-37/tasks.md specs/phases/phase-37/validation.md` | ⬜ PENDING | T37-14 | EC-37-F3 |
+| V37-13 | `VERSION` is `1.31.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.31.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.31.0"`) | ✅ PASS (2026-12-25) | T37-13, T37-14 | EC-37-F1 |
+| V37-14 | `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.31.0]`, and `./scripts/release.sh --dry-run 1.31.0` exits 0 | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.31.0\]" CHANGELOG.md` (`1`); `./scripts/release.sh --dry-run 1.31.0` | ✅ PASS (2026-12-25) | T37-13, T37-14 | EC-37-F2 |
+| V37-15 | Release PR passes all GitHub Actions checks (incl. `pwsh` AST check on `install.ps1` & `ci-validate-personas.sh` Check 4); tag `v1.31.0` & GitHub release published; Phase 37 frozen in place with 7-section `specs/phases/phase-37/notes.md` | `git tag -l v1.31.0`; `test -s specs/phases/phase-37/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-37/plan.md specs/phases/phase-37/tasks.md specs/phases/phase-37/validation.md` | ✅ PASS (2026-12-25) | T37-14 | EC-37-F3 |
 
 ---
 
@@ -88,6 +88,15 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 - **V37-11 (cited & re-run — `T37-12`, `7d6336d`):** All `13/13` GitHub issues (`#38`–`#50`) closed citing resolving commit SHAs (`0` open, `0` `in-progress`); full CI suite (`ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) re-run green in `T37-13`.
 - **V37-12 (cited & re-run — `T37-12` `7d6336d`, `T37-13`):** Re-run confirmed `specs/phases/phase-37/plan.md` (`200L`) and `tasks.md` (`614L`; `612L` at `7d6336d`) are both `<= 1000` lines; `git diff --name-status 35a7597 -- specs/phases/phase-01 specs/phases/phase-36 phase-file-examples` returned empty; `grep -c "^| RSK-.*🔴 Open" specs/risk-register.md` returned `0` after `T37-13` risk transitions.
 
+### V37-13 to V37-15 — Release Gates (✅ PASS — 2026-12-25)
+
+> **Rebase-merge note:** Pre-tag evidence entries (`V37-01`–`V37-12`) cite the original feature-branch SHAs recorded during `T37-01`–`T37-13`; PR `#52` rebase-merged onto `main` as `eb596d7`..`cc6c5a8`:
+> `T37-01` `c7a3e3d` → `eb596d7`, `T37-02` `f62d087` → `b9108a8`, `T37-03` `e3b8bdf` → `a336e3f`, `T37-08` `469c56c` → `b72905c`, `T37-09` `1ed5fd6` → `347b33d`, `T37-04` `43c4177` → `c2b0cfd`, `T37-06` `c0e1684` → `adf2941`, `T37-07` `0bc910c` → `c15b3b5`, `T37-10` `7b59341` → `7079b4a`, `T37-05` `5d0133e` → `91bd3ec`, `T37-11` `45e660e` → `9f1a3a9`, `T37-12` `7d6336d` → `3c6815b`, `T37-13` `334bb69` → `cc6c5a8` (tagged `v1.31.0`).
+
+- **V37-13 (re-run — `T37-14`, `cc6c5a8`):** `cat VERSION` returned `1.31.0` and `grep -h '^  version:' skills/*/SKILL.md | sort | uniq -c` returned `23   version: "1.31.0"` (`README.md` `Current Version` synced to `1.31.0` in `T37-13`).
+- **V37-14 (re-run & cited — `T37-13` `334bb69` → `cc6c5a8` / `T37-14`):** Re-run `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md` returned `OK: release-notes/RELEASE_NOTES.md passes all release notes validation checks.` and `grep -c "\[v1.31.0\]" CHANGELOG.md` returned `1`. Pre-tag `./scripts/release.sh --dry-run 1.31.0` exited `0` (cited from `T37-13`; post-tag re-run stops at preflight as expected because tag `v1.31.0` already exists at `cc6c5a8`).
+- **V37-15 (cited & re-run — `T37-14`, 2026-12-25):** Release PR `#52` (`https://github.com/jflopez08/sdd-assistant-agent/pull/52`) passed all 3 GitHub Actions checks on first run (`Agent Persona Lint/lint`: PASS `15s`, verifying `modes/sdd-assistant.yaml` `19` `allowedSubagents` = `17` custom personas + `2` built-in agents `explore`, `general`; `Skill Lint/lint`: PASS `1m3s`, including native `pwsh` AST parse check on `install.ps1`; `Skill Eval/Validate changed skill directories`: PASS `1m42s`) and rebase-merged onto `main` (`eb596d7`..`cc6c5a8`). Annotated tag `v1.31.0` (`cc6c5a8`) and GitHub Release (`https://github.com/jflopez08/sdd-assistant-agent/releases/tag/v1.31.0`) published. Re-run `git tag -l v1.31.0` returned `v1.31.0`; `specs/phases/phase-37/{plan,tasks,validation}.md` frozen in place (`Status: 🔒 Frozen`); 7-section `specs/phases/phase-37/notes.md` created and non-empty; `specs/plan.md`, `specs/phases/README.md`, and `DEC-P37-06` updated.
+
 ---
 
 ## Gate Coverage Summary
@@ -99,5 +108,5 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | C — Paths, Release, Scoping & Missing `specs/` (`#41`–`#50`) | V37-05, V37-06, V37-07 | pre-tag | 3 | 0 |
 | D — Surgical Installer Uninstall & Tests | V37-08, V37-09 | pre-tag | 2 | 0 |
 | E — Governance Sync & Full Validation | V37-10, V37-11, V37-12 | pre-tag | 3 | 0 |
-| F — Release `v1.31.0` & Freeze-in-Place Closeout | V37-13, V37-14, V37-15 | release | 0 | 3 |
-| **Total** | **15** | — | **12** | **3** |
+| F — Release `v1.31.0` & Freeze-in-Place Closeout | V37-13, V37-14, V37-15 | release | 3 | 0 |
+| **Total** | **15** | — | **15** | **0** |
