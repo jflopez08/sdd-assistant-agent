@@ -4333,7 +4333,7 @@ Establish a strict single-owner boundary between planning and closeout personas:
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T34-01)
-- [ ] `agent_personas/sdd-phase-planner.md` narrowed to `create | update` (`plan.md`, `tasks.md`, `validation.md`) with zero `freeze`/`notes.md`/`sdd-rotate-phase` instructions (T34-03)
+- [x] `agent_personas/sdd-phase-planner.md` narrowed to `create | update` (`plan.md`, `tasks.md`, `validation.md`) with zero `freeze`/`notes.md`/`sdd-rotate-phase` instructions (T34-03)
 - [ ] `modes/sdd-workflower.yaml` wires `sdd-phase-planner` to planning stages and `sdd-snapshot-agent` exclusively to phase closeout (T34-09)
 - [ ] `agent_personas/AGENTS.md`, `README.md`, and `docs/ARCHITECTURE.md` synchronized to reflect narrowed boundaries (T34-10)
 
@@ -4373,7 +4373,7 @@ Consolidate read-only SDD status and validation into **`agent_personas/sdd-spec-
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T34-01)
-- [ ] `agent_personas/sdd-spec-validator.md` adds `scope: "status-only"`, `tasks`/`in_progress_ids`/`next_pending_id` output fields, and Step 1.5 branch-name inference; `agent_personas/sdd-status-analyzer.md` deleted (T34-03)
+- [x] `agent_personas/sdd-spec-validator.md` adds `scope: "status-only"`, `tasks`/`in_progress_ids`/`next_pending_id` output fields, and Step 1.5 branch-name inference; `agent_personas/sdd-status-analyzer.md` deleted (T34-03)
 - [ ] `modes/sdd-workflower.yaml` routes status/validation stages to `sdd-spec-validator` and `install.sh` / `install.ps1` `--clean` removes stale `sdd-status-analyzer.md` (T34-09)
 - [ ] `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` updated with zero dangling active references (T34-10)
 
