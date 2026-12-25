@@ -59,7 +59,7 @@ task's Validation block pass (Rule C-12).
 | T36-01 | Record `DEC-P36-01`–`DEC-P36-06`, `RSK-P36-01`–`RSK-P36-06`, and `SPEC-195`–`SPEC-202` | A | — | [x] |
 | T36-02 | Unify repository under Apache License 2.0 (add root `LICENSE`, remove `skills/subagent-creator/LICENSE.txt`, keep `skills/skill-creator/LICENSE.txt`) | A | T36-01 | [x] |
 | T36-03 | Amend `specs/constitution.md` (v1.20 → v1.21) and update `specs/requirements.md` for `SDD Assistant`, `gh-cli-workflows`, workspace install & `LICENSE` | A | T36-01 | [x] |
-| T36-04 | Rename `skills/github-cli/` → `skills/gh-cli-workflows/` and rewrite `SKILL.md` & `README.md` following `git-workflows` format | B | T36-01 | [ ] |
+| T36-04 | Rename `skills/github-cli/` → `skills/gh-cli-workflows/` and rewrite `SKILL.md` & `README.md` following `git-workflows` format | B | T36-01 | [x] |
 | T36-05 | Enhance `skills/gh-cli-workflows/` with `references/` TOCs, `templates/`, `scripts/` (+ tests), `evals/`, and `eval-viewer/` mirroring `git-workflows` | B | T36-04 | [ ] |
 | T36-06 | Migrate `agent_personas/gh-workflows-runner.md` and all active `skills/` from `github-cli` to `gh-cli-workflows` | B | T36-04 | [ ] |
 | T36-07 | Rename `modes/sdd-workflower.yaml` → `modes/sdd-assistant.yaml` (`slug: sdd-assistant`, workspace-first rule resolution) and rebrand `rules/sdd-rules.md` | C | T36-04 | [ ] |
@@ -205,7 +205,7 @@ Expected: exit 0 on all checks.
 
 ### T36-04 — Rename `skills/github-cli/` → `skills/gh-cli-workflows/` and Rewrite `SKILL.md` & `README.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Rename `skills/github-cli/` to `skills/gh-cli-workflows/` and restructure `SKILL.md` and `README.md` to mirror `skills/git-workflows/` format and workflow discipline.
 
@@ -236,6 +236,8 @@ test "$(wc -l < skills/gh-cli-workflows/SKILL.md)" -le 500
 Expected: exit 0 on all checks.
 
 **Gate:** `V36-04` (`EC-36-B1`)
+
+**Task record:** 2026-12-24 — Renamed `skills/github-cli/` → `skills/gh-cli-workflows/` and rewrote `SKILL.md` (`343` lines, subagent-free, 4 structured workflows, `version: "1.29.0"`) and `README.md` (`127` lines) following `skills/git-workflows/`. Verified zero `github-cli` hits and `PASS: gh-cli-workflows`.
 
 ---
 
