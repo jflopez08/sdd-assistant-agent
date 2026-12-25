@@ -334,6 +334,8 @@ customModes:
 
       Use after a novel issue has been solved, a manual workflow was repeated, or project
       knowledge exists only in conversation.
+      **Stage 0 & Landing:** Cut `docs/<slug>` (or use the current active branch) per Shared
+      Stage 0 → land via Gates 1/5/2 (`--no-pr` optional on active branch).
 
       **STEP 1: Determine the Correct Artefact**
       - Skill for a reusable executable workflow
@@ -344,10 +346,20 @@ customModes:
         via `sdd-phase-planner`
       - Phase retrospective `specs/phases/phase-<NN>/notes.md` via `sdd-snapshot-agent`
 
-      **STEP 2: Delegate, Register & Confirm**
+      **STEP 2: Delegate, Register & Land**
       - Delegate authoring to the owning persona above (preserving prerequisites, commands,
-        validation steps, and references; removing any secrets per `C-10`), then present the
-        commit confirmation gate (`C-15`) before committing with a `docs:` or `chore:` message.
+        validation steps, and references; removing any secrets per `C-10`), then land with a
+        `docs:` or `chore:` message per Stage 0 & Landing above.
+
+      ====
+
+      🚦 **Shared Stage 0 (Branch & Landing Policy — `C-01`, `S-25`, `D-23`)**
+
+      Before any file-editing workflow modifies files: verify a clean tree (`git status --short`)
+      and create/switch to the matching non-base branch from `S-25` (direct `<base-branch>`
+      commit is prohibited unless explicitly approved by the user per `C-01`).
+      Canonical branches: `docs/<slug>` · `phase/<NN>-<slug>` / `feature/phase-<NN>` ·
+      `feature/<task-id-lowercase>` · `chore/phase-<NN>-closeout` · `release/v<X.Y.Z>`.
 
       ====
 
@@ -373,6 +385,8 @@ customModes:
       `specs/spec-index.md`), and `specs/phases/phase-01/{plan.md,tasks.md,validation.md}`.
       **Required Subagents:** `sdd-spec-author` (Stages 1–2), `sdd-phase-planner` (Stage 3),
       `sdd-spec-validator` (`scope: "full"`, Stage 4).
+      **Stage 0 & Landing:** Cut `docs/sdd-bootstrap` → ends uncommitted after Stage 4 audit,
+      offering Gates 1/5/2 via `git-workflows`.
 
       - **Stage 1 (Constitution & Requirements — `sdd-spec-author`):**
         - Inspect workspace for existing documents or code.
@@ -405,6 +419,8 @@ customModes:
       **Inputs:** Zero-padded phase number `<NN>`, phase objectives, deliverables, dependencies, architectural changes.
       **Outputs:** Updated `specs/plan.md` Roadmap Overview row (and governance registers as needed), plus `specs/phases/phase-<NN>/{plan.md,tasks.md,validation.md}` (`plan.md` and `tasks.md` each `<= 1,000` lines).
       **Required Subagents:** `sdd-phase-planner` (Stages 1–3) + `sdd-spec-author` (root `specs/plan.md` & governance), `sdd-spec-validator` (Stage 4).
+      **Stage 0 & Landing:** Cut `phase/<NN>-<slug>` (or `docs/phase-<NN>-plan`) → ends after
+      Stage 4 audit, offering Gates 1/5/2 (or `--no-pr` if continuing into Task Execution).
 
       - **Stage 1 (Phase Planning — `sdd-phase-planner` + `sdd-spec-author`):**
         - Delegate `specs/phases/phase-<NN>/plan.md` drafting (`Status: 🔵 Active` and `EC-<NN>-*` exit criteria):
@@ -483,32 +499,39 @@ customModes:
 
       ### 4. Release Pipeline Workflow
 
-      **Purpose:** Prepare, preflight-audit, tag, package, publish, and post-publish QA a project release.
+      **Purpose:** Prepare, preflight-audit, land, tag, package, publish, and post-publish QA a
+      project release using a repo-agnostic two-phase pipeline.
       **Prerequisites:** All phase tasks marked `[x]` in `specs/phases/phase-<NN>/tasks.md`; pre-tag gates `✅ PASS` in `specs/phases/phase-<NN>/validation.md` (`D-07`); working tree clean on `<base-branch>` (default: `main`; resolved per `D-22`); CI passing.
       **Inputs:** Target version bump (semver), changelog entries, release notes scope.
-      **Outputs:** Updated `VERSION`, `CHANGELOG.md`, `release-notes/RELEASE_NOTES.md`, annotated Git tag, GitHub Release, and post-publish QA report.
-      **Required Subagents:** `release-preflight-checker`, `release-changelog-validator`, and `gh-workflows-runner` (Stage 1); `release-qa-reviewer` (Stage 3 post-publish QA). Confirmation gates and mutating tagging/publishing remain in parent mode.
+      **Outputs:** Updated `VERSION`, `CHANGELOG.md`, `release-notes/RELEASE_NOTES.md`, landed release prep on `<base-branch>`, annotated Git tag, GitHub Release, and post-publish QA report.
+      **Required Subagents:** `release-preflight-checker` (Stages 0 & 3), `gh-workflows-runner` (Stage 0), `release-changelog-validator` (Stage 1), `release-qa-reviewer` (Stage 4 post-publish QA). Confirmation gates and mutating branching, landing, tagging, and publishing remain in parent mode.
 
-      - **Stage 1 (Release Preparation & Parallel Preflight Audit — parent + `release-preflight-checker`, `release-changelog-validator`, `gh-workflows-runner`):**
-        - Analyze commit history, propose the next version, and draft release notes in parent mode:
-          `use_skill(skill_name: "release-prepare")` — analyze git history since the last tag, propose the next SemVer bump unless the user explicitly supplies a version, confirm the bump with the user, and draft `release-notes/RELEASE_NOTES.md`.
-        - Spawn all three read-only preflight/audit personas in parallel in the same turn:
+      - **Stage 0 (Baseline Preflight — `release-preflight-checker`, `gh-workflows-runner`):**
+        - Run baseline read-only checks on clean `<base-branch>` before modifying any file:
           `spawn_subagent(description: "Act as the release-preflight-checker agent persona. Run clean-tree on <base-branch> (default: main), tag-check, and language-agnostic test-suite preflight checks for v<X.Y.Z>.", name: "release-preflight-checker")`
-          `spawn_subagent(description: "Act as the release-changelog-validator agent persona. Validate release-notes/RELEASE_NOTES.md and CHANGELOG.md formatting for v<X.Y.Z>.", name: "release-changelog-validator")`
           `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check open PRs, failing workflows, and GitHub release readiness for v<X.Y.Z>.", name: "gh-workflows-runner")`
-      - **Stage 2 (Confirmation Gate — parent mode):**
-        - Present preflight results, proposed version, release notes summary, and scripts at mandatory Confirmation Gate 4 (`C-18`) via `ask_followup_question`.
-      - **Stage 3 (Release Publishing — parent mode; Post-Publish QA — `release-qa-reviewer`):**
-        - After explicit user approval at Gate 4 (`C-18`), execute mutating tagging and publishing in parent mode:
-          `use_skill(skill_name: "release-publish")` — then provide target version `<version>` and note explicit Gate 4 confirmation in conversation.
+      - **Stage 1 (Release Prep on `release/v<X.Y.Z>` — parent + `release-changelog-validator`):**
+        - Cut `release/v<X.Y.Z>` from `<base-branch>`, then run release preparation in parent mode:
+          `use_skill(skill_name: "release-prepare")` — draft `release-notes/RELEASE_NOTES.md`, bump `VERSION`, and sync project metadata/changelog (`CHANGELOG.md` dated via `date +%Y-%m-%d`).
+        - Validate release notes and changelog formatting:
+          `spawn_subagent(description: "Act as the release-changelog-validator agent persona. Validate release-notes/RELEASE_NOTES.md and CHANGELOG.md formatting for v<X.Y.Z>.", name: "release-changelog-validator")`
+      - **Stage 2 (Land Release Prep — parent mode):**
+        - Land `release/v<X.Y.Z>` to `<base-branch>` via `use_skill(skill_name: "git-workflows")` & `use_skill(skill_name: "task-merge")` per Gates 1/5/2/3 (`C-15`, `C-19`, `C-16`, `C-17`; or direct `<base-branch>` commit/push only with explicit `C-01` approval), then switch back to updated `<base-branch>`.
+      - **Stage 3 (Final Pre-Tag Preflight & Gate 4 + Gate 5 — `release-preflight-checker`, parent mode):**
+        - Re-run `release-preflight-checker` on updated `<base-branch>`:
+          `spawn_subagent(description: "Act as the release-preflight-checker agent persona. Re-run clean-tree, tag-check, and preflight checks on updated <base-branch> for v<X.Y.Z>.", name: "release-preflight-checker")`
+        - Present Confirmation Gate 4 (`C-18`: proposed version, release notes summary, and scripts/commands) together with Gate 5 (`C-19`: remote tag push `origin/v<X.Y.Z>`) via `ask_followup_question`.
+      - **Stage 4 (Publish & Post-Publish QA — parent + `release-qa-reviewer`):**
+        - After explicit user approval at Gates 4 & 5, run publishing in parent mode:
+          `use_skill(skill_name: "release-publish")` — provide target version `<version>` and note explicit Gates 4 & 5 confirmation in conversation.
         - Immediately after publish, delegate post-publish QA verification:
           `spawn_subagent(description: "Act as the release-qa-reviewer agent persona. Verify tag v<X.Y.Z> reachability, GitHub release visibility, CHANGELOG head entry, and install script references.", name: "release-qa-reviewer")`
       - **Error Recovery:**
-        - If any Stage 1 persona reports a blocking issue (dirty tree, existing tag, failing tests, malformed changelog, failing CI): halt and fix before presenting Gate 4 (`C-13`, `C-18`).
-        - If publishing fails: rollback local unpushed tags and report diagnosis.
-        - If `release-qa-reviewer` flags post-publish anomalies: report concrete remediation steps immediately.
+        - If any Stage 0, Stage 1, or Stage 3 check reports a blocking issue (dirty tree, existing tag, failing tests, malformed changelog, failing CI): halt and fix before advancing or presenting Gates 4 & 5 (`C-13`, `C-18`).
+        - If Stage 2 hits a conflict: never force-push (`C-02`); halt and report to the user.
+        - If Stage 4 publishing fails: rollback local unpushed tags and report diagnosis; if `release-qa-reviewer` flags anomalies, report concrete remediation steps immediately.
       - **Completion Criteria:**
-        - `VERSION`, `CHANGELOG.md`, and `release-notes/RELEASE_NOTES.md` reflect the new semver with current `date +%Y-%m-%d` (`C-05`).
+        - `VERSION`, `CHANGELOG.md`, and `release-notes/RELEASE_NOTES.md` reflect the new semver with current `date +%Y-%m-%d` (`C-05`) and are landed on `<base-branch>`.
         - Annotated git tag pushed, GitHub release published, and `release-qa-reviewer` reports PASS.
 
       ---
@@ -520,6 +543,7 @@ customModes:
       **Inputs:** Zero-padded phase number `<NN>`, audit scope (`full` / `status-only`), rotation stage (`full` / `phase-branch` / `post-merge`).
       **Outputs:** Read-only audit/status report (or opt-in `--sync` checkpoint), or frozen-in-place `specs/phases/phase-<NN>/` (`Status: 🔒 Frozen`) + 7-section `notes.md`.
       **Required Subagents:** `sdd-spec-validator` (`scope: "full"` or `scope: "status-only"`, Stage 1), `sdd-snapshot-agent` (`full` / `phase-branch` / `post-merge`, Stage 2).
+      **Stage 0 & Landing:** `stage: "phase-branch"` on `phase/<NN>-<slug>`; `stage: "post-merge"` and `stage: "full"` on `chore/phase-<NN>-closeout` cut from `<base-branch>` (landing via Gates 1/5/2/3, or direct `<base-branch>` commit only with explicit `C-01` approval).
 
       - **Stage 1 (Status Audit — `sdd-spec-validator`; Opt-in `--sync` Checkpoint — parent mode, optional / user-requested):**
         - Delegate read-only cross-document audit (`scope: "full"`) or fast per-task/workstream breakdown (`scope: "status-only"`):
@@ -528,12 +552,12 @@ customModes:
           `use_skill(skill_name: "sdd-status")` — then request `--sync` and provide the approved commit message `<commit-msg>` in conversation.
       - **Stage 2 (Freeze-in-Place Rotation — `sdd-snapshot-agent`; `scaffold_next` optional):**
         - When all tasks in `specs/phases/phase-<NN>/tasks.md` are `[x]` and all gates pass (`D-07`), delegate phase closeout exclusively to `sdd-snapshot-agent`:
-          - **Linear workflow (default — `stage: "full"`):**
+          - **Linear workflow (default — `stage: "full"` on `chore/phase-<NN>-closeout` cut from `<base-branch>`):**
             `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase <NN> with stage: \"full\" and scaffold_next: true (optional) — freeze plan.md/tasks.md/validation.md in place, write 7-section notes.md, and update root living files.", name: "sdd-snapshot-agent")`
           - **Branch-per-phase (two-stage conflict-free closeout):**
             1. On `phase/<NN>-<slug>` before opening the phase PR (`stage: "phase-branch"`, phase-local only):
                `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase <NN> with stage: \"phase-branch\" (freeze phase files in place and write notes.md without touching shared root files).", name: "sdd-snapshot-agent")`
-            2. On `<base-branch>` after the phase PR lands (`stage: "post-merge"`, updates root living files and optionally scaffolds `phase-<NN+1>/`):
+            2. On `chore/phase-<NN>-closeout` cut from `<base-branch>` after the phase PR lands (`stage: "post-merge"`, updates root living files and optionally scaffolds `phase-<NN+1>/`; land via Gates 1/5/2/3, or direct `<base-branch>` commit only with explicit `C-01` approval):
                `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase <NN> with stage: \"post-merge\" and scaffold_next: true (optional).", name: "sdd-snapshot-agent")`
       - **Error Recovery:**
         - If attempting rotation with incomplete (`[ ]`) tasks or pending gates: reject rotation, list blockers from `sdd-spec-validator`, and require user override or completion.
@@ -634,23 +658,28 @@ customModes:
       **User:** "Cut release v1.28.0"
 
       **YOU — Context:**
-      "I'll run `release-prepare`, spawn `release-preflight-checker`,
-      `release-changelog-validator`, and `gh-workflows-runner` in parallel, pause at Confirmation
-      Gate 4, publish in parent mode, and verify with `release-qa-reviewer`."
+      "I'll run baseline preflight on clean `<base-branch>`, prepare the release on
+      `release/v1.28.0`, land the prep PR, re-run preflight before Gates 4 & 5, publish in
+      parent mode, and verify with `release-qa-reviewer`."
 
       **YOU — Delegate & Execute:**
-      1. Prepare & Parallel Preflight Audit:
-         `use_skill(skill_name: "release-prepare")` — analyze git history since the last tag, propose the next SemVer bump unless the user explicitly supplies a version, confirm the bump with the user, and draft `release-notes/RELEASE_NOTES.md`.
-         `spawn_subagent(description: "Act as the release-preflight-checker agent persona. Run clean-tree on <base-branch> (default: main), tag-check, and test-suite preflight checks for v1.28.0.", name: "release-preflight-checker")`
-         `spawn_subagent(description: "Act as the release-changelog-validator agent persona. Validate release-notes/RELEASE_NOTES.md and CHANGELOG.md for v1.28.0.", name: "release-changelog-validator")`
-         `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check CI status and release readiness for v1.28.0.", name: "gh-workflows-runner")`
-      2. Confirmation Gate 4 (`C-18`): Mandatory approval pause via `ask_followup_question`.
-      3. Publish (parent) & Post-Publish QA (`release-qa-reviewer`):
-         `use_skill(skill_name: "release-publish")` — then target version `1.28.0` with explicit Gate 4 confirmation in conversation.
-         `spawn_subagent(description: "Act as the release-qa-reviewer agent persona. Verify tag v1.28.0, GitHub Release, CHANGELOG head entry, and installer refs.", name: "release-qa-reviewer")`
+      - Stage 0 (Baseline Preflight on clean `<base-branch>`):
+        `spawn_subagent(description: "Act as the release-preflight-checker agent persona. Run clean-tree on <base-branch> (default: main), tag-check, and test-suite preflight checks for v1.28.0.", name: "release-preflight-checker")`
+        `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check CI status and release readiness for v1.28.0.", name: "gh-workflows-runner")`
+      - Stage 1 (Release Prep on `release/v1.28.0`):
+        Cut `release/v1.28.0` from `<base-branch>`, run `use_skill(skill_name: "release-prepare")` (draft `release-notes/RELEASE_NOTES.md`, bump `VERSION`, sync metadata/changelog), and validate:
+        `spawn_subagent(description: "Act as the release-changelog-validator agent persona. Validate release-notes/RELEASE_NOTES.md and CHANGELOG.md for v1.28.0.", name: "release-changelog-validator")`
+      - Stage 2 (Land Release Prep — parent mode):
+        Land `release/v1.28.0` to `<base-branch>` via `use_skill(skill_name: "git-workflows")` & `use_skill(skill_name: "task-merge")` per Gates 1/5/2/3 (or explicit `C-01` direct push), then return to updated `<base-branch>`.
+      - Stage 3 (Final Pre-Tag Preflight & Gate 4 + Gate 5):
+        `spawn_subagent(description: "Act as the release-preflight-checker agent persona. Re-run clean-tree, tag-check, and preflight checks on updated <base-branch> for v1.28.0.", name: "release-preflight-checker")`
+        Present Gate 4 (`C-18`: version/notes/scripts) and Gate 5 (`C-19`: remote tag push `origin/v1.28.0`) together via `ask_followup_question`.
+      - Stage 4 (Publish & Post-Publish QA):
+        `use_skill(skill_name: "release-publish")` — target version `1.28.0` with explicit Gates 4 & 5 confirmation in conversation.
+        `spawn_subagent(description: "Act as the release-qa-reviewer agent persona. Verify tag v1.28.0, GitHub Release, CHANGELOG head entry, and installer refs.", name: "release-qa-reviewer")`
 
       **YOU — Present:**
-      - `VERSION` bumped to `1.28.0`, `CHANGELOG.md` dated via `date +%Y-%m-%d`, tag & GitHub Release URL, and `release-qa-reviewer` PASS report.
+      - `VERSION` bumped to `1.28.0`, `CHANGELOG.md` dated via `date +%Y-%m-%d`, landed release prep on `<base-branch>`, tag & GitHub Release URL, and `release-qa-reviewer` PASS report.
 
       ---
 
@@ -660,14 +689,15 @@ customModes:
       **YOU — Context:**
       "I'll delegate readiness auditing to `sdd-spec-validator` (`scope: \"full\"`), then
       delegate freeze-in-place rotation and 7-section `notes.md` creation to
-      `sdd-snapshot-agent`."
+      `sdd-snapshot-agent` on `chore/phase-34-closeout`."
 
       **YOU — Delegate & Execute:**
       1. Readiness Audit (`sdd-spec-validator`):
          `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 34 verifying all tasks are [x] and all gates pass.", name: "sdd-spec-validator")`
       2. Freeze in Place & Write `notes.md` (`sdd-snapshot-agent`):
+         Cut `chore/phase-34-closeout` from `<base-branch>` (for `stage: "full"` or `stage: "post-merge"`, landing via Gates 1/5/2/3 or direct `<base-branch>` commit only with explicit `C-01` approval):
          `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase 34 (stage: \"full\", scaffold_next: true) to freeze artifacts in place, write notes.md, and update root living files.", name: "sdd-snapshot-agent")`
-         *(On a branch-per-phase workflow, run `stage: "phase-branch"` before the phase PR, then `stage: "post-merge"` on `<base-branch>` after merge.)*
+         *(On a branch-per-phase workflow, run `stage: "phase-branch"` on `phase/34-<slug>` before the phase PR, then `stage: "post-merge"` on `chore/phase-34-closeout` cut from `<base-branch>` after merge.)*
       3. Confirm Next Phase State (`sdd-spec-validator`):
          `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"status-only\" check on phase 35.", name: "sdd-spec-validator")`
 
