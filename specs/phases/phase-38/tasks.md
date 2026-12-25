@@ -59,7 +59,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T38-06 | Add compact Shared Stage 0 + 1-line landing pointers (`#60`), `chore/phase-<NN>-closeout` post-merge (`#59`*), and repo-agnostic Two-Phase Release Pipeline (`#61`*) in `modes/sdd-assistant.yaml` | C | `#59`*, `#60`, `#61`* | T38-05 | [x] |
 | T38-07 | Update `agent_personas/` (`git-workflows-runner`, `task-implementer`, `release-preflight-checker`, `sdd-snapshot-agent`, `sdd-phase-planner`, `sdd-spec-validator`) + Portability Correction #3 | D | `#59`*, `#61`, `#67`, `#68` | T38-03 | [x] |
 | T38-08 | Update `skills/` (`git-workflows`, `sdd-rotate-phase`, `sdd-*`, `task-implement`, `task-verify`, `release-prepare`, `subagent-creator`) + Portability Correction #4 | D | `#57`, `#59`, `#63`, `#64` | T38-03 | [x] |
-| T38-09 | Add Pass 5 post-install portability check & extend Pass 3 non-frozen phase line-cap check in `scripts/ci-lint.sh` | D | `#63`* | T38-04, T38-07, T38-08 | [ ] |
+| T38-09 | Add Pass 5 post-install portability check & extend Pass 3 non-frozen phase line-cap check in `scripts/ci-lint.sh` | D | `#63`* | T38-04, T38-07, T38-08 | [x] |
 | T38-10 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-210`–`SPEC-216` → `Implemented`) | E | — | T38-06, T38-09 | [ ] |
 | T38-11 | Run full CI suite, GitHub issue lifecycle audit (`#55`–`#70` all closed with SHAs), portability/DRYness audit, line-limit & frozen-history audits | E | `#55`–`#70` (audit) | T38-10 | [ ] |
 | T38-12 | Record pre-tag gates `V38-01`–`V38-12`, mitigate `RSK-P38-*`, bump `VERSION` → `1.32.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T38-11 | [ ] |
@@ -417,7 +417,7 @@ Expected: exit `0` on all checks (`23/23` skills pass).
 
 ### T38-09 — Add Pass 5 Post-Install Portability Lint & Extend Pass 3 in `scripts/ci-lint.sh`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Prevent future regressions in post-install portability across all 4 installed asset classes and enforce the universal active-phase line-count cap in CI.
 
@@ -444,6 +444,8 @@ grep -q "Pass 5" scripts/ci-lint.sh
 Expected: exit `0`; Pass 1–5 all report `OK` / `PASS`.
 
 **Gate:** `V38-09` (`EC-38-D3`)
+
+**Task record:** Completed 2026-12-25 (`scripts/ci-lint.sh` updated to Passes 1–5: Pass 3 checks `NN >= 32` or non-frozen phase specs while exempting pre-Phase-32 `**Status:** ✅ Complete` legacy snapshots incl. `phase-25/tasks.md`; Pass 5 scans all 42 installed runtime assets across `modes/`, `rules/`, `agent_personas/` excl. `AGENTS.md`, and `skills/*/SKILL.md` with `DEC-0*` exempted only in `skills/sdd-governance/SKILL.md` and `docs/INSTALL.md`/`scripts/release.sh` scoped to non-skill assets; `--fix` guarded against Pass 5 failure; `bash -n scripts/ci-lint.sh`, `grep -q "Pass 5"`, and `./scripts/ci-lint.sh` PASS — 23/23 skills, 15/15 phase specs incl. `phase-26/plan.md`, 95 rules, 42/42 portability assets clean; isolated leak-detection test confirmed 10/10 injected leaks caught and exemptions respected).
 
 ---
 
