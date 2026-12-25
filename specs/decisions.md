@@ -4790,4 +4790,4 @@ Publish Phase 35 as **`MINOR` release `v1.29.0` (`1.28.0` → `1.29.0`)** with c
 - [x] Full CI suite, installer dry run, `release.sh --dry-run 1.29.0`, line-count, and frozen-history audits pass (T35-13)
 - [x] Pre-tag gates `V35-01`–`V35-13` recorded `✅ PASS` and `RSK-P35-01`–`RSK-P35-06` transitioned to `🟢 Mitigated` (T35-14)
 - [x] `VERSION` bumped to `1.29.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated (T35-15)
-- [ ] Tag `v1.29.0` and GitHub release published, `V35-14`–`V35-16` closed, Phase 35 frozen in place, and `notes.md` created (T35-16)
+- [x] Tag `v1.29.0` and GitHub release published, `V35-14`–`V35-16` closed, Phase 35 frozen in place, and `notes.md` created (T35-16)

@@ -38,7 +38,7 @@
 | Phase 32 | 8-Skill SDD Lifecycle, Permanent `specs/phases/phase-##/` Layout, Spec Personas & Release 1.26.0 ([phase-32/plan.md](phases/phase-32/plan.md)) | ✅ Complete | v1.25.0 → v1.26.0 |
 | Phase 33 | Branch-per-Phase Workflow, Rules Consolidation (`sdd-rules.md`), Unified `git-workflows` & Release 1.27.0 ([phase-33/plan.md](phases/phase-33/plan.md), PR #21) | ✅ Complete | v1.26.0 → v1.27.0 |
 | Phase 34 | Agent Persona Consolidation, Task Personas, `allowedSubagents` & Rule Consolidation ([phase-34/plan.md](phases/phase-34/plan.md), PR #25) | ✅ Complete | v1.27.0 → v1.28.0 |
-| Phase 35 | `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment ([phase-35/plan.md](phases/phase-35/plan.md)) | 🔵 In Progress | v1.28.0 → v1.29.0 |
+| Phase 35 | `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment ([phase-35/plan.md](phases/phase-35/plan.md), PR #28) | ✅ Complete | v1.28.0 → v1.29.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 

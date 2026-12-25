@@ -6,7 +6,7 @@
 
 **Target Release:** `v1.29.0`
 
-**Status:** 🔵 Active
+**Status:** 🔒 Frozen
 
 ---
 
@@ -69,7 +69,7 @@ task's Validation block pass (Rule C-12).
 | T35-13 | Run full CI suite (`23/23` skills, `17/17` personas, mode & rules parity), installer dry-run, `release.sh --dry-run`, line-count & frozen-history audit | E | T35-12 | [x] |
 | T35-14 | Record pre-tag gates `V35-01`–`V35-13` in `specs/phases/phase-35/validation.md` and mitigate `RSK-P35-*` | E | T35-13 | [x] |
 | T35-15 | Bump `VERSION` to `1.29.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T35-14 | [x] |
-| T35-16 | Merge release PR, publish tag `v1.29.0` & GitHub release, close `V35-14`–`V35-16`, freeze Phase 35 & write `notes.md` | F | T35-15 | [ ] |
+| T35-16 | Merge release PR, publish tag `v1.29.0` & GitHub release, close `V35-14`–`V35-16`, freeze Phase 35 & write `notes.md` | F | T35-15 | [x] |
 
 **Parallel opportunities:** Tier 1 (`T35-02`, `T35-03`, `T35-05`, `T35-06`, `T35-09`) and Tier 2
 (`T35-04`, `T35-07`, `T35-08`) touch disjoint file sets and can run in parallel once their direct
@@ -613,7 +613,7 @@ Expected: exit 0 on all checks.
 
 ### T35-16 — Merge Release PR, Publish Tag `v1.29.0` & GitHub Release, Close `V35-14`–`V35-16`, Freeze Phase 35 & Write `notes.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Land the release PR after all GitHub Actions checks (including `pwsh` AST syntax check on `install.ps1`) pass, publish tag `v1.29.0` and its GitHub release, close release gates, and freeze Phase 35 in place.
 
@@ -640,3 +640,4 @@ grep -c "Status:.*🔒 Frozen" specs/phases/phase-35/plan.md specs/phases/phase-
 Expected: tag `v1.29.0` exists, `notes.md` non-empty, `16/16` gates passed, all 3 files `🔒 Frozen`.
 
 **Gate:** `V35-14`, `V35-15`, `V35-16` (`EC-35-F1`, `EC-35-F2`, `EC-35-F3`)
+**Task record:** Verified 2026-12-24 — PR #28 CI green (incl. pwsh AST check) & rebase-merged (ce7f70c); tag v1.29.0 & GH release published; 16/16 gates PASS; Phase 35 frozen & notes.md created.
