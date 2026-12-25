@@ -5139,7 +5139,7 @@ Retain the single consolidated `rules/sdd-rules.md` file with all **95 unchanged
 
 - [x] Decision recorded in specs/decisions.md (T37-01)
 - [x] `specs/constitution.md` §2.5 amended to v1.22 documenting the conditional `## Skills-Repository Rules` section (T37-02)
-- [ ] `rules/sdd-rules.md` reorganized with 95 unchanged rule IDs, `## Skills-Repository Rules`, and generalized `C-09`, `T-04`, `S-31`–`S-33`, `T-05`–`T-06`; `ci-lint.sh` passes (T37-07)
+- [x] `rules/sdd-rules.md` reorganized with 95 unchanged rule IDs, `## Skills-Repository Rules`, and generalized `C-09`, `T-04`, `S-31`–`S-33`, `T-05`–`T-06`; `ci-lint.sh` passes (T37-07)
 - [ ] Issue `#45` verified closed citing resolving commit SHA (T37-12)
 
 ---
@@ -5180,7 +5180,7 @@ Standardize all three behaviors canonically across rules, mode instructions, per
 - [x] `specs/constitution.md` §2.6 amended to v1.22 with Step 4 missing-`specs/` fallback (T37-02)
 - [ ] `modes/sdd-assistant.yaml` aligned with `<base-branch>` resolution and missing-`specs/` handling (T37-05)
 - [x] `agent_personas/release-preflight-checker.md` updated to use `base_branch` (T37-06)
-- [ ] `rules/sdd-rules.md` updated with `D-15` `none (<reason>)`, `D-22` 3-step `<base-branch>`, and `D-25` Step 4 fallback (T37-07)
+- [x] `rules/sdd-rules.md` updated with `D-15` `none (<reason>)`, `D-22` 3-step `<base-branch>`, and `D-25` Step 4 fallback (T37-07)
 - [ ] Issues `#46`, `#48`, and `#50` verified closed citing resolving commit SHAs (T37-12)
 
 ---
