@@ -2,15 +2,18 @@
 # install.sh — Install or upgrade sdd-assistant-agent skills, agents, rules, and mode on macOS and Linux
 #
 # Usage (run from the repository root, or pipe from a raw URL):
-#   bash install.sh [--version <tag>] [--workspace <path>] [--dry-run] [--clean] [--help]
+#   bash install.sh [--version <tag>] [--workspace <path>] [--dry-run] [--clean] [--uninstall|-u] [--help]
 #
 # Flags:
 #   --version <tag>       Install a specific release tag (e.g. v1.30.0).
 #                         Without this flag the installer copies from the local working tree.
-#   --workspace <path>,   Install into a workspace-scoped <path>/.bob/ directory
-#   -w <path>             (writes <path>/.bob/custom_modes.yaml directly; no settings/ subdir).
+#   --workspace <path>,   Install into or uninstall from a workspace-scoped <path>/.bob/ directory
+#   -w <path>             (writes/updates <path>/.bob/custom_modes.yaml directly; no settings/ subdir).
 #   --dry-run             Print all actions without modifying any destination files.
 #   --clean               Remove stale/retired rules, skills, personas, and legacy v1.30.0 migration artifacts; warn about other orphaned skills.
+#   --uninstall, -u       Surgically remove managed sdd-assistant skills, agents, rules, and mode entry
+#                         (works offline/piped; preserves user-owned skills, agents, and other custom modes).
+#                         Pair with --workspace/-w, --dry-run, and/or --clean as needed.
 #   --help                Print this usage text and exit.
 #
 # Environment variables (export before running or piping to bash):
@@ -40,9 +43,64 @@ RULES_DIR="${_ENV_RULES_DIR:-${HOME}/.bob/rules-sdd-assistant}"
 MODES_DIR="${_ENV_MODES_DIR:-${HOME}/.bob/settings}"
 GH_TOKEN="${GH_TOKEN:-}"
 VERSION="${VERSION:-}"
+REPO_DIR=""
 SKILL_DIRS=()
+UNINSTALL_AGENTS=()
+UNINSTALL_REMOVED_SKILLS=0
+UNINSTALL_REMOVED_AGENTS=0
+UNINSTALL_REMOVED_RULES=0
+UNINSTALL_REMOVED_RULES_DIR=false
+UNINSTALL_REMOVED_MODE=0
+UNINSTALL_MODE_BACKUP=""
 _INSTALL_TMP_DIR=""
 _ACTIVE_VENV_DIR=""
+
+# Canonical lists of managed artifacts (used for offline/piped --uninstall)
+MANAGED_SKILLS=(
+    "gh-cli-workflows"
+    "git-workflows"
+    "qa-bash"
+    "qa-go"
+    "qa-powershell"
+    "qa-python"
+    "qa-rust"
+    "release-prepare"
+    "release-publish"
+    "sdd-constitution"
+    "sdd-governance"
+    "sdd-plan"
+    "sdd-requirements"
+    "sdd-rotate-phase"
+    "sdd-status"
+    "sdd-tasks"
+    "sdd-validation"
+    "skill-creator"
+    "subagent-creator"
+    "task-implement"
+    "task-merge"
+    "task-review"
+    "task-verify"
+)
+
+MANAGED_AGENTS=(
+    "gh-workflows-runner.md"
+    "git-workflows-runner.md"
+    "qa-runner-bash.md"
+    "qa-runner-go.md"
+    "qa-runner-powershell.md"
+    "qa-runner-python.md"
+    "qa-runner-rust.md"
+    "release-changelog-validator.md"
+    "release-preflight-checker.md"
+    "release-qa-reviewer.md"
+    "sdd-phase-planner.md"
+    "sdd-snapshot-agent.md"
+    "sdd-spec-author.md"
+    "sdd-spec-validator.md"
+    "task-implementer.md"
+    "task-reviewer.md"
+    "task-verifier.md"
+)
 
 _cleanup_all_tmp() {
     [ -n "${_INSTALL_TMP_DIR:-}" ] && rm -rf "${_INSTALL_TMP_DIR}"
@@ -60,6 +118,7 @@ FLAG_WORKSPACE=""
 WORKSPACE_ROOT=""
 FLAG_DRY_RUN=false
 FLAG_CLEAN=false
+FLAG_UNINSTALL=false
 FLAG_HELP=false
 
 # ---------------------------------------------------------------------------
@@ -111,6 +170,10 @@ parse_args() {
                 FLAG_CLEAN=true
                 shift
                 ;;
+            --uninstall|-u)
+                FLAG_UNINSTALL=true
+                shift
+                ;;
             --help|-h)
                 FLAG_HELP=true
                 shift
@@ -150,12 +213,12 @@ resolve_workspace() {
 print_help() {
     cat <<'EOF'
 
-Usage: bash install.sh [--version <tag>] [--workspace <path>] [--dry-run] [--clean] [--help]
+Usage: bash install.sh [--version <tag>] [--workspace <path>] [--dry-run] [--clean] [--uninstall|-u] [--help]
 
 Flags:
   --version <tag>       Install a specific release tag (e.g. --version v1.30.0).
                         Without this flag the installer copies from the local working tree.
-  --workspace <path>,   Install into a workspace-scoped <path>/.bob/ directory:
+  --workspace <path>,   Install into or uninstall from a workspace-scoped <path>/.bob/ directory:
   -w <path>               <path>/.bob/skills
                           <path>/.bob/agents
                           <path>/.bob/rules-sdd-assistant
@@ -163,6 +226,11 @@ Flags:
                         Explicit SKILLS_DIR/AGENTS_DIR/RULES_DIR/MODES_DIR env overrides take precedence.
   --dry-run             Print all intended actions without modifying any files.
   --clean               Remove stale/retired rules, skills, personas, and legacy v1.30.0 migration artifacts; warn about other orphaned skills.
+  --uninstall, -u       Surgically remove managed sdd-assistant skills, agents, sdd-rules.md, and
+                        the 'sdd-assistant' entry in custom_modes.yaml. Preserves all user-owned
+                        skills, agents, other custom modes, and non-empty rules directories.
+                        Works offline or when piped (no network or local checkout required).
+                        Can be combined with --workspace/-w, --dry-run, and/or --clean.
   --help                Print this help text and exit 0.
 
 Environment variables:
@@ -179,6 +247,8 @@ Environment variables:
 Offline / local-clone usage:
   Run without --version to install directly from the local working tree.
   The --version flag downloads the specified release tarball from GitHub Releases.
+  Run with --uninstall (-u) to remove managed artifacts offline or when piped via stdin;
+  no network access or local checkout is required.
 
 EOF
 }
@@ -199,6 +269,60 @@ discover_skills() {
         skill_dir=$(dirname "${skill_md}")
         SKILL_DIRS+=("$(basename "${skill_dir}")")
     done < <(find "${skills_root}" -mindepth 2 -maxdepth 2 -name "SKILL.md" -print0 2>/dev/null | sort -z)
+}
+
+# ---------------------------------------------------------------------------
+# Collect uninstall targets from embedded arrays, merging local checkout items when present
+# ---------------------------------------------------------------------------
+collect_uninstall_targets() {
+    SKILL_DIRS=("${MANAGED_SKILLS[@]}")
+    UNINSTALL_AGENTS=("${MANAGED_AGENTS[@]}")
+    REPO_DIR=""
+
+    local script_src="${BASH_SOURCE[0]:-}"
+    if [ -n "${script_src}" ] && [ "${script_src}" != "bash" ] && [ "${script_src}" != "-" ] && [ -f "${script_src}" ]; then
+        local candidate_dir
+        candidate_dir="$(cd "$(dirname "${script_src}")" && pwd)"
+        if [ -d "${candidate_dir}/skills" ] || [ -d "${candidate_dir}/agent_personas" ]; then
+            REPO_DIR="${candidate_dir}"
+        fi
+    fi
+
+    if [ -n "${REPO_DIR}" ]; then
+        if [ -d "${REPO_DIR}/skills" ]; then
+            while IFS= read -r -d '' skill_md; do
+                local skill_name
+                skill_name="$(basename "$(dirname "${skill_md}")")"
+                local seen=false
+                for existing in "${SKILL_DIRS[@]}"; do
+                    if [ "${existing}" = "${skill_name}" ]; then
+                        seen=true
+                        break
+                    fi
+                done
+                if ! ${seen}; then
+                    SKILL_DIRS+=("${skill_name}")
+                fi
+            done < <(find "${REPO_DIR}/skills" -mindepth 2 -maxdepth 2 -name "SKILL.md" -print0 2>/dev/null | sort -z)
+        fi
+
+        if [ -d "${REPO_DIR}/agent_personas" ]; then
+            while IFS= read -r -d '' agent_file; do
+                local agent_name
+                agent_name="$(basename "${agent_file}")"
+                local seen=false
+                for existing in "${UNINSTALL_AGENTS[@]}"; do
+                    if [ "${existing}" = "${agent_name}" ]; then
+                        seen=true
+                        break
+                    fi
+                done
+                if ! ${seen}; then
+                    UNINSTALL_AGENTS+=("${agent_name}")
+                fi
+            done < <(find "${REPO_DIR}/agent_personas" -maxdepth 1 -type f -name "*.md" -not -name "AGENTS.md" -print0 2>/dev/null | sort -z)
+        fi
+    fi
 }
 
 # ---------------------------------------------------------------------------
@@ -641,6 +765,213 @@ PYEOF
 }
 
 # ---------------------------------------------------------------------------
+# --uninstall / -u: surgically remove managed sdd-assistant skills, agents, rules, and mode entry
+# ---------------------------------------------------------------------------
+run_uninstall() {
+    log_info "Running --uninstall: removing managed sdd-assistant artifacts..."
+
+    UNINSTALL_REMOVED_SKILLS=0
+    UNINSTALL_REMOVED_AGENTS=0
+    UNINSTALL_REMOVED_RULES=0
+    UNINSTALL_REMOVED_RULES_DIR=false
+    UNINSTALL_REMOVED_MODE=0
+    UNINSTALL_MODE_BACKUP=""
+
+    # 1. Remove managed skill directories (leave all other user skills untouched)
+    if [ -d "${SKILLS_DIR}" ]; then
+        for skill in "${SKILL_DIRS[@]}"; do
+            local skill_path="${SKILLS_DIR}/${skill}"
+            if [ -d "${skill_path}" ] || [ -L "${skill_path}" ]; then
+                if ${FLAG_DRY_RUN}; then
+                    log_dry "  Would remove skill: ${skill_path}"
+                else
+                    rm -rf "${skill_path}"
+                    log_info "  Removed skill: ${skill_path}"
+                fi
+                ((UNINSTALL_REMOVED_SKILLS++)) || true
+            fi
+        done
+    fi
+    if [ "${UNINSTALL_REMOVED_SKILLS}" -eq 0 ]; then
+        log_info "  No managed skill directories found in ${SKILLS_DIR}."
+    fi
+
+    # 2. Remove managed agent persona files (leave all other user personas untouched)
+    if [ -d "${AGENTS_DIR}" ]; then
+        for agent_name in "${UNINSTALL_AGENTS[@]}"; do
+            local agent_path="${AGENTS_DIR}/${agent_name}"
+            if [ -f "${agent_path}" ] || [ -L "${agent_path}" ]; then
+                if ${FLAG_DRY_RUN}; then
+                    log_dry "  Would remove agent: ${agent_path}"
+                else
+                    rm -f "${agent_path}"
+                    log_info "  Removed agent: ${agent_path}"
+                fi
+                ((UNINSTALL_REMOVED_AGENTS++)) || true
+            fi
+        done
+    fi
+    if [ "${UNINSTALL_REMOVED_AGENTS}" -eq 0 ]; then
+        log_info "  No managed agent personas found in ${AGENTS_DIR}."
+    fi
+
+    # 3. Remove sdd-rules.md; remove RULES_DIR only if basename is rules-sdd-assistant and empty afterwards
+    local rules_file="${RULES_DIR}/sdd-rules.md"
+    if [ -f "${rules_file}" ] || [ -L "${rules_file}" ]; then
+        if ${FLAG_DRY_RUN}; then
+            log_dry "  Would remove rule file: ${rules_file}"
+            if [ "$(basename "${RULES_DIR}")" = "rules-sdd-assistant" ]; then
+                local dir_entries
+                dir_entries=$(ls -A "${RULES_DIR}" 2>/dev/null || true)
+                if [ "${dir_entries}" = "sdd-rules.md" ]; then
+                    log_dry "  Would remove empty rules directory: ${RULES_DIR}"
+                    UNINSTALL_REMOVED_RULES_DIR=true
+                fi
+            fi
+        else
+            rm -f "${rules_file}"
+            log_info "  Removed rule file: ${rules_file}"
+            if [ "$(basename "${RULES_DIR}")" = "rules-sdd-assistant" ] && [ -z "$(ls -A "${RULES_DIR}" 2>/dev/null || true)" ]; then
+                if rmdir "${RULES_DIR}" 2>/dev/null; then
+                    log_info "  Removed empty rules directory: ${RULES_DIR}"
+                    UNINSTALL_REMOVED_RULES_DIR=true
+                fi
+            fi
+        fi
+        ((UNINSTALL_REMOVED_RULES++)) || true
+    else
+        log_info "  No managed rule file found (${rules_file})."
+    fi
+
+    # 4. Remove ONLY slug == 'sdd-assistant' from custom_modes.yaml
+    local custom_modes="${MODES_DIR}/custom_modes.yaml"
+    if [ -f "${custom_modes}" ]; then
+        if ! command -v python3 >/dev/null 2>&1; then
+            log_warn "  python3 not found — skipping sdd-assistant mode removal from ${custom_modes}."
+        else
+            local dry_run_flag="0"
+            ${FLAG_DRY_RUN} && dry_run_flag="1"
+            local tmp_out="${custom_modes}.uninstall.tmp"
+
+            _ACTIVE_VENV_DIR=$(mktemp -d)
+            trap '[ -n "${_ACTIVE_VENV_DIR:-}" ] && rm -rf "${_ACTIVE_VENV_DIR}"; _ACTIVE_VENV_DIR=""; trap - RETURN' RETURN
+            python3 -m venv --system-site-packages "${_ACTIVE_VENV_DIR}" >/dev/null 2>&1
+            if ! "${_ACTIVE_VENV_DIR}/bin/python3" -c "import yaml" >/dev/null 2>&1; then
+                "${_ACTIVE_VENV_DIR}/bin/pip" install --quiet pyyaml >/dev/null 2>&1 || true
+            fi
+
+            local uninst_py_out=""
+            local uninst_py_exit=0
+            uninst_py_out=$("${_ACTIVE_VENV_DIR}/bin/python3" - "${custom_modes}" "${tmp_out}" "${dry_run_flag}" <<'PYEOF'
+import sys, os, shutil
+from datetime import datetime
+
+try:
+    import yaml
+except ImportError:
+    print("no_pyyaml")
+    sys.exit(0)
+
+custom_modes_path, tmp_out, dry_run = sys.argv[1], sys.argv[2], (sys.argv[3] == "1")
+
+class _LiteralStr(str):
+    pass
+
+def _literal_representer(dumper, data):
+    if "\n" in data:
+        return dumper.represent_scalar("tag:yaml.org,2002:str", data, style="|")
+    return dumper.represent_scalar("tag:yaml.org,2002:str", data)
+
+def _mark_multiline(obj):
+    """Recursively wrap multi-line strings so they serialise as literal blocks."""
+    if isinstance(obj, dict):
+        return {k: _mark_multiline(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_mark_multiline(v) for v in obj]
+    if isinstance(obj, str) and "\n" in obj:
+        return _LiteralStr(obj)
+    return obj
+
+yaml.add_representer(_LiteralStr, _literal_representer)
+
+with open(custom_modes_path, "r") as f:
+    doc = yaml.safe_load(f)
+
+if not isinstance(doc, dict) or not isinstance(doc.get("customModes"), list):
+    print("absent")
+    sys.exit(0)
+
+modes_list = doc["customModes"]
+filtered = [e for e in modes_list if not (isinstance(e, dict) and e.get("slug") == "sdd-assistant")]
+
+if len(filtered) == len(modes_list):
+    print("absent")
+    sys.exit(0)
+
+if dry_run:
+    print("would_remove")
+    sys.exit(0)
+
+ts = datetime.now().strftime("%Y%m%d%H%M%S")
+backup_path = f"{custom_modes_path}.bak.{ts}"
+if os.path.exists(backup_path):
+    backup_path = f"{custom_modes_path}.bak.{ts}.pre-uninstall"
+shutil.copy2(custom_modes_path, backup_path)
+
+doc["customModes"] = filtered
+doc = _mark_multiline(doc)
+
+with open(tmp_out, "w") as f:
+    yaml.dump(doc, f, default_flow_style=False, allow_unicode=True, sort_keys=False)
+
+# Validate round-trip
+with open(tmp_out, "r") as f:
+    reloaded = yaml.safe_load(f)
+
+if not isinstance(reloaded, dict) or not isinstance(reloaded.get("customModes"), list):
+    raise RuntimeError("Round-trip validation failed: customModes list missing")
+
+print(f"removed:{backup_path}")
+PYEOF
+) || uninst_py_exit=$?
+
+            if [ "${uninst_py_exit}" -ne 0 ]; then
+                log_error "  Failed to remove sdd-assistant mode from ${custom_modes} (exit ${uninst_py_exit})."
+                rm -f "${tmp_out}"
+                exit "${uninst_py_exit}"
+            fi
+
+            case "${uninst_py_out}" in
+                no_pyyaml)
+                    log_warn "  PyYAML not available — skipping sdd-assistant mode removal from ${custom_modes}."
+                    ;;
+                absent)
+                    log_info "  No 'sdd-assistant' mode entry found in ${custom_modes}."
+                    ;;
+                would_remove)
+                    log_dry "  Would remove mode entry: slug 'sdd-assistant' from ${custom_modes}"
+                    UNINSTALL_REMOVED_MODE=1
+                    ;;
+                removed:*)
+                    local uninst_backup="${uninst_py_out#removed:}"
+                    mv "${tmp_out}" "${custom_modes}"
+                    UNINSTALL_MODE_BACKUP="${uninst_backup}"
+                    UNINSTALL_REMOVED_MODE=1
+                    log_info "  Backed up ${custom_modes} → ${uninst_backup}"
+                    log_info "  Removed mode entry: slug 'sdd-assistant' from ${custom_modes}"
+                    ;;
+                *)
+                    log_warn "  Unexpected output during mode uninstall: ${uninst_py_out}"
+                    rm -f "${tmp_out}"
+                    ;;
+            esac
+        fi
+    else
+        log_info "  No custom_modes.yaml found (${custom_modes})."
+    fi
+}
+
+# ---------------------------------------------------------------------------
 # --clean: remove stale/retired rules, skills, and personas; warn about orphaned skills
 # ---------------------------------------------------------------------------
 run_clean() {
@@ -655,7 +986,7 @@ run_clean() {
 
     if [ -d "${RULES_DIR}" ]; then
         for fname in "${stale_rules[@]}"; do
-            if [ -f "${REPO_DIR}/rules/${fname}" ]; then
+            if [ -n "${REPO_DIR:-}" ] && [ -f "${REPO_DIR}/rules/${fname}" ]; then
                 continue
             fi
             local stale_path="${RULES_DIR}/${fname}"
@@ -671,7 +1002,7 @@ run_clean() {
         done
 
         for fname in "${retired_rules[@]}"; do
-            if [ -f "${REPO_DIR}/rules/${fname}" ]; then
+            if [ -n "${REPO_DIR:-}" ] && [ -f "${REPO_DIR}/rules/${fname}" ]; then
                 continue
             fi
             local retired_rule_path="${RULES_DIR}/${fname}"
@@ -944,7 +1275,7 @@ PYEOF
 
     if [ -d "${AGENTS_DIR}" ]; then
         for agent_name in "${deprecated_agents[@]}"; do
-            if [ -f "${REPO_DIR}/agent_personas/${agent_name}" ]; then
+            if [ -n "${REPO_DIR:-}" ] && [ -f "${REPO_DIR}/agent_personas/${agent_name}" ]; then
                 continue
             fi
             local deprecated_agent_path="${AGENTS_DIR}/${agent_name}"
@@ -1070,6 +1401,52 @@ print_summary() {
 }
 
 # ---------------------------------------------------------------------------
+# Print uninstall summary
+# ---------------------------------------------------------------------------
+print_uninstall_summary() {
+    local total=$((UNINSTALL_REMOVED_SKILLS + UNINSTALL_REMOVED_AGENTS + UNINSTALL_REMOVED_RULES + UNINSTALL_REMOVED_MODE))
+    echo ""
+    if ${FLAG_DRY_RUN}; then
+        log_dry "Dry run complete — no files were modified."
+    elif [ "${total}" -eq 0 ]; then
+        log_success "Nothing to uninstall — sdd-assistant artifacts are not present."
+    else
+        log_success "Uninstall complete!"
+    fi
+    echo ""
+    if [ -n "${WORKSPACE_ROOT}" ]; then
+        echo "  Scope:      workspace (${WORKSPACE_ROOT})"
+    else
+        echo "  Scope:      global (${HOME}/.bob)"
+    fi
+    echo "  Skills dir: ${SKILLS_DIR}"
+    echo "  Agents dir: ${AGENTS_DIR}"
+    echo "  Rules dir:  ${RULES_DIR}"
+    echo "  Modes dir:  ${MODES_DIR}"
+    echo ""
+    local verb="Removed"
+    ${FLAG_DRY_RUN} && verb="Would remove"
+    echo "  ${verb} skills: ${UNINSTALL_REMOVED_SKILLS}"
+    echo "  ${verb} agents: ${UNINSTALL_REMOVED_AGENTS}"
+    if ${UNINSTALL_REMOVED_RULES_DIR}; then
+        echo "  ${verb} rules:  ${UNINSTALL_REMOVED_RULES} (and empty rules-sdd-assistant directory)"
+    else
+        echo "  ${verb} rules:  ${UNINSTALL_REMOVED_RULES}"
+    fi
+    if [ "${UNINSTALL_REMOVED_MODE}" -gt 0 ]; then
+        echo "  ${verb} mode:   sdd-assistant"
+    else
+        echo "  ${verb} mode:   0 (not found)"
+    fi
+    if [ -n "${UNINSTALL_MODE_BACKUP}" ]; then
+        echo "  Backup:     ${UNINSTALL_MODE_BACKUP}"
+    fi
+    echo ""
+    log_info "Documentation: https://${GH_HOST}/${REPO}"
+    echo ""
+}
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 main() {
@@ -1081,6 +1458,19 @@ main() {
     fi
 
     resolve_workspace
+
+    if ${FLAG_UNINSTALL}; then
+        echo ""
+        log_info "sdd-assistant agent for Bob — uninstaller"
+        ${FLAG_DRY_RUN} && log_dry "Dry-run mode active — no files will be modified."
+        echo ""
+
+        collect_uninstall_targets
+        run_uninstall
+        ${FLAG_CLEAN} && run_clean
+        print_uninstall_summary
+        exit 0
+    fi
 
     echo ""
     log_info "sdd-assistant agent for Bob — installer"
