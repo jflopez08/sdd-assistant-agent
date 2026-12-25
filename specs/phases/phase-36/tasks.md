@@ -67,7 +67,7 @@ task's Validation block pass (Rule C-12).
 | T36-09 | Implement `--workspace`/`-w` installation, `sdd-assistant-agent` defaults, and `--clean` v1.30.0 migration in `install.sh` | D | T36-07 | [x] |
 | T36-10 | Implement `-Workspace` installation, `sdd-assistant-agent` defaults, and `-Clean` v1.30.0 migration in `install.ps1` | D | T36-07 | [x] |
 | T36-11 | Synchronize living `specs/`, `docs/`, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files | D | T36-02, T36-03, T36-05, T36-08, T36-09, T36-10 | [x] |
-| T36-12 | Run full CI suite, end-to-end workspace install & `--clean` test, `release.sh --dry-run`, rename/license/line-count/frozen-history audits | E | T36-11 | [ ] |
+| T36-12 | Run full CI suite, end-to-end workspace install & `--clean` test, `release.sh --dry-run`, rename/license/line-count/frozen-history audits | E | T36-11 | [x] |
 | T36-13 | Record pre-tag gates `V36-01`–`V36-12` in `specs/phases/phase-36/validation.md` and mitigate `RSK-P36-01`–`RSK-P36-06` | E | T36-12 | [ ] |
 | T36-14 | Bump `VERSION` to `1.30.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T36-13 | [ ] |
 | T36-15 | Merge release PR, publish tag `v1.30.0` & GitHub release, close `V36-13`–`V36-15`, freeze Phase 36 & write `notes.md` | F | T36-14 | [ ] |
@@ -534,7 +534,7 @@ Expected: exit 0 on all checks (note: `docs/INSTALL.md` may cite `sdd-workflower
 
 ### T36-12 — Full CI Suite, End-to-End Workspace Install & `--clean` Audit, Rename & Frozen-History Check
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Verify every CI validator, execute a real temporary-directory workspace installation and `--clean` migration test, confirm `release.sh --dry-run`, verify zero stray active renames or duplicate licenses, and confirm line-count & frozen-history compliance.
 
@@ -562,6 +562,8 @@ find . -maxdepth 3 -iname '*license*' -not -path './.git/*' | sort
 Expected: all CI scripts exit 0 (`23/23` skills, `17/17` personas, `95` rules, `Mode-parity: PASS`); `plan.md` & `tasks.md` `<= 1000` lines; frozen diff empty; exactly 2 license files.
 
 **Gate:** `V36-11`, `V36-12` (`EC-36-E1`, `EC-36-E2`)
+
+**Task record:** 2026-12-24 — `ci-test.sh all` (`23/23` skills, `13/13` `gh-cli-workflows` tests, `17/17` personas, `21/21` `validate_agent.py` tests, `15/15` shell syntax; `pwsh` enforced on CI), `ci-lint.sh` (`23/23` skills, `10/10` phase specs, `95` rules), `ci-validate.sh` (`23/23`), and `ci-validate-personas.sh` (`17/17`, `Mode-parity: PASS`) all exit 0. Temp-workspace `install.sh --workspace ... --clean` smoke test passed (`23` skills, `17` agents, `['keep-me', 'sdd-assistant']`, legacy dirs removed, no `.bob/settings`). `release.sh --dry-run 1.30.0` exited 0 with empty `git status --short`. Audits clean: 2 license files, `plan.md` `166L` / `tasks.md` `663L`, empty frozen diff (`a15b783`), zero active `github-cli`/`sdd-workflower` hits.
 
 ---
 
