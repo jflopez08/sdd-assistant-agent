@@ -1,0 +1,130 @@
+[
+  {
+    "query": "list open pull requests and show their CI status",
+    "trigger": true
+  },
+  {
+    "query": "open a draft PR targeting main using gh",
+    "trigger": true
+  },
+  {
+    "query": "review PR #42 and summarize blocking comments",
+    "trigger": true
+  },
+  {
+    "query": "leave a request-changes review on pull request 108",
+    "trigger": true
+  },
+  {
+    "query": "check why PR checks are failing on GitHub",
+    "trigger": true
+  },
+  {
+    "query": "triage open bug issues labeled needs-triage",
+    "trigger": true
+  },
+  {
+    "query": "create a GitHub bug report issue for the startup crash",
+    "trigger": true
+  },
+  {
+    "query": "create a feature request issue and assign milestone v2.0",
+    "trigger": true
+  },
+  {
+    "query": "add labels and assignees to GitHub issues in bulk",
+    "trigger": true
+  },
+  {
+    "query": "create a linked branch from GitHub issue #77",
+    "trigger": true
+  },
+  {
+    "query": "inspect the latest failed GitHub Actions workflow run and logs",
+    "trigger": true
+  },
+  {
+    "query": "rerun only the failed jobs in workflow run 987654",
+    "trigger": true
+  },
+  {
+    "query": "trigger a workflow_dispatch GitHub Action on branch main",
+    "trigger": true
+  },
+  {
+    "query": "download artifacts from the latest CI run",
+    "trigger": true
+  },
+  {
+    "query": "watch GitHub Actions run 12345 until it finishes",
+    "trigger": true
+  },
+  {
+    "query": "draft a GitHub release for v1.30.0 with release notes",
+    "trigger": true
+  },
+  {
+    "query": "upload tarball assets and checksums to a GitHub release",
+    "trigger": true
+  },
+  {
+    "query": "promote a draft GitHub release to published",
+    "trigger": true
+  },
+  {
+    "query": "query all open PRs across pages using gh api and jq",
+    "trigger": true
+  },
+  {
+    "query": "run a GraphQL query against GitHub via gh api",
+    "trigger": true
+  },
+  {
+    "query": "check my GitHub API rate limit headroom",
+    "trigger": true
+  },
+  {
+    "query": "fork this GitHub repository and sync with upstream",
+    "trigger": true
+  },
+  {
+    "query": "verify gh auth status against GitHub Enterprise without printing tokens",
+    "trigger": true
+  },
+  {
+    "query": "fix HTTP 403 insufficient scope error from gh pr create",
+    "trigger": true
+  },
+  {
+    "query": "rebase my local feature branch onto main and resolve conflicts",
+    "trigger": false
+  },
+  {
+    "query": "stash my uncommitted changes and switch branches locally",
+    "trigger": false
+  },
+  {
+    "query": "cherry-pick commit abc1234 onto my hotfix branch",
+    "trigger": false
+  },
+  {
+    "query": "set up a local git worktree for phase 36",
+    "trigger": false
+  },
+  {
+    "query": "write a Conventional Commit message for my staged diff",
+    "trigger": false
+  },
+  {
+    "query": "delete local branches already merged into main",
+    "trigger": false
+  },
+  {
+    "query": "write unit tests for the authentication service",
+    "trigger": false
+  },
+  {
+    "query": "bump VERSION and prepare CHANGELOG.md for release",
+    "trigger": false
+  }
+]

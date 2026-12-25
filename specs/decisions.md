@@ -4909,7 +4909,7 @@ Rename `skills/github-cli/` → **`skills/gh-cli-workflows/`** and bring it to s
 
 - [x] Decision recorded in specs/decisions.md (T36-01)
 - [x] `skills/github-cli/` renamed to `skills/gh-cli-workflows/` with refactored `SKILL.md` (`<= 500` lines) and `README.md` (T36-04)
-- [ ] Companion `references/` TOCs, `templates/`, `scripts/` (+ offline tests), `evals/`, and `eval-viewer/` added and passing (T36-05)
+- [x] Companion `references/` TOCs, `templates/`, `scripts/` (+ offline tests), `evals/`, and `eval-viewer/` added and passing (T36-05)
 - [x] `agent_personas/gh-workflows-runner.md` and active `skills/` migrated from `github-cli` to `gh-cli-workflows` (T36-06)
 - [ ] Full skill validation and rename audit pass with zero dangling active `github-cli` refs (T36-12)
 

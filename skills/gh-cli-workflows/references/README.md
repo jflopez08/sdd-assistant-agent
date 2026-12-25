@@ -1,6 +1,7 @@
 # GitHub CLI Reference Documentation
 
-This directory contains detailed command references for GitHub CLI operations. These files are loaded on-demand when you need specific command details.
+This directory contains detailed command references for GitHub CLI (`gh`) operations in the
+`gh-cli-workflows` skill. These files are loaded on-demand when you need specific command details.
 
 ## Contents
 
@@ -11,87 +12,78 @@ This directory contains detailed command references for GitHub CLI operations. T
 ## Available References
 
 ### Core Operations
-- **[repositories.md](repositories.md)** - Repository operations (`gh repo`)
-  - Create, clone, fork repositories
-  - View and list repositories
-  - Edit settings, archive, delete
-  - Sync forks, manage deploy keys
 
-- **[pull-requests.md](pull-requests.md)** - Pull request operations (`gh pr`)
-  - Create, list, view pull requests
-  - Review and comment
-  - Edit, merge, close PRs
-  - Common merge patterns
+- **[pull-requests.md](pull-requests.md)** — Pull request operations (`gh pr`)
+  - Create, list, view, checkout pull requests
+  - Review, comment, edit, merge, close, and reopen PRs
+  - Common merge patterns and check inspection
+- **[issues.md](issues.md)** — Issue operations (`gh issue`)
+  - Create, list, view, search issues
+  - Comment, edit labels/milestones/assignees, close, reopen, pin, lock
+  - Transfer, delete, and create linked branches (`gh issue develop`)
+- **[repositories.md](repositories.md)** — Repository operations (`gh repo`)
+  - Create, clone, fork, view, and list repositories
+  - Edit settings, archive, delete, set default repo
+  - Sync forks and manage deploy keys
+- **[workflows.md](workflows.md)** — GitHub Actions operations (`gh workflow`, `gh run`)
+  - List, view, enable/disable, and dispatch workflows
+  - View, watch, download artifacts, rerun, cancel, and delete runs
+- **[releases.md](releases.md)** — Releases, tags, assets, and direct API calls (`gh release`, `gh api`)
+  - Draft, create, edit, publish, upload/download assets, and delete releases
+  - Idempotent release creation and checksum verification
+  - Read-only and confirmation-gated mutating `gh api` REST/GraphQL patterns
+- **[troubleshooting.md](troubleshooting.md)** — Failure diagnosis and remediation
+  - Auth failures, token scopes, 403 errors, repo context, rate limits, and blocked merges/dispatches
 
-- **[issues.md](issues.md)** - Issue operations (`gh issue`)
-  - Create, list, view issues
-  - Comment and edit
-  - Close, reopen, pin, lock
-  - Transfer, delete, develop from issues
-
-- **[workflows.md](workflows.md)** - Workflow operations (`gh workflow`, `gh run`)
-  - List, view, enable/disable workflows
-  - Run workflows with inputs
-  - View, watch, download artifacts
-  - Rerun, cancel, delete runs
-
-### Additional Features
-- **releases.md** - Release management (`gh release`)
-- **projects.md** - GitHub Projects (`gh project`)
-- **gists.md** - Gist operations (`gh gist`)
-- **codespaces.md** - Codespace management (`gh codespace`)
-- **search.md** - Search operations (`gh search`)
-- **secrets-variables.md** - Secrets and variables (`gh secret`, `gh variable`)
-- **labels.md** - Label management (`gh label`)
-- **extensions.md** - Extension management (`gh extension`)
-- **api.md** - Direct API requests (`gh api`)
+For additional `gh` subcommands without a dedicated reference file (such as `gh project`,
+`gh gist`, `gh codespace`, `gh secret`, `gh variable`, `gh label`, or `gh extension`), consult
+the official [GitHub CLI Manual](https://cli.github.com/manual/) or use `gh api` patterns in
+[releases.md](releases.md).
 
 ## How to Use
 
-When you need detailed information about a specific command category, refer to the appropriate file. For example:
+When you need detailed information about a specific command category, refer to the matching file:
 
-- Need to merge a PR? See [pull-requests.md](pull-requests.md)
-- Need to create a repository? See [repositories.md](repositories.md)
-- Need to trigger a workflow? See [workflows.md](workflows.md)
-- Need to manage issues? See [issues.md](issues.md)
-
-Each reference file includes:
-- Complete command syntax
-- Common usage patterns
-- Practical examples
-- Workflow demonstrations
-- Bulk operation examples
+- Need to create, review, or merge a PR? See [pull-requests.md](pull-requests.md)
+- Need to triage or link issues? See [issues.md](issues.md)
+- Need to manage a repository or fork? See [repositories.md](repositories.md)
+- Need to inspect or dispatch Actions workflows? See [workflows.md](workflows.md)
+- Need to draft a release, upload assets, or call `gh api`? See [releases.md](releases.md)
+- Hit an auth, scope, remote, or rate-limit error? See [troubleshooting.md](troubleshooting.md)
 
 ## Quick Command Lookup
-
-### Most Common Commands
 
 **Pull Requests:**
 ```bash
 gh pr list --state open
-gh pr create --title "..." --body "..."
+gh pr create --base main --title "..." --body-file pr-body.md
 gh pr merge 123 --squash --delete-branch
 ```
 
 **Issues:**
 ```bash
 gh issue list --state open
-gh issue create --title "..." --body "..."
-gh issue close 123
+gh issue create --title "..." --body-file issue.md
+gh issue close 123 --reason completed
 ```
 
 **Repositories:**
 ```bash
 gh repo list
-gh repo create my-repo --public
-gh repo view owner/repo
+gh repo view owner/repo --json nameWithOwner,defaultBranchRef
+gh repo sync
 ```
 
 **Workflows:**
 ```bash
 gh run list --limit 10
-gh workflow run workflow.yml
-gh run watch 123456
+gh run view 123456 --log-failed
+gh workflow run workflow.yml --ref main
 ```
 
-For complete details, see the individual reference files.
+**Releases & API:**
+```bash
+gh release list --limit 10
+gh release create v1.30.0 --title "v1.30.0" --notes-file RELEASE_NOTES.md --draft
+gh api rate_limit --jq '.resources.core | {remaining, limit, reset}'
+```

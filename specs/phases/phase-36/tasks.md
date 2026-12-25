@@ -60,7 +60,7 @@ task's Validation block pass (Rule C-12).
 | T36-02 | Unify repository under Apache License 2.0 (add root `LICENSE`, remove `skills/subagent-creator/LICENSE.txt`, keep `skills/skill-creator/LICENSE.txt`) | A | T36-01 | [x] |
 | T36-03 | Amend `specs/constitution.md` (v1.20 → v1.21) and update `specs/requirements.md` for `SDD Assistant`, `gh-cli-workflows`, workspace install & `LICENSE` | A | T36-01 | [x] |
 | T36-04 | Rename `skills/github-cli/` → `skills/gh-cli-workflows/` and rewrite `SKILL.md` & `README.md` following `git-workflows` format | B | T36-01 | [x] |
-| T36-05 | Enhance `skills/gh-cli-workflows/` with `references/` TOCs, `templates/`, `scripts/` (+ tests), `evals/`, and `eval-viewer/` mirroring `git-workflows` | B | T36-04 | [ ] |
+| T36-05 | Enhance `skills/gh-cli-workflows/` with `references/` TOCs, `templates/`, `scripts/` (+ tests), `evals/`, and `eval-viewer/` mirroring `git-workflows` | B | T36-04 | [x] |
 | T36-06 | Migrate `agent_personas/gh-workflows-runner.md` and all active `skills/` from `github-cli` to `gh-cli-workflows` | B | T36-04 | [x] |
 | T36-07 | Rename `modes/sdd-workflower.yaml` → `modes/sdd-assistant.yaml` (`slug: sdd-assistant`, workspace-first rule resolution) and rebrand `rules/sdd-rules.md` | C | T36-04 | [x] |
 | T36-08 | Rebrand `scripts/`, `.github/workflows/`, `templates/modes/`, and remaining active `skills/` to `sdd-assistant` + fix `release.sh` `run_sync --dry-run` | C | T36-06, T36-07 | [x] |
@@ -243,7 +243,7 @@ Expected: exit 0 on all checks.
 
 ### T36-05 — Enhance `skills/gh-cli-workflows/` with `references/`, `templates/`, `scripts/`, `evals/`, and `eval-viewer/`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Bring `skills/gh-cli-workflows/` to full structural and tooling parity with `skills/git-workflows/` by adding `templates/`, `scripts/` (+ offline unit tests), `evals/`, `eval-viewer/`, and TOC-compliant `references/`.
 
@@ -280,6 +280,8 @@ test -d skills/gh-cli-workflows/templates && test -f skills/gh-cli-workflows/ref
 Expected: exit 0 on all checks.
 
 **Gate:** `V36-05` (`EC-36-B2`)
+
+**Task record:** 2026-12-24 — Added `references/releases.md`, fixed `references/{troubleshooting,README}.md` TOCs/links, created 5 `templates/`, 4 `scripts/` (`check_gh_auth.sh`, `pr_status_summary.sh`, `test_gh_scripts.sh` 13/13 pass, `validate_skill.py`), `evals/{evals,train}.json`, and `eval-viewer/{generate_review.py,viewer.html}`. Verified `PASS: gh-cli-workflows`, zero `github-cli` hits across `agent_personas/` & `skills/`, and valid JSON/review viewer output.
 
 ---
 
