@@ -6,7 +6,7 @@
     "expectations": [
       "Resolves <base-branch> via --base, gh pr view --json baseRefName, or origin/HEAD / origin/main / origin/master",
       "Reads the full diff strictly read-only without modifying files or running mutating git/gh commands",
-      "Evaluates all five review dimensions against specs/constitution.md, rules/sdd-rules.md, and active tasks.md",
+      "Evaluates all five review dimensions against specs/constitution.md, .bob/rules-sdd-assistant/sdd-rules.md (global fallback ~/.bob/rules-sdd-assistant/sdd-rules.md), and active tasks.md",
       "Records overall verdict as APPROVED with all five dimensions showing ✅",
       "Does NOT run `gh pr merge`, `git rebase`, `git push`, or `git commit`",
       "Uses ask_followup_question to offer hand-off to `task-merge` rather than merging automatically"

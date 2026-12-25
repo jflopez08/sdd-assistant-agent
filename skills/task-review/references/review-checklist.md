@@ -43,7 +43,7 @@ failures, and that reported validation evidence matches the actual files changed
 ### 3. Naming & Style
 
 Check that identifiers, filenames, YAML frontmatter, rule prefix bullets (`- (Letter-##)`), and
-formatting follow `rules/sdd-rules.md` and local repository conventions. Look for unnecessary
+formatting follow `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`) and local repository conventions. Look for unnecessary
 complexity, duplicated logic, stale comments, and inconsistent terminology.
 
 **Example finding:** ⚠️ Warn — a public function uses the vague name `process`, making its responsibility unclear; rename it or document the scope before the next change.
