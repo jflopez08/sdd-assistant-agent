@@ -1,6 +1,6 @@
 # Gate Schema and Evidence — `sdd-validation`
 
-Deterministic 3-step phase resolution, canonical `phase-file-examples/validation.md` schema,
+Deterministic phase resolution (`D-25`), canonical `validation.md` schema,
 `V<NN>-*` ↔ `EC-<NN>-*` ↔ `T<N>-*` mapping rules, Pre-tag vs. Release marking points,
 `re-run` vs. `cited` evidence labelling, the bracket-form `"✅ PAS[S]"` grep convention,
 Gate Coverage Summary synchronization, and `VR-VAL-*` validation rules.
@@ -9,8 +9,8 @@ Gate Coverage Summary synchronization, and `VR-VAL-*` validation rules.
 
 ## Contents
 
-- [3-Step Phase Resolution](#3-step-phase-resolution)
-- [Canonical `phase-file-examples/validation.md` Schema](#canonical-phase-file-examplesvalidationmd-schema)
+- [Deterministic Phase Resolution](#deterministic-phase-resolution)
+- [Canonical `validation.md` Schema](#canonical-validationmd-schema)
 - [Gate Mapping Rules](#gate-mapping-rules)
 - [Two Marking Points (Pre-tag vs. Release)](#two-marking-points-pre-tag-vs-release)
 - [Evidence Labelling (`re-run` vs. `cited`)](#evidence-labelling-re-run-vs-cited)
@@ -21,7 +21,7 @@ Gate Coverage Summary synchronization, and `VR-VAL-*` validation rules.
 
 ---
 
-## 3-Step Phase Resolution
+## Deterministic Phase Resolution
 
 All phase-aware SDD skills resolve the target phase directory in strict priority order:
 
@@ -63,9 +63,9 @@ Select-String -Path "specs\phases\phase-*\validation.md" -Pattern '^\*\*Status:\
 
 ---
 
-## Canonical `phase-file-examples/validation.md` Schema
+## Canonical `validation.md` Schema
 
-Every Phase 32+ `specs/phases/phase-<NN>/validation.md` follows this top-to-bottom layout:
+Every non-frozen `specs/phases/phase-<NN>/validation.md` follows this top-to-bottom layout:
 
 1. **Title & Header Metadata**
    - `# Validation — <Project Name>`
@@ -219,7 +219,7 @@ Whenever **any** gate changes status, update all three locations in the same dif
 | `VR-VAL-11` | ❌ FAIL | No Release gate is `✅ PASS` while any Pre-tag gate remains pending or failing. |
 | `VR-VAL-12` | ❌ FAIL | Embedded gate-counting grep commands use bracket form `"✅ PAS[S]"` (no self-matching `"✅ PASS"` literals in `Evidence command` cells). |
 | `VR-VAL-13` | ❌ FAIL | Top `**Status:**` counter, gate table row counts, and `## Gate Coverage Summary` workstream + `**Total**` rows agree 100%. |
-| `VR-VAL-14` | ❌ FAIL | File status (`🔵 Active` vs. `🔒 Frozen`) matches `plan.md` and `tasks.md`; no stray root `specs/validation.md` exists for Phase 32+ repos. |
+| `VR-VAL-14` | ❌ FAIL | File status (`🔵 Active` vs. `🔒 Frozen`) matches `plan.md` and `tasks.md`; no stray root `specs/validation.md` exists for phase-directory repos. |
 | `VR-VAL-A01` | ⚠️ WARN | A `✅ PASS` gate's owning task in `tasks.md` is still unchecked `[ ]`. |
 | `VR-VAL-A02` | ⚠️ WARN | An `Evidence command` uses `Manual:` without stating who signs off or what artifact proves completion. |
 | `VR-VAL-A03` | ⚠️ WARN | A `cited` entry omits the source task ID or date from `tasks.md`. |

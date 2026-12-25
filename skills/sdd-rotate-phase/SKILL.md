@@ -26,7 +26,7 @@ Close a completed spec-driven development (SDD) phase by **freezing its permanen
 updating living roadmap/history/changelog records, and optionally scaffolding
 `specs/phases/phase-<NN+1>/`.
 
-**Permanent-path invariant (`specs/constitution.md` §2.6):** Phase artifacts are never moved,
+**Permanent-path invariant (permanent phase layout, `D-24`):** Phase artifacts are never moved,
 copied, wiped, or trimmed out of root `specs/plan.md`. Never create root `specs/tasks.md` or
 `specs/validation.md` stubs for the next phase.
 
@@ -40,7 +40,7 @@ copied, wiped, or trimmed out of root `specs/plan.md`. Never create root `specs/
 - [`references/troubleshooting.md`](references/troubleshooting.md) — diagnostics for already
   frozen phases, incomplete tasks, pending gates, line-limit breaches, and stale statuses.
 - [`templates/phase-notes.md`](templates/phase-notes.md) — canonical 7-section `notes.md`
-  template matching `phase-file-examples/notes.md`.
+  template.
 - [`templates/rotation-commit-message.md`](templates/rotation-commit-message.md) —
   Conventional Commits template for freeze-in-place rotation commits.
 
@@ -65,8 +65,8 @@ copied, wiped, or trimmed out of root `specs/plan.md`. Never create root `specs/
 - Living root documents (`specs/constitution.md`, `specs/requirements.md`, `specs/plan.md`,
   `specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`) are never wiped or
   rotated; only targeted status/row updates are made.
-- Historical frozen phases (`phase-01` through `phase-31`) are immutable and grandfathered from
-  the `<= 1,000`-line ceiling.
+- Pre-existing `Status: 🔒 Frozen` phases are immutable and grandfathered from the
+  `<= 1,000`-line ceiling (`D-24`).
 - All rotation steps (readiness checks, status flips, `notes.md` authoring, living-doc
   updates, optional scaffolding, and approved git commands) execute inline in the active
   context.
@@ -81,7 +81,7 @@ copied, wiped, or trimmed out of root `specs/plan.md`. Never create root `specs/
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
 | Freeze artifacts **in place** by flipping `Status: 🔵 Active` (or `🔵 In Progress`) to `Status: 🔒 Frozen` inside `specs/phases/phase-<NN>/{plan,tasks,validation}.md`. | Do not move or copy phase files, clear or wipe `specs/tasks.md` / `specs/validation.md`, or trim completed sections out of root `specs/plan.md`. |
-| Run the `sdd-status` readiness check first (all tasks `[x]`, all gates `"✅ PAS[S]"`, Phase 32+ `plan.md`/`tasks.md` `<= 1,000` lines) and halt if blockers exist. | Do not rotate past unchecked tasks, failing/pending gates, or `> 1,000`-line Phase 32+ phase specs without explicit user resolution. |
+| Run the `sdd-status` readiness check first (all tasks `[x]`, all gates `"✅ PAS[S]"`, non-frozen `plan.md`/`tasks.md` `<= 1,000` lines per `D-24`) and halt if blockers exist. | Do not rotate past unchecked tasks, failing/pending gates, or `> 1,000`-line non-frozen phase specs without explicit user resolution. |
 | Guard against re-freezing in `full` / `phase-branch`: halt immediately if `specs/phases/phase-<NN>/` is already `Status: 🔒 Frozen` or `notes.md` already exists. In `post-merge`, invert this check: halt if the phase is **not** yet `Status: 🔒 Frozen` or `notes.md` is missing/empty. | Do not overwrite an existing frozen phase or clobber `notes.md`, and do not run `post-merge` before `phase-branch` completes. |
 | In `--stage phase-branch`, touch **zero** shared root files (`specs/plan.md`, `specs/phases/README.md`, `CHANGELOG.md`, `specs/spec-index.md`, `specs/risk-register.md`, `specs/decisions.md`, `VERSION`). | Do not edit shared living docs or `CHANGELOG.md` on a pre-PR phase branch. |
 | Always use the bracket form **`"✅ PAS[S]"`** in automated gate-counting greps against `validation.md` so self-quoting gate rows never skew totals. | Do not use plain `"✅ PASS"` in automated gate-counting grep commands. |
@@ -91,12 +91,12 @@ copied, wiped, or trimmed out of root `specs/plan.md`. Never create root `specs/
 
 ## Closeout Modes (`--stage`)
 
-Default: **`--stage full`**. Pass `--stage` explicitly for conflict-free branch-per-phase closeout (`DEC-P33-02`):
+Default: **`--stage full`**. Pass `--stage` explicitly for conflict-free branch-per-phase closeout:
 
 | Stage | Where to run | Phase-local artifacts (`plan`, `tasks`, `validation`, `notes.md`) | Shared root files (`specs/plan.md`, `specs/phases/README.md`, `CHANGELOG.md`, `specs/spec-index.md`, `specs/risk-register.md`, `specs/decisions.md`, `VERSION`) | Optional `phase-<NN+1>/` scaffold |
 |-------|--------------|-------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------|
 | `phase-branch` | On `phase/<NN>-*` before opening the phase PR | Runs readiness checks, flips `Status: 🔒 Frozen`, writes 7-section `notes.md` | **Untouched (strictly zero edits)** | Not run |
-| `post-merge` | On `<base-branch>` after the phase PR lands | Read-only precondition: must already be `Status: 🔒 Frozen` with non-empty `notes.md` | Updates roadmap row, `phases/README.md`, `CHANGELOG.md`, and applicable `spec-index.md` / `risk-register.md` | Allowed (`--scaffold-next`) |
+| `post-merge` | On `chore/phase-<NN>-closeout` cut from `<base-branch>` per `S-25` / `C-01` (or `<base-branch>` only with explicit `C-01` approval) after the phase PR lands | Read-only precondition: must already be `Status: 🔒 Frozen` with non-empty `notes.md` | Updates roadmap row, `phases/README.md`, `CHANGELOG.md`, and applicable `spec-index.md` / `risk-register.md` | Allowed (`--scaffold-next`) |
 | `full` *(default)* | Linear single-branch workflow | Runs readiness checks, flips `Status: 🔒 Frozen`, writes 7-section `notes.md` | Updates living docs in the same pass | Allowed (`--scaffold-next`) |
 
 ---
@@ -147,7 +147,8 @@ Compute the next phase number as `NN+1`, zero-padded to two digits (e.g., `32` �
 
 In **`post-merge`**, skip task/line-limit authoring checks (the phase is already frozen and
 merged); instead confirm `specs/phases/phase-<NN>/notes.md` has all 7 required headings and
-verify the current branch is `<base-branch>` (not a `phase/<NN>-*` branch).
+verify the current branch is `chore/phase-<NN>-closeout` cut from `<base-branch>` per `S-25` /
+`C-01` (or `<base-branch>` only with explicit `C-01` approval — not a `phase/<NN>-*` branch).
 
 In **`full`** and **`phase-branch`**, run the read-only `sdd-status` checks against
 `specs/phases/phase-<NN>/` before proposing any mutation:
@@ -161,12 +162,12 @@ In **`full`** and **`phase-branch`**, run the read-only `sdd-status` checks agai
    grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -vc "✅ PAS[S]"
    ```
    Expected: `0`. List every pending/failing gate ID by name if non-zero.
-3. **Line-count cap (Phase 32+):** For `NN >= 32`, verify both phase specs stay within
+3. **Line-count cap (`D-24`):** For non-frozen phases, verify both phase specs stay within
    1,000 lines:
    ```bash
    wc -l specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md
    ```
-   Expected: both `<= 1000`. Phases `01`–`31` are grandfathered.
+   Expected: both `<= 1000`. Pre-existing `Status: 🔒 Frozen` phases are exempt.
 4. **Exit criteria & living risks:** Verify `EC-<NN>-*` criteria in
    `specs/phases/phase-<NN>/plan.md` are satisfied and inspect `specs/risk-register.md` (if
    present) for any `🔴 Open` risks linked to this phase.
@@ -215,8 +216,7 @@ Do **not** trim completed sections out of root `specs/plan.md`.
 
 1. Run `date +%Y-%m-%d` to capture the exact snapshot date.
 2. Author `specs/phases/phase-<NN>/notes.md` using
-   [`templates/phase-notes.md`](templates/phase-notes.md) (exact 7-section format matching
-   `phase-file-examples/notes.md`):
+   [`templates/phase-notes.md`](templates/phase-notes.md) (exact 7-section format):
    - Header metadata: `Phase`, `Snapshot Date`, `Status at Snapshot`, `Governing Decisions`
    - `## 1. Executive Summary`
    - `## 2. Workstream Deliverables Summary`
@@ -288,7 +288,7 @@ Living docs:       <updated list | untouched (--stage phase-branch)>
 Next phase:        specs/phases/phase-<NN+1>/ (scaffolded | not scaffolded)
 
 Next steps:
-  - (--stage phase-branch) Open/merge the phase PR, then run /sdd-rotate-phase --phase <NN> --stage post-merge on <base-branch>
+  - (--stage phase-branch) Open/merge the phase PR, then run /sdd-rotate-phase --phase <NN> --stage post-merge on chore/phase-<NN>-closeout (cut from <base-branch> per S-25 / C-01)
   - (--stage post-merge / full) Run sdd-plan → sdd-tasks → sdd-validation for phase-<NN+1> (<= 1,000 lines) and sdd-status to verify
 ```
 
@@ -311,5 +311,5 @@ Next steps:
 | [`references/phase-rotation-patterns.md`](references/phase-rotation-patterns.md) | Clean freeze, incomplete tasks, version tags, multi-workstream notes, no-tag phases, first phase, legacy root layout, and open risks |
 | [`references/rotation-checklist.md`](references/rotation-checklist.md) | Step-by-step freeze-in-place checklist, living-doc invariants, and verification commands |
 | [`references/troubleshooting.md`](references/troubleshooting.md) | Diagnostics for already-frozen phases, incomplete tasks, pending gates, line-limit violations, and stale roadmap rows |
-| [`templates/phase-notes.md`](templates/phase-notes.md) | Canonical 7-section `notes.md` template matching `phase-file-examples/notes.md` |
+| [`templates/phase-notes.md`](templates/phase-notes.md) | Canonical 7-section `notes.md` template |
 | [`templates/rotation-commit-message.md`](templates/rotation-commit-message.md) | Conventional Commits template for freeze-in-place rotation commits |

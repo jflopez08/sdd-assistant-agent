@@ -1,17 +1,17 @@
 ---
 name: sdd-constitution
-description: Create, update, and structurally validate specs/constitution.md for a spec-driven development (SDD) project. Use this skill whenever initializing a project constitution, defining coding, architecture, testing, security, agent, or versioning rules, codifying the permanent specs/phases/phase-<NN>/ layout and 1,000-line phase-spec cap, amending constitution sections with version-history tracking and maintainer approval guards for §7/§8, or validating specs/constitution.md structure. Trigger phrases include "create constitution.md", "initialize project constitution", "update specs/constitution.md", "amend the constitution", "validate constitution.md", "sdd-constitution", "add rule to constitution", or "check constitution compliance".
+description: Create, update, and structurally validate specs/constitution.md for a spec-driven development (SDD) project. Use this skill whenever initializing a project constitution, defining coding, architecture, testing, security, agent, or versioning rules, codifying the permanent specs/phases/phase-<NN>/ layout and 1,000-line phase-spec cap, amending constitution sections with version-history tracking and maintainer approval guards for Agent Rules and Versioning, or validating specs/constitution.md structure. Trigger phrases include "create constitution.md", "initialize project constitution", "update specs/constitution.md", "amend the constitution", "validate constitution.md", "sdd-constitution", "add rule to constitution", or "check constitution compliance".
 metadata:
   author: "Product Excellence Office"
   version: "1.31.0"
   display_name: SDD Constitution
-  short_description: Creates, updates, and structurally validates specs/constitution.md with version history and §7/§8 approval guards.
+  short_description: Creates, updates, and structurally validates specs/constitution.md with version history and protected-section approval guards.
   iconName: notebook
   example_prompts:
     - "Create specs/constitution.md for my new project"
     - "Update specs/constitution.md to add a Python linting rule"
     - "Amend §7 Agent Rules in specs/constitution.md to forbid force pushes"
-    - "Validate specs/constitution.md for missing sections and §2.6 rules"
+    - "Validate specs/constitution.md for missing sections and permanent phase layout rules"
     - "Check if our project constitution matches the permanent phase layout"
 ---
 
@@ -61,7 +61,7 @@ Starter template: [`templates/constitution.md.template`](templates/constitution.
 | Write the constitution only at `specs/constitution.md`. | Do not create `constitution.md` at the project root, inside `docs/`, or inside `specs/phases/`. |
 | Require explicit maintainer approval via `ask_followup_question` before modifying **§7 (Agent Rules)** or **§8 (Versioning & Release)**. | Do not edit §7 or §8 silently, even when the user implies a broad update. |
 | Bump the `**Version:**` header and append a dated row (from `date +%Y-%m-%d`) to Version History on every approved amendment. | Do not alter normative rules without recording the version bump and date. |
-| Preserve `§2.6` rules covering permanent `specs/phases/phase-<NN>/` paths, freeze-in-place rotation, 3-step phase resolution, and the hard `≤ 1,000`-line cap on `plan.md`/`tasks.md`. | Do not reintroduce legacy copy-and-wipe root `specs/tasks.md` rotation rules or waive the 1,000-line ceiling. |
+| Preserve permanent phase layout rules (`D-24`, `D-25`) covering permanent `specs/phases/phase-<NN>/` paths, freeze-in-place rotation, deterministic phase resolution, and the universal hard `≤ 1,000`-line cap on non-frozen `plan.md`/`tasks.md`. | Do not reintroduce legacy copy-and-wipe root `specs/tasks.md` rotation rules or waive the 1,000-line ceiling. |
 | Never overwrite an existing `specs/constitution.md` without explicit confirmation via `ask_followup_question`. | Do not silently clobber an existing constitution during the Create workflow. |
 | Treat the Validate workflow as strictly read-only. | Do not mutate `specs/constitution.md` while reporting validation findings. |
 
@@ -74,7 +74,7 @@ Select the workflow matching the user's request. If ambiguous, confirm the mode 
 
 - **Create** — Initialize a new `specs/constitution.md` from the canonical template.
 - **Update** — Amend an existing `specs/constitution.md` with approval guards and version bump.
-- **Validate** — Run a read-only structural and §2.6 compliance check on `specs/constitution.md`.
+- **Validate** — Run a read-only structural and permanent phase layout compliance check on `specs/constitution.md`.
 
 ### Workflow 1 — Create `specs/constitution.md`
 
@@ -96,9 +96,10 @@ Select the workflow matching the user's request. If ambiguous, confirm the mode 
    [`templates/constitution.md.template`](templates/constitution.md.template) to
    `specs/constitution.md`. Replace every placeholder (`<Project Name>`, `<artefact>`, etc.) with
    project-specific rules.
-   - Keep **§2.6 Phase Specification Layout & Line-Count Limits** intact (permanent
-     `specs/phases/phase-<NN>/` layout, freeze-in-place rotation, 3-step phase resolution, and
-     hard `≤ 1,000`-line limit on phase `plan.md` and `tasks.md`).
+   - Keep the **permanent phase layout & line-count limits** section intact (permanent
+     `specs/phases/phase-<NN>/` layout, freeze-in-place rotation, deterministic phase
+     resolution per `D-25`, and hard `≤ 1,000`-line limit on non-frozen `plan.md` and
+     `tasks.md` per `D-24`).
    - Run `date +%Y-%m-%d` and record the baseline `1.0` row in **§9 Version History**.
 4. **Validate before hand-off:** Run **Workflow 3 — Validate** against the newly written file
    and fix any structural failure or leftover placeholder.
@@ -111,8 +112,8 @@ Select the workflow matching the user's request. If ambiguous, confirm the mode 
 1. **Read full file:** Read `specs/constitution.md` completely so edits respect existing numbering,
    cross-references, and terminology. If missing, inform the user and offer **Workflow 1 — Create**
    via `ask_followup_question`.
-2. **Classify impacted sections:** List every section affected by the requested change (e.g., §1.2,
-   §2.6, §3.1, §7.5, §8.1).
+2. **Classify impacted sections:** List every section affected by the requested change (e.g.,
+   coding standards, permanent phase layout, dependencies, or §7/§8 approval-guarded sections).
 3. **Enforce §7 / §8 Approval Guard:**
    - If the proposed edit adds, removes, or modifies anything in **§7 (Agent Rules)** or
      **§8 (Versioning & Release)**, **stop before editing** and call `ask_followup_question`
@@ -149,8 +150,8 @@ Select the workflow matching the user's request. If ambiguous, confirm the mode 
    [`references/schema-and-validation.md`](references/schema-and-validation.md), including:
    - `§1` Coding Standards (with required-fields & forbidden-patterns rules)
    - `§2` Architecture Rules
-   - `§2.6` Phase Specification Layout & Line-Count Limits (permanent `specs/phases/phase-<NN>/`,
-     freeze-in-place, 3-step resolution, `≤ 1,000`-line cap for phase `plan.md` & `tasks.md`)
+   - Permanent phase layout & line-count limits section (permanent `specs/phases/phase-<NN>/`,
+     freeze-in-place, deterministic phase resolution per `D-25`, `≤ 1,000`-line cap per `D-24`)
    - `§7` Agent Rules
    - `§8` Versioning & Release
    - `§9` Constitution Updates & Version History (header version matches latest table row)
@@ -163,16 +164,16 @@ Select the workflow matching the user's request. If ambiguous, confirm the mode 
 
 ---
 
-## §2.6 Phase Layout Summary
+## Permanent Phase Layout Summary (`D-24` / `D-25`)
 
-Every newly created or updated constitution should preserve these four §2.6 invariants:
+Every newly created or updated constitution should preserve these four permanent phase layout invariants:
 
 | Invariant | Standard |
 |-----------|----------|
 | Living root docs (`specs/`) | `constitution.md`, `requirements.md`, `plan.md`, `decisions.md`, `risk-register.md`, `spec-index.md` |
 | Permanent phase docs (`specs/phases/phase-<NN>/`) | `plan.md`, `tasks.md`, `validation.md`, `notes.md` (added at phase close) |
 | Rotation model | Freeze in place (`Status: 🔵 Active` → `Status: 🔒 Frozen`); never move or wipe frozen dirs |
-| Line cap & resolution | `wc -l <= 1000` on `phase-<NN>/{plan,tasks}.md`; 3-step resolution (ID/`--phase` → active header scan → legacy root fallback) |
+| Line cap & resolution | `wc -l <= 1000` on non-frozen `phase-<NN>/{plan,tasks}.md` (`D-24`); deterministic phase resolution (`D-25`: ID/`--phase` → branch inference → active header scan → legacy root fallback) |
 
 ---
 
@@ -182,12 +183,12 @@ Every newly created or updated constitution should preserve these four §2.6 inv
 |--------|-------------|
 | Produces | Created, amended, or validated `specs/constitution.md` (or read-only validation report) |
 | Next skill | `sdd-requirements` (for new projects), `sdd-governance` (to record ADRs), or `sdd-status` (full cross-doc audit) |
-| Hand-off condition | `specs/constitution.md` exists at `specs/constitution.md`, includes §2.6 rules and consistent Version History, and passes Workflow 3 with zero `❌ FAIL` findings |
+| Hand-off condition | `specs/constitution.md` exists at `specs/constitution.md`, includes permanent phase layout rules (`D-24`/`D-25`) and consistent Version History, and passes Workflow 3 with zero `❌ FAIL` findings |
 
 ---
 
 ## Resources
 
-- [`templates/constitution.md.template`](templates/constitution.md.template) — Canonical starter template with §1–§10 and §2.6 pre-populated
-- [`references/schema-and-validation.md`](references/schema-and-validation.md) — `VR-CONST-*` rule table, §2.6 checks, approval-guard criteria, and report format
+- [`templates/constitution.md.template`](templates/constitution.md.template) — Canonical starter template with §1–§10 and permanent phase layout section pre-populated
+- [`references/schema-and-validation.md`](references/schema-and-validation.md) — `VR-CONST-*` rule table, permanent phase layout checks, approval-guard criteria, and report format
 - [`references/troubleshooting.md`](references/troubleshooting.md) — Diagnosis and remediation for common failure modes

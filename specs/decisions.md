@@ -5353,7 +5353,7 @@ Three drift defects affected skill invocation and rule accuracy:
 - [x] Decision recorded in `specs/decisions.md` (T38-01)
 - [x] `rules/sdd-rules.md` `C-14` reworded removing `create_pull_request` (T38-03)
 - [x] `modes/sdd-assistant.yaml` updated with inline 23-skill tags, count-free `D-25`, and `C-14` summary (T38-04)
-- [ ] `skills/git-workflows/SKILL.md` and affected SDD/task skills updated with count-free `D-25` and `C-14` (T38-08)
+- [x] `skills/git-workflows/SKILL.md` and affected SDD/task skills updated with count-free `D-25` and `C-14` (T38-08)
 - [ ] Issues `#57`, `#64`, and `#70` verified closed citing resolving commit SHAs (T38-11)
 
 ---
@@ -5404,7 +5404,7 @@ Workflow sequencing defects created friction and rule conflicts across non-task 
 - [ ] `modes/sdd-assistant.yaml` Workflow 3 Stages 3–4 & Example 3 reordered with `commit_message`, `--no-pr`, and gate re-open rule (T38-05)
 - [ ] `modes/sdd-assistant.yaml` Shared Stage 0, `chore/phase-<NN>-closeout`, and Two-Phase Release Pipeline added (T38-06)
 - [x] `agent_personas/` (`git-workflows-runner`, `release-preflight-checker`, `sdd-snapshot-agent`) updated (T38-07)
-- [ ] `skills/sdd-rotate-phase/SKILL.md` updated for `chore/phase-<NN>-closeout` (T38-08)
+- [x] `skills/sdd-rotate-phase/SKILL.md` updated for `chore/phase-<NN>-closeout` (T38-08)
 - [ ] Issues `#59`, `#60`, `#61`, `#62`, `#67`, `#69` verified closed citing resolving commit SHAs (T38-11)
 
 ---
@@ -5443,7 +5443,7 @@ Adopt maintainer-selected **Option 1** for `#63`:
 - [x] Decision recorded in `specs/decisions.md` (T38-01)
 - [x] `specs/constitution.md` §2.6 (v1.23) updated with universal active/new phase ceiling and repo-local grandfather note (T38-02)
 - [x] `rules/sdd-rules.md` `D-24` updated dropping `"Phase 32+"` and `(specs/constitution.md §2.6)` (T38-03)
-- [ ] Affected `skills/sdd-*/SKILL.md` and `skills/sdd-rotate-phase/SKILL.md` updated to universal `D-24` wording (T38-08)
+- [x] Affected `skills/sdd-*/SKILL.md` and `skills/sdd-rotate-phase/SKILL.md` updated to universal `D-24` wording (T38-08)
 - [ ] `scripts/ci-lint.sh` Pass 3 extended to enforce `NN >= 32` and any non-`🔒 Frozen` phase (T38-09)
 - [ ] Issue `#63` closed citing resolving commit SHAs and frozen-history diff empty (T38-11)
 
@@ -5489,7 +5489,7 @@ Adopt a binding **post-install portability invariant** across all 4 installed as
 - [x] Portability Correction #2 applied to `rules/sdd-rules.md` (T38-03)
 - [x] Portability Correction #1 applied to `modes/sdd-assistant.yaml` (T38-04)
 - [x] Portability Correction #3 applied to `agent_personas/*.md` (T38-07)
-- [ ] Portability Correction #4 applied to `skills/*/SKILL.md` (T38-08)
+- [x] Portability Correction #4 applied to `skills/*/SKILL.md` (T38-08)
 - [ ] `scripts/ci-lint.sh` Pass 5 implemented and green across all 4 asset classes (T38-09)
 - [ ] Governance docs and all 6 `AGENTS.md` files updated describing Pass 5 (T38-10)
 - [ ] Full portability audit green in CI (T38-11)

@@ -120,7 +120,7 @@ across directories:
   `decisions.md`, `risk-register.md`, and `spec-index.md`.
 - **Phase-scoped documents (`specs/phases/phase-<NN>/`):** `plan.md`, `tasks.md`,
   `validation.md`, and `notes.md` (added at phase close). Follow the repository's canonical
-  phase formatting standard (e.g. `phase-file-examples/` if present).
+  phase formatting standard (follow the bundled skill `references/` and `templates/`).
 - **Freeze-in-place rotation:** At phase close, update status headers from `Status: 🔵 Active`
   to `Status: 🔒 Frozen` in place and write `notes.md`. Never move, wipe, or rewrite frozen
   phase directories. Legacy root `specs/tasks.md` and `specs/validation.md` are retired for
@@ -129,7 +129,7 @@ across directories:
   `specs/phases/phase-<NN>/tasks.md` **must not exceed 1,000 lines** (`wc -l <= 1000`). Keep
   prose dense, tables scannable, and verification blocks focused; split overly large phases into
   two sequential phases rather than exceeding the 1,000-line ceiling.
-- **Deterministic 3-step phase resolution:** Phase-aware skills resolve the target phase
+- **Deterministic phase resolution (`D-25`):** Phase-aware skills resolve the target phase
   directory in priority order:
   1. Explicit `--phase <NN>` or task-ID prefix (`T<N>-XX` → `specs/phases/phase-<NN>/`).
   2. Scanning `specs/phases/phase-*/tasks.md` (or `plan.md`) for `Status: 🔵 Active` /

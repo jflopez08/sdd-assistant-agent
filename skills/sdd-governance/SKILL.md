@@ -64,7 +64,7 @@ and remediation, see [`references/troubleshooting.md`](references/troubleshootin
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step (e.g., ambiguous target doc, creating missing files, ID prefix choice, or superseding an existing ADR). | Do not ask in plain prose or proceed without an explicit answer. |
-| Enforce strict **append-only** history on `specs/decisions.md`: only append new entries and transition existing `Status:` lines (e.g., `Accepted` → `Superseded (by DEC-P33-01)`). | Never delete, renumber, truncate, or rewrite the `Context`, `Decision`, `Alternatives`, or `Consequences` of any prior ADR. |
+| Enforce strict **append-only** history on `specs/decisions.md`: only append new entries and transition existing `Status:` lines (e.g., `Accepted` → `Superseded (by DEC-P<NN>-01)`). | Never delete, renumber, truncate, or rewrite the `Context`, `Decision`, `Alternatives`, or `Consequences` of any prior ADR. |
 | Keep all three governance files directly under `specs/` (`specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`). | Never create governance logs at the repository root, in `docs/`, or inside `specs/phases/phase-*/`. |
 | Never modify frozen phase directories (`specs/phases/phase-<NN>/` with `Status: 🔒 Frozen`) when repairing or updating cross-references. | Never edit historical phase snapshots to fix a link or ID mismatch. |
 | Always run `date +%Y-%m-%d` before writing dates into new ADRs, risk reviews, or `spec-index.md` version history. | Never guess, reuse, or fabricate dates, IDs, task IDs, or gate IDs. |

@@ -37,7 +37,7 @@ Bob agents are standalone `.md` files (with YAML frontmatter) defining a special
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| Only use valid `groups` values (`read`, `edit`, `execute`, `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`) as multi-line YAML block lists, use `modelTier` (never `model`), avoid reserved names (`explore`, `general`), and include `## Output Constraints` by default (`DEC-P30-01`). | Do not use legacy `tools:`, inline arrays (`groups: [read]`), `model:`, unknown group values, reserved built-in names, or raw unquoted single-line colons in `description` (`DEC-P30-02`). |
+| Only use valid `groups` values (`read`, `edit`, `execute`, `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`) as multi-line YAML block lists, use `modelTier` (never `model`), avoid reserved names (`explore`, `general`), and include `## Output Constraints` by default. | Do not use legacy `tools:`, inline arrays (`groups: [read]`), `model:`, unknown group values, reserved built-in names, or raw unquoted single-line colons in `description`. |
 | Check whether an agent `.md` file already exists and obtain confirmation before overwriting it. | Do not silently overwrite an existing agent file in `~/.bob/agents/` or `.bob/agents/`. |
 
 The agent file format is simple:
@@ -139,7 +139,7 @@ Real examples from `~/.bob/agents/`:
 Avoid listing groups the agent doesn't actually need — a read-only analyst should not have `edit` or `execute`.
 
 ### 1.4 Output Constraints (Structured Contract)
-Per `DEC-P30-01`, place every agent's fixed response structure under a final `## Output Constraints` heading so Bob's `Settings → Agents` editor preserves it during round-trip editing (legacy `## Canonical output schema` triggers a soft deprecation warning in `validate_agent.py`).
+Place every agent's fixed response structure under a final `## Output Constraints` heading so Bob's `Settings → Agents` editor preserves it during round-trip editing (legacy `## Canonical output schema` triggers a soft deprecation warning in `validate_agent.py`).
 
 Ask: "What sections should every response always contain, even if empty?"
 
@@ -205,7 +205,7 @@ Organise it into labelled sections. Every agent system prompt should have at lea
 4. **Standing instructions** (optional) — repeating procedures the agent follows on every run,
    such as minimum query counts, search strategies, or threshold rules
 
-5. **Output Constraints** (required for composable agents; final section per `DEC-P30-01`) —
+5. **Output Constraints** (required for composable agents; final section) —
    the fixed sections or structured contract every response must contain
    - List every section name (or JSON schema) and what it should contain
    - State clearly: "Every invocation MUST return all N sections, even if some are empty."
@@ -240,7 +240,7 @@ The real agents in `~/.bob/agents/` are 40–55 lines each. Use them as a calibr
 Assemble the file from the gathered information. All **7 frontmatter fields are optional**:
 
 - `name` — kebab-case (lowercase letters, digits, hyphens); defaults to filename stem if omitted; cannot reuse reserved built-in names `explore` or `general`.
-- `description` — short summary shown in `@` menu and used by Bob for delegation; write it as a single-line inline string (do not use `>-` / `>` / `|` block scalars), matching the Bob docs; wrap it in double quotes if it contains colons (`DEC-P30-02`; avoid raw unquoted single-line colons).
+- `description` — short summary shown in `@` menu and used by Bob for delegation; write it as a single-line inline string (do not use `>-` / `>` / `|` block scalars), matching the Bob docs; wrap it in double quotes if it contains colons (avoid raw unquoted single-line colons).
 - `groups` — tool groups available to the agent; defaults to `read`, `edit`, `execute` if omitted. Must be a multi-line YAML block list.
 - `modelTier` — `fast`, `premium`, or `ultra` (omitted inherits task model). **Bob rejects `model`.**
 - `maxTurns` — whole number > 0 (omitted inherits task limit).
@@ -294,7 +294,7 @@ Every invocation MUST return all [N] sections, even if some are empty:
 ⚠️ `groups`, `allowTools`, and `denyTools` MUST use multi-line YAML block lists (one `- item` per line). Inline arrays (`groups: [read]`) are ignored by Bob.
 ⚠️ Use `modelTier` (`fast`, `premium`, `ultra`) — Bob rejects `model`.
 ⚠️ `name` must be kebab-case, match the filename (`<name>.md`), and must not be `explore` or `general`.
-⚠️ Write `description` as a single-line inline string — do not use `>-` / `>` / `|` block scalars. Wrap it in double quotes if it contains colons (`DEC-P30-02`). Plain ASCII in body where parsers require it.
+⚠️ Write `description` as a single-line inline string — do not use `>-` / `>` / `|` block scalars. Wrap it in double quotes if it contains colons. Plain ASCII in body where parsers require it.
 
 ### Writing the description field
 
@@ -378,7 +378,7 @@ read `references/persona-design-patterns.md`.
 
 ## Quick Reference
 
-Valid `groups` (10, multi-line block list): `read`, `edit`, `execute`, `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`. Optional frontmatter (all 7): `name`, `description`, `groups`, `modelTier` (`fast`/`premium`/`ultra`, never `model`), `maxTurns`, `allowTools`, `denyTools`. Final section: `## Output Constraints` (`DEC-P30-01`). Locations: `~/.bob/agents/<name>.md` (global) or `.bob/agents/<name>.md` (workspace, takes precedence).
+Valid `groups` (10, multi-line block list): `read`, `edit`, `execute`, `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`. Optional frontmatter (all 7): `name`, `description`, `groups`, `modelTier` (`fast`/`premium`/`ultra`, never `model`), `maxTurns`, `allowTools`, `denyTools`. Final section: `## Output Constraints`. Locations: `~/.bob/agents/<name>.md` (global) or `.bob/agents/<name>.md` (workspace, takes precedence).
 
 See [`references/tooling-and-evals.md`](references/tooling-and-evals.md#quick-reference) for the full `groups` table, individual Bob tools catalogue, section order, and common mistakes.
 
