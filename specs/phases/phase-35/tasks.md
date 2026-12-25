@@ -54,7 +54,7 @@ task's Validation block pass (Rule C-12).
 
 | Task ID | Title | Workstream | Dependencies | Done |
 |---------|-------|------------|--------------|------|
-| T35-01 | Record `DEC-P35-01`–`DEC-P35-06`, `RSK-P35-01`–`RSK-P35-06`, and `SPEC-188`–`SPEC-194` | A | — | [ ] |
+| T35-01 | Record `DEC-P35-01`–`DEC-P35-06`, `RSK-P35-01`–`RSK-P35-06`, and `SPEC-188`–`SPEC-194` | A | — | [x] |
 | T35-02 | Amend `specs/constitution.md` (v1.19 → v1.20: 23 skills, 17 personas, CI parity gates) | A | T35-01 | [ ] |
 | T35-03 | Create `skills/task-review/` (5-dimension PR/diff review & phase-PR gate) and update `agent_personas/task-reviewer.md` | B | T35-01 | [ ] |
 | T35-05 | Create `skills/qa-bash/` (`shellcheck`, `shfmt`, `bash -n`, `bats`) following `qa-*` pattern | C | T35-01 | [ ] |
@@ -89,7 +89,7 @@ prerequisites complete.
 
 ### T35-01 — Record `DEC-P35-01`–`DEC-P35-06`, `RSK-P35-01`–`RSK-P35-06`, and `SPEC-188`–`SPEC-194`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Lock all Phase 35 architectural decisions, risks, and capability spec entries in the repo-wide governance registers before modifying skills, personas, tooling, mode, or docs.
 
@@ -120,6 +120,7 @@ grep -cE "^\| SPEC-1(8[89]|9[0-4]) " specs/spec-index.md
 Expected: `6`, `6`, `7` (zero historical entries deleted).
 
 **Gate:** `V35-01` (`EC-35-A1`)
+**Task record:** Verified 2026-12-24 — `DEC-P35-*` (`6`), `RSK-P35-*` (`6`), `SPEC-188`–`SPEC-194` (`7`) appended with zero historical deletions (`V35-01` PASS).
 
 ---
 

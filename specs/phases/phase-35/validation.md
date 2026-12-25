@@ -2,7 +2,7 @@
 
 **Phase:** 35 — `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment
 
-**Status:** 🔵 Active — 0 of 16 gates passed (13 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 1 of 16 gates passed (12 pre-tag pending, 3 release pending)
 
 ---
 
@@ -46,7 +46,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
-| V35-01 | `DEC-P35-01`–`DEC-P35-06`, `RSK-P35-01`–`RSK-P35-06`, and `SPEC-188`–`SPEC-194` recorded with zero historical deletions | `grep -c "^## DEC-P35-" specs/decisions.md` (`6`); `grep -c "^\| RSK-P35-" specs/risk-register.md` (`6`); `grep -cE "^\| SPEC-1(8[89]\|9[0-4]) " specs/spec-index.md` (`7`) | ⬜ PENDING | T35-01 | EC-35-A1 |
+| V35-01 | `DEC-P35-01`–`DEC-P35-06`, `RSK-P35-01`–`RSK-P35-06`, and `SPEC-188`–`SPEC-194` recorded with zero historical deletions | `grep -c "^## DEC-P35-" specs/decisions.md` (`6`); `grep -c "^\| RSK-P35-" specs/risk-register.md` (`6`); `grep -cE "^\| SPEC-1(8[89]\|9[0-4]) " specs/spec-index.md` (`7`) | ✅ PASS (2026-12-24) | T35-01 | EC-35-A1 |
 | V35-02 | `specs/constitution.md` amended to v1.20 (§1.3/§2.2/§7.5 23 skills, §7.6 17 personas & `allowedSubagents:` CI gate, §2.5 prefix CI gate) | `grep -q "1.20" specs/constitution.md && grep -q "skills/task-review/" specs/constitution.md && grep -q "skills/qa-bash/" specs/constitution.md && grep -q "skills/qa-powershell/" specs/constitution.md && grep -q "qa-runner-bash.md" specs/constitution.md && grep -q "qa-runner-powershell.md" specs/constitution.md` | ⬜ PENDING | T35-02 | EC-35-A2 |
 | V35-03 | `skills/task-review/` created (read-only 5-dimension review & phase-PR gate, passes `validate-skill.sh`) and `agent_personas/task-reviewer.md` updated to `use_skill("task-review")` | `./scripts/validate-skill.sh skills/task-review && grep -q 'use_skill("task-review")' agent_personas/task-reviewer.md && ! grep -q 'use_skill("task-merge")' agent_personas/task-reviewer.md` | ⬜ PENDING | T35-03 | EC-35-B1 |
 | V35-04 | `skills/task-merge/` refactored to merge-only with lightweight pre-merge guardrails (`C-17`/`C-19`, review & phase-gate verification, cross-referencing `task-review`) | `./scripts/validate-skill.sh skills/task-merge && test ! -f skills/task-merge/references/review-checklist.md && test ! -f skills/task-merge/templates/review-report.md && grep -q "task-review" skills/task-merge/SKILL.md` | ⬜ PENDING | T35-04 | EC-35-B2 |
@@ -89,10 +89,10 @@ _Pending `v1.29.0` release publication and freeze-in-place closeout (`T35-15`–
 
 | Workstream | Gates | Stage | ✅ PASS | ⬜ PENDING |
 |------------|-------|-------|---------|-----------|
-| A — Governance & Constitution | V35-01, V35-02 | pre-tag | 0 | 2 |
+| A — Governance & Constitution | V35-01, V35-02 | pre-tag | 1 | 1 |
 | B — `task-merge` Split (`task-review` + `task-merge`) | V35-03, V35-04 | pre-tag | 0 | 2 |
 | C — Bash & PowerShell QA Skills & Personas | V35-05, V35-06, V35-07 | pre-tag | 0 | 3 |
 | D — Tooling, Mode, CI Parity Gates & Docs | V35-08, V35-09, V35-10, V35-11 | pre-tag | 0 | 4 |
 | E — Validation & Audit | V35-12, V35-13 | pre-tag | 0 | 2 |
 | F — Release `v1.29.0` | V35-14, V35-15, V35-16 | release | 0 | 3 |
-| **Total** | **16** | — | **0** | **16** |
+| **Total** | **16** | — | **1** | **15** |

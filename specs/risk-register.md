@@ -1,7 +1,7 @@
 # SDD Workflow Skills — Risk Register
 
-**Version:** 2.1 (Phase 34 baseline — v1.28.0 target)
-**Scope:** Phases 1–34 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle, Permanent Phase Directories, Branch-per-Phase Workflow, Rules Consolidation, Unified Git Workflows, Agent Persona Consolidation, Task Personas & `allowedSubagents` Mode Configuration
+**Version:** 2.2 (Phase 35 baseline — v1.29.0 target)
+**Scope:** Phases 1–35 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle, Permanent Phase Directories, Branch-per-Phase Workflow, Rules Consolidation, Unified Git Workflows, Agent Persona Consolidation, Task Personas & `allowedSubagents` Mode Configuration, `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment
 **Review cycle:** At each phase boundary, or after any release incident.
 
 > Cross-reference: [`plan.md` — Risks & Tradeoffs](plan.md#risks--tradeoffs) contains
@@ -88,6 +88,12 @@
 | RSK-P34-04 | Loss of per-task status output after retiring `sdd-status-analyzer.md` | M | M | 🟢 Mitigated | T34-03 (`scope: "status-only"`, `tasks`/`in_progress_ids`/`next_pending_id` & Step 1.5 in `sdd-spec-validator.md`), T34-11 (CI validation) | [V-RSK-P34-04](#validation-gate-v-rsk-p34-04) (`V34-03`, `V34-10`) |
 | RSK-P34-05 | Dangling references to retired personas in docs, mode, or `AGENTS.md` | M | H | 🟢 Mitigated | T34-09 (mode cleanup), T34-10 (docs & `AGENTS.md` sync), T34-11 (repo-wide grep & CI validation) | [V-RSK-P34-05](#validation-gate-v-rsk-p34-05) (`V34-08`, `V34-09`, `V34-10`) |
 | RSK-P34-06 | Rule omission or ID drift during mode-to-rules consolidation and `- (Letter-##)` prefix reformatting | H | M | 🟢 Mitigated | T34-08 (preserve 91 IDs + append `C-20`, `D-24`–`D-26` = 95 rules; prefix regex check), T34-09 (mode trim), T34-11 (CI audit) | [V-RSK-P34-06](#validation-gate-v-rsk-p34-06) (`V34-07`, `V34-08`, `V34-10`) |
+| RSK-P35-01 | Unreviewed standalone `task-merge` bypass risk | H | M | 🔴 Open | T35-04 (lightweight pre-merge guardrails: review-status prompt, `BLOCKED` halt, phase-PR gate), T35-10 (Stage 5 `task-review` → `C-17` → `task-merge`) | [V-RSK-P35-01](#validation-gate-v-rsk-p35-01) (`V35-04`, `V35-09`, `V35-12`) |
+| RSK-P35-02 | Missing Bash/PowerShell QA tools (`shellcheck`, `shfmt`, `bats`, `pwsh`, `PSScriptAnalyzer`, `Pester`) on developer hosts | M | H | 🔴 Open | T35-05 (`qa-bash` `run_checks.sh` graceful missing-tool reporting & `bootstrap_qa.sh`), T35-06 (`qa-powershell` graceful missing-tool reporting & `bootstrap_qa.sh`) | [V-RSK-P35-02](#validation-gate-v-rsk-p35-02) (`V35-05`, `V35-06`) |
+| RSK-P35-03 | `install.sh`/`install.ps1` URL regressions between `github.com` and GHE hosts | M | M | 🔴 Open | T35-09 (default `github.com`/`jflopez08/sdd-workflower-agent`, retain `GH_HOST`/`REPO`/`GH_TOKEN` overrides), T35-12 (`docs/INSTALL.md` sync), T35-13 (dry-run audit) | [V-RSK-P35-03](#validation-gate-v-rsk-p35-03) (`V35-08`, `V35-11`, `V35-12`) |
+| RSK-P35-04 | `allowedSubagents:` CI gate failing on intermediate edits | M | M | 🔴 Open | T35-10 (update `allowedSubagents:` to 17/17 before enabling CI check), T35-11 (promote Check 4 to `ci-validate-personas.sh`) | [V-RSK-P35-04](#validation-gate-v-rsk-p35-04) (`V35-09`, `V35-10`) |
+| RSK-P35-05 | `pwsh` unavailability on local Linux hosts | L | H | 🔴 Open | T35-11 (conditional `pwsh` check with `[WARN]` in `ci-test.sh`; unconditional check in `.github/workflows/skill-lint.yml`) | [V-RSK-P35-05](#validation-gate-v-rsk-p35-05) (`V35-10`, `V35-14`) |
+| RSK-P35-06 | Doc/count drift across 23 skills and 17 personas | M | M | 🔴 Open | T35-02 (`constitution.md` v1.20), T35-12 (scoped `AGENTS.md`, `docs/`, `README.md`, `spec-index.md`), T35-13 (full CI & grep audit) | [V-RSK-P35-06](#validation-gate-v-rsk-p35-06) (`V35-02`, `V35-11`, `V35-12`) |
 
 ---
 
@@ -1062,3 +1068,99 @@
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
 | `rules/sdd-rules.md` preserves all 91 existing IDs plus `C-20` and `D-24`–`D-26` (`95` rules matching `^- \([CSTD]-[0-9]{2}\) `, `0` trailing suffix IDs), `rules/AGENTS.md` matches, and `modes/sdd-workflower.yaml` retains critical inline rules | `V34-07`, `V34-08`, and `V34-10` pass | ✅ PASS (2026-12-24) | `V34-07` (`T34-08`, `31a8b6f`: `rules/sdd-rules.md` `95` prefix-formatted rules, `0` trailing suffix IDs; `rules/AGENTS.md` updated), `V34-08` (`T34-09`, `ea25601`: `modes/sdd-workflower.yaml` trimmed to critical inline rules only), and `V34-10` (`T34-11`, `1273b24`: rules format & CI audit exit `0`). |
+
+---
+
+### RSK-P35-01: Unreviewed standalone `task-merge` bypass risk
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Splitting `skills/task-merge/` into read-only `skills/task-review/` and merge-only `skills/task-merge/` creates a risk that a caller invokes `task-merge` directly without running `task-review` first, potentially merging unreviewed changes, a `BLOCKED` PR, or an incomplete phase branch PR.
+- **Mitigation:** `T35-04` embeds lightweight pre-merge guardrails in `skills/task-merge/SKILL.md` (prompt via `ask_followup_question` recommending `task-review` when unreviewed, halt on any `BLOCKED` verdict, and verify `tasks.md` checkboxes + `validation.md` pre-tag gates on phase-branch PRs), while keeping remote merges behind `C-17`/`C-19`. `T35-10` enforces Stage 5 `task-review` → Confirmation Gate 3 (`C-17`) → `task-merge` ordering in `modes/sdd-workflower.yaml` (`DEC-P35-01`).
+- **Residual risk:** Pending `T35-04`, `T35-10`, and `T35-13` verification.
+- **Introduced:** Phase 35
+
+#### Validation Gate V-RSK-P35-01
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `skills/task-merge/SKILL.md` references `task-review`, enforces pre-merge guardrails (unreviewed prompt, `BLOCKED` halt, phase-PR check), retains `C-17`/`C-19`, and `modes/sdd-workflower.yaml` wires Stage 5 `task-review` → `C-17` → `task-merge` | `V35-04`, `V35-09`, and `V35-12` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P35-02: Missing Bash/PowerShell QA tools (`shellcheck`, `shfmt`, `bats`, `pwsh`, `PSScriptAnalyzer`, `Pester`) on developer hosts
+
+- **Severity:** M | **Probability:** H | **Status:** 🔴 Open
+- **Description:** Developer machines and minimal CI containers frequently lack one or more of `shellcheck`, `shfmt`, `bats`, `pwsh`, `PSScriptAnalyzer`, or `Pester`, which could cause `qa-bash` / `qa-powershell` runner scripts to fail cryptically or silently report false passes.
+- **Mitigation:** `T35-05` and `T35-06` build `run_checks.sh` in both skills to explicitly detect missing tools, emit clean `[FAIL]`/`[WARN]` diagnostics with actionable install hints (never silent skips reported as pass), and provide `bootstrap_qa.sh --dry-run` (`DEC-P35-02`, `DEC-P35-03`).
+- **Residual risk:** Pending `T35-05` and `T35-06` implementation and smoke-test verification.
+- **Introduced:** Phase 35
+
+#### Validation Gate V-RSK-P35-02
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `skills/qa-bash/scripts/run_checks.sh` and `skills/qa-powershell/scripts/run_checks.sh` pass `bash -n`, handle missing tools cleanly with explicit status/hints, and both skills pass `scripts/validate-skill.sh` | `V35-05` and `V35-06` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P35-03: `install.sh`/`install.ps1` URL regressions between `github.com` and GHE hosts
+
+- **Severity:** M | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Switching default remote host/repo values from `github.ibm.com` / `jfls/sdd-workflower-agent` to `github.com` / `jflopez08/sdd-workflower-agent` across `install.sh`, `install.ps1`, `scripts/release.sh`, `docs/INSTALL.md`, and `README.md` risks breaking API/raw URL construction, leaving stale `jfls/` URLs, or regressing `GH_HOST`/`REPO`/`GH_TOKEN` overrides for GitHub Enterprise and private-fork users.
+- **Mitigation:** `T35-09` updates defaults cleanly while preserving `GH_HOST`, `REPO`, and `GH_TOKEN` overrides and describing `GH_TOKEN` as optional for public GitHub; `T35-12` aligns `docs/INSTALL.md` and `README.md`; `T35-13` verifies `bash install.sh --dry-run` and `./scripts/release.sh --dry-run 1.29.0` (`DEC-P35-04`).
+- **Residual risk:** Pending `T35-09`, `T35-12`, and `T35-13` verification.
+- **Introduced:** Phase 35
+
+#### Validation Gate V-RSK-P35-03
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `install.sh`, `install.ps1`, `scripts/release.sh`, `docs/INSTALL.md`, and `README.md` default to `github.com`/`jflopez08/sdd-workflower-agent`, contain zero `jfls/sdd-workflower-agent` defaults, retain `GH_HOST`/`REPO`/`GH_TOKEN` overrides, and pass dry-run checks | `V35-08`, `V35-11`, and `V35-12` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P35-04: `allowedSubagents:` CI gate failing on intermediate edits
+
+- **Severity:** M | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Promoting the `modes/sdd-workflower.yaml` `allowedSubagents:` + `customInstructions` 1:1 parity check into `scripts/ci-validate-personas.sh` causes CI to fail whenever a persona file is added, renamed, or removed without simultaneously updating `modes/sdd-workflower.yaml` in the same PR or commit sequence.
+- **Mitigation:** `T35-10` brings `modes/sdd-workflower.yaml` to exact 17/17 parity before `T35-11` enables Check 4 in `scripts/ci-validate-personas.sh` and expands `.github/workflows/agent-persona-lint.yml` `paths:` to include `modes/sdd-workflower.yaml` (`DEC-P35-05`).
+- **Residual risk:** Pending `T35-10` and `T35-11` completion and green CI verification.
+- **Introduced:** Phase 35
+
+#### Validation Gate V-RSK-P35-04
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `scripts/ci-validate-personas.sh` Check 4 verifies `allowedSubagents:` 17/17 parity and `customInstructions` coverage and exits 0; `.github/workflows/agent-persona-lint.yml` triggers on `modes/sdd-workflower.yaml` | `V35-09` and `V35-10` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P35-05: `pwsh` unavailability on local Linux hosts
+
+- **Severity:** L | **Probability:** H | **Status:** 🔴 Open
+- **Description:** Local Linux developer environments frequently do not have PowerShell (`pwsh`) installed, so making `install.ps1` AST syntax checking unconditionally mandatory in `scripts/ci-test.sh` would block local test runs.
+- **Mitigation:** `T35-11` gates the `install.ps1` AST check in `scripts/ci-test.sh` on `command -v pwsh` (logging an explicit `[WARN]` when absent locally) while adding an unconditional `pwsh` AST syntax check step in `.github/workflows/skill-lint.yml` (`DEC-P35-05`).
+- **Residual risk:** Pending `T35-11` implementation and GitHub Actions execution in `T35-16` (`V35-14`).
+- **Introduced:** Phase 35
+
+#### Validation Gate V-RSK-P35-05
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `scripts/ci-test.sh` runs `pwsh` AST check when available (or logs `[WARN]` when absent) and `.github/workflows/skill-lint.yml` runs the AST check unconditionally and passes in CI | `V35-10` and `V35-14` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P35-06: Doc/count drift across 23 skills and 17 personas
+
+- **Severity:** M | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Expanding from 20 skills / 15 personas to 23 skills / 17 personas requires updating `specs/constitution.md`, `modes/sdd-workflower.yaml`, four scoped `AGENTS.md` files, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `README.md`, and `specs/spec-index.md`; missing any surface leaves inconsistent counts or incomplete inventories.
+- **Mitigation:** `T35-02` amends `specs/constitution.md` (v1.20), `T35-10` updates `modes/sdd-workflower.yaml`, `T35-12` synchronizes all scoped `AGENTS.md` files, `docs/`, `README.md`, and `specs/spec-index.md`, and `T35-13` runs full CI plus grep verification across all updated surfaces (`DEC-P35-06`).
+- **Residual risk:** Pending `T35-02`, `T35-12`, and `T35-13` verification.
+- **Introduced:** Phase 35
+
+#### Validation Gate V-RSK-P35-06
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `specs/constitution.md` (v1.20), scoped `AGENTS.md` files, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `README.md`, and `specs/spec-index.md` consistently reflect 23 skills and 17 personas with zero missing entries | `V35-02`, `V35-11`, and `V35-12` pass | ⬜ PENDING | |
