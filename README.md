@@ -1,6 +1,6 @@
-# sdd-workflower agent for Bob
+# SDD Assistant agent for Bob
 
-The **sdd-workflower agent for Bob** is a coherent bundle of a custom mode, a self-contained skills collection, and independently invocable agent personas — delivering a complete spec-driven development (SDD) workflow from project initialization and phase management through task execution, quality assurance, and release automation.
+The **SDD Assistant agent for Bob** (`sdd-assistant-agent`) is a coherent bundle of a custom mode, a self-contained skills collection, and independently invocable agent personas — delivering a complete spec-driven development (SDD) workflow from project initialization and phase management through task execution, quality assurance, and release automation.
 
 ## Quick Reference
 
@@ -10,22 +10,29 @@ The **sdd-workflower agent for Bob** is a coherent bundle of a custom mode, a se
 | **Status** | Stable |
 | **Skills** | 23 |
 | **Agent Personas** | 17 |
+| **License** | Apache License 2.0 |
 
 ## Installation Quick Start
 
-Install the latest bundle from public GitHub ([`github.com/jflopez08/sdd-workflower-agent`](https://github.com/jflopez08/sdd-workflower-agent)) — `GH_TOKEN` is optional for public GitHub (required only for private repos, GHE, or avoiding API rate limits):
+Install the latest bundle from public GitHub ([`github.com/jflopez08/sdd-assistant-agent`](https://github.com/jflopez08/sdd-assistant-agent)) — `GH_TOKEN` is optional for public GitHub (required only for private repos, GHE, or avoiding API rate limits):
 
 ```bash
-# macOS / Linux
-curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-workflower-agent/main/install.sh | bash
+# macOS / Linux (global install into ~/.bob/)
+curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/install.sh | bash
+
+# macOS / Linux (workspace-scoped install into <project>/.bob/)
+bash install.sh --workspace /path/to/my-project
 ```
 
 ```powershell
-# Windows (PowerShell)
-irm https://raw.githubusercontent.com/jflopez08/sdd-workflower-agent/main/install.ps1 | iex
+# Windows (PowerShell — global install into $HOME\.bob\)
+irm https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/install.ps1 | iex
+
+# Windows (PowerShell — workspace-scoped install into <project>\.bob\)
+.\install.ps1 -Workspace C:\path\to\my-project
 ```
 
-See [`docs/INSTALL.md`](docs/INSTALL.md) for local clones, `--version`/`-Version`, `--clean`/`-Clean`, custom install directories, and `GH_HOST` / `REPO` / `GH_TOKEN` overrides for GitHub Enterprise or private forks.
+Workspace-scoped installation populates `<workspace>/.bob/{skills,agents,rules-sdd-assistant,custom_modes.yaml}` (mode-scoped rules; `custom_modes.yaml` directly under `.bob/`). See [`docs/INSTALL.md`](docs/INSTALL.md) for local clones, `--version`/`-Version`, `--clean`/`-Clean` v1.30.0 migration, workspace trust, `.gitignore` hygiene, custom install directories, and `GH_HOST` / `REPO` / `GH_TOKEN` overrides.
 
 ## Skill Inventory
 
@@ -65,7 +72,7 @@ See [`docs/INSTALL.md`](docs/INSTALL.md) for local clones, `--version`/`-Version
 | Skill | Trigger | Purpose |
 |-------|---------|---------|
 | [`git-workflows`](skills/git-workflows/SKILL.md) | "commit and open a PR", "/quick-commit", "create branch", "worktree", "rebase" | Unified Git operations: tracked task/phase commits & PRs (`--no-pr`, `--base`), ad-hoc `/quick-commit` pushes, branching, base sync, `git worktree`, and conflict resolution (absorbs former `task-commit` & `quick-commit`) |
-| [`github-cli`](skills/github-cli/SKILL.md) | "list GitHub issues", "create a PR", "trigger workflow" | GitHub CLI (`gh`) reference for repositories, PRs, issues, Actions, and releases |
+| [`gh-cli-workflows`](skills/gh-cli-workflows/SKILL.md) | "create a PR with gh", "triage GitHub issues", "inspect Actions run", "draft a GitHub release" | Structured 4-workflow GitHub CLI (`gh`) skill for PRs & reviews, issues & triage, Actions/CI inspection, and releases/`gh api` automation (with `templates/`, `scripts/` + offline tests, `evals/`, `eval-viewer/`, and `references/releases.md`) |
 
 ### Complementary — Language QA
 
@@ -86,18 +93,19 @@ See [`docs/INSTALL.md`](docs/INSTALL.md) for local clones, `--version`/`-Version
 
 ## Custom Mode
 
-The bundle includes a custom Bob mode (`modes/sdd-workflower.yaml`) that activates SDD orchestration behaviours:
+The bundle includes a custom Bob mode (`modes/sdd-assistant.yaml`) that activates SDD orchestration behaviours:
 
 | Mode | File | Purpose |
 |------|------|---------|
-| **`sdd-workflower`** | [`modes/sdd-workflower.yaml`](modes/sdd-workflower.yaml) | Expert SDD orchestrator covering the entire lifecycle: specification setup, task execution pipelines, QA validation, phase rotation, and release automation — declaring all 17 active personas via IBM Bob `allowedSubagents:`, enforcing mandatory per-workflow subagent delegation (`C-20`), and loading all 95 prefix-formatted normative rules from `rules/sdd-rules.md` (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`) with mandatory confirmation gates. |
+| **`sdd-assistant`** | [`modes/sdd-assistant.yaml`](modes/sdd-assistant.yaml) | Expert SDD orchestrator covering the entire lifecycle: specification setup, task execution pipelines, QA validation, phase rotation, and release automation — declaring all 17 active personas via IBM Bob `allowedSubagents:`, enforcing mandatory per-workflow subagent delegation (`C-20`), and loading all 95 prefix-formatted normative rules workspace-first from `.bob/rules-sdd-assistant/sdd-rules.md` (with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`). |
 
 The installer automatically merges this mode entry into `~/.bob/settings/custom_modes.yaml`
-(macOS/Linux) or `$HOME\.bob\settings\custom_modes.yaml` (Windows). See [`docs/INSTALL.md`](docs/INSTALL.md) for details.
+(macOS/Linux), `$HOME\.bob\settings\custom_modes.yaml` (Windows), or
+`<workspace>/.bob/custom_modes.yaml` (with `--workspace` / `-Workspace`). See [`docs/INSTALL.md`](docs/INSTALL.md) for details.
 
 ## Agent Personas
 
-The bundle includes **17** independently invocable custom agent personas (`agent_personas/`) — declarative Markdown persona specs registered in `modes/sdd-workflower.yaml` (`allowedSubagents:`), assigned across SDD workflows, and invocable via `@agent:<name>` or `spawn_subagent` (validated by `scripts/ci-validate-personas.sh` and `.github/workflows/agent-persona-lint.yml`):
+The bundle includes **17** independently invocable custom agent personas (`agent_personas/`) — declarative Markdown persona specs registered in `modes/sdd-assistant.yaml` (`allowedSubagents:`), resolved workspace-first from `.bob/agents/` with global fallback `~/.bob/agents/`, assigned across SDD workflows, and invocable via `@agent:<name>` or `spawn_subagent` (validated by `scripts/ci-validate-personas.sh` and `.github/workflows/agent-persona-lint.yml`):
 
 | Persona | Purpose |
 |---------|---------|
@@ -121,17 +129,18 @@ The bundle includes **17** independently invocable custom agent personas (`agent
 
 ## Project Layout Conventions
 
-The sdd-workflower agent enforces a canonical project layout. See `specs/` for full documentation.
+The SDD Assistant agent enforces a canonical project layout. See `specs/` for full documentation.
 
 ```text
 .
 ├── README.md                # Project overview (this file pattern)
-├── CONTRIBUTING.md          # Version policy and release checklist
-├── VERSION                  # Single source of truth (e.g. "1.0.0")
+├── CONTRIBUTING.md          # Version policy, licensing, and release checklist
+├── LICENSE                  # Apache License 2.0 full text
+├── VERSION                  # Single source of truth (e.g. "1.29.0")
 ├── CHANGELOG.md             # Keep a Changelog format
 ├── modes/                   # Custom Bob mode definitions
-│   └── sdd-workflower.yaml  # SDD Workflower orchestrator mode (allowedSubagents + mandatory delegation)
-├── rules/                   # Consolidated rule file (installed to ~/.bob/rules-sdd-workflower/)
+│   └── sdd-assistant.yaml   # SDD Assistant orchestrator mode (allowedSubagents + workspace-first resolution)
+├── rules/                   # Consolidated rule file (installed to rules-sdd-assistant/)
 │   └── sdd-rules.md         # 95 prefix-formatted rules (C-00..C-20, S-01..S-33, T-01..T-15, D-01..D-26)
 ├── specs/                   # SDD specification documents
 │   ├── constitution.md      # living repo-wide policy
@@ -165,7 +174,7 @@ The sdd-workflower agent enforces a canonical project layout. See `specs/` for f
 │   ├── release-prepare/
 │   ├── release-publish/
 │   ├── git-workflows/
-│   ├── github-cli/
+│   ├── gh-cli-workflows/
 │   ├── qa-bash/
 │   ├── qa-go/
 │   ├── qa-powershell/
@@ -231,6 +240,12 @@ are validated by `scripts/validate-skill.sh` (Checks 1–10).
 All skills in this workspace carry a `metadata.version` field. The initial version is `"1.0"`.
 When a new git tag is created, `release-prepare` updates all skill metadata versions to match
 the new MAJOR.MINOR before tagging. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the release checklist.
+
+## License
+
+This repository is licensed under the **Apache License, Version 2.0** — see [`LICENSE`](LICENSE) for the full text.
+
+`skills/skill-creator/LICENSE.txt` is retained alongside root `LICENSE` for standalone packaging under Apache License 2.0 §4(a).
 
 ## Support
 

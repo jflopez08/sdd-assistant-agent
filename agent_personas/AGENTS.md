@@ -1,4 +1,4 @@
-# sdd-workflower — Agent Personas Directory
+# sdd-assistant — Agent Personas Directory
 
 This file describes the `agent_personas/` directory to agents working on persona development
 or maintenance. Read this before creating or modifying any persona file here.
@@ -6,8 +6,9 @@ or maintenance. Read this before creating or modifying any persona file here.
 ## Directory Purpose
 
 `agent_personas/` is the canonical location for **declarative custom-agent persona Markdown
-files** (`.md` with YAML frontmatter) declared in `modes/sdd-workflower.yaml`
-(`allowedSubagents:`) and invoked via `@agent:<name>` or `spawn_subagent` from custom modes.
+files** (`.md` with YAML frontmatter) declared in `modes/sdd-assistant.yaml`
+(`allowedSubagents:`), resolved workspace-first from `.bob/agents/` with global fallback
+`~/.bob/agents/`, and invoked via `@agent:<name>` or `spawn_subagent` from custom modes.
 Each file describes one subagent's identity, tool groups, behaviour constraints, and output
 constraints using the official IBM Bob custom-agent schema.
 
@@ -105,9 +106,9 @@ Procedure:
   `skill` in their frontmatter `groups:` block list.
 - Each persona must end with **`## Output Constraints`** as its final section heading
   (`DEC-P30-01`) specifying the exact output contract / JSON schema the parent caller parses.
-- **`modes/sdd-workflower.yaml` `allowedSubagents:` parity (`DEC-P34-05`):** Every active
+- **`modes/sdd-assistant.yaml` `allowedSubagents:` parity (`DEC-P34-05`):** Every active
   persona file in `agent_personas/` (minus `AGENTS.md`) must appear 1:1 in the flat multi-line
-  `allowedSubagents:` YAML block-list of `modes/sdd-workflower.yaml` and be explicitly wired
+  `allowedSubagents:` YAML block-list of `modes/sdd-assistant.yaml` and be explicitly wired
   into its owning workflow stage(s) in `customInstructions`.
 - Never reference skills or personas by absolute path; use `spawn_subagent` description
   conventions (`Act as the <agent_persona_name> agent persona.`) only.
@@ -115,5 +116,5 @@ Procedure:
 
 ## AGENTS.md Update Policy
 
-When a persona file is added, removed, or renamed, update this file and `modes/sdd-workflower.yaml`
+When a persona file is added, removed, or renamed, update this file and `modes/sdd-assistant.yaml`
 (`allowedSubagents:` and workflow assignments) in the **same PR** as the structural change.

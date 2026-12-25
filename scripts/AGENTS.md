@@ -1,4 +1,4 @@
-# sdd-workflower — Scripts Directory
+# sdd-assistant — Scripts Directory
 
 This file describes the `scripts/` directory to agents executing, modifying, or authoring
 automation scripts. Read this before running or editing any script here.
@@ -14,7 +14,7 @@ skill/persona verification. No skill bodies or SDD specification files live here
 
 | Script | Purpose |
 |--------|---------|
-| `release.sh` | End-to-end release automation (version bump → sync → tag → push; supports `--dry-run`, defaults to `GH_HOST=github.com`) |
+| `release.sh` | End-to-end release automation (version bump → sync → tag → push; supports `--dry-run` with `run_sync --dry-run` propagation when `DRY_RUN=true`, defaults to `GH_HOST=github.com`) |
 | `sync-skill-versions.sh` | Propagates `VERSION` file value into all SKILL.md `metadata.version` fields |
 | `ci-release.sh` | CI-side release validation (runs in GitHub Actions) |
 | `cleanup.sh` | Post-release cleanup (removes ephemeral `release-notes/RELEASE_NOTES.md`) |
@@ -24,9 +24,9 @@ skill/persona verification. No skill bodies or SDD specification files live here
 | Script | Purpose |
 |--------|---------|
 | `ci-validate.sh` | Full CI validation suite — runs all checks |
-| `ci-validate-personas.sh` | Validates all `agent_personas/*.md` files (Check 1: validator parity, Check 2: Bob schema, Check 3: `use_skill(` ↔ `skill` group consistency, Check 4: `modes/sdd-workflower.yaml` `allowedSubagents:` parity & `customInstructions` wiring) |
+| `ci-validate-personas.sh` | Validates all `agent_personas/*.md` files (Check 1: validator parity, Check 2: Bob schema, Check 3: `use_skill(` ↔ `skill` group consistency, Check 4: `modes/sdd-assistant.yaml` `allowedSubagents:` parity & `customInstructions` wiring) |
 | `ci-lint.sh` | Validates `SKILL.md` metadata/YAML (Pass 1), skill structure/subagent-free checks via `validate-skill.sh` (Pass 2), Phase 32+ `specs/phases/phase-<NN>/{plan,tasks}.md` ≤ 1,000-line cap (Pass 3; `phase-01`..`phase-31` exempt), and `rules/sdd-rules.md` prefix format / ≥ 95 rules / zero trailing suffixes / zero stray `rules/[0-9][0-9]-*.md` files (Pass 4) |
-| `ci-test.sh` | Test runner — modes: `validate`, `personas` (runs `ci-validate-personas.sh` + `test_validate_agent.py`), `syntax` (`bash -n` on `scripts/*.sh` and `install.sh`, plus conditional `pwsh` AST check on `install.ps1` — always enforced in `.github/workflows/skill-lint.yml`), `all` |
+| `ci-test.sh` | Test runner — modes: `validate` (`ci-validate.sh` + `skills/gh-cli-workflows/scripts/test_gh_scripts.sh` offline unit tests), `personas` (`ci-validate-personas.sh` + `test_validate_agent.py`), `syntax` (`bash -n` on `scripts/*.sh`, `skills/gh-cli-workflows/scripts/*.sh`, and `install.sh`, plus conditional `pwsh` AST check on `install.ps1` — always enforced in `.github/workflows/skill-lint.yml`), `all` |
 | `validate-skill.sh` | Validates a single skill directory (Checks 1–10: frontmatter, `≤ 500` lines, `README.md`/`references/`, Phase 31 subagent-free contract, `## ⚠️ Mandatory Rules` + `ask_followup_question`, and `## Contents` TOCs in `references/*.md`) |
 | `validate-changelog.sh` | Validates `CHANGELOG.md` format (Keep a Changelog) |
 | `validate_agent.py` | Validates an agent persona `.md` file against the official IBM Bob custom-agent schema (7 optional fields, 10 valid `groups`, multi-line block lists, no `tools:`/`model:`/`browser`, no reserved names `explore`/`general`, `## Output Constraints`); kept in exact parity with `skills/subagent-creator/scripts/validate_agent.py` |

@@ -4870,7 +4870,7 @@ Unify the entire repository under a single canonical **Apache License, Version 2
 
 - [x] Decision recorded in specs/decisions.md (T36-01)
 - [x] Root `LICENSE` created, `skills/subagent-creator/LICENSE.txt` deleted, and `skills/skill-creator/LICENSE.txt` retained (T36-02)
-- [ ] `specs/constitution.md` §9.3 and root `AGENTS.md` / `README.md` updated to reference root `LICENSE` (T36-03, T36-11)
+- [x] `specs/constitution.md` §9.3 and root `AGENTS.md` / `README.md` updated to reference root `LICENSE` (T36-03, T36-11)
 - [ ] License file audit confirms exactly `./LICENSE` and `./skills/skill-creator/LICENSE.txt` (T36-12)
 
 ---
@@ -5023,7 +5023,7 @@ Publish Phase 36 as **`MINOR` release `v1.30.0` (`1.29.0` → `1.30.0`)** with c
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T36-01)
-- [ ] Living specs, docs, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files synchronized (T36-11)
+- [x] Living specs, docs, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files synchronized (T36-11)
 - [ ] Full CI suite, workspace install & `--clean` tests, `release.sh --dry-run`, rename/license/line-count/frozen-history audits pass (T36-12)
 - [ ] Pre-tag gates `V36-01`–`V36-12` recorded `✅ PASS` and `RSK-P36-01`–`RSK-P36-06` transitioned to `🟢 Mitigated` (T36-13)
 - [ ] `VERSION` bumped to `1.30.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated (T36-14)

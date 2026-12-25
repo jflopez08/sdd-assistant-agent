@@ -1,21 +1,22 @@
-# Installing the sdd-workflower agent for Bob
+# Installing the SDD Assistant agent for Bob
 
-This guide covers installing the **sdd-workflower agent for Bob** — a coherent bundle of a custom
-mode, skills, agent personas, and rule files for subagents — into your local Bob environment.
-For usage after installation see the [README](../README.md).
+This guide covers installing the **SDD Assistant agent for Bob** (`sdd-assistant-agent`) — a
+coherent bundle of a custom mode, skills, agent personas, and rule files for subagents — into
+your global Bob environment or into a specific project workspace. For usage after installation
+see the [README](../README.md).
 
 ---
 
 ## Overview
 
-The `sdd-workflower-agent` repository is the **sdd-workflower agent for Bob**: a bundle of a
-custom mode, skills, and agent personas that deliver a complete spec-driven development (SDD)
-workflow. The install scripts:
+The `sdd-assistant-agent` repository is the **SDD Assistant agent for Bob**: a bundle of a
+custom mode (`sdd-assistant`), 23 skills, 17 agent personas, and 1 consolidated rule file that
+deliver a complete spec-driven development (SDD) workflow. The install scripts:
 
-- Copy each `skills/<name>` subdirectory (dynamically discovered) into `~/.bob/skills/`
-- Copy agent persona files from `agent_personas/` into `~/.bob/agents/`
-- Copy rule files from `rules/` into `~/.bob/rules-sdd-workflower/`
-- Merge the `sdd-workflower` custom mode into `~/.bob/settings/custom_modes.yaml`
+- Copy each `skills/<name>` subdirectory (dynamically discovered) into `~/.bob/skills/` (or `<workspace>/.bob/skills/`)
+- Copy agent persona files from `agent_personas/` into `~/.bob/agents/` (or `<workspace>/.bob/agents/`)
+- Copy rule files from `rules/` into `~/.bob/rules-sdd-assistant/` (or `<workspace>/.bob/rules-sdd-assistant/`)
+- Merge the `sdd-assistant` custom mode into `~/.bob/settings/custom_modes.yaml` (or `<workspace>/.bob/custom_modes.yaml` directly under `.bob/`, with no `settings/` subdirectory)
 
 No compiled binaries are installed — the installer copies `SKILL.md` files and supporting
 content that Bob reads directly.
@@ -27,7 +28,7 @@ content that Bob reads directly.
 - **Bob AI** must be installed and configured on your machine.
 - **Internet access** to reach `github.com` (or your GitHub Enterprise host when overriding `GH_HOST`).
 - **`git`** in your PATH (recommended; the installer falls back to `curl` if git is absent).
-- **`GH_TOKEN`** — **optional** for public GitHub (`github.com/jflopez08/sdd-workflower-agent`).
+- **`GH_TOKEN`** — **optional** for public GitHub (`github.com/jflopez08/sdd-assistant-agent`).
   Set `GH_TOKEN` only when installing from a private repository, a GitHub Enterprise instance,
   or to avoid unauthenticated GitHub API rate limits (for example with `--version` / `-Version`).
 
@@ -38,7 +39,7 @@ content that Bob reads directly.
 
 > **Classic PAT:** Select `public_repo` (public repos) or `repo` (private repositories / GHE).
 >
-> **Fine-grained PAT:** Grant **Contents → Read** on the target repository (`jflopez08/sdd-workflower-agent`
+> **Fine-grained PAT:** Grant **Contents → Read** on the target repository (`jflopez08/sdd-assistant-agent`
 > or your private fork). No other permissions are needed.
 
 ---
@@ -50,22 +51,22 @@ content that Bob reads directly.
 **Option A — install from local clone (no token needed for public GitHub):**
 
 ```bash
-git clone https://github.com/jflopez08/sdd-workflower-agent.git
-cd sdd-workflower-agent
+git clone https://github.com/jflopez08/sdd-assistant-agent.git
+cd sdd-assistant-agent
 bash install.sh
 ```
 
 **Option B — pipe from raw URL (no token needed for public GitHub):**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-workflower-agent/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/install.sh | bash
 ```
 
 **Private fork or GitHub Enterprise (set `GH_TOKEN`, `GH_HOST`, and/or `REPO`):**
 
 ```bash
 export GH_HOST="github.enterprise.example.com"
-export REPO="<org>/sdd-workflower-agent"
+export REPO="<org>/sdd-assistant-agent"
 export GH_TOKEN="$(op read 'op://Tools/GHE-PAT/credential')"
 curl -fsSL -H "Authorization: token $GH_TOKEN" \
   "https://raw.${GH_HOST}/${REPO}/main/install.sh" | bash
@@ -79,40 +80,40 @@ curl -fsSL -H "Authorization: token $GH_TOKEN" \
 > **Tip:** You can also use `op run` to inject secrets automatically:
 > ```bash
 > op run --env-file=.env -- bash -c 'curl -fsSL -H "Authorization: token $GH_TOKEN" \
->   "https://raw.${GH_HOST:-github.com}/${REPO:-jflopez08/sdd-workflower-agent}/main/install.sh" | bash'
+>   "https://raw.${GH_HOST:-github.com}/${REPO:-jflopez08/sdd-assistant-agent}/main/install.sh" | bash'
 > ```
 > where `.env` contains `GH_TOKEN=op://Tools/GHE-PAT/credential`.
 
-This installs the latest published release into the default directories:
+This installs the latest published release into the default global directories:
 
-| Type   | Default path                       |
-|--------|------------------------------------|
-| Skills | `~/.bob/skills/`                   |
-| Agents | `~/.bob/agents/`                   |
-| Rules  | `~/.bob/rules-sdd-workflower/`     |
-| Mode   | `~/.bob/settings/custom_modes.yaml`|
+| Type   | Global default path                 |
+|--------|-------------------------------------|
+| Skills | `~/.bob/skills/`                    |
+| Agents | `~/.bob/agents/`                    |
+| Rules  | `~/.bob/rules-sdd-assistant/`       |
+| Mode   | `~/.bob/settings/custom_modes.yaml` |
 
 ### Windows (PowerShell)
 
 **Option A — install from local clone (no token needed for public GitHub):**
 
 ```powershell
-git clone https://github.com/jflopez08/sdd-workflower-agent.git
-cd sdd-workflower-agent
+git clone https://github.com/jflopez08/sdd-assistant-agent.git
+cd sdd-assistant-agent
 .\install.ps1
 ```
 
 **Option B — pipe from raw URL (no token needed for public GitHub):**
 
 ```powershell
-irm https://raw.githubusercontent.com/jflopez08/sdd-workflower-agent/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/install.ps1 | iex
 ```
 
 **Private fork or GitHub Enterprise (set `$env:GH_TOKEN`, `$env:GH_HOST`, and/or `$env:REPO`):**
 
 ```powershell
 $env:GH_HOST  = "github.enterprise.example.com"
-$env:REPO     = "<org>/sdd-workflower-agent"
+$env:REPO     = "<org>/sdd-assistant-agent"
 $env:GH_TOKEN = op read "op://Tools/GHE-PAT/credential"
 $headers = @{ Authorization = "token $env:GH_TOKEN" }
 irm -Headers $headers "https://raw.$($env:GH_HOST)/$($env:REPO)/main/install.ps1" | iex
@@ -121,12 +122,66 @@ Remove-Item Env:GH_TOKEN
 
 This installs into:
 
-| Type   | Default path                              |
-|--------|-------------------------------------------|
-| Skills | `$HOME\.bob\skills\`                      |
-| Agents | `$HOME\.bob\agents\`                      |
-| Rules  | `$HOME\.bob\rules-sdd-workflower\`        |
-| Mode   | `$HOME\.bob\settings\custom_modes.yaml`   |
+| Type   | Global default path                     |
+|--------|-----------------------------------------|
+| Skills | `$HOME\.bob\skills\`                    |
+| Agents | `$HOME\.bob\agents\`                    |
+| Rules  | `$HOME\.bob\rules-sdd-assistant\`       |
+| Mode   | `$HOME\.bob\settings\custom_modes.yaml` |
+
+---
+
+## Workspace-Scoped Installation
+
+Use `--workspace <path>` (or `-w <path>`) in `install.sh` or `-Workspace <path>` in
+`install.ps1` to install SDD Assistant into a single project instead of your global `~/.bob/`
+directory.
+
+### macOS / Linux
+
+```bash
+bash install.sh --workspace /path/to/my-project
+# or short form:
+bash install.sh -w /path/to/my-project
+```
+
+### Windows (PowerShell)
+
+```powershell
+.\install.ps1 -Workspace C:\path\to\my-project
+```
+
+### Workspace Directory Layout
+
+The target directory must already exist. Unless overridden by explicit `SKILLS_DIR`,
+`AGENTS_DIR`, `RULES_DIR`, or `MODES_DIR` environment variables, assets are installed to:
+
+| Type   | Workspace path                                   | Notes |
+|--------|--------------------------------------------------|-------|
+| Skills | `<workspace>/.bob/skills/`                       | 23 self-contained skill directories |
+| Agents | `<workspace>/.bob/agents/`                       | 17 custom-agent persona `.md` files |
+| Rules  | `<workspace>/.bob/rules-sdd-assistant/`          | Mode-scoped rule directory (avoids workspace-wide `.bob/rules/` leakage) |
+| Mode   | `<workspace>/.bob/custom_modes.yaml`             | Directly under `.bob/` (no `settings/` subdir) |
+
+### Workspace-First Resolution
+
+The `sdd-assistant` custom mode (`modes/sdd-assistant.yaml`) resolves rules and agent personas
+**workspace-first with global fallback**:
+
+- **Rules:** reads `<workspace>/.bob/rules-sdd-assistant/sdd-rules.md` if present; otherwise
+  falls back to `~/.bob/rules-sdd-assistant/sdd-rules.md`.
+- **Agents:** resolves personas from `<workspace>/.bob/agents/` if present; otherwise falls
+  back to `~/.bob/agents/`.
+
+### Workspace Trust & `.gitignore` / Backup Hygiene
+
+- **Bob workspace trust:** Bob may prompt you to trust a workspace before loading
+  `<workspace>/.bob/custom_modes.yaml`, skills, agents, or rules. Confirm trust only for
+  repositories you own or have reviewed.
+- **Backup files & Git hygiene:** Updating an existing `custom_modes.yaml` creates a
+  timestamped backup at `<workspace>/.bob/custom_modes.yaml.bak.<timestamp>`. Add
+  `.bob/custom_modes.yaml.bak.*` to your project's `.gitignore` (or remove backups after
+  verifying the upgrade) to avoid committing ephemeral backup files.
 
 ---
 
@@ -136,9 +191,10 @@ Both `install.sh` and `install.ps1` support the following flags:
 
 | Flag (bash) | Flag (PowerShell) | Description |
 |---|---|---|
-| `--version <tag>` | `-Version <tag>` | Download and install a specific release tag (e.g. `v1.22.2`). Without this flag the installer uses the local working tree. |
+| `--version <tag>` | `-Version <tag>` | Download and install a specific release tag (e.g. `v1.30.0`). Without this flag the installer uses the local working tree. |
+| `--workspace <path>`, `-w <path>` | `-Workspace <path>` | Install into a workspace-scoped `<path>/.bob/` layout (`skills/`, `agents/`, `rules-sdd-assistant/`, `custom_modes.yaml`). Explicit `SKILLS_DIR`/`AGENTS_DIR`/`RULES_DIR`/`MODES_DIR` env overrides take precedence. |
 | `--dry-run` | `-DryRun` | Print all intended actions without modifying any destination files. Exit 0. |
-| `--clean` | `-Clean` | Remove stale unordered rule filenames (`critical.md`, etc.), the 4 numbered rule files retired in v1.27.0 (`01-critical.md`–`04-documentation.md`), retired skill directories (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate` from v1.26.0; `quick-commit`, `task-commit` from v1.27.0), and retired agent personas (`quick-commit-agent.md` from v1.27.0; `sdd-status-analyzer.md`, `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and `release-preflight-test-suite.md` from v1.28.0); warn about other orphaned skill directories not present in the current release. |
+| `--clean` | `-Clean` | Remove stale unordered rule filenames (`critical.md`, etc.), retired numbered rule files (v1.27.0: `01-critical.md`–`04-documentation.md`), retired skill directories (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate` from v1.26.0; `quick-commit`, `task-commit` from v1.27.0; `github-cli` from v1.30.0), retired agent personas (`quick-commit-agent.md` from v1.27.0; `sdd-status-analyzer.md`, `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and `release-preflight-test-suite.md` from v1.28.0), legacy sibling `rules-sdd-workflower/`, and legacy `slug: sdd-workflower` entry in `custom_modes.yaml`; warn about other orphaned skill directories not present in the current release. |
 | `--help` | `-Help` | Print usage text and exit 0. |
 
 ---
@@ -153,34 +209,37 @@ without modifying any destination files.
 
 ```bash
 # Public GitHub (GH_TOKEN is optional — export it only to avoid rate limits or for private repos/GHE)
-bash install.sh --version v1.22.2
+bash install.sh --version v1.30.0
 ```
 
 Or when downloading from raw URL:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-workflower-agent/main/install.sh -o install.sh
-bash install.sh --version v1.22.2
+curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/install.sh -o install.sh
+bash install.sh --version v1.30.0
 ```
 
 ### Windows (PowerShell)
 
 ```powershell
 # Public GitHub ($env:GH_TOKEN is optional — set it only to avoid rate limits or for private repos/GHE)
-.\install.ps1 -Version v1.22.2
+.\install.ps1 -Version v1.30.0
 ```
 
 ---
 
 ## Mode Installation
 
-The installer automatically merges the `sdd-workflower` custom mode into
-`~/.bob/settings/custom_modes.yaml` (macOS/Linux) or
-`$HOME\.bob\settings\custom_modes.yaml` (Windows).
+The installer automatically merges the `sdd-assistant` custom mode into:
+
+- **Global install:** `~/.bob/settings/custom_modes.yaml` (macOS/Linux) or
+  `$HOME\.bob\settings\custom_modes.yaml` (Windows).
+- **Workspace install (`--workspace` / `-Workspace`):** `<workspace>/.bob/custom_modes.yaml`
+  (directly under `.bob/`, with no `settings/` subdirectory).
 
 **Behavior:**
 
-- If a `sdd-workflower` entry already exists in `custom_modes.yaml`, it is replaced.
+- If a `sdd-assistant` entry already exists in `custom_modes.yaml`, it is replaced.
 - If no entry exists, the mode is appended.
 - A timestamped backup is created before any modification:
   `custom_modes.yaml.bak.<timestamp>`
@@ -201,22 +260,24 @@ means the mode step works out of the box on:
 
 No packages are installed into your system or user site-packages.
 
-> **Manual merge:** If `python3` is unavailable, copy the `sdd-workflower` entry from
-> `modes/sdd-workflower.yaml` and add it to the `customModes` list in
-> `~/.bob/settings/custom_modes.yaml`.
+> **Manual merge:** If `python3` is unavailable, copy the `sdd-assistant` entry from
+> `modes/sdd-assistant.yaml` and add it to the `customModes` list in
+> `~/.bob/settings/custom_modes.yaml` (or `<workspace>/.bob/custom_modes.yaml`).
 
 ---
 
 ## Override Install Directories
 
-By default the installer uses `~/.bob/skills/`, `~/.bob/agents/`, and `~/.bob/rules-sdd-workflower/`. You can override any of them:
+By default the global installer uses `~/.bob/skills/`, `~/.bob/agents/`,
+`~/.bob/rules-sdd-assistant/`, and `~/.bob/settings/`. You can override any of them (explicit
+env overrides also take precedence over `--workspace` / `-Workspace` derived paths):
 
 ### macOS / Linux
 
 ```bash
 SKILLS_DIR=/custom/path/skills \
 AGENTS_DIR=/custom/path/agents \
-RULES_DIR=/custom/path/rules-sdd-workflower \
+RULES_DIR=/custom/path/rules-sdd-assistant \
 MODES_DIR=/custom/path/settings \
 bash install.sh
 ```
@@ -226,8 +287,9 @@ bash install.sh
 ```powershell
 $env:SKILLS_DIR = "C:\custom\path\skills"
 $env:AGENTS_DIR = "C:\custom\path\agents"
-$env:RULES_DIR  = "C:\custom\path\rules-sdd-workflower"
-irm https://raw.githubusercontent.com/jflopez08/sdd-workflower-agent/main/install.ps1 | iex
+$env:RULES_DIR  = "C:\custom\path\rules-sdd-assistant"
+$env:MODES_DIR  = "C:\custom\path\settings"
+irm https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/install.ps1 | iex
 ```
 
 ---
@@ -237,15 +299,15 @@ irm https://raw.githubusercontent.com/jflopez08/sdd-workflower-agent/main/instal
 The recommended approach is to clone the repository and run the script locally:
 
 ```bash
-git clone --depth 1 https://github.com/jflopez08/sdd-workflower-agent.git
-cd sdd-workflower-agent
+git clone --depth 1 https://github.com/jflopez08/sdd-assistant-agent.git
+cd sdd-assistant-agent
 bash install.sh
 ```
 
 Or download the script, review it, then run it:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-workflower-agent/main/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/install.sh -o install.sh
 less install.sh
 bash install.sh
 ```
@@ -254,15 +316,15 @@ bash install.sh
 
 ## What Gets Installed
 
-### Skills (`~/.bob/skills/`)
+### Skills (`~/.bob/skills/` or `<workspace>/.bob/skills/`)
 
 Each of the **23 skills** corresponds to a subdirectory under `skills/` in the repository
 (e.g. `skills/task-implement/SKILL.md`).
 
 | Skill                  | Description                                                              |
 |------------------------|--------------------------------------------------------------------------|
+| `gh-cli-workflows`     | GitHub CLI (`gh`) workflows for PRs & reviews, issues & triage, Actions/CI, and releases/`gh api` automation (with `templates/`, `scripts/`, `evals/`, `eval-viewer/`, and `references/releases.md`) |
 | `git-workflows`        | Unified Git operations: tracked task/phase commits & PRs (`--no-pr`, `--base`), `/quick-commit` ad-hoc pushes, branching, base sync, `git worktree`, and conflict resolution |
-| `github-cli`           | GitHub CLI (`gh`) reference for repositories, PRs, issues, Actions, and releases |
 | `qa-bash`              | Bash/POSIX shell QA: `bash -n`, `shellcheck`, `shfmt`, `bats-core`, strict mode, and portability |
 | `qa-go`                | Go code quality: `go test`, `go vet`, `golangci-lint`, and `gofmt`      |
 | `qa-powershell`        | PowerShell QA: AST syntax parsing, `PSScriptAnalyzer`, `Pester` v5, strict mode, and `pwsh`/5.1 compatibility |
@@ -285,19 +347,23 @@ Each of the **23 skills** corresponds to a subdirectory under `skills/` in the r
 | `task-review`          | Strictly read-only 5-dimension PR/diff review and phase-PR completion gate audit; hands off to `task-merge` |
 | `task-verify`          | Verify and test that a completed task is working correctly                |
 
-### Agents (`~/.bob/agents/`)
+### Agents (`~/.bob/agents/` or `<workspace>/.bob/agents/`)
 
 All **17** custom-agent persona Markdown (`.md`) files in the repository's `agent_personas/`
-directory are copied to `~/.bob/agents/` (including `qa-runner-bash.md` and `qa-runner-powershell.md`).
-They are registered in `modes/sdd-workflower.yaml` under `allowedSubagents:` for mandatory
-per-workflow delegation (`C-20`) and remain independently invocable via `@agent:<name>`.
+directory are copied to `~/.bob/agents/` (or `<workspace>/.bob/agents/`), including
+`qa-runner-bash.md` and `qa-runner-powershell.md`. They are registered in
+`modes/sdd-assistant.yaml` under `allowedSubagents:` for mandatory per-workflow delegation
+(`C-20`), resolved workspace-first with global fallback, and remain independently invocable
+via `@agent:<name>`.
 
-### Rules (`~/.bob/rules-sdd-workflower/`)
+### Rules (`~/.bob/rules-sdd-assistant/` or `<workspace>/.bob/rules-sdd-assistant/`)
 
 The single consolidated rule file `rules/sdd-rules.md` (95 rules in canonical `- (Letter-##)`
-prefix format) is copied to `~/.bob/rules-sdd-workflower/sdd-rules.md`. The `sdd-workflower`
-mode reads this file at runtime before executing any workflow, applying its four ordered
-sections (Critical Rules overrides all other sections on conflict, `C-00`):
+prefix format) is copied to `~/.bob/rules-sdd-assistant/sdd-rules.md` (or
+`<workspace>/.bob/rules-sdd-assistant/sdd-rules.md`, mode-scoped so it does not leak into
+unrelated workspace modes). The `sdd-assistant` mode reads this file workspace-first with
+global fallback before executing any workflow, applying its four ordered sections (Critical
+Rules overrides all other sections on conflict, `C-00`):
 
 | Precedence | Section in `sdd-rules.md` | Contents |
 |------------|---------------------------|----------|
@@ -318,7 +384,7 @@ existing skill directories are replaced cleanly and the mode entry is updated in
 git pull && bash install.sh
 
 # Upgrade to a specific version (downloads from GitHub Releases)
-bash install.sh --version v1.22.2
+bash install.sh --version v1.30.0
 ```
 
 ### Stale artifact cleanup
@@ -353,15 +419,30 @@ retired and consolidated (with replacement hints reported during cleanup):
 - **3 retired release preflight personas** → `release-preflight-checker.md`:
   - `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, `release-preflight-test-suite.md`
 
+### v1.30.0 Migration (`--clean` / `-Clean`)
+
+When upgrading from v1.29.0 or earlier to **v1.30.0+** (`SDD Assistant` rebrand), run `--clean`
+(macOS/Linux) or `-Clean` (Windows PowerShell) in the active scope (global or `--workspace` /
+`-Workspace`) to remove renamed/legacy artifacts cleanly:
+
+- **Retired skill directory:** `github-cli` → `gh-cli-workflows`
+- **Legacy sibling rules directory:** `rules-sdd-workflower/` → `rules-sdd-assistant/`
+- **Legacy custom mode entry:** `slug: sdd-workflower` in `custom_modes.yaml` → `slug: sdd-assistant`
+  (removed cleanly via PyYAML with a timestamped `.bak.*` backup and round-trip validation)
+
 Run `--clean` (macOS/Linux) or `-Clean` (Windows PowerShell) after upgrading to remove stale rule
-files, retired skill directories, and retired personas:
+files, retired skill directories, retired personas, and legacy v1.30.0 migration artifacts:
 
 ```bash
 bash install.sh --clean
+# or for a workspace install:
+bash install.sh --workspace /path/to/my-project --clean
 ```
 
 ```powershell
 .\install.ps1 -Clean
+# or for a workspace install:
+.\install.ps1 -Workspace C:\path\to\my-project -Clean
 ```
 
 Or preview what would be removed without making changes:
@@ -378,18 +459,19 @@ bash install.sh --dry-run --clean
 
 ## Uninstall
 
-To remove all installed skills, agents, rules, and the custom mode:
+To remove all installed skills, agents, rules, and the custom mode (adjust paths for
+`<workspace>/.bob/` if uninstalling a workspace-scoped install):
 
 ### macOS / Linux
 
 ```bash
-# Remove all sdd-workflower-agent skills (dynamically discovered at install time)
+# Remove all sdd-assistant-agent skills (dynamically discovered at install time)
 for skill_dir in "${HOME}/.bob/skills"/*/; do
   [ -f "${skill_dir}SKILL.md" ] && rm -rf "${skill_dir}" && echo "Removed: $(basename ${skill_dir})"
 done
 
 # Remove rule files
-rm -rf "${HOME}/.bob/rules-sdd-workflower"
+rm -rf "${HOME}/.bob/rules-sdd-assistant"
 
 # Remove the custom mode entry from custom_modes.yaml (manual step — edit the file directly)
 ```
@@ -406,7 +488,7 @@ Get-ChildItem (Join-Path $HOME ".bob\skills") -Directory | Where-Object {
 }
 
 # Remove rule files
-$rulesDir = Join-Path $HOME ".bob\rules-sdd-workflower"
+$rulesDir = Join-Path $HOME ".bob\rules-sdd-assistant"
 if (Test-Path $rulesDir) { Remove-Item -Recurse -Force $rulesDir }
 ```
 
@@ -429,13 +511,13 @@ The installer queries the GitHub API to find the latest tag. Pass `--version` ex
 workaround:
 
 ```bash
-bash install.sh --version v1.20.0
+bash install.sh --version v1.30.0
 ```
 
 **Permission denied**
 
 If `~/.bob/skills/` requires elevated permissions, use `SKILLS_DIR` to install to a writable
-location:
+location (or install into a writable project directory with `--workspace <path>`):
 
 ```bash
 SKILLS_DIR="${HOME}/my-bob-skills" bash install.sh
@@ -443,8 +525,9 @@ SKILLS_DIR="${HOME}/my-bob-skills" bash install.sh
 
 **Bob does not recognize the installed skills**
 
-- Confirm the skills are in the correct directory: `ls ~/.bob/skills/`
+- Confirm the skills are in the correct directory: `ls ~/.bob/skills/` (or `ls <workspace>/.bob/skills/`)
 - Ensure each skill directory contains a `SKILL.md` file: `ls ~/.bob/skills/sdd-status/`
+- For workspace installs, confirm you accepted the Bob workspace trust prompt.
 - Restart Bob (some hosts require a restart to pick up new skills).
 
 **Windows: execution policy error**
@@ -464,14 +547,14 @@ Then retry the install command.
 | Variable          | Platform   | Default                          | Description                                        |
 |-------------------|------------|----------------------------------|----------------------------------------------------|
 | `GH_TOKEN`        | Both       | _(optional)_                     | Personal access token — optional for public GitHub; required only for private repositories, GitHub Enterprise (GHE), or avoiding API rate limits |
-| `SKILLS_DIR`      | bash       | `~/.bob/skills`                  | Skills install directory                            |
-| `AGENTS_DIR`      | bash       | `~/.bob/agents`                  | Agents install directory                            |
-| `RULES_DIR`       | bash       | `~/.bob/rules-sdd-workflower`    | Rules install directory                             |
-| `MODES_DIR`       | bash       | `~/.bob/settings`                | Custom modes directory                              |
+| `SKILLS_DIR`      | bash       | `~/.bob/skills`                  | Skills install directory (workspace default: `<workspace>/.bob/skills`) |
+| `AGENTS_DIR`      | bash       | `~/.bob/agents`                  | Agents install directory (workspace default: `<workspace>/.bob/agents`) |
+| `RULES_DIR`       | bash       | `~/.bob/rules-sdd-assistant`     | Rules install directory (workspace default: `<workspace>/.bob/rules-sdd-assistant`) |
+| `MODES_DIR`       | bash       | `~/.bob/settings`                | Custom modes directory (workspace default: `<workspace>/.bob`) |
 | `GH_HOST`         | Both       | `github.com`                     | GitHub host (override with your GHE hostname for enterprise installs) |
-| `REPO`            | Both       | `jflopez08/sdd-workflower-agent` | Repository path (`<owner>/<repo>`; override for private forks or GHE) |
+| `REPO`            | Both       | `jflopez08/sdd-assistant-agent`  | Repository path (`<owner>/<repo>`; override for private forks or GHE) |
 | `NO_COLOR`        | Both       | _(unset)_                        | Set to any value to disable colored output          |
-| `$env:SKILLS_DIR` | PowerShell | `$HOME\.bob\skills`              | Skills install directory                            |
-| `$env:AGENTS_DIR` | PowerShell | `$HOME\.bob\agents`              | Agents install directory                            |
-| `$env:RULES_DIR`  | PowerShell | `$HOME\.bob\rules-sdd-workflower` | Rules install directory                            |
-| `$env:MODES_DIR`  | PowerShell | `$HOME\.bob\settings`            | Custom modes directory                              |
+| `$env:SKILLS_DIR` | PowerShell | `$HOME\.bob\skills`              | Skills install directory (workspace default: `<workspace>\.bob\skills`) |
+| `$env:AGENTS_DIR` | PowerShell | `$HOME\.bob\agents`              | Agents install directory (workspace default: `<workspace>\.bob\agents`) |
+| `$env:RULES_DIR`  | PowerShell | `$HOME\.bob\rules-sdd-assistant` | Rules install directory (workspace default: `<workspace>\.bob\rules-sdd-assistant`) |
+| `$env:MODES_DIR`  | PowerShell | `$HOME\.bob\settings`            | Custom modes directory (workspace default: `<workspace>\.bob`) |

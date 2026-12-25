@@ -1,4 +1,4 @@
-# sdd-workflower — Skills Directory
+# sdd-assistant — Skills Directory
 
 Companion orientation for agents working in `skills/`. Read this before creating, modifying,
 or reviewing any skill. Normative rules live in
@@ -127,6 +127,13 @@ task-merge/        task-review/       task-verify/
   without an explicit task and companion reference updates.
 - Use relative paths or `~` conventions only (no absolute paths in skill bodies).
 - No cross-skill runtime imports; soft documentation references by skill name are allowed.
+- **Licensing:** The repository is licensed under Apache License 2.0 (root [`LICENSE`](../LICENSE)).
+  `skills/skill-creator/LICENSE.txt` is retained for Apache 2.0 §4(a) standalone packaging;
+  `skills/subagent-creator/LICENSE.txt` was removed. Do not add duplicate per-skill license
+  files without a governance decision.
+- **`gh-cli-workflows` companion layout:** Mirrors `skills/git-workflows/` with `SKILL.md`,
+  `README.md`, TOC-compliant `references/` (incl. `references/releases.md`), `templates/`,
+  `scripts/` (plus offline unit tests run by `scripts/ci-test.sh`), `evals/`, and `eval-viewer/`.
 
 ## AGENTS.md Update Policy
 
