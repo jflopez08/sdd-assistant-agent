@@ -53,7 +53,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 |---------|-------|------------|--------|--------------|------|
 | T38-01 | Record `DEC-P38-01`–`DEC-P38-06` (incl. `#55` residual ADR), `RSK-P38-01`–`RSK-P38-05`, `SPEC-210`–`SPEC-216`, verify `specs/plan.md`, `in-progress` label & `#55`–`#70` baseline | A | `#55`* | — | [x] |
 | T38-02 | Amend `specs/constitution.md` (v1.22 → v1.23) and update `specs/requirements.md` (portability invariant, 4-state `D-25`, closeout branch, universal line cap) | A | — | T38-01 | [x] |
-| T38-03 | Update `rules/sdd-rules.md` (`95` rules preserved): `C-14`, `S-25`/`D-23`, `D-24` (Option 1), `D-25` Step 4 (4-state) + Portability Correction #2 | B | `#58`*, `#59`*, `#60`*, `#61`*, `#63`*, `#64`* | T38-02 | [ ] |
+| T38-03 | Update `rules/sdd-rules.md` (`95` rules preserved): `C-14`, `S-25`/`D-23`, `D-24` (Option 1), `D-25` Step 4 (4-state) + Portability Correction #2 | B | `#58`*, `#59`*, `#60`*, `#61`*, `#63`*, `#64`* | T38-02 | [x] |
 | T38-04 | Consolidate `modes/sdd-assistant.yaml` DRYly: `SUBAGENT DELEGATION`, `NORMATIVE RULES`, count-free `D-25`, `C-14` summary, `D-25 Step 4` pointer, inline-tagged 23-skill `AVAILABLE SKILLS` + Portability Correction #1 | C | `#55`, `#56`, `#57`*, `#58`, `#64`*, `#65`, `#66`, `#70` | T38-03 | [ ] |
 | T38-05 | Reorder Task Execution Stages 3–4 & Example 3 in `modes/sdd-assistant.yaml` (`git-workflows-runner` + `commit_message` before Gate 1; Gate 1 → Gate 5 → conditional Gate 2 on `--no-pr`; re-open on failure) | C | `#62`, `#67`*, `#69` | T38-04 | [ ] |
 | T38-06 | Add compact Shared Stage 0 + 1-line landing pointers (`#60`), `chore/phase-<NN>-closeout` post-merge (`#59`*), and repo-agnostic Two-Phase Release Pipeline (`#61`*) in `modes/sdd-assistant.yaml` | C | `#59`*, `#60`, `#61`* | T38-05 | [ ] |
@@ -166,7 +166,7 @@ Expected: exit `0` on all checks.
 
 ### T38-03 — Update `rules/sdd-rules.md` (`C-14`, `S-25`/`D-23`, `D-24`, `D-25` Step 4 + Portability Correction #2)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Establish single-source-of-truth rules in `rules/sdd-rules.md` for `C-14`, non-task branch names, universal active-phase line limits, and 4-state Missing-`specs/` preconditions while removing repo-only leaks.
 
@@ -202,6 +202,8 @@ grep -q 'docs/<slug>' rules/sdd-rules.md
 Expected: exit `0` on all checks.
 
 **Gate:** `V38-03` (`EC-38-B1`)
+
+**Task record:** Completed 2026-12-25 (`rules/sdd-rules.md` updated keeping exact `95` rule IDs and `- (Letter-##)` prefix format, `D-22` untouched: header prose stripped of `DEC-P33-04`/`DEC-P34-06`/`modes/sdd-assistant.yaml`, `C-14` reworded dropping `create_pull_request`, `S-25` extended with `docs/<slug>`/`chore/phase-<NN>-closeout`/`release/v<X.Y.Z>` and referenced from `D-23`, `D-24` generalized to active/new `<= 1,000` lines with pre-existing `Status: 🔒 Frozen` exemption dropping `Phase 32+` and `specs/constitution.md §2.6`, and `D-25` updated to count-free label + single-line 4-state Step 4 retaining 4 standalone/read-only exceptions; all validation greps passed and `./scripts/ci-lint.sh` exited `0` — 23/23 skills, 14/14 phase specs, `95` rules / `0` stray / `0` malformed / `0` trailing suffixes).
 
 ---
 
