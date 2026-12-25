@@ -65,7 +65,7 @@ task's Validation block pass (Rule C-12).
 | T36-07 | Rename `modes/sdd-workflower.yaml` → `modes/sdd-assistant.yaml` (`slug: sdd-assistant`, workspace-first rule resolution) and rebrand `rules/sdd-rules.md` | C | T36-04 | [x] |
 | T36-08 | Rebrand `scripts/`, `.github/workflows/`, `templates/modes/`, and remaining active `skills/` to `sdd-assistant` + fix `release.sh` `run_sync --dry-run` | C | T36-06, T36-07 | [x] |
 | T36-09 | Implement `--workspace`/`-w` installation, `sdd-assistant-agent` defaults, and `--clean` v1.30.0 migration in `install.sh` | D | T36-07 | [x] |
-| T36-10 | Implement `-Workspace` installation, `sdd-assistant-agent` defaults, and `-Clean` v1.30.0 migration in `install.ps1` | D | T36-07 | [ ] |
+| T36-10 | Implement `-Workspace` installation, `sdd-assistant-agent` defaults, and `-Clean` v1.30.0 migration in `install.ps1` | D | T36-07 | [x] |
 | T36-11 | Synchronize living `specs/`, `docs/`, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files | D | T36-02, T36-03, T36-05, T36-08, T36-09, T36-10 | [ ] |
 | T36-12 | Run full CI suite, end-to-end workspace install & `--clean` test, `release.sh --dry-run`, rename/license/line-count/frozen-history audits | E | T36-11 | [ ] |
 | T36-13 | Record pre-tag gates `V36-01`–`V36-12` in `specs/phases/phase-36/validation.md` and mitigate `RSK-P36-01`–`RSK-P36-06` | E | T36-12 | [ ] |
@@ -448,7 +448,7 @@ Expected: exit 0 on all checks; workspace install into a temp dir creates `.bob/
 
 ### T36-10 — Implement `-Workspace`, `sdd-assistant` Defaults & `-Clean` Migration in `install.ps1`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Bring `install.ps1` to full parity with `install.sh` (`T36-09`) for `-Workspace <path>`, `sdd-assistant-agent` / `sdd-assistant` / `rules-sdd-assistant` defaults, and `-Clean` v1.30.0 migration.
 
@@ -485,6 +485,8 @@ grep -q 'github-cli' install.ps1
 Expected: exit 0 on all checks (plus clean `pwsh` AST parse on CI runner).
 
 **Gate:** `V36-09` (`EC-36-D1`)
+
+**Task record:** 2026-12-24 — Updated `install.ps1` with `-Workspace` parity (`<ws>\.bob\{custom_modes.yaml,skills,agents,rules-sdd-assistant}` with env-var overrides, skipped `$HOME\.bob` warning, workspace trust/.gitignore notes), `jflopez08/sdd-assistant-agent` / `rules-sdd-assistant` / `modes\sdd-assistant.yaml` defaults, and `-Clean` v1.30.0 migration (`github-cli`, `rules-sdd-workflower`, legacy `sdd-workflower` mode entry). Verified all grep checks and `./scripts/ci-test.sh syntax` exit 0 (`15/15` shell syntax; `pwsh` AST check enforced on CI).
 
 ---
 

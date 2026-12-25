@@ -4831,7 +4831,7 @@ Add workspace-scoped installation to both installers while preserving global `~/
 - [x] `specs/constitution.md` §1.4 and §2.5 amended for workspace-scoped installation and `rules-sdd-assistant/` (T36-03)
 - [x] `modes/sdd-assistant.yaml` implements workspace-first rule resolution (T36-07)
 - [x] `install.sh` supports `--workspace`/`-w` targeting `<ws>/.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}` (T36-09)
-- [ ] `install.ps1` supports `-Workspace` with full feature parity (T36-10)
+- [x] `install.ps1` supports `-Workspace` with full feature parity (T36-10)
 - [ ] End-to-end workspace install & backup/trust guidance verified (T36-11, T36-12)
 
 ---
@@ -4955,7 +4955,7 @@ Rebrand all active repository surfaces while strictly preserving immutable histo
 - [x] `specs/constitution.md` (v1.21) and `specs/requirements.md` updated to `SDD Assistant` / `sdd-assistant-agent` (T36-03)
 - [x] `modes/sdd-workflower.yaml` renamed to `modes/sdd-assistant.yaml` (`slug: sdd-assistant`) and `rules/sdd-rules.md` rebranded (T36-07)
 - [x] `scripts/`, `.github/workflows/`, `templates/modes/`, and active `skills/` rebranded (T36-08)
-- [ ] `install.sh --clean` and `install.ps1 -Clean` retire `github-cli`, `rules-sdd-workflower/`, and `sdd-workflower` mode entries (T36-09, T36-10)
+- [x] `install.sh --clean` and `install.ps1 -Clean` retire `github-cli`, `rules-sdd-workflower/`, and `sdd-workflower` mode entries (T36-09, T36-10)
 - [ ] Living `specs/`, `docs/`, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files synchronized with zero frozen-history edits (T36-11, T36-12)
 
 ---
