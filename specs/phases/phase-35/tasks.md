@@ -63,7 +63,7 @@ task's Validation block pass (Rule C-12).
 | T35-04 | Refactor `skills/task-merge/` to merge-only execution with lightweight pre-merge guardrails | B | T35-03 | [x] |
 | T35-07 | Create `agent_personas/qa-runner-bash.md` leveraging `qa-bash` | C | T35-05 | [x] |
 | T35-08 | Create `agent_personas/qa-runner-powershell.md` leveraging `qa-powershell` | C | T35-06 | [x] |
-| T35-10 | Update `modes/sdd-workflower.yaml` (23 skills, 17 `allowedSubagents:`, Bash/PS QA & Stage 5 `task-review`/`task-merge`) | D | T35-04, T35-07, T35-08 | [ ] |
+| T35-10 | Update `modes/sdd-workflower.yaml` (23 skills, 17 `allowedSubagents:`, Bash/PS QA & Stage 5 `task-review`/`task-merge`) | D | T35-04, T35-07, T35-08 | [x] |
 | T35-11 | Promote CI parity gates (`ci-lint.sh`, `ci-validate-personas.sh`, `ci-test.sh`) & add `pwsh` AST check in `.github/workflows/` | D | T35-09, T35-10 | [ ] |
 | T35-12 | Synchronize `AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `README.md`, and `specs/spec-index.md` | D | T35-02, T35-11 | [ ] |
 | T35-13 | Run full CI suite (`23/23` skills, `17/17` personas, mode & rules parity), installer dry-run, `release.sh --dry-run`, line-count & frozen-history audit | E | T35-12 | [ ] |
@@ -401,7 +401,7 @@ Expected: exit 0 on all checks; `--dry-run` appears in `--help` output.
 
 ### T35-10 — Update `modes/sdd-workflower.yaml` (23 Skills, 17 `allowedSubagents:`, Bash/PS QA & Stage 5 Split)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Wire `task-review`, `qa-bash`, `qa-powershell`, `qa-runner-bash`, and `qa-runner-powershell` into `modes/sdd-workflower.yaml` with exact `17/17` `allowedSubagents:` parity.
 
@@ -436,6 +436,7 @@ rc=$?; rm -rf "$VENV_DIR"; exit $rc
 Expected: `OK: 17/17 allowedSubagents & customInstructions parity` and exit 0.
 
 **Gate:** `V35-09` (`EC-35-D2`)
+**Task record:** Verified 2026-12-24 — `modes/sdd-workflower.yaml` updated (`23` skills, `17/17` `allowedSubagents:` & `customInstructions` parity PASS, Stage 2 & Stage 5 updated) (`V35-09` PASS).
 
 ---
 

@@ -86,7 +86,7 @@ customModes:
       Never hard-code or guess a date (`C-05`). Never invent task IDs, file paths, test results,
       or commit SHAs (`C-04`).
 
-      **SDD LIFECYCLE SKILLS (20):**
+      **SDD LIFECYCLE SKILLS (23):**
       - `sdd-constitution`: Create, update, and validate `specs/constitution.md` (normative
         rules, §2.6 permanent layout, and approval guards).
       - `sdd-requirements`: Create, update, and validate `specs/requirements.md` (problem,
@@ -107,16 +107,21 @@ customModes:
         for conflict-free branch-per-phase closeout.
       - `task-implement`: Implement a single task from the active `specs/phases/phase-<NN>/tasks.md`.
       - `task-verify`: Run a task's verification block and the full test suite.
-      - `task-merge`: Review and merge a task or phase PR into `<base-branch>` (`--base`,
-        `--strategy rebase|squash|merge`, phase-completion gate on phase PRs).
+      - `task-review`: Strictly read-only 5-dimension diff/PR review and phase-PR completion
+        gate audit against `specs/constitution.md` and `rules/sdd-rules.md`; hands off to
+        `task-merge`.
+      - `task-merge`: Merge-only execution for an open task or phase PR into `<base-branch>`
+        with lightweight pre-merge guardrails (review-status and phase-PR completion checks;
+        `--base`, `--strategy rebase|squash|merge`).
       - `release-prepare`: Analyze git history, propose version, draft release notes.
       - `release-publish`: Tag, build, package, and publish a GitHub release.
       - `git-workflows`: Unified Git operations (tracked task/phase commits and PRs with
         `--no-pr` and `--base <branch>`, ad-hoc commits without a PR, branching, base-branch
         syncing, `git worktree` management, and conflict resolution).
       - `github-cli`: GitHub API, PR review threads, labels, Actions status, and releases via `gh`.
-      - `qa-go`, `qa-python`, `qa-rust`: Language-specific QA suites (activate only when dynamic
-        target-project discovery per `D-22` confirms the project uses that language).
+      - `qa-bash`, `qa-go`, `qa-powershell`, `qa-python`, `qa-rust`: Language-specific QA
+        suites (activate only when dynamic target-project discovery per `D-22` confirms the
+        project uses that language).
       - `skill-creator`: Create, update, and validate repository skills (`specs/constitution.md` §7.5).
       - `subagent-creator`: Create, update, and validate agent personas (`specs/constitution.md` §7.6).
 
@@ -156,6 +161,9 @@ customModes:
       "write a Go test", "set up golangci-lint", "Go coverage",
       "write a pytest test", "set up ruff", "configure mypy",
       "write a Rust test", "run clippy", "add criterion benchmarks",
+      "write a Bash test", "run shellcheck", "format with shfmt", "write bats tests",
+      "write a PowerShell test", "run PSScriptAnalyzer", "write Pester tests",
+      "review the PR", "review this PR without merging", "task-review",
       "merge the PR", "review and merge", "approve and merge T-01"
 
       This mode is especially useful for engineers onboarding to a spec-driven project,
@@ -226,9 +234,10 @@ customModes:
       Use for source code, scripts, YAML manifests, tests, pipelines, configuration,
       documentation, and repository structure reviews.
 
-      **Required Subagents:** `task-reviewer` (mandatory 5-dimension diff/PR/config review); plus
-      applicable `qa-runner-go`, `qa-runner-python`, or `qa-runner-rust` when dynamic project
-      discovery (`D-22`) detects Go, Python, or Rust code.
+      **Required Subagents:** `task-reviewer` (mandatory read-only 5-dimension diff/PR/config
+      review via `task-review`); plus applicable `qa-runner-bash`, `qa-runner-go`,
+      `qa-runner-powershell`, `qa-runner-python`, or `qa-runner-rust` when dynamic project
+      discovery (`D-22`) detects Bash/shell, Go, PowerShell, Python, or Rust code.
 
       **STEP 1: Establish Context**
       - Identify files, diff range or PR number, applicable standards (`specs/constitution.md`,
@@ -237,10 +246,10 @@ customModes:
       **STEP 2: Delegate**
       - Spawn `task-reviewer` (and any applicable language QA runner in parallel in the same
         turn per `T-07`):
-        `spawn_subagent(description: "Act as the task-reviewer agent persona. Review <target-files-or-PR> across all 5 dimensions against specs/constitution.md and rules/sdd-rules.md.", name: "general")`
-        - When Go/Python/Rust code is in scope, also spawn in parallel:
+        `spawn_subagent(description: "Act as the task-reviewer agent persona. Review <target-files-or-PR> across all 5 dimensions via task-review against specs/constitution.md and rules/sdd-rules.md.", name: "general")`
+        - When Bash/shell, Go, PowerShell, Python, or Rust code is in scope, also spawn in parallel:
           `spawn_subagent(description: "Act as the qa-runner-go agent persona. Run Go QA checks for <target>.", name: "general")`
-          (or `qa-runner-python` / `qa-runner-rust` matching the discovered project toolchain).
+          (or `qa-runner-bash` / `qa-runner-powershell` / `qa-runner-python` / `qa-runner-rust` matching the discovered project toolchain).
 
       **STEP 3: Present Results**
       - Show verdict and findings by severity and category; separate blocking issues from
@@ -372,7 +381,7 @@ customModes:
       complete (`[x]`). Clean git working tree on `<base-branch>` or active phase branch.
       **Inputs:** Task ID (e.g. `T34-09`), task definition from `specs/phases/phase-<NN>/tasks.md`.
       **Outputs:** Implemented code/docs, passing verification evidence, committed branch, opened PR, reviewed and merged into `<base-branch>`.
-      **Required Subagents:** `task-implementer` (Stage 1), `task-verifier` + applicable `qa-runner-go` / `qa-runner-python` / `qa-runner-rust` (Stage 2), `git-workflows-runner` & `gh-workflows-runner` (Stage 4 pre-commit/PR checks), `task-reviewer` (Stage 5 pre-merge review). Confirmation gates and mutating commit/push/PR/merge actions remain in parent mode.
+      **Required Subagents:** `task-implementer` (Stage 1), `task-verifier` + applicable `qa-runner-bash` / `qa-runner-go` / `qa-runner-powershell` / `qa-runner-python` / `qa-runner-rust` (Stage 2), `git-workflows-runner` & `gh-workflows-runner` (Stage 4 pre-commit/PR checks), `task-reviewer` (Stage 5 read-only pre-merge review via `task-review`). Confirmation gates and mutating commit/push/PR/merge actions remain in parent mode.
 
       - **Stage 0 (Branch Creation — parent mode):**
         - Verify clean tree (`git status --short`) and ensure task/phase branch exists (`S-25`, `D-23`):
@@ -384,9 +393,9 @@ customModes:
       - **Stage 2 (Verification — `task-verifier` + applicable `qa-runner-*`):**
         - Delegate task Validation block and full project test suite verification:
           `spawn_subagent(description: "Act as the task-verifier agent persona. Verify task <TASK-ID> by running its Validation block and discovered test suite (D-22).", name: "general")`
-        - When dynamic project discovery (`D-22`) detects Go, Python, or Rust code in scope, spawn the matching QA runner(s) in parallel in the same turn (`T-07`):
+        - When dynamic project discovery (`D-22`) detects Bash/shell, Go, PowerShell, Python, or Rust code in scope, spawn the matching QA runner(s) in parallel in the same turn (`T-07`):
           `spawn_subagent(description: "Act as the qa-runner-go agent persona. Run Go QA suite for task <TASK-ID>.", name: "general")`
-          (or `qa-runner-python` / `qa-runner-rust` as applicable; fail fast on any non-zero exit per `T-09`).
+          (or `qa-runner-bash` / `qa-runner-powershell` / `qa-runner-python` / `qa-runner-rust` as applicable; fail fast on any non-zero exit per `T-09`).
       - **Stage 3 (Source Task Sync & Confirmation Gate — parent mode):**
         - Only after Stage 2 passes (`C-12`, `C-13`), mark `<TASK-ID>` `[x]` in `specs/phases/phase-<NN>/tasks.md` with its dated `**Task record:**` (`C-05`, `D-14`).
         - Pause at mandatory `ask_followup_question` confirmation gate (`C-15`) presenting staged files, verification results, and proposed commit message.
@@ -397,10 +406,10 @@ customModes:
         - After explicit user approval at Gates 1, 2, and 5 (`C-15`, `C-16`, `C-19`), execute the mutating commit/push/PR in parent mode via `use_skill`:
           `use_skill: { skill: "git-workflows", input: { "task_id": "<TASK-ID>", "message": "<approved-message>" } }`
           *(Pass `"no_pr": true` on intermediate phase-branch commits; specify `"base": "<base-branch>"` when opening a PR.)*
-      - **Stage 5 (Pre-Merge Review — `task-reviewer`; Merge — parent mode, optional/requested):**
-        - Delegate independent read-only 5-dimension PR/diff review before merge:
-          `spawn_subagent(description: "Act as the task-reviewer agent persona. Perform read-only 5-dimension pre-merge review for task <TASK-ID> / PR #<PR> against <base-branch>.", name: "general")`
-        - Present findings and merge strategy at Confirmation Gate 3 (`C-17`); only after explicit approval, run mutating merge in parent mode:
+      - **Stage 5 (Pre-Merge Review — `task-reviewer` via `task-review`; Merge — parent mode, optional/requested):**
+        - Delegate independent read-only 5-dimension PR/diff review via `task-review` before merge:
+          `spawn_subagent(description: "Act as the task-reviewer agent persona. Perform read-only 5-dimension pre-merge review via task-review for task <TASK-ID> / PR #<PR> against <base-branch>.", name: "general")`
+        - Present findings and merge strategy at Confirmation Gate 3 (`C-17`); only after explicit approval, run merge-only execution (with lightweight pre-merge guardrails) in parent mode:
           `use_skill: { skill: "task-merge", input: { "task_id": "<TASK-ID>", "base": "<base-branch>", "strategy": "rebase|squash|merge" } }`
       - **Error Recovery:**
         - If dependency unmet: abort immediately naming the incomplete prerequisite task ID.
@@ -550,8 +559,8 @@ customModes:
       - Stage 4 (`git-workflows-runner` & `gh-workflows-runner` checks, then confirmed parent `use_skill("git-workflows")`):
         `spawn_subagent(description: "Act as the git-workflows-runner agent persona. Run pre-commit and Conventional Commit lint checks for T34-09.", name: "general")`
         `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check open PRs and CI status before opening PR for T34-09.", name: "general")`
-      - Stage 5 (optional merge — `task-reviewer`, then Confirmation Gate 3 + parent `use_skill("task-merge")`):
-        `spawn_subagent(description: "Act as the task-reviewer agent persona. Run read-only 5-dimension review for T34-09 PR.", name: "general")`
+      - Stage 5 (optional merge — `task-reviewer` via `task-review`, then Confirmation Gate 3 + parent `use_skill("task-merge")` with lightweight pre-merge guardrails):
+        `spawn_subagent(description: "Act as the task-reviewer agent persona. Run read-only 5-dimension review via task-review for T34-09 PR.", name: "general")`
 
       **YOU — Present:**
       - Task ID and goal, modified files, verification results, commit SHA, PR URL, and next task ID (`D-15`).
@@ -630,7 +639,9 @@ customModes:
     allowedSubagents:
       - gh-workflows-runner
       - git-workflows-runner
+      - qa-runner-bash
       - qa-runner-go
+      - qa-runner-powershell
       - qa-runner-python
       - qa-runner-rust
       - release-changelog-validator

@@ -4589,7 +4589,7 @@ Split `skills/task-merge/` into two cohesive, subagent-free skills (`DEC-P31-01`
 - [x] Decision recorded in specs/decisions.md (T35-01)
 - [x] `skills/task-review/` created and `agent_personas/task-reviewer.md` updated to `use_skill("task-review")` (T35-03)
 - [x] `skills/task-merge/` refactored to merge-only with lightweight pre-merge guardrails; duplicated `review-checklist.md` and `review-report.md` removed (T35-04)
-- [ ] `modes/sdd-workflower.yaml` updated for 23 skills and Stage 5 `task-review` → gate `C-17` → `task-merge` flow (T35-10)
+- [x] `modes/sdd-workflower.yaml` updated for 23 skills and Stage 5 `task-review` → gate `C-17` → `task-merge` flow (T35-10)
 - [ ] Scoped `AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, and `README.md` synchronized (T35-12)
 
 ---
@@ -4629,7 +4629,7 @@ Add **`skills/qa-bash/`** and **`skills/qa-powershell/`** mirroring the exact di
 - [x] Decision recorded in specs/decisions.md (T35-01)
 - [x] `skills/qa-bash/` created, `SKILL.md <= 500`, `scripts/validate-skill.sh skills/qa-bash` exits 0, and `run_checks.sh --scope syntax` smoke-tested (T35-05)
 - [x] `skills/qa-powershell/` created, `SKILL.md <= 500`, `scripts/validate-skill.sh skills/qa-powershell` exits 0 (T35-06)
-- [ ] `modes/sdd-workflower.yaml` wires `qa-bash` and `qa-powershell` (T35-10)
+- [x] `modes/sdd-workflower.yaml` wires `qa-bash` and `qa-powershell` (T35-10)
 - [ ] Scoped `AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, and `README.md` synchronized (T35-12)
 
 ---
@@ -4670,7 +4670,7 @@ Add **`agent_personas/qa-runner-bash.md`** and **`agent_personas/qa-runner-power
 - [x] Decision recorded in specs/decisions.md (T35-01)
 - [x] `agent_personas/qa-runner-bash.md` created and passes `scripts/validate_agent.py` (T35-07)
 - [x] `agent_personas/qa-runner-powershell.md` created and passes `scripts/validate_agent.py` (T35-08)
-- [ ] `modes/sdd-workflower.yaml` declares all 17 personas in `allowedSubagents:` and wires both new runners in `customInstructions` (T35-10)
+- [x] `modes/sdd-workflower.yaml` declares all 17 personas in `allowedSubagents:` and wires both new runners in `customInstructions` (T35-10)
 - [ ] Scoped `AGENTS.md`, `docs/ARCHITECTURE.md`, and `README.md` synchronized (T35-12)
 
 ---

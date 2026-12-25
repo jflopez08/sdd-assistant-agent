@@ -2,7 +2,7 @@
 
 **Phase:** 35 — `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment
 
-**Status:** 🔵 Active — 8 of 16 gates passed (5 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 9 of 16 gates passed (4 pre-tag pending, 3 release pending)
 
 ---
 
@@ -54,7 +54,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V35-06 | `skills/qa-powershell/` created following `qa-*` pattern (`PSScriptAnalyzer`, AST parser, `Pester` v5, `pwsh`/PS 5.1+) and passes `validate-skill.sh` | `./scripts/validate-skill.sh skills/qa-powershell && bash -n skills/qa-powershell/scripts/run_checks.sh skills/qa-powershell/scripts/bootstrap_qa.sh` | ✅ PASS (2026-12-24) | T35-06 | EC-35-C2 |
 | V35-07 | `agent_personas/qa-runner-bash.md` and `agent_personas/qa-runner-powershell.md` created (`read`, `execute`, `skill`; `use_skill("qa-bash")` / `use_skill("qa-powershell")`) and pass `validate_agent.py` | `scripts/validate_agent.py` on both personas (via PyYAML venv) | ✅ PASS (2026-12-24) | T35-07, T35-08 | EC-35-C3 |
 | V35-08 | `scripts/release.sh` defaults to `GH_HOST=github.com` with `--dry-run` CLI flag; `install.sh` & `install.ps1` default to `github.com` + `jflopez08/sdd-workflower-agent` with optional `GH_TOKEN` | `bash -n scripts/release.sh install.sh && grep -q 'GH_HOST="${GH_HOST:-github.com}"' scripts/release.sh install.sh && grep -q 'jflopez08/sdd-workflower-agent' install.sh install.ps1 && ./scripts/release.sh --help` | ✅ PASS (2026-12-24) | T35-09 | EC-35-D1 |
-| V35-09 | `modes/sdd-workflower.yaml` updated (`23` skills, `17/17` `allowedSubagents:` parity, Stage 2 Bash/PS QA, Stage 5 `task-review`/`task-merge`) and parses cleanly with PyYAML | PyYAML `allowedSubagents:` `17/17` exact parity & `customInstructions` coverage assertion | ⬜ PENDING | T35-10 | EC-35-D2 |
+| V35-09 | `modes/sdd-workflower.yaml` updated (`23` skills, `17/17` `allowedSubagents:` parity, Stage 2 Bash/PS QA, Stage 5 `task-review`/`task-merge`) and parses cleanly with PyYAML | PyYAML `allowedSubagents:` `17/17` exact parity & `customInstructions` coverage assertion | ✅ PASS (2026-12-24) | T35-10 | EC-35-D2 |
 | V35-10 | CI parity gates promoted (`ci-lint.sh` rules prefix check, `ci-validate-personas.sh` `allowedSubagents:` parity, `ci-test.sh` & `.github/workflows/skill-lint.yml` `pwsh` AST check + workflow triggers) | `./scripts/ci-lint.sh && ./scripts/ci-validate-personas.sh && ./scripts/ci-test.sh all` + PyYAML parse of `.github/workflows/{skill-lint,agent-persona-lint}.yml` | ⬜ PENDING | T35-11 | EC-35-D3 |
 | V35-11 | `AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `README.md`, and `specs/spec-index.md` synced (`23` skills, `17` personas, `https://github.com/jflopez08/sdd-workflower-agent`) | Grep checks across docs & scoped `AGENTS.md` for `jflopez08/sdd-workflower-agent`, `task-review`, `qa-bash`, `qa-powershell`, `qa-runner-bash`, `qa-runner-powershell`, and zero legacy `jfls/` defaults | ⬜ PENDING | T35-12 | EC-35-D4 |
 | V35-12 | Full CI suite passes (`23/23` skills, `17/17` personas, rules & mode parity); `install.sh --dry-run` (`23/17/1`) and `./scripts/release.sh --dry-run 1.29.0` verified | `./scripts/ci-test.sh all && ./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh`; `bash install.sh --dry-run`; `./scripts/release.sh --dry-run 1.29.0` | ⬜ PENDING | T35-13 | EC-35-E1 |
@@ -92,7 +92,7 @@ _Pending `v1.29.0` release publication and freeze-in-place closeout (`T35-15`–
 | A — Governance & Constitution | V35-01, V35-02 | pre-tag | 2 | 0 |
 | B — `task-merge` Split (`task-review` + `task-merge`) | V35-03, V35-04 | pre-tag | 2 | 0 |
 | C — Bash & PowerShell QA Skills & Personas | V35-05, V35-06, V35-07 | pre-tag | 3 | 0 |
-| D — Tooling, Mode, CI Parity Gates & Docs | V35-08, V35-09, V35-10, V35-11 | pre-tag | 1 | 3 |
+| D — Tooling, Mode, CI Parity Gates & Docs | V35-08, V35-09, V35-10, V35-11 | pre-tag | 2 | 2 |
 | E — Validation & Audit | V35-12, V35-13 | pre-tag | 0 | 2 |
 | F — Release `v1.29.0` | V35-14, V35-15, V35-16 | release | 0 | 3 |
-| **Total** | **16** | — | **8** | **8** |
+| **Total** | **16** | — | **9** | **7** |
