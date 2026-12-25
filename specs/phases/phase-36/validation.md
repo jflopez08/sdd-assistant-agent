@@ -2,7 +2,7 @@
 
 **Phase:** 36 — Workspace-Scoped Installation, Apache 2.0 License Unification, `github-cli` → `gh-cli-workflows` Enhancement & `SDD Assistant` Rebrand
 
-**Status:** 🔵 Active — 11 of 15 gates passed (1 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 12 of 15 gates passed (12 pre-tag passed, 3 release pending)
 
 ---
 
@@ -58,7 +58,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V36-09 | `install.sh` (`--workspace`/`-w`) and `install.ps1` (`-Workspace`) support workspace-scoped `.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}`, `jflopez08/sdd-assistant-agent` defaults, and `--clean`/`-Clean` migration (`github-cli`, `rules-sdd-workflower/`, `sdd-workflower` mode entry) | `bash -n install.sh && ./scripts/ci-test.sh syntax && grep -q 'jflopez08/sdd-assistant-agent' install.sh install.ps1 && grep -q 'rules-sdd-assistant' install.sh install.ps1 && bash install.sh --dry-run` + temp-workspace install & `--clean` integration run | ✅ PASS (2026-12-24) | T36-09, T36-10 | EC-36-D1 |
 | V36-10 | Living `specs/` (`plan.md`, `spec-index.md`), `docs/` (`INSTALL.md`, `ARCHITECTURE.md`), `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files synchronized | Grep checks across all 6 `AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/`, and `specs/spec-index.md` for `jflopez08/sdd-assistant-agent`, `--workspace`, `gh-cli-workflows`, `Apache`, `modes/sdd-assistant.yaml`, and zero stray `sdd-workflower` refs | ✅ PASS (2026-12-24) | T36-11 | EC-36-D2 |
 | V36-11 | Full CI suite passes (`23/23` skills, `17/17` personas, `95` rules, `modes/sdd-assistant.yaml` `Mode-parity: PASS`); end-to-end workspace install + `--clean` and `./scripts/release.sh --dry-run 1.30.0` verified | `./scripts/ci-test.sh all && ./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh`; temp-workspace install + `--clean` assertions; `./scripts/release.sh --dry-run 1.30.0` | ✅ PASS (2026-12-24) | T36-12 | EC-36-E1 |
-| V36-12 | Phase 36 `plan.md` & `tasks.md` `<= 1000` lines; frozen `phase-01`..`phase-35` & `phase-file-examples/` unmodified; zero open `🔴` risks | `wc -l specs/phases/phase-36/plan.md specs/phases/phase-36/tasks.md` (both `<= 1000`); `git diff --name-status a15b783 -- specs/phases/phase-01 specs/phases/phase-35 phase-file-examples` (empty); `grep -c "^\| RSK-.*🔴 Open" specs/risk-register.md` (`0`) | ⬜ PENDING | T36-12, T36-13 | EC-36-E2 |
+| V36-12 | Phase 36 `plan.md` & `tasks.md` `<= 1000` lines; frozen `phase-01`..`phase-35` & `phase-file-examples/` unmodified; zero open `🔴` risks | `wc -l specs/phases/phase-36/plan.md specs/phases/phase-36/tasks.md` (both `<= 1000`); `git diff --name-status a15b783 -- specs/phases/phase-01 specs/phases/phase-35 phase-file-examples` (empty); `grep -c "^\| RSK-.*🔴 Open" specs/risk-register.md` (`0`) | ✅ PASS (2026-12-24) | T36-12, T36-13 | EC-36-E2 |
 
 ### Release Gates (V36-13 to V36-15)
 
@@ -75,9 +75,20 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 <!-- Populated by T36-13 (pre-tag gates V36-01..V36-12) and T36-15 (release gates V36-13..V36-15).
      Label every entry as either "re-run" or "cited". -->
 
-### V36-01 to V36-12 — Pre-tag Gates (PENDING)
+### V36-01 to V36-12 — Pre-tag Gates (✅ PASS — 2026-12-24)
 
-- _Pending execution of `T36-01` through `T36-13`._
+- **V36-01 (cited, T36-01 `45876b0`, 2026-12-24):** Appended `DEC-P36-01`–`DEC-P36-06` (`6`) to `specs/decisions.md`, added `RSK-P36-01`–`RSK-P36-06` (`6`) & `V-RSK-P36-01`–`06` to `specs/risk-register.md` (v2.3), and registered `SPEC-195`–`SPEC-202` (`8`) as `Planned` in `specs/spec-index.md` (v6.0) with zero historical deletions.
+- **V36-02 (cited & re-run, T36-02 `a5d5aee` / T36-13, 2026-12-24):** Created canonical Apache License 2.0 root `LICENSE`, removed duplicate `skills/subagent-creator/LICENSE.txt`, and retained `skills/skill-creator/LICENSE.txt`. Re-run `find . -maxdepth 3 -iname '*license*' -not -path './.git/*' | sort` returned exactly `./LICENSE` and `./skills/skill-creator/LICENSE.txt`; `validate-skill.sh skills/subagent-creator` returned `PASS: subagent-creator`.
+- **V36-03 (cited, T36-03 `76f57b8`, 2026-12-24):** Amended `specs/constitution.md` (v1.20 → v1.21: `sdd-assistant`, `skills/gh-cli-workflows/`, §1.4 workspace install & `--clean`, §2.5 `rules-sdd-assistant/`, §7.6 `modes/sdd-assistant.yaml`, §9.3 root `LICENSE`) and updated `specs/requirements.md`; all 7 grep checks exited `0`.
+- **V36-04 (cited, T36-04 `337470d`, 2026-12-24):** Renamed `skills/github-cli/` → `skills/gh-cli-workflows/` and rewrote `SKILL.md` (`343` lines, subagent-free, 4 structured workflows, `version: "1.29.0"`) and `README.md` (`127` lines) following `skills/git-workflows/`; zero `github-cli` hits and `PASS: gh-cli-workflows`.
+- **V36-05 (cited, T36-05 `92ee0a9`, 2026-12-24):** Added `references/releases.md`, fixed `references/{troubleshooting,README}.md` TOCs/links, created 5 `templates/`, 4 `scripts/` (`check_gh_auth.sh`, `pr_status_summary.sh`, `test_gh_scripts.sh` `13/13` pass, `validate_skill.py`), `evals/{evals,train}.json`, and `eval-viewer/{generate_review.py,viewer.html}`. Verified `PASS: gh-cli-workflows`, zero `github-cli` hits across `agent_personas/` & `skills/`, and valid JSON/review viewer output.
+- **V36-06 (cited, T36-06 `0e807ea`, 2026-12-24):** Migrated `agent_personas/gh-workflows-runner.md` (`use_skill("gh-cli-workflows")`, fixed `reference/` → `references/`) and 20 files under `skills/` (excl. `skills/gh-cli-workflows/`, owned by `T36-05`). Verified zero `github-cli` hits across `agent_personas/` and `skills/`, `validate_agent.py` valid, and `PASS:` for `git-workflows`, `sdd-rotate-phase`, and `task-merge`.
+- **V36-07 (cited, T36-07 `f4260b6`, 2026-12-24):** Renamed `modes/sdd-workflower.yaml` → `modes/sdd-assistant.yaml` (`slug: sdd-assistant`, `name: 🌱 SDD Assistant`, `gh-cli-workflows`, workspace-first `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback, `17/17` `allowedSubagents:`) and rebranded `rules/sdd-rules.md` header/intro only. Verified PyYAML parse OK, zero legacy strings, and `95` prefix-formatted rule bullets.
+- **V36-08 (cited, T36-08 `2e3d5b7`, 2026-12-24):** Rebranded `scripts/` (incl. `ci-validate-personas.sh` Check 4 → `modes/sdd-assistant.yaml`, `ci-test.sh` wired to `gh-cli-workflows` script syntax/tests), `.github/workflows/{skill-lint,agent-persona-lint}.yml`, `templates/modes/mode-template.yaml.doc.md`, and 9 active `skills/` files; fixed `scripts/release.sh` `run_sync` to pass `--dry-run` when `DRY_RUN=true` (Phase 35 Carryover #1). Verified `bash -n`, zero legacy hits, `ci-validate-personas.sh` (`17/17`, `Mode-parity: PASS`), and `release.sh --dry-run 1.30.0` exit `0`.
+- **V36-09 (cited, T36-09 `1cace23` / T36-10 `f37382e`, 2026-12-24):** Updated `install.sh` (`--workspace`/`-w`) and `install.ps1` (`-Workspace`) with workspace-scoped `<ws>/.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}` targets, env-var override preservation, workspace trust/`.gitignore` notes, `jflopez08/sdd-assistant-agent` / `rules-sdd-assistant` / `modes/sdd-assistant.yaml` defaults, and `--clean`/`-Clean` v1.30.0 migration (`github-cli`, `rules-sdd-workflower`, legacy `sdd-workflower` mode entry). Verified `bash -n`, `--help`, global `--dry-run`, arg/override checks, real temp-workspace install + `--clean` (`23` skills, `17` agents, `['my-custom-mode', 'sdd-assistant']`), and `./scripts/ci-test.sh syntax` (`15/15`; `pwsh` AST check enforced on CI).
+- **V36-10 (cited, T36-11 `69bcf1d`, 2026-12-24):** Synchronized all 6 `AGENTS.md` files, `docs/{INSTALL,ARCHITECTURE}.md`, `README.md` (kept `Current Version` at `1.29.0`, added `## License`), `CONTRIBUTING.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-195`–`SPEC-202` → `Implemented`, `SPEC-022` → `gh-cli-workflows`, v6.1). All `T36-11` grep checks exited `0` with zero stray `sdd-workflower` hits.
+- **V36-11 (cited, T36-12 `45c5fb4`, 2026-12-24):** `ci-test.sh all` (`23/23` skills, `13/13` `gh-cli-workflows` tests, `17/17` personas, `21/21` `validate_agent.py` tests, `15/15` shell syntax; `pwsh` enforced on CI), `ci-lint.sh` (`23/23` skills, `10/10` phase specs, `95` rules), `ci-validate.sh` (`23/23`), and `ci-validate-personas.sh` (`17/17`, `Mode-parity: PASS`) all exited `0`. Temp-workspace `install.sh --workspace ... --clean` smoke test passed (`23` skills, `17` agents, `['keep-me', 'sdd-assistant']`, legacy dirs removed, no `.bob/settings`). `release.sh --dry-run 1.30.0` exited `0` with empty `git status --short`.
+- **V36-12 (re-run, T36-12 `45c5fb4` / T36-13, 2026-12-24):** `wc -l specs/phases/phase-36/plan.md specs/phases/phase-36/tasks.md` returned `166` and `665` (both `<= 1000`; `tasks.md` was `663` at `T36-12` before its task record); `git diff --name-status a15b783 -- specs/phases/phase-01 specs/phases/phase-35 phase-file-examples` returned empty; `find` returned 2 license files (`./LICENSE`, `./skills/skill-creator/LICENSE.txt`); `RSK-P36-01`–`RSK-P36-06` transitioned to `🟢 Mitigated` in `specs/risk-register.md` (`0` open `🔴` risk rows).
 
 ### V36-13 to V36-15 — Release Gates (PENDING)
 
@@ -93,6 +104,6 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | B — `github-cli` → `gh-cli-workflows` | V36-04, V36-05, V36-06 | pre-tag | 3 | 0 |
 | C — `SDD Assistant` Rebrand & Carryover | V36-07, V36-08 | pre-tag | 2 | 0 |
 | D — Workspace Install & Docs Sync | V36-09, V36-10 | pre-tag | 2 | 0 |
-| E — Validation & Audit | V36-11, V36-12 | pre-tag | 1 | 1 |
+| E — Validation & Audit | V36-11, V36-12 | pre-tag | 2 | 0 |
 | F — Release `v1.30.0` | V36-13, V36-14, V36-15 | release | 0 | 3 |
-| **Total** | **15** | — | **11** | **4** |
+| **Total** | **15** | — | **12** | **3** |
