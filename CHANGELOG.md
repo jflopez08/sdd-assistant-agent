@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.30.0] - 2026-12-24
+
+### Added
+- **`specs/decisions.md` (`DEC-P36-01`–`DEC-P36-06`)** — accepted ADRs covering workspace-scoped installation (`DEC-P36-01`), repository-wide Apache License 2.0 unification (`DEC-P36-02`), renaming and enhancing `skills/github-cli/` → `skills/gh-cli-workflows/` (`DEC-P36-03`), rebranding `SDD Workflower` → `SDD Assistant` (`DEC-P36-04`), propagating `--dry-run` in `scripts/release.sh` `run_sync` (`DEC-P36-05`), and publishing `MINOR` release `v1.30.0` (`DEC-P36-06`) (`T36-01`).
+- **Workspace-scoped installation (`SPEC-195`)** — added `--workspace <path>` / `-w <path>` in `install.sh` and `-Workspace <path>` in `install.ps1` targeting `<ws>/.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}` with mode-scoped rules (avoiding workspace-wide `.bob/rules/` leakage), workspace-first rule/agent resolution, explicit env-var override preservation (`SKILLS_DIR`, `AGENTS_DIR`, `RULES_DIR`, `MODES_DIR`), skipped `~/.bob` warnings in workspace mode, and workspace trust / `.gitignore` backup hygiene guidance (`T36-09`, `T36-10`).
+- **Canonical root Apache License 2.0 (`SPEC-197`)** — added canonical Apache License 2.0 full text at repository root `LICENSE` (and a `## License` section in `README.md`), retaining `skills/skill-creator/LICENSE.txt` solely for Apache 2.0 §4(a) standalone packaging (`T36-02`, `T36-11`).
+- **Enhanced `skills/gh-cli-workflows/` tooling (`SPEC-199`)** — brought `gh-cli-workflows` to structural and tooling parity with `skills/git-workflows/` by adding `references/releases.md` and `## Contents` TOCs across `references/`, 5 `templates/` (`pr-body.md`, `pr-review-comment.md`, `issue-bug.md`, `issue-feature.md`, `release-notes.md`), 4 `scripts/` (`check_gh_auth.sh`, `pr_status_summary.sh`, `test_gh_scripts.sh` with 13 offline unit tests wired into `scripts/ci-test.sh`, and `validate_skill.py`), `evals/{evals,train}.json`, and `eval-viewer/{generate_review.py,viewer.html}` (`T36-05`, `T36-08`).
+
+### Changed
+- **Upgrade & Migration (`--clean` / `-Clean`, `SPEC-196`) — upgrading from `v1.29.0`:** the repository has been renamed from `jflopez08/sdd-workflower-agent` to **`jflopez08/sdd-assistant-agent`**. Update any local git remotes or install URLs, then re-run the installer with `--clean` (macOS/Linux) or `-Clean` (Windows) to automatically remove legacy `github-cli`, `rules-sdd-workflower/`, and `sdd-workflower` mode entries:
+  - Global (macOS/Linux): `bash install.sh --clean`
+  - Workspace (macOS/Linux): `bash install.sh --workspace <path> --clean`
+  - Global (Windows PowerShell): `.\install.ps1 -Clean`
+  - Workspace (Windows PowerShell): `.\install.ps1 -Workspace <path> -Clean`
+  - Removed legacy artifacts: `<bob-dir>/skills/github-cli/` (replaced by `gh-cli-workflows/`), `<bob-dir>/rules-sdd-workflower/` (replaced by `rules-sdd-assistant/`), and the legacy `slug: sdd-workflower` entry in `custom_modes.yaml` (replaced by `slug: sdd-assistant`).
+- **`skills/github-cli/` → `skills/gh-cli-workflows/` rename & refactor (`SPEC-198`)** — renamed the skill directory and refactored `SKILL.md` (`343` lines, subagent-free, 4 structured workflows) and `README.md` (`127` lines) following `skills/git-workflows/`; migrated `agent_personas/gh-workflows-runner.md` (`use_skill("gh-cli-workflows")`, fixing `reference/` → `references/`) and 20 active `skills/` files with zero remaining `github-cli` hits (`T36-04`, `T36-06`).
+- **`SDD Workflower` → `SDD Assistant` rebrand (`SPEC-200`)** — rebranded repository identity to **`SDD Assistant`** (`jflopez08/sdd-assistant-agent`), renamed `modes/sdd-workflower.yaml` → `modes/sdd-assistant.yaml` (`slug: sdd-assistant`, `name: 🌱 SDD Assistant`, workspace-first `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`, `17/17` `allowedSubagents:` parity), rebranded `rules/sdd-rules.md` header/intro (`95` rules intact), updated `install.sh`/`install.ps1` defaults and `--clean`/`-Clean` migration (`SPEC-196`), and migrated `scripts/` (incl. `ci-validate-personas.sh` Check 4), `.github/workflows/{skill-lint,agent-persona-lint}.yml`, `templates/modes/mode-template.yaml.doc.md`, and active `skills/` references. Frozen historical phase snapshots (`phase-01`–`phase-35`) remain untouched (`T36-07`–`T36-10`).
+- **Governance, docs & `AGENTS.md` sync (`SPEC-202`)** — amended `specs/constitution.md` to v1.21; synchronized `specs/requirements.md`, `specs/plan.md`, `specs/spec-index.md` (`SPEC-195`–`SPEC-202` → `Implemented`; `SPEC-022` → `gh-cli-workflows`), `specs/risk-register.md` (`RSK-P36-01`–`RSK-P36-06` mitigated), all 6 `AGENTS.md` files, `docs/{INSTALL,ARCHITECTURE}.md`, `README.md`, and `CONTRIBUTING.md` (`T36-03`, `T36-11`, `T36-13`).
+- **`VERSION` & `skills/*/SKILL.md` (`SPEC-202`)** — bumped `VERSION` to `1.30.0` and synchronized `metadata.version: "1.30.0"` across all 23 `skills/*/SKILL.md` files via `scripts/sync-skill-versions.sh` (`T36-14`).
+
+### Removed
+- **Duplicate license file (`SPEC-197`)** — removed `skills/subagent-creator/LICENSE.txt` (superseded by canonical root `LICENSE`; `skills/skill-creator/LICENSE.txt` retained for Apache 2.0 §4(a) standalone packaging) (`T36-02`).
+
+### Fixed
+- **`scripts/release.sh` `run_sync --dry-run` propagation (`SPEC-201`)** — fixed `run_sync` to pass `--dry-run` to `scripts/sync-skill-versions.sh` when `DRY_RUN=true`, preventing unintended dry-run mutations (Phase 35 Carryover #1) (`T36-08`).
+
+---
+
 ## [v1.29.0] - 2026-12-24
 
 ### Added
