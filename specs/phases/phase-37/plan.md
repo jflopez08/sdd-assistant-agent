@@ -172,7 +172,7 @@ Every issue below follows the lifecycle: **open** → **`in-progress` + assigned
 
 ### Exit Criteria
 
-- [ ] **EC-37-A1:** `DEC-P37-01`–`DEC-P37-06`, `RSK-P37-01`–`RSK-P37-05`, and `SPEC-203`–`SPEC-209` recorded with zero historical deletions; `in-progress` label exists and `#38` acceptance criteria updated on GitHub.
+- [x] **EC-37-A1:** `DEC-P37-01`–`DEC-P37-06`, `RSK-P37-01`–`RSK-P37-05`, and `SPEC-203`–`SPEC-209` recorded with zero historical deletions; `in-progress` label exists and `#38` acceptance criteria updated on GitHub.
 - [ ] **EC-37-A2:** `specs/constitution.md` amended to v1.22 and `specs/requirements.md` updated for built-in `allowedSubagents`, conditional rules section, `D-25` Step 4, and installer uninstall.
 - [ ] **EC-37-B1:** Issues `#38` & `#39` resolved: `explore` and `general` added to `allowedSubagents` (`19` total = `17` personas + `2` built-ins); zero `name: "general"` in named-persona workflow calls or `C-20`/`T-07`; delegation precedence explicit; `ci-validate-personas.sh` Check 4 passes.
 - [ ] **EC-37-B2:** Issue `#40` resolved: zero `use_skill:.*input:` or `skill:` object calls in `modes/sdd-assistant.yaml`; all parameters documented in prose next to `skill_name: "<skill>"`.

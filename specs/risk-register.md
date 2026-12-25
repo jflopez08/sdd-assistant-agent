@@ -1,7 +1,7 @@
 # SDD Workflow Skills — Risk Register
 
-**Version:** 2.3 (Phase 36 baseline — v1.30.0 target)
-**Scope:** Phases 1–36 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle, Permanent Phase Directories, Branch-per-Phase Workflow, Rules Consolidation, Unified Git Workflows, Agent Persona Consolidation, Task Personas & `allowedSubagents` Mode Configuration, `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment, Workspace-Scoped Installation, Apache 2.0 License Unification, `gh-cli-workflows` Enhancement & `SDD Assistant` Rebrand
+**Version:** 2.4 (Phase 37 baseline — v1.31.0 target)
+**Scope:** Phases 1–37 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle, Permanent Phase Directories, Branch-per-Phase Workflow, Rules Consolidation, Unified Git Workflows, Agent Persona Consolidation, Task Personas & `allowedSubagents` Mode Configuration, `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment, Workspace-Scoped Installation, Apache 2.0 License Unification, `gh-cli-workflows` Enhancement, `SDD Assistant` Rebrand, Issue Remediation (`#38`–`#50`), Built-In Subagent Support & Surgical Installer Uninstall
 **Review cycle:** At each phase boundary, or after any release incident.
 
 > Cross-reference: [`plan.md` — Risks & Tradeoffs](plan.md#risks--tradeoffs) contains
@@ -100,6 +100,11 @@
 | RSK-P36-04 | Breaking upgrades for existing `sdd-workflower` / `github-cli` users | M | H | 🟢 Mitigated | T36-09 (`--clean` migration), T36-10 (`-Clean` migration), T36-12 (seeded `--clean` test), T36-14 (`CHANGELOG.md` & `RELEASE_NOTES.md`) | [V-RSK-P36-04](#validation-gate-v-rsk-p36-04) (`V36-09`, `V36-10`, `V36-12`, `V36-14`) |
 | RSK-P36-05 | Accidental edits to frozen historical snapshots | H | M | 🟢 Mitigated | T36-08 (exclusion-safe rebrand), T36-11 (living docs only), T36-12 (`git diff` frozen-history audit) | [V-RSK-P36-05](#validation-gate-v-rsk-p36-05) (`V36-08`, `V36-11`, `V36-12`) |
 | RSK-P36-06 | `gh-cli-workflows` exceeding 500 lines or failing skill/test validation | H | M | 🟢 Mitigated | T36-04 (`SKILL.md <= 500` lines), T36-05 (`references/` TOCs, `scripts/` offline tests, `evals/`), T36-12 (full CI suite) | [V-RSK-P36-06](#validation-gate-v-rsk-p36-06) (`V36-04`, `V36-05`, `V36-12`) |
+| RSK-P37-01 | CI Check 4 regression from built-in `explore`/`general` subagents | H | M | 🔴 Open | T37-03 (allow-list `explore`/`general` in `ci-validate-personas.sh` Check 4, verify 19 entries), T37-12 (full CI suite) | [V-RSK-P37-01](#validation-gate-v-rsk-p37-01) (`V37-03`, `V37-11`) |
+| RSK-P37-02 | Accidental deletion of user skills/personas/modes during `--uninstall` | H | M | 🔴 Open | T37-08 (`install.sh` surgical removal), T37-09 (`install.ps1` parity), T37-10 (`test_install_uninstall.sh` preservation tests) | [V-RSK-P37-02](#validation-gate-v-rsk-p37-02) (`V37-08`, `V37-09`) |
+| RSK-P37-03 | `ci-lint.sh` Pass 4 breakage from `rules/sdd-rules.md` reorganization | H | M | 🔴 Open | T37-07 (preserve 95 rule IDs & `- (Letter-##) ` prefix format, run `ci-lint.sh`), T37-12 (full CI suite) | [V-RSK-P37-03](#validation-gate-v-rsk-p37-03) (`V37-07`, `V37-11`) |
+| RSK-P37-04 | Missed `rules/sdd-rules.md` or `name: "general"` references in mode/skills/personas | M | H | 🔴 Open | T37-03 (rewrite `name: "general"`), T37-05 (mode cleanup), T37-06 (skill/persona cleanup), T37-07 (rules cleanup), T37-12 (grep & CI audit) | [V-RSK-P37-04](#validation-gate-v-rsk-p37-04) (`V37-03`, `V37-05`, `V37-06`, `V37-07`) |
+| RSK-P37-05 | Incomplete GitHub issue lifecycle (`#38`–`#50`) or frozen-phase edits | H | M | 🔴 Open | T37-03–T37-07 (`in-progress` → closed with commit SHA), T37-12 (issue closure & `git diff` frozen-history audit) | [V-RSK-P37-05](#validation-gate-v-rsk-p37-05) (`V37-11`, `V37-12`) |
 
 ---
 
@@ -1266,3 +1271,83 @@
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
 | `skills/gh-cli-workflows/SKILL.md` is `<= 500` lines, all `references/*.md` carry `## Contents` TOCs, `scripts/test_gh_scripts.sh` passes offline, and `scripts/validate-skill.sh skills/gh-cli-workflows` exits 0 | `V36-04`, `V36-05`, and `V36-12` pass | ✅ PASS (2026-12-24) | `V36-04` (`T36-04`, `337470d`: `SKILL.md` `343L`, subagent-free), `V36-05` (`T36-05`, `92ee0a9`: TOCs, `5` templates, `4` scripts incl. `test_gh_scripts.sh` `13/13`, `evals/`, `eval-viewer/`, `PASS: gh-cli-workflows`), and `V36-11` (`T36-12`, `45c5fb4`: `ci-test.sh all` `23/23` skills & `13/13` `gh-cli-workflows` tests exit `0`). |
+
+---
+
+### RSK-P37-01: CI Check 4 regression from built-in `explore`/`general` subagents
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Adding IBM Bob's built-in `explore` and `general` agents to `modes/sdd-assistant.yaml` `allowedSubagents:` (`19` entries total) violates the existing 1:1 custom-persona parity check in `scripts/ci-validate-personas.sh` Check 4 unless the validator explicitly allow-lists both built-ins while preserving strict parity checks against unknown or duplicate entries and `customInstructions` coverage for the 17 custom personas.
+- **Mitigation:** `T37-03` updates `scripts/ci-validate-personas.sh` Check 4 with `BUILTIN_ALLOWED_SUBAGENTS = {"explore", "general"}` alongside `modes/sdd-assistant.yaml` and `rules/sdd-rules.md` (`DEC-P37-01`), and `T37-12` re-runs the full CI suite on the final branch state.
+- **Residual risk:** Pending implementation and verification in `T37-03` / `T37-12`.
+- **Introduced:** Phase 37
+
+#### Validation Gate V-RSK-P37-01
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `modes/sdd-assistant.yaml` `allowedSubagents:` lists all 17 custom personas + built-in `explore` and `general` (`19` entries, zero duplicates/unknowns) and `scripts/ci-validate-personas.sh` Check 4 passes | `V37-03` and `V37-11` pass | ⬜ PENDING | *(Pending `T37-03`, `T37-12`)* |
+
+---
+
+### RSK-P37-02: Accidental deletion of user skills/personas/modes during `--uninstall`
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Implementing `-u` / `--uninstall` (`install.sh`) and `-Uninstall` / `-u` (`install.ps1`) risks deleting unrelated user-authored skills, custom personas, or other Bob modes in `custom_modes.yaml` if ownership matching is overly broad, YAML removal corrupts sibling entries, or `--dry-run` mutates files.
+- **Mitigation:** `T37-08` (`install.sh`) and `T37-09` (`install.ps1`) restrict deletion strictly to `sdd-assistant-agent`-owned assets (23 bundled skills, 17 bundled personas, `rules-sdd-assistant/`, and the `sdd-assistant` mode entry only) with `--dry-run`, `--workspace`/`-w`, `--clean`, offline/piped, and idempotent behavior (`DEC-P37-05`); `T37-10` verifies preservation of unrelated user assets via automated `scripts/tests/test_install_uninstall.sh` wired into `scripts/ci-test.sh`.
+- **Residual risk:** Pending implementation and verification in `T37-08`–`T37-10`.
+- **Introduced:** Phase 37
+
+#### Validation Gate V-RSK-P37-02
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `install.sh` (`-u`/`--uninstall`) and `install.ps1` (`-Uninstall`/`-u`) pass syntax checks and `scripts/tests/test_install_uninstall.sh` confirms global, workspace, `--dry-run`, preservation of unrelated user assets, idempotency, and offline/piped runs | `V37-08` and `V37-09` pass | ⬜ PENDING | *(Pending `T37-08`–`T37-10`)* |
+
+---
+
+### RSK-P37-03: `ci-lint.sh` Pass 4 breakage from `rules/sdd-rules.md` reorganization
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Reorganizing `rules/sdd-rules.md` to introduce the conditional 5th section (`## Skills-Repository Rules`) and generalize undefined references (`C-09`, `T-04`, `S-31`–`S-33`, `T-05`–`T-06`) risks dropping or duplicating rule IDs or breaking the leading-prefix bullet format (`^- \([CSTD]-[0-9]{2}\) `) enforced by `scripts/ci-lint.sh` Pass 4.
+- **Mitigation:** `T37-07` preserves all 95 unchanged rule IDs (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`) and prefix format (`DEC-P37-03`), verifies count `95`, and runs `./scripts/ci-lint.sh`; `T37-12` re-runs the full CI suite.
+- **Residual risk:** Pending implementation and verification in `T37-07` / `T37-12`.
+- **Introduced:** Phase 37
+
+#### Validation Gate V-RSK-P37-03
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `rules/sdd-rules.md` retains exactly `95` rules in `- (Letter-##) ` format, contains `## Skills-Repository Rules`, has zero undefined local references, and passes `scripts/ci-lint.sh` Pass 4 | `V37-07` and `V37-11` pass | ⬜ PENDING | *(Pending `T37-07`, `T37-12`)* |
+
+---
+
+### RSK-P37-04: Missed `rules/sdd-rules.md` or `name: "general"` references in mode/skills/personas
+
+- **Severity:** M | **Probability:** H | **Status:** 🔴 Open
+- **Description:** Legacy `name: "general"` invocations for named-persona workflow stages and bare repo-relative `rules/sdd-rules.md` or hardcoded `main` references are scattered across `modes/sdd-assistant.yaml`, `rules/sdd-rules.md`, `skills/task-review/`, `agent_personas/task-reviewer.md`, and `agent_personas/release-preflight-checker.md`; missing any occurrence leaves runtime path or delegation failures intact.
+- **Mitigation:** `T37-03`, `T37-05`, `T37-06`, and `T37-07` run targeted grep assertions across every edited surface (`DEC-P37-01`, `DEC-P37-02`, `DEC-P37-04`); `T37-12` audits full repo compliance before tagging.
+- **Residual risk:** Pending implementation and verification in `T37-03`, `T37-05`–`T37-07`.
+- **Introduced:** Phase 37
+
+#### Validation Gate V-RSK-P37-04
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| Zero `name: "general"` in named-persona calls/`C-20`/`T-07`; zero bare `rules/sdd-rules.md` in `modes/sdd-assistant.yaml`, `skills/task-review/`, and `agent_personas/task-reviewer.md`; zero hardcoded `clean on \`main\`` in mode; `base_branch` handled in `release-preflight-checker.md` | `V37-03`, `V37-05`, `V37-06`, and `V37-07` pass | ⬜ PENDING | *(Pending `T37-03`, `T37-05`–`T37-07`)* |
+
+---
+
+### RSK-P37-05: Incomplete GitHub issue lifecycle (`#38`–`#50`) or frozen-phase edits
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Remediating 13 multi-file GitHub issues (`#38`–`#50`, including cross-task issues `#42`, `#46`, `#50`) risks leaving issues open, omitting `in-progress` label cleanup or resolving commit SHAs, or accidentally editing frozen historical phase snapshots (`specs/phases/phase-01/`–`phase-36/`, `phase-file-examples/`) in violation of `specs/constitution.md` §2.6.
+- **Mitigation:** `T37-03`–`T37-07` track every issue from `in-progress` through closure with resolving commit SHAs (closing multi-task issues once their final task lands); `T37-12` executes an explicit `gh issue list --state open` audit covering `#38`–`#50` plus a `git diff --name-status 35a7597` frozen-history check (`DEC-P37-06`).
+- **Residual risk:** Pending execution and audit in `T37-03`–`T37-07`, `T37-12`.
+- **Introduced:** Phase 37
+
+#### Validation Gate V-RSK-P37-05
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| All 13 issues (`#38`–`#50`) closed removing `in-progress` and citing resolving commit SHAs; `git diff --name-status 35a7597 -- specs/phases/phase-01 specs/phases/phase-36 phase-file-examples` is empty; Phase 37 `plan.md`/`tasks.md` `<= 1000` lines | `V37-11` and `V37-12` pass | ⬜ PENDING | *(Pending `T37-12`)* |

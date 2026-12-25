@@ -5028,3 +5028,238 @@ Publish Phase 36 as **`MINOR` release `v1.30.0` (`1.29.0` → `1.30.0`)** with c
 - [x] Pre-tag gates `V36-01`–`V36-12` recorded `✅ PASS` and `RSK-P36-01`–`RSK-P36-06` transitioned to `🟢 Mitigated` (T36-13)
 - [x] `VERSION` bumped to `1.30.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated (T36-14)
 - [x] Tag `v1.30.0` and GitHub release published, `V36-13`–`V36-15` closed, Phase 36 frozen in place, and `notes.md` created (T36-15)
+
+---
+
+## DEC-P37-01: Built-In `explore` and `general` Subagents in `allowedSubagents`, Persona-Named `spawn_subagent` Calls & CI Check 4 Allow-List
+
+- **Date:** 2026-12-25 (Phase 37)
+- **Status:** Accepted
+- **Scope:** Mode Configuration (`modes/sdd-assistant.yaml`), Critical/Testing Rules (`rules/sdd-rules.md` `C-20`, `T-07`), Persona CI Parity Gate (`scripts/ci-validate-personas.sh` Check 4)
+- **Related Docs:** [`phases/phase-37/plan.md`](phases/phase-37/plan.md), [`phases/phase-37/tasks.md`](phases/phase-37/tasks.md) T37-01, T37-02, T37-03, T37-11, T37-12, [`spec-index.md`](spec-index.md) SPEC-203, [`risk-register.md`](risk-register.md) RSK-P37-01, RSK-P37-04
+
+### Context
+
+GitHub issues `#38` and `#39` identified two delegation defects in `modes/sdd-assistant.yaml` and `rules/sdd-rules.md`: named workflow stages invoked `spawn_subagent` with `name: "general"` (which discards the designated custom persona's tools, constraints, and instructions), and IBM Bob's built-in `explore` and `general` agents were omitted from `allowedSubagents:` (preventing ad-hoc exploration/general delegation when no custom persona applies). Additionally, the generic `spawn_subagent` tool default ("do the work yourself") lacked an explicit precedence statement overriding it for named-persona workflow stages (`#39`).
+
+### Decision
+
+Keep custom personas strictly enforced for named workflow stages while enabling Bob's two built-in agents for ad-hoc delegation:
+
+- **`allowedSubagents:` composition (19 entries):** Retain 1:1 parity with all **17** custom agent personas in `agent_personas/*.md` and add IBM Bob's **2** built-in agents (`explore` and `general`) for ad-hoc exploration or non-persona general delegation only.
+- **Persona-named `spawn_subagent` calls:** Switch every named workflow stage, flow example, `C-20`, and `T-07` from `name: "general"` to `name: "<persona>"` matching the designated persona (e.g., `name: "task-reviewer"`), retaining the mandatory `Act as the <agent_persona_name> agent persona.` opener in `description`.
+- **Delegation precedence (`#39`):** Add an explicit precedence statement in `modes/sdd-assistant.yaml` (`roleDefinition` and `CRITICAL ORCHESTRATOR RULES` #3) and `rules/sdd-rules.md` (`C-20`) stating that the mode's mandatory delegation overrides the generic `spawn_subagent` default of doing the work yourself for named-persona workflow stages.
+- **CI Check 4 allow-list:** Update `scripts/ci-validate-personas.sh` Check 4 to allow-list `BUILTIN_ALLOWED_SUBAGENTS = {"explore", "general"}`, requiring `allowedSubagents` to equal `set(persona_stems) | BUILTIN_ALLOWED_SUBAGENTS` (exact 19 entries, zero duplicates or unknown names), while `customInstructions` coverage continues checking the 17 custom persona stems.
+
+### Alternatives Considered
+
+- **Disallow built-in `explore` and `general` entirely** — Rejected. Prevents Bob from using its native built-in exploration and general-purpose subagents for ad-hoc tasks outside named SDD workflow stages (`#38`).
+- **Keep `name: "general"` for named workflow stages and rely on opener prose** — Rejected. Bypasses persona-scoped `groups`, `allowTools`, `denyTools`, and custom instructions, breaking least-privilege delegation.
+
+### Consequences
+
+- Named SDD workflow stages execute under their designated custom persona with explicit precedence over inline execution (`#38`, `#39`).
+- Ad-hoc exploration and non-persona delegation can invoke built-in `explore` or `general` cleanly.
+- `scripts/ci-validate-personas.sh` Check 4 prevents unknown entries, duplicates, or missing personas while explicitly accounting for the 2 built-in agents (`RSK-P37-01`).
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T37-01)
+- [ ] `specs/constitution.md` §7.6 amended to v1.22 documenting 17 custom personas + 2 built-in agents in `allowedSubagents` (T37-02)
+- [ ] `modes/sdd-assistant.yaml`, `rules/sdd-rules.md` (`C-20`, `T-07`), and `scripts/ci-validate-personas.sh` Check 4 updated and passing (T37-03)
+- [ ] `AGENTS.md`, `agent_personas/AGENTS.md`, and `docs/ARCHITECTURE.md` synchronized with built-in subagent policy (T37-11)
+- [ ] Issues `#38` and `#39` verified closed citing resolving commit SHAs and full CI passes (T37-12)
+
+---
+
+## DEC-P37-02: Canonical Release Notes Path `release-notes/RELEASE_NOTES.md`
+
+- **Date:** 2026-12-25 (Phase 37)
+- **Status:** Accepted
+- **Scope:** Mode Configuration (`modes/sdd-assistant.yaml`), Release/Review Skills & Validator Personas (`#43`)
+- **Related Docs:** [`phases/phase-37/plan.md`](phases/phase-37/plan.md), [`phases/phase-37/tasks.md`](phases/phase-37/tasks.md) T37-01, T37-05, T37-06, T37-12, [`spec-index.md`](spec-index.md) SPEC-205, [`risk-register.md`](risk-register.md) RSK-P37-04
+
+### Context
+
+Issue `#43` noted inconsistent release-notes file path references across mode instructions, skills, and validator personas (mixing bare `RELEASE_NOTES.md` with `release-notes/RELEASE_NOTES.md`). Inconsistent paths risk generating or validating release notes at the wrong location during release preparation.
+
+### Decision
+
+Standardize the canonical release notes path on **`release-notes/RELEASE_NOTES.md`** across `modes/sdd-assistant.yaml`, active skills, and validator personas (aligned with the repository root layout documented in `AGENTS.md` and `scripts/validate-changelog.sh`).
+
+### Alternatives Considered
+
+- **Move release notes to root `RELEASE_NOTES.md`** — Rejected. Conflicts with existing repository layout (`release-notes/RELEASE_NOTES.md`), `scripts/release.sh`, and historical release automation conventions.
+
+### Consequences
+
+- Every active mode instruction, skill, and validator persona references a single unambiguous path: `release-notes/RELEASE_NOTES.md`.
+- Eliminates path mismatch failures between `release-prepare`, preflight validation, and `validate-changelog.sh`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T37-01)
+- [ ] `modes/sdd-assistant.yaml` updated to reference `release-notes/RELEASE_NOTES.md` canonically (T37-05)
+- [ ] Related skill and persona references verified aligned with `release-notes/RELEASE_NOTES.md` (T37-06)
+- [ ] Issue `#43` verified closed citing resolving commit SHA (T37-12)
+
+---
+
+## DEC-P37-03: Single Consolidated `rules/sdd-rules.md` (`95` Rules) with Conditional 5th Section (`## Skills-Repository Rules`) & Generalized References
+
+- **Date:** 2026-12-25 (Phase 37)
+- **Status:** Accepted
+- **Scope:** Consolidated Rules (`rules/sdd-rules.md`), Constitution (`specs/constitution.md` §2.5), Rule Linting (`scripts/ci-lint.sh` Pass 4) (`#45`)
+- **Related Docs:** [`phases/phase-37/plan.md`](phases/phase-37/plan.md), [`phases/phase-37/tasks.md`](phases/phase-37/tasks.md) T37-01, T37-02, T37-07, T37-12, [`DEC-P33-04`](#dec-p33-04-consolidation-of-rules01-criticalmd04-documentationmd-into-single-rulessdd-rulesmd), [`DEC-P34-06`](#dec-p34-06-mode-to-rules-consolidation-c-20-d-24d-26--canonical---letter--prefix-rule-format), [`spec-index.md`](spec-index.md) SPEC-206, [`risk-register.md`](risk-register.md) RSK-P37-03
+
+### Context
+
+Issue `#45` identified two usability problems when `rules/sdd-rules.md` is installed into non-skills consumer repositories: (1) rules specific to `SKILL.md`-based skills repositories appeared mixed alongside general engineering rules without clear scoping, and (2) several rules (`C-09`, `T-04`, `S-31`–`S-33`, `T-05`–`T-06`) contained undefined repository-local references (`Gate V-03`, `Workstream A`, `Workstream B`, `§3.1`).
+
+### Decision
+
+Retain the single consolidated `rules/sdd-rules.md` file with all **95 unchanged rule IDs** (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`) and leading-prefix bullet format (`- (Letter-##) `):
+
+- **Conditional 5th section:** Add `## Skills-Repository Rules` as a 5th section grouping skills-repo-only rules, clearly marked as active **only when `SKILL.md` files exist** in the target repository (per `D-22`).
+- **Preserve all 95 IDs and CI Pass 4 format:** Move/group existing rules without renumbering, deleting, or altering the `- (Letter-##) ` leading-prefix syntax enforced by `scripts/ci-lint.sh` Pass 4 (`RSK-P37-03`).
+- **Generalize undefined references:** Replace undefined local labels in `C-09`, `T-04`, `S-31`–`S-33`, and `T-05`–`T-06` with self-contained, repository-agnostic wording.
+
+### Alternatives Considered
+
+- **Split skills-repository rules into a separate `rules/skills-rules.md` file** — Rejected. Violates `DEC-P33-04` single-file consolidation, complicates workspace/global installer rules handling, and breaks `ci-lint.sh` Pass 4 assumptions.
+- **Delete skills-repository rules from `rules/sdd-rules.md`** — Rejected. Loses normative safeguards required when operating on `sdd-assistant-agent` itself or other skill repositories.
+
+### Consequences
+
+- Consumer repos without `SKILL.md` files skip the conditional 5th section cleanly while retaining all general rules.
+- All 95 rule IDs stay stable and pass `scripts/ci-lint.sh` Pass 4 unchanged.
+- Zero dangling undefined references (`Gate V-03`, `Workstream A/B`, `§3.1`) remain in `rules/sdd-rules.md`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T37-01)
+- [ ] `specs/constitution.md` §2.5 amended to v1.22 documenting the conditional `## Skills-Repository Rules` section (T37-02)
+- [ ] `rules/sdd-rules.md` reorganized with 95 unchanged rule IDs, `## Skills-Repository Rules`, and generalized `C-09`, `T-04`, `S-31`–`S-33`, `T-05`–`T-06`; `ci-lint.sh` passes (T37-07)
+- [ ] Issue `#45` verified closed citing resolving commit SHA (T37-12)
+
+---
+
+## DEC-P37-04: Canonical 3-Step `<base-branch>` Resolution (`D-22`), `none (<reason>)` Reporting (`D-15`) & Step 4 Missing-`specs/` Fallback (`D-25`)
+
+- **Date:** 2026-12-25 (Phase 37)
+- **Status:** Accepted
+- **Scope:** Rules (`rules/sdd-rules.md` `D-15`, `D-22`, `D-25`), Mode (`modes/sdd-assistant.yaml`), Validator Persona (`agent_personas/release-preflight-checker.md`), Constitution (`specs/constitution.md` §2.6) (`#46`, `#48`, `#50`)
+- **Related Docs:** [`phases/phase-37/plan.md`](phases/phase-37/plan.md), [`phases/phase-37/tasks.md`](phases/phase-37/tasks.md) T37-01, T37-02, T37-05, T37-06, T37-07, T37-12, [`spec-index.md`](spec-index.md) SPEC-205, SPEC-207, [`risk-register.md`](risk-register.md) RSK-P37-04
+
+### Context
+
+Issues `#46`, `#48`, and `#50` highlighted three operational ambiguity gaps when `SDD Assistant` runs across diverse repositories: hardcoded `main` branch assumptions during release/preflight checks (`#46`), silent omission of empty/skipped output sections (`#48`), and undefined behavior when a repository has no `specs/` directory yet (`#50`).
+
+### Decision
+
+Standardize all three behaviors canonically across rules, mode instructions, personas, and `specs/constitution.md`:
+
+- **3-step `<base-branch>` resolution (`D-22`, `#46`):** Resolve `<base-branch>` deterministically via: (1) explicit user/flag override, (2) repository default branch (`gh repo view` / `git symbolic-ref refs/remotes/origin/HEAD`), (3) fallback check for `main`, then `master` (reporting ambiguity if unresolved). Propagate `base_branch` handling into `modes/sdd-assistant.yaml` and `agent_personas/release-preflight-checker.md` (removing hardcoded `clean on \`main\`` assumptions).
+- **Explicit `none (<reason>)` reporting (`D-15`, `#48`):** Require reporting `none (<reason>)` rather than silently omitting empty/not-applicable sections or checks.
+- **Step 4 missing-`specs/` fallback (`D-25`, `specs/constitution.md` §2.6, `#50`):** When deterministic phase resolution finds no `specs/` directory, stop gracefully, report the missing paths, and offer the Setup & Bootstrap workflow rather than failing cryptically or fabricating phase files.
+
+### Alternatives Considered
+
+- **Hardcode `main` and tell non-`main` repos to override manually** — Rejected. Breaks release preflight and branch checks on repos using `master`, `develop`, or release branches (`#46`).
+- **Auto-create `specs/` silently when missing** — Rejected. Mutates the user's repository without consent and violates confirmation-gate discipline (`#50`).
+
+### Consequences
+
+- Non-`main` repositories pass preflight and base-branch workflows deterministically.
+- Empty/skipped checks remain visibly auditable via `none (<reason>)`.
+- Users opening uninitialized repositories receive a clear, actionable Setup & Bootstrap offer.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T37-01)
+- [ ] `specs/constitution.md` §2.6 amended to v1.22 with Step 4 missing-`specs/` fallback (T37-02)
+- [ ] `modes/sdd-assistant.yaml` aligned with `<base-branch>` resolution and missing-`specs/` handling (T37-05)
+- [ ] `agent_personas/release-preflight-checker.md` updated to use `base_branch` (T37-06)
+- [ ] `rules/sdd-rules.md` updated with `D-15` `none (<reason>)`, `D-22` 3-step `<base-branch>`, and `D-25` Step 4 fallback (T37-07)
+- [ ] Issues `#46`, `#48`, and `#50` verified closed citing resolving commit SHAs (T37-12)
+
+---
+
+## DEC-P37-05: Surgical `-u` / `--uninstall` (`install.sh`) and `-Uninstall` / `-u` (`install.ps1`)
+
+- **Date:** 2026-12-25 (Phase 37)
+- **Status:** Accepted
+- **Scope:** Installers (`install.sh`, `install.ps1`), Integration Tests (`scripts/tests/test_install_uninstall.sh`, `scripts/ci-test.sh`), Constitution (`specs/constitution.md` §1.4), Docs (`docs/INSTALL.md`, `README.md`)
+- **Related Docs:** [`phases/phase-37/plan.md`](phases/phase-37/plan.md), [`phases/phase-37/tasks.md`](phases/phase-37/tasks.md) T37-01, T37-02, T37-08, T37-09, T37-10, T37-11, T37-12, [`DEC-P36-01`](#dec-p36-01-workspace-scoped-installation---workspace---workspace-with-mode-scoped-rules--workspace-first-resolution), [`spec-index.md`](spec-index.md) SPEC-208, [`risk-register.md`](risk-register.md) RSK-P37-02
+
+### Context
+
+Users can install `SDD Assistant` globally (`~/.bob/`) or per-workspace (`<ws>/.bob/`) via `install.sh` and `install.ps1`, including `--clean` / `-Clean` migrations for retired assets. However, neither installer offers a symmetric, safe uninstall flag to remove only `sdd-assistant-agent`-owned files without risking unrelated user skills, personas, or custom modes.
+
+### Decision
+
+Implement surgical uninstall support with full Bash/PowerShell parity:
+
+- **CLI flags:** Add `-u` / `--uninstall` in `install.sh` and `-Uninstall` (with `[Alias("u")]`) in `install.ps1`.
+- **Surgical ownership boundary:** Remove **only** `sdd-assistant-agent`-owned items (the 23 bundled skills, 17 bundled custom personas, `rules-sdd-assistant/`, and the `sdd-assistant` entry in `custom_modes.yaml` — preserving all unrelated user skills, personas, and modes untouched, `RSK-P37-02`).
+- **Full flag & execution parity:** Support `--workspace`/`-w` (`-Workspace`), `--dry-run` (`-DryRun`), `--clean` (`-Clean`, to also remove legacy `sdd-workflower`/`github-cli` leftovers), offline/piped execution (no network calls required for uninstall), and idempotent re-runs (exiting `0` cleanly when already uninstalled).
+- **Automated integration testing:** Add `scripts/tests/test_install_uninstall.sh` covering global, workspace, `--dry-run`, preservation of unrelated user assets, idempotency, and offline/piped runs, and wire it into `scripts/ci-test.sh`.
+
+### Alternatives Considered
+
+- **Delete the entire `~/.bob/` or `<ws>/.bob/` directory** — Rejected. Destructive; wipes unrelated user skills, custom personas, and other Bob modes (`RSK-P37-02`).
+- **Document manual `rm -rf` commands only** — Rejected. Error-prone, inconsistent across Bash/PowerShell, and lacks `--dry-run` safety and YAML mode-entry surgery.
+
+### Consequences
+
+- Users can cleanly install, migrate, dry-run, and uninstall `SDD Assistant` globally or per workspace using a single symmetric toolset.
+- Unrelated Bob customizations remain untouched across installs, upgrades, and uninstalls.
+- Automated tests prevent regressions in uninstall safety and idempotency.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T37-01)
+- [ ] `specs/constitution.md` §1.4 and `specs/requirements.md` updated with surgical uninstall contract (T37-02)
+- [ ] `install.sh` implements `-u` / `--uninstall` with workspace, dry-run, `--clean`, offline/piped, and idempotent support (T37-08)
+- [ ] `install.ps1` implements `-Uninstall` (`-u` alias) with full parity (T37-09)
+- [ ] `scripts/tests/test_install_uninstall.sh` passes and is wired into `scripts/ci-test.sh` (T37-10)
+- [ ] `AGENTS.md`, `README.md`, and `docs/INSTALL.md` document uninstall usage (T37-11)
+- [ ] Full CI suite passes including uninstall integration tests (T37-12)
+
+---
+
+## DEC-P37-06: `MINOR` Release `v1.31.0` (`1.30.0` → `1.31.0`)
+
+- **Date:** 2026-12-25 (Phase 37)
+- **Status:** Accepted
+- **Scope:** Versioning, Release Notes, Inventory Counts & Release `v1.31.0`
+- **Related Docs:** [`phases/phase-37/plan.md`](phases/phase-37/plan.md), [`phases/phase-37/tasks.md`](phases/phase-37/tasks.md) T37-01, T37-11, T37-12, T37-13, T37-14, [`DEC-P36-06`](#dec-p36-06-minor-release-v1300-1290--1300), [`spec-index.md`](spec-index.md) SPEC-209, [`risk-register.md`](risk-register.md) RSK-P37-05
+
+### Context
+
+Phase 37 resolves all 13 open GitHub issues (`#38`–`#50`), adds IBM Bob built-in `explore` and `general` agents to `allowedSubagents` alongside persona-named delegation (`DEC-P37-01`), introduces the conditional `## Skills-Repository Rules` section (`DEC-P37-03`), standardizes `release-notes/RELEASE_NOTES.md`, `<base-branch>`, `none (<reason>)`, and missing-`specs/` handling (`DEC-P37-02`, `DEC-P37-04`), and delivers surgical `-u`/`--uninstall` and `-Uninstall`/`-u` installer capabilities with automated integration tests (`DEC-P37-05`).
+
+### Decision
+
+Publish Phase 37 as **`MINOR` release `v1.31.0` (`1.30.0` → `1.31.0`)** with canonical inventory totals of **23 skills**, **17 custom agent personas** (+ **2** built-in Bob agents `explore`/`general` in `allowedSubagents`, `19` entries total), **1 rule file** (`95` rules), and **1 mode** (`sdd-assistant`):
+
+- **SemVer rationale:** Follows the repository's `1.x` minor cadence (`DEC-P32-06`–`DEC-P36-06`); surgical installer uninstall (`-u`/`--uninstall`, `-Uninstall`/`-u`), built-in subagent support, and the conditional rules section introduce backward-compatible new capabilities without removing any skill, custom persona, or rule ID.
+- **Release hygiene:** Sync all 23 `skills/*/SKILL.md` `metadata.version` fields to `1.31.0` via `scripts/sync-skill-versions.sh`, verify all 13 issues (`#38`–`#50`) are closed citing resolving commit SHAs, validate `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`, rehearse via `./scripts/release.sh --dry-run 1.31.0`, merge the release PR, publish tag `v1.31.0`, freeze Phase 37 in place, and author 7-section `specs/phases/phase-37/notes.md`.
+
+### Alternatives Considered
+
+- **`PATCH` bump (`v1.30.1`)** — Rejected. Adds new installer CLI flags (`-u`/`--uninstall`, `-Uninstall`/`-u`), built-in `explore`/`general` `allowedSubagents` support, and a new conditional rules section beyond patch-only scope.
+- **`MAJOR` bump (`v2.0.0`)** — Rejected. Backward compatible with existing global and workspace installs, all 23 skills, all 17 custom personas, and all 95 rule IDs.
+
+### Consequences
+
+- Version advances cleanly from `1.30.0` to `1.31.0` across `VERSION`, all 23 `SKILL.md` files, `README.md`, `CHANGELOG.md`, and GitHub Release `v1.31.0`.
+- Phase 37 closes via freeze-in-place (`Status: 🔒 Frozen`) with 7-section `specs/phases/phase-37/notes.md`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T37-01)
+- [ ] All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T37-11)
+- [ ] Full CI suite, uninstall integration tests, GitHub issue closure audit (`#38`–`#50`), line-limit & frozen-history audits pass (T37-12)
+- [ ] Pre-tag gates `V37-01`–`V37-12` recorded `✅ PASS`, `RSK-P37-01`–`RSK-P37-05` mitigated, `VERSION` bumped to `1.31.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.31.0` passes (T37-13)
+- [ ] Release PR merged, tag `v1.31.0` & GitHub release published, `V37-13`–`V37-15` closed, Phase 37 frozen in place, and 7-section `notes.md` created (T37-14)
