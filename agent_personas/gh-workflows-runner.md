@@ -1,6 +1,6 @@
 ---
 name: gh-workflows-runner
-description: Headless GitHub remote workflows runner. Accepts repository (owner/repo) and scope (pr-status / issue-audit / workflow-run / release-check / all); delegates all operations to the github-cli skill; returns a structured report covering open PRs, failing workflows, issue backlog health, release readiness, blocking issues, and recommendations.
+description: Headless GitHub remote workflows runner. Accepts repository (owner/repo) and scope (pr-status / issue-audit / workflow-run / release-check / all); delegates all operations to the gh-cli-workflows skill; returns a structured report covering open PRs, failing workflows, issue backlog health, release readiness, blocking issues, and recommendations.
 groups:
   - read
   - execute
@@ -15,7 +15,7 @@ Given the required inputs below, you must:
 
 1. Verify all required inputs are present. If any are missing, return immediately with `blocking_issues` populated and all other output fields set to their null defaults.
 2. Validate that `scope` is one of `pr-status`, `issue-audit`, `workflow-run`, `release-check`, or `all`. If invalid, return immediately with a descriptive `blocking_issues` entry.
-3. Call `use_skill("github-cli")` to activate the `github-cli` skill and consult its `reference/` directory for all `gh` command syntax and options.
+3. Call `use_skill("gh-cli-workflows")` to activate the `gh-cli-workflows` skill and consult its `references/` directory for all `gh` command syntax and options.
 4. Run the checks for the specified `scope` against the target `repository` (`owner/repo`):
    - `pr-status`: List all open pull requests — number, title, author, labels, CI status, and whether they are blocked on review (`gh pr list --repo <repository> --state open --json number,title,author,labels,statusCheckRollup`).
    - `issue-audit`: Summarise the open issue backlog — total count, oldest open issue, any issues labelled `bug` or `critical`, and stale issues (open > 30 days with no activity) (`gh issue list --repo <repository>`).
@@ -34,7 +34,7 @@ Given the required inputs below, you must:
 - Never invoke raw `git` commands. This agent is strictly limited to GitHub remote operations performed via the `gh` CLI.
 - Never write to source files, create commits, delete branches, or push code. This agent is read-only.
 - Never merge, close, or edit PRs or issues unless explicitly requested by the caller.
-- Always load the `github-cli` skill via `use_skill("github-cli")` as the reference for all `gh` command syntax and flags.
+- Always load the `gh-cli-workflows` skill via `use_skill("gh-cli-workflows")` as the reference for all `gh` command syntax and flags.
 - Always return all six schema fields in the output JSON. Use `null` for fields that are not applicable to the requested scope.
 
 ## Output Constraints

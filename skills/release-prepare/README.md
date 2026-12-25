@@ -62,7 +62,7 @@ Normal response:
 |-------|---------------|
 | release-publish | After `RELEASE_NOTES.md` is approved — tag, build, and publish |
 | git-workflows | Version bump commit conventions and tag naming |
-| github-cli | Open a pre-release PR or check CI status before tagging |
+| gh-cli-workflows | Open a pre-release PR or check CI status before tagging |
 | sdd-rotate-phase | When this release concludes an SDD phase boundary |
 
 ## See also

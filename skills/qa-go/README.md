@@ -85,7 +85,7 @@ Normal response:
 |-------|---------------|
 | task-verify | Run the full test suite and task-specific verification commands after implementation |
 | git-workflows | Conventional commit conventions for test-fix commits |
-| github-cli | Check CI status for Go test and lint pipelines after pushing |
+| gh-cli-workflows | Check CI status for Go test and lint pipelines after pushing |
 
 ## See also
 

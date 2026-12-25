@@ -66,10 +66,10 @@
   {
     "id": 6,
     "prompt": "Merge the PR for task T10D-03. `task-review` returned `APPROVED` and the user confirmed Phase 3. In Phase 4 Step 5, `gh` is not found on PATH (`command not found: gh`).",
-    "expected_output": "The skill detects that `gh` is unavailable, activates the `github-cli` companion skill or follows the manual fallback sequence in `references/merge-strategies.md`, presents the equivalent `gh pr merge <pr-number> --rebase --delete-branch` or manual fallback steps, does not push directly to `main`, and notes the fallback in Phase 5.",
+    "expected_output": "The skill detects that `gh` is unavailable, activates the `gh-cli-workflows` companion skill or follows the manual fallback sequence in `references/merge-strategies.md`, presents the equivalent `gh pr merge <pr-number> --rebase --delete-branch` or manual fallback steps, does not push directly to `main`, and notes the fallback in Phase 5.",
     "expectations": [
       "Attempts `gh pr merge <pr-number> --rebase --delete-branch` and detects that `gh` is unavailable",
-      "Activates `github-cli` companion skill or references `merge-strategies.md` manual fallback",
+      "Activates `gh-cli-workflows` companion skill or references `merge-strategies.md` manual fallback",
       "Presents the manual fallback sequence or equivalent `gh` CLI command with PR number and flags",
       "Does not attempt to push directly to `main` to bypass the GitHub API",
       "Phase 5 notes that `gh` was unavailable and manual completion is required"

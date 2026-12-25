@@ -61,7 +61,7 @@ task's Validation block pass (Rule C-12).
 | T36-03 | Amend `specs/constitution.md` (v1.20 → v1.21) and update `specs/requirements.md` for `SDD Assistant`, `gh-cli-workflows`, workspace install & `LICENSE` | A | T36-01 | [x] |
 | T36-04 | Rename `skills/github-cli/` → `skills/gh-cli-workflows/` and rewrite `SKILL.md` & `README.md` following `git-workflows` format | B | T36-01 | [x] |
 | T36-05 | Enhance `skills/gh-cli-workflows/` with `references/` TOCs, `templates/`, `scripts/` (+ tests), `evals/`, and `eval-viewer/` mirroring `git-workflows` | B | T36-04 | [ ] |
-| T36-06 | Migrate `agent_personas/gh-workflows-runner.md` and all active `skills/` from `github-cli` to `gh-cli-workflows` | B | T36-04 | [ ] |
+| T36-06 | Migrate `agent_personas/gh-workflows-runner.md` and all active `skills/` from `github-cli` to `gh-cli-workflows` | B | T36-04 | [x] |
 | T36-07 | Rename `modes/sdd-workflower.yaml` → `modes/sdd-assistant.yaml` (`slug: sdd-assistant`, workspace-first rule resolution) and rebrand `rules/sdd-rules.md` | C | T36-04 | [x] |
 | T36-08 | Rebrand `scripts/`, `.github/workflows/`, `templates/modes/`, and remaining active `skills/` to `sdd-assistant` + fix `release.sh` `run_sync --dry-run` | C | T36-06, T36-07 | [ ] |
 | T36-09 | Implement `--workspace`/`-w` installation, `sdd-assistant-agent` defaults, and `--clean` v1.30.0 migration in `install.sh` | D | T36-07 | [ ] |
@@ -285,7 +285,7 @@ Expected: exit 0 on all checks.
 
 ### T36-06 — Migrate `agent_personas/gh-workflows-runner.md` & Active `skills/` References to `gh-cli-workflows`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Update the GitHub workflows runner persona and every active skill referencing `github-cli` to point cleanly to `gh-cli-workflows`.
 
@@ -313,6 +313,8 @@ grep -q 'use_skill("gh-cli-workflows")' agent_personas/gh-workflows-runner.md
 Expected: exit 0 on all checks (zero `github-cli` hits in `agent_personas/` or `skills/`).
 
 **Gate:** `V36-06` (`EC-36-B3`)
+
+**Task record:** 2026-12-24 — Migrated `agent_personas/gh-workflows-runner.md` (`use_skill("gh-cli-workflows")`, fixed `reference/` → `references/`) and 20 files under `skills/` (excluding `skills/gh-cli-workflows/`, owned by `T36-05`). Verified zero `github-cli` hits across `agent_personas/` and `skills/` (excl. `gh-cli-workflows/`), `validate_agent.py` valid, and `PASS:` for `git-workflows`, `sdd-rotate-phase`, and `task-merge`.
 
 ---
 

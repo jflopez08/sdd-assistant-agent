@@ -16,7 +16,7 @@ on one another at runtime.
 
 | Directory | Skill Name | Category |
 |-----------|-----------|----------|
-| `github-cli/` | github-cli | Version Control |
+| `gh-cli-workflows/` | gh-cli-workflows | Version Control |
 | `git-workflows/` | git-workflows | Version Control |
 | `qa-bash/` | qa-bash | Language QA |
 | `qa-go/` | qa-go | Language QA |
@@ -108,7 +108,7 @@ All 23 directories in `skills/` are **managed** — activate `skill-creator` bef
 them (see `specs/constitution.md` §7.5):
 
 ```
-github-cli/        git-workflows/     qa-bash/            qa-go/
+gh-cli-workflows/  git-workflows/     qa-bash/            qa-go/
 qa-powershell/     qa-python/         qa-rust/            release-prepare/
 release-publish/   sdd-constitution/  sdd-governance/     sdd-plan/
 sdd-requirements/  sdd-rotate-phase/  sdd-status/         sdd-tasks/

@@ -261,7 +261,7 @@ Do **not** push directly to `<base-branch>` — that bypasses the GitHub API and
    - `--delete-branch` deletes the remote branch after a successful merge.
    - This call goes through the GitHub API, so GitHub / GHE records the PR as **Merged**.
 
-   **If `gh` is unavailable**, activate the `github-cli` companion skill or follow the manual
+   **If `gh` is unavailable**, activate the `gh-cli-workflows` companion skill or follow the manual
    fallback sequence in [`references/merge-strategies.md`](references/merge-strategies.md).
 
 6. Fast-forward local `<base-branch>` to match `origin/<base-branch>`:

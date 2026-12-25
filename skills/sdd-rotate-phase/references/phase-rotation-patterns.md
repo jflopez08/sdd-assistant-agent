@@ -72,7 +72,7 @@ block closeout.
 1. Close all pre-tag gates and confirm `VERSION` matches the target release.
 2. Prepare release notes with `release-prepare`.
 3. Open and rebase-merge the release PR, then tag and publish via `release-publish` and
-   `github-cli` (only after explicit user confirmation).
+   `gh-cli-workflows` (only after explicit user confirmation).
 4. Mark post-release gates `✅ PASS` in `specs/phases/phase-<NN>/validation.md`.
 5. Run `sdd-rotate-phase` to flip `plan.md`, `tasks.md`, and `validation.md` to
    `Status: 🔒 Frozen`, record the tag/commit in `notes.md`, and update living docs.

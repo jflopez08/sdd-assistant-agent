@@ -2,7 +2,7 @@
 
 **Phase:** 36 — Workspace-Scoped Installation, Apache 2.0 License Unification, `github-cli` → `gh-cli-workflows` Enhancement & `SDD Assistant` Rebrand
 
-**Status:** 🔵 Active — 5 of 15 gates passed (7 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 6 of 15 gates passed (6 pre-tag pending, 3 release pending)
 
 ---
 
@@ -52,7 +52,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V36-03 | `specs/constitution.md` amended to v1.21 and `specs/requirements.md` updated (`SDD Assistant`, `gh-cli-workflows`, workspace install, `modes/sdd-assistant.yaml`, `rules-sdd-assistant/`, `LICENSE`) | `grep -q "1.21" specs/constitution.md && grep -q "skills/gh-cli-workflows/" specs/constitution.md && grep -q "modes/sdd-assistant.yaml" specs/constitution.md && ! grep -q "skills/github-cli/" specs/constitution.md && grep -q "gh-cli-workflows" specs/requirements.md` | ✅ PASS (2026-12-24) | T36-03 | EC-36-A3 |
 | V36-04 | `skills/github-cli/` renamed to `skills/gh-cli-workflows/`; `SKILL.md` (`<= 500` lines, subagent-free) & `README.md` refactored following `git-workflows` format | `test ! -d skills/github-cli && grep -q '^name: gh-cli-workflows$' skills/gh-cli-workflows/SKILL.md && test "$(wc -l < skills/gh-cli-workflows/SKILL.md)" -le 500 && ! grep -q "github-cli" skills/gh-cli-workflows/SKILL.md skills/gh-cli-workflows/README.md` | ✅ PASS (2026-12-24) | T36-04 | EC-36-B1 |
 | V36-05 | `skills/gh-cli-workflows/` enhanced with `references/` TOCs (incl. `releases.md`), `templates/`, `scripts/` (+ passing offline tests), `evals/`, and `eval-viewer/` mirroring `git-workflows` | `./scripts/validate-skill.sh skills/gh-cli-workflows && bash skills/gh-cli-workflows/scripts/test_gh_scripts.sh && test -f skills/gh-cli-workflows/evals/evals.json && test -f skills/gh-cli-workflows/eval-viewer/viewer.html && test -d skills/gh-cli-workflows/templates` | ⬜ PENDING | T36-05 | EC-36-B2 |
-| V36-06 | `agent_personas/gh-workflows-runner.md` (`use_skill("gh-cli-workflows")`) and all active `skills/` migrated with zero stale `github-cli` hits | `grep -q 'use_skill("gh-cli-workflows")' agent_personas/gh-workflows-runner.md && ! grep -rn "github-cli" agent_personas/ skills/` | ⬜ PENDING | T36-06 | EC-36-B3 |
+| V36-06 | `agent_personas/gh-workflows-runner.md` (`use_skill("gh-cli-workflows")`) and all active `skills/` migrated with zero stale `github-cli` hits | `grep -q 'use_skill("gh-cli-workflows")' agent_personas/gh-workflows-runner.md && ! grep -rn "github-cli" agent_personas/ skills/` | ✅ PASS (2026-12-24) | T36-06 | EC-36-B3 |
 | V36-07 | `modes/sdd-workflower.yaml` renamed to `modes/sdd-assistant.yaml` (`slug: sdd-assistant`, workspace-first `.bob/rules-sdd-assistant/sdd-rules.md` + global fallback) and `rules/sdd-rules.md` rebranded (`95` rules intact) | `test ! -f modes/sdd-workflower.yaml && grep -q "slug: sdd-assistant" modes/sdd-assistant.yaml && grep -q ".bob/rules-sdd-assistant/sdd-rules.md" modes/sdd-assistant.yaml && ! grep -iE "sdd-workflower\|sdd workflower\|github-cli" modes/sdd-assistant.yaml rules/sdd-rules.md && test "$(grep -cE '^- \([CSTD]-[0-9]{2}\) ' rules/sdd-rules.md)" -eq 95` | ✅ PASS (2026-12-24) | T36-07 | EC-36-C1 |
 | V36-08 | `scripts/`, `.github/workflows/`, `templates/modes/`, and remaining active `skills/` rebranded to `sdd-assistant` / `sdd-assistant-agent`; `scripts/release.sh` `run_sync` propagates `--dry-run` | `bash -n scripts/ci-validate-personas.sh scripts/ci-test.sh scripts/cleanup.sh scripts/release.sh && ! grep -rniE "sdd-workflower\|sdd workflower" scripts/ .github/ templates/ skills/ --exclude-dir=__pycache__ && ./scripts/ci-validate-personas.sh && ./scripts/release.sh --dry-run 1.30.0` | ⬜ PENDING | T36-08 | EC-36-C2 |
 | V36-09 | `install.sh` (`--workspace`/`-w`) and `install.ps1` (`-Workspace`) support workspace-scoped `.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}`, `jflopez08/sdd-assistant-agent` defaults, and `--clean`/`-Clean` migration (`github-cli`, `rules-sdd-workflower/`, `sdd-workflower` mode entry) | `bash -n install.sh && ./scripts/ci-test.sh syntax && grep -q 'jflopez08/sdd-assistant-agent' install.sh install.ps1 && grep -q 'rules-sdd-assistant' install.sh install.ps1 && bash install.sh --dry-run` + temp-workspace install & `--clean` integration run | ⬜ PENDING | T36-09, T36-10 | EC-36-D1 |
@@ -90,9 +90,9 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | Workstream | Gates | Stage | ✅ PASS | ⬜ PENDING |
 |------------|-------|-------|---------|-----------|
 | A — Governance, License & Constitution | V36-01, V36-02, V36-03 | pre-tag | 3 | 0 |
-| B — `github-cli` → `gh-cli-workflows` | V36-04, V36-05, V36-06 | pre-tag | 1 | 2 |
+| B — `github-cli` → `gh-cli-workflows` | V36-04, V36-05, V36-06 | pre-tag | 2 | 1 |
 | C — `SDD Assistant` Rebrand & Carryover | V36-07, V36-08 | pre-tag | 1 | 1 |
 | D — Workspace Install & Docs Sync | V36-09, V36-10 | pre-tag | 0 | 2 |
 | E — Validation & Audit | V36-11, V36-12 | pre-tag | 0 | 2 |
 | F — Release `v1.30.0` | V36-13, V36-14, V36-15 | release | 0 | 3 |
-| **Total** | **15** | — | **5** | **10** |
+| **Total** | **15** | — | **6** | **9** |

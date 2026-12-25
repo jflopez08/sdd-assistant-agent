@@ -92,7 +92,7 @@ Normal response:
 | `sdd-rotate-phase` | Freeze a completed phase in place and write `notes.md` |
 | `task-implement` | Implement a single task step-by-step |
 | `git-workflows` | Branch strategy, commits, and PR preparation during active development |
-| `github-cli` | Open a PR after a `--sync` checkpoint on a feature branch |
+| `gh-cli-workflows` | Open a PR after a `--sync` checkpoint on a feature branch |
 
 > **`sdd-status` vs `git-workflows`:** Default `/sdd-status` is strictly read-only. Use
 > `/sdd-status --sync` only for mid-phase checkpoints (avoid running it concurrently on
