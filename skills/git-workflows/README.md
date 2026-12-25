@@ -1,6 +1,6 @@
 # git-workflows
 
-Unified Git workflow skill for `sdd-workflower-agent` covering tracked task and phase commits/PRs,
+Unified Git workflow skill for `sdd-assistant-agent` covering tracked task and phase commits/PRs,
 direct ad-hoc pushes without a PR, branching, base-branch syncing, `git worktree` isolation,
 conflict resolution, and repository maintenance.
 

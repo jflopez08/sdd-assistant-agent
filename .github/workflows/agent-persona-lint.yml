@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - "agent_personas/**"
-      - "modes/sdd-workflower.yaml"
+      - "modes/sdd-assistant.yaml"
       - "scripts/validate_agent.py"
       - "scripts/ci-validate-personas.sh"
       - "scripts/tests/test_validate_agent.py"

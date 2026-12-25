@@ -63,7 +63,7 @@ task's Validation block pass (Rule C-12).
 | T36-05 | Enhance `skills/gh-cli-workflows/` with `references/` TOCs, `templates/`, `scripts/` (+ tests), `evals/`, and `eval-viewer/` mirroring `git-workflows` | B | T36-04 | [ ] |
 | T36-06 | Migrate `agent_personas/gh-workflows-runner.md` and all active `skills/` from `github-cli` to `gh-cli-workflows` | B | T36-04 | [x] |
 | T36-07 | Rename `modes/sdd-workflower.yaml` → `modes/sdd-assistant.yaml` (`slug: sdd-assistant`, workspace-first rule resolution) and rebrand `rules/sdd-rules.md` | C | T36-04 | [x] |
-| T36-08 | Rebrand `scripts/`, `.github/workflows/`, `templates/modes/`, and remaining active `skills/` to `sdd-assistant` + fix `release.sh` `run_sync --dry-run` | C | T36-06, T36-07 | [ ] |
+| T36-08 | Rebrand `scripts/`, `.github/workflows/`, `templates/modes/`, and remaining active `skills/` to `sdd-assistant` + fix `release.sh` `run_sync --dry-run` | C | T36-06, T36-07 | [x] |
 | T36-09 | Implement `--workspace`/`-w` installation, `sdd-assistant-agent` defaults, and `--clean` v1.30.0 migration in `install.sh` | D | T36-07 | [x] |
 | T36-10 | Implement `-Workspace` installation, `sdd-assistant-agent` defaults, and `-Clean` v1.30.0 migration in `install.ps1` | D | T36-07 | [ ] |
 | T36-11 | Synchronize living `specs/`, `docs/`, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files | D | T36-02, T36-03, T36-05, T36-08, T36-09, T36-10 | [ ] |
@@ -361,7 +361,7 @@ Expected: exit 0 on all checks; final count `95`.
 
 ### T36-08 — Rebrand `scripts/`, `.github/workflows/`, `templates/modes/`, & Active `skills/` + Fix `release.sh` `run_sync --dry-run`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Update all CI scripts, GitHub Actions workflows, mode templates, and remaining active skill files to `sdd-assistant` / `sdd-assistant-agent` / `modes/sdd-assistant.yaml`, and propagate `--dry-run` in `scripts/release.sh` `run_sync`.
 
@@ -393,6 +393,8 @@ bash -n scripts/ci-validate-personas.sh scripts/ci-test.sh scripts/cleanup.sh sc
 Expected: exit 0 on all checks (`17/17` personas, `Mode-parity: PASS`, `release.sh --dry-run` exits 0 with clean tree).
 
 **Gate:** `V36-08` (`EC-36-C2`)
+
+**Task record:** 2026-12-24 — Rebranded `scripts/` (incl. `ci-validate-personas.sh` Check 4 → `modes/sdd-assistant.yaml`, `ci-test.sh` wired to `gh-cli-workflows` script syntax/tests), `.github/workflows/{skill-lint,agent-persona-lint}.yml`, `templates/modes/mode-template.yaml.doc.md`, and 9 active `skills/` files; fixed `scripts/release.sh` `run_sync` to pass `--dry-run` when `DRY_RUN=true` (Phase 35 Carryover #1). Verified `bash -n`, zero legacy hits, `ci-validate-personas.sh` (`17/17`, `Mode-parity: PASS`), and `release.sh --dry-run 1.30.0` exit 0.
 
 ---
 

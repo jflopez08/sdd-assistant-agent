@@ -8,7 +8,7 @@ on:
       - "skills/**"
       - "scripts/**"
       - "rules/**"
-      - "modes/sdd-workflower.yaml"
+      - "modes/sdd-assistant.yaml"
       - "install.sh"
       - "install.ps1"
       - "VERSION"

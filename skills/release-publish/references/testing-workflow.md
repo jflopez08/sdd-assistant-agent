@@ -74,13 +74,13 @@ The `train.json` covers 30 entries across two categories:
 |---|---|
 | `Prepare a release` | release-prepare territory — must not trigger release-publish |
 | `Draft release notes for v2.0.0` | Authoring task — belongs to release-prepare |
-| `Run the full release workflow end-to-end` | Full pipeline — handled by `sdd-workflower` mode |
-| `/release-run` | Full release pipeline — handled by `sdd-workflower` mode |
+| `Run the full release workflow end-to-end` | Full pipeline — handled by `sdd-assistant` mode |
+| `/release-run` | Full release pipeline — handled by `sdd-assistant` mode |
 | `What's changed since the last tag?` | Discovery query — no publish intent |
 
 The boundary the description must hold:
 - **Trigger:** anything about tagging, building binaries, creating the GitHub release, or running the publish pipeline
-- **Do not trigger:** preparing release notes, bumping versions, full end-to-end orchestration (`sdd-workflower` mode), or commit/PR tasks
+- **Do not trigger:** preparing release notes, bumping versions, full end-to-end orchestration (`sdd-assistant` mode), or commit/PR tasks
 
 ---
 
@@ -304,7 +304,7 @@ review with `--previous-workspace` pointing at `iteration-1`. Repeat until pass 
 The `evals/train.json` file contains 30 query/should-trigger pairs for testing whether the
 skill activates on the right prompts. Use this to verify the `description` field in the
 SKILL.md frontmatter is discriminating — triggering on publish requests and not firing on
-release-prepare, the `sdd-workflower` mode full pipeline, or unrelated tasks.
+release-prepare, the `sdd-assistant` mode full pipeline, or unrelated tasks.
 
 Run the trigger eval loop from the skills root:
 
@@ -324,7 +324,7 @@ mis-triggering or failing to trigger.
 
 The `release-publish` description must **not** trigger on:
 - Prepare/draft/notes requests (those belong to `release-prepare`)
-- Full end-to-end workflows (`sdd-workflower` mode: "/release-run", "do the full release")
+- Full end-to-end workflows (`sdd-assistant` mode: "/release-run", "do the full release")
 - Commit or PR tasks
 
 And it **must** trigger on:

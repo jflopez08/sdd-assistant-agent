@@ -1,6 +1,6 @@
 ---
 name: task-merge
-description: Use when the user wants to sync and merge an open task or phase pull request created by sdd-workflower or git-workflows (e.g. "merge the PR", "task-merge", "merge the feature branch", "merge T35-04", "merge phase/35-task-review-qa-shell-ci into develop with --strategy squash"). Runs lightweight pre-merge guardrails (review-status check recommending task-review if unreviewed, halting on BLOCKED or NEEDS CHANGES, and phase-PR completion checks), enforces confirmation gates (C-17 / C-19), then merges into the resolved base branch via rebase, squash, or merge commit. Do not use for read-only PR or diff reviews — route those to task-review.
+description: Use when the user wants to sync and merge an open task or phase pull request created by sdd-assistant or git-workflows (e.g. "merge the PR", "task-merge", "merge the feature branch", "merge T35-04", "merge phase/35-task-review-qa-shell-ci into develop with --strategy squash"). Runs lightweight pre-merge guardrails (review-status check recommending task-review if unreviewed, halting on BLOCKED or NEEDS CHANGES, and phase-PR completion checks), enforces confirmation gates (C-17 / C-19), then merges into the resolved base branch via rebase, squash, or merge commit. Do not use for read-only PR or diff reviews — route those to task-review.
 metadata:
   author: "Product Excellence Office"
   version: "1.29.0"
@@ -18,7 +18,7 @@ metadata:
 # Task Merge
 
 Executes **merge-only** integration for an open task or phase pull request produced by
-`sdd-workflower` / `git-workflows` (Workflow 1), guarded by lightweight pre-merge safety checks
+`sdd-assistant` / `git-workflows` (Workflow 1), guarded by lightweight pre-merge safety checks
 and explicit confirmation gates (`C-17` / `C-19`). Merges into `<base-branch>` via
 **`gh pr merge --<strategy>`** so GitHub / GitHub Enterprise records the PR as **Merged** (not
 merely closed).
