@@ -50,7 +50,7 @@ bash install.sh --workspace /path/to/my-project
 .\install.ps1 -Workspace C:\path\to\my-project
 ```
 
-See [`docs/INSTALL.md`](docs/INSTALL.md) for local clones, `--version`/`-Version`, `--clean`/`-Clean` v1.30.0 migration, workspace trust, `.gitignore` hygiene, custom install directories, and `GH_HOST` / `REPO` / `GH_TOKEN` overrides.
+See [`docs/INSTALL.md`](docs/INSTALL.md) for local clones, `--version`/`-Version`, `--clean`/`-Clean` v1.30.0 migration, surgical `--uninstall`/`-u` (`-Uninstall`/`-u` on PowerShell), workspace trust, `.gitignore` hygiene, custom install directories, and `GH_HOST` / `REPO` / `GH_TOKEN` overrides.
 
 ## Skill Inventory
 
@@ -115,7 +115,7 @@ The bundle includes a custom Bob mode (`modes/sdd-assistant.yaml`) that activate
 
 | Mode | File | Purpose |
 |------|------|---------|
-| **`sdd-assistant`** | [`modes/sdd-assistant.yaml`](modes/sdd-assistant.yaml) | Expert SDD orchestrator covering the entire lifecycle: specification setup, task execution pipelines, QA validation, phase rotation, and release automation — declaring all 17 active personas via IBM Bob `allowedSubagents:`, enforcing mandatory per-workflow subagent delegation (`C-20`), and loading all 95 prefix-formatted normative rules workspace-first from `.bob/rules-sdd-assistant/sdd-rules.md` (with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`). |
+| **`sdd-assistant`** | [`modes/sdd-assistant.yaml`](modes/sdd-assistant.yaml) | Expert SDD orchestrator covering the entire lifecycle: specification setup, task execution pipelines, QA validation, phase rotation, and release automation — declaring **19 `allowedSubagents:` entries** (17 custom personas + built-in `explore` and `general` for ad-hoc/exploration delegation), using `use_skill(skill_name: "<skill>")`, enforcing mandatory per-workflow subagent delegation (`C-20`), grouping 8 spec-authoring skills, and loading all 95 prefix-formatted normative rules (4 general SDD sections + conditional 5th `Skills-Repository Rules` section) workspace-first from `.bob/rules-sdd-assistant/sdd-rules.md` (with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`, failing with an install instruction if neither exists). |
 
 The installer automatically merges this mode entry into `~/.bob/settings/custom_modes.yaml`
 (macOS/Linux), `$HOME\.bob\settings\custom_modes.yaml` (Windows), or
@@ -123,7 +123,7 @@ The installer automatically merges this mode entry into `~/.bob/settings/custom_
 
 ## Agent Personas
 
-The bundle includes **17** independently invocable custom agent personas (`agent_personas/`) — declarative Markdown persona specs registered in `modes/sdd-assistant.yaml` (`allowedSubagents:`), resolved workspace-first from `.bob/agents/` with global fallback `~/.bob/agents/`, assigned across SDD workflows, and invocable via `@agent:<name>` or `spawn_subagent` (validated by `scripts/ci-validate-personas.sh` and `.github/workflows/agent-persona-lint.yml`):
+The bundle includes **17** independently invocable custom agent personas (`agent_personas/`) — declarative Markdown persona specs registered alongside IBM Bob's 2 built-in agents (`explore`, `general`) in `modes/sdd-assistant.yaml` (`allowedSubagents:` — 19 entries total), resolved workspace-first from `.bob/agents/` with global fallback `~/.bob/agents/`, assigned across SDD workflows, and invocable via `@agent:<name>` or `spawn_subagent` (validated by `scripts/ci-validate-personas.sh` and `.github/workflows/agent-persona-lint.yml`):
 
 | Persona | Purpose |
 |---------|---------|
@@ -135,7 +135,7 @@ The bundle includes **17** independently invocable custom agent personas (`agent
 | [`qa-runner-python`](agent_personas/qa-runner-python.md) | Python pytest, ruff, and type-check subagent |
 | [`qa-runner-rust`](agent_personas/qa-runner-rust.md) | Rust cargo test, clippy, and fmt subagent |
 | [`release-changelog-validator`](agent_personas/release-changelog-validator.md) | CHANGELOG and `RELEASE_NOTES.md` format validation subagent |
-| [`release-preflight-checker`](agent_personas/release-preflight-checker.md) | Consolidated, language-agnostic pre-release preflight checker (`clean-tree`, `tag-check`, dynamically discovered `test-suite`) |
+| [`release-preflight-checker`](agent_personas/release-preflight-checker.md) | Consolidated, language-agnostic pre-release preflight checker (`clean-tree`, `tag-check`, dynamically discovered `test-suite`, optional `base_branch` defaulting to `main`) |
 | [`release-qa-reviewer`](agent_personas/release-qa-reviewer.md) | Post-publish release QA review subagent |
 | [`sdd-phase-planner`](agent_personas/sdd-phase-planner.md) | Permanent `specs/phases/phase-NN/` artifact author (`create \| update` for `plan.md`, `tasks.md`, `validation.md`; enforces ≤ 1,000-line ceiling) |
 | [`sdd-snapshot-agent`](agent_personas/sdd-snapshot-agent.md) | Sole owner of freeze-in-place phase rotation (`full` / `phase-branch` / `post-merge`) and 7-section `notes.md` creation |
@@ -157,9 +157,9 @@ The SDD Assistant agent enforces a canonical project layout. See `specs/` for fu
 ├── VERSION                  # Single source of truth (e.g. "1.29.0")
 ├── CHANGELOG.md             # Keep a Changelog format
 ├── modes/                   # Custom Bob mode definitions
-│   └── sdd-assistant.yaml   # SDD Assistant orchestrator mode (allowedSubagents + workspace-first resolution)
+│   └── sdd-assistant.yaml   # SDD Assistant orchestrator mode (19 allowedSubagents + workspace-first resolution)
 ├── rules/                   # Consolidated rule file (installed to rules-sdd-assistant/)
-│   └── sdd-rules.md         # 95 prefix-formatted rules (C-00..C-20, S-01..S-33, T-01..T-15, D-01..D-26)
+│   └── sdd-rules.md         # 95 prefix-formatted rules (4 general SDD sections + conditional Skills-Repository Rules)
 ├── specs/                   # SDD specification documents
 │   ├── constitution.md      # living repo-wide policy
 │   ├── requirements.md      # living repo-wide requirements
@@ -219,9 +219,9 @@ The SDD Assistant agent enforces a canonical project layout. See `specs/` for fu
 │   ├── grade-skill-evals.py
 │   ├── validate_agent.py
 │   ├── eval-viewer/
-│   └── tests/
-├── install.sh               # End-user installer (macOS/Linux)
-├── install.ps1              # End-user installer (Windows)
+│   └── tests/               # Offline test suites (test_install_uninstall.sh, test_validate_agent.py)
+├── install.sh               # End-user installer & surgical uninstaller (macOS/Linux; --uninstall / -u)
+├── install.ps1              # End-user installer & surgical uninstaller (Windows; -Uninstall / -u)
 └── .github/
     └── workflows/           # GitHub Actions CI/CD workflows
         ├── agent-persona-lint.yml

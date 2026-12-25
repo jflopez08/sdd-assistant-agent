@@ -76,6 +76,11 @@ Agents must read `constitution.md` before making changes to managed directories.
 
 - No skill bodies in `specs/`; only SDD documents.
 - Phase snapshot files (`specs/phases/`) are frozen; never overwrite silently.
+- When a target workspace lacks both `specs/phases/` and legacy `specs/tasks.md`, `D-25` Step 4
+  stops, reports the missing paths, and offers the SDD Setup & Bootstrap workflow (except for
+  the 4 standalone/read-only workflows: Code & Configuration Review without spec audit,
+  Documentation Search against non-spec docs, ad-hoc Git/GitHub/QA, and standalone
+  `release-prepare`).
 - `constitution.md` changes require a `docs(specs):` PR and explicit maintainer approval for
   changes to §7 (Agent Rules) or §8 (Versioning).
 - Record new architectural decisions in `decisions.md`, not in `constitution.md` directly.

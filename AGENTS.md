@@ -23,9 +23,9 @@ was removed).
 | `CHANGELOG.md` | Keep a Changelog format; updated on every release |
 | `LICENSE` | Canonical Apache License 2.0 full text covering the repository |
 | `VERSION` | Single source of truth for the current version |
-| `install.sh` | End-user installer for macOS/Linux (global or `--workspace` / `-w`, `--clean` migration) |
-| `install.ps1` | End-user installer for Windows (global or `-Workspace`, `-Clean` migration) |
-| `modes/sdd-assistant.yaml` | Custom Bob mode definition (`allowedSubagents:` + mandatory per-workflow subagent delegation + workspace-first rule/agent resolution) |
+| `install.sh` | End-user installer for macOS/Linux (global or `--workspace` / `-w`, `--clean` migration, surgical `--uninstall` / `-u`) |
+| `install.ps1` | End-user installer for Windows (global or `-Workspace`, `-Clean` migration, surgical `-Uninstall` / `-u`) |
+| `modes/sdd-assistant.yaml` | Custom Bob mode definition (`allowedSubagents:` 19 entries = 17 custom + `explore`/`general`, `use_skill(skill_name: ...)` contract, mandatory per-workflow subagent delegation, workspace-first rule/agent resolution) |
 
 ## Key Directories
 
@@ -34,7 +34,7 @@ was removed).
 | `skills/` | 23 skill directories, each with a `SKILL.md` |
 | `templates/` | Canonical authoring templates (`templates/skills/`, `templates/modes/`) |
 | `agent_personas/` | 17 agent persona Markdown files |
-| `rules/` | 1 consolidated rule file (`sdd-rules.md` — 95 rules in `- (Letter-##)` prefix format) |
+| `rules/` | 1 consolidated rule file (`sdd-rules.md` — 95 rules in `- (Letter-##)` prefix format across 4 general SDD sections + conditional 5th `Skills-Repository Rules` section) |
 | `specs/` | SDD specification documents (constitution, plan, tasks, validation, decisions …) |
 | `scripts/` | Release automation and CI helpers |
 | `docs/` | User-facing reference docs (`INSTALL.md`, `ARCHITECTURE.md`) |
@@ -60,18 +60,24 @@ was removed).
   here conflicts with `constitution.md`, `constitution.md` wins.
 - **Critical rules & prefix format:** `rules/sdd-rules.md` consolidates all **95 normative
   rules** in canonical leading-prefix bullet format (`- (Letter-##) <Rule-definition>`, zero
-  trailing suffix IDs). Its **Critical Rules (Highest Precedence)** section (`C-00`–`C-20`)
-  overrides Code Style (`S-01`–`S-33`), Testing (`T-01`–`T-15`), and Documentation & Process
-  (`D-01`–`D-26`).
+  trailing suffix IDs) across 4 general SDD sections — **Critical Rules (Highest Precedence)**
+  (`C-00`–`C-20`), Code Style, Testing, and Documentation & Process — plus a conditional 5th
+  **`## Skills-Repository Rules`** section (active only when `SKILL.md` files exist per `D-22`).
+  Critical Rules override all other sections on conflict (`C-00`). `D-22` defines 3-step
+  `<base-branch>` resolution (default `main`), `D-15` requires `none (<reason>)` when no commit
+  SHA or PR URL exists, and `D-25` Step 4 defines the missing-`specs/` offer-bootstrap fallback
+  with 4 standalone/read-only exceptions.
 - **Custom mode & `allowedSubagents:` delegation:** `modes/sdd-assistant.yaml` keeps only
-  critical orchestrator rules inline (deferring all other rules to
-  `.bob/rules-sdd-assistant/sdd-rules.md` workspace-first with global fallback
-  `~/.bob/rules-sdd-assistant/sdd-rules.md`), resolves agents workspace-first from
-  `.bob/agents/` with global fallback `~/.bob/agents/`, declares all 17 active personas in
-  IBM Bob's native `allowedSubagents:` flat multi-line YAML block-list (1:1 parity with
-  `agent_personas/`, enforced by `ci-validate-personas.sh` Check 4), and enforces mandatory
-  per-workflow subagent delegation (`C-20`) with the required opener
-  (`Act as the <agent_persona_name> agent persona.`).
+  critical orchestrator rules inline (loading `.bob/rules-sdd-assistant/sdd-rules.md`
+  workspace-first with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`, failing with
+  an install instruction if neither exists), resolves agents workspace-first from `.bob/agents/`
+  with global fallback `~/.bob/agents/`, declares **19 entries** in IBM Bob's native
+  `allowedSubagents:` flat multi-line YAML block-list (`17` custom personas from
+  `agent_personas/` + `2` built-in Bob agents `explore` and `general` for ad-hoc/exploration
+  delegation only; enforced by `ci-validate-personas.sh` Check 4), uses
+  `use_skill(skill_name: "<skill>")` with prose parameters, and enforces mandatory
+  per-workflow subagent delegation (`C-20`) passing `name: "<persona>"` with the required opener
+  (`Act as the <agent_persona_name> agent persona.`) and precedence over generic inline defaults.
 - **SKILL.md edits:** Read the file first; use `apply_diff` for targeted patches; never
   rewrite the full body without explicit user instruction.
 - **Managed skill directories:** Modifications to the 23 managed skill directories listed in
@@ -89,9 +95,9 @@ was removed).
 | `scripts/sync-skill-versions.sh` | Patch `metadata.version` in all SKILL.md files |
 | `scripts/validate-skill.sh` | Validate a single skill directory (Checks 1–10) |
 | `scripts/validate_agent.py` | Validate an agent persona Markdown file (official Bob schema) |
-| `scripts/ci-validate-personas.sh` | Validate all agent personas (parity, Bob schema, `skill` group, `modes/sdd-assistant.yaml` `allowedSubagents:` parity Check 4) |
+| `scripts/ci-validate-personas.sh` | Validate all agent personas (parity, Bob schema, `skill` group, `modes/sdd-assistant.yaml` `allowedSubagents:` parity Check 4 allow-listing built-in `explore` and `general`) |
 | `scripts/ci-lint.sh` | Lint `SKILL.md` (Passes 1–2), Phase 32+ line cap (Pass 3), and `rules/sdd-rules.md` prefix format (Pass 4) |
-| `scripts/ci-test.sh` | CI test runner (`validate` incl. `gh-cli-workflows` offline unit tests, `personas`, `syntax` incl. `install.sh` + conditional `pwsh` AST check on `install.ps1`) |
+| `scripts/ci-test.sh` | CI test runner (`validate` incl. `gh-cli-workflows` offline unit tests + `scripts/tests/test_install_uninstall.sh`, `personas`, `syntax` incl. `install.sh`, `test_install_uninstall.sh`, and conditional `pwsh` AST check on `install.ps1`) |
 | `scripts/ci-validate.sh` | Full CI validation suite |
 | `scripts/release.sh` | End-to-end release automation (supports `--dry-run` with `run_sync --dry-run` propagation; defaults to `GH_HOST=github.com`) |
 

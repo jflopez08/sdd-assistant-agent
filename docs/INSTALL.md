@@ -215,6 +215,7 @@ Both `install.sh` and `install.ps1` support the following flags:
 | `--workspace <path>`, `-w <path>` | `-Workspace <path>` | Install into a workspace-scoped `<path>/.bob/` layout (`skills/`, `agents/`, `rules-sdd-assistant/`, `custom_modes.yaml`). Explicit `SKILLS_DIR`/`AGENTS_DIR`/`RULES_DIR`/`MODES_DIR` env overrides take precedence. |
 | `--dry-run` | `-DryRun` | Print all intended actions without modifying any destination files. Exit 0. |
 | `--clean` | `-Clean` | Remove stale unordered rule filenames (`critical.md`, etc.), retired numbered rule files (v1.27.0: `01-critical.md`–`04-documentation.md`), retired skill directories (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate` from v1.26.0; `quick-commit`, `task-commit` from v1.27.0; `github-cli` from v1.30.0), retired agent personas (`quick-commit-agent.md` from v1.27.0; `sdd-status-analyzer.md`, `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and `release-preflight-test-suite.md` from v1.28.0), legacy sibling `rules-sdd-workflower/`, and legacy `slug: sdd-workflower` entry in `custom_modes.yaml`; warn about other orphaned skill directories not present in the current release. |
+| `--uninstall`, `-u` | `-Uninstall`, `-u` | Surgically and idempotently remove only `sdd-assistant-agent`-owned assets (23 skills, 17 custom personas, `sdd-rules.md` and empty `rules-sdd-assistant/` dir only, and `slug: sdd-assistant` in `custom_modes.yaml` with timestamped backup & YAML round-trip check). Works offline/piped and preserves user-owned skills, agents, rules, and other modes. Pair with `--workspace`/`-w`, `--dry-run`, `--clean`, or env overrides. |
 | `--help` | `-Help` | Print usage text and exit 0. |
 
 ---
@@ -371,26 +372,30 @@ Each of the **23 skills** corresponds to a subdirectory under `skills/` in the r
 
 All **17** custom-agent persona Markdown (`.md`) files in the repository's `agent_personas/`
 directory are copied to `~/.bob/agents/` (or `<workspace>/.bob/agents/`), including
-`qa-runner-bash.md` and `qa-runner-powershell.md`. They are registered in
-`modes/sdd-assistant.yaml` under `allowedSubagents:` for mandatory per-workflow delegation
-(`C-20`), resolved workspace-first with global fallback, and remain independently invocable
-via `@agent:<name>`.
+`qa-runner-bash.md` and `qa-runner-powershell.md`. They are registered alongside IBM Bob's
+2 built-in agents (`explore` and `general`, for ad-hoc/exploration delegation only) in
+`modes/sdd-assistant.yaml` under `allowedSubagents:` (19 entries total) for mandatory
+per-workflow delegation (`C-20`), resolved workspace-first with global fallback, and remain
+independently invocable via `@agent:<name>`.
 
 ### Rules (`~/.bob/rules-sdd-assistant/` or `<workspace>/.bob/rules-sdd-assistant/`)
 
-The single consolidated rule file `rules/sdd-rules.md` (95 rules in canonical `- (Letter-##)`
-prefix format) is copied to `~/.bob/rules-sdd-assistant/sdd-rules.md` (or
+The single consolidated rule file `rules/sdd-rules.md` (95 unchanged rule IDs in canonical
+`- (Letter-##)` prefix format) is copied to `~/.bob/rules-sdd-assistant/sdd-rules.md` (or
 `<workspace>/.bob/rules-sdd-assistant/sdd-rules.md`, mode-scoped so it does not leak into
 unrelated workspace modes). The `sdd-assistant` mode reads this file workspace-first with
-global fallback before executing any workflow, applying its four ordered sections (Critical
-Rules overrides all other sections on conflict, `C-00`):
+global fallback (stopping with an install instruction if neither exists) before executing any
+workflow, applying its four general SDD sections plus a conditional 5th
+**`Skills-Repository Rules`** section (active only when `SKILL.md` files exist per `D-22`).
+**Critical Rules (Highest Precedence)** overrides all other sections on conflict (`C-00`):
 
 | Precedence | Section in `sdd-rules.md` | Contents |
 |------------|---------------------------|----------|
-| 1 (highest) | Critical Rules (Highest Precedence) | Mandatory constraints (`C-00` … `C-20`, 21 rules) |
-| 2 | Code Style Rules | Coding conventions (`S-01` … `S-33`, 33 rules) |
-| 3 | Testing Rules | Testing standards (`T-01` … `T-15`, 15 rules) |
-| 4 | Documentation & Process Rules | Documentation and process standards (`D-01` … `D-26`, 26 rules) |
+| 1 (highest) | Critical Rules (Highest Precedence) | Mandatory constraints (`C-00`–`C-20`, 21 rules) |
+| 2 | Code Style Rules | Coding conventions (`S-14`–`S-27`, `S-30`, 15 rules) |
+| 3 | Testing Rules | Testing standards (`T-01`–`T-02`, `T-07`–`T-15`, 11 rules) |
+| 4 | Documentation & Process Rules | Documentation and process standards (`D-01`–`D-07`, `D-09`–`D-26`, 25 rules) |
+| 5 (conditional — `SKILL.md` repos only per `D-22`) | Skills-Repository Rules | Skill metadata, sync, and authoring rules (`S-01`–`S-13`, `S-28`, `S-29`, `S-31`–`S-33`, `T-03`–`T-06`, `D-08`, 23 rules) |
 
 ---
 
@@ -479,38 +484,65 @@ bash install.sh --dry-run --clean
 
 ## Uninstall
 
-To remove all installed skills, agents, rules, and the custom mode (adjust paths for
-`<workspace>/.bob/` if uninstalling a workspace-scoped install):
+Both `install.sh` (`--uninstall` / `-u`) and `install.ps1` (`-Uninstall` / `-u` alias) provide
+**surgical, idempotent removal** across global and workspace-scoped targets. Uninstall works
+**offline and when piped**, never downloads a tarball, and removes **only**
+`sdd-assistant-agent`-owned assets:
+
+- **23** managed skill directories under `SKILLS_DIR`
+- **17** managed custom-agent persona `.md` files under `AGENTS_DIR`
+- `sdd-rules.md` under `RULES_DIR` (removing `rules-sdd-assistant/` **only** when empty)
+- The `slug: sdd-assistant` entry in `custom_modes.yaml` (creating a timestamped `.bak.*`
+  backup and validating the YAML via round-trip check before finishing)
+
+User-owned skills, agents, custom rules, and other custom modes are preserved intact.
 
 ### macOS / Linux
 
 ```bash
-# Remove all sdd-assistant-agent skills (dynamically discovered at install time)
-for skill_dir in "${HOME}/.bob/skills"/*/; do
-  [ -f "${skill_dir}SKILL.md" ] && rm -rf "${skill_dir}" && echo "Removed: $(basename ${skill_dir})"
-done
+# Global uninstall (from local clone)
+bash install.sh --uninstall
+# or short form:
+bash install.sh -u
 
-# Remove rule files
-rm -rf "${HOME}/.bob/rules-sdd-assistant"
+# Workspace-scoped uninstall
+bash install.sh --workspace /path/to/my-project --uninstall
 
-# Remove the custom mode entry from custom_modes.yaml (manual step — edit the file directly)
+# Preview without deleting anything
+bash install.sh --dry-run --uninstall
+
+# Also remove retired legacy artifacts (v1.26–v1.30 migrations)
+bash install.sh --uninstall --clean
+
+# Piped offline execution (no clone or network tarball fetch)
+curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/install.sh | bash -s -- --uninstall
 ```
 
 ### Windows (PowerShell)
 
 ```powershell
-# Remove skill directories (those containing SKILL.md)
-Get-ChildItem (Join-Path $HOME ".bob\skills") -Directory | Where-Object {
-    Test-Path (Join-Path $_.FullName "SKILL.md")
-} | ForEach-Object {
-    Remove-Item -Recurse -Force $_.FullName
-    Write-Host "Removed: $($_.Name)"
-}
+# Global uninstall (from local clone)
+.\install.ps1 -Uninstall
+# or alias:
+.\install.ps1 -u
 
-# Remove rule files
-$rulesDir = Join-Path $HOME ".bob\rules-sdd-assistant"
-if (Test-Path $rulesDir) { Remove-Item -Recurse -Force $rulesDir }
+# Workspace-scoped uninstall
+.\install.ps1 -Workspace C:\path\to\my-project -Uninstall
+
+# Preview without deleting anything
+.\install.ps1 -DryRun -Uninstall
+
+# Also remove retired legacy artifacts (v1.26–v1.30 migrations)
+.\install.ps1 -Uninstall -Clean
+
+# Piped offline execution
+. ([scriptblock]::Create((irm https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/install.ps1))) -Uninstall
 ```
+
+Explicit `SKILLS_DIR`, `AGENTS_DIR`, `RULES_DIR`, and `MODES_DIR` environment overrides work
+identically for uninstall. Re-running uninstall on an already-clean target exits `0` safely.
+Automated offline coverage lives in `scripts/tests/test_install_uninstall.sh` (4 scenarios,
+54 assertions; executed via `bash scripts/ci-test.sh validate`).
 
 ---
 

@@ -23,7 +23,7 @@ on one another at runtime.
 | `qa-powershell/` | qa-powershell | Language QA |
 | `qa-python/` | qa-python | Language QA |
 | `qa-rust/` | qa-rust | Language QA |
-| `release-prepare/` | release-prepare | Release |
+| `release-prepare/` | release-prepare | Release (drafts canonical `release-notes/RELEASE_NOTES.md`) |
 | `release-publish/` | release-publish | Release |
 | `sdd-constitution/` | sdd-constitution | SDD Lifecycle |
 | `sdd-governance/` | sdd-governance | SDD Lifecycle |
@@ -37,7 +37,7 @@ on one another at runtime.
 | `subagent-creator/` | subagent-creator | Authoring |
 | `task-implement/` | task-implement | Task Execution |
 | `task-merge/` | task-merge | Task Execution (merge-only with lightweight pre-merge guardrails) |
-| `task-review/` | task-review | Task Execution (read-only 5-dimension PR/diff review & phase-PR gate) |
+| `task-review/` | task-review | Task Execution (read-only 5-dimension PR/diff review & phase-PR gate against `.bob/rules-sdd-assistant/sdd-rules.md` / `~/.bob/rules-sdd-assistant/sdd-rules.md`) |
 | `task-verify/` | task-verify | Task Execution |
 
 ## Authoring Templates (`templates/skills/`)
