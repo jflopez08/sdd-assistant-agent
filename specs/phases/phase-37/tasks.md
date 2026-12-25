@@ -56,7 +56,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T37-04 | Resolve `#40`: replace `use_skill` `skill:`/`input:` objects with `skill_name` + prose parameters in `modes/sdd-assistant.yaml` | B | `#40` | T37-03 | [x] |
 | T37-05 | Resolve `#41`, `#43`, `#44`, `#47`, `#49` (and mode parts of `#42`, `#46`, `#50`) in `modes/sdd-assistant.yaml` | C | `#41`, `#42`*, `#43`, `#44`, `#46`*, `#47`, `#49`, `#50`* | T37-04 | [ ] |
 | T37-06 | Resolve `#42` & `#46` in `skills/task-review/`, `agent_personas/task-reviewer.md`, and `agent_personas/release-preflight-checker.md` | C | `#42`*, `#46`* | T37-02 | [x] |
-| T37-07 | Resolve `#45`, `#48`, `#50` (and rules parts of `#42`, `#46`) in `rules/sdd-rules.md` (`95` rules preserved, conditional 5th section) | C | `#42`, `#45`, `#46`, `#48`, `#50` | T37-02, T37-03 | [ ] |
+| T37-07 | Resolve `#45`, `#48`, `#50` (and rules parts of `#42`, `#46`) in `rules/sdd-rules.md` (`95` rules preserved, conditional 5th section) | C | `#42`, `#45`, `#46`, `#48`, `#50` | T37-02, T37-03 | [x] |
 | T37-08 | Implement surgical `-u` / `--uninstall` in `install.sh` (`--workspace`/`-w`, `--dry-run`, `--clean`, offline/piped, idempotent) | D | — | T37-01 | [x] |
 | T37-09 | Implement surgical `-Uninstall` (`-u` alias) in `install.ps1` with full parity to `install.sh` | D | — | T37-01 | [x] |
 | T37-10 | Add & execute automated uninstall integration test suite (`scripts/tests/test_install_uninstall.sh`) and wire into `scripts/ci-test.sh` | D | — | T37-08, T37-09 | [ ] |
@@ -319,7 +319,7 @@ Expected: exit 0 on all checks.
 
 ### T37-07 — Resolve `#45`, `#48`, `#50` (and Rules Portions of `#42`, `#46`) in `rules/sdd-rules.md`
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Reorganize skills-repo-only rules into a conditional 5th section in `rules/sdd-rules.md`, clean up undefined references, and update `D-09`, `D-15`, `D-22`, and `D-25` while preserving all 95 rule IDs and `ci-lint.sh` Pass 4 compliance.
 
@@ -350,6 +350,8 @@ grep -q 'Step 4' rules/sdd-rules.md
 Expected: exit 0 on all checks; `ci-lint.sh` Pass 4 passes with 95 rules, 0 malformed bullets, 0 trailing suffixes.
 
 **Gate:** `V37-07` (`EC-37-C3`)
+
+**Task record:** 2026-12-25 — Added conditional 5th section `## Skills-Repository Rules` (moved `23` skills-only rules), generalized `C-09`/`T-04`/`S-31`–`S-33`/`T-05`–`T-06`, updated `D-09`, `D-15` (`none (<reason>)`), `D-22` (3-step `<base-branch>`), and `D-25` (`Step 4`); `ci-lint.sh` PASS (`95/95` unique rules, `0` malformed bullets, `0` trailing suffixes).
 
 ---
 
