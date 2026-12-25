@@ -2,7 +2,7 @@
 
 **Project:** `sdd-workflower-agent` → `sdd-assistant-agent`  
 **Phase:** 36 — Workspace-Scoped Installation, Apache 2.0 License Unification, `github-cli` → `gh-cli-workflows` Enhancement & `SDD Assistant` Rebrand  
-**Status:** 🔵 Active  
+**Status:** 🔒 Frozen  
 **Target Release:** Git tag `v1.30.0` (`1.29.0` → `1.30.0`, MINOR)  
 **Planned On:** 2026-12-24  
 **Baseline:** `VERSION` `1.29.0`; planning baseline commit `a15b783daa9a5eb0e8e3451287eebe5c68c6dc13` (`a15b783`); prior frozen phase `specs/phases/phase-35/`
@@ -153,7 +153,7 @@
 - [x] **EC-36-E2:** `specs/phases/phase-36/plan.md` and `tasks.md` are both `<= 1000` lines; frozen `specs/phases/phase-01`–`phase-35` and `phase-file-examples/` unmodified; zero open `🔴` risks.
 - [x] **EC-36-F1:** `VERSION` is `1.30.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.30.0"`.
 - [x] **EC-36-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh` and `CHANGELOG.md` contains `[v1.30.0]` with upgrade/migration notes.
-- [ ] **EC-36-F3:** Release PR passes all GitHub Actions checks (including `pwsh` AST check on `install.ps1` and `modes/sdd-assistant.yaml` parity), tag `v1.30.0` & GitHub release published, and Phase 36 frozen in place with 7-section `specs/phases/phase-36/notes.md`.
+- [x] **EC-36-F3:** Release PR passes all GitHub Actions checks (including `pwsh` AST check on `install.ps1` and `modes/sdd-assistant.yaml` parity), tag `v1.30.0` & GitHub release published, and Phase 36 frozen in place with 7-section `specs/phases/phase-36/notes.md`.
 
 ### Maintainer Decisions Resolved (Planning)
 

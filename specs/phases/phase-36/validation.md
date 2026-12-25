@@ -2,7 +2,7 @@
 
 **Phase:** 36 — Workspace-Scoped Installation, Apache 2.0 License Unification, `github-cli` → `gh-cli-workflows` Enhancement & `SDD Assistant` Rebrand
 
-**Status:** 🔵 Active — 12 of 15 gates passed (12 pre-tag passed, 3 release pending)
+**Status:** 🔒 Frozen — 15 of 15 gates passed (12 pre-tag passed, 3 release passed)
 
 ---
 
@@ -64,9 +64,9 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
-| V36-13 | `VERSION` is `1.30.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.30.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.30.0"`) | ⬜ PENDING | T36-14, T36-15 | EC-36-F1 |
-| V36-14 | Release notes validate cleanly and `CHANGELOG.md` contains `[v1.30.0]` with upgrade/migration notes | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.30.0\]" CHANGELOG.md` (`1`) | ⬜ PENDING | T36-14, T36-15 | EC-36-F2 |
-| V36-15 | Release PR passes all GitHub Actions checks (incl. `pwsh` AST check on `install.ps1` & `modes/sdd-assistant.yaml` parity); tag `v1.30.0` & GitHub release published; Phase 36 frozen in place with 7-section `specs/phases/phase-36/notes.md` | `git tag -l v1.30.0`; `test -s specs/phases/phase-36/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-36/plan.md specs/phases/phase-36/tasks.md specs/phases/phase-36/validation.md` | ⬜ PENDING | T36-15 | EC-36-F3 |
+| V36-13 | `VERSION` is `1.30.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.30.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.30.0"`) | ✅ PASS (2026-12-24) | T36-14, T36-15 | EC-36-F1 |
+| V36-14 | Release notes validate cleanly and `CHANGELOG.md` contains `[v1.30.0]` with upgrade/migration notes | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.30.0\]" CHANGELOG.md` (`1`) | ✅ PASS (2026-12-24) | T36-14, T36-15 | EC-36-F2 |
+| V36-15 | Release PR passes all GitHub Actions checks (incl. `pwsh` AST check on `install.ps1` & `modes/sdd-assistant.yaml` parity); tag `v1.30.0` & GitHub release published; Phase 36 frozen in place with 7-section `specs/phases/phase-36/notes.md` | `git tag -l v1.30.0`; `test -s specs/phases/phase-36/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-36/plan.md specs/phases/phase-36/tasks.md specs/phases/phase-36/validation.md` | ✅ PASS (2026-12-24) | T36-15 | EC-36-F3 |
 
 ---
 
@@ -90,9 +90,13 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 - **V36-11 (cited, T36-12 `45c5fb4`, 2026-12-24):** `ci-test.sh all` (`23/23` skills, `13/13` `gh-cli-workflows` tests, `17/17` personas, `21/21` `validate_agent.py` tests, `15/15` shell syntax; `pwsh` enforced on CI), `ci-lint.sh` (`23/23` skills, `10/10` phase specs, `95` rules), `ci-validate.sh` (`23/23`), and `ci-validate-personas.sh` (`17/17`, `Mode-parity: PASS`) all exited `0`. Temp-workspace `install.sh --workspace ... --clean` smoke test passed (`23` skills, `17` agents, `['keep-me', 'sdd-assistant']`, legacy dirs removed, no `.bob/settings`). `release.sh --dry-run 1.30.0` exited `0` with empty `git status --short`.
 - **V36-12 (re-run, T36-12 `45c5fb4` / T36-13, 2026-12-24):** `wc -l specs/phases/phase-36/plan.md specs/phases/phase-36/tasks.md` returned `166` and `665` (both `<= 1000`; `tasks.md` was `663` at `T36-12` before its task record); `git diff --name-status a15b783 -- specs/phases/phase-01 specs/phases/phase-35 phase-file-examples` returned empty; `find` returned 2 license files (`./LICENSE`, `./skills/skill-creator/LICENSE.txt`); `RSK-P36-01`–`RSK-P36-06` transitioned to `🟢 Mitigated` in `specs/risk-register.md` (`0` open `🔴` risk rows).
 
-### V36-13 to V36-15 — Release Gates (PENDING)
+### V36-13 to V36-15 — Release Gates (✅ PASS — 2026-12-24)
 
-- _Pending release PR merge, `v1.30.0` tag/publication, and freeze-in-place closeout (`T36-14`–`T36-15`)._
+> **Rebase-merge note:** Pre-tag evidence entries (`V36-01`–`V36-12`) cite the original feature-branch SHAs recorded during `T36-01`–`T36-13`; PR `#32` rebase-merged onto `main` as `a0daf36`..`3ecd854`, with `3ecd854` tagged as `v1.30.0`.
+
+- **V36-13 (cited & re-run, T36-14 / T36-15 `3ecd854`, 2026-12-24):** `cat VERSION` returned `1.30.0` and `grep -h '^  version:' skills/*/SKILL.md | sort | uniq -c` returned `23   version: "1.30.0"` (`README.md` `Current Version` synced to `1.30.0`).
+- **V36-14 (cited & re-run, T36-14 / T36-15 `3ecd854`, 2026-12-24):** `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md` returned `OK: release-notes/RELEASE_NOTES.md passes all release notes validation checks.` and `grep -c "\[v1.30.0\]" CHANGELOG.md` returned `1` (with `--clean`/`-Clean` upgrade/migration notes).
+- **V36-15 (cited & re-run, T36-15, 2026-12-24):** PR `#32` (`https://github.com/jflopez08/sdd-workflower-agent/pull/32`) passed all 3 GitHub Actions checks (`Agent Persona Lint/lint`: PASS `16s`, verifying `modes/sdd-assistant.yaml` `allowedSubagents:` `17/17` parity & `customInstructions` coverage; `Skill Eval/Validate changed skill directories`: PASS `1m15s`; `Skill Lint/lint`: PASS `1m27s`, incl. native `pwsh` AST parse check on `install.ps1`) and rebase-merged into `main` (`3ecd854`). Tag & GitHub release `v1.30.0` (`3ecd854`, `https://github.com/jflopez08/sdd-workflower-agent/releases/tag/v1.30.0`) published via `./scripts/release.sh 1.30.0`. Re-run `git tag -l v1.30.0` confirmed `v1.30.0`; `specs/phases/phase-36/{plan,tasks,validation}.md` frozen in place (`Status: 🔒 Frozen`); 7-section `specs/phases/phase-36/notes.md` created and non-empty; `specs/plan.md`, `specs/phases/README.md`, and `DEC-P36-06` updated. GitHub repo slug rename (`jflopez08/sdd-workflower-agent` → `jflopez08/sdd-assistant-agent`) remains a follow-up settings action (old slug auto-redirects).
 
 ---
 
@@ -105,5 +109,5 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | C — `SDD Assistant` Rebrand & Carryover | V36-07, V36-08 | pre-tag | 2 | 0 |
 | D — Workspace Install & Docs Sync | V36-09, V36-10 | pre-tag | 2 | 0 |
 | E — Validation & Audit | V36-11, V36-12 | pre-tag | 2 | 0 |
-| F — Release `v1.30.0` | V36-13, V36-14, V36-15 | release | 0 | 3 |
-| **Total** | **15** | — | **12** | **3** |
+| F — Release `v1.30.0` | V36-13, V36-14, V36-15 | release | 3 | 0 |
+| **Total** | **15** | — | **15** | **0** |

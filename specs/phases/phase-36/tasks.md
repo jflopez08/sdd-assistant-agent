@@ -6,7 +6,7 @@
 
 **Target Release:** `v1.30.0`
 
-**Status:** 🔵 Active
+**Status:** 🔒 Frozen
 
 ---
 
@@ -70,7 +70,7 @@ task's Validation block pass (Rule C-12).
 | T36-12 | Run full CI suite, end-to-end workspace install & `--clean` test, `release.sh --dry-run`, rename/license/line-count/frozen-history audits | E | T36-11 | [x] |
 | T36-13 | Record pre-tag gates `V36-01`–`V36-12` in `specs/phases/phase-36/validation.md` and mitigate `RSK-P36-01`–`RSK-P36-06` | E | T36-12 | [x] |
 | T36-14 | Bump `VERSION` to `1.30.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T36-13 | [x] |
-| T36-15 | Merge release PR, publish tag `v1.30.0` & GitHub release, close `V36-13`–`V36-15`, freeze Phase 36 & write `notes.md` | F | T36-14 | [ ] |
+| T36-15 | Merge release PR, publish tag `v1.30.0` & GitHub release, close `V36-13`–`V36-15`, freeze Phase 36 & write `notes.md` | F | T36-14 | [x] |
 
 **Parallel opportunities:** Tier 1 (`T36-02`, `T36-03`, `T36-04`), Tier 2 (`T36-05`, `T36-06`,
 `T36-07`), and Tier 3 (`T36-08`, `T36-09`, `T36-10`) operate on disjoint file sets and can run
@@ -639,7 +639,7 @@ Expected: `23   version: "1.30.0"`, `validate-changelog.sh` OK, `[v1.30.0]` coun
 
 ### T36-15 — Merge Release PR, Publish `v1.30.0`, Close `V36-13`–`V36-15`, Freeze Phase 36 & Write `notes.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Land the Phase 36 release PR with green CI, publish tag `v1.30.0` & GitHub release, close release gates, freeze Phase 36 in place, and write its 7-section retrospective.
 
@@ -667,3 +667,5 @@ grep -E "^\| V36-" specs/phases/phase-36/validation.md | grep -vc "✅ PAS[S]"
 Expected: `v1.30.0`, non-empty `notes.md`, `1` frozen header per file, `0` pending gates.
 
 **Gate:** `V36-15` (`EC-36-F3`)
+
+**Task record:** 2026-12-24 — PR `#32` (`https://github.com/jflopez08/sdd-workflower-agent/pull/32`) passed all 3 GitHub Actions checks (`Agent Persona Lint/lint`: PASS `16s` verifying `modes/sdd-assistant.yaml` `allowedSubagents:` `17/17` parity & `customInstructions` coverage; `Skill Eval/Validate changed skill directories`: PASS `1m15s`; `Skill Lint/lint`: PASS `1m27s` incl. native `pwsh` AST parse check on `install.ps1`) and rebase-merged into `main` (`a0daf36`..`3ecd854`). Published tag & GitHub release `v1.30.0` (`3ecd854`, `https://github.com/jflopez08/sdd-workflower-agent/releases/tag/v1.30.0`) via `./scripts/release.sh 1.30.0` (`VERSION`: `1.30.0`, `23/23` `SKILL.md` synced, `[v1.30.0]` count `1`, `validate-changelog.sh` OK). Closed `V36-13`–`V36-15` (`15/15` gates passed), froze `specs/phases/phase-36/{plan,tasks,validation}.md` in place, created 7-section `specs/phases/phase-36/notes.md`, and updated `specs/plan.md`, `specs/phases/README.md`, and `DEC-P36-06`. Follow-up: rename GitHub repository slug `jflopez08/sdd-workflower-agent` → `jflopez08/sdd-assistant-agent` in repository settings (old slug auto-redirects).
