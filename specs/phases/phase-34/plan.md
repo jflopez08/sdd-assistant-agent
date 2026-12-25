@@ -156,8 +156,8 @@
 - [x] **EC-34-D3:** `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` synchronized with zero dangling active references to the 4 retired personas.
 - [x] **EC-34-E1:** `scripts/ci-test.sh all`, `scripts/ci-lint.sh`, `scripts/ci-validate.sh`, and `scripts/ci-validate-personas.sh` (15/15 personas) exit 0; `install.sh --dry-run` / seeded `--clean --dry-run` verified.
 - [x] **EC-34-E2:** `specs/phases/phase-34/plan.md` and `tasks.md` are both `<= 1000` lines; `specs/phases/phase-01`–`phase-33` and `phase-file-examples/` unmodified; zero open `🔴` risks.
-- [ ] **EC-34-F1:** `VERSION` is `1.28.0` and all 20 `skills/*/SKILL.md` `metadata.version` values equal `"1.28.0"`.
-- [ ] **EC-34-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh` and `CHANGELOG.md` contains `[v1.28.0]`.
+- [x] **EC-34-F1:** `VERSION` is `1.28.0` and all 20 `skills/*/SKILL.md` `metadata.version` values equal `"1.28.0"`.
+- [x] **EC-34-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh` and `CHANGELOG.md` contains `[v1.28.0]`.
 - [ ] **EC-34-F3:** Tag `v1.28.0` and GitHub release published; Phase 34 artifacts frozen in place with 7-section `specs/phases/phase-34/notes.md`.
 
 ### Maintainer Decisions Resolved (Planning)

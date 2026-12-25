@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.28.0] - 2026-12-24
+
+### Added
+- **`specs/decisions.md` (`DEC-P34-01`–`DEC-P34-06`)** — accepted ADRs narrowing `sdd-phase-planner` to `create | update` (`DEC-P34-01`), merging `sdd-status-analyzer` into `sdd-spec-validator` with `scope: "status-only"` and Step 1.5 inference (`DEC-P34-02`), consolidating the 3 `release-preflight-*` personas into language-agnostic `release-preflight-checker` (`DEC-P34-03`), introducing `task-reviewer`, `task-verifier`, and `task-implementer` with least-privilege `groups:` (`DEC-P34-04`), adopting IBM Bob's native `allowedSubagents:` flat list and mandatory per-workflow subagent delegation in `modes/sdd-workflower.yaml` for `MINOR` release `v1.28.0` (`DEC-P34-05`), and consolidating non-critical mode rules into `rules/sdd-rules.md` in canonical `- (Letter-##)` prefix format (`DEC-P34-06`) (`T34-01`).
+- **Consolidated `agent_personas/release-preflight-checker.md` (`SPEC-183`)** — replaces the 3 single-command `release-preflight-*` wrappers with one language-agnostic preflight persona accepting `version`, optional `scope` (`clean-tree | tag-check | test-suite | all`), and optional `test_command` with dynamic project test discovery per `D-22` (`T34-04`).
+- **3 new task lifecycle personas (`SPEC-184`)** — added `agent_personas/task-reviewer.md` (read-only 5-dimension PR/diff reviewer aligned with `task-merge`; `groups: read, execute, skill`), `agent_personas/task-verifier.md` (language-agnostic task Verification block and test-suite runner aligned with `task-verify`; `groups: read, execute, skill`), and `agent_personas/task-implementer.md` (full single-task implementation persona aligned with `task-implement` with least-privilege `groups: read, edit, execute, mcp, skill, todo`, excluding `mode`, `subagent`, `subtask`, and `workflow`, and forbidding unconfirmed git commits, pushes, tags, or PR mutations; net bundle: **20 skills**, **15 personas**, **1 rule file**) (`T34-05`–`T34-07`).
+
+### Changed
+- **Upgrade Guide (`RSK-P34-01`) — upgrading from `v1.27.0`:** reinstall with `install.sh --clean` (macOS/Linux) or `install.ps1 -Clean` (Windows) to automatically remove all 4 retired agent personas, or remove them manually:
+  - Installer cleanup: `./install.sh --clean` (macOS/Linux) or `.\install.ps1 -Clean` (Windows PowerShell)
+  - Manual fallback (macOS/Linux): `rm -f ~/.bob/agents/sdd-status-analyzer.md ~/.bob/agents/release-preflight-clean-tree.md ~/.bob/agents/release-preflight-tag-check.md ~/.bob/agents/release-preflight-test-suite.md`
+  - Manual fallback (Windows PowerShell): `Remove-Item -Force -ErrorAction SilentlyContinue "$env:USERPROFILE\.bob\agents\sdd-status-analyzer.md", "$env:USERPROFILE\.bob\agents\release-preflight-clean-tree.md", "$env:USERPROFILE\.bob\agents\release-preflight-tag-check.md", "$env:USERPROFILE\.bob\agents\release-preflight-test-suite.md"`
+  - Retired personas (4): `~/.bob/agents/sdd-status-analyzer.md` (replaced by `sdd-spec-validator.md` with `scope: "status-only"`); `~/.bob/agents/release-preflight-{clean-tree,tag-check,test-suite}.md` (replaced by `release-preflight-checker.md`)
+  - On Windows, replace `~/.bob/` with `%USERPROFILE%\.bob\`. Users upgrading from `v1.26.0` or earlier should also let `--clean` / `-Clean` remove the 7 Phase 33 retired artifacts and 4 Phase 32 retired skills.
+- **SDD persona consolidation (`SPEC-182`)** — narrowed `agent_personas/sdd-phase-planner.md` to `create | update` for `plan.md`, `tasks.md`, and `validation.md` only (making `sdd-snapshot-agent.md` sole owner of phase closeout); merged `sdd-status-analyzer` into `agent_personas/sdd-spec-validator.md` with `scope: "status-only"`, Step 1.5 branch-name inference (`^(feature/)?phase[-/]?0*([0-9]+)`), and `tasks`/`in_progress_ids`/`next_pending_id` in `## Output Constraints` (`T34-03`).
+- **`modes/sdd-workflower.yaml` upgrade (`SPEC-186`)** — replaced the prose `**SDD LIFECYCLE AGENT PERSONAS (15):**` block with IBM Bob's official `allowedSubagents:` flat multi-line YAML list (15/15 parity), adopted mandatory per-workflow subagent delegation (`C-20`) with the required opener (`Act as the <agent_persona_name> agent persona.`) across all defined workflows in `customInstructions` (keeping `skills/` subagent-free per `DEC-P31-01`), and trimmed inline rules to critical orchestrator rules only, deferring all 95 normative rules to `rules/sdd-rules.md` (`T34-09`).
+- **Consolidated & prefix-formatted `rules/sdd-rules.md` (`SPEC-185`)** — absorbed non-critical mode rules by appending `C-20` and `D-24`–`D-26` without renumbering existing IDs (**95 rules** total: `C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`) and reformatted all 95 rule bullets to canonical leading-prefix format `- (Letter-##) <Rule-definition>` (zero trailing suffix IDs) (`T34-08`).
+- **Installers, governance & documentation refresh (`SPEC-187`)** — updated `install.sh --clean` and `install.ps1 -Clean` to detect and remove the 4 retired personas with replacement hints; amended `specs/constitution.md` to v1.19 (§2.5, §7.6); refreshed `AGENTS.md`, `agent_personas/AGENTS.md`, `rules/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `specs/spec-index.md` (`SPEC-182`–`SPEC-187` promoted to `Implemented`; `SPEC-026`, `SPEC-033`, `SPEC-147` marked `Superseded`), and `specs/risk-register.md` (`RSK-P34-01`–`RSK-P34-06` mitigated) (`T34-02`, `T34-08`–`T34-10`, `T34-12`).
+- **`VERSION` & `skills/*/SKILL.md`** — bumped `VERSION` to `1.28.0` and synchronized `metadata.version: "1.28.0"` across all 20 `skills/*/SKILL.md` files via `scripts/sync-skill-versions.sh` (`T34-13`).
+
+### Removed
+- **4 retired agent personas (`SPEC-182`, `SPEC-183`)** — removed `agent_personas/sdd-status-analyzer.md` (merged into `sdd-spec-validator.md`) and `agent_personas/release-preflight-clean-tree.md`, `agent_personas/release-preflight-tag-check.md`, and `agent_personas/release-preflight-test-suite.md` (consolidated into `release-preflight-checker.md`; net bundle: 15 personas) (`T34-03`, `T34-04`).
+- **Redundant inline mode sections (`SPEC-185`, `SPEC-186`)** — removed the prose `**SDD LIFECYCLE AGENT PERSONAS (15):**` inventory and duplicated non-critical operating/search rules from `modes/sdd-workflower.yaml` (superseded by `allowedSubagents:` and `rules/sdd-rules.md`) (`T34-09`).
+
+---
+
 ## [v1.27.0] - 2026-12-24
 
 ### Added

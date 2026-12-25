@@ -66,7 +66,7 @@ task's Validation block pass (Rule C-12).
 | T34-10 | Synchronize `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` | D | T34-02, T34-09 | [x] |
 | T34-11 | Run full CI suite, rules format & mode `allowedSubagents` checks, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit | E | T34-10 | [x] |
 | T34-12 | Record pre-tag gates `V34-01`–`V34-11` in `specs/phases/phase-34/validation.md` and mitigate `RSK-P34-*` | E | T34-11 | [x] |
-| T34-13 | Bump `VERSION` to `1.28.0`, sync 20 skills, update `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T34-12 | [ ] |
+| T34-13 | Bump `VERSION` to `1.28.0`, sync 20 skills, update `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T34-12 | [x] |
 | T34-14 | Merge release PR, tag & publish `v1.28.0`, close `V34-12`–`V34-14`, freeze Phase 34 & write `notes.md` | F | T34-13 | [ ] |
 
 **Parallel opportunities:** `T34-02`, `T34-03`, `T34-04`, `T34-05`, `T34-06`, `T34-07`, and `T34-08`
@@ -544,7 +544,7 @@ Expected: `11`, `3`, `0`.
 
 ### T34-13 — Bump `VERSION` to `1.28.0`, Sync 20 Skills, Update `CHANGELOG.md` & `RELEASE_NOTES.md`, Dry-Run Release
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Prepare release artifacts for `v1.28.0` after all 11 pre-tag gates pass.
 
@@ -573,6 +573,7 @@ DRY_RUN=true ./scripts/release.sh 1.28.0
 Expected: `20   version: "1.28.0"`, changelog valid, dry-run exit 0.
 
 **Gate:** `V34-12`, `V34-13` (`EC-34-F1`, `EC-34-F2`)
+**Task record:** Verified 2026-12-24 — `VERSION` bumped to `1.28.0`, 20/20 `skills/*/SKILL.md` synced to `"1.28.0"`, `README.md` version `1.28.0`, `CHANGELOG.md` `[v1.28.0]` & `release-notes/RELEASE_NOTES.md` pass `validate-changelog.sh`, `DRY_RUN=true ./scripts/release.sh 1.28.0` exit 0, `ci-validate.sh` 20/20, `ci-lint.sh` 20/20 + 6/6 phase specs, `ci-validate-personas.sh` 15/15 PASS.
 
 ---
 

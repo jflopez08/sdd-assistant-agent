@@ -3,7 +3,7 @@ name: task-implement
 description: Use when the user wants to work on, start, or implement a task from a tasks.md file (e.g. "implement T3A-01", "work on this task", "start the next task", "do task X from tasks.md"). Reads the task definition, understands scope and dependencies, then executes the implementation steps methodically with update_todo_list tracking.
 metadata:
   author: "Product Excellence Office"
-  version: "1.27.0"
+  version: "1.28.0"
   display_name: Task Implement
   short_description: Implements a task from tasks.md by reading its definition, checking dependencies, and executing steps methodically.
   iconName: tools
