@@ -323,104 +323,73 @@ parity, `use_skill()` ↔ `skill` group consistency, and `modes/sdd-assistant.ya
 
 ## Workflow Diagrams
 
+> **Legend:** Blue = Parent mode / inline execution · Purple = Delegated subagent · Amber hexagon (`⏸`) = Human confirmation gate
+
 ### Task Execution Pipeline
 
 The `sdd-assistant` mode orchestrates the full task execution pipeline end-to-end with
 mandatory per-workflow subagent delegation (`allowedSubagents:` + `C-20`), keeping
 confirmation gates and mutating commit/push/PR/merge actions in the parent thread.
 
+```mermaid
+flowchart TD
+    Start(["User: 'run task T34-09'"]):::trigger --> S0
+
+    S0["Stage 0 · Create Branch (Parent)<br/>Per-task, phase branch, or git worktree"]:::parent --> S1
+
+    S1["Stage 1 · Implement (Subagent)<br/>task-implementer → task-implement<br/>No git commits, pushes, or PRs"]:::subagent --> S2
+
+    subgraph S2["Stage 2 · Verify (Parallel Subagents)"]
+        direction LR
+        S2A["task-verifier<br/>Validation block + D-22 suite"]:::subagent
+        S2B["qa-runner-*<br/>Applicable language QA checks"]:::subagent
+    end
+
+    S2 -- "dated JSON evidence" --> S3
+
+    S3{{"Stage 3 · ⏸ Gate 1 Confirmation (Parent)<br/>Mark [x] in tasks.md · Review diff &amp; commit msg"}}:::gate --> S4
+
+    S4["Stage 4 · Commit + PR<br/>git/gh-workflows-runner → parent git-workflows"]:::parent -. "optional" .-> S5A
+
+    S5A["Stage 5a · Review (Subagent)<br/>task-reviewer → task-review (read-only)"]:::subagent --> S5B
+    S5B{{"⏸ Gate 3 Confirmation (C-17)"}}:::gate --> S5C
+    S5C["Stage 5b · Merge (Parent)<br/>task-merge → &lt;base-branch&gt;"]:::parent
+
+    classDef trigger fill:#f1f5f9,stroke:#475569,color:#0f172a
+    classDef parent fill:#e8f1fb,stroke:#2563eb,color:#0f172a
+    classDef subagent fill:#f3e8ff,stroke:#7c3aed,color:#1e1b4b
+    classDef gate fill:#fef3c7,stroke:#d97706,color:#451a03
 ```
-User: "run task T34-09"
-         │
-         ▼
-  ┌─────────────────┐
-  │  Stage 0        │  Per-task: git checkout -b feature/t34-09 <base>
-  │  Create Branch  │  Branch-per-phase: git checkout -b phase/34-slug <base>
-  │  (parent mode)  │  (or git worktree add ../repo-phase-34 origin/<base>)
-  └────────┬────────┘
-           │
-           ▼
-  ┌─────────────────┐
-  │  Stage 1        │  Delegate → task-implementer (use_skill("task-implement"))
-  │  Implement      │  Read tasks.md → check dependencies → execute steps
-  │  (subagent)     │  No git commits, pushes, tags, or PR creation
-  └────────┬────────┘
-           │
-           ▼
-  ┌─────────────────┐
-  │  Stage 2        │  Delegate → task-verifier (Validation block + D-22 suite)
-  │  Verify         │  + applicable qa-runner-{bash,go,powershell,python,rust}
-  │  (subagents)    │  in parallel; return dated JSON evidence
-  └────────┬────────┘
-           │
-           ▼
-  ┌─────────────────┐
-  │  Stage 3        │  Mark task [x] + dated Task record in tasks.md
-  │  ⏸ Confirmation │  Present diff summary + proposed commit message
-  │  (parent mode)  │  Wait for explicit user approval (Gate 1)
-  └────────┬────────┘
-           │
-           ▼
-  ┌─────────────────┐
-  │  Stage 4        │  Delegate → git-workflows-runner & gh-workflows-runner
-  │  Commit + PR    │  Parent (confirmed) → git-workflows (Workflow 1):
-  │                 │  add → commit → push (--no-pr or gh pr create --base)
-  └────────┬────────┘
-           │
-           ▼
-  ┌─────────────────┐
-  │  Stage 5        │  Delegate → task-reviewer (via task-review, read-only)
-  │  Review & Merge │  → Gate 3 (C-17) confirmation → parent task-merge
-  │  (optional)     │  (--strategy rebase|squash|merge → <base-branch>)
-  └─────────────────┘
-```
+
+- **Branching (Stage 0):** `git checkout -b feature/<task-id> <base>`, `git checkout -b phase/<NN>-<slug> <base>`, or `git worktree add ../repo-phase-<NN> origin/<base>`.
+- **Commit / PR (Stage 4):** `git-workflows` (Workflow 1): `add` → `commit` → `push` (`--no-pr` or `gh pr create --base <branch>`).
+- **Merge (Stage 5b):** `task-merge --strategy rebase|squash|merge` targeting `<base-branch>`.
 
 ### Release Pipeline (orchestrated by `sdd-assistant` mode)
 
-```
-User: "do the full release" (via `sdd-assistant` mode)
-         │
-         ▼
-  ┌────────────────────────────────────────────────────────┐
-  │  Stage 1: release-prepare + Parallel Preflight Audit   │
-  │                                                        │
-  │  ┌───────────────────────────────┐                     │
-  │  │  release-preflight-checker    │ clean-tree,         │
-  │  │  (consolidated, D-22)         │ tag-check,          │
-  │  │                               │ discovered tests    │
-  │  └───────────────────────────────┘                     │
-  │                                                        │
-  │  ┌───────────────────────────────┐                     │
-  │  │  release-changelog-validator  │ RELEASE_NOTES.md &  │
-  │  │                               │ CHANGELOG.md format │
-  │  └───────────────────────────────┘                     │
-  │                                                        │
-  │  ┌───────────────────────────────┐                     │
-  │  │  gh-workflows-runner          │ open PRs, CI status │
-  │  │                               │ & release readiness │
-  │  └───────────────────────────────┘                     │
-  └──────────────────────────┬─────────────────────────────┘
-                             │  All Stage 1 checks must pass
-                             ▼
-  ┌─────────────────────┐
-  │  Stage 2            │  Present preflight summary, version & release notes
-  │  ⏸ Review Pause     │  Wait for explicit approval (Gate 4)
-  │  (parent mode)      │
-  └──────────┬──────────┘
-             │
-             ▼
-  ┌─────────────────────┐
-  │  Stage 3            │  Parent (confirmed) → release-publish:
-  │  Publish            │  git tag vX.Y.Z → git push --tags
-  │  (parent mode)      │  gh release create → update CHANGELOG.md
-  └──────────┬──────────┘
-             │
-             ▼
-  ┌─────────────────────┐
-  │  Post-publish QA    │  Delegate → release-qa-reviewer:
-  │  (subagent)         │  Verify tag reachable, release visible,
-  │                     │  CHANGELOG head entry, install scripts updated
-  └─────────────────────┘
+```mermaid
+flowchart TD
+    Start(["User: 'do the full release'"]):::trigger --> S1
+
+    subgraph S1["Stage 1 · release-prepare + Parallel Preflight Audit (Subagents)"]
+        direction LR
+        P1["release-preflight-checker<br/>clean-tree, tag-check, D-22 tests"]:::subagent
+        P2["release-changelog-validator<br/>RELEASE_NOTES &amp; CHANGELOG format"]:::subagent
+        P3["gh-workflows-runner<br/>open PRs, CI &amp; release readiness"]:::subagent
+    end
+
+    S1 -- "all checks pass" --> S2
+
+    S2{{"Stage 2 · ⏸ Gate 4 Review Pause (Parent)<br/>Approve preflight summary, version &amp; notes"}}:::gate --> S3
+
+    S3["Stage 3 · Publish (Parent)<br/>release-publish: tag, push, GitHub release &amp; CHANGELOG"]:::parent --> S4
+
+    S4["Post-publish QA (Subagent)<br/>release-qa-reviewer: verify tag, release, CHANGELOG &amp; installers"]:::subagent
+
+    classDef trigger fill:#f1f5f9,stroke:#475569,color:#0f172a
+    classDef parent fill:#e8f1fb,stroke:#2563eb,color:#0f172a
+    classDef subagent fill:#f3e8ff,stroke:#7c3aed,color:#1e1b4b
+    classDef gate fill:#fef3c7,stroke:#d97706,color:#451a03
 ```
 
 ### SDD Phase Rotation Pipeline (`sdd-rotate-phase`)
@@ -430,63 +399,41 @@ Supports single-branch `--stage full` (default) and two-stage branch-per-phase c
 on `<base-branch>` after the phase PR lands). Phase resolution includes Step 1.5 branch-name
 inference (`^(feature/)?phase[-/]?0*([0-9]+)`).
 
-```
-User: "/sdd-rotate-phase [--phase <NN>] [--stage full|phase-branch|post-merge]"
-         │
-         ▼
-  ┌─────────────────────┐
-  │  Resolve & Audit    │  Step 1 (--phase) → Step 1.5 (branch regex) → Step 2/3
-  │  (full / phase-     │  sdd-status: cross-doc traceability & <= 1,000-line check
-  │   branch only)      │  All validation gates must pass
-  └──────────┬──────────┘
-             │
-             ▼
-  ┌─────────────────────┐
-  │  Stage 1: Freeze    │  (--stage phase-branch or full)
-  │  in place           │  In specs/phases/phase-<NN>/{plan,tasks,validation}.md:
-  │  (no root edits)    │  flip Status: 🔵 Active → Status: 🔒 Frozen
-  │                     │  Write 7-section specs/phases/phase-<NN>/notes.md
-  └──────────┬──────────┘
-             │  (In phase-branch: commit phase dir → open & merge phase PR first)
-             ▼
-  ┌─────────────────────┐
-  │  Stage 2: Post-     │  (--stage post-merge on <base-branch>, or full)
-  │  merge living docs  │  Update specs/plan.md roadmap row → ✅ Complete
-  │  & scaffold next    │  Update specs/phases/README.md and CHANGELOG.md
-  │                     │  Optionally scaffold specs/phases/phase-<NN+1>/
-  └──────────┬──────────┘
-             │
-             ▼
-  ┌─────────────────────┐
-  │  Commit rotation    │  git add → git commit (conventional)
-  │                     │  git push → open PR (or direct on approved branch)
-  └─────────────────────┘
+```mermaid
+flowchart TD
+    Start(["User: /sdd-rotate-phase"]):::trigger --> R1
+
+    R1["Resolve &amp; Audit<br/>--phase → branch regex → sdd-status (≤ 1,000 lines)"]:::subagent -- "gates pass" --> R2
+
+    R2["Stage 1 · Freeze in Place<br/>Flip Status: 🔵 Active → 🔒 Frozen<br/>Write 7-section phase-&lt;NN&gt;/notes.md"]:::subagent -- "phase-branch: merge PR first" --> R3
+
+    R3["Stage 2 · Post-Merge Living Docs<br/>Update specs/plan.md, README.md &amp; CHANGELOG.md<br/>Optionally scaffold phase-&lt;NN+1&gt;/"]:::parent --> R4
+
+    R4["Commit Rotation (Parent)<br/>Conventional commit → push / open PR"]:::parent
+
+    classDef trigger fill:#f1f5f9,stroke:#475569,color:#0f172a
+    classDef parent fill:#e8f1fb,stroke:#2563eb,color:#0f172a
+    classDef subagent fill:#f3e8ff,stroke:#7c3aed,color:#1e1b4b
 ```
 
 ### QA Check Pipeline (Language Skills: `qa-bash`, `qa-go`, `qa-powershell`, `qa-python`, `qa-rust`)
 
-```
-User: "run all Go checks"
-         │
-         ▼
-  ┌───────────────────────────────────────┐
-  │  Execute QA checks inline             │
-  │                                       │
-  │  ┌─────────────────┐                  │
-  │  │  Unit tests     │ → go test ./...  │
-  │  └─────────────────┘                  │
-  │                                       │
-  │  ┌─────────────────┐                  │
-  │  │  Lint checks    │ → golangci-lint  │
-  │  └─────────────────┘                  │
-  └───────────────┬───────────────────────┘
-                  │  Collect all results
-                  ▼
-  ┌─────────────────────┐
-  │  Synthesize report  │  Merge test & lint results inline
-  │                     │  Fail-fast if any check exits non-zero
-  │                     │  Return unified QA report to user
-  └─────────────────────┘
+```mermaid
+flowchart TD
+    Start(["User: 'run all Go checks'"]):::trigger --> QA
+
+    subgraph QA["Execute QA Checks Inline"]
+        direction LR
+        Q1["Unit tests<br/>go test ./..."]:::parent
+        Q2["Lint checks<br/>golangci-lint"]:::parent
+    end
+
+    QA -- "collect results" --> Synth
+
+    Synth["Synthesize Report<br/>Merge results · Fail-fast on non-zero exit"]:::parent
+
+    classDef trigger fill:#f1f5f9,stroke:#475569,color:#0f172a
+    classDef parent fill:#e8f1fb,stroke:#2563eb,color:#0f172a
 ```
 
 ---
