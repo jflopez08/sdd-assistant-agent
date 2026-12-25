@@ -1,0 +1,19 @@
+# .editorconfig — Shell script formatting aligned with shfmt defaults
+# Reference: https://editorconfig.org/
+# Matching shfmt command: shfmt -d -i 2 -ci .
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{sh,bash,bats}]
+indent_style = space
+indent_size = 2
+switch_case_indent = true
+binary_next_line = false
+space_redirects = false
+keep_padding = false

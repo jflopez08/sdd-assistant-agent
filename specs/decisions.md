@@ -4627,7 +4627,7 @@ Add **`skills/qa-bash/`** and **`skills/qa-powershell/`** mirroring the exact di
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T35-01)
-- [ ] `skills/qa-bash/` created, `SKILL.md <= 500`, `scripts/validate-skill.sh skills/qa-bash` exits 0, and `run_checks.sh --scope syntax` smoke-tested (T35-05)
+- [x] `skills/qa-bash/` created, `SKILL.md <= 500`, `scripts/validate-skill.sh skills/qa-bash` exits 0, and `run_checks.sh --scope syntax` smoke-tested (T35-05)
 - [ ] `skills/qa-powershell/` created, `SKILL.md <= 500`, `scripts/validate-skill.sh skills/qa-powershell` exits 0 (T35-06)
 - [ ] `modes/sdd-workflower.yaml` wires `qa-bash` and `qa-powershell` (T35-10)
 - [ ] Scoped `AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, and `README.md` synchronized (T35-12)

@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "prompt": "I have a Bash script `scripts/greet.sh` that takes one name argument, prints `Hello, <name>`, and exits 1 with a Usage message on stderr when the argument is missing. Write bats-core unit tests for it.",
+    "expected_output": "A .bats test file using setup(), run, status/output assertions (or bats-assert), covering valid name input, missing argument failure, and non-zero exit code without modifying production code.",
+    "expectations": [
+      "Uses the bats-core shebang (`#!/usr/bin/env bats`) and `@test` blocks",
+      "Uses `run` to invoke the script under test and checks `${status}` / `$status`",
+      "Covers both the happy path (prints `Hello, <name>` and exits 0) and missing-argument error path (exits non-zero with Usage message)",
+      "Checks stderr or output for the error message (e.g., `run --separate-stderr` or `${output}`)",
+      "Resolves the script path relative to `${BATS_TEST_DIRNAME}` or a clean setup() helper"
+    ]
+  },
+  {
+    "id": 2,
+    "prompt": "My repo has dozens of shell scripts and no linting or formatting checks yet. Walk me through setting up ShellCheck and shfmt with config files and read-only check commands.",
+    "expected_output": "Step-by-step setup with `.shellcheckrc`, `.editorconfig` aligned with shfmt flags (`-d -i 2 -ci`), installation instructions, and read-only CLI commands (`bash -n`, `shellcheck -x`, `shfmt -d`).",
+    "expectations": [
+      "Includes a starter `.shellcheckrc` configuration (e.g. `shell=bash`, `source-path=SCRIPTDIR` or `severity=`)",
+      "Includes `.editorconfig` or explicit `shfmt` flags matching indentation and case indent (`-i 2`, `-ci`)",
+      "Uses read-only `shfmt -d` (or `-l`) for verification rather than modifying files with `-w`",
+      "Provides installation guidance for `shellcheck` and `shfmt`",
+      "Does not add blanket ShellCheck disables as the default setup"
+    ]
+  },
+  {
+    "id": 3,
+    "prompt": "ShellCheck reported these findings on my script:\n\nline 12: SC2086: Double quote to prevent globbing and word splitting.\nline 18: SC2046: Quote this to prevent word splitting.\nline 24: SC2155: Declare and assign separately to avoid masking return values.\nline 31: SC2162: read without -r will mangle backslashes.\n\nExplain each warning and provide concrete fixes.",
+    "expected_output": "Four clear explanations and idiomatic Bash fixes: quote variable expansions (`\"${var}\"`), quote command substitutions or use arrays/globs instead of `$(...)`, split `local x` from `x=\"$(cmd)\"`, and use `IFS= read -r`.",
+    "expectations": [
+      "Explains SC2086 and fixes with double-quoted variable expansion (`\"${var}\"`)",
+      "Explains SC2046 and fixes with quoting or array/loop alternatives",
+      "Explains SC2155 and separates `local var` declaration from command-substitution assignment",
+      "Explains SC2162 and fixes with `read -r` (or `IFS= read -r`)",
+      "Does not suggest disabling the rules with `# shellcheck disable=` as the primary fix"
+    ]
+  },
+  {
+    "id": 4,
+    "prompt": "Harden a Bash script header with strict mode and safe temporary directory cleanup so it fails fast on errors, unset variables, and broken pipelines.",
+    "expected_output": "Uses `#!/usr/bin/env bash`, `set -euo pipefail`, creates temp files with `mktemp`, registers a single-quoted or function-based `EXIT` trap using `rm -rf --`, and guards optional variables with `${var:-}`.",
+    "expectations": [
+      "Includes `#!/usr/bin/env bash` and `set -euo pipefail`",
+      "Explains what `-e`, `-u`, and `-o pipefail` each do",
+      "Uses `mktemp` for temporary directory creation and a `trap ... EXIT` cleanup handler",
+      "Uses single quotes or a cleanup function in `trap` (avoiding SC2064 early expansion) and `--` before dynamic paths",
+      "Mentions guarding optional/unset variables under `set -u` (e.g., `${var:-}`)"
+    ]
+  },
+  {
+    "id": 5,
+    "prompt": "Add a GitHub Actions workflow that runs syntax checks (`bash -n`), ShellCheck, shfmt diff checking, and bats unit tests on every pull request touching shell scripts.",
+    "expected_output": "A valid `.github/workflows/*.yml` workflow triggered on `pull_request` for `**/*.sh` / `**/*.bats` paths, running `bash -n`, `shellcheck -x`, `shfmt -d`, and `bats` while excluding `.git`.",
+    "expectations": [
+      "Triggers on `pull_request` with relevant path filters (`**/*.sh` or similar)",
+      "Runs `bash -n` syntax validation across discovered shell scripts",
+      "Runs `shellcheck` static analysis and `shfmt -d` read-only format checking",
+      "Runs `bats` unit tests",
+      "Excludes `.git` during file discovery and fails loudly on errors"
+    ]
+  }
+]
