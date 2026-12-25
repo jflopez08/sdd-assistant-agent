@@ -39,6 +39,7 @@
 | Phase 33 | Branch-per-Phase Workflow, Rules Consolidation (`sdd-rules.md`), Unified `git-workflows` & Release 1.27.0 ([phase-33/plan.md](phases/phase-33/plan.md), PR #21) | ✅ Complete | v1.26.0 → v1.27.0 |
 | Phase 34 | Agent Persona Consolidation, Task Personas, `allowedSubagents` & Rule Consolidation ([phase-34/plan.md](phases/phase-34/plan.md), PR #25) | ✅ Complete | v1.27.0 → v1.28.0 |
 | Phase 35 | `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment ([phase-35/plan.md](phases/phase-35/plan.md), PR #28) | ✅ Complete | v1.28.0 → v1.29.0 |
+| Phase 36 | Workspace-Scoped Installation, Apache 2.0 License Unification, `github-cli` → `gh-cli-workflows` Enhancement & `SDD Assistant` Rebrand ([phase-36/plan.md](phases/phase-36/plan.md)) | 🔵 In Progress | v1.29.0 → v1.30.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -182,6 +183,21 @@
   gates (`ci-lint.sh`, `ci-validate-personas.sh`, `ci-test.sh` & `.github/workflows/` `pwsh` AST
   check), scoped `AGENTS.md`/`docs/`/`README.md` sync, WS-E (CI & pre-tag gates), and WS-F
   (`v1.29.0` release and freeze-in-place closeout).
+- Phase 36 depends on Phase 35 (v1.29.0 released). Detailed Phase 36 plan, tasks, and
+  validation live permanently at [`specs/phases/phase-36/`](phases/phase-36/) per
+  `specs/constitution.md` §2.6 (`plan.md` and `tasks.md` capped at ≤ 1,000 lines). WS-A
+  (`T36-01` governance decisions, `T36-02` Apache 2.0 root `LICENSE` retaining
+  `skills/skill-creator/LICENSE.txt` only, `T36-03` constitution v1.21 & requirements) runs
+  alongside WS-B `T36-04` (`github-cli` → `gh-cli-workflows` rename), which unlocks parallel
+  `T36-05` (`git-workflows`-aligned enhancement), `T36-06` (`gh-workflows-runner` & active
+  skills migration), and WS-C `T36-07` (`modes/sdd-assistant.yaml` slug `sdd-assistant` with
+  workspace-first rule resolution & `rules/sdd-rules.md` rebrand). `T36-07` unlocks parallel
+  WS-C `T36-08` (scripts, CI workflows, templates, active skills rebrand & `release.sh`
+  `run_sync --dry-run` fix) and WS-D `T36-09`/`T36-10` (`install.sh` `--workspace` &
+  `install.ps1` `-Workspace` + `--clean` migration), which converge in `T36-11` (living
+  `specs/`, `docs/`, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` sync), WS-E
+  (`T36-12`–`T36-13` CI, temp-workspace integration & pre-tag gates), and WS-F
+  (`T36-14`–`T36-15` `v1.30.0` release and freeze-in-place closeout).
 
 ---
 
