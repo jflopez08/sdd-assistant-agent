@@ -56,7 +56,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T38-03 | Update `rules/sdd-rules.md` (`95` rules preserved): `C-14`, `S-25`/`D-23`, `D-24` (Option 1), `D-25` Step 4 (4-state) + Portability Correction #2 | B | `#58`*, `#59`*, `#60`*, `#61`*, `#63`*, `#64`* | T38-02 | [x] |
 | T38-04 | Consolidate `modes/sdd-assistant.yaml` DRYly: `SUBAGENT DELEGATION`, `NORMATIVE RULES`, count-free `D-25`, `C-14` summary, `D-25 Step 4` pointer, inline-tagged 23-skill `AVAILABLE SKILLS` + Portability Correction #1 | C | `#55`, `#56`, `#57`*, `#58`, `#64`*, `#65`, `#66`, `#70` | T38-03 | [x] |
 | T38-05 | Reorder Task Execution Stages 3–4 & Example 3 in `modes/sdd-assistant.yaml` (`git-workflows-runner` + `commit_message` before Gate 1; Gate 1 → Gate 5 → conditional Gate 2 on `--no-pr`; re-open on failure) | C | `#62`, `#67`*, `#69` | T38-04 | [x] |
-| T38-06 | Add compact Shared Stage 0 + 1-line landing pointers (`#60`), `chore/phase-<NN>-closeout` post-merge (`#59`*), and repo-agnostic Two-Phase Release Pipeline (`#61`*) in `modes/sdd-assistant.yaml` | C | `#59`*, `#60`, `#61`* | T38-05 | [ ] |
+| T38-06 | Add compact Shared Stage 0 + 1-line landing pointers (`#60`), `chore/phase-<NN>-closeout` post-merge (`#59`*), and repo-agnostic Two-Phase Release Pipeline (`#61`*) in `modes/sdd-assistant.yaml` | C | `#59`*, `#60`, `#61`* | T38-05 | [x] |
 | T38-07 | Update `agent_personas/` (`git-workflows-runner`, `task-implementer`, `release-preflight-checker`, `sdd-snapshot-agent`, `sdd-phase-planner`, `sdd-spec-validator`) + Portability Correction #3 | D | `#59`*, `#61`, `#67`, `#68` | T38-03 | [x] |
 | T38-08 | Update `skills/` (`git-workflows`, `sdd-rotate-phase`, `sdd-*`, `task-implement`, `task-verify`, `release-prepare`, `subagent-creator`) + Portability Correction #4 | D | `#57`, `#59`, `#63`, `#64` | T38-03 | [x] |
 | T38-09 | Add Pass 5 post-install portability check & extend Pass 3 non-frozen phase line-cap check in `scripts/ci-lint.sh` | D | `#63`* | T38-04, T38-07, T38-08 | [ ] |
@@ -295,7 +295,7 @@ Expected: exit `0` on all checks.
 
 ### T38-06 — Add Shared Stage 0 Branching, `post-merge` Closeout Branch & Two-Phase Release Pipeline in `modes/sdd-assistant.yaml`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Give every file-editing workflow a DRY branch/landing rule, resolve the `post-merge` `C-01` conflict, and reorder the Release Pipeline so preflight never fails on pipeline-generated files.
 
@@ -331,6 +331,8 @@ grep -q 'release/v<X.Y.Z>' modes/sdd-assistant.yaml
 Expected: exit `0` on all checks.
 
 **Gate:** `V38-06` (`EC-38-C3`)
+
+**Task record:** Completed 2026-12-25 (`modes/sdd-assistant.yaml` +30 net lines / 747L: added compact `Shared Stage 0 (Branch & Landing Policy — C-01, S-25, D-23)` block with canonical `S-25` branches, 1-line Stage 0 & landing pointers on Knowledge Capture and Workflows 1/2/5, `chore/phase-<NN>-closeout` in Workflow 5 & Example 5, and repo-agnostic 5-stage Two-Phase Release Pipeline in Workflow 4 & Example 4 with Gates 4 & 5; all greps passed — `Shared Stage 0`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`, zero `scripts/release.sh`/`DEC-P`/`3-step`/`specs/constitution.md §`/`§2.3`/`§2.6`/`§7.5`/`§7.6` leaks, `ad-hoc/non-persona exploration` = `1`, `overrides the generic` = `1`; `ci-validate-personas.sh` PASS 17/17 + 19 `allowedSubagents` and all 17 custom stems referenced in `customInstructions`).
 
 ---
 

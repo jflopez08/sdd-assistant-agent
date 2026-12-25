@@ -5402,7 +5402,7 @@ Workflow sequencing defects created friction and rule conflicts across non-task 
 - [x] `specs/constitution.md` §2.6 (v1.23) and `specs/requirements.md` updated with `chore/phase-<NN>-closeout` & two-phase release requirements (T38-02)
 - [x] `rules/sdd-rules.md` `S-25` & `D-23` updated with canonical non-task branches (T38-03)
 - [x] `modes/sdd-assistant.yaml` Workflow 3 Stages 3–4 & Example 3 reordered with `commit_message`, `--no-pr`, and gate re-open rule (T38-05)
-- [ ] `modes/sdd-assistant.yaml` Shared Stage 0, `chore/phase-<NN>-closeout`, and Two-Phase Release Pipeline added (T38-06)
+- [x] `modes/sdd-assistant.yaml` Shared Stage 0, `chore/phase-<NN>-closeout`, and Two-Phase Release Pipeline added (T38-06)
 - [x] `agent_personas/` (`git-workflows-runner`, `release-preflight-checker`, `sdd-snapshot-agent`) updated (T38-07)
 - [x] `skills/sdd-rotate-phase/SKILL.md` updated for `chore/phase-<NN>-closeout` (T38-08)
 - [ ] Issues `#59`, `#60`, `#61`, `#62`, `#67`, `#69` verified closed citing resolving commit SHAs (T38-11)
