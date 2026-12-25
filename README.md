@@ -14,25 +14,43 @@ The **SDD Assistant agent for Bob** (`sdd-assistant-agent`) is a coherent bundle
 
 ## Installation Quick Start
 
-Install the latest bundle from public GitHub ([`github.com/jflopez08/sdd-assistant-agent`](https://github.com/jflopez08/sdd-assistant-agent)) — `GH_TOKEN` is optional for public GitHub (required only for private repos, GHE, or avoiding API rate limits):
+Install the latest bundle from public GitHub ([`github.com/jflopez08/sdd-assistant-agent`](https://github.com/jflopez08/sdd-assistant-agent)) — `GH_TOKEN` is optional for public GitHub (required only for private repos, GHE, or avoiding API rate limits).
+
+### Global Installation (`~/.bob/` or `$HOME\.bob\`)
+
+Available across all projects on your machine:
 
 ```bash
-# macOS / Linux (global install into ~/.bob/)
+# macOS / Linux
 curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/install.sh | bash
+```
 
-# macOS / Linux (workspace-scoped install into <project>/.bob/)
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/install.ps1 | iex
+```
+
+### Workspace Installation (`<project>/.bob/`)
+
+Scoped to a single project directory (populates `<workspace>/.bob/{skills,agents,rules-sdd-assistant,custom_modes.yaml}`, with `custom_modes.yaml` directly under `.bob/`):
+
+```bash
+# macOS / Linux (from raw URL — pass flags via `bash -s --`)
+curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/install.sh | bash -s -- --workspace /path/to/my-project
+
+# macOS / Linux (from a local clone)
 bash install.sh --workspace /path/to/my-project
 ```
 
 ```powershell
-# Windows (PowerShell — global install into $HOME\.bob\)
-irm https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/install.ps1 | iex
+# Windows (PowerShell — from raw URL)
+. ([scriptblock]::Create((irm https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/install.ps1))) -Workspace C:\path\to\my-project
 
-# Windows (PowerShell — workspace-scoped install into <project>\.bob\)
+# Windows (PowerShell — from a local clone)
 .\install.ps1 -Workspace C:\path\to\my-project
 ```
 
-Workspace-scoped installation populates `<workspace>/.bob/{skills,agents,rules-sdd-assistant,custom_modes.yaml}` (mode-scoped rules; `custom_modes.yaml` directly under `.bob/`). See [`docs/INSTALL.md`](docs/INSTALL.md) for local clones, `--version`/`-Version`, `--clean`/`-Clean` v1.30.0 migration, workspace trust, `.gitignore` hygiene, custom install directories, and `GH_HOST` / `REPO` / `GH_TOKEN` overrides.
+See [`docs/INSTALL.md`](docs/INSTALL.md) for local clones, `--version`/`-Version`, `--clean`/`-Clean` v1.30.0 migration, workspace trust, `.gitignore` hygiene, custom install directories, and `GH_HOST` / `REPO` / `GH_TOKEN` overrides.
 
 ## Skill Inventory
 
