@@ -4414,7 +4414,7 @@ Replace the three legacy preflight personas with a single consolidated, language
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T34-01)
-- [ ] `agent_personas/release-preflight-checker.md` created (language-agnostic, zero `go test ./...`) and 3 legacy `release-preflight-*.md` files deleted; passes `ci-validate-personas.sh` (T34-04)
+- [x] `agent_personas/release-preflight-checker.md` created (language-agnostic, zero `go test ./...`) and 3 legacy `release-preflight-*.md` files deleted; passes `ci-validate-personas.sh` (T34-04)
 - [ ] `modes/sdd-workflower.yaml` wires `release-preflight-checker` into Release Pipeline Stage 1 and `install.sh` / `install.ps1` `--clean` removes the 3 retired preflight personas (T34-09)
 - [ ] `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` updated with zero dangling active references (T34-10)
 

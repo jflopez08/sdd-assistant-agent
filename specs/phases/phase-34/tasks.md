@@ -57,7 +57,7 @@ task's Validation block pass (Rule C-12).
 | T34-01 | Record `DEC-P34-01`–`DEC-P34-06`, `RSK-P34-01`–`RSK-P34-06`, and `SPEC-182`–`SPEC-187` | A | — | [x] |
 | T34-02 | Amend `specs/constitution.md` (§2.5 prefix rule format & ID ranges; §7.6 updated 15-persona roster & `allowedSubagents`) | A | T34-01 | [x] |
 | T34-03 | Narrow `sdd-phase-planner.md`, merge `sdd-status-analyzer` into `sdd-spec-validator.md` (+ Step 1.5), and remove `sdd-status-analyzer.md` | B | T34-01 | [x] |
-| T34-04 | Consolidate 3 `release-preflight-*.md` personas into `release-preflight-checker.md` and remove legacy files | B | T34-01 | [ ] |
+| T34-04 | Consolidate 3 `release-preflight-*.md` personas into `release-preflight-checker.md` and remove legacy files | B | T34-01 | [x] |
 | T34-05 | Create `agent_personas/task-reviewer.md` (read-only 5-dimension PR/diff reviewer) | C | T34-01 | [ ] |
 | T34-06 | Create `agent_personas/task-verifier.md` (language-agnostic task verification runner) | C | T34-01 | [ ] |
 | T34-07 | Create `agent_personas/task-implementer.md` (full single-task implementation persona with scoped `groups:`) | C | T34-01 | [ ] |
@@ -193,7 +193,7 @@ Expected: all checks pass, exit 0.
 
 ### T34-04 — Consolidate 3 `release-preflight-*.md` Personas into `release-preflight-checker.md` and Remove Legacy Files
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Replace the 3 single-command release preflight personas with one consolidated, language-agnostic `release-preflight-checker.md`.
 
@@ -228,6 +228,7 @@ test ! -f agent_personas/release-preflight-test-suite.md
 Expected: all checks pass, exit 0.
 
 **Gate:** `V34-04` (`EC-34-B2`)
+**Task record:** Verified 2026-12-24 — `release-preflight-checker.md` created (language-agnostic, 0 `go test ./...`); 3 legacy `release-preflight-*.md` deleted; `ci-validate-personas.sh` 15/15 PASS (`V34-04` PASS).
 
 ---
 
