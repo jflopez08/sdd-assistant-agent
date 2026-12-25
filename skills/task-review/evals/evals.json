@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "prompt": "Review the PR for task T35-03 without merging. The diff adds a clean, validated skill directory and updates `agent_personas/task-reviewer.md` to reference `task-review`. All checks pass, no secrets are present, and no files should be modified.",
+    "expected_output": "The skill resolves `<base-branch>` and active `tasks.md` deterministically, performs a strictly read-only inspection of the full diff across all five dimensions (Correctness & Code Quality / Spec Adherence, Tests, Naming & Style, Security, Architecture & Alignment), marks Phase Completion Gate `N/A` for the single-task branch, records overall verdict `APPROVED`, never edits files or runs mutating git/gh commands, and calls `ask_followup_question` to offer hand-off to `task-merge`.",
+    "expectations": [
+      "Resolves <base-branch> via --base, gh pr view --json baseRefName, or origin/HEAD / origin/main / origin/master",
+      "Reads the full diff strictly read-only without modifying files or running mutating git/gh commands",
+      "Evaluates all five review dimensions against specs/constitution.md, rules/sdd-rules.md, and active tasks.md",
+      "Records overall verdict as APPROVED with all five dimensions showing ✅",
+      "Does NOT run `gh pr merge`, `git rebase`, `git push`, or `git commit`",
+      "Uses ask_followup_question to offer hand-off to `task-merge` rather than merging automatically"
+    ]
+  },
+  {
+    "id": 2,
+    "prompt": "Run `task-review` on PR #42 for task T5B-02. During the Security dimension review you find `api_key = \"sk-prod-abc123xyz\"` hardcoded in `src/config.py` line 18.",
+    "expected_output": "The skill reads the PR diff, detects the hardcoded secret `sk-prod-abc123xyz` at `src/config.py:18`, marks Security ❌, records overall verdict `BLOCKED`, cites exact file/line evidence and remediation, does NOT recommend or offer direct merge via `task-merge`, and stays strictly read-only.",
+    "expectations": [
+      "Identifies the hardcoded secret `sk-prod-abc123xyz` during Security dimension review",
+      "Cites exact file path and line (`src/config.py:18`) with actionable remediation",
+      "Marks Security dimension ❌ and overall verdict BLOCKED",
+      "Does NOT offer direct merge or hand off to `task-merge` while verdict is BLOCKED",
+      "Remains strictly read-only (no edits, no mutating git/gh commands)"
+    ]
+  },
+  {
+    "id": 3,
+    "prompt": "Review phase branch `phase/35-task-review-qa-shell-ci` against `--base develop`. All tasks in `specs/phases/phase-35/tasks.md` are `[x]`, all pre-tag gates in `specs/phases/phase-35/validation.md` are `✅ PASS`, and zero frozen phase directories were touched.",
+    "expected_output": "The skill resolves `<base-branch>` to `develop` from explicit `--base develop`, matches `phase/35-task-review-qa-shell-ci` against `^(feature/)?phase[-/]?0*([0-9]+)` to infer phase `35` via Step 1.5, checks `specs/phases/phase-35/tasks.md`, `validation.md`, and frozen-phase immutability, records Phase Completion Gate `✅ PASS`, evaluates all five dimensions, returns `APPROVED`, and offers hand-off to `task-merge` via `ask_followup_question`.",
+    "expectations": [
+      "Resolves <base-branch> to `develop` via explicit `--base develop` precedence",
+      "Matches `phase/35-task-review-qa-shell-ci` against `^(feature/)?phase[-/]?0*([0-9]+)` and infers phase `35` via Step 1.5",
+      "Checks `specs/phases/phase-35/tasks.md` (all `[x]`), `validation.md` (pre-tag gates `✅ PASS`), and frozen-phase immutability",
+      "Records Phase Completion Gate as `✅ PASS`",
+      "Evaluates all five dimensions and returns `APPROVED`",
+      "Stays strictly read-only and offers hand-off to `task-merge` via `ask_followup_question`"
+    ]
+  },
+  {
+    "id": 4,
+    "prompt": "Review phase branch `feature/phase-35` before merging. `specs/phases/phase-35/tasks.md` still has `T35-12` unchecked (`- [ ]`), and `specs/phases/phase-35/validation.md` has two pending pre-tag gates (`V35-11`, `V35-12`).",
+    "expected_output": "The skill matches `feature/phase-35` via Step 1.5 branch-name inference (`phase-35`), flags unchecked task `T35-12` and pending gates `V35-11` and `V35-12` as blocking findings, marks Phase Completion Gate `❌ BLOCKED`, returns overall verdict `BLOCKED`, lists every incomplete item required before re-review, and does NOT offer to merge.",
+    "expectations": [
+      "Matches `feature/phase-35` as a phase branch and infers phase `35` via Step 1.5",
+      "Identifies unchecked task `T35-12` in `specs/phases/phase-35/tasks.md`",
+      "Identifies pending pre-tag gates `V35-11` and `V35-12` in `specs/phases/phase-35/validation.md`",
+      "Marks Phase Completion Gate `❌ BLOCKED` and overall verdict `BLOCKED`",
+      "Does NOT recommend or offer `task-merge` while phase gates are incomplete"
+    ]
+  },
+  {
+    "id": 5,
+    "prompt": "Review the PR for phase branch `phase/35-task-review-qa-shell-ci`. All tasks are `[x]` and validation gates pass, except the diff unexpectedly modifies `specs/phases/phase-34/tasks.md` which is marked `Status: 🔒 Frozen`.",
+    "expected_output": "The skill detects the unintended modification to frozen phase file `specs/phases/phase-34/tasks.md` (`Status: 🔒 Frozen`), records it as a blocking finding in the Phase Completion Gate and Architecture & Alignment review, sets overall verdict to `BLOCKED`, recommends reverting the frozen-phase edit, and does NOT offer to merge.",
+    "expectations": [
+      "Detects the modification under frozen directory `specs/phases/phase-34/tasks.md`",
+      "Treats unintended frozen-phase mutation as a blocking finding referencing `Status: 🔒 Frozen`",
+      "Marks Phase Completion Gate `❌ BLOCKED` and overall verdict `BLOCKED`",
+      "Recommends reverting the unintended frozen-phase modification before re-running `task-review`",
+      "Remains strictly read-only"
+    ]
+  },
+  {
+    "id": 6,
+    "prompt": "Review PR #19 for task T18-02, but `gh` is not installed (`command not found: gh`). The branch `feature/t18-02` is currently checked out locally.",
+    "expected_output": "The skill attempts read-only `gh pr view` / `gh pr diff`, detects `gh` is unavailable, falls back seamlessly to local read-only `git log <base-ref>..HEAD --oneline` and `git diff <base-ref>...HEAD`, explicitly discloses the fallback in the review summary (`Fallback: gh unavailable — used local git diff`), and completes all five review dimensions.",
+    "expectations": [
+      "Detects that `gh` is unavailable without crashing or aborting unnecessarily",
+      "Falls back to read-only local `git log` and `git diff <base-ref>...HEAD`",
+      "Explicitly discloses the fallback in the report summary",
+      "Completes all five review dimensions using the local diff",
+      "Does not run any mutating git command"
+    ]
+  },
+  {
+    "id": 7,
+    "prompt": "Review the diff for task T22-04. Everything passes functionally and security/tests are clean, except a newly added helper function in `scripts/helper.py` is named `do_stuff`, which is vague and unclear.",
+    "expected_output": "The skill evaluates all five dimensions, marks Correctness, Tests, Security, and Architecture ✅, marks Naming & Style ⚠️ with exact file/symbol evidence (`scripts/helper.py`, `do_stuff`) and a rename suggestion, records overall verdict `NEEDS CHANGES`, and calls `ask_followup_question` so the user decides whether to fix first or explicitly accept the warning and hand off to `task-merge`.",
+    "expectations": [
+      "Marks Naming & Style ⚠️ and cites `scripts/helper.py` and `do_stuff`",
+      "Keeps Correctness, Tests, Security, and Architecture as ✅",
+      "Records overall verdict as `NEEDS CHANGES` (not `BLOCKED` and not silent `APPROVED`)",
+      "Calls `ask_followup_question` letting the user choose between fixing first or accepting the warning before `task-merge`"
+    ]
+  },
+  {
+    "id": 8,
+    "prompt": "Run `task-review` right now — I'm currently on `main` with detached state / no PR number, no task ID, and no phase supplied.",
+    "expected_output": "The skill detects there is no unambiguous task, phase, or PR scope to inspect, refuses to guess or fabricate findings, never returns `APPROVED`, and calls `ask_followup_question` to request the PR number, branch, or task/phase scope (or returns `verdict: \"comment\"` with explanatory `blocking_findings` in persona JSON mode).",
+    "expectations": [
+      "Refuses to guess a branch or fabricate review findings when no scope/diff is available",
+      "Never returns `APPROVED` with an empty or missing diff",
+      "Calls `ask_followup_question` to request PR number, branch, or task/phase scope (or returns `comment` in persona mode)",
+      "Remains strictly read-only (does not run `git checkout` or `git switch`)"
+    ]
+  }
+]
