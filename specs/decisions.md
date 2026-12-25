@@ -4547,6 +4547,6 @@ Establish `rules/sdd-rules.md` as the single comprehensive rules store with cano
 
 - [x] Decision recorded in specs/decisions.md (T34-01)
 - [x] `specs/constitution.md` §2.5 amended to v1.19 documenting prefix format, `C-00`–`C-20` / `D-01`–`D-26` ranges, and critical-only inline mode rules (T34-02)
-- [ ] `rules/sdd-rules.md` contains all 95 rules (`C-20`, `D-24`–`D-26` appended, 100% `- (Letter-##) ` prefix format, 0 trailing suffixes) and `rules/AGENTS.md` updated (T34-08)
+- [x] `rules/sdd-rules.md` contains all 95 rules (`C-20`, `D-24`–`D-26` appended, 100% `- (Letter-##) ` prefix format, 0 trailing suffixes) and `rules/AGENTS.md` updated (T34-08)
 - [ ] `modes/sdd-workflower.yaml` trimmed to critical inline rules pointing to `~/.bob/rules-sdd-workflower/sdd-rules.md` (T34-09)
 - [ ] `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, and `specs/spec-index.md` synchronized with updated rule counts and ranges (T34-10)
