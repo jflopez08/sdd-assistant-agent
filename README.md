@@ -8,8 +8,24 @@ The **sdd-workflower agent for Bob** is a coherent bundle of a custom mode, a se
 |--------|-------|
 | **Current Version** | 1.28.0 |
 | **Status** | Stable |
-| **Skills** | 20 |
-| **Agent Personas** | 15 |
+| **Skills** | 23 |
+| **Agent Personas** | 17 |
+
+## Installation Quick Start
+
+Install the latest bundle from public GitHub ([`github.com/jflopez08/sdd-workflower-agent`](https://github.com/jflopez08/sdd-workflower-agent)) — `GH_TOKEN` is optional for public GitHub (required only for private repos, GHE, or avoiding API rate limits):
+
+```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-workflower-agent/main/install.sh | bash
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/jflopez08/sdd-workflower-agent/main/install.ps1 | iex
+```
+
+See [`docs/INSTALL.md`](docs/INSTALL.md) for local clones, `--version`/`-Version`, `--clean`/`-Clean`, custom install directories, and `GH_HOST` / `REPO` / `GH_TOKEN` overrides for GitHub Enterprise or private forks.
 
 ## Skill Inventory
 
@@ -32,7 +48,8 @@ The **sdd-workflower agent for Bob** is a coherent bundle of a custom mode, a se
 |-------|---------|---------|
 | [`task-implement`](skills/task-implement/SKILL.md) | "implement T-01", "work on this task" | Read task from `specs/phases/phase-<NN>/tasks.md`, execute step-by-step |
 | [`task-verify`](skills/task-verify/SKILL.md) | "verify T-01", "run tests for task" | Run task verification block + full test suite |
-| [`task-merge`](skills/task-merge/SKILL.md) | "merge the PR", "review and merge" | Code review across 5 dimensions, phase-PR gate, merge via `--strategy rebase\|squash\|merge` targeting `--base <branch>` |
+| [`task-review`](skills/task-review/SKILL.md) | "review the PR", "review without merging" | Strictly read-only 5-dimension PR/diff review & phase-PR completion gate audit; hands off to `task-merge` |
+| [`task-merge`](skills/task-merge/SKILL.md) | "merge the PR", "task-merge" | Merge-only PR integration with lightweight pre-merge guardrails via `--strategy rebase\|squash\|merge` targeting `--base <branch>` |
 
 > Tracked task/phase commits and PRs (including `--no-pr` and `--base <branch>`) are handled by [`git-workflows`](skills/git-workflows/SKILL.md) (Workflow 1).
 
@@ -54,7 +71,9 @@ The **sdd-workflower agent for Bob** is a coherent bundle of a custom mode, a se
 
 | Skill | Trigger | Purpose |
 |-------|---------|---------|
+| [`qa-bash`](skills/qa-bash/SKILL.md) | "write bats tests", "set up shellcheck" | Bash/POSIX shell: `bash -n`, `shellcheck`, `shfmt`, `bats-core` |
 | [`qa-go`](skills/qa-go/SKILL.md) | "write Go tests", "set up golangci-lint" | Go: `go test`, `golangci-lint`, `gofmt`, benchmarks |
+| [`qa-powershell`](skills/qa-powershell/SKILL.md) | "write Pester tests", "run PSScriptAnalyzer" | PowerShell: AST syntax, `PSScriptAnalyzer`, `Pester` v5, `pwsh`/5.1 |
 | [`qa-python`](skills/qa-python/SKILL.md) | "write pytest tests", "set up ruff" | Python: `pytest`, `ruff`, `mypy`/`pyright`, fixtures |
 | [`qa-rust`](skills/qa-rust/SKILL.md) | "write Rust tests", "run clippy" | Rust: `cargo test`, `clippy`, `rustfmt`, `criterion` |
 
@@ -71,20 +90,22 @@ The bundle includes a custom Bob mode (`modes/sdd-workflower.yaml`) that activat
 
 | Mode | File | Purpose |
 |------|------|---------|
-| **`sdd-workflower`** | [`modes/sdd-workflower.yaml`](modes/sdd-workflower.yaml) | Expert SDD orchestrator covering the entire lifecycle: specification setup, task execution pipelines, QA validation, phase rotation, and release automation — declaring all 15 active personas via IBM Bob `allowedSubagents:`, enforcing mandatory per-workflow subagent delegation (`C-20`), and loading all 95 prefix-formatted normative rules from `rules/sdd-rules.md` (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`) with mandatory confirmation gates. |
+| **`sdd-workflower`** | [`modes/sdd-workflower.yaml`](modes/sdd-workflower.yaml) | Expert SDD orchestrator covering the entire lifecycle: specification setup, task execution pipelines, QA validation, phase rotation, and release automation — declaring all 17 active personas via IBM Bob `allowedSubagents:`, enforcing mandatory per-workflow subagent delegation (`C-20`), and loading all 95 prefix-formatted normative rules from `rules/sdd-rules.md` (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`) with mandatory confirmation gates. |
 
 The installer automatically merges this mode entry into `~/.bob/settings/custom_modes.yaml`
 (macOS/Linux) or `$HOME\.bob\settings\custom_modes.yaml` (Windows). See [`docs/INSTALL.md`](docs/INSTALL.md) for details.
 
 ## Agent Personas
 
-The bundle includes **15** independently invocable custom agent personas (`agent_personas/`) — declarative Markdown persona specs registered in `modes/sdd-workflower.yaml` (`allowedSubagents:`), assigned across SDD workflows, and invocable via `@agent:<name>` or `spawn_subagent` (validated by `scripts/ci-validate-personas.sh` and `.github/workflows/agent-persona-lint.yml`):
+The bundle includes **17** independently invocable custom agent personas (`agent_personas/`) — declarative Markdown persona specs registered in `modes/sdd-workflower.yaml` (`allowedSubagents:`), assigned across SDD workflows, and invocable via `@agent:<name>` or `spawn_subagent` (validated by `scripts/ci-validate-personas.sh` and `.github/workflows/agent-persona-lint.yml`):
 
 | Persona | Purpose |
 |---------|---------|
 | [`gh-workflows-runner`](agent_personas/gh-workflows-runner.md) | GitHub CLI operations subagent (open PRs, failing workflows, issue backlog, release readiness) |
 | [`git-workflows-runner`](agent_personas/git-workflows-runner.md) | Unified local Git runner (commit-lint, branch/worktree audit, hooks, pre-merge checks) |
+| [`qa-runner-bash`](agent_personas/qa-runner-bash.md) | Bash/POSIX shell `bash -n`, `shellcheck`, `shfmt`, and `bats` QA subagent |
 | [`qa-runner-go`](agent_personas/qa-runner-go.md) | Go test, vet, and lint subagent |
+| [`qa-runner-powershell`](agent_personas/qa-runner-powershell.md) | PowerShell AST syntax, `PSScriptAnalyzer`, and `Pester` v5 QA subagent |
 | [`qa-runner-python`](agent_personas/qa-runner-python.md) | Python pytest, ruff, and type-check subagent |
 | [`qa-runner-rust`](agent_personas/qa-runner-rust.md) | Rust cargo test, clippy, and fmt subagent |
 | [`release-changelog-validator`](agent_personas/release-changelog-validator.md) | CHANGELOG and `RELEASE_NOTES.md` format validation subagent |
@@ -95,7 +116,7 @@ The bundle includes **15** independently invocable custom agent personas (`agent
 | [`sdd-spec-author`](agent_personas/sdd-spec-author.md) | Repo-wide living SDD specification author (`specs/*.md`) |
 | [`sdd-spec-validator`](agent_personas/sdd-spec-validator.md) | Strictly read-only SDD schema, cross-doc, and ≤ 1,000-line validator + fast `status-only` progress analyst with Step 1.5 branch-name inference |
 | [`task-implementer`](agent_personas/task-implementer.md) | Single-task implementation specialist (`read`, `edit`, `execute`, `mcp`, `skill`, `todo`; confirmation-gate safe) |
-| [`task-reviewer`](agent_personas/task-reviewer.md) | Independent, strictly read-only 5-dimension PR/diff reviewer aligned with `task-merge` |
+| [`task-reviewer`](agent_personas/task-reviewer.md) | Independent, strictly read-only 5-dimension PR/diff reviewer aligned with `task-review` |
 | [`task-verifier`](agent_personas/task-verifier.md) | Headless, language-agnostic task verification and test-suite runner aligned with `task-verify` |
 
 ## Project Layout Conventions
@@ -128,7 +149,7 @@ The sdd-workflower agent enforces a canonical project layout. See `specs/` for f
 ├── docs/                    # User-facing reference docs
 │   ├── INSTALL.md
 │   └── ARCHITECTURE.md
-├── skills/                  # Skills collection (Bob skill definitions — 20 skills)
+├── skills/                  # Skills collection (Bob skill definitions — 23 skills)
 │   ├── sdd-constitution/
 │   ├── sdd-requirements/
 │   ├── sdd-plan/
@@ -139,12 +160,15 @@ The sdd-workflower agent enforces a canonical project layout. See `specs/` for f
 │   ├── sdd-rotate-phase/
 │   ├── task-implement/
 │   ├── task-verify/
+│   ├── task-review/
 │   ├── task-merge/
 │   ├── release-prepare/
 │   ├── release-publish/
 │   ├── git-workflows/
 │   ├── github-cli/
+│   ├── qa-bash/
 │   ├── qa-go/
+│   ├── qa-powershell/
 │   ├── qa-python/
 │   ├── qa-rust/
 │   ├── subagent-creator/
@@ -152,7 +176,7 @@ The sdd-workflower agent enforces a canonical project layout. See `specs/` for f
 ├── templates/               # Canonical authoring templates
 │   ├── skills/
 │   └── modes/
-├── agent_personas/          # Agent personas for subagents (15 files)
+├── agent_personas/          # Agent personas for subagents (17 files)
 ├── scripts/                 # Release automation and CI helpers
 │   ├── release.sh
 │   ├── ci-lint.sh
@@ -195,7 +219,7 @@ See [`specs/`](specs/) for the normative conventions these skills follow:
 
 ## Skill Metadata
 
-All 20 skills conform to the canonical authoring templates in `templates/skills/` (adapted to the
+All 23 skills conform to the canonical authoring templates in `templates/skills/` (adapted to the
 flat `skills/<name>/` directory layout) and follow the subagent-free skill contract: skills are
 self-contained procedural workflows without delegation metadata or boilerplate companion files,
 carry a `## ⚠️ Mandatory Rules` table (enforcing `ask_followup_question`), stay ≤ 500 lines, and

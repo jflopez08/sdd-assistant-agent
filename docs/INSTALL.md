@@ -25,21 +25,21 @@ content that Bob reads directly.
 ## Prerequisites
 
 - **Bob AI** must be installed and configured on your machine.
-- **Internet access** to reach `github.ibm.com`.
+- **Internet access** to reach `github.com` (or your GitHub Enterprise host when overriding `GH_HOST`).
 - **`git`** in your PATH (recommended; the installer falls back to `curl` if git is absent).
-- **`GH_TOKEN`** — a GitHub Enterprise personal access token with the following minimum
-  permissions on the `jfls/sdd-workflower-agent` repository:
+- **`GH_TOKEN`** — **optional** for public GitHub (`github.com/jflopez08/sdd-workflower-agent`).
+  Set `GH_TOKEN` only when installing from a private repository, a GitHub Enterprise instance,
+  or to avoid unauthenticated GitHub API rate limits (for example with `--version` / `-Version`).
 
-| Permission  | Scope                | Why                                                              |
-|-------------|----------------------|------------------------------------------------------------------|
-| **Contents** | Read               | Download `install.sh` / `install.ps1` from the repository       |
+| Permission   | Scope               | Why (private repos / GHE / rate-limit bypass)                    |
+|--------------|---------------------|------------------------------------------------------------------|
+| **Contents** | Read                | Download `install.sh` / `install.ps1` from the repository        |
 | **Releases** | Read (via Contents) | Fetch release metadata and download the source archive           |
 
-> **Classic PAT:** Select the `repo` scope (read-only access to private repositories is
-> sufficient — `public_repo` alone is not enough for GHE private repos).
+> **Classic PAT:** Select `public_repo` (public repos) or `repo` (private repositories / GHE).
 >
-> **Fine-grained PAT:** Grant **Contents → Read** on the `jfls/sdd-workflower-agent` repository.
-> No other permissions are needed.
+> **Fine-grained PAT:** Grant **Contents → Read** on the target repository (`jflopez08/sdd-workflower-agent`
+> or your private fork). No other permissions are needed.
 
 ---
 
@@ -47,35 +47,41 @@ content that Bob reads directly.
 
 ### macOS / Linux
 
-**Option A — install from local clone (no token needed for local use):**
+**Option A — install from local clone (no token needed for public GitHub):**
 
 ```bash
-# Clone the repository and run directly from the working tree
-export GH_TOKEN=$(op read "op://Tools/GHES-PAT/credential")
-git clone https://x-token:$GH_TOKEN@github.ibm.com/jfls/sdd-workflower-agent.git
+git clone https://github.com/jflopez08/sdd-workflower-agent.git
 cd sdd-workflower-agent
 bash install.sh
 ```
 
-**Option B — pipe from raw URL (token required for SAML-protected GHE):**
+**Option B — pipe from raw URL (no token needed for public GitHub):**
 
 ```bash
-export GH_TOKEN=$(op read "op://Tools/GHES-PAT/credential")
+curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-workflower-agent/main/install.sh | bash
+```
+
+**Private fork or GitHub Enterprise (set `GH_TOKEN`, `GH_HOST`, and/or `REPO`):**
+
+```bash
+export GH_HOST="github.enterprise.example.com"
+export REPO="<org>/sdd-workflower-agent"
+export GH_TOKEN="$(op read 'op://Tools/GHE-PAT/credential')"
 curl -fsSL -H "Authorization: token $GH_TOKEN" \
-  https://raw.github.ibm.com/jfls/sdd-workflower-agent/main/install.sh | bash
+  "https://raw.${GH_HOST}/${REPO}/main/install.sh" | bash
 ```
 
 > **Why `export`?** Using `GH_TOKEN=value curl …` sets the variable only for `curl`'s
 > environment, not for the `bash` subshell spawned by `| bash`. The install script calls
 > the GitHub API (`/releases/latest`) internally, so the child process needs `GH_TOKEN`
-> in its environment. `export` ensures it is inherited.
+> (and `GH_HOST` / `REPO`) in its environment. `export` ensures they are inherited.
 
 > **Tip:** You can also use `op run` to inject secrets automatically:
 > ```bash
 > op run --env-file=.env -- bash -c 'curl -fsSL -H "Authorization: token $GH_TOKEN" \
->   https://raw.github.ibm.com/jfls/sdd-workflower-agent/main/install.sh | bash'
+>   "https://raw.${GH_HOST:-github.com}/${REPO:-jflopez08/sdd-workflower-agent}/main/install.sh" | bash'
 > ```
-> where `.env` contains `GH_TOKEN=op://Tools/GHES-PAT/credential`.
+> where `.env` contains `GH_TOKEN=op://Tools/GHE-PAT/credential`.
 
 This installs the latest published release into the default directories:
 
@@ -88,21 +94,28 @@ This installs the latest published release into the default directories:
 
 ### Windows (PowerShell)
 
-**Option A — install from local clone (no token needed for local use):**
+**Option A — install from local clone (no token needed for public GitHub):**
 
 ```powershell
-# Clone the repository and run directly from the working tree
-git clone https://x-token:$env:GH_TOKEN@github.ibm.com/jfls/sdd-workflower-agent.git
+git clone https://github.com/jflopez08/sdd-workflower-agent.git
 cd sdd-workflower-agent
 .\install.ps1
 ```
 
-**Option B — pipe from raw URL (token required for SAML-protected GHE):**
+**Option B — pipe from raw URL (no token needed for public GitHub):**
 
 ```powershell
-$env:GH_TOKEN = op read "op://Tools/GHES-PAT/credential"
+irm https://raw.githubusercontent.com/jflopez08/sdd-workflower-agent/main/install.ps1 | iex
+```
+
+**Private fork or GitHub Enterprise (set `$env:GH_TOKEN`, `$env:GH_HOST`, and/or `$env:REPO`):**
+
+```powershell
+$env:GH_HOST  = "github.enterprise.example.com"
+$env:REPO     = "<org>/sdd-workflower-agent"
+$env:GH_TOKEN = op read "op://Tools/GHE-PAT/credential"
 $headers = @{ Authorization = "token $env:GH_TOKEN" }
-irm -Headers $headers https://raw.github.ibm.com/jfls/sdd-workflower-agent/main/install.ps1 | iex
+irm -Headers $headers "https://raw.$($env:GH_HOST)/$($env:REPO)/main/install.ps1" | iex
 Remove-Item Env:GH_TOKEN
 ```
 
@@ -139,25 +152,22 @@ without modifying any destination files.
 ### macOS / Linux
 
 ```bash
-export GH_TOKEN=$(op read "op://Tools/GHES-PAT/credential")
+# Public GitHub (GH_TOKEN is optional — export it only to avoid rate limits or for private repos/GHE)
 bash install.sh --version v1.22.2
 ```
 
-Or when piping from raw URL:
+Or when downloading from raw URL:
 
 ```bash
-export GH_TOKEN=$(op read "op://Tools/GHES-PAT/credential")
-curl -fsSL -H "Authorization: token $GH_TOKEN" \
-  https://raw.github.ibm.com/jfls/sdd-workflower-agent/main/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-workflower-agent/main/install.sh -o install.sh
 bash install.sh --version v1.22.2
 ```
 
 ### Windows (PowerShell)
 
 ```powershell
-$env:GH_TOKEN = op read "op://Tools/GHES-PAT/credential"
+# Public GitHub ($env:GH_TOKEN is optional — set it only to avoid rate limits or for private repos/GHE)
 .\install.ps1 -Version v1.22.2
-Remove-Item Env:GH_TOKEN
 ```
 
 ---
@@ -217,8 +227,7 @@ bash install.sh
 $env:SKILLS_DIR = "C:\custom\path\skills"
 $env:AGENTS_DIR = "C:\custom\path\agents"
 $env:RULES_DIR  = "C:\custom\path\rules-sdd-workflower"
-$headers = @{ Authorization = "token $env:GH_TOKEN" }
-irm -Headers $headers https://raw.github.ibm.com/jfls/sdd-workflower-agent/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/jflopez08/sdd-workflower-agent/main/install.ps1 | iex
 ```
 
 ---
@@ -228,8 +237,7 @@ irm -Headers $headers https://raw.github.ibm.com/jfls/sdd-workflower-agent/main/
 The recommended approach is to clone the repository and run the script locally:
 
 ```bash
-export GH_TOKEN=$(op read "op://Tools/GHES-PAT/credential")
-git clone --depth 1 https://x-token:$GH_TOKEN@github.ibm.com/jfls/sdd-workflower-agent.git
+git clone --depth 1 https://github.com/jflopez08/sdd-workflower-agent.git
 cd sdd-workflower-agent
 bash install.sh
 ```
@@ -237,9 +245,7 @@ bash install.sh
 Or download the script, review it, then run it:
 
 ```bash
-export GH_TOKEN=$(op read "op://Tools/GHES-PAT/credential")
-curl -fsSL -H "Authorization: token $GH_TOKEN" \
-  https://raw.github.ibm.com/jfls/sdd-workflower-agent/main/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-workflower-agent/main/install.sh -o install.sh
 less install.sh
 bash install.sh
 ```
@@ -250,14 +256,16 @@ bash install.sh
 
 ### Skills (`~/.bob/skills/`)
 
-Each of the **20 skills** corresponds to a subdirectory under `skills/` in the repository
+Each of the **23 skills** corresponds to a subdirectory under `skills/` in the repository
 (e.g. `skills/task-implement/SKILL.md`).
 
 | Skill                  | Description                                                              |
 |------------------------|--------------------------------------------------------------------------|
 | `git-workflows`        | Unified Git operations: tracked task/phase commits & PRs (`--no-pr`, `--base`), `/quick-commit` ad-hoc pushes, branching, base sync, `git worktree`, and conflict resolution |
 | `github-cli`           | GitHub CLI (`gh`) reference for repositories, PRs, issues, Actions, and releases |
+| `qa-bash`              | Bash/POSIX shell QA: `bash -n`, `shellcheck`, `shfmt`, `bats-core`, strict mode, and portability |
 | `qa-go`                | Go code quality: `go test`, `go vet`, `golangci-lint`, and `gofmt`      |
+| `qa-powershell`        | PowerShell QA: AST syntax parsing, `PSScriptAnalyzer`, `Pester` v5, strict mode, and `pwsh`/5.1 compatibility |
 | `qa-python`            | Python code quality: `pytest`, `ruff`, `mypy`/`pyright`, and fixtures    |
 | `qa-rust`              | Rust code quality: `cargo test`, `clippy`, `rustfmt`, and `cargo audit`  |
 | `release-prepare`      | Analyze git log, propose version bump, and write release notes           |
@@ -273,15 +281,16 @@ Each of the **20 skills** corresponds to a subdirectory under `skills/` in the r
 | `skill-creator`        | Create, modify, evaluate, and optimize Bob skills                        |
 | `subagent-creator`     | Guided workflow for designing and deploying Bob agent personas           |
 | `task-implement`       | Implement a task from the active phase `tasks.md` step by step           |
-| `task-merge`           | Review and merge a task or phase PR (`--base`, `--strategy rebase\|squash\|merge`) |
+| `task-merge`           | Merge-only integration for an open task or phase PR with lightweight pre-merge guardrails (`--base`, `--strategy rebase\|squash\|merge`) |
+| `task-review`          | Strictly read-only 5-dimension PR/diff review and phase-PR completion gate audit; hands off to `task-merge` |
 | `task-verify`          | Verify and test that a completed task is working correctly                |
 
 ### Agents (`~/.bob/agents/`)
 
-All **15** custom-agent persona Markdown (`.md`) files in the repository's `agent_personas/`
-directory are copied to `~/.bob/agents/`. They are registered in `modes/sdd-workflower.yaml`
-under `allowedSubagents:` for mandatory per-workflow delegation (`C-20`) and remain independently
-invocable via `@agent:<name>`.
+All **17** custom-agent persona Markdown (`.md`) files in the repository's `agent_personas/`
+directory are copied to `~/.bob/agents/` (including `qa-runner-bash.md` and `qa-runner-powershell.md`).
+They are registered in `modes/sdd-workflower.yaml` under `allowedSubagents:` for mandatory
+per-workflow delegation (`C-20`) and remain independently invocable via `@agent:<name>`.
 
 ### Rules (`~/.bob/rules-sdd-workflower/`)
 
@@ -454,13 +463,13 @@ Then retry the install command.
 
 | Variable          | Platform   | Default                          | Description                                        |
 |-------------------|------------|----------------------------------|----------------------------------------------------|
-| `GH_TOKEN`        | Both       | _(optional)_                     | Personal access token — required only when using `--version` / `-Version` |
+| `GH_TOKEN`        | Both       | _(optional)_                     | Personal access token — optional for public GitHub; required only for private repositories, GitHub Enterprise (GHE), or avoiding API rate limits |
 | `SKILLS_DIR`      | bash       | `~/.bob/skills`                  | Skills install directory                            |
 | `AGENTS_DIR`      | bash       | `~/.bob/agents`                  | Agents install directory                            |
 | `RULES_DIR`       | bash       | `~/.bob/rules-sdd-workflower`    | Rules install directory                             |
 | `MODES_DIR`       | bash       | `~/.bob/settings`                | Custom modes directory                              |
-| `GH_HOST`         | Both       | `github.ibm.com`                 | GitHub host (use `github.com` for public GitHub)    |
-| `REPO`            | Both       | `jfls/sdd-workflower-agent`      | Repository path                                     |
+| `GH_HOST`         | Both       | `github.com`                     | GitHub host (override with your GHE hostname for enterprise installs) |
+| `REPO`            | Both       | `jflopez08/sdd-workflower-agent` | Repository path (`<owner>/<repo>`; override for private forks or GHE) |
 | `NO_COLOR`        | Both       | _(unset)_                        | Set to any value to disable colored output          |
 | `$env:SKILLS_DIR` | PowerShell | `$HOME\.bob\skills`              | Skills install directory                            |
 | `$env:AGENTS_DIR` | PowerShell | `$HOME\.bob\agents`              | Agents install directory                            |
