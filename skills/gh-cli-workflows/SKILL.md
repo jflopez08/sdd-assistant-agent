@@ -3,7 +3,7 @@ name: gh-cli-workflows
 description: Unified GitHub CLI (gh) workflow skill covering pull requests and code reviews, issues and backlog triage, GitHub Actions CI inspection, releases, repository operations, and gh api automation. Use when working with GitHub PRs, reviews, issues, labels, milestones, Actions workflow runs, logs, artifacts, releases, tags, forks, clones, github.com URLs, or any gh command; for local-only Git operations use git-workflows.
 metadata:
   author: "Product Excellence Office"
-  version: "1.29.0"
+  version: "1.30.0"
   display_name: GitHub CLI Workflows
   short_description: Unified GitHub CLI (gh) workflows for pull requests, issues, Actions CI inspection, releases, repositories, and gh api automation.
   iconName: github

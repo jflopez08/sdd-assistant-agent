@@ -151,8 +151,8 @@
 - [x] **EC-36-D2:** All living `specs/` (`plan.md`, `spec-index.md`), `docs/` (`INSTALL.md`, `ARCHITECTURE.md`), `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files synchronized to `SDD Assistant`, `gh-cli-workflows`, workspace installation, and Apache 2.0 `LICENSE`.
 - [x] **EC-36-E1:** Full CI suite (`ci-test.sh all`, `ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`) exits 0 (`23/23` skills, `17/17` personas, `95` rules, `modes/sdd-assistant.yaml` `Mode-parity: PASS`); end-to-end temp-workspace install + `--clean` migration and `./scripts/release.sh --dry-run 1.30.0` verified; zero stray active `github-cli`/`sdd-workflower` refs.
 - [x] **EC-36-E2:** `specs/phases/phase-36/plan.md` and `tasks.md` are both `<= 1000` lines; frozen `specs/phases/phase-01`–`phase-35` and `phase-file-examples/` unmodified; zero open `🔴` risks.
-- [ ] **EC-36-F1:** `VERSION` is `1.30.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.30.0"`.
-- [ ] **EC-36-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh` and `CHANGELOG.md` contains `[v1.30.0]` with upgrade/migration notes.
+- [x] **EC-36-F1:** `VERSION` is `1.30.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.30.0"`.
+- [x] **EC-36-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh` and `CHANGELOG.md` contains `[v1.30.0]` with upgrade/migration notes.
 - [ ] **EC-36-F3:** Release PR passes all GitHub Actions checks (including `pwsh` AST check on `install.ps1` and `modes/sdd-assistant.yaml` parity), tag `v1.30.0` & GitHub release published, and Phase 36 frozen in place with 7-section `specs/phases/phase-36/notes.md`.
 
 ### Maintainer Decisions Resolved (Planning)

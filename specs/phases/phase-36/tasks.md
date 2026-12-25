@@ -69,7 +69,7 @@ task's Validation block pass (Rule C-12).
 | T36-11 | Synchronize living `specs/`, `docs/`, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files | D | T36-02, T36-03, T36-05, T36-08, T36-09, T36-10 | [x] |
 | T36-12 | Run full CI suite, end-to-end workspace install & `--clean` test, `release.sh --dry-run`, rename/license/line-count/frozen-history audits | E | T36-11 | [x] |
 | T36-13 | Record pre-tag gates `V36-01`–`V36-12` in `specs/phases/phase-36/validation.md` and mitigate `RSK-P36-01`–`RSK-P36-06` | E | T36-12 | [x] |
-| T36-14 | Bump `VERSION` to `1.30.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T36-13 | [ ] |
+| T36-14 | Bump `VERSION` to `1.30.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T36-13 | [x] |
 | T36-15 | Merge release PR, publish tag `v1.30.0` & GitHub release, close `V36-13`–`V36-15`, freeze Phase 36 & write `notes.md` | F | T36-14 | [ ] |
 
 **Parallel opportunities:** Tier 1 (`T36-02`, `T36-03`, `T36-04`), Tier 2 (`T36-05`, `T36-06`,
@@ -602,7 +602,7 @@ Expected: `12`, `3`, `0`.
 
 ### T36-14 — Bump `VERSION` to `1.30.0`, Sync 23 Skills, Update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Prepare all release artifacts for `v1.30.0`, sync all 23 skills, validate changelog/release notes, and rehearse with `./scripts/release.sh --dry-run 1.30.0`.
 
@@ -632,6 +632,8 @@ grep -c "\[v1.30.0\]" CHANGELOG.md
 Expected: `23   version: "1.30.0"`, `validate-changelog.sh` OK, `[v1.30.0]` count `1`, `release.sh --dry-run` exits 0.
 
 **Gate:** `V36-13`, `V36-14` (`EC-36-F1`, `EC-36-F2`)
+
+**Task record:** 2026-12-24 — Bumped `VERSION` and `README.md` `Current Version` to `1.30.0`, synced all 23 `skills/*/SKILL.md` files (`23   version: "1.30.0"`), prepended `## [v1.30.0] - 2026-12-24` in `CHANGELOG.md`, and drafted `release-notes/RELEASE_NOTES.md` with `--clean`/`-Clean` upgrade guide. Verified `validate-changelog.sh` OK, `[v1.30.0]` count `1`, `ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`, and `./scripts/release.sh --dry-run 1.30.0` exit 0.
 
 ---
 

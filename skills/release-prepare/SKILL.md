@@ -3,7 +3,7 @@ name: release-prepare
 description: Use when the user wants to prepare a release, decide the next version, draft release notes, or identify what work has accumulated since the last tag. Trigger for phrases like "prepare a release", "what should the next version be", "draft release notes", "we finished a workstream, time to tag", "what's changed since the last tag", or "/release-prepare". Also use when the user needs to write release-notes/RELEASE_NOTES.md before running /release-publish.
 metadata:
   author: "Product Excellence Office"
-  version: "1.29.0"
+  version: "1.30.0"
   display_name: Release Prepare
   short_description: Analyzes git history since the last tag, proposes the next version bump, and drafts release-notes/RELEASE_NOTES.md in Keep a Changelog format.
   iconName: document

@@ -3,7 +3,7 @@ name: qa-bash
 description: Comprehensive Bash and POSIX shell quality assurance guidance covering syntax checking (bash -n), static analysis (shellcheck), formatting (shfmt), unit testing (bats-core), strict mode (set -euo pipefail), safe quoting, and portability. Use when the user asks for shell script testing, shellcheck setup, shfmt formatting, bats tests, strict mode hardening, POSIX portability review, or CI/CD quality checks for Bash projects. Also trigger for phrases like "write a bats test", "set up shellcheck", "format shell scripts with shfmt", "fix SC2086", "add set -euo pipefail", "lint my bash script", or "CI checks for shell scripts".
 metadata:
   author: "Product Excellence Office"
-  version: "1.29.0"
+  version: "1.30.0"
   display_name: Bash QA
   short_description: Comprehensive Bash QA — bash -n, shellcheck, shfmt, bats-core, strict mode, quoting, and CI/CD integration.
   iconName: checkmark

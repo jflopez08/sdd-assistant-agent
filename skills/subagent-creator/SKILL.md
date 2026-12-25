@@ -3,7 +3,7 @@ name: subagent-creator
 description: Design and deploy specialist subagents and custom agent personas as standalone Markdown files (~/.bob/agents/<name>.md) with YAML frontmatter through a guided, opinionated workflow - covering identity design, system prompt crafting, tool selection, canonical output schema definition, and behaviour constraints. Goes deeper than just knowing the format by helping you think through WHO the agent is, HOW it should behave, WHAT tools it actually needs, and WHAT structured output it must always return. Use this skill whenever you want to create a new subagent, design a custom agent or specialist persona, define how an AI agent should behave in a particular context, or write a new agent file. Trigger phrases include "create a subagent", "create a custom agent", "create an agent", "design a persona", "write an agent file", "new agent", "create an agent persona", "make a specialist agent", "build a sub-agent", "create a role for an agent", or any request to define a focused AI agent identity and behaviour.
 metadata:
   author: "Product Excellence Office"
-  version: "1.29.0"
+  version: "1.30.0"
   display_name: Subagent Creator
   short_description: Guided workflow for designing and deploying specialist subagents and custom agents as ~/.bob/agents/ .md files - covers identity design, system prompt crafting, tool selection, output schemas, and constraints.
   iconName: user-avatar
