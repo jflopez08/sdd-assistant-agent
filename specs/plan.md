@@ -37,6 +37,7 @@
 | Phase 31 | Remove Subagent Delegation, Companion Sections & `uses_subagents` from Skills | ✅ Complete | v1.24.0 → v1.25.0 |
 | Phase 32 | 8-Skill SDD Lifecycle, Permanent `specs/phases/phase-##/` Layout, Spec Personas & Release 1.26.0 ([phase-32/plan.md](phases/phase-32/plan.md)) | ✅ Complete | v1.25.0 → v1.26.0 |
 | Phase 33 | Branch-per-Phase Workflow, Rules Consolidation (`sdd-rules.md`), Unified `git-workflows` & Release 1.27.0 ([phase-33/plan.md](phases/phase-33/plan.md), PR #21) | ✅ Complete | v1.26.0 → v1.27.0 |
+| Phase 34 | Agent Persona Consolidation, Task Personas, `allowedSubagents` & Rule Consolidation ([phase-34/plan.md](phases/phase-34/plan.md)) | 🔵 In Progress | v1.27.0 → v1.28.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -157,6 +158,17 @@
   guardrails, two-stage `sdd-rotate-phase`, `modes/sdd-workflower.yaml`, and installer `--clean`),
   WS-D (docs & `AGENTS.md` sync), WS-E (validation & pre-tag gates), and WS-F (`v1.27.0` release
   and freeze-in-place closeout).
+- Phase 34 depends on Phase 33 (v1.27.0 released). Detailed Phase 34 plan, tasks, and
+  validation live permanently at [`specs/phases/phase-34/`](phases/phase-34/) per
+  `specs/constitution.md` §2.6 (`plan.md` and `tasks.md` capped at ≤ 1,000 lines). WS-A
+  (governance decisions & constitution §2.5/§7.6 amendments) unlocks parallel WS-B
+  (`sdd-phase-planner` narrowing, `sdd-status-analyzer` → `sdd-spec-validator` consolidation +
+  Step 1.5, and `release-preflight-checker` consolidation), WS-C (new `task-reviewer`,
+  `task-verifier`, and `task-implementer` personas), and WS-D `T34-08` (consolidating
+  non-critical mode rules into `rules/sdd-rules.md` with `- (Letter-##)` prefix format), which
+  unlock `modes/sdd-workflower.yaml` (`allowedSubagents:`, mandatory per-workflow delegation,
+  critical rules only), installer `--clean` for 4 retired personas, docs/`AGENTS.md` sync, WS-E
+  (CI, installer & pre-tag gates), and WS-F (`v1.28.0` release and freeze-in-place closeout).
 
 ---
 
