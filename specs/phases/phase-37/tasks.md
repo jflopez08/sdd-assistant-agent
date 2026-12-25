@@ -54,7 +54,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T37-02 | Amend `specs/constitution.md` (v1.21 → v1.22) and update `specs/requirements.md` | A | — | T37-01 | [x] |
 | T37-03 | Resolve `#38` & `#39`: add built-in `explore`/`general` to `allowedSubagents`, switch named stages & `C-20`/`T-07` to `name: "<persona>"`, add precedence, update `ci-validate-personas.sh` Check 4 | B | `#38`, `#39` | T37-01 | [x] |
 | T37-04 | Resolve `#40`: replace `use_skill` `skill:`/`input:` objects with `skill_name` + prose parameters in `modes/sdd-assistant.yaml` | B | `#40` | T37-03 | [x] |
-| T37-05 | Resolve `#41`, `#43`, `#44`, `#47`, `#49` (and mode parts of `#42`, `#46`, `#50`) in `modes/sdd-assistant.yaml` | C | `#41`, `#42`*, `#43`, `#44`, `#46`*, `#47`, `#49`, `#50`* | T37-04 | [ ] |
+| T37-05 | Resolve `#41`, `#43`, `#44`, `#47`, `#49` (and mode parts of `#42`, `#46`, `#50`) in `modes/sdd-assistant.yaml` | C | `#41`, `#42`*, `#43`, `#44`, `#46`*, `#47`, `#49`, `#50`* | T37-04 | [x] |
 | T37-06 | Resolve `#42` & `#46` in `skills/task-review/`, `agent_personas/task-reviewer.md`, and `agent_personas/release-preflight-checker.md` | C | `#42`*, `#46`* | T37-02 | [x] |
 | T37-07 | Resolve `#45`, `#48`, `#50` (and rules parts of `#42`, `#46`) in `rules/sdd-rules.md` (`95` rules preserved, conditional 5th section) | C | `#42`, `#45`, `#46`, `#48`, `#50` | T37-02, T37-03 | [x] |
 | T37-08 | Implement surgical `-u` / `--uninstall` in `install.sh` (`--workspace`/`-w`, `--dry-run`, `--clean`, offline/piped, idempotent) | D | — | T37-01 | [x] |
@@ -243,7 +243,7 @@ Expected: exit 0 on all checks; zero `skill:` / `input:` object examples remain.
 
 ### T37-05 — Resolve `#41`, `#43`, `#44`, `#47`, `#49` (and Mode Portions of `#42`, `#46`, `#50`) in `modes/sdd-assistant.yaml`
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Fix all remaining path, release, skill-taxonomy, workflow-precedence, and missing-`specs/` defects in `modes/sdd-assistant.yaml`.
 
@@ -279,6 +279,8 @@ grep -q 'release-notes/RELEASE_NOTES.md' modes/sdd-assistant.yaml
 Expected: exit 0 on all checks; zero root-only `RELEASE_NOTES.md` mentions in Release Pipeline Outputs/Criteria.
 
 **Gate:** `V37-05` (`EC-37-C1`)
+
+**Task record:** 2026-12-25 — Applied `#41` (canonical rules lookup + missing-rules error), `#42` (installed `.bob/` paths), `#43` (`release-notes/RELEASE_NOTES.md`), `#44` (aligned `release-prepare` prose), `#46` (`<base-branch>`), `#47` (8-skill subset + grouped `AVAILABLE SKILLS`), `#49` (workflow-scope precedence + stage announcement + optional labels), `#50` (missing-`specs/` precondition + 4 standalone exceptions), and `#45`/`#48` wording in `modes/sdd-assistant.yaml`; all grep assertions, YAML/43-call checks, and `ci-validate-personas.sh` (`19` entries) exit `0`.
 
 ---
 
