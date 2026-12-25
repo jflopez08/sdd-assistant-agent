@@ -2,7 +2,7 @@
 
 **Phase:** 34 — Agent Persona Consolidation, Task Execution Personas, `allowedSubagents` Mode Configuration & Rule Consolidation
 
-**Status:** 🔵 Active — 11 of 14 gates passed (11 pre-tag passed, 3 release pending)
+**Status:** 🔒 Frozen — 14 of 14 gates passed (11 pre-tag passed, 3 release passed)
 
 ---
 
@@ -62,9 +62,9 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
-| V34-12 | `VERSION` is `1.28.0` and all 20 `skills/*/SKILL.md` `metadata.version` values equal `"1.28.0"` | `cat VERSION`; `grep -h "  version:" skills/*/SKILL.md \| sort \| uniq -c` (`20   version: "1.28.0"`) | ⬜ PENDING | T34-13, T34-14 | EC-34-F1 |
-| V34-13 | Release notes validate cleanly and `CHANGELOG.md` contains `[v1.28.0]` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.28.0\]" CHANGELOG.md` (`1`) | ⬜ PENDING | T34-13, T34-14 | EC-34-F2 |
-| V34-14 | Tag `v1.28.0` and GitHub release published; Phase 34 frozen in place with 7-section `specs/phases/phase-34/notes.md` | `git tag -l v1.28.0`; `test -s specs/phases/phase-34/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-34/plan.md specs/phases/phase-34/tasks.md specs/phases/phase-34/validation.md` | ⬜ PENDING | T34-14 | EC-34-F3 |
+| V34-12 | `VERSION` is `1.28.0` and all 20 `skills/*/SKILL.md` `metadata.version` values equal `"1.28.0"` | `cat VERSION`; `grep -h "  version:" skills/*/SKILL.md \| sort \| uniq -c` (`20   version: "1.28.0"`) | ✅ PASS (2026-12-24) | T34-13, T34-14 | EC-34-F1 |
+| V34-13 | Release notes validate cleanly and `CHANGELOG.md` contains `[v1.28.0]` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.28.0\]" CHANGELOG.md` (`1`) | ✅ PASS (2026-12-24) | T34-13, T34-14 | EC-34-F2 |
+| V34-14 | Tag `v1.28.0` and GitHub release published; Phase 34 frozen in place with 7-section `specs/phases/phase-34/notes.md` | `git tag -l v1.28.0`; `test -s specs/phases/phase-34/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-34/plan.md specs/phases/phase-34/tasks.md specs/phases/phase-34/validation.md` | ✅ PASS (2026-12-24) | T34-14 | EC-34-F3 |
 
 ---
 
@@ -87,9 +87,11 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 - **V34-10 (cited, T34-11 `1273b24`, 2026-12-24):** `./scripts/ci-test.sh all` (`21/21` unit tests, `11/11` shell syntax), `./scripts/ci-lint.sh` (`20/20` skills, `6/6` phase specs), `./scripts/ci-validate.sh` (`20/20`), and `./scripts/ci-validate-personas.sh` (`15/15`) all exited `0`; `rules/sdd-rules.md` (`95` prefix / `0` suffix) and `allowedSubagents` (`15/15`) verified; `install.sh --dry-run` (`20/15/1`) and seeded `--clean --dry-run` (`4/4` newly retired personas detected with replacement hints) passed.
 - **V34-11 (re-run, T34-11 `1273b24` / T34-12, 2026-12-24):** `wc -l specs/phases/phase-34/plan.md specs/phases/phase-34/tasks.md` returned `172` and `608` (both `<= 1000`); `git diff --name-status b2db00c -- specs/phases/phase-01..phase-33 phase-file-examples` returned empty; `RSK-P34-01`–`RSK-P34-06` transitioned to `🟢 Mitigated` in `specs/risk-register.md` (`0` open `🔴` risk data rows).
 
-### V34-12 to V34-14 — Release Gates
+### V34-12 to V34-14 — Release Gates (3/3 Passed — `T34-14`, 2026-12-24)
 
-_Pending `T34-14` sign-off._
+- **V34-12 (re-run, T34-14, 2026-12-24):** `cat VERSION` returned `1.28.0`; `grep -h "  version:" skills/*/SKILL.md | sort | uniq -c` returned `20   version: "1.28.0"` (plus 1 unrelated inline example `search:  version: "1.8"` in `skills/release-prepare/SKILL.md:292`).
+- **V34-13 (re-run, T34-14, 2026-12-24):** `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md` returned `OK: release-notes/RELEASE_NOTES.md passes all release notes validation checks.`; `grep -c "\[v1.28.0\]" CHANGELOG.md` returned `1`.
+- **V34-14 (re-run, T34-14, 2026-12-24):** Release PR #25 (`https://github.com/jflopez08/sdd-workflower-agent/pull/25`) passed all 3 GitHub Actions checks (`Agent Persona Lint`, `Skill Lint`, `Skill Eval`) and was rebase-merged into `main` at `91673f7`; `git tag -l v1.28.0` returned `v1.28.0`; non-draft GitHub release published at `https://github.com/jflopez08/sdd-workflower-agent/releases/tag/v1.28.0`; `specs/phases/phase-34/{plan,tasks,validation}.md` frozen in place (`Status: 🔒 Frozen`) and 7-section `specs/phases/phase-34/notes.md` created.
 
 ---
 
@@ -102,5 +104,5 @@ _Pending `T34-14` sign-off._
 | C — New Task Execution & Review Personas | V34-05, V34-06 | pre-tag | 2 | 0 |
 | D — Rules Consolidation, Mode `allowedSubagents`, Installers & Docs | V34-07, V34-08, V34-09 | pre-tag | 3 | 0 |
 | E — Validation & Audit | V34-10, V34-11 | pre-tag | 2 | 0 |
-| F — Release `v1.28.0` | V34-12, V34-13, V34-14 | release | 0 | 3 |
-| **Total** | **14** | — | **11** | **3** |
+| F — Release `v1.28.0` | V34-12, V34-13, V34-14 | release | 3 | 0 |
+| **Total** | **14** | — | **14** | **0** |

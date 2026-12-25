@@ -6,7 +6,7 @@
 
 **Target Release:** `v1.28.0`
 
-**Status:** 🔵 Active
+**Status:** 🔒 Frozen
 
 ---
 
@@ -67,7 +67,7 @@ task's Validation block pass (Rule C-12).
 | T34-11 | Run full CI suite, rules format & mode `allowedSubagents` checks, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit | E | T34-10 | [x] |
 | T34-12 | Record pre-tag gates `V34-01`–`V34-11` in `specs/phases/phase-34/validation.md` and mitigate `RSK-P34-*` | E | T34-11 | [x] |
 | T34-13 | Bump `VERSION` to `1.28.0`, sync 20 skills, update `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T34-12 | [x] |
-| T34-14 | Merge release PR, tag & publish `v1.28.0`, close `V34-12`–`V34-14`, freeze Phase 34 & write `notes.md` | F | T34-13 | [ ] |
+| T34-14 | Merge release PR, tag & publish `v1.28.0`, close `V34-12`–`V34-14`, freeze Phase 34 & write `notes.md` | F | T34-13 | [x] |
 
 **Parallel opportunities:** `T34-02`, `T34-03`, `T34-04`, `T34-05`, `T34-06`, `T34-07`, and `T34-08`
 operate on disjoint files and can run in parallel once `T34-01` completes.
@@ -579,7 +579,7 @@ Expected: `20   version: "1.28.0"`, changelog valid, dry-run exit 0.
 
 ### T34-14 — Merge Release PR, Tag & Publish `v1.28.0`, Close `V34-12`–`V34-14`, Freeze Phase 34 & Write `notes.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Publish `v1.28.0`, close remaining release gates, freeze Phase 34 artifacts in place, and write the 7-section retrospective `notes.md`.
 
@@ -608,3 +608,4 @@ grep -E "^\| V34-" specs/phases/phase-34/validation.md | grep -c "✅ PAS[S]"
 Expected: `v1.28.0`, non-empty `notes.md`, `1` per frozen file, `14` gates passed.
 
 **Gate:** `V34-14` (`EC-34-F3`)
+**Task record:** Verified 2026-12-24 — PR #25 (`https://github.com/jflopez08/sdd-workflower-agent/pull/25`) passed all 3 GitHub Actions checks (`Agent Persona Lint`, `Skill Lint`, `Skill Eval`) and rebase-merged into `main` at `91673f7`; annotated tag `v1.28.0` pushed and non-draft GitHub release published at `https://github.com/jflopez08/sdd-workflower-agent/releases/tag/v1.28.0`; `V34-12`–`V34-14` verified (`14/14` gates `✅ PASS`, `0` pending); `specs/phases/phase-34/{plan,tasks,validation}.md` frozen in place (`Status: 🔒 Frozen`), 7-section `specs/phases/phase-34/notes.md` created, and `specs/plan.md`, `specs/phases/README.md`, and `DEC-P34-05` updated.
