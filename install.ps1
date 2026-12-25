@@ -1,23 +1,25 @@
-﻿# install.ps1 — Install or upgrade sdd-workflower-agent skills, agents, rules, and mode on Windows
+﻿# install.ps1 — Install or upgrade sdd-assistant-agent skills, agents, rules, and mode on Windows
 #
 # Usage:
-#   .\install.ps1 [-Version <tag>] [-DryRun] [-Clean] [-Help]
+#   .\install.ps1 [-Version <tag>] [-Workspace <path>] [-DryRun] [-Clean] [-Help]
 #
 # Flags:
-#   -Version <tag>   Install a specific release tag (e.g. v1.22.0).
-#                    Without this flag the installer copies from the local working tree.
-#   -DryRun          Print all intended actions without modifying any files.
-#   -Clean           Remove stale/retired rules, retired skills, and retired personas; warn about other orphaned skills.
-#   -Help            Print usage text and exit.
+#   -Version <tag>     Install a specific release tag (e.g. v1.30.0).
+#                      Without this flag the installer copies from the local working tree.
+#   -Workspace <path>  Install into <path>\.bob\{custom_modes.yaml,skills,agents,rules-sdd-assistant}
+#                      instead of $HOME\.bob.
+#   -DryRun            Print all intended actions without modifying any files.
+#   -Clean             Remove stale/retired rules, retired skills, retired personas, and legacy v1.30.0 artifacts; warn about other orphaned skills.
+#   -Help              Print usage text and exit.
 #
 # Environment variables (set before running):
 #   GH_TOKEN     — personal access token (optional for public GitHub; required for private repos/GHE or to avoid rate limits)
-#   SKILLS_DIR   — override skills install directory (default: $HOME\.bob\skills)
-#   AGENTS_DIR   — override agents install directory (default: $HOME\.bob\agents)
-#   RULES_DIR    — override rules install directory (default: $HOME\.bob\rules-sdd-workflower)
-#   MODES_DIR    — override custom modes directory (default: $HOME\.bob\settings)
+#   SKILLS_DIR   — override skills install directory (default: $HOME\.bob\skills, or <workspace>\.bob\skills with -Workspace)
+#   AGENTS_DIR   — override agents install directory (default: $HOME\.bob\agents, or <workspace>\.bob\agents with -Workspace)
+#   RULES_DIR    — override rules install directory (default: $HOME\.bob\rules-sdd-assistant, or <workspace>\.bob\rules-sdd-assistant with -Workspace)
+#   MODES_DIR    — override custom modes directory (default: $HOME\.bob\settings, or <workspace>\.bob with -Workspace)
 #   GH_HOST      — GitHub host (default: github.com; override for GHE)
-#   REPO         — repository path (default: jflopez08/sdd-workflower-agent)
+#   REPO         — repository path (default: jflopez08/sdd-assistant-agent)
 #
 # Offline / local-clone usage:
 #   Run without -Version to install directly from the local working tree.
@@ -28,7 +30,8 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [string] $Version  = "",
+    [string] $Version   = "",
+    [string] $Workspace = "",
     [switch] $DryRun,
     [switch] $Clean,
     [switch] $Help
@@ -41,10 +44,10 @@ $ErrorActionPreference = "Stop"
 # Configuration (overridable via environment variables)
 # ---------------------------------------------------------------------------
 $GheHost   = if ($env:GH_HOST)    { $env:GH_HOST }    else { "github.com" }
-$Repo      = if ($env:REPO)       { $env:REPO }       else { "jflopez08/sdd-workflower-agent" }
+$Repo      = if ($env:REPO)       { $env:REPO }       else { "jflopez08/sdd-assistant-agent" }
 $SkillsDir = if ($env:SKILLS_DIR) { $env:SKILLS_DIR } else { Join-Path $HOME ".bob\skills" }
 $AgentsDir = if ($env:AGENTS_DIR) { $env:AGENTS_DIR } else { Join-Path $HOME ".bob\agents" }
-$RulesDir  = if ($env:RULES_DIR)  { $env:RULES_DIR }  else { Join-Path $HOME ".bob\rules-sdd-workflower" }
+$RulesDir  = if ($env:RULES_DIR)  { $env:RULES_DIR }  else { Join-Path $HOME ".bob\rules-sdd-assistant" }
 $ModesDir  = if ($env:MODES_DIR)  { $env:MODES_DIR }  else { Join-Path $HOME ".bob\settings" }
 $GhToken   = if ($env:GH_TOKEN)   { $env:GH_TOKEN }   else { "" }
 
@@ -52,9 +55,10 @@ $GhToken   = if ($env:GH_TOKEN)   { $env:GH_TOKEN }   else { "" }
 # Support piped/iex invocation that traditionally set $env:VERSION.
 if (-not $Version -and $env:VERSION) { $Version = $env:VERSION }
 
-# Script-scope temp dir and repo dir — initialised here so the finally block is safe
-$script:TmpDir  = $null
-$script:RepoDir = $null
+# Script-scope state — initialised here so StrictMode and the finally block are safe
+$script:WorkspaceRoot = ""
+$script:TmpDir        = $null
+$script:RepoDir       = $null
 
 # ---------------------------------------------------------------------------
 # Colorized output — disabled when NO_COLOR is set or output is redirected
@@ -88,23 +92,25 @@ function Write-DryRun  { param([string]$Msg)
 function Show-Help {
     Write-Host @"
 
-Usage: .\install.ps1 [-Version <tag>] [-DryRun] [-Clean] [-Help]
+Usage: .\install.ps1 [-Version <tag>] [-Workspace <path>] [-DryRun] [-Clean] [-Help]
 
 Flags:
-  -Version <tag>   Install a specific release tag (e.g. -Version v1.22.0).
-                   Without this flag the installer copies from the local working tree.
-  -DryRun          Print all intended actions without modifying any files.
-  -Clean           Remove stale/retired rules, retired skills, and retired personas; warn about other orphaned skills.
-  -Help            Print this help text and exit.
+  -Version <tag>     Install a specific release tag (e.g. -Version v1.30.0).
+                     Without this flag the installer copies from the local working tree.
+  -Workspace <path>  Install into <path>\.bob\{custom_modes.yaml,skills,agents,rules-sdd-assistant}
+                     instead of `$HOME\.bob.
+  -DryRun            Print all intended actions without modifying any files.
+  -Clean             Remove stale/retired rules, retired skills, retired personas, and legacy v1.30.0 artifacts; warn about other orphaned skills.
+  -Help              Print this help text and exit.
 
 Environment variables:
   GH_TOKEN     Personal access token (optional for public GitHub; required for private repos/GHE or avoiding rate limits)
-  SKILLS_DIR   Skills install directory      (default: `$HOME\.bob\skills)
-  AGENTS_DIR   Agents install directory      (default: `$HOME\.bob\agents)
-  RULES_DIR    Rules install directory       (default: `$HOME\.bob\rules-sdd-workflower)
-  MODES_DIR    Custom modes directory        (default: `$HOME\.bob\settings)
+  SKILLS_DIR   Skills install directory      (default: `$HOME\.bob\skills, or <workspace>\.bob\skills with -Workspace)
+  AGENTS_DIR   Agents install directory      (default: `$HOME\.bob\agents, or <workspace>\.bob\agents with -Workspace)
+  RULES_DIR    Rules install directory       (default: `$HOME\.bob\rules-sdd-assistant, or <workspace>\.bob\rules-sdd-assistant with -Workspace)
+  MODES_DIR    Custom modes directory        (default: `$HOME\.bob\settings, or <workspace>\.bob with -Workspace)
   GH_HOST      GitHub host                  (default: github.com; override for GHE)
-  REPO         Repository path              (default: jflopez08/sdd-workflower-agent)
+  REPO         Repository path              (default: jflopez08/sdd-assistant-agent)
   NO_COLOR     Set to any value to disable colored output
 
 Offline / local-clone usage:
@@ -218,7 +224,7 @@ function Confirm-Tag {
 # ---------------------------------------------------------------------------
 function Get-Release {
     $tempBase = if ($env:TEMP) { $env:TEMP } elseif ($env:TMPDIR) { $env:TMPDIR } else { "/tmp" }
-    $script:TmpDir = Join-Path $tempBase "sdd-workflower-agent-install-$(Get-Random)"
+    $script:TmpDir = Join-Path $tempBase "sdd-assistant-agent-install-$(Get-Random)"
     New-Item -ItemType Directory -Path $script:TmpDir -Force | Out-Null
 
     $authHeaders = @{}
@@ -276,9 +282,26 @@ function Get-Release {
 }
 
 # ---------------------------------------------------------------------------
-# Check if $HOME\.bob\ exists; warn if not
+# Resolve -Workspace target directory and derive workspace-scoped paths
+# ---------------------------------------------------------------------------
+function Initialize-WorkspaceTargets {
+    if (-not $Workspace) { return }
+    if (-not (Test-Path -Path $Workspace -PathType Container)) {
+        Write-Err "Workspace directory does not exist: $Workspace"
+        exit 1
+    }
+    $script:WorkspaceRoot = (Resolve-Path -Path $Workspace).Path
+    if (-not $env:SKILLS_DIR) { $script:SkillsDir = Join-Path $script:WorkspaceRoot ".bob\skills" }
+    if (-not $env:AGENTS_DIR) { $script:AgentsDir = Join-Path $script:WorkspaceRoot ".bob\agents" }
+    if (-not $env:RULES_DIR)  { $script:RulesDir  = Join-Path $script:WorkspaceRoot ".bob\rules-sdd-assistant" }
+    if (-not $env:MODES_DIR)  { $script:ModesDir  = Join-Path $script:WorkspaceRoot ".bob" }
+}
+
+# ---------------------------------------------------------------------------
+# Check if $HOME\.bob\ exists; warn if not (skipped for workspace installs)
 # ---------------------------------------------------------------------------
 function Test-BobInstallation {
+    if ($script:WorkspaceRoot) { return }
     $bobDir = Join-Path $HOME ".bob"
     if (-not (Test-Path $bobDir)) {
         Write-Warn "$bobDir does not exist — Bob AI may not be installed."
@@ -327,7 +350,7 @@ function Install-Skills {
 }
 
 # ---------------------------------------------------------------------------
-# Install agent persona files (active tree: 15 personas)
+# Install agent persona files (active tree: 17 personas)
 # ---------------------------------------------------------------------------
 function Install-Agents {
     $agentsSrc = Join-Path $script:RepoDir "agent_personas"
@@ -365,7 +388,7 @@ function Install-Agents {
 }
 
 # ---------------------------------------------------------------------------
-# Install rules (active tree: 1 consolidated rule file, sdd-rules.md) to $HOME\.bob\rules-sdd-workflower\
+# Install rules (active tree: 1 consolidated rule file, sdd-rules.md) to $HOME\.bob\rules-sdd-assistant\ (or <workspace>\.bob\rules-sdd-assistant\)
 # ---------------------------------------------------------------------------
 function Install-Rules {
     $rulesSrc = Join-Path $script:RepoDir "rules"
@@ -403,14 +426,14 @@ function Install-Rules {
 }
 
 # ---------------------------------------------------------------------------
-# Install-Mode — YAML-aware merge of sdd-workflower mode into custom_modes.yaml
+# Install-Mode — YAML-aware merge of sdd-assistant mode into custom_modes.yaml
 # ---------------------------------------------------------------------------
 function Install-Mode {
-    $modeSrc     = Join-Path $script:RepoDir "modes\sdd-workflower.yaml"
+    $modeSrc     = Join-Path $script:RepoDir "modes\sdd-assistant.yaml"
     $customModes = Join-Path $ModesDir "custom_modes.yaml"
 
     if (-not (Test-Path $modeSrc)) {
-        Write-Warn "modes\sdd-workflower.yaml not found in source — skipping mode install."
+        Write-Warn "modes\sdd-assistant.yaml not found in source — skipping mode install."
         return
     }
 
@@ -419,17 +442,17 @@ function Install-Mode {
     if (-not $py) { $py = Get-Command python -ErrorAction SilentlyContinue }
     if (-not $py) {
         Write-Warn "python3 not found — skipping automatic mode install."
-        Write-Warn "To install manually, merge modes\sdd-workflower.yaml into ${customModes}:"
-        Write-Warn "  Add or replace the 'sdd-workflower' entry in the customModes list."
+        Write-Warn "To install manually, merge modes\sdd-assistant.yaml into ${customModes}:"
+        Write-Warn "  Add or replace the 'sdd-assistant' entry in the customModes list."
         return
     }
 
     if ($DryRun) {
-        Write-DryRun "Would merge sdd-workflower mode into $customModes"
+        Write-DryRun "Would merge sdd-assistant mode into $customModes"
         return
     }
 
-    Write-Info "Installing sdd-workflower mode into $customModes..."
+    Write-Info "Installing sdd-assistant mode into $customModes..."
     if (-not (Test-Path $ModesDir)) { New-Item -ItemType Directory -Path $ModesDir -Force | Out-Null }
 
     # Backup before any modification
@@ -502,9 +525,9 @@ if not isinstance(source_doc, dict):
 
 if "customModes" in source_doc:
     entries = source_doc.get("customModes", []) or []
-    mode_entry = next((e for e in entries if e.get("slug") == "sdd-workflower"), None)
+    mode_entry = next((e for e in entries if e.get("slug") == "sdd-assistant"), None)
     if mode_entry is None:
-        print("[ERROR]   No slug 'sdd-workflower' found in modes/sdd-workflower.yaml.", file=sys.stderr)
+        print("[ERROR]   No slug 'sdd-assistant' found in modes/sdd-assistant.yaml.", file=sys.stderr)
         sys.exit(3)
 else:
     mode_entry = source_doc
@@ -521,7 +544,7 @@ if os.path.exists(custom_modes_path):
 modes_list = existing_doc["customModes"]
 replaced = False
 for i, entry in enumerate(modes_list):
-    if isinstance(entry, dict) and entry.get("slug") == "sdd-workflower":
+    if isinstance(entry, dict) and entry.get("slug") == "sdd-assistant":
         modes_list[i] = mode_entry
         replaced = True
         break
@@ -539,12 +562,12 @@ with open(tmp_out, "w", encoding="utf-8") as f:
 with open(tmp_out, "r", encoding="utf-8") as f:
     yaml.safe_load(f)
 
-print(f"[ok] {'replaced' if replaced else 'appended'} sdd-workflower entry")
+print(f"[ok] {'replaced' if replaced else 'appended'} sdd-assistant entry")
 '@
 
     if (-not $script:TmpDir) {
         $tempBase = if ($env:TEMP) { $env:TEMP } elseif ($env:TMPDIR) { $env:TMPDIR } else { "/tmp" }
-        $script:TmpDir = Join-Path $tempBase "sdd-workflower-agent-install-$(Get-Random)"
+        $script:TmpDir = Join-Path $tempBase "sdd-assistant-agent-install-$(Get-Random)"
         New-Item -ItemType Directory -Path $script:TmpDir -Force | Out-Null
     }
     $pyScriptPath = Join-Path $script:TmpDir "mode_merge.py"
@@ -570,7 +593,7 @@ print(f"[ok] {'replaced' if replaced else 'appended'} sdd-workflower entry")
     }
 
     Move-Item -Force $tmpOut $customModes
-    Write-Success "Mode sdd-workflower installed to $customModes."
+    Write-Success "Mode sdd-assistant installed to $customModes."
 }
 
 # ---------------------------------------------------------------------------
@@ -623,13 +646,15 @@ function Invoke-Clean {
         Write-Info "  Rule replacement: 01-critical.md/02-code-style.md/03-testing.md/04-documentation.md -> sdd-rules.md."
     }
 
-    # Deprecated skill directories retired in v1.26.0 (Phase 32) and v1.27.0 (Phase 33)
+    # Deprecated skill directories retired in v1.26.0 (Phase 32), v1.27.0 (Phase 33), and v1.30.0 (Phase 36)
     $deprecatedSkillsP32 = @("sdd-docs", "sdd-plan-next-phase", "sdd-populate-tasks", "sdd-validate")
     $deprecatedSkillsP33 = @("quick-commit", "task-commit")
-    $deprecatedSkills    = $deprecatedSkillsP32 + $deprecatedSkillsP33
+    $deprecatedSkillsP36 = @("github-cli")
+    $deprecatedSkills    = $deprecatedSkillsP32 + $deprecatedSkillsP33 + $deprecatedSkillsP36
     $removedSkills       = 0
     $removedSkillsP32    = 0
     $removedSkillsP33    = 0
+    $removedSkillsP36    = 0
 
     if (Test-Path $SkillsDir) {
         foreach ($skillName in $deprecatedSkillsP32) {
@@ -661,6 +686,21 @@ function Invoke-Clean {
                 $removedSkillsP33++
             }
         }
+
+        foreach ($skillName in $deprecatedSkillsP36) {
+            if ($SkillDirs -contains $skillName) { continue }
+            $deprecatedPath = Join-Path $SkillsDir $skillName
+            if (Test-Path $deprecatedPath) {
+                if ($DryRun) {
+                    Write-DryRun "  Would remove deprecated skill (retired in v1.30.0): $deprecatedPath (replacement: gh-cli-workflows)"
+                } else {
+                    Remove-Item -Recurse -Force $deprecatedPath
+                    Write-Warn "  Removed deprecated skill (retired in v1.30.0): $deprecatedPath (replacement: gh-cli-workflows)"
+                }
+                $removedSkills++
+                $removedSkillsP36++
+            }
+        }
     }
     if ($removedSkills -eq 0) {
         Write-Info "  No deprecated skill directories found."
@@ -670,6 +710,154 @@ function Invoke-Clean {
         }
         if ($removedSkillsP33 -gt 0) {
             Write-Info "  Skill replacements (v1.27.0): quick-commit -> git-workflows; task-commit -> git-workflows."
+        }
+        if ($removedSkillsP36 -gt 0) {
+            Write-Info "  Skill replacement (v1.30.0): github-cli -> gh-cli-workflows."
+        }
+    }
+
+    # Legacy rules directory retired in v1.30.0 (Phase 36 rebrand: rules-sdd-workflower -> rules-sdd-assistant)
+    $trimmedRulesDir = $RulesDir.TrimEnd('\', '/')
+    if ((Split-Path -Leaf $trimmedRulesDir) -eq "rules-sdd-assistant") {
+        $legacyRulesDir = Join-Path (Split-Path -Parent $trimmedRulesDir) "rules-sdd-workflower"
+        if (Test-Path -Path $legacyRulesDir -PathType Container) {
+            if ($DryRun) {
+                Write-DryRun "  Would remove legacy rules directory (retired in v1.30.0): $legacyRulesDir (replacement: $RulesDir)"
+            } else {
+                Remove-Item -Recurse -Force $legacyRulesDir
+                Write-Warn "  Removed legacy rules directory (retired in v1.30.0): $legacyRulesDir (replacement: $RulesDir)"
+            }
+        } else {
+            Write-Info "  No legacy rules-sdd-workflower directory found."
+        }
+    }
+
+    # Legacy custom mode slug retired in v1.30.0 (Phase 36 rebrand: sdd-workflower -> sdd-assistant)
+    $customModes = Join-Path $ModesDir "custom_modes.yaml"
+    if (Test-Path -Path $customModes -PathType Leaf) {
+        $py = Get-Command python3 -ErrorAction SilentlyContinue
+        if (-not $py) { $py = Get-Command python -ErrorAction SilentlyContinue }
+        if (-not $py) {
+            Write-Warn "  python3 not found — skipping legacy sdd-workflower mode entry check in $customModes."
+        } else {
+            $ts     = (Get-Date -Format "yyyyMMddHHmmss")
+            $backup = "$customModes.bak.$ts"
+            $tmpOut = "$customModes.clean.tmp"
+
+            $venvDir = Join-Path ([System.IO.Path]::GetTempPath()) ("sdd-venv-" + [System.IO.Path]::GetRandomFileName())
+            & $py.Source -m venv --system-site-packages $venvDir 2>$null
+            $venvPy  = Join-Path $venvDir "Scripts\python.exe"
+            $venvPip = Join-Path $venvDir "Scripts\pip.exe"
+            if (-not (Test-Path $venvPy)) {
+                $venvPy  = Join-Path $venvDir "bin/python3"
+                $venvPip = Join-Path $venvDir "bin/pip"
+            }
+            & $venvPy -c "import yaml" 2>$null | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+                & $venvPip install --quiet pyyaml 2>$null | Out-Null
+            }
+
+            $pyCleanScript = @'
+import sys, os, shutil
+
+try:
+    import yaml
+except ImportError:
+    print("[WARN]    PyYAML not available — skipping legacy mode entry cleanup.", file=sys.stderr)
+    print("skip")
+    sys.exit(0)
+
+class _LiteralStr(str):
+    pass
+
+def _literal_representer(dumper, data):
+    if "\n" in data:
+        return dumper.represent_scalar("tag:yaml.org,2002:str", data, style="|")
+    return dumper.represent_scalar("tag:yaml.org,2002:str", data)
+
+def _mark_multiline(obj):
+    if isinstance(obj, dict):
+        return {k: _mark_multiline(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_mark_multiline(v) for v in obj]
+    if isinstance(obj, str) and "\n" in obj:
+        return _LiteralStr(obj)
+    return obj
+
+yaml.add_representer(_LiteralStr, _literal_representer)
+
+custom_modes_path, tmp_out, backup_path, dry_run_flag = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+dry_run = (dry_run_flag == "1")
+
+with open(custom_modes_path, "r", encoding="utf-8") as f:
+    loaded = yaml.safe_load(f)
+
+if not isinstance(loaded, dict):
+    print("none")
+    sys.exit(0)
+
+modes_list = loaded.get("customModes")
+if not isinstance(modes_list, list):
+    print("none")
+    sys.exit(0)
+
+new_modes = [e for e in modes_list if not (isinstance(e, dict) and e.get("slug") == "sdd-workflower")]
+if len(new_modes) == len(modes_list):
+    print("none")
+    sys.exit(0)
+
+if dry_run:
+    print("dry-run")
+    sys.exit(0)
+
+loaded["customModes"] = new_modes
+loaded = _mark_multiline(loaded)
+
+shutil.copy2(custom_modes_path, backup_path)
+with open(tmp_out, "w", encoding="utf-8") as f:
+    yaml.dump(loaded, f, default_flow_style=False, allow_unicode=True, sort_keys=False)
+
+with open(tmp_out, "r", encoding="utf-8") as f:
+    yaml.safe_load(f)
+
+print("removed")
+'@
+
+            if (-not $script:TmpDir) {
+                $tempBase = if ($env:TEMP) { $env:TEMP } elseif ($env:TMPDIR) { $env:TMPDIR } else { "/tmp" }
+                $script:TmpDir = Join-Path $tempBase "sdd-assistant-agent-install-$(Get-Random)"
+                New-Item -ItemType Directory -Path $script:TmpDir -Force | Out-Null
+            }
+            $pyCleanPath = Join-Path $script:TmpDir "mode_clean.py"
+            [System.IO.File]::WriteAllText($pyCleanPath, $pyCleanScript, [System.Text.Encoding]::UTF8)
+
+            $dryArg = if ($DryRun) { "1" } else { "0" }
+            $pyCleanOut = & $venvPy $pyCleanPath $customModes $tmpOut $backup $dryArg
+            $pyExit = $LASTEXITCODE
+            Remove-Item -Recurse -Force $venvDir -ErrorAction SilentlyContinue
+
+            if ($pyExit -ne 0) {
+                Write-Err "Legacy mode cleanup failed (exit $pyExit)."
+                if (Test-Path $backup) {
+                    Copy-Item -Force $backup $customModes
+                    Write-Warn "  Restored backup from $backup."
+                }
+                if (Test-Path $tmpOut) { Remove-Item -Force $tmpOut }
+                exit $pyExit
+            }
+
+            $cleanStatus = ($pyCleanOut | Out-String).Trim()
+            if ($cleanStatus -eq "dry-run") {
+                Write-DryRun "  Would remove legacy mode entry (retired in v1.30.0): slug 'sdd-workflower' from $customModes (replacement: sdd-assistant)"
+            } elseif ($cleanStatus -eq "removed") {
+                if (Test-Path $tmpOut) {
+                    Move-Item -Force $tmpOut $customModes
+                    Write-Info "  Backed up $customModes → $backup"
+                    Write-Warn "  Removed legacy mode entry (retired in v1.30.0): slug 'sdd-workflower' from $customModes (replacement: sdd-assistant)"
+                }
+            } elseif ($cleanStatus -eq "none") {
+                Write-Info "  No legacy sdd-workflower mode entry found in $customModes."
+            }
         }
     }
 
@@ -761,6 +949,11 @@ function Show-Summary {
     } else {
         Write-Host "  Source:     local working tree"
     }
+    if ($script:WorkspaceRoot) {
+        Write-Host "  Scope:      workspace ($script:WorkspaceRoot)"
+    } else {
+        Write-Host "  Scope:      global ($(Join-Path $HOME '.bob'))"
+    }
     Write-Host "  Skills dir: $SkillsDir"
     Write-Host "  Agents dir: $AgentsDir"
     Write-Host "  Rules dir:  $RulesDir"
@@ -775,6 +968,12 @@ function Show-Summary {
         }
         Write-Host ""
     }
+    if ($script:WorkspaceRoot) {
+        Write-Info "Workspace notes:"
+        Write-Info "  - Trust this workspace in Bob before running the sdd-assistant mode."
+        Write-Info "  - Consider adding .bob/custom_modes.yaml.bak.* to .gitignore (backup files: .bob\custom_modes.yaml.bak.*)."
+        Write-Host ""
+    }
     Write-Info "Documentation: https://$GheHost/$Repo"
     Write-Host ""
 }
@@ -786,7 +985,7 @@ function Main {
     if ($Help) { Show-Help; exit 0 }
 
     Write-Host ""
-    Write-Info "sdd-workflower agent for Bob — installer (Windows)"
+    Write-Info "sdd-assistant agent for Bob — installer (Windows)"
     if ($DryRun) { Write-DryRun "Dry-run mode active — no files will be modified." }
     Write-Host ""
 
@@ -794,6 +993,7 @@ function Main {
     $script:Version = $Version
 
     try {
+        Initialize-WorkspaceTargets
         Set-RepoDir
         $skillDirs = Get-SkillDirs -SkillsRoot (Join-Path $script:RepoDir "skills")
         Test-BobInstallation

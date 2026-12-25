@@ -2,7 +2,7 @@
 
 **Phase:** 36 — Workspace-Scoped Installation, Apache 2.0 License Unification, `github-cli` → `gh-cli-workflows` Enhancement & `SDD Assistant` Rebrand
 
-**Status:** 🔵 Active — 8 of 15 gates passed (4 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 9 of 15 gates passed (3 pre-tag pending, 3 release pending)
 
 ---
 
@@ -55,7 +55,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V36-06 | `agent_personas/gh-workflows-runner.md` (`use_skill("gh-cli-workflows")`) and all active `skills/` migrated with zero stale `github-cli` hits | `grep -q 'use_skill("gh-cli-workflows")' agent_personas/gh-workflows-runner.md && ! grep -rn "github-cli" agent_personas/ skills/` | ✅ PASS (2026-12-24) | T36-06 | EC-36-B3 |
 | V36-07 | `modes/sdd-workflower.yaml` renamed to `modes/sdd-assistant.yaml` (`slug: sdd-assistant`, workspace-first `.bob/rules-sdd-assistant/sdd-rules.md` + global fallback) and `rules/sdd-rules.md` rebranded (`95` rules intact) | `test ! -f modes/sdd-workflower.yaml && grep -q "slug: sdd-assistant" modes/sdd-assistant.yaml && grep -q ".bob/rules-sdd-assistant/sdd-rules.md" modes/sdd-assistant.yaml && ! grep -iE "sdd-workflower\|sdd workflower\|github-cli" modes/sdd-assistant.yaml rules/sdd-rules.md && test "$(grep -cE '^- \([CSTD]-[0-9]{2}\) ' rules/sdd-rules.md)" -eq 95` | ✅ PASS (2026-12-24) | T36-07 | EC-36-C1 |
 | V36-08 | `scripts/`, `.github/workflows/`, `templates/modes/`, and remaining active `skills/` rebranded to `sdd-assistant` / `sdd-assistant-agent`; `scripts/release.sh` `run_sync` propagates `--dry-run` | `bash -n scripts/ci-validate-personas.sh scripts/ci-test.sh scripts/cleanup.sh scripts/release.sh && ! grep -rniE "sdd-workflower\|sdd workflower" scripts/ .github/ templates/ skills/ --exclude-dir=__pycache__ && ./scripts/ci-validate-personas.sh && ./scripts/release.sh --dry-run 1.30.0` | ✅ PASS (2026-12-24) | T36-08 | EC-36-C2 |
-| V36-09 | `install.sh` (`--workspace`/`-w`) and `install.ps1` (`-Workspace`) support workspace-scoped `.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}`, `jflopez08/sdd-assistant-agent` defaults, and `--clean`/`-Clean` migration (`github-cli`, `rules-sdd-workflower/`, `sdd-workflower` mode entry) | `bash -n install.sh && ./scripts/ci-test.sh syntax && grep -q 'jflopez08/sdd-assistant-agent' install.sh install.ps1 && grep -q 'rules-sdd-assistant' install.sh install.ps1 && bash install.sh --dry-run` + temp-workspace install & `--clean` integration run | ⬜ PENDING | T36-09, T36-10 | EC-36-D1 |
+| V36-09 | `install.sh` (`--workspace`/`-w`) and `install.ps1` (`-Workspace`) support workspace-scoped `.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}`, `jflopez08/sdd-assistant-agent` defaults, and `--clean`/`-Clean` migration (`github-cli`, `rules-sdd-workflower/`, `sdd-workflower` mode entry) | `bash -n install.sh && ./scripts/ci-test.sh syntax && grep -q 'jflopez08/sdd-assistant-agent' install.sh install.ps1 && grep -q 'rules-sdd-assistant' install.sh install.ps1 && bash install.sh --dry-run` + temp-workspace install & `--clean` integration run | ✅ PASS (2026-12-24) | T36-09, T36-10 | EC-36-D1 |
 | V36-10 | Living `specs/` (`plan.md`, `spec-index.md`), `docs/` (`INSTALL.md`, `ARCHITECTURE.md`), `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files synchronized | Grep checks across all 6 `AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/`, and `specs/spec-index.md` for `jflopez08/sdd-assistant-agent`, `--workspace`, `gh-cli-workflows`, `Apache`, `modes/sdd-assistant.yaml`, and zero stray `sdd-workflower` refs | ⬜ PENDING | T36-11 | EC-36-D2 |
 | V36-11 | Full CI suite passes (`23/23` skills, `17/17` personas, `95` rules, `modes/sdd-assistant.yaml` `Mode-parity: PASS`); end-to-end workspace install + `--clean` and `./scripts/release.sh --dry-run 1.30.0` verified | `./scripts/ci-test.sh all && ./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh`; temp-workspace install + `--clean` assertions; `./scripts/release.sh --dry-run 1.30.0` | ⬜ PENDING | T36-12 | EC-36-E1 |
 | V36-12 | Phase 36 `plan.md` & `tasks.md` `<= 1000` lines; frozen `phase-01`..`phase-35` & `phase-file-examples/` unmodified; zero open `🔴` risks | `wc -l specs/phases/phase-36/plan.md specs/phases/phase-36/tasks.md` (both `<= 1000`); `git diff --name-status a15b783 -- specs/phases/phase-01 specs/phases/phase-35 phase-file-examples` (empty); `grep -c "^\| RSK-.*🔴 Open" specs/risk-register.md` (`0`) | ⬜ PENDING | T36-12, T36-13 | EC-36-E2 |
@@ -92,7 +92,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | A — Governance, License & Constitution | V36-01, V36-02, V36-03 | pre-tag | 3 | 0 |
 | B — `github-cli` → `gh-cli-workflows` | V36-04, V36-05, V36-06 | pre-tag | 3 | 0 |
 | C — `SDD Assistant` Rebrand & Carryover | V36-07, V36-08 | pre-tag | 2 | 0 |
-| D — Workspace Install & Docs Sync | V36-09, V36-10 | pre-tag | 0 | 2 |
+| D — Workspace Install & Docs Sync | V36-09, V36-10 | pre-tag | 1 | 1 |
 | E — Validation & Audit | V36-11, V36-12 | pre-tag | 0 | 2 |
 | F — Release `v1.30.0` | V36-13, V36-14, V36-15 | release | 0 | 3 |
-| **Total** | **15** | — | **8** | **7** |
+| **Total** | **15** | — | **9** | **6** |
