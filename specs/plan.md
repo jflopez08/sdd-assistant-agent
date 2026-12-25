@@ -40,6 +40,7 @@
 | Phase 34 | Agent Persona Consolidation, Task Personas, `allowedSubagents` & Rule Consolidation ([phase-34/plan.md](phases/phase-34/plan.md), PR #25) | ✅ Complete | v1.27.0 → v1.28.0 |
 | Phase 35 | `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment ([phase-35/plan.md](phases/phase-35/plan.md), PR #28) | ✅ Complete | v1.28.0 → v1.29.0 |
 | Phase 36 | Workspace-Scoped Installation, Apache 2.0 License Unification, `github-cli` → `gh-cli-workflows` Enhancement & `SDD Assistant` Rebrand ([phase-36/plan.md](phases/phase-36/plan.md), PR #32) | ✅ Complete | v1.29.0 → v1.30.0 |
+| Phase 37 | `sdd-assistant` Issue Remediation (`#38`–`#50`), Built-In Subagent Support & Surgical Installer Uninstall ([phase-37/plan.md](phases/phase-37/plan.md)) | 🔵 In Progress | v1.30.0 → v1.31.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -198,6 +199,20 @@
   `specs/`, `docs/`, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` sync), WS-E
   (`T36-12`–`T36-13` CI, temp-workspace integration & pre-tag gates), and WS-F
   (`T36-14`–`T36-15` `v1.30.0` release and freeze-in-place closeout).
+- Phase 37 depends on Phase 36 (v1.30.0 released). Detailed Phase 37 plan, tasks, and
+  validation live permanently at [`specs/phases/phase-37/`](phases/phase-37/) per
+  `specs/constitution.md` §2.6 (`plan.md` and `tasks.md` capped at ≤ 1,000 lines). WS-A
+  (`T37-01` governance baseline & issue setup) unlocks parallel `T37-02` (constitution v1.22 &
+  requirements), WS-B `T37-03` (`#38`, `#39` built-in `explore`/`general`, persona-named
+  delegation & CI Check 4), and WS-D `T37-08`/`T37-09` (surgical `-u`/`--uninstall` &
+  `-Uninstall`/`-u`). `T37-03` unlocks `T37-04` (`#40` `use_skill` contract), which unlocks
+  WS-C `T37-05` (mode remediation for `#41`–`#44`, `#46`, `#47`, `#49`, `#50`); `T37-02`
+  unlocks `T37-06` (`#42`, `#46` in `skills/task-review/` & `agent_personas/`) and, with
+  `T37-03`, `T37-07` (`#42`, `#45`, `#46`, `#48`, `#50` in `rules/sdd-rules.md`). `T37-08` and
+  `T37-09` unlock `T37-10` (`scripts/tests/test_install_uninstall.sh` wired into `ci-test.sh`).
+  All prior tasks converge in WS-E (`T37-11` governance sync, `T37-12` full CI, `#38`–`#50`
+  closure, line-limit & frozen-history audits) and WS-F (`T37-13`–`T37-14` `v1.31.0` release
+  and freeze-in-place closeout).
 
 ---
 

@@ -50,7 +50,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---------|-------|------------|--------|--------------|------|
-| T37-01 | Record `DEC-P37-01`–`DEC-P37-06`, `RSK-P37-01`–`RSK-P37-05`, `SPEC-203`–`SPEC-209`, register Phase 37 in `specs/plan.md`, and verify `in-progress` label & `#38` AC | A | `#38` (prep) | — | [ ] |
+| T37-01 | Record `DEC-P37-01`–`DEC-P37-06`, `RSK-P37-01`–`RSK-P37-05`, `SPEC-203`–`SPEC-209`, register Phase 37 in `specs/plan.md`, and verify `in-progress` label & `#38` AC | A | `#38` (prep) | — | [x] |
 | T37-02 | Amend `specs/constitution.md` (v1.21 → v1.22) and update `specs/requirements.md` | A | — | T37-01 | [ ] |
 | T37-03 | Resolve `#38` & `#39`: add built-in `explore`/`general` to `allowedSubagents`, switch named stages & `C-20`/`T-07` to `name: "<persona>"`, add precedence, update `ci-validate-personas.sh` Check 4 | B | `#38`, `#39` | T37-01 | [ ] |
 | T37-04 | Resolve `#40`: replace `use_skill` `skill:`/`input:` objects with `skill_name` + prose parameters in `modes/sdd-assistant.yaml` | B | `#40` | T37-03 | [ ] |
@@ -84,7 +84,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 
 ### T37-01 — Record Phase 37 Decisions, Risks, Spec Index & Issue Setup
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Lock Phase 37 decisions, risks, and capability specs in governance registers, register Phase 37 in `specs/plan.md`, and verify GitHub `in-progress` label and `#38` acceptance criteria.
 
@@ -120,6 +120,8 @@ gh label list | grep -q "in-progress"
 Expected: `6`, `5`, `7`, exit 0 on `plan.md` and `in-progress` label checks (zero historical deletions).
 
 **Gate:** `V37-01` (`EC-37-A1`)
+
+**Task record:** 2026-12-25 — Appended `DEC-P37-01`–`DEC-P37-06` (`6`), `RSK-P37-01`–`RSK-P37-05` (`5`, `V-RSK-P37-01`–`05`), `SPEC-203`–`SPEC-209` (`7` `Planned`, v6.2), and Phase 37 roadmap/dependency entries in `specs/plan.md`; verified `in-progress` label and `#38` updated AC on GitHub (`git diff --stat`: `+345/-2`).
 
 ---
 
