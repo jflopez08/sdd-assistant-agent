@@ -3,7 +3,7 @@ name: sdd-governance
 description: Create, update, and validate the three optional repo-wide SDD governance documents under specs/ — decisions.md (append-only ADR log), risk-register.md (status-tracked risks with mitigating tasks and validation gates), and spec-index.md (capability traceability map). Use when recording architectural decisions, superseding an ADR without deleting history, adding or updating project risks, mapping capabilities to specs and phases, or auditing governance document integrity, IDs, statuses, and cross-references.
 metadata:
   author: "Product Excellence Office"
-  version: "1.30.0"
+  version: "1.31.0"
   display_name: SDD Governance
   short_description: Creates, updates, and validates repo-wide SDD governance logs for decisions, risks, and capability indexing.
   iconName: notebook

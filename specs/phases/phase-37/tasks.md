@@ -62,7 +62,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T37-10 | Add & execute automated uninstall integration test suite (`scripts/tests/test_install_uninstall.sh`) and wire into `scripts/ci-test.sh` | D | — | T37-08, T37-09 | [x] |
 | T37-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` | E | — | T37-02, T37-05, T37-06, T37-07, T37-10 | [x] |
 | T37-12 | Run full CI suite, uninstall smoke tests, GitHub issue closure audit (`#38`–`#50`), line-limit & frozen-history audits | E | `#38`–`#50` (audit) | T37-11 | [x] |
-| T37-13 | Record pre-tag gates `V37-01`–`V37-12`, mitigate `RSK-P37-*`, bump `VERSION` → `1.31.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T37-12 | [ ] |
+| T37-13 | Record pre-tag gates `V37-01`–`V37-12`, mitigate `RSK-P37-*`, bump `VERSION` → `1.31.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T37-12 | [x] |
 | T37-14 | Merge release PR, publish tag `v1.31.0` & GitHub release, close `V37-13`–`V37-15`, freeze Phase 37 in place & write 7-section `notes.md` | F | — | T37-13 | [ ] |
 
 *\*Partial issue work: `#42`, `#46`, and `#50` span `modes/sdd-assistant.yaml`, `skills/`/`agent_personas/`, and `rules/sdd-rules.md`; close each multi-task issue once its final task (`T37-07`) is committed and pushed, citing all resolving commit SHAs.*
@@ -548,7 +548,7 @@ Expected: all CI scripts exit 0; both line counts `<= 1000`; frozen diff empty; 
 
 ### T37-13 — Record Pre-Tag Gates `V37-01`–`V37-12`, Mitigate Risks & Prepare Release `1.31.0`
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Sign off all 12 pre-tag gates, mitigate all Phase 37 risks, bump `VERSION` to `1.31.0`, sync all 23 skills, update `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`, and rehearse `./scripts/release.sh --dry-run 1.31.0`.
 
@@ -579,6 +579,8 @@ grep -c "\[v1.31.0\]" CHANGELOG.md
 Expected: `12`, `0`, `23   version: "1.31.0"`, `validate-changelog.sh` OK, `[v1.31.0]` count `1`, `release.sh --dry-run` exits 0.
 
 **Gate:** `V37-12`, `V37-13`, `V37-14` (`EC-37-E3`, `EC-37-F1`, `EC-37-F2`)
+
+**Task record:** 2026-12-25 — Recorded `V37-01`–`V37-12` `✅ PASS` (`12/15`) + Evidence Section, mitigated `RSK-P37-01`–`05` (`0` open `🔴`), bumped `VERSION` & `README.md` to `1.31.0`, synced `23/23` `SKILL.md`, prepended `[v1.31.0]` to `CHANGELOG.md`, drafted `release-notes/RELEASE_NOTES.md` (`validate-changelog.sh` OK), full CI & `release.sh --dry-run 1.31.0` exit `0`.
 
 ---
 
