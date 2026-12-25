@@ -1,7 +1,7 @@
-# sdd-workflower Agent for Bob — Project Constitution
+# sdd-assistant Agent for Bob — Project Constitution
 
-**Version:** 1.20 (Phase 35 — v1.29.0)
-**Applies to:** All contributors, agents, and automated tooling working in this repository.
+**Version:** 1.21 (Phase 36 — v1.30.0)
+**Applies to:** All contributors, agents, and automated tooling working in this repository (`sdd-assistant-agent`).
 
 ---
 
@@ -202,11 +202,12 @@ all **95 normative rules** are organized into four ordered sections with preserv
   `- (C-00) Intra-file section precedence: ...`), replacing the legacy trailing suffix format
   `- <Rule-definition> (<PREFIX>-<NN>)`. All 95 rule bullets must match
   `^- \([CSTD]-[0-9]{2}\) ` with zero trailing suffix IDs.
-- **Mode-to-rules separation (`DEC-P34-06`):** `modes/sdd-workflower.yaml` retains only the most
+- **Mode-to-rules separation (`DEC-P34-06`):** `modes/sdd-assistant.yaml` retains only the most
   critical orchestrator rules inline (mandatory confirmation gates, mandatory subagent delegation
-  and opener, mandatory rule-file loading referencing `~/.bob/rules-sdd-workflower/sdd-rules.md`,
-  and mandatory timestamp & no-fabrication guard) and defers all other normative rules to
-  `rules/sdd-rules.md`.
+  and opener, mandatory rule-file loading referencing `rules-sdd-assistant/` — workspace-first
+  `.bob/rules-sdd-assistant/sdd-rules.md`, global fallback
+  `~/.bob/rules-sdd-assistant/sdd-rules.md` — and mandatory timestamp & no-fabrication guard)
+  and defers all other normative rules to `rules/sdd-rules.md`.
 
 #### Intra-File Precedence
 
@@ -234,7 +235,8 @@ arises. Agents and tooling must honor this section order when evaluating rules.
 `[0-9]{2}-*.md` files) and that every rule bullet conforms to the `- (<PREFIX>-<NN>) ` prefix
 formatting with zero trailing suffix IDs. `install.sh --clean` and `install.ps1 -Clean` remove the
 four retired numbered rule files from pre-v1.27.0 user installs to prevent duplicate rule
-loading.
+loading, as well as the legacy `rules-sdd-workflower/` directory, retired `github-cli` skill
+directory, and legacy `sdd-workflower` mode entries (`DEC-P36-01`, `DEC-P36-04`).
 
 ### 2.4 Architecture Documentation Maintenance
 
@@ -373,13 +375,26 @@ Install scripts at the repository root must:
 - Copy only the directories listed in §7.5 (managed skill directories) into the target
   `SKILLS_DIR` (default: `~/.bob/skills/`).
 - Copy agent persona files from `agent_personas/` into `AGENTS_DIR` (default: `~/.bob/agents/`).
+- Copy `rules/sdd-rules.md` into `RULES_DIR` (default: `~/.bob/rules-sdd-assistant/`) and merge
+  `modes/sdd-assistant.yaml` into `custom_modes.yaml` (default:
+  `~/.bob/settings/custom_modes.yaml`).
+- Support workspace-scoped installation via `--workspace <path>` / `-w <path>` (`install.sh`)
+  and `-Workspace <path>` (`install.ps1`), targeting
+  `<ws>/.bob/custom_modes.yaml`, `<ws>/.bob/skills/`, `<ws>/.bob/agents/`, and
+  `<ws>/.bob/rules-sdd-assistant/` (mode-scoped rules, not workspace-wide `.bob/rules/`),
+  per `DEC-P36-01`.
+- Support `--clean` (`install.sh`) / `-Clean` (`install.ps1`) migration removing retired
+  artifacts: pre-v1.27.0 numbered rule files, retired personas, the legacy `github-cli` skill
+  directory, `rules-sdd-workflower/`, and legacy `sdd-workflower` mode entries from
+  `custom_modes.yaml` (`DEC-P36-04`).
 - Be idempotent: safe to run multiple times without leaving stale files.
-- Support `VERSION`, `SKILLS_DIR`, and `AGENTS_DIR` environment variable overrides.
+- Support `VERSION`, `SKILLS_DIR`, `AGENTS_DIR`, and `RULES_DIR` environment variable overrides.
 - Warn (not fail) if `~/.bob/` does not exist (see DEC-009).
 - Use `git clone --depth 1` as the primary source strategy; fall back to `curl` tarball
   (see DEC-010).
 - Never modify shell rc files (`~/.bashrc`, `~/.zshrc`, `~/.profile`).
-- Never write outside of `SKILLS_DIR` and `AGENTS_DIR`.
+- Never write outside of the selected target scope (`SKILLS_DIR`, `AGENTS_DIR`, `RULES_DIR`,
+  and `custom_modes.yaml` under `~/.bob/` or `<ws>/.bob/`).
 - Print a summary of installed skills and their paths on completion.
 - Exit with documented exit codes (0 = success, 1 = version/network error, 2 = clone failed,
   3 = copy operation failed).
@@ -491,7 +506,7 @@ When any file inside the following 23 managed skill directories is **created, mo
 enhanced**, the agent **must** activate the `skill-creator` skill before applying changes:
 
 ```
-skills/github-cli/        skills/git-workflows/       skills/qa-bash/
+skills/gh-cli-workflows/  skills/git-workflows/       skills/qa-bash/
 skills/qa-go/             skills/qa-powershell/       skills/qa-python/
 skills/qa-rust/           skills/release-prepare/     skills/release-publish/
 skills/sdd-constitution/  skills/sdd-governance/      skills/sdd-plan/
@@ -506,7 +521,8 @@ skills/task-review/       skills/task-verify/
 > `task-commit/` are not active skill directories in `skills/` and are no longer listed as
 > managed directories (the 4 legacy SDD skills were retired in Phase 32, `DEC-P32-01`;
 > `quick-commit/` and `task-commit/` were retired in Phase 33 and consolidated into
-> `skills/git-workflows/`, `DEC-P33-05`).
+> `skills/git-workflows/`, `DEC-P33-05`; `github-cli` was renamed to
+> `skills/gh-cli-workflows/` in Phase 36, `DEC-P36-03`).
 >
 > **Self-referential loop-prevention exception (`skills/skill-creator/`):** Do **not** invoke
 > `use_skill("skill-creator")` when modifying files inside `skills/skill-creator/` itself.
@@ -584,11 +600,11 @@ task-reviewer.md                task-verifier.md
 
 **Mode `allowedSubagents` & Per-Workflow Delegation (`DEC-P34-05`):**
 
-- `modes/sdd-workflower.yaml` **must** declare `allowedSubagents:` at the mode entry level
+- `modes/sdd-assistant.yaml` **must** declare `allowedSubagents:` at the mode entry level
   (alongside `groups:`) using flat multi-line YAML block-list syntax (`- <persona-name>` per
   line; inline arrays `[...]` are forbidden) listing all 17 active personas in `agent_personas/`
   with 1:1 parity (replacing the retired prose persona inventory in `roleDefinition`).
-- `modes/sdd-workflower.yaml` **must** specify explicit per-workflow subagent assignments inside
+- `modes/sdd-assistant.yaml` **must** specify explicit per-workflow subagent assignments inside
   `customInstructions` (covering all 17 personas across the defined workflows) and enforce
   mandatory subagent delegation (`C-20`), while keeping all `skills/` strictly subagent-free per
   §1.3 / `DEC-P31-01` (personas invoke skills via `use_skill(...)`, never the reverse).
@@ -692,6 +708,7 @@ This repository follows [Semantic Versioning 2.0.0](https://semver.org/):
 Scoped `AGENTS.md` files exist at the following directory roots:
 
 - `./AGENTS.md` — repository root
+- `./LICENSE` — canonical Apache License 2.0 file (governed top-level entry point; `DEC-P36-02`)
 - `skills/AGENTS.md` — skills collection
 - `agent_personas/AGENTS.md` — agent personas
 - `rules/AGENTS.md` — rule files
@@ -731,3 +748,4 @@ This rule applies to all contributors, agents, and automated tooling.
 | 1.18 | 2026-12-24 (Phase 33 — v1.27.0) | Phase 33 amendments (`DEC-P33-01`–`DEC-P33-05`, T33-03): updated §1.3 subagent-free contract to 20 skills; fixed §1.4 legacy `agents/` → `agent_personas/`; updated §2.2 to reflect 20 active skills and unified `git-workflows`; amended §2.5 to single consolidated `rules/sdd-rules.md` (`C-00`–`C-19`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-23`, intra-file precedence `C-00`, rule-ID maintenance policy, retiring numbered files and legacy `specs/tasks.md` mention); updated §2.6 with Step 1.5 branch-name phase inference, concurrent active phase allowance, six conflict-avoidance guardrails / shared-root-file deferral, and two-stage `sdd-rotate-phase` closeout (`--stage phase-branch` / `--stage post-merge`); amended §6.3 for per-task and branch-per-phase PRs (`--base`, `--strategy rebase|squash|merge`, phase completion gate, `specs/phases/phase-<NN>/validation.md`); updated §7.5 managed directories from 22 to 20 active skills (retiring `quick-commit/` and `task-commit/`); updated §7.6 to note 15 active personas (retiring `quick-commit-agent.md`) |
 | 1.19 | 2026-12-24 (Phase 34 — v1.28.0) | Phase 34 amendments (`DEC-P34-01`–`DEC-P34-06`, T34-02): amended §2.5 with consolidated 95-rule ID ranges (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`), canonical prefix bullet format `- (<PREFIX>-<NN>) <Rule-definition>` (replacing trailing suffix IDs), and critical-only inline mode rules deferring remaining rules to `rules/sdd-rules.md`; amended §7.6 with the updated 15-persona roster (4 retired: `sdd-status-analyzer.md`, `release-preflight-{clean-tree,tag-check,test-suite}.md`; 4 added: `release-preflight-checker.md`, `task-reviewer.md`, `task-verifier.md`, `task-implementer.md`), narrowed `sdd-phase-planner` & unified `sdd-spec-validator` (`scope: "status-only"` + Step 1.5), flat multi-line YAML block-list `allowedSubagents:` requirement, and explicit per-workflow subagent assignments in `modes/sdd-workflower.yaml` `customInstructions` (keeping `skills/` subagent-free per `DEC-P31-01`) |
 | 1.20 | 2026-12-24 (Phase 35 — v1.29.0) | Phase 35 amendments (T35-02): updated §1.3, §2.2, and §7.5 from 20 to 23 managed skills (added `skills/task-review/`, `skills/qa-bash/`, `skills/qa-powershell/`); updated §7.6 from 15 to 17 active personas (added `qa-runner-bash.md`, `qa-runner-powershell.md`) and noted CI enforcement of `allowedSubagents:` parity and `customInstructions` coverage in `scripts/ci-validate-personas.sh`; updated §2.5 to note CI enforcement of `- (<PREFIX>-<NN>) ` prefix formatting and zero trailing suffix IDs in `scripts/ci-lint.sh` |
+| 1.21 | 2026-12-24 (Phase 36 — v1.30.0) | Phase 36 amendments (`DEC-P36-01`–`DEC-P36-06`, T36-03): rebranded title/repository to `sdd-assistant Agent for Bob` (`sdd-assistant-agent`); replaced legacy `github-cli` with `skills/gh-cli-workflows/` in §7.5 (23 active skills); amended §1.4 to codify `--workspace`/`-w`/`-Workspace` workspace-scoped installation (`<ws>/.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}`) and `--clean`/`-Clean` retirement of `github-cli`, `rules-sdd-workflower/`, and legacy `sdd-workflower` mode entries; updated §2.5 install target to `rules-sdd-assistant/` (workspace-first `.bob/rules-sdd-assistant/sdd-rules.md`, global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`); updated §7.6 mode references to `modes/sdd-assistant.yaml`; added root `LICENSE` (Apache License 2.0) as a governed top-level entry point in §9.3 |
