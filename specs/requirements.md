@@ -8,7 +8,7 @@ bundle consisting of a custom mode (`sdd-assistant`), a curated collection of 23
 (`templates/skills/`, `templates/modes/`) — providing end-to-end guidance for
 spec-driven development (SDD) workflows, licensed under the **Apache License 2.0** (canonical root `LICENSE`; retaining `skills/skill-creator/LICENSE.txt` only).
 
-Over successive development phases (Phases 1 through 36, targeting `v1.30.0`), the repository has evolved from an
+Over successive development phases (Phases 1 through 37, targeting `v1.31.0`), the repository has evolved from an
 ad-hoc skill collection into a mature, rigorously tested, and fully automated agent bundle.
 
 ### Core Problems Addressed & Current Status
@@ -20,7 +20,8 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
 
 2. **Mode-Level Orchestration & Tool Access** — Complex SDD workflows require custom mode orchestration
    with full tool permissions, clear behavioral rules, structured lifecycle workflows, and strict verification gates.
-   ✅ **Resolved** via `modes/sdd-assistant.yaml` with 10 tool groups, `allowedSubagents:` parity, and custom workflow prompts.
+   ✅ **Resolved** via `modes/sdd-assistant.yaml` with 10 tool groups, `allowedSubagents:` parity (17 custom personas
+   plus IBM Bob built-in `explore` and `general` agents — 19 entries total; `DEC-P37-01`), and custom workflow prompts.
 
 3. **Custom Agents & Context Optimization** — Heavy, repetitive, or parallel workloads (e.g. running
    multiple QA tools, inspecting git status, validating changelog format, snapshotting phase artifacts) risk
@@ -30,15 +31,21 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
    were retired in Phase 31 (`DEC-P31-01`).
 
 4. **Rule File Ordering & Lexical Determinism** — Reusable behavioral rules must be loaded deterministically
-   by Bob and agent toolchains without platform-dependent sort discrepancies. ✅ **Resolved** via consolidated `rules/sdd-rules.md` (95 rules in canonical `- (Letter-##)` prefix format, `DEC-P33-04`, `DEC-P34-06`).
+   by Bob and agent toolchains without platform-dependent sort discrepancies. ✅ **Resolved** via consolidated `rules/sdd-rules.md`
+   (95 rules in canonical `- (Letter-##)` prefix format, `DEC-P33-04`, `DEC-P34-06`), including a conditional 5th
+   `Skills-Repository Rules` section active only when `SKILL.md` files exist per `D-22` (`DEC-P37-03`).
 
-5. **Universal Cross-Platform & Workspace-Scoped Installation** — Users require a one-command installer supporting dynamic artifact
+5. **Universal Cross-Platform & Workspace-Scoped Installation & Surgical Uninstall** — Users require a one-command installer supporting dynamic artifact
    discovery, safe YAML merging for `custom_modes.yaml`, mode-scoped rule installation into `rules-sdd-assistant/`
    (workspace-first `.bob/rules-sdd-assistant/sdd-rules.md`, global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`),
    persona installation into `agents/`, workspace-scoped installation via `--workspace <path>` / `-w <path>` (`install.sh`)
    and `-Workspace <path>` (`install.ps1`) targeting `<ws>/.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}`,
-   and flags for custom versions, cleaning/migration (`--clean` / `-Clean`), and dry runs.
-   ✅ **Updated in Phase 36 (`DEC-P36-01`, `DEC-P36-04`)** via `install.sh` (macOS/Linux) and `install.ps1` (Windows PowerShell 5.1+).
+   flags for custom versions, cleaning/migration (`--clean` / `-Clean`), dry runs, and surgical uninstall via
+   `-u` / `--uninstall` (`install.sh`) and `-Uninstall` / `-u` (`install.ps1`) across global and workspace scopes
+   (preserving unrelated user skills, personas, and custom modes; supporting `--dry-run`/`-DryRun`, env-var overrides,
+   offline/piped execution, backup & round-trip YAML validation for `custom_modes.yaml`, optional `--clean`/`-Clean`
+   pairing, and idempotency; `DEC-P37-05`).
+   ✅ **Updated in Phase 36 (`DEC-P36-01`, `DEC-P36-04`) and Phase 37 (`DEC-P37-05`)** via `install.sh` (macOS/Linux) and `install.ps1` (Windows PowerShell 5.1+).
 
 6. **Continuous Quality & Schema Enforcement** — All skills, agent personas, rule files, and documentation
    must be guarded by strict CI linting and evaluation scripts before PR merges or version tagging.
@@ -103,22 +110,29 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
    - *Skill & Persona Authoring*: `skill-creator`, `subagent-creator` (backed by canonical templates in `templates/skills/` and `templates/modes/`).
 
 2. **Custom Mode Orchestration** — Provide `modes/sdd-assistant.yaml` configuring role definition, custom instructions,
-   workspace-first rule loading instructions (`rules-sdd-assistant/`), `allowedSubagents:` parity, and 10 tool groups.
+   workspace-first rule loading instructions (`rules-sdd-assistant/`), `allowedSubagents:` parity (17 custom personas plus
+   IBM Bob built-in `explore` and `general` agents for ad-hoc/exploration delegation — 19 entries total; `DEC-P37-01`),
+   missing-`specs/` Step 4 fallback (stop, report missing paths, and offer Setup & Bootstrap; `D-25`, `DEC-P37-04`), and 10 tool groups.
 
 3. **Custom Agent Persona Architecture** — Ship 17 Markdown-based custom-agent personas in `agent_personas/`
    conforming to the official IBM Bob custom-agent schema (`groups:`, minimal tool scopes, `## Output Constraints`,
    and JSON-formatted response summaries), independently invocable via `@agent:<name>` or modes and able to invoke
-   skills via `use_skill`.
+   skills via `use_skill`. Reserved built-in names `explore` and `general` remain forbidden as custom persona filenames
+   under `agent_personas/` while enabled in `allowedSubagents:` for ad-hoc/exploration delegation (`DEC-P37-01`).
 
-4. **Deterministic Rule Hierarchy** — Deliver consolidated `rules/sdd-rules.md` (95 rules) covering critical invariants, coding styles,
-   testing standards, and documentation guidelines.
+4. **Deterministic Rule Hierarchy** — Deliver consolidated `rules/sdd-rules.md` (95 rules preserved) covering critical invariants,
+   coding styles, testing standards, documentation guidelines, and a conditional 5th `Skills-Repository Rules` section active only
+   when `SKILL.md` files exist per `D-22` (`DEC-P37-03`).
 
-5. **Cross-Platform & Workspace-Scoped Installation** — Provide `install.sh` and `install.ps1` that dynamically discover and install
+5. **Cross-Platform & Workspace-Scoped Installation & Surgical Uninstall** — Provide `install.sh` and `install.ps1` that dynamically discover and install
    all skills (`skills/<name>/`), personas (`agents/`), mode-scoped rules (`rules-sdd-assistant/`), and merge
    the `sdd-assistant` custom mode entry into `custom_modes.yaml` — either globally under `~/.bob/` (`~/.bob/settings/custom_modes.yaml`)
    or workspace-scoped via `--workspace <path>` / `-w <path>` (`install.sh`) and `-Workspace <path>` (`install.ps1`)
    targeting `<ws>/.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}` (mode-scoped rules, not workspace-wide `.bob/rules/`),
-   with `--clean` / `-Clean` migration retiring legacy pre-v1.30.0 artifacts.
+   with `--clean` / `-Clean` migration retiring legacy pre-v1.30.0 artifacts and surgical `-u` / `--uninstall` (`install.sh`)
+   / `-Uninstall` / `-u` (`install.ps1`) removal across global and workspace scopes with `--dry-run`/`-DryRun`, env-var overrides,
+   offline/piped execution, backup & round-trip YAML validation removing only `slug: sdd-assistant` from `custom_modes.yaml`,
+   optional `--clean`/`-Clean` pairing, and idempotency (`DEC-P37-05`).
 
 6. **Apache License 2.0 Unification** — Ship the repository under the Apache License 2.0 via canonical root `LICENSE`,
    retaining `skills/skill-creator/LICENSE.txt` only (for Apache 2.0 §4(a) standalone packaging) and removing duplicate
@@ -188,6 +202,7 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
 3. Copies skills to `skills/`, personas to `agents/`, and rules to mode-scoped `rules-sdd-assistant/` — under `~/.bob/` globally, or under `<ws>/.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}` for workspace-scoped installs (with workspace-first rule resolution and `--clean` / `-Clean` migration retiring legacy artifacts).
 4. Merges `modes/sdd-assistant.yaml` safely into `~/.bob/settings/custom_modes.yaml` (or `<ws>/.bob/custom_modes.yaml`).
 5. Prints summary report of installed artifacts.
+6. To uninstall cleanly without touching unrelated user skills, personas, or modes, users run `install.sh --uninstall` (`-u`) or `install.ps1 -Uninstall` (`-u`), optionally combined with `--workspace`/`-w` (`-Workspace`), `--dry-run`/`-DryRun`, or `--clean`/`-Clean`; uninstall runs offline/piped and is idempotent (`DEC-P37-05`).
 
 ### Flow 4: Independently Invocable Custom Agents & Parallel Checks
 
@@ -211,7 +226,8 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
 
 - **Skill Authoring Standard:** Any modifications to files in `skills/` must conform to `specs/constitution.md` (§1.1) and the canonical templates in `templates/skills/` (retaining the flat `skills/<name>/` directory layout), include all mandatory frontmatter fields (without `uses_subagents`), include `## ⚠️ Mandatory Rules` (`ask_followup_question`), omit `## Subagent Delegation`, `## Companion Skills and Agent Personas`, `references/subagent-guide.md`, and `references/companion-skills.md`, contain zero `spawn_subagent` mentions in `SKILL.md`, maintain `SKILL.md` line bounds (≤ 500 lines), include `## Contents` TOCs in `references/*.md`, and include a `README.md`.
 - **Agent Persona Standard:** Any persona added to `agent_personas/` must be a custom-agent `.md` file conforming to the official IBM Bob schema (`groups:` with multi-line YAML lists, optional `name`/`description`/`modelTier`/`maxTurns`/`allowTools`/`denyTools`, `skill` group + `use_skill(...)` guidance when invoking skills, and `## Output Constraints` per `DEC-P30-01`) with a focused system prompt and structured output schema (`specs/constitution.md` §1.3).
-- **Rule File Standard:** Normative rules live in the single consolidated `rules/sdd-rules.md` (95 rules) using the canonical leading-prefix format `- (Letter-##) <Rule-definition>` with zero trailing suffix IDs (`specs/constitution.md` §2.5).
+- **Rule File Standard:** Normative rules live in the single consolidated `rules/sdd-rules.md` (95 rules preserved) using the canonical leading-prefix format `- (Letter-##) <Rule-definition>` with zero trailing suffix IDs, organized into four core sections plus the conditional 5th `Skills-Repository Rules` section active only when `SKILL.md` files exist per `D-22` (`specs/constitution.md` §2.5, `DEC-P37-03`).
+- **Missing-`specs/` Fallback Standard:** When deterministic phase resolution finds no phase directory and no legacy `specs/tasks.md` (`D-25` Step 4), agents stop gracefully, report the missing paths, and offer the Setup & Bootstrap workflow rather than failing cryptically or creating `specs/` silently (`specs/constitution.md` §2.6, `DEC-P37-04`).
 - **Licensing Standard:** The repository is distributed under the Apache License 2.0 via canonical root `LICENSE`; only `skills/skill-creator/LICENSE.txt` is retained alongside root `LICENSE` (`DEC-P36-02`).
 
 ### Platform & Environment Constraints
@@ -223,19 +239,19 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
 
 ## Current Status & Success Criteria
 
-### Operational Status (`v1.30.0` target)
+### Operational Status (`v1.31.0` target)
 
 | Area | Current Status | Verification Gate |
 |------|----------------|-------------------|
 | **Skills Collection** | 23 validated, subagent-free, template-aligned skills in `skills/` (incl. `gh-cli-workflows`, `subagent-creator`, `task-review`, `qa-bash`, `qa-powershell`; no `uses_subagents`, no `subagent-guide.md`, no `companion-skills.md`) | Validated by `scripts/validate-skill.sh` (Checks 1–10) and `ci-lint.sh` |
 | **Authoring Templates** | Canonical subagent-free templates in `templates/skills/` and `templates/modes/`; flat `skills/<name>/` layout with zero per-skill exemptions (`DEC-P29-02`, `DEC-P29-03`, `DEC-P31-01`) | Validated by `scripts/validate-skill.sh` (Checks 1–10) |
-| **Agent Personas** | 17 independently invocable custom-agent `.md` files in `agent_personas/` aligned to official Bob `groups:` schema, `skill` + `use_skill(...)` guidance where applicable, and `## Output Constraints` (`DEC-P30-01`) | Validated by `scripts/ci-validate-personas.sh` (parity, Bob schema, `use_skill()` check, mode `allowedSubagents:` parity Check 4) |
-| **Custom Mode** | `modes/sdd-assistant.yaml` with 10 tool groups and `allowedSubagents:` parity (17/17 personas); workspace-first `rules-sdd-assistant/` loading | Validated by custom mode schema tests, `ci-validate-personas.sh` Check 4, and installer merge checks |
-| **Rule Files** | Consolidated `rules/sdd-rules.md` (95 rules, `- (Letter-##)` prefix format); `modes/sdd-assistant.yaml` loads workspace-first `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` | Verified by `ci-lint.sh` Pass 4 |
-| **Installers** | `install.sh` and `install.ps1` with global and workspace-scoped modes (`--workspace`/`-w`, `-Workspace`), `--version`, `--clean`/`-Clean` migration, and `--dry-run` | Validated across global, workspace, and migration test matrices |
+| **Agent Personas** | 17 independently invocable custom-agent `.md` files in `agent_personas/` aligned to official Bob `groups:` schema, `skill` + `use_skill(...)` guidance where applicable, and `## Output Constraints` (`DEC-P30-01`); `explore`/`general` reserved as built-in names | Validated by `scripts/ci-validate-personas.sh` (parity, Bob schema, `use_skill()` check, mode `allowedSubagents:` Check 4) |
+| **Custom Mode** | `modes/sdd-assistant.yaml` with 10 tool groups and `allowedSubagents:` parity (17 custom personas + 2 built-in Bob agents `explore`/`general` = 19 entries; `DEC-P37-01`); workspace-first `rules-sdd-assistant/` loading; Step 4 missing-`specs/` fallback (`D-25`) | Validated by custom mode schema tests, `ci-validate-personas.sh` Check 4, and installer merge checks |
+| **Rule Files** | Consolidated `rules/sdd-rules.md` (95 rules preserved, `- (Letter-##)` prefix format, conditional 5th `Skills-Repository Rules` section per `D-22`/`DEC-P37-03`); `modes/sdd-assistant.yaml` loads workspace-first `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` | Verified by `ci-lint.sh` Pass 4 |
+| **Installers** | `install.sh` and `install.ps1` with global and workspace-scoped modes (`--workspace`/`-w`, `-Workspace`), `--version`, `--clean`/`-Clean` migration, `--dry-run`/`-DryRun`, and surgical `-u`/`--uninstall` & `-Uninstall`/`-u` uninstall (`DEC-P37-05`) | Validated across global, workspace, migration, and uninstall test matrices |
 | **Licensing** | Apache License 2.0 unified via canonical root `LICENSE`; `skills/skill-creator/LICENSE.txt` retained only (`DEC-P36-02`) | Verified by root/tree license audit |
-| **CI Automation** | Full GitHub Actions workflows (`skill-lint.yml`, `agent-persona-lint.yml`, `skill-eval.yml`, `release.yml`); `ci-validate-openers.sh` retired (`DEC-P31-02`) | Verified via `ci-validate.sh` and `ci-test.sh` (re-verified in Phase 36 `T36-12`) |
-| **Documentation & Scaffolding** | Complete `docs/`, `specs/` (`constitution.md` v1.21), and scoped `AGENTS.md` files targeted for `v1.30.0` | Synchronized in Phase 36 (`T36-03`, `T36-11`) |
+| **CI Automation** | Full GitHub Actions workflows (`skill-lint.yml`, `agent-persona-lint.yml`, `skill-eval.yml`, `release.yml`); `ci-validate-openers.sh` retired (`DEC-P31-02`) | Verified via `ci-validate.sh` and `ci-test.sh` (incl. uninstall integration tests in Phase 37) |
+| **Documentation & Scaffolding** | Complete `docs/`, `specs/` (`constitution.md` v1.22), and scoped `AGENTS.md` files targeted for `v1.31.0` | Synchronized in Phase 37 (`T37-02`, `T37-11`) |
 
 ---
 
@@ -256,6 +272,10 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
 - ✅ **ADR DEC-P36-02**: Repository-wide Apache License 2.0 unification via canonical root `LICENSE`, retaining `skills/skill-creator/LICENSE.txt` only and removing duplicate `skills/subagent-creator/LICENSE.txt`.
 - ✅ **ADR DEC-P36-03**: Renamed the GitHub CLI skill to `skills/gh-cli-workflows/` and enhanced it following `skills/git-workflows/`.
 - ✅ **ADR DEC-P36-04**: Rebranded to `SDD Assistant` / `sdd-assistant-agent` (`jflopez08/sdd-assistant-agent`) / mode slug `sdd-assistant` (`modes/sdd-assistant.yaml`, `rules-sdd-assistant/`), with `--clean`/`-Clean` retirement of legacy artifacts.
+- ✅ **ADR DEC-P37-01**: Added IBM Bob built-in agents `explore` and `general` to `modes/sdd-assistant.yaml` `allowedSubagents` (19 entries total: 17 custom personas + 2 built-ins) for ad-hoc/exploration delegation, switched named workflow stages and `C-20`/`T-07` to `name: "<persona>"`, and updated `scripts/ci-validate-personas.sh` Check 4 while keeping `explore`/`general` reserved/forbidden as custom persona filenames under `agent_personas/`.
+- ✅ **ADR DEC-P37-03**: Retained single consolidated `rules/sdd-rules.md` (`95` unchanged rule IDs) with a conditional 5th `Skills-Repository Rules` section active only when `SKILL.md` files exist per `D-22`, generalizing undefined local references.
+- ✅ **ADR DEC-P37-04**: Standardized 3-step `<base-branch>` resolution (`D-22`), explicit `none (<reason>)` reporting (`D-15`), and Step 4 missing-`specs/` fallback (`D-25`, stop, report missing paths, and offer Setup & Bootstrap).
+- ✅ **ADR DEC-P37-05**: Added surgical `-u`/`--uninstall` (`install.sh`) and `[Alias("u")] [switch] $Uninstall` (`install.ps1`) removing only `sdd-assistant-agent`-owned items across global and workspace scopes with `--dry-run`/`-DryRun`, env-var overrides, offline/piped execution, backup & round-trip YAML validation for `custom_modes.yaml`, optional `--clean`/`-Clean` pairing, and idempotency.
 
 ---
 
@@ -272,3 +292,4 @@ ad-hoc skill collection into a mature, rigorously tested, and fully automated ag
 - **Phase 30 (v1.24.0)**: Renamed `skills/persona-creator/` to `skills/subagent-creator/` and migrated active repository references; aligned `subagent-creator` and all 13 `agent_personas/*.md` files to the official IBM Bob custom-agent schema (`groups:` across 10 valid tool groups, 7 optional fields, multi-line YAML lists, `skill` group + `use_skill(...)` guidance, and `## Output Constraints` per `DEC-P30-01`); updated and parity-checked `scripts/validate_agent.py` with `scripts/tests/test_validate_agent.py` (21/21 pass), added `scripts/ci-validate-personas.sh` and `.github/workflows/agent-persona-lint.yml`, and refreshed governance/architecture documentation for `v1.24.0`.
 - **Phase 31 (v1.25.0)**: Adopted the subagent-free skill architecture (`DEC-P31-01`–`DEC-P31-04`): cleaned `templates/skills/` and all 20 skills (removing `metadata.uses_subagents`, `## Subagent Delegation`, `## Companion Skills and Agent Personas`, `spawn_subagent` calls, 14 `references/subagent-guide.md`, and 20 `references/companion-skills.md` files; all `SKILL.md` ≤ 428 lines; 101 `references/*.md` files), retired `scripts/ci-validate-openers.sh`, updated `scripts/validate-skill.sh` to Checks 1–10 with zero per-skill exemptions, aligned `modes/sdd-workflower.yaml`, `specs/constitution.md` (v1.15), scoped `AGENTS.md`, `README.md`, and `docs/ARCHITECTURE.md`, and kept `agent_personas/*.md` and `scripts/ci-validate-personas.sh` intact.
 - **Phase 36 (v1.30.0)**: Rebranded bundle to `SDD Assistant` / `sdd-assistant-agent` (`jflopez08/sdd-assistant-agent`, mode `sdd-assistant`, `rules-sdd-assistant/`), renamed and enhanced `skills/gh-cli-workflows/`, codified workspace-scoped installation (`--workspace`/`-w` in `install.sh`, `-Workspace` in `install.ps1`) and `--clean`/`-Clean` migration, and unified repository licensing under Apache License 2.0 (canonical root `LICENSE`, retaining `skills/skill-creator/LICENSE.txt` only).
+- **Phase 37 (v1.31.0)**: Remediated issues `#38`–`#50`; added IBM Bob built-in `explore` and `general` agents to `allowedSubagents` (19 entries total) alongside 17 custom personas (`DEC-P37-01`); added conditional 5th `Skills-Repository Rules` section in `rules/sdd-rules.md` preserving all 95 rule IDs (`DEC-P37-03`); codified Step 4 missing-`specs/` fallback (`D-25`, `DEC-P37-04`); added surgical `-u`/`--uninstall` (`install.sh`) and `-Uninstall`/`-u` (`install.ps1`) across global and workspace scopes with dry-run, env-var overrides, offline/piped execution, backup & YAML round-trip validation, optional `--clean`/`-Clean`, and idempotency (`DEC-P37-05`); updated `specs/constitution.md` to v1.22.
