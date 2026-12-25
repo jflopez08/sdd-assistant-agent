@@ -1,7 +1,7 @@
 # SDD Workflow Skills — Risk Register
 
-**Version:** 2.4 (Phase 37 baseline — v1.31.0 target)
-**Scope:** Phases 1–37 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle, Permanent Phase Directories, Branch-per-Phase Workflow, Rules Consolidation, Unified Git Workflows, Agent Persona Consolidation, Task Personas & `allowedSubagents` Mode Configuration, `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment, Workspace-Scoped Installation, Apache 2.0 License Unification, `gh-cli-workflows` Enhancement, `SDD Assistant` Rebrand, Issue Remediation (`#38`–`#50`), Built-In Subagent Support & Surgical Installer Uninstall
+**Version:** 2.5 (Phase 38 baseline — v1.32.0 target)
+**Scope:** Phases 1–38 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle, Permanent Phase Directories, Branch-per-Phase Workflow, Rules Consolidation, Unified Git Workflows, Agent Persona Consolidation, Task Personas & `allowedSubagents` Mode Configuration, `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment, Workspace-Scoped Installation, Apache 2.0 License Unification, `gh-cli-workflows` Enhancement, `SDD Assistant` Rebrand, Issue Remediation (`#38`–`#50`), Built-In Subagent Support, Surgical Installer Uninstall, Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability
 **Review cycle:** At each phase boundary, or after any release incident.
 
 > Cross-reference: [`plan.md` — Risks & Tradeoffs](plan.md#risks--tradeoffs) contains
@@ -105,6 +105,11 @@
 | RSK-P37-03 | `ci-lint.sh` Pass 4 breakage from `rules/sdd-rules.md` reorganization | H | M | 🟢 Mitigated | T37-07 (preserve 95 rule IDs & `- (Letter-##) ` prefix format, run `ci-lint.sh`), T37-12 (full CI suite) | [V-RSK-P37-03](#validation-gate-v-rsk-p37-03) (`V37-07`, `V37-11`) |
 | RSK-P37-04 | Missed `rules/sdd-rules.md` or `name: "general"` references in mode/skills/personas | M | H | 🟢 Mitigated | T37-03 (rewrite `name: "general"`), T37-05 (mode cleanup), T37-06 (skill/persona cleanup), T37-07 (rules cleanup), T37-12 (grep & CI audit) | [V-RSK-P37-04](#validation-gate-v-rsk-p37-04) (`V37-03`, `V37-05`, `V37-06`, `V37-07`) |
 | RSK-P37-05 | Incomplete GitHub issue lifecycle (`#38`–`#50`) or frozen-phase edits | H | M | 🟢 Mitigated | T37-03–T37-07 (`in-progress` → closed with commit SHA), T37-12 (issue closure & `git diff` frozen-history audit) | [V-RSK-P37-05](#validation-gate-v-rsk-p37-05) (`V37-11`, `V37-12`) |
+| RSK-P38-01 | DRY pointer omission breaking rule/delegation visibility (`modes/sdd-assistant.yaml`) | H | M | 🔴 Open | T38-04 (single canonical definitions + explicit pointers + grep checks), T38-11 (DRYness & CI audit) | [V-RSK-P38-01](#validation-gate-v-rsk-p38-01) (`V38-04`, `V38-11`) |
+| RSK-P38-02 | `modes/sdd-assistant.yaml` bloat or gate regression during Stage 3–4 / Release Pipeline reordering | H | M | 🔴 Open | T38-05 (Stage 3–4 + Example 3 ordering & `--no-pr`), T38-06 (compact Shared Stage 0 + Two-Phase Release Pipeline), T38-11 (persona/CI validation) | [V-RSK-P38-02](#validation-gate-v-rsk-p38-02) (`V38-05`, `V38-06`, `V38-11`) |
+| RSK-P38-03 | False positives in `scripts/ci-lint.sh` Pass 5 portability scan | M | H | 🔴 Open | T38-09 (scoped Pass 5 regexes over 4 installed asset classes, testing illustrative `DEC-001` & optional `scripts/release.sh` detection), T38-11 (full CI suite) | [V-RSK-P38-03](#validation-gate-v-rsk-p38-03) (`V38-09`, `V38-11`) |
+| RSK-P38-04 | Missed multi-file references for `#57`, `#59`, `#63`, `#64` | M | H | 🔴 Open | T38-03 (`rules/sdd-rules.md`), T38-04 (`modes/sdd-assistant.yaml`), T38-06 (`chore/phase-<NN>-closeout`), T38-07 (`agent_personas/`), T38-08 (`skills/`), T38-11 (repo-wide grep & CI audit) | [V-RSK-P38-04](#validation-gate-v-rsk-p38-04) (`V38-03`, `V38-04`, `V38-06`, `V38-07`, `V38-08`, `V38-11`) |
+| RSK-P38-05 | Incomplete `#55`–`#70` GitHub issue lifecycle or accidental edits to frozen historical phases | H | M | 🔴 Open | T38-01–T38-09 (`in-progress` → closed citing commit SHAs), T38-11 (issue closure & `git diff` frozen-history audit vs `6c09798`) | [V-RSK-P38-05](#validation-gate-v-rsk-p38-05) (`V38-11`, `V38-12`) |
 
 ---
 
@@ -1351,3 +1356,83 @@
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
 | All 13 issues (`#38`–`#50`) closed removing `in-progress` and citing resolving commit SHAs; `git diff --name-status 35a7597 -- specs/phases/phase-01 specs/phases/phase-36 phase-file-examples` is empty; Phase 37 `plan.md`/`tasks.md` `<= 1000` lines | `V37-11` and `V37-12` pass | ✅ PASS (2026-12-25) | `V37-11`/`V37-12` (`T37-12` `7d6336d`: `13/13` issues `#38`–`#50` closed, `0` open, `0` `in-progress`; re-run in `T37-13`: `plan.md` `200L`, `tasks.md` `614L`, empty frozen diff vs `35a7597`). |
+
+---
+
+### RSK-P38-01: DRY pointer omission breaking rule/delegation visibility (`modes/sdd-assistant.yaml`)
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Consolidating 5 repeated delegation blocks and 4 repeated rule-loading blocks in `modes/sdd-assistant.yaml` into single canonical definitions inside `roleDefinition` (`DEC-P38-01`) risks losing operational visibility at workflow decision points or omitting the actionable install message, built-in `explore`/`general` note, or `C-20` override statement if any replaced site drops its pointer.
+- **Mitigation:** `T38-04` retains exact canonical text once in `roleDefinition` (`SUBAGENT DELEGATION — MANDATORY (C-20)` and `NORMATIVE RULES — MANDATORY LOADING (C-00)`), replaces every removed copy with an explicit pointer, and validates counts via grep assertions plus `./scripts/ci-validate-personas.sh`; `T38-11` performs the final DRYness and CI audit.
+- **Residual risk:** Pending `T38-04` implementation and `T38-11` verification.
+- **Introduced:** Phase 38
+
+#### Validation Gate V-RSK-P38-01
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `modes/sdd-assistant.yaml` contains exactly 1 copy of `ad-hoc/non-persona exploration` and `overrides the generic`, retains `https://github.com/jflopez08/sdd-assistant-agent`, links pointers at all replaced sites, and passes `ci-validate-personas.sh` | `V38-04` and `V38-11` pass | ⬜ PENDING | Pending Phase 38 task execution. |
+
+---
+
+### RSK-P38-02: `modes/sdd-assistant.yaml` bloat or gate regression during Stage 3–4 / Release Pipeline reordering
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Reordering Task Execution Stages 3–4 (`commit_message` lint before Gate 1, Gate 1 → Gate 5 → conditional Gate 2 on `--no-pr`, gate re-open rule) and restructuring Workflow 4 into a repo-agnostic Two-Phase Release Pipeline alongside Shared Stage 0 (`DEC-P38-03`) risks bloating `modes/sdd-assistant.yaml`, breaking YAML validity, or accidentally omitting confirmation gates (`C-15`, `C-16`, `C-18`, `C-19`).
+- **Mitigation:** `T38-05` and `T38-06` execute sequentially on `modes/sdd-assistant.yaml` using compact Shared Stage 0 + 1-line landing pointers, align Examples 3 and 4 with the updated stage orders, and run `./scripts/ci-validate-personas.sh` after each task; `T38-11` re-runs the full CI suite.
+- **Residual risk:** Pending `T38-05`, `T38-06`, and `T38-11` verification.
+- **Introduced:** Phase 38
+
+#### Validation Gate V-RSK-P38-02
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| Workflow 3 & Example 3 preserve `commit_message` pre-Gate-1 lint, Gate 1 → Gate 5 → conditional Gate 2 (`--no-pr`), and gate re-open rule; Shared Stage 0, `chore/phase-<NN>-closeout`, and Two-Phase Release Pipeline (`release/v<X.Y.Z>`, Gate 4 + Gate 5) are present and pass `ci-validate-personas.sh` | `V38-05`, `V38-06`, and `V38-11` pass | ⬜ PENDING | Pending Phase 38 task execution. |
+
+---
+
+### RSK-P38-03: False positives in `scripts/ci-lint.sh` Pass 5 portability scan
+
+- **Severity:** M | **Probability:** H | **Status:** 🔴 Open
+- **Description:** Adding an automated Pass 5 portability scan across `modes/sdd-assistant.yaml`, `rules/sdd-rules.md`, `agent_personas/*.md`, and `skills/*/SKILL.md` (`DEC-P38-05`) risks flagging legitimate illustrative examples (such as `DEC-001` in `skills/sdd-governance/SKILL.md`) or optional runtime auto-detection logic (such as detecting `scripts/release.sh` if present in `release-prepare`/`release-publish`) as repo-only leaks.
+- **Mitigation:** `T38-09` scopes Pass 5 regexes strictly to prohibited repo-only leaks (`specs/root-files-conventions.md`, `phase-file-examples/`, `DEC-P[0-9]+`, `specs/constitution\.md.*§[0-9]`, bare `§2\.6`/`§7\.[56]`, and checks `DEC-0[0-9]+` carefully so illustrative templates do not false-positive), verifying `./scripts/ci-lint.sh` passes cleanly across all 4 asset classes; `T38-11` re-runs the full CI suite.
+- **Residual risk:** Pending `T38-09` implementation and `T38-11` verification.
+- **Introduced:** Phase 38
+
+#### Validation Gate V-RSK-P38-03
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `bash -n scripts/ci-lint.sh` and `./scripts/ci-lint.sh` Passes 1–5 exit `0` with zero false positives on illustrative `sdd-governance` examples or optional `release-prepare`/`release-publish` script detection | `V38-09` and `V38-11` pass | ⬜ PENDING | Pending Phase 38 task execution. |
+
+---
+
+### RSK-P38-04: Missed multi-file references for `#57`, `#59`, `#63`, `#64`
+
+- **Severity:** M | **Probability:** H | **Status:** 🔴 Open
+- **Description:** Four issues span multiple layers across rules, mode, agent personas, and skills: stale `"3-step"` phase-resolution counts (`#57`), `post-merge` closeout branching (`#59`), hardcoded `"Phase 32+"` line-count wording (`#63`), and the non-existent `create_pull_request` tool (`#64`). Missing any occurrence leaves inconsistent instructions after Phase 38 closes.
+- **Mitigation:** `T38-03`, `T38-04`, `T38-06`, `T38-07`, and `T38-08` execute targeted exclusion greps across every edited layer before closing each multi-task issue; `T38-11` runs a final repository-wide CI and grep audit.
+- **Residual risk:** Pending `T38-03`, `T38-04`, `T38-06`, `T38-07`, `T38-08`, and `T38-11` verification.
+- **Introduced:** Phase 38
+
+#### Validation Gate V-RSK-P38-04
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| Zero `create_pull_request`, `3-step`, `Phase 32+`, `phase-file-examples`, `specs/root-files-conventions`, `DEC-P[0-9]`, or `specs/constitution\.md.*§` leaks remain across `rules/sdd-rules.md`, `modes/sdd-assistant.yaml`, `agent_personas/*.md`, and `skills/*/SKILL.md`; `chore/phase-<NN>-closeout` aligned across mode, `sdd-rotate-phase`, and `sdd-snapshot-agent` | `V38-03`, `V38-04`, `V38-06`, `V38-07`, `V38-08`, and `V38-11` pass | ⬜ PENDING | Pending Phase 38 task execution. |
+
+---
+
+### RSK-P38-05: Incomplete `#55`–`#70` GitHub issue lifecycle or accidental edits to frozen historical phases
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Remediating 16 GitHub issues (`#55`–`#70`, with 9 spanning multiple tasks: `#55`, `#57`, `#58`, `#59`, `#60`, `#61`, `#63`, `#64`, `#67`) risks leaving issues open, omitting `in-progress` label cleanup or resolving commit SHAs, or accidentally modifying frozen historical snapshots (`specs/phases/phase-01/`–`phase-37/`) in violation of `specs/constitution.md` §2.6.
+- **Mitigation:** `T38-01`–`T38-09` move every issue to `in-progress` + `@me` on its first task and close it only once its final task lands with resolving commit SHA(s) cited; `T38-11` executes an explicit `gh issue list` audit for `#55`–`#70` and `in-progress`, plus `git diff --name-status 6c09798 -- specs/phases/phase-01 specs/phases/phase-37`.
+- **Residual risk:** Pending `T38-01`–`T38-11` execution and `T38-12` closeout verification.
+- **Introduced:** Phase 38
+
+#### Validation Gate V-RSK-P38-05
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| All 16 issues (`#55`–`#70`) closed removing `in-progress` and citing resolving commit SHAs; `git diff --name-status 6c09798 -- specs/phases/phase-01 specs/phases/phase-37` is empty; Phase 38 `plan.md`/`tasks.md` `<= 1000` lines | `V38-11` and `V38-12` pass | ⬜ PENDING | Pending Phase 38 task execution. |

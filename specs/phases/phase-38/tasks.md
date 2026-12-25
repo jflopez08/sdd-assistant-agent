@@ -51,7 +51,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---------|-------|------------|--------|--------------|------|
-| T38-01 | Record `DEC-P38-01`–`DEC-P38-06` (incl. `#55` residual ADR), `RSK-P38-01`–`RSK-P38-05`, `SPEC-210`–`SPEC-216`, verify `specs/plan.md`, `in-progress` label & `#55`–`#70` baseline | A | `#55`* | — | [ ] |
+| T38-01 | Record `DEC-P38-01`–`DEC-P38-06` (incl. `#55` residual ADR), `RSK-P38-01`–`RSK-P38-05`, `SPEC-210`–`SPEC-216`, verify `specs/plan.md`, `in-progress` label & `#55`–`#70` baseline | A | `#55`* | — | [x] |
 | T38-02 | Amend `specs/constitution.md` (v1.22 → v1.23) and update `specs/requirements.md` (portability invariant, 4-state `D-25`, closeout branch, universal line cap) | A | — | T38-01 | [ ] |
 | T38-03 | Update `rules/sdd-rules.md` (`95` rules preserved): `C-14`, `S-25`/`D-23`, `D-24` (Option 1), `D-25` Step 4 (4-state) + Portability Correction #2 | B | `#58`*, `#59`*, `#60`*, `#61`*, `#63`*, `#64`* | T38-02 | [ ] |
 | T38-04 | Consolidate `modes/sdd-assistant.yaml` DRYly: `SUBAGENT DELEGATION`, `NORMATIVE RULES`, count-free `D-25`, `C-14` summary, `D-25 Step 4` pointer, inline-tagged 23-skill `AVAILABLE SKILLS` + Portability Correction #1 | C | `#55`, `#56`, `#57`*, `#58`, `#64`*, `#65`, `#66`, `#70` | T38-03 | [ ] |
@@ -87,7 +87,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 
 ### T38-01 — Record Phase 38 Decisions, Risks, Spec Index & Issue Baseline
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Lock Phase 38 decisions (including the `#55` residual platform-prompt ADR), risks, and capability specs in governance registers, verify `specs/plan.md`, and confirm GitHub `in-progress` label and `#55`–`#70` baseline.
 
@@ -122,6 +122,8 @@ gh label list | grep -q "in-progress"
 Expected: `6`, `5`, `7`, exit `0` on `plan.md` and `in-progress` label checks (zero historical deletions).
 
 **Gate:** `V38-01` (`EC-38-A1`)
+
+**Task record:** Completed 2026-12-25 (`DEC-P38-01`–`DEC-P38-06` = `6`, `RSK-P38-01`–`RSK-P38-05` = `5`, `SPEC-210`–`SPEC-216` = `7`, `specs/spec-index.md` `v6.4`, `specs/risk-register.md` `v2.5`; `specs/plan.md` verified Phase 38 `🔵 In Progress`; `#55` moved to `in-progress` + assigned `@me`; `#55`–`#70` open baseline verified).
 
 ---
 
