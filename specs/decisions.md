@@ -5221,7 +5221,7 @@ Implement surgical uninstall support with full Bash/PowerShell parity:
 - [x] Decision recorded in specs/decisions.md (T37-01)
 - [x] `specs/constitution.md` §1.4 and `specs/requirements.md` updated with surgical uninstall contract (T37-02)
 - [x] `install.sh` implements `-u` / `--uninstall` with workspace, dry-run, `--clean`, offline/piped, and idempotent support (T37-08)
-- [ ] `install.ps1` implements `-Uninstall` (`-u` alias) with full parity (T37-09)
+- [x] `install.ps1` implements `-Uninstall` (`-u` alias) with full parity (T37-09)
 - [ ] `scripts/tests/test_install_uninstall.sh` passes and is wired into `scripts/ci-test.sh` (T37-10)
 - [ ] `AGENTS.md`, `README.md`, and `docs/INSTALL.md` document uninstall usage (T37-11)
 - [ ] Full CI suite passes including uninstall integration tests (T37-12)
