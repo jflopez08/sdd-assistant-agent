@@ -332,6 +332,14 @@ mandatory per-workflow subagent delegation (`allowedSubagents:` + `C-20`), keepi
 confirmation gates and mutating commit/push/PR/merge actions in the parent thread.
 
 ```mermaid
+---
+config:
+  themeVariables:
+    fontFamily: "Arial, sans-serif"
+  flowchart:
+    htmlLabels: false
+    padding: 20
+---
 flowchart TD
     Start(["User: 'run task T34-09'"]):::trigger --> S0
 
@@ -347,13 +355,13 @@ flowchart TD
 
     S2 -- "dated JSON evidence" --> S3
 
-    S3{{"Stage 3 · ⏸ Gate 1 Confirmation (Parent)<br/>Mark [x] in tasks.md · Review diff &amp; commit msg"}}:::gate --> S4
+    S3{{"Stage 3 · ⏸ Gate 1 Confirmation (Parent)<br/>Mark [x] in tasks.md · Review diff + commit msg"}}:::gate --> S4
 
     S4["Stage 4 · Commit + PR<br/>git/gh-workflows-runner → parent git-workflows"]:::parent -. "optional" .-> S5A
 
     S5A["Stage 5a · Review (Subagent)<br/>task-reviewer → task-review (read-only)"]:::subagent --> S5B
     S5B{{"⏸ Gate 3 Confirmation (C-17)"}}:::gate --> S5C
-    S5C["Stage 5b · Merge (Parent)<br/>task-merge → &lt;base-branch&gt;"]:::parent
+    S5C["Stage 5b · Merge (Parent)<br/>task-merge → base-branch"]:::parent
 
     classDef trigger fill:#f1f5f9,stroke:#475569,color:#0f172a
     classDef parent fill:#e8f1fb,stroke:#2563eb,color:#0f172a
@@ -368,23 +376,31 @@ flowchart TD
 ### Release Pipeline (orchestrated by `sdd-assistant` mode)
 
 ```mermaid
+---
+config:
+  themeVariables:
+    fontFamily: "Arial, sans-serif"
+  flowchart:
+    htmlLabels: false
+    padding: 20
+---
 flowchart TD
     Start(["User: 'do the full release'"]):::trigger --> S1
 
     subgraph S1["Stage 1 · release-prepare + Parallel Preflight Audit (Subagents)"]
         direction LR
         P1["release-preflight-checker<br/>clean-tree, tag-check, D-22 tests"]:::subagent
-        P2["release-changelog-validator<br/>RELEASE_NOTES &amp; CHANGELOG format"]:::subagent
-        P3["gh-workflows-runner<br/>open PRs, CI &amp; release readiness"]:::subagent
+        P2["release-changelog-validator<br/>RELEASE_NOTES + CHANGELOG format"]:::subagent
+        P3["gh-workflows-runner<br/>open PRs, CI + release readiness"]:::subagent
     end
 
     S1 -- "all checks pass" --> S2
 
-    S2{{"Stage 2 · ⏸ Gate 4 Review Pause (Parent)<br/>Approve preflight summary, version &amp; notes"}}:::gate --> S3
+    S2{{"Stage 2 · ⏸ Gate 4 Review Pause (Parent)<br/>Approve preflight summary, version + notes"}}:::gate --> S3
 
-    S3["Stage 3 · Publish (Parent)<br/>release-publish: tag, push, GitHub release &amp; CHANGELOG"]:::parent --> S4
+    S3["Stage 3 · Publish (Parent)<br/>release-publish: tag, push, GitHub release + CHANGELOG"]:::parent --> S4
 
-    S4["Post-publish QA (Subagent)<br/>release-qa-reviewer: verify tag, release, CHANGELOG &amp; installers"]:::subagent
+    S4["Post-publish QA (Subagent)<br/>release-qa-reviewer: verify tag, release, CHANGELOG + installers"]:::subagent
 
     classDef trigger fill:#f1f5f9,stroke:#475569,color:#0f172a
     classDef parent fill:#e8f1fb,stroke:#2563eb,color:#0f172a
@@ -400,14 +416,22 @@ on `<base-branch>` after the phase PR lands). Phase resolution includes Step 1.5
 inference (`^(feature/)?phase[-/]?0*([0-9]+)`).
 
 ```mermaid
+---
+config:
+  themeVariables:
+    fontFamily: "Arial, sans-serif"
+  flowchart:
+    htmlLabels: false
+    padding: 20
+---
 flowchart TD
     Start(["User: /sdd-rotate-phase"]):::trigger --> R1
 
-    R1["Resolve &amp; Audit<br/>--phase → branch regex → sdd-status (≤ 1,000 lines)"]:::subagent -- "gates pass" --> R2
+    R1["Resolve and Audit<br/>--phase → branch regex → sdd-status (≤ 1,000 lines)"]:::subagent -- "gates pass" --> R2
 
-    R2["Stage 1 · Freeze in Place<br/>Flip Status: 🔵 Active → 🔒 Frozen<br/>Write 7-section phase-&lt;NN&gt;/notes.md"]:::subagent -- "phase-branch: merge PR first" --> R3
+    R2["Stage 1 · Freeze in Place<br/>Flip Status: 🔵 Active → 🔒 Frozen<br/>Write 7-section phase-NN/notes.md"]:::subagent -- "phase-branch: merge PR first" --> R3
 
-    R3["Stage 2 · Post-Merge Living Docs<br/>Update specs/plan.md, README.md &amp; CHANGELOG.md<br/>Optionally scaffold phase-&lt;NN+1&gt;/"]:::parent --> R4
+    R3["Stage 2 · Post-Merge Living Docs<br/>Update specs/plan.md, README.md + CHANGELOG.md<br/>Optionally scaffold next phase"]:::parent --> R4
 
     R4["Commit Rotation (Parent)<br/>Conventional commit → push / open PR"]:::parent
 
@@ -419,6 +443,14 @@ flowchart TD
 ### QA Check Pipeline (Language Skills: `qa-bash`, `qa-go`, `qa-powershell`, `qa-python`, `qa-rust`)
 
 ```mermaid
+---
+config:
+  themeVariables:
+    fontFamily: "Arial, sans-serif"
+  flowchart:
+    htmlLabels: false
+    padding: 20
+---
 flowchart TD
     Start(["User: 'run all Go checks'"]):::trigger --> QA
 
