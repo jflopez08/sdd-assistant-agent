@@ -62,7 +62,7 @@ task's Validation block pass (Rule C-12).
 | T36-04 | Rename `skills/github-cli/` → `skills/gh-cli-workflows/` and rewrite `SKILL.md` & `README.md` following `git-workflows` format | B | T36-01 | [x] |
 | T36-05 | Enhance `skills/gh-cli-workflows/` with `references/` TOCs, `templates/`, `scripts/` (+ tests), `evals/`, and `eval-viewer/` mirroring `git-workflows` | B | T36-04 | [ ] |
 | T36-06 | Migrate `agent_personas/gh-workflows-runner.md` and all active `skills/` from `github-cli` to `gh-cli-workflows` | B | T36-04 | [ ] |
-| T36-07 | Rename `modes/sdd-workflower.yaml` → `modes/sdd-assistant.yaml` (`slug: sdd-assistant`, workspace-first rule resolution) and rebrand `rules/sdd-rules.md` | C | T36-04 | [ ] |
+| T36-07 | Rename `modes/sdd-workflower.yaml` → `modes/sdd-assistant.yaml` (`slug: sdd-assistant`, workspace-first rule resolution) and rebrand `rules/sdd-rules.md` | C | T36-04 | [x] |
 | T36-08 | Rebrand `scripts/`, `.github/workflows/`, `templates/modes/`, and remaining active `skills/` to `sdd-assistant` + fix `release.sh` `run_sync --dry-run` | C | T36-06, T36-07 | [ ] |
 | T36-09 | Implement `--workspace`/`-w` installation, `sdd-assistant-agent` defaults, and `--clean` v1.30.0 migration in `install.sh` | D | T36-07 | [ ] |
 | T36-10 | Implement `-Workspace` installation, `sdd-assistant-agent` defaults, and `-Clean` v1.30.0 migration in `install.ps1` | D | T36-07 | [ ] |
@@ -320,7 +320,7 @@ Expected: exit 0 on all checks (zero `github-cli` hits in `agent_personas/` or `
 
 ### T36-07 — Rename `modes/sdd-workflower.yaml` → `modes/sdd-assistant.yaml` & Rebrand `rules/sdd-rules.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Rename the custom Bob mode to `modes/sdd-assistant.yaml` (`slug: sdd-assistant`), enable workspace-first / global-fallback rule & agent resolution, update `github-cli` → `gh-cli-workflows`, and rebrand `rules/sdd-rules.md`.
 
@@ -352,6 +352,8 @@ grep -cE '^- \([CSTD]-[0-9]{2}\) ' rules/sdd-rules.md
 Expected: exit 0 on all checks; final count `95`.
 
 **Gate:** `V36-07` (`EC-36-C1`)
+
+**Task record:** 2026-12-24 — Renamed `modes/sdd-workflower.yaml` → `modes/sdd-assistant.yaml` (`slug: sdd-assistant`, `name: 🌱 SDD Assistant`, `gh-cli-workflows`, workspace-first `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback, `17/17` `allowedSubagents:`) and rebranded `rules/sdd-rules.md` header/intro only. Verified PyYAML parse OK, zero legacy strings, and `95` prefix-formatted rule bullets.
 
 ---
 

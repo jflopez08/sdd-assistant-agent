@@ -1,9 +1,9 @@
-# sdd-workflower — Consolidated Rules
+# sdd-assistant — Consolidated Rules
 
-This is the single canonical rules file loaded by the Bob `sdd-workflower` mode into its system
+This is the single canonical rules file loaded by the Bob `sdd-assistant` mode into its system
 context. It consolidates the former `01-critical.md`–`04-documentation.md` files (Phase 33,
 `DEC-P33-04`, `v1.27.0`) and the non-critical orchestrator rules previously embedded in
-`modes/sdd-workflower.yaml` (Phase 34, `DEC-P34-06`, `v1.28.0`) into four ordered sections
+`modes/sdd-assistant.yaml` (Phase 34, `DEC-P34-06`, `v1.28.0`) into four ordered sections
 totalling **95 rules** (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`) without
 renumbering any existing rule ID. Every rule bullet uses the canonical leading prefix format
 `- (<PREFIX>-<NN>) <Rule-definition>`.
