@@ -59,7 +59,7 @@ task's Validation block pass (Rule C-12).
 | T35-03 | Create `skills/task-review/` (5-dimension PR/diff review & phase-PR gate) and update `agent_personas/task-reviewer.md` | B | T35-01 | [x] |
 | T35-05 | Create `skills/qa-bash/` (`shellcheck`, `shfmt`, `bash -n`, `bats`) following `qa-*` pattern | C | T35-01 | [x] |
 | T35-06 | Create `skills/qa-powershell/` (`PSScriptAnalyzer`, AST parser, `Pester` v5, `pwsh`/PS 5.1+) following `qa-*` pattern | C | T35-01 | [x] |
-| T35-09 | Update `scripts/release.sh` (`GH_HOST=github.com`, `--dry-run`) and `install.sh`/`install.ps1` (`github.com` + `jflopez08/sdd-workflower-agent`) | D | T35-01 | [ ] |
+| T35-09 | Update `scripts/release.sh` (`GH_HOST=github.com`, `--dry-run`) and `install.sh`/`install.ps1` (`github.com` + `jflopez08/sdd-workflower-agent`) | D | T35-01 | [x] |
 | T35-04 | Refactor `skills/task-merge/` to merge-only execution with lightweight pre-merge guardrails | B | T35-03 | [ ] |
 | T35-07 | Create `agent_personas/qa-runner-bash.md` leveraging `qa-bash` | C | T35-05 | [ ] |
 | T35-08 | Create `agent_personas/qa-runner-powershell.md` leveraging `qa-powershell` | C | T35-06 | [ ] |
@@ -358,7 +358,7 @@ Expected: exit 0.
 
 ### T35-09 — Update `scripts/release.sh`, `install.sh` & `install.ps1` Defaults to `github.com/jflopez08/sdd-workflower-agent`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Close Phase 34 Carryover #1 (`scripts/release.sh` host default & `--dry-run` flag) and align `install.sh` / `install.ps1` defaults to the public GitHub repository `https://github.com/jflopez08/sdd-workflower-agent` while preserving GHE overrides.
 
@@ -392,6 +392,7 @@ grep -q '"github.com"' install.ps1 && grep -q '"jflopez08/sdd-workflower-agent"'
 Expected: exit 0 on all checks; `--dry-run` appears in `--help` output.
 
 **Gate:** `V35-08` (`EC-35-D1`)
+**Task record:** Verified 2026-12-24 — `bash -n` OK, `github.com` & `jflopez08/sdd-workflower-agent` defaults set, zero `jfls/`/`github.ibm.com`, `release.sh --help` exit 0 (`V35-08` PASS).
 
 ---
 

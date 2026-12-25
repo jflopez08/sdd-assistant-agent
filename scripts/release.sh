@@ -12,11 +12,17 @@
 #   7. GitHub release       — gh release create with RELEASE_NOTES.md
 #
 # Usage:
-#   ./scripts/release.sh <version>
+#   ./scripts/release.sh [--dry-run] <version>
+#   ./scripts/release.sh -h | --help
+#
+# Flags:
+#   --dry-run         Skip commit, tag, push, and release creation steps
+#   -h, --help        Print this usage text and exit
 #
 # Examples:
 #   ./scripts/release.sh 1.3.0
-#   DRY_RUN=true ./scripts/release.sh 1.3.0   # skip commit/tag/push/release
+#   ./scripts/release.sh --dry-run 1.3.0     # skip commit/tag/push/release
+#   DRY_RUN=true ./scripts/release.sh 1.3.0  # skip commit/tag/push/release
 #
 # Environment variables:
 #   DRY_RUN=true      Skip commit, tag, push, and release creation steps
@@ -37,20 +43,68 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 # ─── Arguments ───────────────────────────────────────────────────────────────
-VERSION="${1:-}"
+print_usage() {
+    cat <<EOF
+Usage: $0 [--dry-run] <version>
+       $0 -h | --help
+
+Flags:
+  --dry-run   Skip commit, tag, push, and release creation steps
+  -h, --help  Print this usage text and exit
+
+Examples:
+  $0 1.3.0
+  $0 --dry-run 1.3.0
+  $0 1.3.0 --dry-run
+  DRY_RUN=true $0 1.3.0
+
+Environment variables:
+  DRY_RUN=true  Skip commit, tag, push, and release creation steps
+  GH_HOST       GitHub host (default: github.com)
+  GITHUB_TOKEN  Personal access token for gh CLI authentication (optional)
+EOF
+}
+
+DRY_RUN="${DRY_RUN:-false}"
+GH_HOST="${GH_HOST:-github.com}"
+VERSION=""
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --dry-run)
+            DRY_RUN=true
+            shift
+            ;;
+        -h|--help)
+            print_usage
+            exit 0
+            ;;
+        -*)
+            echo -e "${RED}[ERROR]${NC}   Unknown flag: $1" >&2
+            print_usage >&2
+            exit 1
+            ;;
+        *)
+            if [ -n "${VERSION}" ]; then
+                echo -e "${RED}[ERROR]${NC}   Unexpected extra argument: $1" >&2
+                print_usage >&2
+                exit 1
+            fi
+            VERSION="$1"
+            shift
+            ;;
+    esac
+done
+
 if [ -z "${VERSION}" ]; then
     echo -e "${RED}[ERROR]${NC}   Version argument is required." >&2
-    echo "Usage: $0 <version>"
-    echo "Example: $0 1.3.0"
+    print_usage >&2
     exit 1
 fi
 
 # Strip leading 'v' if provided; tag will always be created as "v$VERSION"
 VERSION="${VERSION#v}"
 TAG="v${VERSION}"
-
-DRY_RUN="${DRY_RUN:-false}"
-GH_HOST="${GH_HOST:-github.ibm.com}"
 
 # ─── Helpers ─────────────────────────────────────────────────────────────────
 log_info()    { echo -e "${BLUE}[INFO]${NC}    $*"; }

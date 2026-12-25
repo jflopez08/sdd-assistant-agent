@@ -11,13 +11,13 @@
 #   -Help            Print usage text and exit.
 #
 # Environment variables (set before running):
-#   GH_TOKEN     — personal access token for SAML-protected GHE (required when using -Version)
+#   GH_TOKEN     — personal access token (optional for public GitHub; required for private repos/GHE or to avoid rate limits)
 #   SKILLS_DIR   — override skills install directory (default: $HOME\.bob\skills)
 #   AGENTS_DIR   — override agents install directory (default: $HOME\.bob\agents)
 #   RULES_DIR    — override rules install directory (default: $HOME\.bob\rules-sdd-workflower)
 #   MODES_DIR    — override custom modes directory (default: $HOME\.bob\settings)
-#   GH_HOST      — GitHub host (default: github.ibm.com)
-#   REPO         — repository path (default: jfls/sdd-workflower-agent)
+#   GH_HOST      — GitHub host (default: github.com; override for GHE)
+#   REPO         — repository path (default: jflopez08/sdd-workflower-agent)
 #
 # Offline / local-clone usage:
 #   Run without -Version to install directly from the local working tree.
@@ -40,8 +40,8 @@ $ErrorActionPreference = "Stop"
 # ---------------------------------------------------------------------------
 # Configuration (overridable via environment variables)
 # ---------------------------------------------------------------------------
-$GheHost   = if ($env:GH_HOST)    { $env:GH_HOST }    else { "github.ibm.com" }
-$Repo      = if ($env:REPO)       { $env:REPO }       else { "jfls/sdd-workflower-agent" }
+$GheHost   = if ($env:GH_HOST)    { $env:GH_HOST }    else { "github.com" }
+$Repo      = if ($env:REPO)       { $env:REPO }       else { "jflopez08/sdd-workflower-agent" }
 $SkillsDir = if ($env:SKILLS_DIR) { $env:SKILLS_DIR } else { Join-Path $HOME ".bob\skills" }
 $AgentsDir = if ($env:AGENTS_DIR) { $env:AGENTS_DIR } else { Join-Path $HOME ".bob\agents" }
 $RulesDir  = if ($env:RULES_DIR)  { $env:RULES_DIR }  else { Join-Path $HOME ".bob\rules-sdd-workflower" }
@@ -98,13 +98,13 @@ Flags:
   -Help            Print this help text and exit.
 
 Environment variables:
-  GH_TOKEN     Personal access token for github.ibm.com (required with -Version)
+  GH_TOKEN     Personal access token (optional for public GitHub; required for private repos/GHE or avoiding rate limits)
   SKILLS_DIR   Skills install directory      (default: `$HOME\.bob\skills)
   AGENTS_DIR   Agents install directory      (default: `$HOME\.bob\agents)
   RULES_DIR    Rules install directory       (default: `$HOME\.bob\rules-sdd-workflower)
   MODES_DIR    Custom modes directory        (default: `$HOME\.bob\settings)
-  GH_HOST      GitHub host                  (default: github.ibm.com)
-  REPO         Repository path              (default: jfls/sdd-workflower-agent)
+  GH_HOST      GitHub host                  (default: github.com; override for GHE)
+  REPO         Repository path              (default: jflopez08/sdd-workflower-agent)
   NO_COLOR     Set to any value to disable colored output
 
 Offline / local-clone usage:
@@ -115,7 +115,7 @@ Offline / local-clone usage:
 }
 
 # ---------------------------------------------------------------------------
-# Discover skill directories dynamically (any skills\ subdirectory containing SKILL.md; active tree: 20 skills)
+# Discover skill directories dynamically (any skills\ subdirectory containing SKILL.md; active tree: 23 skills)
 # ---------------------------------------------------------------------------
 function Get-SkillDirs {
     param([string]$SkillsRoot)
