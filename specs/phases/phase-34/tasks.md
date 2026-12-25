@@ -58,7 +58,7 @@ task's Validation block pass (Rule C-12).
 | T34-02 | Amend `specs/constitution.md` (§2.5 prefix rule format & ID ranges; §7.6 updated 15-persona roster & `allowedSubagents`) | A | T34-01 | [x] |
 | T34-03 | Narrow `sdd-phase-planner.md`, merge `sdd-status-analyzer` into `sdd-spec-validator.md` (+ Step 1.5), and remove `sdd-status-analyzer.md` | B | T34-01 | [x] |
 | T34-04 | Consolidate 3 `release-preflight-*.md` personas into `release-preflight-checker.md` and remove legacy files | B | T34-01 | [x] |
-| T34-05 | Create `agent_personas/task-reviewer.md` (read-only 5-dimension PR/diff reviewer) | C | T34-01 | [ ] |
+| T34-05 | Create `agent_personas/task-reviewer.md` (read-only 5-dimension PR/diff reviewer) | C | T34-01 | [x] |
 | T34-06 | Create `agent_personas/task-verifier.md` (language-agnostic task verification runner) | C | T34-01 | [ ] |
 | T34-07 | Create `agent_personas/task-implementer.md` (full single-task implementation persona with scoped `groups:`) | C | T34-01 | [ ] |
 | T34-08 | Consolidate non-critical mode rules into `rules/sdd-rules.md` (`C-20`, `D-24`–`D-26`), reformat all rules to `- (Letter-##) <Rule-definition>`, and update `rules/AGENTS.md` | D | T34-01 | [ ] |
@@ -236,7 +236,7 @@ Expected: all checks pass, exit 0.
 
 ### T34-05 — Create `agent_personas/task-reviewer.md` (Read-Only 5-Dimension PR/Diff Reviewer)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Add an independent, strictly read-only code review persona aligned with `task-merge` to review task or phase diffs without author bias.
 
@@ -262,6 +262,7 @@ test -f agent_personas/task-reviewer.md && grep -q 'use_skill("task-merge")' age
 Expected: exit 0.
 
 **Gate:** `V34-05` (`EC-34-C1`)
+**Task record:** Verified 2026-12-24 — `agent_personas/task-reviewer.md` created (`read`, `execute`, `skill`; `use_skill("task-merge")`; 5-dimension read-only reviewer); `ci-validate-personas.sh` 15/15 PASS (`V34-05` part 1/2).
 
 ---
 
