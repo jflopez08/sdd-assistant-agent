@@ -1,0 +1,106 @@
+[
+  {
+    "query": "Review the PR for task T35-03 without merging",
+    "trigger": true
+  },
+  {
+    "query": "task-review — audit the diff on the current feature branch",
+    "trigger": true
+  },
+  {
+    "query": "review this PR and leave findings but don't merge yet",
+    "trigger": true
+  },
+  {
+    "query": "Do a read-only code review of PR #42",
+    "trigger": true
+  },
+  {
+    "query": "Review phase/35-task-review-qa-shell-ci against develop before merging",
+    "trigger": true
+  },
+  {
+    "query": "Check whether feature/phase-35 passes all phase-PR completion gates",
+    "trigger": true
+  },
+  {
+    "query": "Audit the diff for T34-05 across all five review dimensions",
+    "trigger": true
+  },
+  {
+    "query": "Run a read-only PR review before I run task-merge",
+    "trigger": true
+  },
+  {
+    "query": "task-review T35-04",
+    "trigger": true
+  },
+  {
+    "query": "Inspect the pull request diff for security and spec adherence",
+    "trigger": true
+  },
+  {
+    "query": "Check if any frozen phase files were accidentally modified in this PR",
+    "trigger": true
+  },
+  {
+    "query": "Give me an APPROVED / NEEDS CHANGES / BLOCKED verdict for my branch",
+    "trigger": true
+  },
+  {
+    "query": "review feature/t28-10 without touching git state",
+    "trigger": true
+  },
+  {
+    "query": "Verify phase-35 tasks.md and validation.md gates on this phase branch PR",
+    "trigger": true
+  },
+  {
+    "query": "Run task-review with --base develop --pr 19",
+    "trigger": true
+  },
+  {
+    "query": "Merge the PR for task T3A-01",
+    "trigger": false
+  },
+  {
+    "query": "task-merge — the PR is ready, ship it",
+    "trigger": false
+  },
+  {
+    "query": "Approve and merge phase/35-task-review-qa-shell-ci with --strategy squash",
+    "trigger": false
+  },
+  {
+    "query": "Rebase and merge feature/t9c-05 into main",
+    "trigger": false
+  },
+  {
+    "query": "Implement T35-03",
+    "trigger": false
+  },
+  {
+    "query": "commit and push the task changes",
+    "trigger": false
+  },
+  {
+    "query": "Open a PR for feature/t9c-05",
+    "trigger": false
+  },
+  {
+    "query": "Prepare release v1.29.0",
+    "trigger": false
+  },
+  {
+    "query": "run the unit tests for T5B-02",
+    "trigger": false
+  },
+  {
+    "query": "run shellcheck on scripts/",
+    "trigger": false
+  },
+  {
+    "query": "rotate to the next phase",
+    "trigger": false
+  }
+]
