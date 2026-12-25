@@ -4550,3 +4550,244 @@ Establish `rules/sdd-rules.md` as the single comprehensive rules store with cano
 - [x] `rules/sdd-rules.md` contains all 95 rules (`C-20`, `D-24`–`D-26` appended, 100% `- (Letter-##) ` prefix format, 0 trailing suffixes) and `rules/AGENTS.md` updated (T34-08)
 - [x] `modes/sdd-workflower.yaml` trimmed to critical inline rules pointing to `~/.bob/rules-sdd-workflower/sdd-rules.md` (T34-09)
 - [x] `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, and `specs/spec-index.md` synchronized with updated rule counts and ranges (T34-10)
+
+---
+
+## DEC-P35-01: Split `task-merge` into Read-Only `task-review` and Merge-Only `task-merge` with Pre-Merge Guardrails
+
+- **Date:** 2026-12-24 (Phase 35)
+- **Status:** Accepted
+- **Scope:** PR Review & Merge Skills (`skills/task-review/`, `skills/task-merge/`), `agent_personas/task-reviewer.md`, `modes/sdd-workflower.yaml`
+- **Related Docs:** [`phases/phase-35/plan.md`](phases/phase-35/plan.md), [`phases/phase-35/tasks.md`](phases/phase-35/tasks.md) T35-01, T35-03, T35-04, T35-10, T35-12, [`DEC-P31-01`](#dec-p31-01-subagent-free-skill-architecture), [`DEC-P33-02`](#dec-p33-02-branch-name-phase-inference-step-15--two-stage-sdd-rotate-phase-closeout), [`DEC-P34-04`](#dec-p34-04-introduce-task-reviewer-task-verifier-and-task-implementer-personas-with-least-privilege-groups), [`spec-index.md`](spec-index.md) SPEC-188, SPEC-189, [`risk-register.md`](risk-register.md) RSK-P35-01
+
+### Context
+
+`skills/task-merge/` currently bundles two distinct responsibilities: read-only 5-dimension PR/diff review (including phase-PR completion gate auditing) and mutating git/GitHub merge execution (`rebase`/`merge`, force-with-lease push, `gh pr merge --delete-branch`, local cleanup). As a result, `agent_personas/task-reviewer.md` (which is strictly read-only) must load a skill whose body also describes merge mutations, and orchestrators invoking Stage 5 cannot cleanly separate the read-only review subagent step from the confirmation-gated parent-mode merge step.
+
+### Decision
+
+Split `skills/task-merge/` into two cohesive, subagent-free skills (`DEC-P31-01`) with no new mutating merge persona:
+
+- **Create read-only `skills/task-review/` (1:1 with `task-reviewer`):** Extract the 5-dimension PR/diff review, deterministic base-branch & phase resolution (including Step 1.5 branch-name inference), phase-PR completion gate audit (`tasks.md` all `[x]`, `validation.md` pre-tag `✅ PASS`, zero frozen-phase mutations), and structured verdict (`APPROVED` / `NEEDS CHANGES` / `BLOCKED`) into `skills/task-review/` (migrating `references/review-checklist.md` and `templates/review-report.md`). Re-point `agent_personas/task-reviewer.md` to `use_skill("task-review")`.
+- **Refactor `skills/task-merge/` to merge-only with lightweight pre-merge guardrails:** Keep PR sync, push, `gh pr merge <pr> --<strategy> --delete-branch`, local fast-forward, branch cleanup, and parity verification in `skills/task-merge/` without duplicating the 5-dimension diff review. Include lightweight pre-merge guardrails: confirm review status (if unreviewed, prompt via `ask_followup_question` recommending `task-review` first and halt on any `BLOCKED` verdict) and, on phase-branch PRs (`^(feature/)?phase[-/]?0*([0-9]+)`), verify `tasks.md` checkboxes and `validation.md` pre-tag gates before proceeding (`RSK-P35-01`).
+- **No new mutating merge persona:** Keep `git-workflows-runner` strictly read-only local git inspection. Merge execution remains in parent orchestrator mode behind Confirmation Gates `C-17` and `C-19`.
+
+### Alternatives Considered
+
+- **Keep review and merge combined in `skills/task-merge/`** — Rejected. Forces the read-only `task-reviewer` persona to consume merge-mutation instructions and blurs the boundary between Stage 5 review and confirmation-gated merge.
+- **Add a new mutating `task-merger` / `git-merger` subagent persona** — Rejected. Expands write/remote-mutation privilege into a subagent unnecessarily when `C-17`/`C-19` already require explicit parent-mode user confirmation immediately prior to merging.
+- **Drop all pre-merge checks from `skills/task-merge/`** — Rejected. Standalone invocations of `task-merge` could bypass review or merge an incomplete phase PR (`RSK-P35-01`).
+
+### Consequences
+
+- Clean 1:1 pairing between read-only `agent_personas/task-reviewer.md` and `skills/task-review/`.
+- Both `SKILL.md` files stay smaller, sharper, and well under the 500-line ceiling (`DEC-P31-01` preserved).
+- Lightweight pre-merge guardrails protect standalone `task-merge` calls while keeping remote merges strictly behind parent-mode `C-17`/`C-19` confirmation.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T35-01)
+- [ ] `skills/task-review/` created and `agent_personas/task-reviewer.md` updated to `use_skill("task-review")` (T35-03)
+- [ ] `skills/task-merge/` refactored to merge-only with lightweight pre-merge guardrails; duplicated `review-checklist.md` and `review-report.md` removed (T35-04)
+- [ ] `modes/sdd-workflower.yaml` updated for 23 skills and Stage 5 `task-review` → gate `C-17` → `task-merge` flow (T35-10)
+- [ ] Scoped `AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, and `README.md` synchronized (T35-12)
+
+---
+
+## DEC-P35-02: Add `skills/qa-bash/` and `skills/qa-powershell/` Following `qa-{go,python,rust}` Conventions
+
+- **Date:** 2026-12-24 (Phase 35)
+- **Status:** Accepted
+- **Scope:** QA Skills (`skills/qa-bash/`, `skills/qa-powershell/`)
+- **Related Docs:** [`phases/phase-35/plan.md`](phases/phase-35/plan.md), [`phases/phase-35/tasks.md`](phases/phase-35/tasks.md) T35-01, T35-05, T35-06, T35-10, T35-12, [`DEC-P31-01`](#dec-p31-01-subagent-free-skill-architecture), [`spec-index.md`](spec-index.md) SPEC-190, SPEC-191, [`risk-register.md`](risk-register.md) RSK-P35-02
+
+### Context
+
+The repository already ships language-specific QA skills for Go (`qa-go`), Python (`qa-python`), and Rust (`qa-rust`), but lacks dedicated QA skills for Bash and PowerShell — even though `sdd-workflower-agent` itself ships and tests `install.sh`, `install.ps1`, and `scripts/*.sh`, and target projects frequently maintain shell automation scripts.
+
+### Decision
+
+Add **`skills/qa-bash/`** and **`skills/qa-powershell/`** mirroring the exact directory layout, script contracts, and quality invariants of `qa-{go,python,rust}`:
+
+- **Shared conventions:** Each skill keeps `SKILL.md <= 500` lines, stays strictly subagent-free (`DEC-P31-01`), includes `README.md`, `references/*.md` (each with `## Contents` TOC), `templates/`, `scripts/{run_checks.sh,bootstrap_qa.sh,validate_skill.py}` (`.sh` executable with `#!/usr/bin/env bash` and `set -euo pipefail`), and `evals/{evals.json,train.json}`.
+- **`skills/qa-bash/`:** Covers `bash -n` syntax checks, `shellcheck` static analysis, `shfmt` formatting checks, `bats` (`bats-core`) unit testing, strict mode (`set -euo pipefail`), and quoting/portability patterns. `run_checks.sh` accepts `--project-dir <path>` and `--scope syntax|lint|format|unit|all`, emits `[PASS]`/`[FAIL]` output, handles missing tools cleanly (`RSK-P35-02`), and runs read-only.
+- **`skills/qa-powershell/`:** Covers PowerShell AST syntax checking (`[System.Management.Automation.Language.Parser]::ParseFile`), `PSScriptAnalyzer` linting/formatting rules, `Pester` v5 unit testing & mocking, strict mode (`Set-StrictMode -Version Latest`, `$ErrorActionPreference = 'Stop'`, `#Requires -Version 5.1`), and cross-platform `pwsh` / Windows PowerShell 5.1+ compatibility. `run_checks.sh` accepts `--project-dir <path>` and `--scope syntax|lint|unit|all`, emits `[PASS]`/`[FAIL]` and clean missing-tool errors (`RSK-P35-02`), and runs read-only.
+
+### Alternatives Considered
+
+- **Combine Bash and PowerShell into a single `qa-shell` skill** — Rejected. Breaks 1:1 parity with `qa-{go,python,rust}`, mixes completely different toolchains (`shellcheck`/`bats` vs `PSScriptAnalyzer`/`Pester`), and risks exceeding the 500-line `SKILL.md` cap.
+- **Keep shell QA checks ad hoc inside `qa-generic` or CI scripts** — Rejected. Loses reusable `templates/`, `bootstrap_qa.sh`, reference guides, and consistent trigger routing.
+
+### Consequences
+
+- Skill inventory grows from `20` to `23` (`+task-review`, `+qa-bash`, `+qa-powershell`).
+- Shell projects — including `sdd-workflower-agent` itself — gain standardized, read-only local QA runners and bootstrap guides.
+- Missing optional QA tools degrade cleanly with actionable install hints instead of opaque crashes (`RSK-P35-02`).
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T35-01)
+- [ ] `skills/qa-bash/` created, `SKILL.md <= 500`, `scripts/validate-skill.sh skills/qa-bash` exits 0, and `run_checks.sh --scope syntax` smoke-tested (T35-05)
+- [ ] `skills/qa-powershell/` created, `SKILL.md <= 500`, `scripts/validate-skill.sh skills/qa-powershell` exits 0 (T35-06)
+- [ ] `modes/sdd-workflower.yaml` wires `qa-bash` and `qa-powershell` (T35-10)
+- [ ] Scoped `AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, and `README.md` synchronized (T35-12)
+
+---
+
+## DEC-P35-03: Add `agent_personas/qa-runner-bash.md` and `agent_personas/qa-runner-powershell.md`
+
+- **Date:** 2026-12-24 (Phase 35)
+- **Status:** Accepted
+- **Scope:** Agent Personas (`agent_personas/qa-runner-bash.md`, `agent_personas/qa-runner-powershell.md`)
+- **Related Docs:** [`phases/phase-35/plan.md`](phases/phase-35/plan.md), [`phases/phase-35/tasks.md`](phases/phase-35/tasks.md) T35-01, T35-07, T35-08, T35-10, T35-12, [`constitution.md`](constitution.md) §7.6, [`spec-index.md`](spec-index.md) SPEC-190, SPEC-191, [`risk-register.md`](risk-register.md) RSK-P35-02, RSK-P35-04
+
+### Context
+
+Every language-specific QA skill (`qa-go`, `qa-python`, `qa-rust`) pairs with a headless, strictly read-only runner persona (`qa-runner-{go,python,rust}.md`) that keeps verbose linter/test output out of the orchestrator's context window and returns structured JSON findings. Adding `qa-bash` and `qa-powershell` (`DEC-P35-02`) requires matching runner personas.
+
+### Decision
+
+Add **`agent_personas/qa-runner-bash.md`** and **`agent_personas/qa-runner-powershell.md`** following `qa-runner-{go,python,rust}.md`:
+
+- **Bob schema & least-privilege `groups:`:** Single-line inline `description`, flat multi-line YAML block-list `groups:` granting only `read`, `execute`, and `skill` (never inline `[...]` list syntax, matching `scripts/validate_agent.py` and `RSK-25`), and full compliance with `scripts/ci-validate-personas.sh`.
+- **Strictly read-only behavior:** Never edit files, never install packages or PowerShell modules (`Install-Module`), and never run `git` commands. Invoke `use_skill("qa-bash")` / `use_skill("qa-powershell")` and delegate checks to `scripts/run_checks.sh`.
+- **Structured final `## Output Constraints` JSON schema:**
+  - `qa-runner-bash.md`: `syntax_results`, `shellcheck_findings`, `format_issues`, `test_results`, `recommendations`, `blocking_issues`.
+  - `qa-runner-powershell.md`: `syntax_results`, `analyzer_findings`, `test_results`, `recommendations`, `blocking_issues`.
+
+### Alternatives Considered
+
+- **Run `qa-bash` / `qa-powershell` inline in parent orchestrator mode without personas** — Rejected. Floods orchestrator context with tool output and breaks parity with `qa-runner-{go,python,rust}.md` and mandatory delegation rule `C-20`.
+- **Create a single combined `qa-runner-shell.md`** — Rejected. Breaks 1:1 skill-to-runner parity (`DEC-P35-02`) and forces diverging JSON output schemas into one persona.
+
+### Consequences
+
+- Active persona inventory grows from `15` to `17` (`+qa-runner-bash.md`, `+qa-runner-powershell.md`).
+- Dynamic project discovery (`D-22`) can dispatch Bash and PowerShell QA runners cleanly in **Code and Configuration Review** and **Workflow 3 Stage 2**.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T35-01)
+- [ ] `agent_personas/qa-runner-bash.md` created and passes `scripts/validate_agent.py` (T35-07)
+- [ ] `agent_personas/qa-runner-powershell.md` created and passes `scripts/validate_agent.py` (T35-08)
+- [ ] `modes/sdd-workflower.yaml` declares all 17 personas in `allowedSubagents:` and wires both new runners in `customInstructions` (T35-10)
+- [ ] Scoped `AGENTS.md`, `docs/ARCHITECTURE.md`, and `README.md` synchronized (T35-12)
+
+---
+
+## DEC-P35-04: Align Default Host/Repo to `github.com/jflopez08/sdd-workflower-agent` & Add `scripts/release.sh --dry-run`
+
+- **Date:** 2026-12-24 (Phase 35)
+- **Status:** Accepted
+- **Scope:** Installers (`install.sh`, `install.ps1`), Release Automation (`scripts/release.sh`), Documentation (`docs/INSTALL.md`, `README.md`)
+- **Related Docs:** [`phases/phase-35/plan.md`](phases/phase-35/plan.md), [`phases/phase-35/tasks.md`](phases/phase-35/tasks.md) T35-01, T35-09, T35-12, T35-13, [`spec-index.md`](spec-index.md) SPEC-192, [`risk-register.md`](risk-register.md) RSK-P35-03
+
+### Context
+
+`install.sh`, `install.ps1`, `scripts/release.sh`, and `docs/INSTALL.md` still default to the legacy internal GitHub Enterprise host and repo (`github.ibm.com` / `jfls/sdd-workflower-agent`), while the repository is published publicly on `https://github.com/jflopez08/sdd-workflower-agent`. In addition, Phase 34 Carryover #1 noted that `scripts/release.sh` only supported `DRY_RUN=true` via environment variable rather than a `--dry-run` CLI flag (and lacked `--help`).
+
+### Decision
+
+Align all default remote host/repo references to public GitHub and add CLI flag ergonomics to `scripts/release.sh`:
+
+- **Default host/repo alignment:** Change defaults across `install.sh`, `install.ps1`, `scripts/release.sh`, `docs/INSTALL.md`, and `README.md` to `GH_HOST=github.com` and `REPO=jflopez08/sdd-workflower-agent` (using `https://raw.githubusercontent.com/jflopez08/sdd-workflower-agent/main/install.{sh,ps1}` for quick-start commands).
+- **Optional `GH_TOKEN` & retained overrides:** Document `GH_TOKEN` as optional for public GitHub (required for private repos, GHE, or avoiding API rate limits). Preserve `GH_HOST`, `REPO`, and `GH_TOKEN` environment variable overrides so GHE/private-fork users remain fully supported (`RSK-P35-03`).
+- **`scripts/release.sh` CLI flags:** Add `--dry-run` CLI flag alias (retaining `DRY_RUN=true` backward compatibility) and `-h`/`--help` usage output, parsing flags and positional `<version>` in any order.
+
+### Alternatives Considered
+
+- **Hard-code `github.com` and remove `GH_HOST`/`REPO` overrides** — Rejected. Breaks internal GHE and private-fork users (`RSK-P35-03`).
+- **Keep `DRY_RUN=true` env var only in `scripts/release.sh`** — Rejected. Leaves Phase 34 Carryover #1 open and makes dry-run invocations inconsistent with `install.sh --dry-run` and `bootstrap_qa.sh --dry-run`.
+
+### Consequences
+
+- Out-of-the-box installation and release tooling work directly against public `https://github.com/jflopez08/sdd-workflower-agent`.
+- GHE and fork consumers retain full override compatibility via `GH_HOST`, `REPO`, and `GH_TOKEN`.
+- `./scripts/release.sh --dry-run <version>` and `./scripts/release.sh --help` provide predictable, self-documenting CLI ergonomics.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T35-01)
+- [ ] `scripts/release.sh`, `install.sh`, and `install.ps1` updated with `github.com`, `jflopez08/sdd-workflower-agent`, and `--dry-run`/`--help` flags (T35-09)
+- [ ] `docs/INSTALL.md` and `README.md` updated with public GitHub quick-start and zero `jfls/sdd-workflower-agent` defaults (T35-12)
+- [ ] `bash install.sh --dry-run` and `./scripts/release.sh --dry-run 1.29.0` verified (T35-13)
+
+---
+
+## DEC-P35-05: Promote Rules Prefix, Mode `allowedSubagents:` Parity & `install.ps1` `pwsh` AST Checks into CI
+
+- **Date:** 2026-12-24 (Phase 35)
+- **Status:** Accepted
+- **Scope:** CI Scripts (`scripts/ci-lint.sh`, `scripts/ci-validate-personas.sh`, `scripts/ci-test.sh`) & GitHub Actions Workflows (`.github/workflows/skill-lint.yml`, `.github/workflows/agent-persona-lint.yml`)
+- **Related Docs:** [`phases/phase-35/plan.md`](phases/phase-35/plan.md), [`phases/phase-35/tasks.md`](phases/phase-35/tasks.md) T35-01, T35-02, T35-11, T35-12, T35-13, [`DEC-P34-05`](#dec-p34-05-official-ibm-bob-allowedsubagents-flat-list-mandatory-per-workflow-subagent-delegation--minor-release-v1280), [`DEC-P34-06`](#dec-p34-06-mode-to-rules-consolidation-c-20-d-24d-26--canonical---letter--prefix-rule-format), [`spec-index.md`](spec-index.md) SPEC-193, [`risk-register.md`](risk-register.md) RSK-P35-04, RSK-P35-05
+
+### Context
+
+In Phase 34, three checks were run ad hoc rather than enforced automatically in CI (Phase 34 Carryover #2 and #3): the canonical `- (Letter-##)` prefix rule format in `rules/sdd-rules.md`, 1:1 `allowedSubagents:` + `customInstructions` parity in `modes/sdd-workflower.yaml`, and PowerShell AST syntax checking on `install.ps1`. Without automated CI gates, future edits can silently introduce drift or PowerShell syntax regressions.
+
+### Decision
+
+Promote all three checks into permanent CI scripts and GitHub Actions workflows:
+
+- **`scripts/ci-lint.sh` (Pass 4 — rules format):** Verify `rules/sdd-rules.md` exists, no stray `rules/[0-9][0-9]-*.md` files exist, every rule bullet matches `^- \([CSTD]-[0-9]{2}\) `, and zero lines end with trailing suffix ` \([CSTD]-[0-9]{2}\)$`.
+- **`scripts/ci-validate-personas.sh` (Check 4 — mode parity):** Parse `modes/sdd-workflower.yaml` via PyYAML (reusing its temp venv), assert `allowedSubagents:` matches the exact set of `agent_personas/*.md` stems (excluding `AGENTS.md`), and assert every persona name appears in `customInstructions` (`RSK-P35-04`).
+- **`scripts/ci-test.sh` & `.github/workflows/skill-lint.yml` (`install.ps1` AST check):** Include `install.sh` in `bash -n` and add a conditional `pwsh` AST syntax check (`[System.Management.Automation.Language.Parser]::ParseFile`) for `install.ps1` in `scripts/ci-test.sh` (logging `[WARN]` when `pwsh` is absent locally per `RSK-P35-05`), plus an unconditional `pwsh` AST syntax check step in `.github/workflows/skill-lint.yml`.
+- **Workflow `paths:` triggers:** Expand `.github/workflows/skill-lint.yml` `paths:` for `rules/**`, `modes/sdd-workflower.yaml`, `install.sh`, and `install.ps1`, and add `modes/sdd-workflower.yaml` to `.github/workflows/agent-persona-lint.yml` `paths:`.
+
+### Alternatives Considered
+
+- **Leave checks as manual commands in `tasks.md` validation blocks** — Rejected. Leaves Phase 34 Carryover #2 and #3 open and permits silent drift across PRs.
+- **Fail `scripts/ci-test.sh` hard when `pwsh` is missing on Linux dev hosts** — Rejected. Local Linux environments frequently lack `pwsh`; warning locally while enforcing unconditionally in GitHub Actions balances DX and rigor (`RSK-P35-05`).
+
+### Consequences
+
+- Regressions in `rules/sdd-rules.md` format, `modes/sdd-workflower.yaml` `allowedSubagents:` parity, or `install.ps1` syntax fail CI automatically.
+- Changes to `rules/`, `modes/sdd-workflower.yaml`, `install.sh`, or `install.ps1` trigger the relevant GitHub Actions workflows directly.
+- Intermediate PRs that add/remove a persona without updating `modes/sdd-workflower.yaml` will fail CI until both land together (`RSK-P35-04`).
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T35-01)
+- [ ] `specs/constitution.md` §2.5 and §7.6 amended to v1.20 codifying CI enforcement of prefix format and `allowedSubagents:` parity (T35-02)
+- [ ] `scripts/ci-lint.sh`, `scripts/ci-validate-personas.sh`, `scripts/ci-test.sh`, `.github/workflows/skill-lint.yml`, and `.github/workflows/agent-persona-lint.yml` updated and passing (T35-11)
+- [ ] `scripts/AGENTS.md` and `docs/ARCHITECTURE.md` updated to document promoted CI parity gates (T35-12)
+- [ ] Full CI suite passes on final branch state (T35-13)
+
+---
+
+## DEC-P35-06: `MINOR` Release `v1.29.0` (`1.28.0` → `1.29.0`)
+
+- **Date:** 2026-12-24 (Phase 35)
+- **Status:** Accepted
+- **Scope:** Versioning, Release Notes, Inventory Counts & Release `v1.29.0`
+- **Related Docs:** [`phases/phase-35/plan.md`](phases/phase-35/plan.md), [`phases/phase-35/tasks.md`](phases/phase-35/tasks.md) T35-01, T35-02, T35-13, T35-14, T35-15, T35-16, [`DEC-P34-05`](#dec-p34-05-official-ibm-bob-allowedsubagents-flat-list-mandatory-per-workflow-subagent-delegation--minor-release-v1280), [`spec-index.md`](spec-index.md) SPEC-194, [`risk-register.md`](risk-register.md) RSK-P35-06
+
+### Context
+
+Phase 35 introduces backward-compatible new capabilities (`skills/task-review/`, `skills/qa-bash/`, `skills/qa-powershell/`, `agent_personas/qa-runner-bash.md`, `agent_personas/qa-runner-powershell.md`, `scripts/release.sh --dry-run`, promoted CI parity gates) and updates default remote host/repo pointers while keeping GHE overrides and the single rule-file architecture intact.
+
+### Decision
+
+Publish Phase 35 as **`MINOR` release `v1.29.0` (`1.28.0` → `1.29.0`)** with canonical inventory totals of **23 skills**, **17 agent personas**, and **1 rule file** (`95` rules):
+
+- **SemVer rationale:** Consistent with the `1.x` minor cadence (`DEC-P32-06`, `DEC-P33-06`, `DEC-P34-05`), net-new skills/personas, CI gates, and `--dry-run` CLI ergonomics warrant a `MINOR` bump; no existing skill, persona, or rule ID is removed.
+- **Synchronized counts & release artifacts:** Keep all 23 `skills/*/SKILL.md` `metadata.version` fields synced to `1.29.0` via `scripts/sync-skill-versions.sh`, verify zero doc/count drift across `AGENTS.md`, `docs/`, `README.md`, and `modes/sdd-workflower.yaml` (`RSK-P35-06`), validate `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`, and rehearse with `./scripts/release.sh --dry-run 1.29.0` prior to tagging.
+
+### Alternatives Considered
+
+- **`PATCH` bump (`v1.28.1`)** — Rejected. Adds 3 skills, 2 personas, new CI gates, and a new release CLI flag, exceeding patch-only scope.
+- **`MAJOR` bump (`v2.0.0`)** — Rejected. No skills or personas are retired, and `GH_HOST`/`REPO`/`DRY_RUN` backward compatibility is retained.
+
+### Consequences
+
+- Version advances cleanly from `1.28.0` to `1.29.0` across `VERSION`, all 23 `SKILL.md` files, `README.md`, `CHANGELOG.md`, and GitHub Release `v1.29.0`.
+- Phase 35 closes via freeze-in-place (`Status: 🔒 Frozen`) with 7-section `specs/phases/phase-35/notes.md`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T35-01)
+- [ ] `specs/constitution.md` amended to v1.20 documenting 23 skills and 17 personas (T35-02)
+- [ ] Full CI suite, installer dry run, `release.sh --dry-run 1.29.0`, line-count, and frozen-history audits pass (T35-13)
+- [ ] Pre-tag gates `V35-01`–`V35-13` recorded `✅ PASS` and `RSK-P35-01`–`RSK-P35-06` transitioned to `🟢 Mitigated` (T35-14)
+- [ ] `VERSION` bumped to `1.29.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated (T35-15)
+- [ ] Tag `v1.29.0` and GitHub release published, `V35-14`–`V35-16` closed, Phase 35 frozen in place, and `notes.md` created (T35-16)
