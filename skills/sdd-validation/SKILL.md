@@ -1,6 +1,6 @@
 ---
 name: sdd-validation
-description: Create, update with dated evidence, and validate permanent specs/phases/phase-<NN>/validation.md gate-tracking files aligned with the phase-file-examples/validation.md schema. Maps V<NN>-* gates to EC-<NN>-* exit criteria in plan.md and T<N>-* tasks in tasks.md, separates Pre-tag from Release marking points, enforces re-run vs cited evidence labels, uses the bracket-form grep convention ("✅ PAS[S]") to avoid self-matching, and keeps the top counter and Gate Coverage Summary synchronized. Use whenever creating a phase validation.md, recording gate PASS evidence, auditing gate coverage, checking pre-tag readiness before tagging a release, or validating phase-<NN>/validation.md.
+description: Create, update with dated evidence, and validate permanent specs/phases/phase-<NN>/validation.md gate-tracking files aligned with the bundled validation schema (references/gate-schema-and-evidence.md). Maps V<NN>-* gates to EC-<NN>-* exit criteria in plan.md and T<N>-* tasks in tasks.md, separates Pre-tag from Release marking points, enforces re-run vs cited evidence labels, uses the bracket-form grep convention ("✅ PAS[S]") to avoid self-matching, and keeps the top counter and Gate Coverage Summary synchronized. Use whenever creating a phase validation.md, recording gate PASS evidence, auditing gate coverage, checking pre-tag readiness before tagging a release, or validating phase-<NN>/validation.md.
 metadata:
   author: "Product Excellence Office"
   version: "1.31.0"
@@ -18,13 +18,13 @@ metadata:
 # SDD Validation
 
 Owns **permanent phase-scoped validation files** (`specs/phases/phase-<NN>/validation.md`)
-aligned with the `phase-file-examples/validation.md` schema. Provides three inline workflows:
+aligned with the bundled validation schema ([`references/gate-schema-and-evidence.md`](references/gate-schema-and-evidence.md)). Provides three inline workflows:
 **Create**, **Update**, and **Validate**.
 
 **Supporting files:**
 
 - [`references/gate-schema-and-evidence.md`](references/gate-schema-and-evidence.md) —
-  3-step phase resolution, `phase-file-examples/validation.md` schema, `V<NN>-*` /
+  deterministic phase resolution (`D-25`), bundled `validation.md` schema, `V<NN>-*` /
   `EC-<NN>-*` / `T<N>-*` mapping rules, Pre-tag vs. Release marking points, `re-run` vs.
   `cited` evidence labels, bracket-form `"✅ PAS[S]"` grep convention, Gate Coverage Summary
   synchronization, and `VR-VAL-*` validation rules.
@@ -54,7 +54,7 @@ aligned with the `phase-file-examples/validation.md` schema. Provides three inli
   on rotation.
 - Root `specs/validation.md` is retired; read it only during Step 3 legacy fallback when
   inspecting older repositories (read-only, with a migration hint).
-- Historical frozen phases (`phase-01` through `phase-31`) are immutable and grandfathered.
+- Pre-existing `Status: 🔒 Frozen` phases are immutable and grandfathered (`D-24`).
 - Every gate `V<NN>-*` traces directly to an `EC-<NN>-*` exit criterion in
   `specs/phases/phase-<NN>/plan.md` and one or more owning `T<N>-*` tasks in
   `specs/phases/phase-<NN>/tasks.md`.
@@ -69,7 +69,7 @@ aligned with the `phase-file-examples/validation.md` schema. Provides three inli
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| Always target permanent `specs/phases/phase-<NN>/validation.md` with `Status: 🔵 Active` (never root `specs/validation.md` for new phases). | Do not write new Phase 32+ gates to root `specs/validation.md` or create `validation.md` outside `specs/`. |
+| Always target permanent `specs/phases/phase-<NN>/validation.md` with `Status: 🔵 Active` (never root `specs/validation.md` for new phases). | Do not write new phase gates to root `specs/validation.md` or create `validation.md` outside `specs/`. |
 | Always keep **Pre-tag gates** strictly separate from **Release gates**; mark Release gates `✅ PASS` only after the tag and release are published and verified. | Do not sign off Release gates prior to publication or create a release tag while any Pre-tag gate is pending/failing. |
 | Always label every Evidence Section entry as **`re-run`** or **`cited`** with a real ISO date (`date +%Y-%m-%d`) and verified output; never fabricate evidence. | Do not mark a gate `✅ PASS` without executing its command or citing a verified `**Task record:**`. |
 | Always use the bracket form **`"✅ PAS[S]"`** in grep checks so a gate row quoting its own check never self-matches. | Do not use plain `"✅ PASS"` in automated gate-counting greps that inspect `validation.md`. |
@@ -77,7 +77,7 @@ aligned with the `phase-file-examples/validation.md` schema. Provides three inli
 
 ---
 
-## Deterministic 3-Step Phase Resolution
+## Deterministic Phase Resolution (`D-25`)
 
 Whenever an operation targets a phase without an explicit file path, resolve
 `specs/phases/phase-<NN>/` in strict priority order:
@@ -98,7 +98,7 @@ Whenever an operation targets a phase without an explicit file path, resolve
    Read it read-only and emit a migration hint recommending permanent
    `specs/phases/phase-<NN>/` directories.
 
-See [`references/gate-schema-and-evidence.md`](references/gate-schema-and-evidence.md#3-step-phase-resolution)
+See [`references/gate-schema-and-evidence.md`](references/gate-schema-and-evidence.md#deterministic-phase-resolution)
 for bash/PowerShell helpers and edge cases.
 
 ---
@@ -112,7 +112,7 @@ Select the workflow matching the user's request. If ambiguous, confirm with
 
 Derives a complete gate matrix directly from an approved `plan.md` and `tasks.md`.
 
-1. **Resolve target phase `<NN>`:** Apply the 3-step phase resolution rule. Verify both
+1. **Resolve target phase `<NN>`:** Apply deterministic phase resolution (`D-25`). Verify both
    `specs/phases/phase-<NN>/plan.md` and `specs/phases/phase-<NN>/tasks.md` exist; if either
    is missing, stop and recommend `sdd-plan` or `sdd-tasks`. Confirm neither is
    `Status: 🔒 Frozen`.
@@ -137,7 +137,7 @@ Derives a complete gate matrix directly from an approved `plan.md` and `tasks.md
    - Escape literal pipes (`\|`) inside Markdown table cells.
 5. **Draft from template:** Populate
    [`templates/phase-validation.md.template`](templates/phase-validation.md.template)
-   matching `phase-file-examples/validation.md`:
+   (canonical bundled schema in [`references/gate-schema-and-evidence.md`](references/gate-schema-and-evidence.md)):
    - Title & header metadata (`**Phase:**`, `**Status:** 🔵 Active — 0 of <T> gates passed (<P> pre-tag pending, <R> release pending)`).
    - Lifecycle notice (permanent path, freeze-in-place transition, prior phase link).
    - Introduction (mapping summary, baseline ref, two marking points, `re-run` vs. `cited`
@@ -157,8 +157,8 @@ Derives a complete gate matrix directly from an approved `plan.md` and `tasks.md
 Records verified evidence for one or more gates at either marking point while keeping counts
 synchronized.
 
-1. **Resolve target phase & guard freeze:** Apply the 3-step rule. If the header contains
-   `Status: 🔒 Frozen` (or is `phase-01`..`phase-31`), **refuse to edit** unless the user
+1. **Resolve target phase & guard freeze:** Apply deterministic phase resolution (`D-25`). If the header contains
+   `Status: 🔒 Frozen`, **refuse to edit** unless the user
    cites explicit maintainer approval for a controlled historical correction.
 2. **Identify marking point & check prerequisites:**
    - **Pre-tag update:** Confirm the evidence command is ready to run (`re-run`) or exists in
@@ -194,7 +194,7 @@ synchronized.
 Read-only audit of `specs/phases/phase-<NN>/validation.md` against all `VR-VAL-*` rules in
 [`references/gate-schema-and-evidence.md`](references/gate-schema-and-evidence.md#validation-rules).
 
-1. **Resolve target phase** via the 3-step phase resolution rule.
+1. **Resolve target phase** via deterministic phase resolution (`D-25`).
 2. **Check structure & schema (`VR-VAL-01`–`VR-VAL-06`):** Permanent path, header fields
    (`Phase`, `Status` with gate counter), Lifecycle notice, Introduction (baseline ref, two
    marking points, evidence labelling), separate Pre-tag and Release gate tables with required

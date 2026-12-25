@@ -37,7 +37,7 @@ Follow these steps to validate a completed task from a `tasks.md` file.
 
 ## Operating Assumptions
 
-- The target task exists in the active phase file `specs/phases/phase-<NN>/tasks.md` (resolved via the 3-step phase resolution rule below), or in a user-specified tasks file, and implementation changes are present locally.
+- The target task exists in the active phase file `specs/phases/phase-<NN>/tasks.md` (resolved via deterministic phase resolution, `D-25`, below), or in a user-specified tasks file, and implementation changes are present locally.
 - Project language toolchains are installed for detected manifests (`go.mod`, `Cargo.toml`, `pyproject.toml`).
 - Step 4 QA suites run inline in the active context using the detected toolchain commands.
 
@@ -53,7 +53,7 @@ Follow these steps to validate a completed task from a `tasks.md` file.
 
 ## Step 1 — Locate the Task's Verification Block
 
-Resolve the target `tasks.md` path deterministically using the **3-step phase resolution rule**
+Resolve the target `tasks.md` path using **deterministic phase resolution (`D-25`)**
 (unless the user passed an explicit file path):
 
 1. **Explicit `--phase <NN>` or task-ID prefix:** If `--phase <NN>` is provided, or if the task

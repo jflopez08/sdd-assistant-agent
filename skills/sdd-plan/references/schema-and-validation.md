@@ -1,14 +1,14 @@
 # Schema and Validation — `sdd-plan`
 
-Deterministic 3-step phase resolution, structural validation rules for root `specs/plan.md`
-and permanent `specs/phases/phase-<NN>/plan.md`, hard 1,000-line enforcement, and split-phase
+Deterministic phase resolution (`D-25`), structural validation rules for root `specs/plan.md`
+and permanent `specs/phases/phase-<NN>/plan.md`, hard 1,000-line enforcement (`D-24`), and split-phase
 guidance.
 
 ---
 
 ## Contents
 
-- [3-Step Phase Resolution](#3-step-phase-resolution)
+- [Deterministic Phase Resolution](#deterministic-phase-resolution)
 - [Concurrent Phase Ownership Guidance](#concurrent-phase-ownership-guidance)
 - [Validation Rules](#validation-rules)
 - [Line-Count Ceiling Enforcement](#line-count-ceiling-enforcement)
@@ -17,10 +17,9 @@ guidance.
 
 ---
 
-## 3-Step Phase Resolution
+## Deterministic Phase Resolution
 
-All phase-aware SDD skills resolve the target phase directory in strict priority order
-(`specs/constitution.md` §2.6):
+All phase-aware SDD skills resolve the target phase directory in strict priority order (`D-25`):
 
 | Step | Rule | Outcome |
 |------|------|---------|
@@ -93,8 +92,8 @@ When two or more phases are planned or executed concurrently on separate phase b
 | `VR-PLAN-04` | ❌ FAIL | `## Architecture Overview` (or equivalent) section exists. |
 | `VR-PLAN-05` | ❌ FAIL | No stray `plan.md` exists outside `specs/` and `specs/phases/phase-<NN>/`. |
 | `VR-PLAN-06` | ❌ FAIL | Active/in-progress row in Roadmap Overview has a valid status indicator (`📋 Planned`, `🔵 In Progress`, `✅ Complete`, `⏸ Paused`). |
-| `VR-PLAN-A01` | ⚠️ WARN | Active phase row (Phase 32+) links to `phases/phase-<NN>/plan.md`. |
-| `VR-PLAN-A02` | ⚠️ WARN | Root `specs/plan.md` avoids embedding full Phase 32+ deliverable/workstream bodies. |
+| `VR-PLAN-A01` | ⚠️ WARN | Active phase row links to `phases/phase-<NN>/plan.md`. |
+| `VR-PLAN-A02` | ⚠️ WARN | Root `specs/plan.md` avoids embedding full phase deliverable/workstream bodies. |
 
 ### Permanent Phase Plan (`specs/phases/phase-<NN>/plan.md`) — `VR-PPLAN-*`
 
@@ -111,7 +110,7 @@ When two or more phases are planned or executed concurrently on separate phase b
 | `VR-PPLAN-09` | ❌ FAIL | `### Dependencies` present (predecessor phase/tag + inter-workstream order). |
 | `VR-PPLAN-10` | ❌ FAIL | `### Exit Criteria` present with checkbox items using unique `EC-<NN>-*` IDs. |
 | `VR-PPLAN-11` | ❌ FAIL | `### Maintainer Decisions Resolved (Planning)` table present. |
-| `VR-PPLAN-12` | ❌ FAIL | **Line limit (Phase 32+):** `wc -l <= 1000`. Failing this blocks approval and hand-off. |
+| `VR-PPLAN-12` | ❌ FAIL | **Line limit (`D-24`):** `wc -l <= 1000` for non-frozen phases. Failing this blocks approval and hand-off. |
 | `VR-PPLAN-13` | ❌ FAIL | `Status` matches root `specs/plan.md` (`🔵 Active` ↔ `🔵 In Progress`; `🔒 Frozen` ↔ `✅ Complete`). |
 | `VR-PPLAN-A01` | ⚠️ WARN | Line count > 850 lines (approaching 1,000-line ceiling; tighten prose or consider splitting). |
 | `VR-PPLAN-A02` | ⚠️ WARN | `Planned On` date is valid ISO `YYYY-MM-DD` and matches repo history. |
@@ -121,9 +120,9 @@ When two or more phases are planned or executed concurrently on separate phase b
 
 ## Line-Count Ceiling Enforcement
 
-For **Phase 32 and all subsequent phases (`NN >= 32`)**, `specs/phases/phase-<NN>/plan.md`
-**must not exceed 1,000 lines** (`wc -l <= 1000`). Historical frozen phases (`phase-01`
-through `phase-31`) are immutable and grandfathered from this check.
+For **all non-frozen phases (`D-24`)**, `specs/phases/phase-<NN>/plan.md`
+**must not exceed 1,000 lines** (`wc -l <= 1000`). Pre-existing `Status: 🔒 Frozen` phases
+are immutable and grandfathered from this check.
 
 **Check command (bash):**
 

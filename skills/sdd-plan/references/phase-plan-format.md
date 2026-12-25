@@ -1,8 +1,8 @@
 # Phase Plan Format — `sdd-plan`
 
-Canonical structure for `specs/phases/phase-<NN>/plan.md`, aligned with the repository's
-`phase-file-examples/plan.md` reference format and permanent freeze-in-place lifecycle
-(`specs/constitution.md` §2.6).
+Canonical structure for `specs/phases/phase-<NN>/plan.md`, aligned with the bundled
+[`templates/phase-plan.md.template`](../templates/phase-plan.md.template) format and permanent
+freeze-in-place lifecycle (`D-24`).
 
 ---
 
@@ -51,7 +51,7 @@ notice:
 **Planned On:** <YYYY-MM-DD>
 **Baseline:** `VERSION` `<prev>`; planning baseline commit `<full-sha>` (`<short-sha>`); prior frozen phase `specs/phases/phase-<NN-1>/`
 
-> **Lifecycle notice:** This file lives permanently at `specs/phases/phase-<NN>/plan.md` (`specs/constitution.md` §2.6). It is never moved on phase rotation — at Phase <NN> close, its status transitions from `🔵 Active` to `🔒 Frozen` in place. **Hard limit:** this file must not exceed 1,000 lines (`wc -l <= 1000`).
+> **Lifecycle notice:** This file lives permanently at `specs/phases/phase-<NN>/plan.md`. It is never moved on phase rotation — at Phase <NN> close, its status transitions from `🔵 Active` to `🔒 Frozen` in place. **Hard limit:** this file must not exceed 1,000 lines (`wc -l <= 1000`).
 ```
 
 **Allowed `Status` values:**
@@ -181,4 +181,4 @@ Phase `<N>` into Phase `<NN>`:
 | Cross-Phase Decisions & Known Risks | Yes (summary + links) | Planning decisions (`D1`..) only |
 | Objectives, Deliverables table, Workstreams | No | Yes |
 | Non-Goals, Specs Update Tracker, `EC-<NN>-*` | No | Yes |
-| Hard `wc -l <= 1000` ceiling (Phase 32+) | Recommended | **Mandatory** |
+| Hard `wc -l <= 1000` ceiling (non-frozen phases, `D-24`) | Recommended | **Mandatory** |

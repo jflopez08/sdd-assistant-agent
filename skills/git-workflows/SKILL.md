@@ -49,7 +49,7 @@ branching, syncing, worktrees, and conflict recovery with safe, reversible defau
 | Never force-push (`C-02`). On non-fast-forward rejection, stop, inspect divergence, and report to the user. Prefer `--force-with-lease` only after explicit approval on a personal branch. | Do not retry a rejected push with `--force` or rewrite shared history without confirmation. |
 | Confirm proposed commit message and staged file list before committing (`C-15`), confirm target remote and branch before pushing (`C-19`), and present PR title, target `<base-branch>`, and full body before opening a PR (`C-16`). | Do not commit unreviewed staged files, push without branch confirmation, or open a PR silently. |
 | Stop immediately on detached HEAD in Workflow 2 (`git branch --show-current` empty) and review `git status` / `git diff --staged` before staging so no secrets, credentials, or artifacts are committed (`C-10`). | Do not commit/push from detached HEAD or run `git add .` blindly when flagged files appear. |
-| Confirm before any destructive action (`git reset --hard`, `git branch -D`, `git worktree remove --force`, history rewrite) (`C-03`). Never skip PR creation when `create_pull_request` is unavailable — output `gh pr create` instead (`C-14`). | Do not execute destructive Git commands unconfirmed or drop PR creation on tool absence. |
+| Confirm before any destructive action (`git reset --hard`, `git branch -D`, `git worktree remove --force`, history rewrite) (`C-03`). Always output or run `gh pr create` only after Gate 2 approval (`C-14`, `C-16`). | Do not execute destructive Git commands unconfirmed or skip PR creation without offering `gh pr create`. |
 
 ## Reference Files
 
@@ -90,7 +90,7 @@ git branch --show-current
 ### Step 2 — Confirm Verification & Mark Task `[x]`
 
 1. Confirm `task-verify` passed for the task (or all phase gates passed for a phase PR). If not, stop and run `task-verify` first (`C-13`).
-2. Resolve `<TASKS_FILE>` using the **3-step + Step 1.5 phase resolution rule**:
+2. Resolve `<TASKS_FILE>` using **deterministic phase resolution (`D-25`)**:
    - **Step 1 (Explicit `--phase <NN>` or task-ID prefix):** If `--phase <NN>` is passed, or the task ID matches `T<N>-XX` (e.g. `T33-04` → `phase-33`, `T3A-01` → `phase-03`), zero-pad `<N>` to two digits → `specs/phases/phase-<NN>/tasks.md`.
    - **Step 1.5 (Branch-name phase inference):** Otherwise, match the current branch against `^(feature/)?phase[-/]?0*([0-9]+)` (e.g. `phase/33-consolidation` → `phase-33`, `feature/phase-7` → `phase-07`) and target `specs/phases/phase-<NN>/tasks.md`.
    - **Step 2 (Active status header scan):** Otherwise, scan `specs/phases/phase-*/tasks.md` for `Status: 🔵 Active` or `Status: 🔵 In Progress` (if > 1 match, halt and ask via `ask_followup_question`).
@@ -147,7 +147,7 @@ On non-fast-forward rejection, stop immediately and never force-push (`C-02`). S
   4. Missing/ambiguous → halt and ask via `ask_followup_question`.
 - Populate [`templates/pr-body.md`](templates/pr-body.md) with Task/Phase ID, base branch, goal, summary of changes, and verification status.
 - Present title, target `<base-branch>`, and full body via `ask_followup_question` (`C-16`).
-- Open via `create_pull_request` when available; otherwise output the equivalent `gh pr create` command (`C-14`).
+- Open via `gh pr create` (or output the exact `gh pr create` command if `gh` is unavailable or unauthenticated) only after Gate 2 approval (`C-14`, `C-16`).
 
 ### Step 7 — Report & Hand-off
 
@@ -178,7 +178,7 @@ git branch --show-current
 ```
 
 - **Detached HEAD (empty output):** Stop immediately. Tell the user HEAD is detached and use `ask_followup_question` to choose a branch (create new branch or switch to existing) before continuing.
-- **Protected branch (`main`, `master`, or `develop` — exact match):** Surface the advisory warning below and require explicit confirmation via `ask_followup_question` before continuing (`DEC-021`, `C-01`):
+- **Protected branch (`main`, `master`, or `develop` — exact match):** Surface the advisory warning below and require explicit confirmation via `ask_followup_question` before continuing (`C-01`):
 
 ```text
 ⚠️  ADVISORY WARNING ─────────────────────────────────────────────────────────

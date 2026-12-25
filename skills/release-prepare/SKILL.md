@@ -271,7 +271,7 @@ echo "<NEW_VERSION_WITHOUT_V>" > VERSION
 For example, for release `v1.9.0`: `echo "1.9.0" > VERSION`
 
 Also update any version references in `README.md` (the `| **Current Version** |` table row)
-to match `v<VERSION>`. See `specs/root-files-conventions.md` for the CI consistency requirement.
+to match `v<VERSION>` so `VERSION` and tag consistency are verified across release docs.
 
 ## Step 7 — Sync Skill Metadata Versions (skill-repo only)
 

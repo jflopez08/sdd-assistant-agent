@@ -30,9 +30,9 @@ preserved strictly as an **opt-in gated `--sync` mode**.
 
 **Supporting files:**
 
-- [`references/cross-doc-validation.md`](references/cross-doc-validation.md) — 3-step phase
-  resolution, `VR-*` structural rules, governance doc checks, traceability matrix, 1,000-line
-  ceiling, and `"✅ PAS[S]"` counting conventions.
+- [`references/cross-doc-validation.md`](references/cross-doc-validation.md) — deterministic phase
+  resolution (`D-25`), `VR-*` structural rules, governance doc checks, traceability matrix, 1,000-line
+  ceiling (`D-24`), and `"✅ PAS[S]"` counting conventions.
 - [`references/commit-patterns.md`](references/commit-patterns.md) — Conventional Commits
   format and scope examples (opt-in `--sync` mode only).
 - [`references/status-commit-guide.md`](references/status-commit-guide.md) — staging, commit,
@@ -67,8 +67,8 @@ preserved strictly as an **opt-in gated `--sync` mode**.
   `specs/phases/phase-<NN>/{plan,tasks,validation}.md`.
 - Optional repo-wide governance docs (`specs/decisions.md`, `specs/risk-register.md`,
   `specs/spec-index.md`) are audited when present.
-- Historical frozen phases (`phase-01` through `phase-31`) are immutable and grandfathered from
-  the `<= 1,000`-line ceiling.
+- Pre-existing `Status: 🔒 Frozen` phases are immutable and grandfathered from the
+  `<= 1,000`-line ceiling (`D-24`).
 - Default execution is **strictly read-only**: it runs only read-only checks (`date +%Y-%m-%d`,
   `git branch --show-current`, `git status --short`, `wc -l`, `grep`, `find`) and never edits
   files, stages, commits, or pushes.
@@ -83,7 +83,7 @@ preserved strictly as an **opt-in gated `--sync` mode**.
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
 | Default to **strictly read-only** execution; enter write/commit actions **only** on explicit `--sync` (or explicit user request) after approval via `ask_followup_question`. | Do not edit files, update `CHANGELOG.md`, run `git add`, commit, or push during a default `/sdd-status` run. |
 | Halt immediately with `❌ FATAL` if `specs/constitution.md` is missing or if multiple phases report `Status: 🔵 Active` (ask via `ask_followup_question`). | Do not skip past a missing constitution or guess which active phase to audit. |
-| Enforce `wc -l <= 1000` on `specs/phases/phase-<NN>/{plan,tasks}.md` for Phase 32+ (`NN >= 32`); exempt frozen `phase-01`–`phase-31`. | Do not waive, omit, or silently pass a Phase 32+ plan or tasks file exceeding 1,000 lines. |
+| Enforce `wc -l <= 1000` on non-frozen `specs/phases/phase-<NN>/{plan,tasks}.md` (`D-24`); exempt pre-existing `Status: 🔒 Frozen` phases. | Do not waive, omit, or silently pass a non-frozen plan or tasks file exceeding 1,000 lines. |
 | Always use the bracket form **`"✅ PAS[S]"`** in automated gate-counting greps against `validation.md` so self-quoting gate rows never skew totals. | Do not use plain `"✅ PASS"` in automated gate-counting grep commands. |
 | Never mark a task `[x]` complete in `--sync` mode without explicit user confirmation and verified evidence, and never modify a `Status: 🔒 Frozen` phase. | Do not infer task completion from git log/prose alone or mutate frozen phase history. |
 | **Parallel phase branches:** Warn before running `--sync` concurrently on parallel phase branches because shared `CHANGELOG.md` edits cause merge conflicts; defer shared-root updates until post-merge integration. | Do not run `--sync` concurrently across parallel phase branches to mutate `CHANGELOG.md` without explicit user acknowledgment. |
@@ -99,7 +99,7 @@ preserved strictly as an **opt-in gated `--sync` mode**.
 
 ---
 
-## Deterministic 3-Step Phase Resolution
+## Deterministic Phase Resolution (`D-25`)
 
 Resolve the target `specs/phases/phase-<NN>/` directory in strict priority order:
 
@@ -120,7 +120,7 @@ Resolve the target `specs/phases/phase-<NN>/` directory in strict priority order
 
 Record both the resolved path and the step (`Step 1`, `Step 1.5`, `Step 2`, or `Step 3 legacy fallback`) in
 the report header. Full bash helpers are in
-[`references/cross-doc-validation.md`](references/cross-doc-validation.md#3-step-phase-resolution).
+[`references/cross-doc-validation.md`](references/cross-doc-validation.md#deterministic-phase-resolution).
 
 ---
 
@@ -131,7 +131,7 @@ the report header. Full bash helpers are in
 1. Confirm `specs/` exists at the repository root and `specs/constitution.md` is present.
    If either is missing, emit `❌ FATAL` and stop immediately (remediation: run
    `sdd-constitution`).
-2. Resolve the target phase using the **Deterministic 3-Step Phase Resolution** above.
+2. Resolve the target phase using **Deterministic Phase Resolution (`D-25`)** above.
 3. Run `date +%Y-%m-%d` and `git status --short` (read-only) for report context.
 
 ### Step 2 — Inventory & Check Placement Policy
@@ -158,8 +158,8 @@ the report header. Full bash helpers are in
 Apply the `VR-*` rules in
 [`references/cross-doc-validation.md`](references/cross-doc-validation.md):
 
-- **`specs/constitution.md` (`VR-CONST-*`):** §1 Coding Standards (required fields + forbidden
-  patterns), §2 Architecture Rules (§2.6 phase layout & 1,000-line cap), §7 Agent Rules, §8
+- **`specs/constitution.md` (`VR-CONST-*`):** Coding Standards (required fields + forbidden
+  patterns), Architecture Rules (permanent phase layout & 1,000-line cap, `D-24`), Agent Rules, and
   Versioning.
 - **`specs/requirements.md` (`VR-REQ-*`):** Problem Statement, Goals, Users/Personas (advisory:
   Non-Goals, Success Criteria).
@@ -194,8 +194,8 @@ Verify bidirectional consistency across the active phase and living specs:
 
 ### Step 5 — Enforce Phase Spec Line Ceiling (`<= 1,000` Lines)
 
-For every phase directory with `NN >= 32` (always including the resolved target phase when
-`NN >= 32`), check:
+For every non-frozen phase directory (`D-24`, always including the resolved target phase when
+not `Status: 🔒 Frozen`), check:
 
 ```bash
 wc -l specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md
@@ -204,7 +204,7 @@ wc -l specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md
 - `<= 1,000` lines → `✅ PASS`.
 - `> 1,000` lines → `❌ FAIL` (remediation: tighten prose or split into two sequential phases
   via `sdd-plan` / `sdd-tasks`).
-- Frozen historical phases (`phase-01` through `phase-31`) → `⏭️ Exempt (grandfathered)`.
+- Pre-existing `Status: 🔒 Frozen` phases → `⏭️ Exempt (grandfathered)`.
 
 ### Step 6 — Compute Task & Gate Progress Counts
 
@@ -279,7 +279,7 @@ updating `CHANGELOG.md`, or committing/pushing progress). Execute Steps 1–7 ab
 
 | Document | Contents |
 |----------|----------|
-| [`references/cross-doc-validation.md`](references/cross-doc-validation.md) | 3-step phase resolution, `VR-*` rules, governance checks, traceability matrix, `<= 1,000`-line rule, `"✅ PAS[S]"` counting |
+| [`references/cross-doc-validation.md`](references/cross-doc-validation.md) | deterministic phase resolution (`D-25`), `VR-*` rules, governance checks, traceability matrix, `<= 1,000`-line rule (`D-24`), `"✅ PAS[S]"` counting |
 | [`references/commit-patterns.md`](references/commit-patterns.md) | Conventional Commit format, scopes, and examples (`--sync` mode) |
 | [`references/status-commit-guide.md`](references/status-commit-guide.md) | Staging, commit message, push/defer, upstream, and `CHANGELOG.md` rules (`--sync` mode) |
 | [`references/troubleshooting.md`](references/troubleshooting.md) | Diagnostics and remediation for audit and `--sync` failure modes |

@@ -1,7 +1,7 @@
 # Cross-Document Validation & Audit Rules — `sdd-status`
 
 Normative reference for `sdd-status` default read-only audits. Covers canonical layout,
-deterministic 3-step phase resolution, structural `VR-*` rules, optional governance document
+deterministic phase resolution (`D-25`), structural `VR-*` rules, optional governance document
 checks, placement policy, cross-document traceability, the mandatory `<= 1,000`-line ceiling,
 and progress/gate counting conventions.
 
@@ -10,7 +10,7 @@ and progress/gate counting conventions.
 ## Contents
 
 - [Document Abbreviations & Canonical Layout](#document-abbreviations--canonical-layout)
-- [3-Step Phase Resolution](#3-step-phase-resolution)
+- [Deterministic Phase Resolution](#deterministic-phase-resolution)
 - [Core Document Structural Rules](#core-document-structural-rules)
 - [Optional Governance Documents](#optional-governance-documents)
 - [Placement Policy & Frozen Phase Snapshots](#placement-policy--frozen-phase-snapshots)
@@ -37,7 +37,7 @@ and progress/gate counting conventions.
 
 ---
 
-## 3-Step Phase Resolution
+## Deterministic Phase Resolution
 
 Resolve the target `specs/phases/phase-<NN>/` directory in strict priority order:
 
@@ -126,7 +126,7 @@ are **advisory** (`⚠️ WARN` if absent). Heading checks use case-insensitive 
 | `VR-PPLAN-03` | Objectives & deliverables | Objectives and Deliverables sections/tables present |
 | `VR-PPLAN-04` | Workstreams & deps | Workstreams and Dependencies sections present |
 | `VR-PPLAN-05` | Exit criteria | At least one `EC-<NN>-*` exit criterion defined |
-| `VR-PPLAN-06` | Line ceiling | `wc -l <= 1000` for Phase 32+ (`phase-01`–`phase-31` exempt) |
+| `VR-PPLAN-06` | Line ceiling | `wc -l <= 1000` for non-frozen phases (`D-24`; pre-existing `Status: 🔒 Frozen` exempt) |
 | `VR-PPLAN-A01` | Non-goals | Advisory: explicit Non-Goals section present |
 
 ### `specs/phases/phase-<NN>/tasks.md` (`VR-TASKS-*`)
@@ -142,7 +142,7 @@ are **advisory** (`⚠️ WARN` if absent). Heading checks use case-insensitive 
 | `VR-TASKS-06` | Dependencies | Each task block contains `**Dependencies:**` (may be `None`) |
 | `VR-TASKS-09` | Checkbox state | Every Task Index row uses `[x]`, `[-]`, or `[ ]` |
 | `VR-TASKS-10` | Completion lockstep | If all tasks are `[x]`, verify header/rotation readiness |
-| `VR-TASKS-11` | Line ceiling | `wc -l <= 1000` for Phase 32+ (`phase-01`–`phase-31` exempt) |
+| `VR-TASKS-11` | Line ceiling | `wc -l <= 1000` for non-frozen phases (`D-24`; pre-existing `Status: 🔒 Frozen` exempt) |
 | `VR-TASKS-A01` | Workstream & Gate | Advisory: Task Index includes `Workstream`/`Dependencies`; blocks include `**Gate:**` |
 | `VR-TASKS-A02` | Task records | Advisory: completed `[x]` blocks carry a `**Task record:**` evidence line |
 
@@ -217,7 +217,7 @@ For sibling directories under `specs/phases/phase-*/`:
 
 ## Phase Spec Line Ceiling (`<= 1,000` Lines)
 
-Per `specs/constitution.md` §2.6, for **Phase 32 and all subsequent phases (`NN >= 32`)**:
+Per permanent phase layout rules (`D-24`), for **all non-frozen phases**:
 
 ```bash
 wc -l specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md
@@ -226,8 +226,8 @@ wc -l specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md
 - `<= 1000` → `✅ PASS`.
 - `> 1000` → `❌ FAIL` — halt readiness and recommend tightening prose or splitting the phase
   into two sequential phases via `sdd-plan` and `sdd-tasks`.
-- **Exemption:** Historical frozen phases `phase-01` through `phase-31` are immutable and
-  grandfathered (`⏭️ Exempt`). Never edit frozen phase files to shorten them.
+- **Exemption:** Pre-existing `Status: 🔒 Frozen` phases are immutable and grandfathered
+  (`⏭️ Exempt`). Never edit frozen phase files to shorten them.
 
 ---
 
@@ -265,6 +265,6 @@ Report Pre-tag and Release counts separately when separated in `validation.md`.
 |--------|---------|
 | `✅ PASS` | Check satisfied; no action required |
 | `⚠️ WARN` | Advisory issue or legacy fallback hint; does not block normal progress |
-| `❌ FAIL` | Blocking violation (missing core doc/section, broken traceability, placement violation, line-limit breach on Phase 32+) |
+| `❌ FAIL` | Blocking violation (missing core doc/section, broken traceability, placement violation, line-limit breach on non-frozen phase) |
 | `❌ FATAL` | Missing `specs/` root or `specs/constitution.md`; stops downstream checks |
-| `⏭️ Exempt` | Rule not applicable (e.g., frozen `phase-01`–`phase-31` line ceiling) |
+| `⏭️ Exempt` | Rule not applicable (e.g., pre-existing `Status: 🔒 Frozen` line ceiling) |

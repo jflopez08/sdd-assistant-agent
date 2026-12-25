@@ -1,6 +1,6 @@
 ---
 name: sdd-tasks
-description: Create, populate from a phase plan, update, and validate permanent specs/phases/phase-<NN>/tasks.md files for spec-driven development using the phase-file-examples schema, leveled-BFS topological ordering with cycle detection, and a hard 1000-line ceiling (wc -l <= 1000). Absorbs legacy sdd-populate-tasks workflows while keeping task records, checkboxes, and dependencies strictly accurate. Use whenever populating tasks from specs/phases/phase-<NN>/plan.md, creating or updating a phase task list, reordering tasks by dependency tier, checking for dependency cycles, marking a task complete with a Task record, validating tasks.md, or handling an oversized task file.
+description: Create, populate from a phase plan, update, and validate permanent specs/phases/phase-<NN>/tasks.md files for spec-driven development using the bundled tasks schema (references/schema-and-validation.md), leveled-BFS topological ordering with cycle detection, and a hard 1000-line ceiling (wc -l <= 1000). Absorbs legacy sdd-populate-tasks workflows while keeping task records, checkboxes, and dependencies strictly accurate. Use whenever populating tasks from specs/phases/phase-<NN>/plan.md, creating or updating a phase task list, reordering tasks by dependency tier, checking for dependency cycles, marking a task complete with a Task record, validating tasks.md, or handling an oversized task file.
 metadata:
   author: "Product Excellence Office"
   version: "1.31.0"
@@ -18,7 +18,7 @@ metadata:
 # SDD Tasks
 
 Owns **permanent phase-scoped task files** (`specs/phases/phase-<NN>/tasks.md`) aligned with
-the `phase-file-examples/tasks.md` schema. Absorbs legacy `sdd-populate-tasks` decomposition,
+the bundled tasks schema ([`references/schema-and-validation.md`](references/schema-and-validation.md)). Absorbs legacy `sdd-populate-tasks` decomposition,
 leveled-BFS topological ordering, and cycle detection into three inline workflows:
 **Create / Populate**, **Update**, and **Validate**.
 
@@ -26,9 +26,9 @@ leveled-BFS topological ordering, and cycle detection into three inline workflow
 
 - [`references/task-ordering-guide.md`](references/task-ordering-guide.md) — valid dependency
   sources, leveled-BFS topological ordering, cycle detection, and worked examples.
-- [`references/schema-and-validation.md`](references/schema-and-validation.md) — 3-step phase
-  resolution, `phase-file-examples/tasks.md` schema, `VR-TASKS-*` rules, `wc -l <= 1000`
-  enforcement, and split-phase guidance.
+- [`references/schema-and-validation.md`](references/schema-and-validation.md) — deterministic phase
+  resolution (`D-25`), bundled `tasks.md` schema, `VR-TASKS-*` rules, `wc -l <= 1000`
+  enforcement (`D-24`), and split-phase guidance.
 - [`references/troubleshooting.md`](references/troubleshooting.md) — common failure modes and
   remediation steps.
 - [`templates/phase-tasks.md.template`](templates/phase-tasks.md.template) — starter template
@@ -56,9 +56,9 @@ leveled-BFS topological ordering, and cycle detection into three inline workflow
   at phase close — files are **never moved** on rotation.
 - Root `specs/tasks.md` is retired; read it only during Step 3 legacy fallback when inspecting
   older repositories (read-only, with a migration hint).
-- For Phase 32 and all subsequent phases (`NN >= 32`), `specs/phases/phase-<NN>/tasks.md`
-  **must not exceed 1,000 lines** (`wc -l <= 1000`). Historical frozen phases (`phase-01`
-  through `phase-31`) are immutable and grandfathered.
+- For all non-frozen phases (`D-24`), `specs/phases/phase-<NN>/tasks.md` **must not exceed
+  1,000 lines** (`wc -l <= 1000`). Pre-existing `Status: 🔒 Frozen` phases are immutable and
+  grandfathered.
 - Task IDs follow `T<N>-XX` (sequential across all workstreams in the phase; never reset per
   workstream and never renumbered once referenced).
 - Shell commands used by this skill are read-only checks (`date +%Y-%m-%d`,
@@ -75,15 +75,15 @@ leveled-BFS topological ordering, and cycle detection into three inline workflow
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| Always target permanent `specs/phases/phase-<NN>/tasks.md` with `Status: 🔵 Active` (never root `specs/tasks.md` for new phases). | Do not write new Phase 32+ tasks to root `specs/tasks.md` or create `tasks.md` outside `specs/`. |
+| Always target permanent `specs/phases/phase-<NN>/tasks.md` with `Status: 🔵 Active` (never root `specs/tasks.md` for new phases). | Do not write new phase tasks to root `specs/tasks.md` or create `tasks.md` outside `specs/`. |
 | Always order the Task Index strictly by dependency tier via leveled-BFS topological ordering and halt immediately on any dependency cycle. | Do not place a task before a prerequisite or emit a partial/cyclic ordering. |
-| Always verify `wc -l <= 1000` on `specs/phases/phase-<NN>/tasks.md` (Phase 32+) before writing/finalizing; halt, tighten, or propose splitting the phase if exceeded. | Do not waive, ignore, or silently write a phase `tasks.md` exceeding 1,000 lines. |
+| Always verify `wc -l <= 1000` on non-frozen `specs/phases/phase-<NN>/tasks.md` (`D-24`) before writing/finalizing; halt, tighten, or propose splitting the phase if exceeded. | Do not waive, ignore, or silently write a phase `tasks.md` exceeding 1,000 lines. |
 | Never mark `- [x] **Complete**` or `[x]` in the Task Index until both implementation **and** the task's `**Validation:**` block pass, and always record a `**Task record:**` line below `**Gate:**`. | Do not check off tasks speculatively, on partial runs, or without recorded verification evidence. |
-| Never write to `specs/phases/phase-<NN>/tasks.md` until the user explicitly approves the draft/update via `ask_followup_question`, and never edit a `Status: 🔒 Frozen` (or `phase-01`..`phase-31`) phase. | Do not overwrite active task files without approval or rewrite frozen phase history. |
+| Never write to `specs/phases/phase-<NN>/tasks.md` until the user explicitly approves the draft/update via `ask_followup_question`, and never edit a `Status: 🔒 Frozen` phase (exempt per `D-24`). | Do not overwrite active task files without approval or rewrite frozen phase history. |
 
 ---
 
-## Deterministic 3-Step Phase Resolution
+## Deterministic Phase Resolution (`D-25`)
 
 Whenever an operation targets a phase without an explicit file path, resolve
 `specs/phases/phase-<NN>/` in strict priority order:
@@ -103,7 +103,7 @@ Whenever an operation targets a phase without an explicit file path, resolve
    Read it read-only and emit a migration hint recommending permanent
    `specs/phases/phase-<NN>/` directories.
 
-See [`references/schema-and-validation.md`](references/schema-and-validation.md#3-step-phase-resolution)
+See [`references/schema-and-validation.md`](references/schema-and-validation.md#deterministic-phase-resolution)
 for shell examples and edge cases.
 
 ---
@@ -118,7 +118,7 @@ Select the workflow matching the user's request. If ambiguous, confirm with
 Absorbs legacy `sdd-populate-tasks`. Translates an approved `specs/phases/phase-<NN>/plan.md`
 directly into `specs/phases/phase-<NN>/tasks.md` with `Status: 🔵 Active`.
 
-1. **Resolve target phase `<NN>`:** Use the 3-step phase resolution rule. Verify
+1. **Resolve target phase `<NN>`:** Use deterministic phase resolution (`D-25`). Verify
    `specs/phases/phase-<NN>/plan.md` exists; if missing, stop and recommend running `sdd-plan`
    first. Confirm its header is not `Status: 🔒 Frozen`.
 2. **Check for existing `tasks.md`:** If `specs/phases/phase-<NN>/tasks.md` already exists,
@@ -184,10 +184,9 @@ directly into `specs/phases/phase-<NN>/tasks.md` with `Status: 🔵 Active`.
 Use when recording task completion after verification or applying scoped edits to an active
 `specs/phases/phase-<NN>/tasks.md`.
 
-1. **Resolve target phase** using the 3-step rule and locate the target task `T<N>-XX`.
-2. **Freeze guard:** If the file header contains `Status: 🔒 Frozen` (or is
-   `phase-01`..`phase-31`), **refuse to edit** unless the user cites explicit maintainer
-   approval for a controlled historical correction.
+1. **Resolve target phase** using deterministic phase resolution (`D-25`) and locate the target task `T<N>-XX`.
+2. **Freeze guard:** If the file header contains `Status: 🔒 Frozen`, **refuse to edit** unless
+   the user cites explicit maintainer approval for a controlled historical correction.
 3. **Completion gate check (when marking `[x]`):**
    - Confirm implementation is done and the task's `**Validation:**` block actually ran and
      passed with captured output/exit code.
@@ -212,8 +211,8 @@ Use when recording task completion after verification or applying scoped edits t
 Read-only audit of `specs/phases/phase-<NN>/tasks.md` against all `VR-TASKS-*` rules in
 [`references/schema-and-validation.md`](references/schema-and-validation.md#validation-rules).
 
-1. **Resolve target phase** using the 3-step phase resolution rule (or validate all
-   `NN >= 32` task files if requested).
+1. **Resolve target phase** using deterministic phase resolution (`D-25`) (or validate all
+   non-frozen task files per `D-24` if requested).
 2. **Check structure & schema (`VR-TASKS-01`–`VR-TASKS-08`):** Permanent path, header fields
    (`Phase`, `Version`, `Target Release`, `Status`), lifecycle notice mentioning permanent
    path and `<= 1,000` lines, `### Overview` + Workstreams, `### Task Index` columns,

@@ -1,6 +1,6 @@
 ---
 name: sdd-plan
-description: Create, update, validate, and draft next-phase plans for spec-driven development using the permanent specs/phases/phase-<NN>/ layout and living specs/plan.md roadmap. Absorbs legacy sdd-plan-next-phase workflows while enforcing the phase-file-examples plan schema and a hard 1000-line ceiling (wc -l <= 1000) on phase plan files. Use whenever setting up specs/plan.md, creating or updating specs/phases/phase-<NN>/plan.md, planning the next phase, drafting Phase N+1 objectives and exit criteria, validating a plan, checking phase line limits, or splitting an oversized phase.
+description: Create, update, validate, and draft next-phase plans for spec-driven development using the permanent specs/phases/phase-<NN>/ layout and living specs/plan.md roadmap. Absorbs legacy sdd-plan-next-phase workflows while enforcing the bundled plan schema (references/phase-plan-format.md) and a hard 1000-line ceiling (wc -l <= 1000) on non-frozen phase plan files. Use whenever setting up specs/plan.md, creating or updating specs/phases/phase-<NN>/plan.md, planning the next phase, drafting Phase N+1 objectives and exit criteria, validating a plan, checking phase line limits, or splitting an oversized phase.
 metadata:
   author: "Product Excellence Office"
   version: "1.31.0"
@@ -25,7 +25,7 @@ and absorbs `sdd-plan-next-phase` into four inline workflows: **Create**, **Plan
 **Supporting files:**
 
 - [`references/phase-plan-format.md`](references/phase-plan-format.md) — canonical `specs/phases/phase-<NN>/plan.md` schema, `EC-<NN>-*` naming, and carry-forward conventions.
-- [`references/schema-and-validation.md`](references/schema-and-validation.md) — 3-step phase resolution, `VR-PLAN-*` / `VR-PPLAN-*` validation rules, `wc -l <= 1000` checks, and split-phase guidance.
+- [`references/schema-and-validation.md`](references/schema-and-validation.md) — deterministic phase resolution (`D-25`), `VR-PLAN-*` / `VR-PPLAN-*` validation rules, `wc -l <= 1000` checks (`D-24`), and split-phase guidance.
 - [`references/troubleshooting.md`](references/troubleshooting.md) — common failure modes and remediation steps.
 - [`templates/roadmap-plan.md.template`](templates/roadmap-plan.md.template) — starter template for root living `specs/plan.md`.
 - [`templates/phase-plan.md.template`](templates/phase-plan.md.template) — starter template for `specs/phases/phase-<NN>/plan.md`.
@@ -52,9 +52,9 @@ and absorbs `sdd-plan-next-phase` into four inline workflows: **Create**, **Plan
   `specs/phases/phase-<NN>/plan.md` (zero-padded two-digit phase number) with
   `Status: 🔵 Active` and are **never moved** on rotation — they transition to
   `Status: 🔒 Frozen` in place.
-- For Phase 32 and all subsequent phases (`NN >= 32`), `specs/phases/phase-<NN>/plan.md`
-  **must not exceed 1,000 lines** (`wc -l <= 1000`). Historical frozen phases (`phase-01`
-  through `phase-31`) are immutable and grandfathered.
+- For all non-frozen phases (`D-24`), `specs/phases/phase-<NN>/plan.md` **must not exceed
+  1,000 lines** (`wc -l <= 1000`). Pre-existing `Status: 🔒 Frozen` phases are immutable and
+  grandfathered.
 - Shell commands used by this skill are read-only checks (`date +%Y-%m-%d`,
   `git branch --show-current`, `git rev-parse --short HEAD`, `wc -l`, `grep`). Never guess
   dates or commit SHAs.
@@ -69,14 +69,14 @@ and absorbs `sdd-plan-next-phase` into four inline workflows: **Create**, **Plan
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
 | Always create phase detail plans directly at `specs/phases/phase-<NN>/plan.md` with `Status: 🔵 Active` and keep root `specs/plan.md` roadmap-only. | Do not put full phase deliverables/tasks inside root `specs/plan.md` or create plan files outside `specs/`. |
-| Always verify `wc -l <= 1000` on `specs/phases/phase-<NN>/plan.md` (Phase 32+) before writing/finalizing; halt or split the phase if exceeded. | Do not waive, ignore, or silently write a phase plan exceeding 1,000 lines. |
+| Always verify `wc -l <= 1000` on non-frozen `specs/phases/phase-<NN>/plan.md` (`D-24`) before writing/finalizing; halt or split the phase if exceeded. | Do not waive, ignore, or silently write a phase plan exceeding 1,000 lines. |
 | Never write to `specs/plan.md` or `specs/phases/phase-<NN>/plan.md` until the user explicitly approves the draft via `ask_followup_question`. | Do not overwrite, append, or scaffold plan files without explicit user approval. |
-| Never edit a phase directory whose `plan.md` is marked `Status: 🔒 Frozen` (or historical `phase-01`..`phase-31`). | Do not rewrite frozen phase history or remove rows from the root Roadmap Overview table. |
+| Never edit a phase directory whose `plan.md` is marked `Status: 🔒 Frozen` (pre-existing frozen phases are exempt from edits and line-count caps per `D-24`). | Do not rewrite frozen phase history or remove rows from the root Roadmap Overview table. |
 | Always run `date +%Y-%m-%d` (and `git rev-parse --short HEAD` for baselines) before recording dates or SHAs. | Do not invent dates, commit SHAs, exit criteria, or task IDs. |
 
 ---
 
-## Deterministic 3-Step Phase Resolution
+## Deterministic Phase Resolution (`D-25`)
 
 Whenever an operation (`Plan-Next-Phase`, `Update`, or `Validate`) targets a phase without an
 explicit file path, resolve `specs/phases/phase-<NN>/` in this strict priority order:
@@ -96,7 +96,7 @@ explicit file path, resolve `specs/phases/phase-<NN>/` in this strict priority o
    section in root `specs/plan.md` (or root `specs/tasks.md`). Read it read-only and emit a
    migration hint recommending permanent `specs/phases/phase-<NN>/` directories.
 
-See [`references/schema-and-validation.md`](references/schema-and-validation.md#3-step-phase-resolution)
+See [`references/schema-and-validation.md`](references/schema-and-validation.md#deterministic-phase-resolution)
 for edge cases and shell examples.
 
 ---
@@ -144,7 +144,7 @@ living roadmap).
 Replaces `sdd-plan-next-phase`. Creates the next phase plan directly at its permanent path
 `specs/phases/phase-<NN>/plan.md` and registers it in root `specs/plan.md`.
 
-1. **Resolve current phase `<N>`:** Use the 3-step phase resolution rule (or inspect the
+1. **Resolve current phase `<N>`:** Use deterministic phase resolution (`D-25`) (or inspect the
    highest numbered row in `specs/plan.md` Roadmap Overview and `specs/phases/phase-*/`).
    Set target phase to `<NN> = <N + 1>` (zero-padded two digits). Confirm
    `specs/phases/phase-<NN>/plan.md` does not already exist; if it does, ask via
@@ -200,10 +200,10 @@ Replaces `sdd-plan-next-phase`. Creates the next phase plan directly at its perm
 Use to revise architecture notes, roadmap status, or scope inside an active phase plan.
 
 1. **Identify target file(s):** Root `specs/plan.md`, an active `specs/phases/phase-<NN>/plan.md`
-   (resolved via the 3-step rule), or both.
-2. **Freeze guard:** Check the target phase header. If it contains `Status: 🔒 Frozen` (or is
-   `phase-01`..`phase-31`), **refuse to edit** unless the user explicitly cites maintainer
-   approval for a controlled correction.
+   (resolved via deterministic phase resolution, `D-25`), or both.
+2. **Freeze guard:** Check the target phase header. If it contains `Status: 🔒 Frozen`,
+   **refuse to edit** unless the user explicitly cites maintainer approval for a controlled
+   correction.
 3. **Apply minimal targeted diff:** Keep changes scoped to the requested section; never delete
    prior Roadmap Overview rows or renumber existing `EC-<NN>-*` IDs (mark superseded criteria
    clearly instead).
@@ -219,8 +219,8 @@ Read-only check of root `specs/plan.md` and the resolved `specs/phases/phase-<NN
 Applies the full rule table in
 [`references/schema-and-validation.md`](references/schema-and-validation.md#validation-rules).
 
-1. **Resolve target phase** using the 3-step phase resolution rule (or validate all
-   `NN >= 32` phase plans if requested).
+1. **Resolve target phase** using deterministic phase resolution (`D-25`) (or validate all
+   non-frozen phase plans per `D-24` if requested).
 2. **Validate root `specs/plan.md` (`VR-PLAN-*`):** Exists inside `specs/`, Roadmap Overview
    table present with `Phase` / `Title` / `Status` / `Version Range`, `Phase Dependencies` and
    `Architecture Overview` present, active phase row links to `phases/phase-<NN>/plan.md`, no
@@ -232,8 +232,8 @@ Applies the full rule table in
      `Non-Goals`, `Specs and Phase-Notes Update Tracker`, `Dependencies`, `Exit Criteria`
      (`EC-<NN>-*` checkboxes), `Maintainer Decisions Resolved (Planning)`.
    - `Status` is consistent with root `specs/plan.md` roadmap row.
-   - **Hard line-count check (Phase 32+):** `wc -l specs/phases/phase-<NN>/plan.md` must be
-     `<= 1000`. Exceeding 1,000 lines is a blocking `FAIL`.
+   - **Hard line-count check (`D-24`):** `wc -l specs/phases/phase-<NN>/plan.md` must be
+     `<= 1000` for non-frozen phases (pre-existing `Status: 🔒 Frozen` phases exempt).
 4. **Report results:** Emit a compact table (`Rule ID | Check | Status | Notes`) with `✅ PASS`,
    `⚠️ WARN`, or `❌ FAIL` and concrete remediation steps (including split-phase guidance on
    line-limit failures). Do **not** modify any files during Validate.

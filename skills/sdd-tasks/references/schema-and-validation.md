@@ -1,15 +1,15 @@
 # Schema and Validation — `sdd-tasks`
 
-Deterministic 3-step phase resolution, canonical `phase-file-examples/tasks.md` schema,
-`VR-TASKS-*` validation rules, hard 1,000-line enforcement, and split-phase guidance.
+Deterministic phase resolution (`D-25`), canonical `tasks.md` schema,
+`VR-TASKS-*` validation rules, hard 1,000-line enforcement (`D-24`), and split-phase guidance.
 
 ---
 
 ## Contents
 
-- [3-Step Phase Resolution](#3-step-phase-resolution)
+- [Deterministic Phase Resolution](#deterministic-phase-resolution)
 - [Shared-Root-File Deferral (Concurrent Phases)](#shared-root-file-deferral-concurrent-phases)
-- [Canonical `phase-file-examples/tasks.md` Schema](#canonical-phase-file-examplestasksmd-schema)
+- [Canonical `tasks.md` Schema](#canonical-tasksmd-schema)
 - [Validation Rules](#validation-rules)
 - [Line-Count Ceiling Enforcement](#line-count-ceiling-enforcement)
 - [Split-Phase Guidance](#split-phase-guidance)
@@ -17,7 +17,7 @@ Deterministic 3-step phase resolution, canonical `phase-file-examples/tasks.md` 
 
 ---
 
-## 3-Step Phase Resolution
+## Deterministic Phase Resolution
 
 All phase-aware SDD skills resolve the target phase directory in strict priority order:
 
@@ -78,9 +78,9 @@ these files in a dedicated post-merge integration task rather than parallel impl
 
 ---
 
-## Canonical `phase-file-examples/tasks.md` Schema
+## Canonical `tasks.md` Schema
 
-Every Phase 32+ `specs/phases/phase-<NN>/tasks.md` follows this top-to-bottom layout:
+Every non-frozen `specs/phases/phase-<NN>/tasks.md` follows this top-to-bottom layout:
 
 1. **Title & Header Metadata**
    - `# Current Tasks — <Project Name>`
@@ -127,12 +127,12 @@ Every Phase 32+ `specs/phases/phase-<NN>/tasks.md` follows this top-to-bottom la
 | `VR-TASKS-05` | ❌ FAIL | `### Task Index` table present with `Task ID`, `Title`, `Workstream`, `Dependencies`, `Done` columns. |
 | `VR-TASKS-06` | ❌ FAIL | `**Conventions for every task:**` block present. |
 | `VR-TASKS-07` | ❌ FAIL | Every task body contains required fields in order: checkbox (`- [ ]`/`- [x] **Complete**`), `Objective`, `Expected changes`, `Dependencies`, `Implementation Steps`, `Validation`, `Gate`. |
-| `VR-TASKS-08` | ❌ FAIL | No stray `tasks.md` exists at repository root or outside `specs/phases/phase-<NN>/` (legacy read-only root `specs/tasks.md` emits `⚠️ WARN` if no Phase 32+ active dir exists). |
+| `VR-TASKS-08` | ❌ FAIL | No stray `tasks.md` exists at repository root or outside `specs/phases/phase-<NN>/` (legacy read-only root `specs/tasks.md` emits `⚠️ WARN` if no active phase dir exists). |
 | `VR-TASKS-09` | ❌ FAIL | 1:1 parity between Task Index IDs and body task headings, with identical `[ ]`/`[x]` checkbox state for every task. |
 | `VR-TASKS-10` | ❌ FAIL | Every task marked `[x]` includes a non-empty `**Task record:**` line directly below `**Gate:**`. |
 | `VR-TASKS-11` | ❌ FAIL | Dependency graph is acyclic (leveled BFS visits 100% of tasks) and every referenced dependency ID exists in the phase (or cites a prior frozen phase ID explicitly). |
 | `VR-TASKS-12` | ❌ FAIL | Task Index is strictly topologically ordered (no task depends on a task appearing in a lower row). |
-| `VR-TASKS-13` | ❌ FAIL | **Line limit (Phase 32+):** `wc -l <= 1000`. Failing this blocks approval and hand-off. |
+| `VR-TASKS-13` | ❌ FAIL | **Line limit (`D-24`):** `wc -l <= 1000` for non-frozen phases. Failing this blocks approval and hand-off. |
 | `VR-TASKS-14` | ❌ FAIL | `Status` matches `specs/phases/phase-<NN>/plan.md` (`🔵 Active` ↔ `🔵 Active`; `🔒 Frozen` ↔ `🔒 Frozen`). |
 | `VR-TASKS-A01` | ⚠️ WARN | Line count > 850 lines (approaching 1,000-line ceiling; tighten prose or consider splitting). |
 | `VR-TASKS-A02` | ⚠️ WARN | Task `**Validation:**` block uses `# Manual:` without noting a subjective sign-off reason. |
@@ -143,9 +143,9 @@ Every Phase 32+ `specs/phases/phase-<NN>/tasks.md` follows this top-to-bottom la
 
 ## Line-Count Ceiling Enforcement
 
-For **Phase 32 and all subsequent phases (`NN >= 32`)**, `specs/phases/phase-<NN>/tasks.md`
-**must not exceed 1,000 lines** (`wc -l <= 1000`). Historical frozen phases (`phase-01`
-through `phase-31`) are immutable and grandfathered.
+For **all non-frozen phases (`D-24`)**, `specs/phases/phase-<NN>/tasks.md`
+**must not exceed 1,000 lines** (`wc -l <= 1000`). Pre-existing `Status: 🔒 Frozen` phases
+are immutable and grandfathered.
 
 **Check command (bash):**
 
