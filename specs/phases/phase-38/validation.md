@@ -2,7 +2,7 @@
 
 **Phase:** 38 — `sdd-assistant` Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability
 
-**Status:** 🔵 Active — 1 of 15 gates passed (1 of 12 pre-tag passed, 0 of 3 release passed)
+**Status:** 🔵 Active — 2 of 15 gates passed (2 of 12 pre-tag passed, 0 of 3 release passed)
 
 ---
 
@@ -46,7 +46,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
 | V38-01 | `DEC-P38-01`–`DEC-P38-06` (incl. `#55` residual ADR), `RSK-P38-01`–`RSK-P38-05`, and `SPEC-210`–`SPEC-216` recorded with zero historical deletions; `specs/plan.md`, `in-progress` label & `#55`–`#70` baseline verified | `grep -c "^## DEC-P38-" specs/decisions.md` (`6`); `grep -c "^\| RSK-P38-" specs/risk-register.md` (`5`); `grep -cE "^\| SPEC-21[0-6] " specs/spec-index.md` (`7`); `gh label list \| grep -q "in-progress"` | ✅ PASS (2026-12-25) | T38-01 | EC-38-A1 |
-| V38-02 | `specs/constitution.md` amended to v1.23 and `specs/requirements.md` updated (portability invariant, 4-state `D-25` Step 4, `chore/phase-<NN>-closeout`, universal active-phase line cap, removed `phase-file-examples/` refs) | `grep -q "1.23" specs/constitution.md && grep -q "chore/phase-<NN>-closeout" specs/constitution.md && grep -q "portability" specs/constitution.md specs/requirements.md && ! grep -q "phase-file-examples" specs/constitution.md` | ⬜ PENDING | T38-02 | EC-38-A2 |
+| V38-02 | `specs/constitution.md` amended to v1.23 and `specs/requirements.md` updated (portability invariant, 4-state `D-25` Step 4, `chore/phase-<NN>-closeout`, universal active-phase line cap, removed `phase-file-examples/` refs) | `grep -q "1.23" specs/constitution.md && grep -q "chore/phase-<NN>-closeout" specs/constitution.md && grep -q "portability" specs/constitution.md specs/requirements.md && ! grep -q "phase-file-examples" specs/constitution.md` | ✅ PASS (2026-12-25) | T38-02 | EC-38-A2 |
 | V38-03 | `rules/sdd-rules.md` retains all `95` rules in `- (Letter-##)` prefix format with updated `C-14`, `S-25`/`D-23`, `D-24` (Option 1), `D-25` Step 4 (4-state), and zero repo-only leaks (Portability #2) | `test "$(grep -cE '^- \([CSTD]-[0-9]{2}\) ' rules/sdd-rules.md)" -eq 95 && ! grep -qE 'create_pull_request\|Phase 32\+\|DEC-P\|specs/constitution\.md.*§' rules/sdd-rules.md && grep -q 'chore/phase-<NN>-closeout' rules/sdd-rules.md && ./scripts/ci-lint.sh` | ⬜ PENDING | T38-03 | EC-38-B1 |
 | V38-04 | `modes/sdd-assistant.yaml` DRYly consolidates delegation (`#55`, `#66`) & rule loading (`#56`, `#65`), uses count-free `D-25` (`#57`), 1-line `D-25 Step 4` pointer (`#58`), updated `C-14` summary (`#64`), inline-tagged 23-skill `AVAILABLE SKILLS` (`#70`), and Portability #1 | `! grep -nE '3-step\|specs/constitution\.md.*§\|§2\.6\|§7\.[56]' modes/sdd-assistant.yaml && test "$(grep -c 'ad-hoc/non-persona exploration' modes/sdd-assistant.yaml)" -eq 1 && test "$(grep -c 'overrides the generic' modes/sdd-assistant.yaml)" -eq 1 && ./scripts/ci-validate-personas.sh` | ⬜ PENDING | T38-04 | EC-38-C1 |
 | V38-05 | Task Execution Workflow 3 & Example 3 run `git-workflows-runner` (with `commit_message`) before Gate 1, enforce Gate 1 → Gate 5 → `gh-workflows-runner` + conditional Gate 2 (`--no-pr`), and re-open gates on failure (`#62`, `#69`) | `grep -q 'commit_message' modes/sdd-assistant.yaml && grep -q 'omitted when \`--no-pr\`' modes/sdd-assistant.yaml && grep -q 're-opens that gate' modes/sdd-assistant.yaml && ./scripts/ci-validate-personas.sh` | ⬜ PENDING | T38-05 | EC-38-C2 |
@@ -81,10 +81,10 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Workstream | Gates | Stage | ✅ PASS | ⬜ PENDING |
 |------------|-------|-------|---------|-----------|
-| A — Governance & Constitution | V38-01, V38-02 | pre-tag | 1 | 1 |
+| A — Governance & Constitution | V38-01, V38-02 | pre-tag | 2 | 0 |
 | B — Rules Consolidation & Remediation | V38-03 | pre-tag | 0 | 1 |
 | C — Mode DRY Consolidation, Gates, Branching & Release | V38-04, V38-05, V38-06 | pre-tag | 0 | 3 |
 | D — Personas, Skills & CI Portability Enforcement | V38-07, V38-08, V38-09 | pre-tag | 0 | 3 |
 | E — Governance Sync & Full Validation | V38-10, V38-11, V38-12 | pre-tag | 0 | 3 |
 | F — Release `v1.32.0` & Freeze-in-Place Closeout | V38-13, V38-14, V38-15 | release | 0 | 3 |
-| **Total** | **15** | — | **1** | **14** |
+| **Total** | **15** | — | **2** | **13** |
