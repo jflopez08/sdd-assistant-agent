@@ -63,7 +63,7 @@ task's Validation block pass (Rule C-12).
 | T34-07 | Create `agent_personas/task-implementer.md` (full single-task implementation persona with scoped `groups:`) | C | T34-01 | [x] |
 | T34-08 | Consolidate non-critical mode rules into `rules/sdd-rules.md` (`C-20`, `D-24`–`D-26`), reformat all rules to `- (Letter-##) <Rule-definition>`, and update `rules/AGENTS.md` | D | T34-01 | [x] |
 | T34-09 | Update `modes/sdd-workflower.yaml` (critical rules only, `allowedSubagents:`, mandatory delegation & per-workflow subagents) and `install.sh` / `install.ps1` (`--clean`) | D | T34-03, T34-04, T34-05, T34-06, T34-07, T34-08 | [x] |
-| T34-10 | Synchronize `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` | D | T34-02, T34-09 | [ ] |
+| T34-10 | Synchronize `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` | D | T34-02, T34-09 | [x] |
 | T34-11 | Run full CI suite, rules format & mode `allowedSubagents` checks, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit | E | T34-10 | [ ] |
 | T34-12 | Record pre-tag gates `V34-01`–`V34-11` in `specs/phases/phase-34/validation.md` and mitigate `RSK-P34-*` | E | T34-11 | [ ] |
 | T34-13 | Bump `VERSION` to `1.28.0`, sync 20 skills, update `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T34-12 | [ ] |
@@ -441,7 +441,7 @@ Expected: `OK: allowedSubagents matches all 15 personas and all 15 are assigned 
 
 ### T34-10 — Synchronize `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Keep all repository documentation, scoped `AGENTS.md` files (§9.3), and `specs/spec-index.md` synchronized with the updated 15-persona roster, `allowedSubagents:` mode schema, and consolidated `rules/sdd-rules.md` prefix format.
 
@@ -473,6 +473,7 @@ grep -q "C-20" AGENTS.md && grep -q "D-26" AGENTS.md
 Expected: exit 0.
 
 **Gate:** `V34-09` (`EC-34-D3`)
+**Task record:** Verified 2026-12-24 — `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md` (keeping version `1.27.0`), `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` (`SPEC-182`–`SPEC-187` Implemented; `SPEC-026`/`033`/`147` Superseded) synced with 0 dangling active refs (`V34-09` PASS).
 
 ---
 

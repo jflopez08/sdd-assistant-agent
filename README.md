@@ -71,32 +71,32 @@ The bundle includes a custom Bob mode (`modes/sdd-workflower.yaml`) that activat
 
 | Mode | File | Purpose |
 |------|------|---------|
-| **`sdd-workflower`** | [`modes/sdd-workflower.yaml`](modes/sdd-workflower.yaml) | Expert SDD orchestrator covering the entire lifecycle: specification setup, task execution pipelines, QA validation, phase rotation, and release automation with mandatory confirmation gates. |
+| **`sdd-workflower`** | [`modes/sdd-workflower.yaml`](modes/sdd-workflower.yaml) | Expert SDD orchestrator covering the entire lifecycle: specification setup, task execution pipelines, QA validation, phase rotation, and release automation — declaring all 15 active personas via IBM Bob `allowedSubagents:`, enforcing mandatory per-workflow subagent delegation (`C-20`), and loading all 95 prefix-formatted normative rules from `rules/sdd-rules.md` (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`) with mandatory confirmation gates. |
 
 The installer automatically merges this mode entry into `~/.bob/settings/custom_modes.yaml`
 (macOS/Linux) or `$HOME\.bob\settings\custom_modes.yaml` (Windows). See [`docs/INSTALL.md`](docs/INSTALL.md) for details.
 
 ## Agent Personas
 
-The bundle includes independently invocable custom agent personas (`agent_personas/`) — declarative Markdown persona specs invoked via `@agent:<name>` or custom modes that can invoke skills via `use_skill` (validated by `scripts/ci-validate-personas.sh` and `.github/workflows/agent-persona-lint.yml`):
+The bundle includes **15** independently invocable custom agent personas (`agent_personas/`) — declarative Markdown persona specs registered in `modes/sdd-workflower.yaml` (`allowedSubagents:`), assigned across SDD workflows, and invocable via `@agent:<name>` or `spawn_subagent` (validated by `scripts/ci-validate-personas.sh` and `.github/workflows/agent-persona-lint.yml`):
 
 | Persona | Purpose |
 |---------|---------|
-| [`gh-workflows-runner`](agent_personas/gh-workflows-runner.md) | GitHub CLI operations subagent |
+| [`gh-workflows-runner`](agent_personas/gh-workflows-runner.md) | GitHub CLI operations subagent (open PRs, failing workflows, issue backlog, release readiness) |
 | [`git-workflows-runner`](agent_personas/git-workflows-runner.md) | Unified local Git runner (commit-lint, branch/worktree audit, hooks, pre-merge checks) |
 | [`qa-runner-go`](agent_personas/qa-runner-go.md) | Go test, vet, and lint subagent |
 | [`qa-runner-python`](agent_personas/qa-runner-python.md) | Python pytest, ruff, and type-check subagent |
 | [`qa-runner-rust`](agent_personas/qa-runner-rust.md) | Rust cargo test, clippy, and fmt subagent |
-| [`release-changelog-validator`](agent_personas/release-changelog-validator.md) | CHANGELOG format validation subagent |
-| [`release-preflight-clean-tree`](agent_personas/release-preflight-clean-tree.md) | Pre-release clean working tree check subagent |
-| [`release-preflight-tag-check`](agent_personas/release-preflight-tag-check.md) | Pre-release tag existence check subagent |
-| [`release-preflight-test-suite`](agent_personas/release-preflight-test-suite.md) | Pre-release test suite run subagent |
-| [`release-qa-reviewer`](agent_personas/release-qa-reviewer.md) | Release QA review subagent |
-| [`sdd-phase-planner`](agent_personas/sdd-phase-planner.md) | Permanent `specs/phases/phase-NN/` artifact author (enforces ≤ 1,000-line limit) |
-| [`sdd-snapshot-agent`](agent_personas/sdd-snapshot-agent.md) | Freeze-in-place phase rotation and 7-section `notes.md` writer subagent |
+| [`release-changelog-validator`](agent_personas/release-changelog-validator.md) | CHANGELOG and `RELEASE_NOTES.md` format validation subagent |
+| [`release-preflight-checker`](agent_personas/release-preflight-checker.md) | Consolidated, language-agnostic pre-release preflight checker (`clean-tree`, `tag-check`, dynamically discovered `test-suite`) |
+| [`release-qa-reviewer`](agent_personas/release-qa-reviewer.md) | Post-publish release QA review subagent |
+| [`sdd-phase-planner`](agent_personas/sdd-phase-planner.md) | Permanent `specs/phases/phase-NN/` artifact author (`create \| update` for `plan.md`, `tasks.md`, `validation.md`; enforces ≤ 1,000-line ceiling) |
+| [`sdd-snapshot-agent`](agent_personas/sdd-snapshot-agent.md) | Sole owner of freeze-in-place phase rotation (`full` / `phase-branch` / `post-merge`) and 7-section `notes.md` creation |
 | [`sdd-spec-author`](agent_personas/sdd-spec-author.md) | Repo-wide living SDD specification author (`specs/*.md`) |
-| [`sdd-spec-validator`](agent_personas/sdd-spec-validator.md) | Strictly read-only SDD schema, cross-doc, and line-limit validator |
-| [`sdd-status-analyzer`](agent_personas/sdd-status-analyzer.md) | Phase `tasks.md` progress analysis subagent (3-step resolution + legacy fallback) |
+| [`sdd-spec-validator`](agent_personas/sdd-spec-validator.md) | Strictly read-only SDD schema, cross-doc, and ≤ 1,000-line validator + fast `status-only` progress analyst with Step 1.5 branch-name inference |
+| [`task-implementer`](agent_personas/task-implementer.md) | Single-task implementation specialist (`read`, `edit`, `execute`, `mcp`, `skill`, `todo`; confirmation-gate safe) |
+| [`task-reviewer`](agent_personas/task-reviewer.md) | Independent, strictly read-only 5-dimension PR/diff reviewer aligned with `task-merge` |
+| [`task-verifier`](agent_personas/task-verifier.md) | Headless, language-agnostic task verification and test-suite runner aligned with `task-verify` |
 
 ## Project Layout Conventions
 
@@ -109,9 +109,9 @@ The sdd-workflower agent enforces a canonical project layout. See `specs/` for f
 ├── VERSION                  # Single source of truth (e.g. "1.0.0")
 ├── CHANGELOG.md             # Keep a Changelog format
 ├── modes/                   # Custom Bob mode definitions
-│   └── sdd-workflower.yaml  # SDD Workflower orchestrator mode
+│   └── sdd-workflower.yaml  # SDD Workflower orchestrator mode (allowedSubagents + mandatory delegation)
 ├── rules/                   # Consolidated rule file (installed to ~/.bob/rules-sdd-workflower/)
-│   └── sdd-rules.md         # Critical, Code Style, Testing, and Documentation & Process rules
+│   └── sdd-rules.md         # 95 prefix-formatted rules (C-00..C-20, S-01..S-33, T-01..T-15, D-01..D-26)
 ├── specs/                   # SDD specification documents
 │   ├── constitution.md      # living repo-wide policy
 │   ├── requirements.md      # living repo-wide requirements

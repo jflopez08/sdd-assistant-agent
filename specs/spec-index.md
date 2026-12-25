@@ -60,14 +60,14 @@ Use this file to quickly answer:
 | SPEC-023 | Subagent-creator consultation for `agent_personas/` directory | Maintained | Phase 1 (v1.1.0) | [`constitution.md §7.6`](constitution.md), [`decisions.md DEC-008`](decisions.md) |
 | SPEC-024 | Modular script suite (`cleanup.sh`, `ci-validate.sh`) | Implemented | Phase 3 (v1.3.0) | [`phases/phase-03/tasks.md`](phases/phase-03/tasks.md), [`plan.md`](plan.md) |
 | SPEC-025 | SDD skill enhancement (references/, templates/, ≤500 lines) | Implemented | Phase 3 (v1.3.0) | [`phases/phase-03/tasks.md`](phases/phase-03/tasks.md), [`plan.md`](plan.md) |
-| SPEC-026 | Agent persona stubs (`sdd-snapshot-agent`, `sdd-status-analyzer`) | Implemented | Phase 3 (v1.3.0) | [`phases/phase-03/tasks.md`](phases/phase-03/tasks.md), [`agents/`](../agents/) |
+| SPEC-026 | Agent persona stubs (`sdd-snapshot-agent`, `sdd-status-analyzer`) | Superseded (Phase 34, DEC-P34-02) | Phase 3 (v1.3.0) | [`phases/phase-03/tasks.md`](phases/phase-03/tasks.md), [`agent_personas/sdd-spec-validator.md`](../agent_personas/sdd-spec-validator.md), [`decisions.md DEC-P34-02`](decisions.md) |
 | SPEC-027 | Skill eval sets and grading script (`grade-skill-evals.py`, `validate-skill.sh`) | Implemented | Phase 4 (v1.4.0) | [`plan.md §Phase 4`](plan.md), [`phases/phase-04/tasks.md`](phases/phase-04/tasks.md) |
 | SPEC-028 | Eval-loop reference docs per SDD skill (`testing-workflow.md`, `eval-schemas.md`) | Implemented | Phase 4 (v1.4.0) | [`phases/phase-04/tasks.md`](phases/phase-04/tasks.md) |
 | SPEC-029 | Per-skill eval runner scripts (`scripts/validate_skill.py`) | Implemented | Phase 4 (v1.4.0) | [`phases/phase-04/tasks.md`](phases/phase-04/tasks.md) |
 | SPEC-030 | Shared eval-viewer (`scripts/eval-viewer/`) | Implemented | Phase 4 (v1.4.0) | [`phases/phase-04/tasks.md`](phases/phase-04/tasks.md), [`decisions.md DEC-015`](decisions.md) |
 | SPEC-031 | CI eval gate (`.github/workflows/skill-eval.yml`, `ci-validate.sh` integration) | Implemented | Phase 4 (v1.4.0) | [`phases/phase-04/tasks.md`](phases/phase-04/tasks.md) |
 | SPEC-032 | New SDD skills (`sdd-validate`, `sdd-plan-next-phase`) | Superseded (Phase 32, DEC-P32-01) | Phase 5 (v1.5.0) | [`phases/phase-32/plan.md`](phases/phase-32/plan.md), [`decisions.md DEC-P32-01`](decisions.md) |
-| SPEC-033 | Subagent integration for sdd-rotate-phase and sdd-status | Implemented | Phase 5 (v1.5.0) | [`sdd-rotate-phase/SKILL.md`](../skills/sdd-rotate-phase/SKILL.md), [`sdd-status/SKILL.md`](../skills/sdd-status/SKILL.md), [`decisions.md DEC-017`](decisions.md) |
+| SPEC-033 | Subagent integration for sdd-rotate-phase and sdd-status | Superseded (Phase 31, DEC-P31-01; Phase 34, DEC-P34-02) | Phase 5 (v1.5.0) | [`sdd-rotate-phase/SKILL.md`](../skills/sdd-rotate-phase/SKILL.md), [`sdd-status/SKILL.md`](../skills/sdd-status/SKILL.md), [`decisions.md DEC-P31-01`](decisions.md), [`DEC-P34-02`](decisions.md) |
 | SPEC-035 | `release-prepare` enhancement (references/, adaptive Step 0, project detection) | Planned | Phase 6 (v1.6.0) | [`tasks.md T6-01–T6-03`](tasks.md), [`plan.md §Phase 6`](plan.md) |
 | SPEC-036 | `release-publish` enhancement (references/, corrected cleanup, language-agnostic paths) | Planned | Phase 6 (v1.6.0) | [`tasks.md T6-04–T6-05`](tasks.md), [`plan.md §Phase 6`](plan.md) |
 | SPEC-037 | `release-run` enhancement (references/, project-type context passing to subagents) | Planned | Phase 6 (v1.6.0) | [`tasks.md T6-06–T6-07`](tasks.md), [`plan.md §Phase 6`](plan.md) |
@@ -180,7 +180,7 @@ Use this file to quickly answer:
 | SPEC-144 | `validate-skill.sh` enforcement of `uses_subagents` field and type | Superseded (Phase 31, DEC-P31-01) | Phase 28 (v1.22.0) | [`plan.md §Phase 28 WS-D`](plan.md), [`scripts/validate-skill.sh`](../scripts/validate-skill.sh) |
 | SPEC-145 | Canonical subagent opener convention and `ci-validate-openers.sh` with fixtures | Superseded (Phase 31, DEC-P31-01) | Phase 28 (v1.22.0) | [`plan.md §Phase 28 WS-E`](plan.md), [`decisions.md DEC-P31-02`](decisions.md) |
 | SPEC-146 | `README.md` for all 12 skills previously missing one | Implemented | Phase 28 (v1.22.0) | [`plan.md §Phase 28 WS-F`](plan.md), [`skills/*/README.md`](../skills/) |
-| SPEC-147 | `sdd-workflower.yaml` SDD lifecycle agent personas section and mandatory opener instruction | Implemented | Phase 28 (v1.22.0) | [`plan.md §Phase 28 WS-G+H`](plan.md), [`modes/sdd-workflower.yaml`](../modes/sdd-workflower.yaml) |
+| SPEC-147 | `sdd-workflower.yaml` SDD lifecycle agent personas section and mandatory opener instruction | Superseded (Phase 34, DEC-P34-05) | Phase 28 (v1.22.0) | [`plan.md §Phase 28 WS-G+H`](plan.md), [`modes/sdd-workflower.yaml`](../modes/sdd-workflower.yaml), [`decisions.md DEC-P34-05`](decisions.md) |
 | SPEC-148 | Redesigned `install.sh` and `install.ps1` with dynamic discovery, mode installation, and new flags | Implemented | Phase 28 (v1.22.0) | [`plan.md §Phase 28 WS-I`](plan.md), [`install.sh`](../install.sh), [`install.ps1`](../install.ps1), [`docs/INSTALL.md`](../docs/INSTALL.md) |
 | SPEC-149 | Documentation refresh: `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `specs/constitution.md`, `specs/spec-index.md` updated for post-Phase-28 state | Implemented | Phase 28 (v1.22.0) | [`plan.md §Phase 28 WS-K`](plan.md) |
 | SPEC-150 | `modes/sdd-workflower.yaml` rule file references corrected to numbered filenames (`01-critical.md` … `04-documentation.md`) | Superseded (Phase 33, DEC-P33-04) | Patch (v1.22.2) | [`modes/sdd-workflower.yaml`](../modes/sdd-workflower.yaml), [`rules/sdd-rules.md`](../rules/sdd-rules.md), [`decisions.md DEC-P33-04`](decisions.md) |
@@ -215,12 +215,12 @@ Use this file to quickly answer:
 | SPEC-179 | Consolidated single `rules/sdd-rules.md` rule file (amending `specs/constitution.md` §2.5) | Implemented | Phase 33 (v1.27.0) | [`constitution.md §2.5`](constitution.md), [`phases/phase-33/tasks.md`](phases/phase-33/tasks.md) T33-02–T33-03, [`decisions.md DEC-P33-04`](decisions.md) |
 | SPEC-180 | Unified `skills/git-workflows/` skill (absorbing `quick-commit` and `task-commit`, retiring `quick-commit-agent.md`) | Implemented | Phase 33 (v1.27.0) | [`phases/phase-33/plan.md`](phases/phase-33/plan.md), [`phases/phase-33/tasks.md`](phases/phase-33/tasks.md) T33-04–T33-05, [`decisions.md DEC-P33-05`](decisions.md) |
 | SPEC-181 | Installer `--clean` / `-Clean` retired-asset removal (rules, skills, persona) & Phase 32 venv/`$pyExe` fixes | Implemented | Phase 33 (v1.27.0) | [`phases/phase-33/plan.md`](phases/phase-33/plan.md), [`phases/phase-33/tasks.md`](phases/phase-33/tasks.md) T33-09, T33-11, [`decisions.md DEC-P33-06`](decisions.md) |
-| SPEC-182 | Narrowed `sdd-phase-planner.md` & unified `sdd-spec-validator.md` (`scope: "status-only"` + Step 1.5; retiring `sdd-status-analyzer.md`) | Planned | Phase 34 (v1.28.0) | [`phases/phase-34/plan.md`](phases/phase-34/plan.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-03, [`decisions.md DEC-P34-01`](decisions.md), [`DEC-P34-02`](decisions.md) |
-| SPEC-183 | Consolidated language-agnostic `release-preflight-checker.md` (retiring 3 legacy `release-preflight-*.md` personas) | Planned | Phase 34 (v1.28.0) | [`phases/phase-34/plan.md`](phases/phase-34/plan.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-04, [`decisions.md DEC-P34-03`](decisions.md) |
-| SPEC-184 | Task lifecycle personas (`task-reviewer.md`, `task-verifier.md`, `task-implementer.md`) | Planned | Phase 34 (v1.28.0) | [`phases/phase-34/plan.md`](phases/phase-34/plan.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-05–T34-07, [`decisions.md DEC-P34-04`](decisions.md) |
-| SPEC-185 | Mode-to-rules consolidation (`C-20`, `D-24`–`D-26` = 95 rules) & canonical `- (Letter-##)` prefix rule format in `rules/sdd-rules.md` | Planned | Phase 34 (v1.28.0) | [`constitution.md §2.5`](constitution.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-02, T34-08, [`decisions.md DEC-P34-06`](decisions.md) |
-| SPEC-186 | `modes/sdd-workflower.yaml` critical-rules trim, IBM Bob `allowedSubagents:` flat list & mandatory per-workflow subagent delegation | Planned | Phase 34 (v1.28.0) | [`phases/phase-34/plan.md`](phases/phase-34/plan.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-02, T34-09, [`decisions.md DEC-P34-05`](decisions.md) |
-| SPEC-187 | Installer `--clean` / `-Clean` retired-persona removal (`4` personas) & Phase 34 governance/docs synchronization | Planned | Phase 34 (v1.28.0) | [`phases/phase-34/plan.md`](phases/phase-34/plan.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-09–T34-10, T34-13–T34-14, [`decisions.md DEC-P34-05`](decisions.md) |
+| SPEC-182 | Narrowed `sdd-phase-planner.md` & unified `sdd-spec-validator.md` (`scope: "status-only"` + Step 1.5; retiring `sdd-status-analyzer.md`) | Implemented | Phase 34 (v1.28.0) | [`phases/phase-34/plan.md`](phases/phase-34/plan.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-03, [`decisions.md DEC-P34-01`](decisions.md), [`DEC-P34-02`](decisions.md) |
+| SPEC-183 | Consolidated language-agnostic `release-preflight-checker.md` (retiring 3 legacy `release-preflight-*.md` personas) | Implemented | Phase 34 (v1.28.0) | [`phases/phase-34/plan.md`](phases/phase-34/plan.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-04, [`decisions.md DEC-P34-03`](decisions.md) |
+| SPEC-184 | Task lifecycle personas (`task-reviewer.md`, `task-verifier.md`, `task-implementer.md`) | Implemented | Phase 34 (v1.28.0) | [`phases/phase-34/plan.md`](phases/phase-34/plan.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-05–T34-07, [`decisions.md DEC-P34-04`](decisions.md) |
+| SPEC-185 | Mode-to-rules consolidation (`C-20`, `D-24`–`D-26` = 95 rules) & canonical `- (Letter-##)` prefix rule format in `rules/sdd-rules.md` | Implemented | Phase 34 (v1.28.0) | [`constitution.md §2.5`](constitution.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-02, T34-08, [`decisions.md DEC-P34-06`](decisions.md) |
+| SPEC-186 | `modes/sdd-workflower.yaml` critical-rules trim, IBM Bob `allowedSubagents:` flat list & mandatory per-workflow subagent delegation | Implemented | Phase 34 (v1.28.0) | [`phases/phase-34/plan.md`](phases/phase-34/plan.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-02, T34-09, [`decisions.md DEC-P34-05`](decisions.md) |
+| SPEC-187 | Installer `--clean` / `-Clean` retired-persona removal (`4` personas) & Phase 34 governance/docs synchronization | Implemented | Phase 34 (v1.28.0) | [`phases/phase-34/plan.md`](phases/phase-34/plan.md), [`phases/phase-34/tasks.md`](phases/phase-34/tasks.md) T34-09–T34-10, T34-13–T34-14, [`decisions.md DEC-P34-05`](decisions.md) |
 
 ---
 
@@ -368,17 +368,19 @@ This file should remain concise and index-oriented. Detailed design belongs in l
 
 ### SPEC-033: Subagent integration for `sdd-rotate-phase` and `sdd-status`
 
-- **Status:** Implemented
+- **Status:** Superseded (Phase 31, DEC-P31-01; Phase 34, DEC-P34-02)
 - **Summary:** Two existing SDD skills upgraded in Phase 5 to issue real `spawn_subagent`
   calls using the agent personas drafted in Phase 3:
   - **`sdd-rotate-phase`** — delegates parallel snapshot file creation to `sdd-snapshot-agent`,
     reducing sequential I/O in the phase-rotation workflow.
   - **`sdd-status`** — delegates large task list progress analysis to `sdd-status-analyzer`,
     returning a structured summary (completed / in-progress / blocked counts).
-- **Current State:** Both skills updated in Phase 5 (v1.5.0). Subagent calls documented in
-  the per-skill `references/subagent-guide.md` companion files.
-- **Architecture decision:** DEC-017 records the subagent delegation strategy (when to spawn,
-  what context to pass, how to handle failures).
+- **Current State:** Superseded — skill-level `spawn_subagent` delegation and `subagent-guide.md`
+  files were retired in Phase 31 (`DEC-P31-01`, subagent-free skills), and `sdd-status-analyzer.md`
+  was merged into `sdd-spec-validator.md` (`scope: "status-only"` + Step 1.5) in Phase 34
+  (`DEC-P34-02`), with mode-level delegation governed by `modes/sdd-workflower.yaml`
+  `allowedSubagents:` (`DEC-P34-05`).
+- **Architecture decision:** DEC-017 (superseded by DEC-P31-01 and DEC-P34-02).
 
 ---
 
@@ -505,3 +507,4 @@ This file should remain concise and index-oriented. Detailed design belongs in l
 - **v5.4** (2026-12-24, Phase 33 baseline — v1.27.0 target, T33-01): Registered SPEC-176–SPEC-181 as Planned covering branch-per-phase execution & configurable `--base`/`--strategy`, conflict-avoidance guardrails & `git worktree` recipes, Step 1.5 branch-name phase inference & two-stage `sdd-rotate-phase` closeout, single `rules/sdd-rules.md` consolidation, unified `skills/git-workflows/` skill (retiring `quick-commit`, `task-commit`, `quick-commit-agent.md`), and installer `--clean`/`-Clean` retired-asset removal with Phase 32 venv/`$pyExe` fixes.
 - **v5.5** (2026-12-24, Phase 33 — T33-10): Promoted SPEC-176–SPEC-181 from Planned to Implemented. Marked superseded numbered-rule specs (`SPEC-142`, `SPEC-150`) as `Superseded (Phase 33, DEC-P33-04)` and superseded `quick-commit` / `task-commit` / `quick-commit-agent.md` specs (`SPEC-006`, `SPEC-048`–`SPEC-052`, `SPEC-074`, `SPEC-085`–`SPEC-089`) as `Superseded (Phase 33, DEC-P33-05)`. Updated SPEC-022 managed directory count and list from 22 to 20 active skills.
 - **v5.6** (2026-12-24, Phase 34 baseline — v1.28.0 target, T34-01): Registered SPEC-182–SPEC-187 as Planned covering narrowed `sdd-phase-planner.md` & unified `sdd-spec-validator.md` (`scope: "status-only"` + Step 1.5; retiring `sdd-status-analyzer.md`), consolidated language-agnostic `release-preflight-checker.md` (retiring 3 legacy `release-preflight-*.md` personas), task lifecycle personas (`task-reviewer.md`, `task-verifier.md`, `task-implementer.md`), mode-to-rules consolidation (`C-20`, `D-24`–`D-26` = 95 rules) & canonical `- (Letter-##)` prefix rule format in `rules/sdd-rules.md`, `modes/sdd-workflower.yaml` critical-rules trim with IBM Bob `allowedSubagents:` flat list & mandatory per-workflow subagent delegation, and installer `--clean`/`-Clean` retired-persona removal (`4` personas) with Phase 34 governance/docs synchronization.
+- **v5.7** (2026-12-24, Phase 34 — T34-10): Promoted SPEC-182–SPEC-187 from Planned to Implemented. Annotated superseded persona and mode-section specs (`SPEC-026`, `SPEC-033`, `SPEC-147`) as `Superseded` per Phase 34 (`DEC-P34-02`, `DEC-P34-05`; `SPEC-033` also notes `DEC-P31-01`).

@@ -6,7 +6,8 @@ or maintenance. Read this before creating or modifying any persona file here.
 ## Directory Purpose
 
 `agent_personas/` is the canonical location for **declarative custom-agent persona Markdown
-files** (`.md` with YAML frontmatter) used by skills that spawn subagents via `spawn_subagent`.
+files** (`.md` with YAML frontmatter) declared in `modes/sdd-workflower.yaml`
+(`allowedSubagents:`) and invoked via `@agent:<name>` or `spawn_subagent` from custom modes.
 Each file describes one subagent's identity, tool groups, behaviour constraints, and output
 constraints using the official IBM Bob custom-agent schema.
 
@@ -59,22 +60,26 @@ The Markdown body must include:
 
 | File | Purpose |
 |------|---------|
-| `gh-workflows-runner.md` | GitHub CLI operations subagent |
-| `git-workflows-runner.md` | Local Git operations subagent aligned with unified `git-workflows` (commit lint, branch/phase/worktree audit, hooks) |
+| `gh-workflows-runner.md` | GitHub CLI operations subagent (open PRs, failing workflows, issue backlog, release readiness) |
+| `git-workflows-runner.md` | Local Git operations subagent aligned with unified `git-workflows` (commit lint, branch/phase/worktree audit, hooks, pre-merge checks) |
 | `qa-runner-go.md` | Go `go test`, `go vet`, and lint subagent |
 | `qa-runner-python.md` | Python `pytest`, `ruff`, and type-check subagent |
 | `qa-runner-rust.md` | Rust `cargo test`, `clippy`, and `rustfmt` subagent |
-| `release-changelog-validator.md` | CHANGELOG format validation subagent |
-| `release-preflight-clean-tree.md` | Pre-release clean working tree check |
-| `release-preflight-tag-check.md` | Pre-release tag existence check |
-| `release-preflight-test-suite.md` | Pre-release test suite run |
-| `release-qa-reviewer.md` | Release QA review subagent |
-| `sdd-phase-planner.md` | Permanent `specs/phases/phase-NN/` artifact author (enforces ≤ 1,000-line limit) |
-| `sdd-snapshot-agent.md` | Freeze-in-place phase rotation and 7-section `notes.md` writer subagent |
+| `release-changelog-validator.md` | CHANGELOG and `RELEASE_NOTES.md` format validation subagent |
+| `release-preflight-checker.md` | Consolidated, language-agnostic pre-release preflight checker (`clean-tree`, `tag-check`, dynamically discovered `test-suite` per `D-22`) |
+| `release-qa-reviewer.md` | Post-publish release QA review subagent |
+| `sdd-phase-planner.md` | Permanent `specs/phases/phase-NN/` artifact author strictly scoped to `create \| update` for `plan.md`, `tasks.md`, and `validation.md` (enforces ≤ 1,000-line ceiling; phase freeze/closeout belongs exclusively to `sdd-snapshot-agent.md`) |
+| `sdd-snapshot-agent.md` | Sole owner of freeze-in-place phase rotation (`full` / `phase-branch` / `post-merge`) and 7-section `notes.md` authoring |
 | `sdd-spec-author.md` | Repo-wide living SDD specification author (`specs/*.md`) |
-| `sdd-spec-validator.md` | Strictly read-only SDD schema, cross-doc, and line-limit validator |
-| `sdd-status-analyzer.md` | Phase `tasks.md` progress analysis subagent (3-step resolution + legacy fallback) |
+| `sdd-spec-validator.md` | Strictly read-only SDD schema, cross-doc, and ≤ 1,000-line validator plus fast `scope: "status-only"` `tasks.md` progress analyst with Step 1.5 branch-name inference |
+| `task-implementer.md` | Full single-task implementation subagent aligned with `task-implement` (`groups:` `read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`, `subagent`, `subtask`, `workflow`; confirmation-gate safe — never commits, pushes, tags, or merges) |
+| `task-reviewer.md` | Independent, strictly read-only 5-dimension PR/diff reviewer aligned with `task-merge`, `specs/constitution.md`, `rules/sdd-rules.md`, and active `tasks.md` |
+| `task-verifier.md` | Headless, language-agnostic task verification runner aligned with `task-verify` and `D-22` (runs `**Validation:**` blocks + optional test suite, returning dated JSON evidence) |
 
+> **Retired in Phase 34 (`DEC-P34-02`, `DEC-P34-03`):** Four overlapping/fragmented personas were retired and consolidated:
+> - `sdd-status-analyzer.md` → merged into `sdd-spec-validator.md` (`scope: "status-only"` + Step 1.5 branch-name inference).
+> - `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and `release-preflight-test-suite.md` → consolidated into language-agnostic `release-preflight-checker.md`.
+>
 > **Retired in Phase 33 (`DEC-P33-05`):** `quick-commit-agent.md` was retired when `quick-commit`, `task-commit`, and `git-workflows` were consolidated into the unified `skills/git-workflows/` skill (subagent-free per `DEC-P31-01`). Local Git checks run through `git-workflows-runner.md`.
 
 ## Subagent-Creator Consultation (Mandatory)
@@ -97,12 +102,16 @@ Procedure:
 - Skill-leveraging personas whose body contains `use_skill("<skill-name>")` must include
   `skill` in their frontmatter `groups:` block list.
 - Each persona must end with **`## Output Constraints`** as its final section heading
-  (`DEC-P30-01`) specifying the exact output contract / JSON schema the parent skill parses.
+  (`DEC-P30-01`) specifying the exact output contract / JSON schema the parent caller parses.
+- **`modes/sdd-workflower.yaml` `allowedSubagents:` parity (`DEC-P34-05`):** Every active
+  persona file in `agent_personas/` (minus `AGENTS.md`) must appear 1:1 in the flat multi-line
+  `allowedSubagents:` YAML block-list of `modes/sdd-workflower.yaml` and be explicitly wired
+  into its owning workflow stage(s) in `customInstructions`.
 - Never reference skills or personas by absolute path; use `spawn_subagent` description
-  conventions only.
+  conventions (`Act as the <agent_persona_name> agent persona.`) only.
 - Adding or modifying a persona is a `MINOR` version bump (see `specs/constitution.md §8.1`).
 
 ## AGENTS.md Update Policy
 
-When a persona file is added, removed, or renamed, update this file in the **same PR** as the
-structural change.
+When a persona file is added, removed, or renamed, update this file and `modes/sdd-workflower.yaml`
+(`allowedSubagents:` and workflow assignments) in the **same PR** as the structural change.
