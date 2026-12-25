@@ -4,8 +4,10 @@
 > under `specs/phases/phase-XX/` were intentionally **not** updated — they are historical records
 > and must not be retroactively modified. Any occurrence of the former name inside a snapshot
 > folder is correct for that point in time.
+>
+> **Repository renamed (Phase 36):** This repository was renamed from `sdd-workflower-agent` to `sdd-assistant-agent` in Phase 36 (v1.30.0). Frozen phase snapshots under `specs/phases/phase-01/`–`phase-35/` were intentionally **not** updated — they are historical records and must not be retroactively modified. Any occurrence of `sdd-workflower-agent` or `sdd-workflower` inside those snapshot folders is correct for that point in time.
 
-This document records the snapshot policy and phase history for the `sdd-workflower-agent` repository.
+This document records the snapshot policy and phase history for the `sdd-assistant-agent` repository.
 
 ---
 
@@ -84,10 +86,18 @@ At the close of each phase:
 | Phase 33 | Branch-per-Phase Workflow, Rules Consolidation (`sdd-rules.md`), Unified `git-workflows` & Release 1.27.0 | ✅ Complete | v1.26.0 → v1.27.0 | `specs/phases/phase-33/` |
 | Phase 34 | Agent Persona Consolidation, Task Personas, `allowedSubagents` & Rule Consolidation | ✅ Complete | v1.27.0 → v1.28.0 | `specs/phases/phase-34/` |
 | Phase 35 | `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment | ✅ Complete | v1.28.0 → v1.29.0 | `specs/phases/phase-35/` |
+| Phase 36 | Workspace-Scoped Installation, Apache 2.0 License Unification, `github-cli` → `gh-cli-workflows` Enhancement & `SDD Assistant` Rebrand | ✅ Complete | v1.29.0 → v1.30.0 | `specs/phases/phase-36/` |
 
 ---
 
 ## Frozen Snapshots
+
+### Phase 36 — Workspace-Scoped Installation, Apache 2.0 License Unification, `github-cli` → `gh-cli-workflows` Enhancement & `SDD Assistant` Rebrand
+
+- **Snapshot:** `specs/phases/phase-36/` (`🔒 Frozen` in place per `specs/constitution.md` §2.6)
+- **Closed:** 2026-12-24
+- **Version:** v1.30.0
+- **Files:** [`plan.md`](phase-36/plan.md), [`tasks.md`](phase-36/tasks.md), [`validation.md`](phase-36/validation.md), [`notes.md`](phase-36/notes.md)
 
 ### Phase 35 — `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment
 
