@@ -64,7 +64,7 @@ task's Validation block pass (Rule C-12).
 | T36-06 | Migrate `agent_personas/gh-workflows-runner.md` and all active `skills/` from `github-cli` to `gh-cli-workflows` | B | T36-04 | [x] |
 | T36-07 | Rename `modes/sdd-workflower.yaml` → `modes/sdd-assistant.yaml` (`slug: sdd-assistant`, workspace-first rule resolution) and rebrand `rules/sdd-rules.md` | C | T36-04 | [x] |
 | T36-08 | Rebrand `scripts/`, `.github/workflows/`, `templates/modes/`, and remaining active `skills/` to `sdd-assistant` + fix `release.sh` `run_sync --dry-run` | C | T36-06, T36-07 | [ ] |
-| T36-09 | Implement `--workspace`/`-w` installation, `sdd-assistant-agent` defaults, and `--clean` v1.30.0 migration in `install.sh` | D | T36-07 | [ ] |
+| T36-09 | Implement `--workspace`/`-w` installation, `sdd-assistant-agent` defaults, and `--clean` v1.30.0 migration in `install.sh` | D | T36-07 | [x] |
 | T36-10 | Implement `-Workspace` installation, `sdd-assistant-agent` defaults, and `-Clean` v1.30.0 migration in `install.ps1` | D | T36-07 | [ ] |
 | T36-11 | Synchronize living `specs/`, `docs/`, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files | D | T36-02, T36-03, T36-05, T36-08, T36-09, T36-10 | [ ] |
 | T36-12 | Run full CI suite, end-to-end workspace install & `--clean` test, `release.sh --dry-run`, rename/license/line-count/frozen-history audits | E | T36-11 | [ ] |
@@ -400,7 +400,7 @@ Expected: exit 0 on all checks (`17/17` personas, `Mode-parity: PASS`, `release.
 
 ### T36-09 — Implement `--workspace`/`-w`, `sdd-assistant` Defaults & `--clean` Migration in `install.sh`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Add workspace-scoped installation (`--workspace <path>` / `-w <path>`), update repository/mode/rules defaults to `sdd-assistant-agent` / `sdd-assistant` / `rules-sdd-assistant`, and extend `--clean` to migrate legacy `github-cli` and `sdd-workflower` artifacts in `install.sh`.
 
@@ -437,6 +437,8 @@ bash install.sh --dry-run
 Expected: exit 0 on all checks; workspace install into a temp dir creates `.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}` with 23 skills, 17 agents, 1 rule file, and `slug: sdd-assistant`.
 
 **Gate:** `V36-09` (`EC-36-D1`)
+
+**Task record:** 2026-12-24 — Added `--workspace`/`-w` workspace-scoped installation (`<ws>/.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}` with explicit env-var override preservation and workspace trust/backup notes), updated defaults to `jflopez08/sdd-assistant-agent` / `rules-sdd-assistant` / `modes/sdd-assistant.yaml`, and extended `--clean` for v1.30.0 migration (`github-cli`, `rules-sdd-workflower`, `sdd-workflower` mode entry). Verified `bash -n`, `--help`, global `--dry-run`, arg/override checks, workspace `--clean --dry-run`, and real temp-workspace install + `--clean` (`23` skills, `17` agents, `['my-custom-mode', 'sdd-assistant']`).
 
 ---
 

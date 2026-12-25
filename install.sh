@@ -1,24 +1,26 @@
 #!/usr/bin/env bash
-# install.sh — Install or upgrade sdd-workflower-agent skills, agents, rules, and mode on macOS and Linux
+# install.sh — Install or upgrade sdd-assistant-agent skills, agents, rules, and mode on macOS and Linux
 #
 # Usage (run from the repository root, or pipe from a raw URL):
-#   bash install.sh [--version <tag>] [--dry-run] [--clean] [--help]
+#   bash install.sh [--version <tag>] [--workspace <path>] [--dry-run] [--clean] [--help]
 #
 # Flags:
-#   --version <tag>   Install a specific release tag (e.g. v1.22.2).
-#                     Without this flag the installer copies from the local working tree.
-#   --dry-run         Print all actions without modifying any destination files.
-#   --clean           Remove stale/retired rules, retired skills, and retired personas; warn about other orphaned skills.
-#   --help            Print this usage text and exit.
+#   --version <tag>       Install a specific release tag (e.g. v1.30.0).
+#                         Without this flag the installer copies from the local working tree.
+#   --workspace <path>,   Install into a workspace-scoped <path>/.bob/ directory
+#   -w <path>             (writes <path>/.bob/custom_modes.yaml directly; no settings/ subdir).
+#   --dry-run             Print all actions without modifying any destination files.
+#   --clean               Remove stale/retired rules, skills, personas, and legacy v1.30.0 migration artifacts; warn about other orphaned skills.
+#   --help                Print this usage text and exit.
 #
 # Environment variables (export before running or piping to bash):
 #   GH_TOKEN     — personal access token (optional for public GitHub; required for private repos/GHE or to avoid rate limits)
 #   SKILLS_DIR   — override skills install directory (default: ~/.bob/skills)
 #   AGENTS_DIR   — override agents install directory (default: ~/.bob/agents)
-#   RULES_DIR    — override rules install directory (default: ~/.bob/rules-sdd-workflower)
-#   MODES_DIR    — override custom modes directory (default: ~/.bob/settings)
+#   RULES_DIR    — override rules install directory (default: ~/.bob/rules-sdd-assistant)
+#   MODES_DIR    — override custom modes directory (default: ~/.bob/settings; workspace default: <workspace>/.bob)
 #   GH_HOST      — GitHub host (default: github.com; override for GHE)
-#   REPO         — repository path (default: jflopez08/sdd-workflower-agent)
+#   REPO         — repository path (default: jflopez08/sdd-assistant-agent)
 #   NO_COLOR     — set to any value to disable colored output
 
 set -euo pipefail
@@ -27,19 +29,35 @@ set -euo pipefail
 # Configuration (overridable via environment)
 # ---------------------------------------------------------------------------
 GH_HOST="${GH_HOST:-github.com}"
-REPO="${REPO:-jflopez08/sdd-workflower-agent}"
-SKILLS_DIR="${SKILLS_DIR:-${HOME}/.bob/skills}"
-AGENTS_DIR="${AGENTS_DIR:-${HOME}/.bob/agents}"
-RULES_DIR="${RULES_DIR:-${HOME}/.bob/rules-sdd-workflower}"
-MODES_DIR="${MODES_DIR:-${HOME}/.bob/settings}"
+REPO="${REPO:-jflopez08/sdd-assistant-agent}"
+_ENV_SKILLS_DIR="${SKILLS_DIR:-}"
+_ENV_AGENTS_DIR="${AGENTS_DIR:-}"
+_ENV_RULES_DIR="${RULES_DIR:-}"
+_ENV_MODES_DIR="${MODES_DIR:-}"
+SKILLS_DIR="${_ENV_SKILLS_DIR:-${HOME}/.bob/skills}"
+AGENTS_DIR="${_ENV_AGENTS_DIR:-${HOME}/.bob/agents}"
+RULES_DIR="${_ENV_RULES_DIR:-${HOME}/.bob/rules-sdd-assistant}"
+MODES_DIR="${_ENV_MODES_DIR:-${HOME}/.bob/settings}"
 GH_TOKEN="${GH_TOKEN:-}"
 VERSION="${VERSION:-}"
 SKILL_DIRS=()
+_INSTALL_TMP_DIR=""
+_ACTIVE_VENV_DIR=""
+
+_cleanup_all_tmp() {
+    [ -n "${_INSTALL_TMP_DIR:-}" ] && rm -rf "${_INSTALL_TMP_DIR}"
+    [ -n "${_ACTIVE_VENV_DIR:-}" ] && rm -rf "${_ACTIVE_VENV_DIR}"
+    _INSTALL_TMP_DIR=""
+    _ACTIVE_VENV_DIR=""
+}
+trap '_cleanup_all_tmp' EXIT
 
 # ---------------------------------------------------------------------------
 # Flags (parsed below)
 # ---------------------------------------------------------------------------
 FLAG_VERSION="${VERSION}"
+FLAG_WORKSPACE=""
+WORKSPACE_ROOT=""
 FLAG_DRY_RUN=false
 FLAG_CLEAN=false
 FLAG_HELP=false
@@ -71,10 +89,18 @@ parse_args() {
         case "$1" in
             --version|-v)
                 if [[ $# -lt 2 || "$2" == --* ]]; then
-                    log_error "--version requires a tag argument (e.g. --version v1.22.0)"
+                    log_error "--version requires a tag argument (e.g. --version v1.30.0)"
                     exit 1
                 fi
                 FLAG_VERSION="$2"
+                shift 2
+                ;;
+            --workspace|-w)
+                if [[ $# -lt 2 || -z "$2" || "$2" == --* ]]; then
+                    log_error "--workspace requires a directory path argument (e.g. --workspace /path/to/repo)"
+                    exit 1
+                fi
+                FLAG_WORKSPACE="$2"
                 shift 2
                 ;;
             --dry-run)
@@ -99,29 +125,55 @@ parse_args() {
 }
 
 # ---------------------------------------------------------------------------
+# Resolve --workspace target directory and derive .bob/ paths
+# ---------------------------------------------------------------------------
+resolve_workspace() {
+    if [ -z "${FLAG_WORKSPACE}" ]; then
+        return
+    fi
+
+    if [ ! -d "${FLAG_WORKSPACE}" ]; then
+        log_error "Workspace directory does not exist: ${FLAG_WORKSPACE}"
+        exit 1
+    fi
+
+    WORKSPACE_ROOT="$(cd "${FLAG_WORKSPACE}" && pwd)"
+    SKILLS_DIR="${_ENV_SKILLS_DIR:-${WORKSPACE_ROOT}/.bob/skills}"
+    AGENTS_DIR="${_ENV_AGENTS_DIR:-${WORKSPACE_ROOT}/.bob/agents}"
+    RULES_DIR="${_ENV_RULES_DIR:-${WORKSPACE_ROOT}/.bob/rules-sdd-assistant}"
+    MODES_DIR="${_ENV_MODES_DIR:-${WORKSPACE_ROOT}/.bob}"
+}
+
+# ---------------------------------------------------------------------------
 # Print usage
 # ---------------------------------------------------------------------------
 print_help() {
     cat <<'EOF'
 
-Usage: bash install.sh [--version <tag>] [--dry-run] [--clean] [--help]
+Usage: bash install.sh [--version <tag>] [--workspace <path>] [--dry-run] [--clean] [--help]
 
 Flags:
-  --version <tag>   Install a specific release tag (e.g. --version v1.22.0).
-                    Without this flag the installer copies from the local working tree.
-  --dry-run         Print all intended actions without modifying any files.
-  --clean           Remove stale/retired rules, retired skills, and retired personas; warn about other orphaned skills.
-  --help            Print this help text and exit 0.
+  --version <tag>       Install a specific release tag (e.g. --version v1.30.0).
+                        Without this flag the installer copies from the local working tree.
+  --workspace <path>,   Install into a workspace-scoped <path>/.bob/ directory:
+  -w <path>               <path>/.bob/skills
+                          <path>/.bob/agents
+                          <path>/.bob/rules-sdd-assistant
+                          <path>/.bob/custom_modes.yaml (directly under .bob/, no settings/ subdir)
+                        Explicit SKILLS_DIR/AGENTS_DIR/RULES_DIR/MODES_DIR env overrides take precedence.
+  --dry-run             Print all intended actions without modifying any files.
+  --clean               Remove stale/retired rules, skills, personas, and legacy v1.30.0 migration artifacts; warn about other orphaned skills.
+  --help                Print this help text and exit 0.
 
 Environment variables:
   GH_TOKEN     Personal access token (optional for public GitHub; required for private repos/GHE or avoiding rate limits)
   VERSION      Pin to a specific release tag (overridden by --version)
   SKILLS_DIR   Skills install directory      (default: ~/.bob/skills)
   AGENTS_DIR   Agents install directory      (default: ~/.bob/agents)
-  RULES_DIR    Rules install directory       (default: ~/.bob/rules-sdd-workflower)
-  MODES_DIR    Custom modes directory        (default: ~/.bob/settings)
+  RULES_DIR    Rules install directory       (default: ~/.bob/rules-sdd-assistant)
+  MODES_DIR    Custom modes directory        (default: ~/.bob/settings; workspace default: <workspace>/.bob)
   GH_HOST      GitHub host                  (default: github.com; override for GHE)
-  REPO         Repository path              (default: jflopez08/sdd-workflower-agent)
+  REPO         Repository path              (default: jflopez08/sdd-assistant-agent)
   NO_COLOR     Set to any value to disable colored output
 
 Offline / local-clone usage:
@@ -248,7 +300,6 @@ validate_tag() {
 # ---------------------------------------------------------------------------
 download_release() {
     _INSTALL_TMP_DIR=$(mktemp -d)
-    trap 'rm -rf "${_INSTALL_TMP_DIR:-}"' EXIT
 
     local auth_header=""
     [ -n "${GH_TOKEN}" ] && auth_header="Authorization: token ${GH_TOKEN}"
@@ -297,6 +348,9 @@ download_release() {
 # Check if ~/.bob/ exists; warn if not (DEC-009)
 # ---------------------------------------------------------------------------
 check_bob_installation() {
+    if [ -n "${WORKSPACE_ROOT}" ]; then
+        return
+    fi
     if [ ! -d "${HOME}/.bob" ]; then
         log_warn "~/.bob/ does not exist — Bob AI may not be installed."
         log_warn "Skills and agents will be installed and available once Bob is set up."
@@ -343,7 +397,7 @@ install_skills() {
 }
 
 # ---------------------------------------------------------------------------
-# Install agent persona files (active tree: 15 personas)
+# Install agent persona files (active tree: 17 personas)
 # ---------------------------------------------------------------------------
 install_agents() {
     local agents_src="${REPO_DIR}/agent_personas"
@@ -385,7 +439,7 @@ install_agents() {
 }
 
 # ---------------------------------------------------------------------------
-# Install rules (active tree: 1 consolidated rule file, sdd-rules.md) to ~/.bob/rules-sdd-workflower/
+# Install rules (active tree: 1 consolidated rule file, sdd-rules.md) to ~/.bob/rules-sdd-assistant/ (or <workspace>/.bob/rules-sdd-assistant/)
 # ---------------------------------------------------------------------------
 install_rules() {
     local rules_src="${REPO_DIR}/rules"
@@ -427,30 +481,30 @@ install_rules() {
 }
 
 # ---------------------------------------------------------------------------
-# install_mode — YAML-aware merge of sdd-workflower mode into custom_modes.yaml
+# install_mode — YAML-aware merge of sdd-assistant mode into custom_modes.yaml
 # ---------------------------------------------------------------------------
 install_mode() {
-    local mode_src="${REPO_DIR}/modes/sdd-workflower.yaml"
+    local mode_src="${REPO_DIR}/modes/sdd-assistant.yaml"
     local custom_modes="${MODES_DIR}/custom_modes.yaml"
 
     if [ ! -f "${mode_src}" ]; then
-        log_warn "modes/sdd-workflower.yaml not found in source — skipping mode install."
+        log_warn "modes/sdd-assistant.yaml not found in source — skipping mode install."
         return
     fi
 
     if ! command -v python3 >/dev/null 2>&1; then
         log_warn "python3 not found — skipping automatic mode install."
-        log_warn "To install manually, merge modes/sdd-workflower.yaml into ${custom_modes}:"
-        log_warn "  Add or replace the 'sdd-workflower' entry in the customModes list."
+        log_warn "To install manually, merge modes/sdd-assistant.yaml into ${custom_modes}:"
+        log_warn "  Add or replace the 'sdd-assistant' entry in the customModes list."
         return
     fi
 
     if ${FLAG_DRY_RUN}; then
-        log_dry "Would merge sdd-workflower mode into ${custom_modes}"
+        log_dry "Would merge sdd-assistant mode into ${custom_modes}"
         return
     fi
 
-    log_info "Installing sdd-workflower mode into ${custom_modes}..."
+    log_info "Installing sdd-assistant mode into ${custom_modes}..."
     mkdir -p "${MODES_DIR}"
 
     # Backup before any modification
@@ -465,16 +519,15 @@ install_mode() {
 
     # Create a temporary venv so pyyaml is available regardless of how Python
     # was installed (Homebrew, system, pyenv, etc.) without touching system packages.
-    local venv_dir
-    venv_dir=$(mktemp -d)
-    trap 'rm -rf "${venv_dir:-}"' RETURN
-    python3 -m venv --system-site-packages "${venv_dir}" >/dev/null 2>&1
-    if ! "${venv_dir}/bin/python3" -c "import yaml" >/dev/null 2>&1; then
-        "${venv_dir}/bin/pip" install --quiet pyyaml >/dev/null 2>&1
+    _ACTIVE_VENV_DIR=$(mktemp -d)
+    trap '[ -n "${_ACTIVE_VENV_DIR:-}" ] && rm -rf "${_ACTIVE_VENV_DIR}"; _ACTIVE_VENV_DIR=""; trap - RETURN' RETURN
+    python3 -m venv --system-site-packages "${_ACTIVE_VENV_DIR}" >/dev/null 2>&1
+    if ! "${_ACTIVE_VENV_DIR}/bin/python3" -c "import yaml" >/dev/null 2>&1; then
+        "${_ACTIVE_VENV_DIR}/bin/pip" install --quiet pyyaml >/dev/null 2>&1 || true
     fi
 
     local py_exit=0
-    "${venv_dir}/bin/python3" - "${mode_src}" "${custom_modes}" "${tmp_out}" <<'PYEOF' || py_exit=$?
+    "${_ACTIVE_VENV_DIR}/bin/python3" - "${mode_src}" "${custom_modes}" "${tmp_out}" <<'PYEOF' || py_exit=$?
 import sys, os
 
 try:
@@ -520,11 +573,11 @@ if not isinstance(source_doc, dict):
 
 # The mode file may be a full customModes document or a bare mode entry
 if "customModes" in source_doc:
-    # Full document — find the sdd-workflower entry
+    # Full document — find the sdd-assistant entry
     entries = source_doc.get("customModes", []) or []
-    mode_entry = next((e for e in entries if e.get("slug") == "sdd-workflower"), None)
+    mode_entry = next((e for e in entries if e.get("slug") == "sdd-assistant"), None)
     if mode_entry is None:
-        print("[ERROR]   No slug 'sdd-workflower' found in modes/sdd-workflower.yaml.", file=sys.stderr)
+        print("[ERROR]   No slug 'sdd-assistant' found in modes/sdd-assistant.yaml.", file=sys.stderr)
         sys.exit(3)
 else:
     # Bare mode entry
@@ -545,7 +598,7 @@ modes_list = existing_doc["customModes"]
 # Replace-or-append
 replaced = False
 for i, entry in enumerate(modes_list):
-    if isinstance(entry, dict) and entry.get("slug") == "sdd-workflower":
+    if isinstance(entry, dict) and entry.get("slug") == "sdd-assistant":
         modes_list[i] = mode_entry
         replaced = True
         break
@@ -565,7 +618,7 @@ with open(tmp_out, "w") as f:
 with open(tmp_out, "r") as f:
     yaml.safe_load(f)
 
-print(f"[ok] {'replaced' if replaced else 'appended'} sdd-workflower entry")
+print(f"[ok] {'replaced' if replaced else 'appended'} sdd-assistant entry")
 PYEOF
 
     if [ "${py_exit}" -ne 0 ]; then
@@ -584,7 +637,7 @@ PYEOF
     fi
 
     mv "${tmp_out}" "${custom_modes}"
-    log_success "Mode sdd-workflower installed to ${custom_modes}."
+    log_success "Mode sdd-assistant installed to ${custom_modes}."
 }
 
 # ---------------------------------------------------------------------------
@@ -641,13 +694,15 @@ run_clean() {
         log_info "  Rule replacement: 01-critical.md/02-code-style.md/03-testing.md/04-documentation.md -> sdd-rules.md."
     fi
 
-    # Deprecated skill directories retired in v1.26.0 (Phase 32) and v1.27.0 (Phase 33)
+    # Deprecated skill directories retired in v1.26.0 (Phase 32), v1.27.0 (Phase 33), and v1.30.0 (Phase 36)
     local deprecated_skills_p32=("sdd-docs" "sdd-plan-next-phase" "sdd-populate-tasks" "sdd-validate")
     local deprecated_skills_p33=("quick-commit" "task-commit")
-    local deprecated_skills=("${deprecated_skills_p32[@]}" "${deprecated_skills_p33[@]}")
+    local deprecated_skills_p36=("github-cli")
+    local deprecated_skills=("${deprecated_skills_p32[@]}" "${deprecated_skills_p33[@]}" "${deprecated_skills_p36[@]}")
     local removed_skills=0
     local removed_skills_p32=0
     local removed_skills_p33=0
+    local removed_skills_p36=0
 
     if [ -d "${SKILLS_DIR}" ]; then
         for skill_name in "${deprecated_skills_p32[@]}"; do
@@ -697,6 +752,30 @@ run_clean() {
                 ((removed_skills_p33++)) || true
             fi
         done
+
+        for skill_name in "${deprecated_skills_p36[@]}"; do
+            local in_release=false
+            for s in "${SKILL_DIRS[@]}"; do
+                if [ "${s}" = "${skill_name}" ]; then
+                    in_release=true
+                    break
+                fi
+            done
+            if ${in_release}; then
+                continue
+            fi
+            local deprecated_path="${SKILLS_DIR}/${skill_name}"
+            if [ -d "${deprecated_path}" ]; then
+                if ${FLAG_DRY_RUN}; then
+                    log_dry "  Would remove deprecated skill (retired in v1.30.0): ${deprecated_path} (replacement: gh-cli-workflows)"
+                else
+                    rm -rf "${deprecated_path}"
+                    log_warn "  Removed deprecated skill (retired in v1.30.0): ${deprecated_path} (replacement: gh-cli-workflows)"
+                fi
+                ((removed_skills++)) || true
+                ((removed_skills_p36++)) || true
+            fi
+        done
     fi
 
     if [ "${removed_skills}" -eq 0 ]; then
@@ -707,6 +786,147 @@ run_clean() {
         fi
         if [ "${removed_skills_p33}" -gt 0 ]; then
             log_info "  Skill replacements (v1.27.0): quick-commit -> git-workflows; task-commit -> git-workflows."
+        fi
+        if [ "${removed_skills_p36}" -gt 0 ]; then
+            log_info "  Skill replacement (v1.30.0): github-cli -> gh-cli-workflows."
+        fi
+    fi
+
+    # Legacy sibling rules directory retired in v1.30.0 (rules-sdd-workflower -> rules-sdd-assistant)
+    if [ "$(basename "${RULES_DIR}")" = "rules-sdd-assistant" ]; then
+        local legacy_rules_dir
+        legacy_rules_dir="$(dirname "${RULES_DIR}")/rules-sdd-workflower"
+        if [ -d "${legacy_rules_dir}" ]; then
+            if ${FLAG_DRY_RUN}; then
+                log_dry "  Would remove legacy rules directory (retired in v1.30.0): ${legacy_rules_dir} (replacement: rules-sdd-assistant)"
+            else
+                rm -rf "${legacy_rules_dir}"
+                log_warn "  Removed legacy rules directory (retired in v1.30.0): ${legacy_rules_dir} (replacement: rules-sdd-assistant)"
+            fi
+        else
+            log_info "  No legacy rules directory found (${legacy_rules_dir})."
+        fi
+    fi
+
+    # Legacy mode entry retired in v1.30.0 (slug: sdd-workflower -> slug: sdd-assistant)
+    local custom_modes="${MODES_DIR}/custom_modes.yaml"
+    if [ -f "${custom_modes}" ]; then
+        if ! command -v python3 >/dev/null 2>&1; then
+            log_warn "  python3 not found — skipping legacy mode entry cleanup in ${custom_modes}."
+        else
+            local dry_run_flag="0"
+            ${FLAG_DRY_RUN} && dry_run_flag="1"
+            local tmp_out="${custom_modes}.clean.tmp"
+
+            _ACTIVE_VENV_DIR=$(mktemp -d)
+            trap '[ -n "${_ACTIVE_VENV_DIR:-}" ] && rm -rf "${_ACTIVE_VENV_DIR}"; _ACTIVE_VENV_DIR=""; trap - RETURN' RETURN
+            python3 -m venv --system-site-packages "${_ACTIVE_VENV_DIR}" >/dev/null 2>&1
+            if ! "${_ACTIVE_VENV_DIR}/bin/python3" -c "import yaml" >/dev/null 2>&1; then
+                "${_ACTIVE_VENV_DIR}/bin/pip" install --quiet pyyaml >/dev/null 2>&1 || true
+            fi
+
+            local clean_py_out=""
+            local clean_py_exit=0
+            clean_py_out=$("${_ACTIVE_VENV_DIR}/bin/python3" - "${custom_modes}" "${tmp_out}" "${dry_run_flag}" <<'PYEOF'
+import sys, os, shutil
+from datetime import datetime
+
+try:
+    import yaml
+except ImportError:
+    print("no_pyyaml")
+    sys.exit(0)
+
+custom_modes_path, tmp_out, dry_run = sys.argv[1], sys.argv[2], (sys.argv[3] == "1")
+
+class _LiteralStr(str):
+    pass
+
+def _literal_representer(dumper, data):
+    if "\n" in data:
+        return dumper.represent_scalar("tag:yaml.org,2002:str", data, style="|")
+    return dumper.represent_scalar("tag:yaml.org,2002:str", data)
+
+def _mark_multiline(obj):
+    """Recursively wrap multi-line strings so they serialise as literal blocks."""
+    if isinstance(obj, dict):
+        return {k: _mark_multiline(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_mark_multiline(v) for v in obj]
+    if isinstance(obj, str) and "\n" in obj:
+        return _LiteralStr(obj)
+    return obj
+
+yaml.add_representer(_LiteralStr, _literal_representer)
+
+with open(custom_modes_path, "r") as f:
+    doc = yaml.safe_load(f)
+
+if not isinstance(doc, dict) or not isinstance(doc.get("customModes"), list):
+    print("absent")
+    sys.exit(0)
+
+modes_list = doc["customModes"]
+filtered = [e for e in modes_list if not (isinstance(e, dict) and e.get("slug") == "sdd-workflower")]
+
+if len(filtered) == len(modes_list):
+    print("absent")
+    sys.exit(0)
+
+if dry_run:
+    print("would_remove")
+    sys.exit(0)
+
+ts = datetime.now().strftime("%Y%m%d%H%M%S")
+backup_path = f"{custom_modes_path}.bak.{ts}"
+if os.path.exists(backup_path):
+    backup_path = f"{custom_modes_path}.bak.{ts}.pre-clean"
+shutil.copy2(custom_modes_path, backup_path)
+
+doc["customModes"] = filtered
+doc = _mark_multiline(doc)
+
+with open(tmp_out, "w") as f:
+    yaml.dump(doc, f, default_flow_style=False, allow_unicode=True, sort_keys=False)
+
+# Validate round-trip
+with open(tmp_out, "r") as f:
+    reloaded = yaml.safe_load(f)
+
+if not isinstance(reloaded, dict) or not isinstance(reloaded.get("customModes"), list):
+    raise RuntimeError("Round-trip validation failed: customModes list missing")
+
+print(f"removed:{backup_path}")
+PYEOF
+) || clean_py_exit=$?
+
+            if [ "${clean_py_exit}" -ne 0 ]; then
+                log_error "  Failed to clean legacy mode entry in ${custom_modes} (exit ${clean_py_exit})."
+                rm -f "${tmp_out}"
+                exit "${clean_py_exit}"
+            fi
+
+            case "${clean_py_out}" in
+                no_pyyaml)
+                    log_warn "  PyYAML not available — skipping legacy mode entry cleanup in ${custom_modes}."
+                    ;;
+                absent)
+                    log_info "  No legacy 'sdd-workflower' mode entry found in ${custom_modes}."
+                    ;;
+                would_remove)
+                    log_dry "  Would remove legacy mode entry (retired in v1.30.0): slug 'sdd-workflower' from ${custom_modes} (replacement: sdd-assistant)"
+                    ;;
+                removed:*)
+                    local clean_backup="${clean_py_out#removed:}"
+                    mv "${tmp_out}" "${custom_modes}"
+                    log_info "  Backed up ${custom_modes} → ${clean_backup}"
+                    log_warn "  Removed legacy mode entry (retired in v1.30.0): slug 'sdd-workflower' from ${custom_modes} (replacement: sdd-assistant)"
+                    ;;
+                *)
+                    log_warn "  Unexpected output during legacy mode cleanup: ${clean_py_out}"
+                    rm -f "${tmp_out}"
+                    ;;
+            esac
         fi
     fi
 
@@ -816,6 +1036,11 @@ print_summary() {
         log_success "Installation complete!"
     fi
     echo ""
+    if [ -n "${WORKSPACE_ROOT}" ]; then
+        echo "  Scope:      workspace (${WORKSPACE_ROOT})"
+    else
+        echo "  Scope:      global (${HOME}/.bob)"
+    fi
     if [ -n "${FLAG_VERSION}" ]; then
         echo "  Version:    ${FLAG_VERSION}"
     else
@@ -826,6 +1051,11 @@ print_summary() {
     echo "  Rules dir:  ${RULES_DIR}"
     echo "  Modes dir:  ${MODES_DIR}"
     echo ""
+    if [ -n "${WORKSPACE_ROOT}" ]; then
+        log_info "Workspace note: trust this workspace in Bob before using project-scoped modes/skills."
+        log_info "Workspace note: consider adding '.bob/custom_modes.yaml.bak.*' to .gitignore for backup hygiene."
+        echo ""
+    fi
     if ! ${FLAG_DRY_RUN}; then
         echo "Installed skills:"
         for skill in "${SKILL_DIRS[@]}"; do
@@ -850,8 +1080,10 @@ main() {
         exit 0
     fi
 
+    resolve_workspace
+
     echo ""
-    log_info "sdd-workflower agent for Bob — installer"
+    log_info "sdd-assistant agent for Bob — installer"
     ${FLAG_DRY_RUN} && log_dry "Dry-run mode active — no files will be modified."
     echo ""
 

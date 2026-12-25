@@ -4830,7 +4830,7 @@ Add workspace-scoped installation to both installers while preserving global `~/
 - [x] Decision recorded in specs/decisions.md (T36-01)
 - [x] `specs/constitution.md` §1.4 and §2.5 amended for workspace-scoped installation and `rules-sdd-assistant/` (T36-03)
 - [x] `modes/sdd-assistant.yaml` implements workspace-first rule resolution (T36-07)
-- [ ] `install.sh` supports `--workspace`/`-w` targeting `<ws>/.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}` (T36-09)
+- [x] `install.sh` supports `--workspace`/`-w` targeting `<ws>/.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}` (T36-09)
 - [ ] `install.ps1` supports `-Workspace` with full feature parity (T36-10)
 - [ ] End-to-end workspace install & backup/trust guidance verified (T36-11, T36-12)
 
