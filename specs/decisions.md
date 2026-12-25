@@ -5263,3 +5263,271 @@ Publish Phase 37 as **`MINOR` release `v1.31.0` (`1.30.0` → `1.31.0`)** with c
 - [x] Full CI suite, uninstall integration tests, GitHub issue closure audit (`#38`–`#50`), line-limit & frozen-history audits pass (T37-12)
 - [x] Pre-tag gates `V37-01`–`V37-12` recorded `✅ PASS`, `RSK-P37-01`–`RSK-P37-05` mitigated, `VERSION` bumped to `1.31.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.31.0` passes (T37-13)
 - [x] Release PR merged, tag `v1.31.0` & GitHub release published, `V37-13`–`V37-15` closed, Phase 37 frozen in place, and 7-section `notes.md` created (T37-14)
+
+---
+
+## DEC-P38-01: DRY Single-Definition Consolidation (Delegation, Rule Loading, 4-State `D-25` Step 4) & `#55` Residual Platform-Prompt ADR
+
+- **Date:** 2026-12-25 (Phase 38)
+- **Status:** Accepted
+- **Scope:** Mode Configuration (`modes/sdd-assistant.yaml`), Consolidated Rules (`rules/sdd-rules.md` `D-25` Step 4), Constitution (`specs/constitution.md` §2.6) (`#55`, `#56`, `#58`, `#65`, `#66`)
+- **Related Docs:** [`phases/phase-38/plan.md`](phases/phase-38/plan.md), [`phases/phase-38/tasks.md`](phases/phase-38/tasks.md) T38-01, T38-02, T38-03, T38-04, T38-11, [`DEC-P37-01`](#dec-p37-01-built-in-explore-and-general-subagents-in-allowedsubagents-persona-named-spawn_subagent-calls--ci-check-4-allow-list), [`DEC-P37-04`](#dec-p37-04-canonical-3-step-base-branch-resolution-d-22-none-reason-reporting-d-15--step-4-missing-specs-fallback-d-25), [`spec-index.md`](spec-index.md) SPEC-210, SPEC-211, [`risk-register.md`](risk-register.md) RSK-P38-01
+
+### Context
+
+GitHub issues `#55`, `#56`, `#58`, `#65`, and `#66` identified excessive duplication and ambiguity in `modes/sdd-assistant.yaml` and `rules/sdd-rules.md`:
+
+- Delegation policy, built-in `explore`/`general` guidance, and the override statement appeared in five places (`#55`, `#66`).
+- Rule-loading instructions appeared in four places without distinguishing context-injected rules from disk reads or providing an actionable install command when rules are absent from both context and disk (`#56`, `#65`).
+- Missing-`specs/` handling was duplicated in the mode and only distinguished "present" vs "missing," leaving constitution-only and phase-only partial repositories ambiguous (`#58`).
+- Separately, IBM Bob's external `spawn_subagent` platform prompt continues to carry a generic default suggesting the parent agent do work itself (`#55`). Because that platform prompt is outside this repository's control, it cannot be patched here.
+
+### Decision
+
+Establish a single canonical definition for each cross-cutting policy, replacing repeated copies with concise pointers:
+
+- **Delegation (`#55`, `#66`):** Keep the single full policy (mandate, override of generic `spawn_subagent` default, built-in `explore`/`general` note, mandatory opener, citing `C-20`) in `roleDefinition` under `SUBAGENT DELEGATION — MANDATORY (C-20)`. Replace the four repeated copies (`CRITICAL ORCHESTRATOR RULES` #3, General Request Workflow Step 5, Structured Workflows preamble, closing reminder) with short pointers (`Delegate per SUBAGENT DELEGATION — MANDATORY (C-20).`).
+- **Residual external platform-prompt acceptance (`#55`):** Explicitly accept IBM Bob's external `spawn_subagent` platform prompt as a documented residual conflict outside repository control, overridden for named SDD workflow stages by `C-20` and `SUBAGENT DELEGATION — MANDATORY (C-20)`. Record this ADR strictly in `specs/decisions.md` — never cite `DEC-P38-01` or repo-only ADR IDs from installed runtime files (`modes/`, `rules/`, `agent_personas/`, `skills/`).
+- **Rule loading (`#56`, `#65`):** Define `NORMATIVE RULES — MANDATORY LOADING (C-00)` once in `roleDefinition`: skip redundant `read_file` when `sdd-rules.md` is already injected into context as a project rule; otherwise load workspace-first `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`; require loading for state-changing, review, commit, or release workflows while allowing read-only questions to proceed with the injected copy; and emit an actionable stop message (only when absent from both context and disk) naming `https://github.com/jflopez08/sdd-assistant-agent` with `install.sh` (`--workspace`, `--clean`) and `install.ps1` commands. Replace the other four copies with `per NORMATIVE RULES — MANDATORY LOADING`.
+- **4-state `D-25` Step 4 preconditions (`#58`):** Own the single canonical 4-state Missing-`specs/` precondition (uninitialized, constitution-only, phase-only, both present) plus the canonical list of 4 standalone/read-only exceptions solely in `rules/sdd-rules.md` (`D-25` Step 4). Replace the duplicated block in `modes/sdd-assistant.yaml` with a 1-line pointer.
+
+### Alternatives Considered
+
+- **Keep duplicated inline blocks for visibility** — Rejected. Duplicates drift silently during updates (as demonstrated by `#55`–`#58`, `#65`, `#66`) and bloat the mode system prompt.
+- **Cite `DEC-P38-01` inside `modes/sdd-assistant.yaml`** — Rejected. Violates post-install portability (`DEC-P38-05`) because consumer repositories do not contain this repository's `specs/decisions.md`.
+
+### Consequences
+
+- Each policy has exactly one authoritative home with concise pointers elsewhere, cutting drift and prompt bloat.
+- The `#55` residual external platform-prompt conflict is transparently governed without leaking repo-only ADR references into installed runtime assets.
+- Partial `specs/` states resolve deterministically without erroneously offering full bootstrap over existing phase directories.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` incl. `#55` residual ADR (T38-01)
+- [ ] `specs/constitution.md` §2.6 (v1.23) and `specs/requirements.md` updated with 4-state `D-25` Step 4 (T38-02)
+- [ ] `rules/sdd-rules.md` `D-25` Step 4 updated to canonical 4-state model + 4 standalone/read-only exceptions (T38-03)
+- [ ] `modes/sdd-assistant.yaml` consolidated to single `SUBAGENT DELEGATION` & `NORMATIVE RULES` definitions + 1-line `D-25 Step 4` pointer (T38-04)
+- [ ] DRYness audit and `#55`, `#56`, `#58`, `#65`, `#66` closure verified with full CI green (T38-11)
+
+---
+
+## DEC-P38-02: Inline 3-Tier + Meta `AVAILABLE SKILLS` Tagging, Count-Free `D-25` References & `C-14` Tool Update
+
+- **Date:** 2026-12-25 (Phase 38)
+- **Status:** Accepted
+- **Scope:** Mode Configuration (`modes/sdd-assistant.yaml`), Rules (`rules/sdd-rules.md` `C-14`), Skills (`skills/git-workflows/`, 8 SDD/task skills) (`#57`, `#64`, `#70`)
+- **Related Docs:** [`phases/phase-38/plan.md`](phases/phase-38/plan.md), [`phases/phase-38/tasks.md`](phases/phase-38/tasks.md) T38-01, T38-03, T38-04, T38-08, T38-11, [`spec-index.md`](spec-index.md) SPEC-211, [`risk-register.md`](risk-register.md) RSK-P38-04
+
+### Context
+
+Three drift defects affected skill invocation and rule accuracy:
+
+- `AVAILABLE SKILLS` in `modes/sdd-assistant.yaml` listed all 23 skills without indicating which skills run in the parent mode, dual-mode, delegated persona, or meta/ad-hoc context (`#70`).
+- Mode instructions and 8 skills still described phase resolution as `"3-step"` (or `"3-step + Step 1.5"`), contradicting Step 1.5 and Step 4 (`#57`).
+- `C-14` and `skills/git-workflows/SKILL.md` referenced a non-existent `create_pull_request` tool (`#64`).
+
+### Decision
+
+- **Inline 3-tier + meta execution-tier tagging (`#70`):** Under `AVAILABLE SKILLS` in `modes/sdd-assistant.yaml`, add a 2-line header explaining the `C-20` delegation mandate and reported failure-fallback rule, retain the existing 6 topic categories, and annotate all **23** skills inline with zero duplicated skill lists:
+  - `[parent]` for `task-merge`, `release-prepare`, `release-publish`
+  - `[dual: <persona> / parent]` for `sdd-status`, `git-workflows`, `gh-cli-workflows`
+  - `[delegated: <persona>]` for the 15 delegated skills
+  - `[task-implementer / ad-hoc parent]` for `skill-creator`, `subagent-creator`
+- **Count-free `D-25` references (`#57`):** Replace `"3-step"` / `"3-step + Step 1.5"` wording with count-free `deterministic phase resolution (D-25)` in `modes/sdd-assistant.yaml` and the 8 affected skills.
+- **`C-14` tool update (`#64`):** Reword `C-14` in `rules/sdd-rules.md`, the `modes/sdd-assistant.yaml` summary, and `skills/git-workflows/SKILL.md` (lines 52 & 150) to remove `create_pull_request` and mandate opening PRs through `git-workflows` (or `gh pr create`) only after Gate 2, outputting the equivalent `gh` command if neither can run.
+
+### Alternatives Considered
+
+- **Add a separate skill execution-tier table in `modes/sdd-assistant.yaml`** — Rejected. Duplicates all 23 skill names and increases maintenance drift (`#70`).
+- **Update `"3-step"` to `"4-step + Step 1.5"`** — Rejected. Hardcoded step counts go stale again on future amendments; count-free `per D-25` is durable (`#57`).
+
+### Consequences
+
+- Every one of the 23 skills displays its execution tier inline without duplicating lists.
+- Phase-resolution references stay accurate regardless of internal step numbering in `D-25`.
+- `C-14` and `git-workflows` no longer instruct agents to call a non-existent tool.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T38-01)
+- [ ] `rules/sdd-rules.md` `C-14` reworded removing `create_pull_request` (T38-03)
+- [ ] `modes/sdd-assistant.yaml` updated with inline 23-skill tags, count-free `D-25`, and `C-14` summary (T38-04)
+- [ ] `skills/git-workflows/SKILL.md` and affected SDD/task skills updated with count-free `D-25` and `C-14` (T38-08)
+- [ ] Issues `#57`, `#64`, and `#70` verified closed citing resolving commit SHAs (T38-11)
+
+---
+
+## DEC-P38-03: Canonical Non-Task Branches (`S-25`), Shared Stage 0, `chore/phase-<NN>-closeout`, Task Gate Ordering & Two-Phase Release Pipeline
+
+- **Date:** 2026-12-25 (Phase 38)
+- **Status:** Accepted
+- **Scope:** Rules (`rules/sdd-rules.md` `S-25`, `D-23`), Mode (`modes/sdd-assistant.yaml`), Personas (`git-workflows-runner`, `release-preflight-checker`, `sdd-snapshot-agent`), Skills (`sdd-rotate-phase`) (`#59`, `#60`, `#61`, `#62`, `#67`, `#69`)
+- **Related Docs:** [`phases/phase-38/plan.md`](phases/phase-38/plan.md), [`phases/phase-38/tasks.md`](phases/phase-38/tasks.md) T38-01, T38-02, T38-03, T38-05, T38-06, T38-07, T38-08, T38-11, [`spec-index.md`](spec-index.md) SPEC-212, SPEC-213, SPEC-214, [`risk-register.md`](risk-register.md) RSK-P38-02, RSK-P38-04
+
+### Context
+
+Workflow sequencing defects created friction and rule conflicts across non-task edits, task commits, phase closeouts, and releases:
+
+- Non-task workflows (Bootstrap, Planning, Knowledge Capture, Phase Closeout, Release Prep) lacked canonical branch names and a shared branch/landing guard (`#60`).
+- `--stage post-merge` closeout conflicted with `C-01` by encouraging direct commits on `<base-branch>` (`#59`).
+- Task Execution ran `git-workflows-runner` commit lint after Gate 1 or without inspecting the proposed commit message (`#62`, `#67`), and left Gate 1 → Gate 5 → Gate 2 / `--no-pr` ordering and post-gate failure recovery under-specified (`#62`, `#69`).
+- Release preflight failed on files created by the release pipeline itself and coupled mode prose to repo-specific release scripts (`#61`).
+
+### Decision
+
+- **Canonical non-task branches (`S-25` / `D-23`):** Extend `S-25` once (referenced from `D-23`) with:
+  - `docs/<slug>` — spec, docs, bootstrap, and knowledge capture edits
+  - `chore/phase-<NN>-closeout` — post-merge phase closeout
+  - `release/v<X.Y.Z>` — release preparation
+- **Compact Shared Stage 0 + 1-line landing pointers (`#60`):** Add one compact `Shared Stage 0 (Branch & Landing Policy — C-01, S-25, D-23)` block above Structured SDD Workflows in `modes/sdd-assistant.yaml` and attach 1-line Stage 0 + landing pointers to Workflows 1, 2, 5, and Knowledge Capture.
+- **Post-merge closeout branch (`#59`):** Execute `--stage post-merge` and `--stage full` on `chore/phase-<NN>-closeout` cut from `<base-branch>`, landing via Gates 1/5/2/3 (direct `<base-branch>` commit allowed only with explicit `C-01` approval). Align `modes/sdd-assistant.yaml`, `skills/sdd-rotate-phase/SKILL.md`, and `agent_personas/sdd-snapshot-agent.md`.
+- **Task Execution pre-commit lint & gate ordering (`#62`, `#67`, `#69`):** In Workflow 3 Stages 3–4 and Example 3, pass the drafted `commit_message` to `git-workflows-runner` **before** Gate 1 (halting if lint fails per `C-13`), enforce **Gate 1 (`C-15` commit) → Gate 5 (`C-19` push) → `gh-workflows-runner` + conditional Gate 2 (`C-16` PR, omitted when `--no-pr`)**, and require re-opening a gate when any post-gate check fails. Add optional `commit_message` input to `agent_personas/git-workflows-runner.md` (`git log -1` fallback only when omitted).
+- **Repo-agnostic Two-Phase Release Pipeline (`#61`):** Reorder Workflow 4 and Example 4 into Stage 0 (baseline clean-tree preflight on `<base-branch>`) → Stage 1 (prep on `release/v<X.Y.Z>`) → Stage 2 (land prep PR via `git-workflows`/`task-merge` per Gates 1/5/2/3 or `C-01`) → Stage 3 (final preflight + Gate 4 `C-18` & Gate 5 `C-19` tag push) → Stage 4 (publish & QA), with zero repo-only `scripts/release.sh` citations. Update `agent_personas/release-preflight-checker.md` to tolerate untracked `release-notes/RELEASE_NOTES.md` during drafting while rejecting modified/staged tracked files or other untracked entries.
+
+### Alternatives Considered
+
+- **Allow `post-merge` closeout to commit directly to `main` by default** — Rejected. Undermines `C-01` and fails on protected base branches (`#59`).
+- **Keep single-phase release flow with dirty-tree waiver** — Rejected. Masks real uncommitted edits and fails clean-tree preflight checks (`#61`).
+
+### Consequences
+
+- Every file-editing workflow starts from a canonical non-base branch with a single DRY Stage 0 rule.
+- Task commit lint validates the actual proposed commit message prior to Gate 1 confirmation.
+- Release preflight runs cleanly both before prep and before tagging on any consumer repository.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T38-01)
+- [ ] `specs/constitution.md` §2.6 (v1.23) and `specs/requirements.md` updated with `chore/phase-<NN>-closeout` & two-phase release requirements (T38-02)
+- [ ] `rules/sdd-rules.md` `S-25` & `D-23` updated with canonical non-task branches (T38-03)
+- [ ] `modes/sdd-assistant.yaml` Workflow 3 Stages 3–4 & Example 3 reordered with `commit_message`, `--no-pr`, and gate re-open rule (T38-05)
+- [ ] `modes/sdd-assistant.yaml` Shared Stage 0, `chore/phase-<NN>-closeout`, and Two-Phase Release Pipeline added (T38-06)
+- [ ] `agent_personas/` (`git-workflows-runner`, `release-preflight-checker`, `sdd-snapshot-agent`) updated (T38-07)
+- [ ] `skills/sdd-rotate-phase/SKILL.md` updated for `chore/phase-<NN>-closeout` (T38-08)
+- [ ] Issues `#59`, `#60`, `#61`, `#62`, `#67`, `#69` verified closed citing resolving commit SHAs (T38-11)
+
+---
+
+## DEC-P38-04: Universal `<= 1,000`-Line Ceiling on Active/New Phases with Pre-Existing Frozen Exemption (`#63` Option 1)
+
+- **Date:** 2026-12-25 (Phase 38)
+- **Status:** Accepted
+- **Scope:** Rules (`rules/sdd-rules.md` `D-24`), Constitution (`specs/constitution.md` §2.6), Skills (`skills/sdd-*/SKILL.md`, `sdd-rotate-phase`), CI Linter (`scripts/ci-lint.sh` Pass 3) (`#63`)
+- **Related Docs:** [`phases/phase-38/plan.md`](phases/phase-38/plan.md), [`phases/phase-38/tasks.md`](phases/phase-38/tasks.md) T38-01, T38-02, T38-03, T38-08, T38-09, T38-11, [`spec-index.md`](spec-index.md) SPEC-215, [`risk-register.md`](risk-register.md) RSK-P38-04
+
+### Context
+
+GitHub issue `#63` reported that `D-24` and reusable `skills/sdd-*/SKILL.md` instructions hardcoded `"Phase 32+"` (an artifact of this repository's history), which makes no sense when installed into consumer repositories starting at Phase 1. Meanwhile, this repository's historical frozen phases `phase-01`–`phase-31` predate the cap and cannot be rewritten.
+
+### Decision
+
+Adopt maintainer-selected **Option 1** for `#63`:
+
+- **Universal active/new phase ceiling:** Remove `"Phase 32+"` and `phase-01..phase-31` references from `D-24` in `rules/sdd-rules.md` and across reusable `skills/sdd-*/SKILL.md` files. State a hard `<= 1,000`-line ceiling (`wc -l <= 1000`) on all **active and new** `specs/phases/phase-<NN>/{plan,tasks}.md` files.
+- **Pre-existing frozen exemption:** Exempt phase files that already carry `Status: 🔒 Frozen` before the rule was adopted. Document this repository's `phase-01`–`phase-31` grandfather boundary strictly inside repo-local `specs/constitution.md` §2.6 (never inside installed runtime files).
+- **CI enforcement (`scripts/ci-lint.sh` Pass 3):** Extend Pass 3 to enforce `wc -l <= 1000` on `specs/phases/phase-<NN>/{plan,tasks}.md` whenever `NN >= 32` **or** the file does not contain `Status:.*🔒 Frozen`.
+
+### Alternatives Considered
+
+- **Apply the cap retroactively to frozen historical phases** — Rejected. Violates the immutable frozen-history rule in `specs/constitution.md` §2.6.
+- **Keep `"Phase 32+"` inside `rules/sdd-rules.md` and skills** — Rejected. Leaks repository-specific history into consumer repos starting at Phase 1 (`#63`).
+
+### Consequences
+
+- Consumer repositories enforce `<= 1,000` lines starting from Phase 1 without confusing `"Phase 32+"` wording.
+- This repository's frozen `phase-01`–`phase-31` remain untouched while every active, new, and `NN >= 32` phase is enforced automatically by CI.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T38-01)
+- [ ] `specs/constitution.md` §2.6 (v1.23) updated with universal active/new phase ceiling and repo-local grandfather note (T38-02)
+- [ ] `rules/sdd-rules.md` `D-24` updated dropping `"Phase 32+"` and `(specs/constitution.md §2.6)` (T38-03)
+- [ ] Affected `skills/sdd-*/SKILL.md` and `skills/sdd-rotate-phase/SKILL.md` updated to universal `D-24` wording (T38-08)
+- [ ] `scripts/ci-lint.sh` Pass 3 extended to enforce `NN >= 32` and any non-`🔒 Frozen` phase (T38-09)
+- [ ] Issue `#63` closed citing resolving commit SHAs and frozen-history diff empty (T38-11)
+
+---
+
+## DEC-P38-05: Post-Install Portability Invariant Across All 4 Installed Asset Classes & `ci-lint.sh` Pass 5
+
+- **Date:** 2026-12-25 (Phase 38)
+- **Status:** Accepted
+- **Scope:** All 4 installed runtime asset classes (`modes/`, `rules/`, `agent_personas/`, `skills/`), Constitution (`specs/constitution.md` §2.5, §7.6), CI Linter (`scripts/ci-lint.sh` Pass 5)
+- **Related Docs:** [`phases/phase-38/plan.md`](phases/phase-38/plan.md), [`phases/phase-38/tasks.md`](phases/phase-38/tasks.md) T38-01, T38-02, T38-03, T38-04, T38-07, T38-08, T38-09, T38-10, T38-11, [`spec-index.md`](spec-index.md) SPEC-215, [`risk-register.md`](risk-register.md) RSK-P38-03
+
+### Context
+
+Because `install.sh` and `install.ps1` copy `modes/sdd-assistant.yaml`, `rules/sdd-rules.md`, `agent_personas/*.md`, and `skills/*/SKILL.md` into consumer repositories (or `~/.bob/`), any citation to source-repository-only files (`specs/constitution.md §*`, `DEC-P*`, `phase-file-examples/`, `specs/root-files-conventions.md`, `docs/INSTALL.md`, `scripts/release.sh`) becomes a dead or misleading link after installation.
+
+### Decision
+
+Adopt a binding **post-install portability invariant** across all 4 installed asset classes (`modes/`, `rules/`, `agent_personas/`, `skills/`):
+
+- **Prohibited repo-only references in installed assets:**
+  - `specs/constitution.md §*` (and bare `§2.6`, `§7.5`, `§7.6`) — replace with generic rule IDs (`D-24`, `D-08`, `D-09`) or self-contained prose.
+  - `DEC-P*` / `DEC-0*` ADR identifiers — keep internal decision history strictly in `specs/decisions.md`.
+  - `phase-file-examples/` — removed in `6c09798`; point to each skill's own bundled `templates/` and `references/`.
+  - `specs/root-files-conventions.md` — dead reference removed.
+  - `docs/INSTALL.md` and `scripts/release.sh` (as hard-coded repo-only dependencies) — keep workflows repo-agnostic.
+- **Automated CI enforcement (`scripts/ci-lint.sh` Pass 5):** Add Pass 5 scanning `modes/sdd-assistant.yaml`, `rules/sdd-rules.md`, `agent_personas/*.md` (excluding `AGENTS.md`), and `skills/*/SKILL.md`, failing on prohibited repo-only leaks while scoping regexes carefully to avoid false positives (`RSK-P38-03`).
+
+### Alternatives Considered
+
+- **Rely solely on manual review during PRs** — Rejected. Dead repo-only references accumulated repeatedly across Phases 32–37 without automated CI enforcement.
+- **Copy `specs/` into consumer repos during install** — Rejected. Pollutes consumer repositories with this project's own historical governance artifacts.
+
+### Consequences
+
+- Installed assets remain fully self-contained in any consumer repository or global `~/.bob/` install.
+- Future leaks are caught automatically in CI by `scripts/ci-lint.sh` Pass 5 before merge.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T38-01)
+- [ ] `specs/constitution.md` §2.5 & §7.6 (v1.23) and `specs/requirements.md` codify the portability invariant (T38-02)
+- [ ] Portability Correction #2 applied to `rules/sdd-rules.md` (T38-03)
+- [ ] Portability Correction #1 applied to `modes/sdd-assistant.yaml` (T38-04)
+- [ ] Portability Correction #3 applied to `agent_personas/*.md` (T38-07)
+- [ ] Portability Correction #4 applied to `skills/*/SKILL.md` (T38-08)
+- [ ] `scripts/ci-lint.sh` Pass 5 implemented and green across all 4 asset classes (T38-09)
+- [ ] Governance docs and all 6 `AGENTS.md` files updated describing Pass 5 (T38-10)
+- [ ] Full portability audit green in CI (T38-11)
+
+---
+
+## DEC-P38-06: `MINOR` Release `v1.32.0` (`1.31.0` → `1.32.0`)
+
+- **Date:** 2026-12-25 (Phase 38)
+- **Status:** Accepted
+- **Scope:** Versioning, Release Notes, Inventory Counts & Release `v1.32.0`
+- **Related Docs:** [`phases/phase-38/plan.md`](phases/phase-38/plan.md), [`phases/phase-38/tasks.md`](phases/phase-38/tasks.md) T38-01, T38-10, T38-11, T38-12, T38-13, [`DEC-P37-06`](#dec-p37-06-minor-release-v1310-1300--1310), [`spec-index.md`](spec-index.md) SPEC-216, [`risk-register.md`](risk-register.md) RSK-P38-05
+
+### Context
+
+Phase 38 resolves all 16 open GitHub issues (`#55`–`#70`), consolidates `modes/sdd-assistant.yaml` and `rules/sdd-rules.md` DRYly (`DEC-P38-01`, `DEC-P38-02`), standardizes non-task branching, `chore/phase-<NN>-closeout` post-merge closeout, task gate ordering, and the repo-agnostic Two-Phase Release Pipeline (`DEC-P38-03`), generalizes `D-24` (`DEC-P38-04`), and codifies the post-install portability invariant enforced by `scripts/ci-lint.sh` Pass 5 (`DEC-P38-05`).
+
+### Decision
+
+Publish Phase 38 as **`MINOR` release `v1.32.0` (`1.31.0` → `1.32.0`)** with canonical inventory totals remaining **23 skills**, **17 custom agent personas** (+ **2** built-in Bob agents `explore`/`general` = **19** `allowedSubagents`), **1 rule file** (`95` rules), and **1 mode** (`sdd-assistant`):
+
+- **SemVer rationale:** Follows the repository's `1.x` minor cadence (`DEC-P32-06`–`DEC-P37-06`); introduces the 4-state `D-25` Step 4 contract, canonical `S-25` non-task branches, optional `commit_message` runner input, inline execution-tier tagging, two-phase release pipeline, and automated `ci-lint.sh` Pass 5 portability guard without removing any skill, custom persona, or rule ID.
+- **Release hygiene:** Sync all 23 `skills/*/SKILL.md` `metadata.version` fields to `1.32.0` via `scripts/sync-skill-versions.sh`, verify all 16 issues (`#55`–`#70`) are closed citing resolving commit SHAs with `0` lingering `in-progress` labels, validate `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`, rehearse via `./scripts/release.sh --dry-run 1.32.0`, merge the release PR, publish tag `v1.32.0`, and freeze Phase 38 in place with 7-section `specs/phases/phase-38/notes.md` via `chore/phase-38-closeout`.
+
+### Alternatives Considered
+
+- **`PATCH` bump (`v1.31.1`)** — Rejected. Adds new workflow contracts (4-state `D-25` Step 4, `S-25` non-task branches, `commit_message` input, two-phase release pipeline) and a new CI portability gate beyond patch-only scope.
+- **`MAJOR` bump (`v2.0.0`)** — Rejected. Backward compatible with existing global/workspace installs, all 23 skills, all 17 custom personas, and all 95 rule IDs.
+
+### Consequences
+
+- Version advances cleanly from `1.31.0` to `1.32.0` across `VERSION`, all 23 `SKILL.md` files, `README.md`, `CHANGELOG.md`, and GitHub Release `v1.32.0`.
+- Phase 38 closes via freeze-in-place (`Status: 🔒 Frozen`) with 7-section `specs/phases/phase-38/notes.md` landed via `chore/phase-38-closeout`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T38-01)
+- [ ] All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T38-10)
+- [ ] Full CI suite, `#55`–`#70` closure audit, portability/DRYness audit, line-limit & frozen-history audits pass (T38-11)
+- [ ] Pre-tag gates `V38-01`–`V38-12` recorded `✅ PASS`, `RSK-P38-01`–`RSK-P38-05` mitigated, `VERSION` bumped to `1.32.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.32.0` passes (T38-12)
+- [ ] Release PR merged, tag `v1.32.0` & GitHub release published, `V38-13`–`V38-15` closed, Phase 38 frozen in place, and 7-section `notes.md` landed via `chore/phase-38-closeout` (T38-13)
