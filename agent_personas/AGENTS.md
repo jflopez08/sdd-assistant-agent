@@ -7,8 +7,10 @@ or maintenance. Read this before creating or modifying any persona file here.
 
 `agent_personas/` is the canonical location for **declarative custom-agent persona Markdown
 files** (`.md` with YAML frontmatter) declared in `modes/sdd-assistant.yaml`
-(`allowedSubagents:`), resolved workspace-first from `.bob/agents/` with global fallback
-`~/.bob/agents/`, and invoked via `@agent:<name>` or `spawn_subagent` from custom modes.
+(`allowedSubagents:` — 19 entries total: these 17 custom personas plus IBM Bob's 2 built-in
+agents `explore` and `general` for ad-hoc/exploration delegation only), resolved
+workspace-first from `.bob/agents/` with global fallback `~/.bob/agents/`, and invoked via
+`@agent:<name>` or `spawn_subagent` (passing `name: "<persona>"`) from custom modes.
 Each file describes one subagent's identity, tool groups, behaviour constraints, and output
 constraints using the official IBM Bob custom-agent schema.
 
@@ -69,14 +71,14 @@ The Markdown body must include:
 | `qa-runner-python.md` | Python `pytest`, `ruff`, and type-check subagent |
 | `qa-runner-rust.md` | Rust `cargo test`, `clippy`, and `rustfmt` subagent |
 | `release-changelog-validator.md` | CHANGELOG and `RELEASE_NOTES.md` format validation subagent |
-| `release-preflight-checker.md` | Consolidated, language-agnostic pre-release preflight checker (`clean-tree`, `tag-check`, dynamically discovered `test-suite` per `D-22`) |
+| `release-preflight-checker.md` | Consolidated, language-agnostic pre-release preflight checker (`clean-tree`, `tag-check`, dynamically discovered `test-suite` per `D-22`, optional `base_branch` defaulting to `main`) |
 | `release-qa-reviewer.md` | Post-publish release QA review subagent |
 | `sdd-phase-planner.md` | Permanent `specs/phases/phase-NN/` artifact author strictly scoped to `create \| update` for `plan.md`, `tasks.md`, and `validation.md` (enforces ≤ 1,000-line ceiling; phase freeze/closeout belongs exclusively to `sdd-snapshot-agent.md`) |
 | `sdd-snapshot-agent.md` | Sole owner of freeze-in-place phase rotation (`full` / `phase-branch` / `post-merge`) and 7-section `notes.md` authoring |
 | `sdd-spec-author.md` | Repo-wide living SDD specification author (`specs/*.md`) |
 | `sdd-spec-validator.md` | Strictly read-only SDD schema, cross-doc, and ≤ 1,000-line validator plus fast `scope: "status-only"` `tasks.md` progress analyst with Step 1.5 branch-name inference |
 | `task-implementer.md` | Full single-task implementation subagent aligned with `task-implement` (`groups:` `read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`, `subagent`, `subtask`, `workflow`; confirmation-gate safe — never commits, pushes, tags, or merges) |
-| `task-reviewer.md` | Independent, strictly read-only 5-dimension PR/diff reviewer aligned with `task-review`, `specs/constitution.md`, `rules/sdd-rules.md`, and active `tasks.md` |
+| `task-reviewer.md` | Independent, strictly read-only 5-dimension PR/diff reviewer aligned with `task-review`, `specs/constitution.md`, `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`), and active `tasks.md` |
 | `task-verifier.md` | Headless, language-agnostic task verification runner aligned with `task-verify` and `D-22` (runs `**Validation:**` blocks + optional test suite, returning dated JSON evidence) |
 
 > **Retired in Phase 34 (`DEC-P34-02`, `DEC-P34-03`):** Four overlapping/fragmented personas were retired and consolidated:
@@ -106,12 +108,16 @@ Procedure:
   `skill` in their frontmatter `groups:` block list.
 - Each persona must end with **`## Output Constraints`** as its final section heading
   (`DEC-P30-01`) specifying the exact output contract / JSON schema the parent caller parses.
-- **`modes/sdd-assistant.yaml` `allowedSubagents:` parity (`DEC-P34-05`):** Every active
-  persona file in `agent_personas/` (minus `AGENTS.md`) must appear 1:1 in the flat multi-line
-  `allowedSubagents:` YAML block-list of `modes/sdd-assistant.yaml` and be explicitly wired
-  into its owning workflow stage(s) in `customInstructions`.
-- Never reference skills or personas by absolute path; use `spawn_subagent` description
-  conventions (`Act as the <agent_persona_name> agent persona.`) only.
+- **`modes/sdd-assistant.yaml` `allowedSubagents:` parity (`DEC-P34-05`, `DEC-P37-01`):**
+  `modes/sdd-assistant.yaml` declares **19 entries** in its flat multi-line
+  `allowedSubagents:` YAML block-list — all **17** active custom persona files in
+  `agent_personas/` (minus `AGENTS.md`) plus IBM Bob's **2** allow-listed built-in agents
+  `explore` and `general` (for ad-hoc/exploration delegation only). Enforced by
+  `scripts/ci-validate-personas.sh` Check 4, which also verifies every custom persona stem is
+  wired into `customInstructions`.
+- Never reference skills or personas by absolute path; named workflow delegations pass
+  `name: "<persona>"` with the required opener (`Act as the <agent_persona_name> agent persona.`)
+  and mandatory precedence over generic inline defaults (`C-20`).
 - Adding or modifying a persona is a `MINOR` version bump (see `specs/constitution.md §8.1`).
 
 ## AGENTS.md Update Policy

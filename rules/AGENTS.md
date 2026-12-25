@@ -16,7 +16,7 @@ project.
 
 | File | Purpose |
 |------|---------|
-| `sdd-rules.md` | Single consolidated rule file containing all 95 rules across 4 ordered sections (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`) in canonical prefix format |
+| `sdd-rules.md` | Single consolidated rule file containing all 95 unchanged rule IDs across 4 general SDD sections plus a conditional 5th `Skills-Repository Rules` section (active only when `SKILL.md` files exist per `D-22`) in canonical prefix format |
 | `AGENTS.md` | This directory guide |
 
 > **Consolidation History:** The four former numbered rule files (`01-critical.md`,
@@ -29,22 +29,30 @@ project.
 > `rules-sdd-assistant/` directory (avoiding workspace-wide `.bob/rules/` leakage). Users
 > upgrading from earlier versions should run `install.sh --clean` (or `install.ps1 -Clean`)
 > to remove retired rule files and the legacy pre-v1.30.0 rules directory and avoid duplicate
-> rule loading.
+> rule loading. In Phase 37 (`DEC-P37-01`, `DEC-P37-03`, `DEC-P37-04`), skill-repo-only rules
+> moved into a conditional 5th section `## Skills-Repository Rules` (zero IDs renumbered or
+> dropped; undefined references generalized), `C-20` added `name: "<persona>"` and precedence,
+> `D-15` added `none (<reason>)`, `D-22` added 3-step `<base-branch>` resolution (default
+> `main`), and `D-25` Step 4 added the missing-`specs/` offer-bootstrap fallback with 4
+> standalone/read-only exceptions.
 
 ## Ordered Sections & Intra-File Precedence (`C-00`)
 
-`rules/sdd-rules.md` is organized into four ordered Markdown sections:
+`rules/sdd-rules.md` is organized into five ordered Markdown sections (four general SDD
+sections plus one conditional section for skills repositories):
 
-| Order | Section Heading | Rule ID Range | Count |
-|-------|----------------|---------------|-------|
+| Order | Section Heading | Rule IDs | Count |
+|-------|----------------|----------|-------|
 | 1st (highest precedence) | `## Critical Rules (Highest Precedence)` | `C-00`–`C-20` | 21 rules |
-| 2nd | `## Code Style Rules` | `S-01`–`S-33` | 33 rules |
-| 3rd | `## Testing Rules` | `T-01`–`T-15` | 15 rules |
-| 4th | `## Documentation & Process Rules` | `D-01`–`D-26` | 26 rules |
+| 2nd | `## Code Style Rules` | `S-14`–`S-27`, `S-30` | 15 rules |
+| 3rd | `## Testing Rules` | `T-01`–`T-02`, `T-07`–`T-15` | 11 rules |
+| 4th | `## Documentation & Process Rules` | `D-01`–`D-07`, `D-09`–`D-26` | 25 rules |
+| 5th (conditional — `SKILL.md` repos only per `D-22`) | `## Skills-Repository Rules` | `S-01`–`S-13`, `S-28`, `S-29`, `S-31`–`S-33`, `T-03`–`T-06`, `D-08` | 23 rules |
 
 **Intra-file section precedence (`C-00`):** Rules in `## Critical Rules (Highest Precedence)`
-override all rules in `## Code Style Rules`, `## Testing Rules`, and
-`## Documentation & Process Rules` whenever a conflict exists.
+override all rules in `## Code Style Rules`, `## Testing Rules`,
+`## Documentation & Process Rules`, and conditional `## Skills-Repository Rules` whenever a
+conflict exists.
 
 ## Rule-ID Maintenance Policy
 

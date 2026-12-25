@@ -220,7 +220,7 @@
 
 ### System Components
 
-**Current layout (Phase 36 — `sdd-assistant-agent`):**
+**Current layout (Phase 37 — `sdd-assistant-agent`):**
 
 ```text
 sdd-assistant-agent/
@@ -230,9 +230,9 @@ sdd-assistant-agent/
 ├── README.md               # Overview, skill inventory, workspace install, license
 ├── CONTRIBUTING.md         # Version policy, licensing, and release checklist
 ├── modes/
-│   └── sdd-assistant.yaml  # SDD Assistant orchestrator mode (allowedSubagents + workspace-first resolution)
+│   └── sdd-assistant.yaml  # SDD Assistant orchestrator mode (19 allowedSubagents + workspace-first resolution)
 ├── rules/
-│   └── sdd-rules.md        # 95 consolidated prefix-formatted rules (installed to rules-sdd-assistant/)
+│   └── sdd-rules.md        # 95 consolidated prefix-formatted rules (4 general sections + conditional Skills-Repository Rules)
 ├── skills/                 # 23 self-contained, subagent-free Bob skills
 │   ├── sdd-constitution/
 │   ├── sdd-requirements/
@@ -257,11 +257,11 @@ sdd-assistant-agent/
 │   ├── qa-rust/
 │   ├── subagent-creator/
 │   └── skill-creator/      # retains LICENSE.txt for Apache 2.0 §4(a) standalone packaging
-├── agent_personas/         # 17 custom-agent Markdown persona files (1:1 parity with allowedSubagents)
+├── agent_personas/         # 17 custom-agent Markdown persona files (paired with explore/general in allowedSubagents)
 ├── templates/              # Canonical authoring templates (templates/skills/, templates/modes/)
-├── scripts/                # Release automation and CI validation scripts
-├── install.sh              # macOS/Linux installer (global or --workspace / -w, --clean migration)
-├── install.ps1             # Windows installer (global or -Workspace, -Clean migration)
+├── scripts/                # Release automation and CI validation scripts (incl. tests/test_install_uninstall.sh)
+├── install.sh              # macOS/Linux installer & surgical uninstaller (global, --workspace/-w, --clean, --uninstall/-u)
+├── install.ps1             # Windows installer & surgical uninstaller (global, -Workspace, -Clean, -Uninstall/-u)
 ├── docs/
 │   ├── INSTALL.md          # Global & workspace-scoped installation and migration guide
 │   └── ARCHITECTURE.md     # Complete architecture and workflow documentation
@@ -278,16 +278,16 @@ sdd-assistant-agent/
 | `VERSION` file | Single version source of truth for the repository |
 | `sync-skill-versions.sh` | Reads `VERSION`, patches `metadata.version` in every `SKILL.md` |
 | `ci-lint.sh` | Validates metadata, skill structure, Phase 32+ ≤ 1,000-line cap, and `rules/sdd-rules.md` prefix format (Passes 1–4) |
-| `ci-validate-personas.sh` | Validates validator parity, Bob schema, `skill` group consistency, and `modes/sdd-assistant.yaml` `allowedSubagents:` parity (Checks 1–4) |
-| `ci-test.sh` | Runs `validate` (incl. `gh-cli-workflows` offline tests), `personas`, and `syntax` (incl. `install.sh` + conditional `pwsh` AST check on `install.ps1`) |
+| `ci-validate-personas.sh` | Validates validator parity, Bob schema, `skill` group consistency, and `modes/sdd-assistant.yaml` `allowedSubagents:` parity incl. allow-listed built-ins `explore` and `general` (Checks 1–4) |
+| `ci-test.sh` | Runs `validate` (incl. `gh-cli-workflows` offline tests + `test_install_uninstall.sh`), `personas`, and `syntax` (incl. `install.sh`, `test_install_uninstall.sh` + conditional `pwsh` AST check on `install.ps1`) |
 | `release.sh` | End-to-end release pipeline (supports `--dry-run` with `run_sync --dry-run` propagation; defaults to `GH_HOST=github.com`) |
 | `ci-release.sh` | CI-side release validation pipeline |
-| `install.sh` / `install.ps1` | Installs skills, agents, `rules-sdd-assistant/`, and `sdd-assistant` mode globally (`~/.bob/...`) or workspace-scoped (`--workspace`/`-Workspace` → `<ws>/.bob/{skills,agents,rules-sdd-assistant,custom_modes.yaml}`) with `--clean`/`-Clean` migration |
+| `install.sh` / `install.ps1` | Installs or surgically uninstalls (`--uninstall`/`-u`, `-Uninstall`/`-u`) skills, agents, `rules-sdd-assistant/`, and `sdd-assistant` mode globally (`~/.bob/...`) or workspace-scoped (`--workspace`/`-Workspace` → `<ws>/.bob/{skills,agents,rules-sdd-assistant,custom_modes.yaml}`) with `--clean`/`-Clean` migration |
 | `skills/gh-cli-workflows` | 4-workflow GitHub CLI (`gh`) skill with `templates/`, `scripts/` (+ offline tests), `evals/`, `eval-viewer/`, and TOC-compliant `references/` |
-| `skills/release-prepare` | Analyzes git log, proposes version bump, writes `RELEASE_NOTES.md` |
+| `skills/release-prepare` | Analyzes git log, proposes version bump, writes `release-notes/RELEASE_NOTES.md` |
 | `skills/release-publish` | Tags the repo, runs build/release scripts |
-| `modes/sdd-assistant.yaml` | Custom Bob mode (`slug: sdd-assistant`) orchestrating the end-to-end SDD lifecycle with `allowedSubagents:` delegation, critical-only inline rules, and workspace-first rule/agent resolution |
-| `rules/sdd-rules.md` | Single consolidated rule file (95 prefix-formatted rules) loaded workspace-first from `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` |
+| `modes/sdd-assistant.yaml` | Custom Bob mode (`slug: sdd-assistant`) orchestrating the end-to-end SDD lifecycle with **19 `allowedSubagents:` entries** (17 custom personas + built-in `explore`/`general`), `use_skill(skill_name: "<skill>")` prose-parameter contract, critical-only inline rules, missing-rules error fallback, and workspace-first rule/agent resolution |
+| `rules/sdd-rules.md` | Single consolidated rule file (95 unchanged rule IDs across 4 general SDD sections + conditional 5th `Skills-Repository Rules` section) loaded workspace-first from `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` |
 | `agent_personas/` directory | Holds 17 custom-agent persona Markdown files (`.md`) governed by `specs/constitution.md` §7.6 |
 
 > **Note:** `skills/task-run` and `skills/release-run` were deprecated and removed in Phase 25 (DEC-043); their orchestrations are superseded by the `sdd-assistant` mode (`modes/sdd-assistant.yaml`).

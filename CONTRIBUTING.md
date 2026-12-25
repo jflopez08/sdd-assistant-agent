@@ -84,6 +84,19 @@ This repository is licensed under the **Apache License, Version 2.0** — see th
 2. The `metadata.version` is only updated at release time — do not bump it manually for
    individual edits. It reflects the workspace release version, not the skill's own edit history.
 
+### Validation Before PR
+
+Run the CI test runner before opening a pull request targeting `<base-branch>` (default: `main`):
+
+```bash
+bash scripts/ci-test.sh all
+```
+
+This runs:
+- `validate` — `ci-validate.sh` (all 23 skills), `skills/gh-cli-workflows/scripts/test_gh_scripts.sh` offline unit tests, and `scripts/tests/test_install_uninstall.sh` (4 offline scenarios, 54 assertions covering surgical `--uninstall`/`-u`).
+- `personas` — `ci-validate-personas.sh` (incl. Check 4 parity across the 17 custom personas + allow-listed IBM Bob built-ins `explore` and `general` in `modes/sdd-assistant.yaml`) and `test_validate_agent.py`.
+- `syntax` — `bash -n` on `scripts/*.sh`, `scripts/tests/test_install_uninstall.sh`, `skills/gh-cli-workflows/scripts/*.sh`, and `install.sh`, plus conditional `pwsh` AST syntax check on `install.ps1`.
+
 ### Code Style
 
 - All SKILL.md and agent persona `description` values are single-line inline strings — do not
