@@ -1,6 +1,6 @@
 # sdd-assistant Agent for Bob — Project Constitution
 
-**Version:** 1.22 (Phase 37 — v1.31.0)
+**Version:** 1.23 (Phase 38 — v1.32.0)
 **Applies to:** All contributors, agents, and automated tooling working in this repository (`sdd-assistant-agent`).
 
 ---
@@ -234,12 +234,27 @@ arises. Agents and tooling must honor this section order when evaluating rules.
      `docs/ARCHITECTURE.md`, `README.md`, skills, and constitution examples).
   3. A `MAJOR` version bump if the change alters the precedence or meaning of published rules.
 
+#### Post-Install Portability Invariant (`DEC-P38-05`)
+
+All four installed runtime asset classes — `modes/`, `rules/`, `agent_personas/`, and `skills/`
+— are copied by `install.sh` / `install.ps1` into consumer repositories or `~/.bob/` and must
+remain self-contained after installation. Installed runtime assets **must not** cite:
+
+- Source-repository-only files (`specs/root-files-conventions.md`, `phase-file-examples/`,
+  `docs/INSTALL.md`, or hard-coded `scripts/release.sh` dependencies).
+- Internal decision-register identifiers (`DEC-P*` or repo-specific `DEC-0*`).
+- Constitution section numbers (`specs/constitution.md §*`, or bare `§2.6`, `§7.5`, `§7.6`).
+
+Reference generic rule IDs (`D-08`, `D-09`, `D-24`, `D-25`) and bundled skill `templates/` or
+`references/` instead. `scripts/ci-lint.sh` Pass 5 enforces this invariant in CI.
+
 #### Validation & Upgrade Cleanup
 
 `scripts/ci-lint.sh` enforces in CI that `rules/` contains `sdd-rules.md` (with no stray numbered
-`[0-9]{2}-*.md` files) and that every rule bullet conforms to the `- (<PREFIX>-<NN>) ` prefix
-formatting with zero trailing suffix IDs. `install.sh --clean` and `install.ps1 -Clean` remove the
-four retired numbered rule files from pre-v1.27.0 user installs to prevent duplicate rule
+`[0-9]{2}-*.md` files), that every rule bullet conforms to the `- (<PREFIX>-<NN>) ` prefix
+formatting with zero trailing suffix IDs (Pass 4), and that all four installed asset classes satisfy
+the post-install portability invariant above (Pass 5). `install.sh --clean` and `install.ps1 -Clean`
+remove the four retired numbered rule files from pre-v1.27.0 user installs to prevent duplicate rule
 loading, as well as the legacy `rules-sdd-workflower/` directory, retired `github-cli` skill
 directory, and legacy `sdd-workflower` mode entries (`DEC-P36-01`, `DEC-P36-04`).
 
@@ -263,12 +278,14 @@ across directories:
   `decisions.md`, `risk-register.md`, and `spec-index.md`.
 - **Phase-scoped documents (`specs/phases/phase-<NN>/`):** `plan.md`, `tasks.md`,
   `validation.md`, and `notes.md` (added at phase close). Their structure follows the
-  canonical conventions in `phase-file-examples/`.
-- **Mandatory 1,000-line cap:** Both `specs/phases/phase-<NN>/plan.md` and
-  `specs/phases/phase-<NN>/tasks.md` **must not exceed 1,000 lines** (`wc -l <= 1000`) for
-  Phase 32 and all subsequent phases. Keep prose dense, tables scannable, and verification
-  blocks focused; split overly large phases into two sequential phases rather than exceeding
-  the 1,000-line ceiling.
+  canonical templates and references bundled in the owning `sdd-*` skills.
+- **Mandatory 1,000-line cap (`DEC-P38-04`, `#63` Option 1):** Both
+  `specs/phases/phase-<NN>/plan.md` and `specs/phases/phase-<NN>/tasks.md` **must not exceed
+  1,000 lines** (`wc -l <= 1000`) for all **active and new phases**. In this repository,
+  pre-existing `Status: 🔒 Frozen` phases (`phase-01`–`phase-31`) are grandfathered/exempt.
+  `scripts/ci-lint.sh` Pass 3 enforces the ceiling on `NN >= 32` and any non-`🔒 Frozen` phase.
+  Keep prose dense, tables scannable, and verification blocks focused; split overly large phases
+  into two sequential phases rather than exceeding the 1,000-line ceiling.
 - **Deterministic phase resolution:** Phase-aware skills resolve the target phase directory
   in priority order:
   1. **Step 1 (Explicit argument):** explicit `--phase <NN>`, task-ID prefix (`T<N>-XX`), or
@@ -283,11 +300,22 @@ across directories:
      finds multiple ambiguous matches, halt and ask via `ask_followup_question`.
   4. **Step 3 (Legacy fallback):** fall back to root `specs/tasks.md` only when no active phase
      directory exists.
-  5. **Step 4 (Missing-`specs/` fallback, `DEC-P37-04`):** when no phase directory and no legacy
-     `specs/tasks.md` exist (e.g. `specs/` is absent or uninitialized), stop gracefully, report
-     the missing paths, and offer the Setup & Bootstrap workflow rather than failing cryptically
-     or creating `specs/` silently without confirmation.
-- **Concurrent phases, shared-root deferral & two-stage closeout (`DEC-P33-02`, `DEC-P33-03`):**
+  5. **Step 4 (Missing-`specs/` fallback — 4-state model, `DEC-P37-04`, `DEC-P38-01`):** evaluate
+     repository spec state deterministically before offering setup or halting:
+     1. **Uninitialized** (neither `specs/constitution.md` nor a phase dir / legacy
+        `specs/tasks.md`): stop, report the missing paths, and offer the **SDD Setup & Bootstrap**
+        workflow.
+     2. **Constitution-only** (`specs/constitution.md` present, no phase dir / legacy
+        `specs/tasks.md`): allow Planning (`phase-01/`) and root spec edits; halt Task Execution /
+        Phase Rotation and offer Phase 01 Planning.
+     3. **Phase-only** (phase dir or legacy `specs/tasks.md` present, no `specs/constitution.md`):
+        halt spec-compliance / governance audits and offer `sdd-constitution` only (do not offer
+        full Bootstrap over existing phase files).
+     4. **Both present:** proceed normally via Steps 1 → 1.5 → 2 → 3.
+     Four standalone/read-only workflows are exempt without `specs/`: Code & Configuration Review
+     without spec audit, Documentation Search against non-spec docs, ad-hoc Git/GitHub/QA, and
+     standalone `release-prepare`.
+- **Concurrent phases, shared-root deferral & two-stage closeout (`DEC-P33-02`, `DEC-P33-03`, `DEC-P38-03`):**
   When running concurrent phase branches, follow the six conflict-avoidance guardrails:
   (1) disjoint file/module ownership planning, (2) pre-allocated phase-scoped IDs
   (`T<NN>-XX`, `V<NN>-XX`, `DEC-P<NN>-<XX>`, `RSK-P<NN>-<XX>`), (3) **shared-root-file deferral**
@@ -298,11 +326,14 @@ across directories:
   - **`sdd-rotate-phase --stage phase-branch` (pre-PR):** Run on the phase branch to validate
     completion, freeze `specs/phases/phase-<NN>/{plan,tasks,validation}.md` (`Status: 🔒 Frozen`),
     and write `specs/phases/phase-<NN>/notes.md` — touching **zero** shared root living files.
-  - **`sdd-rotate-phase --stage post-merge` (post-PR):** Run on the base/integration branch
-    after merge to update shared root living files (`specs/plan.md`, `specs/phases/README.md`,
-    `CHANGELOG.md` entry notes as applicable) and verify clean integration.
-  - Running `sdd-rotate-phase` with no `--stage` flag retains single-stage closeout as the
-    default for linear single-branch workflows.
+  - **`sdd-rotate-phase --stage post-merge` (post-PR):** Run on short-lived branch
+    `chore/phase-<NN>-closeout` cut from `<base-branch>` after merge to update shared root living
+    files (`specs/plan.md`, `specs/phases/README.md`, `CHANGELOG.md` entry notes as applicable)
+    and verify clean integration, landing via Gates 1/5/2/3 (or direct `<base-branch>` commit
+    only with explicit `C-01` approval).
+  - Running `sdd-rotate-phase` with no `--stage` flag retains single-stage closeout on
+    `chore/phase-<NN>-closeout` (or direct `<base-branch>` commit only with explicit `C-01`
+    approval).
 
 ---
 
@@ -661,6 +692,13 @@ task-reviewer.md                task-verifier.md
   `use_skill("<skill-name>")` **must** declare `skill` in its `groups:` block list.
 - **Prompt structure (`DEC-P30-01`):** Place `## Output Constraints` as the final section of
   the persona Markdown body (replacing the deprecated `## Canonical output schema` heading).
+- **Post-install portability (`DEC-P38-05`):** Custom agent persona files in `agent_personas/`
+  are installed into consumer repositories and `~/.bob/agents/` and **must not** cite repo-only
+  artifacts such as `specs/constitution.md §*` (or bare `§2.6`, `§7.5`, `§7.6`), `DEC-P*` /
+  repo-specific `DEC-0*` IDs, `phase-file-examples/`, `specs/root-files-conventions.md`,
+  `docs/INSTALL.md`, or hard-coded `scripts/release.sh` dependencies. Cite generic rule IDs
+  (`D-08`, `D-09`, `D-24`, `D-25`) and bundled skill templates/references instead (enforced by
+  `scripts/ci-lint.sh` Pass 5).
 
 **Consultation procedure:**
 
@@ -779,3 +817,4 @@ This rule applies to all contributors, agents, and automated tooling.
 | 1.20 | 2026-12-24 (Phase 35 — v1.29.0) | Phase 35 amendments (T35-02): updated §1.3, §2.2, and §7.5 from 20 to 23 managed skills (added `skills/task-review/`, `skills/qa-bash/`, `skills/qa-powershell/`); updated §7.6 from 15 to 17 active personas (added `qa-runner-bash.md`, `qa-runner-powershell.md`) and noted CI enforcement of `allowedSubagents:` parity and `customInstructions` coverage in `scripts/ci-validate-personas.sh`; updated §2.5 to note CI enforcement of `- (<PREFIX>-<NN>) ` prefix formatting and zero trailing suffix IDs in `scripts/ci-lint.sh` |
 | 1.21 | 2026-12-24 (Phase 36 — v1.30.0) | Phase 36 amendments (`DEC-P36-01`–`DEC-P36-06`, T36-03): rebranded title/repository to `sdd-assistant Agent for Bob` (`sdd-assistant-agent`); replaced legacy `github-cli` with `skills/gh-cli-workflows/` in §7.5 (23 active skills); amended §1.4 to codify `--workspace`/`-w`/`-Workspace` workspace-scoped installation (`<ws>/.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}`) and `--clean`/`-Clean` retirement of `github-cli`, `rules-sdd-workflower/`, and legacy `sdd-workflower` mode entries; updated §2.5 install target to `rules-sdd-assistant/` (workspace-first `.bob/rules-sdd-assistant/sdd-rules.md`, global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`); updated §7.6 mode references to `modes/sdd-assistant.yaml`; added root `LICENSE` (Apache License 2.0) as a governed top-level entry point in §9.3 |
 | 1.22 | 2026-12-25 (Phase 37 — v1.31.0) | Phase 37 amendments (`DEC-P37-01`, `DEC-P37-03`–`DEC-P37-05`, T37-02): amended §1.4 to codify surgical `-u` / `--uninstall` (`install.sh`) and `[Alias("u")] [switch] $Uninstall` (`install.ps1`) across global and workspace scopes with `--dry-run`/`-DryRun`, env-var overrides, offline/piped execution, backup & round-trip YAML validation removing only `slug: sdd-assistant` from `custom_modes.yaml`, optional `--clean`/`-Clean` pairing, and idempotency; amended §2.5 to document the conditional 5th section (**Skills-Repository Rules**, active only when `SKILL.md` files exist per `D-22`) inside single-file `rules/sdd-rules.md`, preserving all 95 rule IDs (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`); amended §2.6 to add Step 4 missing-`specs/` fallback (stop, report missing paths, offer Setup & Bootstrap); amended §7.6 `allowedSubagents:` parity rule to require 17 custom personas plus IBM Bob's two built-in agents (`explore`, `general`; `19` entries total), enforced by `scripts/ci-validate-personas.sh` Check 4 while keeping `explore` and `general` reserved/forbidden as custom persona filenames under `agent_personas/` |
+| 1.23 | 2026-12-25 (Phase 38 — v1.32.0) | Phase 38 amendments (`DEC-P38-01`–`DEC-P38-05`, T38-02): amended §2.5 to codify the post-install portability invariant across all four installed asset classes (`modes/`, `rules/`, `agent_personas/`, `skills/`), prohibiting repo-only file citations (`specs/root-files-conventions.md`, `phase-file-examples/`, `docs/INSTALL.md`, `scripts/release.sh`), `DEC-P*`/`DEC-0*` IDs, and `specs/constitution.md §*` section numbers (enforced by `scripts/ci-lint.sh` Pass 5); amended §2.6 to remove stale `phase-file-examples/` normative reference, generalize the mandatory `<= 1,000`-line ceiling to all active and new phases with pre-existing `Status: 🔒 Frozen` phases (`phase-01`–`phase-31`) grandfathered/exempt (`DEC-P38-04`, `#63` Option 1; enforced by `scripts/ci-lint.sh` Pass 3 on `NN >= 32` and non-`🔒 Frozen` phases), expand Step 4 missing-`specs/` fallback to the canonical 4-state model + 4 standalone/read-only exceptions (`DEC-P38-01`), and move `--stage post-merge` (and single-stage closeout) onto short-lived branch `chore/phase-<NN>-closeout` cut from `<base-branch>` (landing via Gates 1/5/2/3, or direct `<base-branch>` commit only with explicit `C-01` approval; `DEC-P38-03`); amended §7.6 to require post-install portability for custom agent personas in `agent_personas/` |

@@ -52,7 +52,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---------|-------|------------|--------|--------------|------|
 | T38-01 | Record `DEC-P38-01`–`DEC-P38-06` (incl. `#55` residual ADR), `RSK-P38-01`–`RSK-P38-05`, `SPEC-210`–`SPEC-216`, verify `specs/plan.md`, `in-progress` label & `#55`–`#70` baseline | A | `#55`* | — | [x] |
-| T38-02 | Amend `specs/constitution.md` (v1.22 → v1.23) and update `specs/requirements.md` (portability invariant, 4-state `D-25`, closeout branch, universal line cap) | A | — | T38-01 | [ ] |
+| T38-02 | Amend `specs/constitution.md` (v1.22 → v1.23) and update `specs/requirements.md` (portability invariant, 4-state `D-25`, closeout branch, universal line cap) | A | — | T38-01 | [x] |
 | T38-03 | Update `rules/sdd-rules.md` (`95` rules preserved): `C-14`, `S-25`/`D-23`, `D-24` (Option 1), `D-25` Step 4 (4-state) + Portability Correction #2 | B | `#58`*, `#59`*, `#60`*, `#61`*, `#63`*, `#64`* | T38-02 | [ ] |
 | T38-04 | Consolidate `modes/sdd-assistant.yaml` DRYly: `SUBAGENT DELEGATION`, `NORMATIVE RULES`, count-free `D-25`, `C-14` summary, `D-25 Step 4` pointer, inline-tagged 23-skill `AVAILABLE SKILLS` + Portability Correction #1 | C | `#55`, `#56`, `#57`*, `#58`, `#64`*, `#65`, `#66`, `#70` | T38-03 | [ ] |
 | T38-05 | Reorder Task Execution Stages 3–4 & Example 3 in `modes/sdd-assistant.yaml` (`git-workflows-runner` + `commit_message` before Gate 1; Gate 1 → Gate 5 → conditional Gate 2 on `--no-pr`; re-open on failure) | C | `#62`, `#67`*, `#69` | T38-04 | [ ] |
@@ -129,7 +129,7 @@ Expected: `6`, `5`, `7`, exit `0` on `plan.md` and `in-progress` label checks (z
 
 ### T38-02 — Amend `specs/constitution.md` (v1.22 → v1.23) & Update `specs/requirements.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Codify the post-install portability invariant, 4-state `D-25` Step 4, `chore/phase-<NN>-closeout` closeout branch, universal active-phase line cap, and removal of stale `phase-file-examples/` references in the normative constitution and living requirements.
 
@@ -157,6 +157,8 @@ grep -q "portability" specs/constitution.md specs/requirements.md
 Expected: exit `0` on all checks.
 
 **Gate:** `V38-02` (`EC-38-A2`)
+
+**Task record:** Completed 2026-12-25 (`specs/constitution.md` amended v1.22 → v1.23: §2.5 & §7.6 post-install portability invariant, §2.6 stale `phase-file-examples/` normative reference removed, universal active/new phase `<= 1,000`-line cap with `phase-01`–`phase-31` grandfathered, 4-state `D-25` Step 4 + 4 standalone/read-only exceptions, `chore/phase-<NN>-closeout` post-merge closeout, §9.2 row `1.23` appended; `specs/requirements.md` updated for portability, DRY consolidation, non-task branching, universal line cap & two-phase release pipeline. Note: `! grep -q "phase-file-examples" specs/constitution.md` fails literally due to 4 intentional non-stale hits — prohibition lists in §2.5 L243 & §7.6 L698, historical §9.2 row `1.16` L813 preserved untouched, and §9.2 row `1.23` summary L820).
 
 ---
 
