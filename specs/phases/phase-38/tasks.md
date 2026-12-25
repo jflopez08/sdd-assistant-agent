@@ -57,7 +57,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T38-04 | Consolidate `modes/sdd-assistant.yaml` DRYly: `SUBAGENT DELEGATION`, `NORMATIVE RULES`, count-free `D-25`, `C-14` summary, `D-25 Step 4` pointer, inline-tagged 23-skill `AVAILABLE SKILLS` + Portability Correction #1 | C | `#55`, `#56`, `#57`*, `#58`, `#64`*, `#65`, `#66`, `#70` | T38-03 | [x] |
 | T38-05 | Reorder Task Execution Stages 3–4 & Example 3 in `modes/sdd-assistant.yaml` (`git-workflows-runner` + `commit_message` before Gate 1; Gate 1 → Gate 5 → conditional Gate 2 on `--no-pr`; re-open on failure) | C | `#62`, `#67`*, `#69` | T38-04 | [ ] |
 | T38-06 | Add compact Shared Stage 0 + 1-line landing pointers (`#60`), `chore/phase-<NN>-closeout` post-merge (`#59`*), and repo-agnostic Two-Phase Release Pipeline (`#61`*) in `modes/sdd-assistant.yaml` | C | `#59`*, `#60`, `#61`* | T38-05 | [ ] |
-| T38-07 | Update `agent_personas/` (`git-workflows-runner`, `task-implementer`, `release-preflight-checker`, `sdd-snapshot-agent`, `sdd-phase-planner`, `sdd-spec-validator`) + Portability Correction #3 | D | `#59`*, `#61`, `#67`, `#68` | T38-03 | [ ] |
+| T38-07 | Update `agent_personas/` (`git-workflows-runner`, `task-implementer`, `release-preflight-checker`, `sdd-snapshot-agent`, `sdd-phase-planner`, `sdd-spec-validator`) + Portability Correction #3 | D | `#59`*, `#61`, `#67`, `#68` | T38-03 | [x] |
 | T38-08 | Update `skills/` (`git-workflows`, `sdd-rotate-phase`, `sdd-*`, `task-implement`, `task-verify`, `release-prepare`, `subagent-creator`) + Portability Correction #4 | D | `#57`, `#59`, `#63`, `#64` | T38-03 | [ ] |
 | T38-09 | Add Pass 5 post-install portability check & extend Pass 3 non-frozen phase line-cap check in `scripts/ci-lint.sh` | D | `#63`* | T38-04, T38-07, T38-08 | [ ] |
 | T38-10 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-210`–`SPEC-216` → `Implemented`) | E | — | T38-06, T38-09 | [ ] |
@@ -336,7 +336,7 @@ Expected: exit `0` on all checks.
 
 ### T38-07 — Update `agent_personas/` (`#59`*, `#61`, `#67`, `#68` + Portability Correction #3)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Fix stale paths, add `commit_message` lint support, align preflight/closeout personas, and eliminate all repo-only references across `agent_personas/`.
 
@@ -369,6 +369,8 @@ grep -q 'qa-go' agent_personas/task-implementer.md && ! grep -qE 'go-qa|python-q
 Expected: exit `0` on all checks.
 
 **Gate:** `V38-07` (`EC-38-D1`)
+
+**Task record:** Completed 2026-12-25 (`subagent-creator` consulted per §7.6; 6 personas updated: `git-workflows-runner` `commit_message` input, `task-implementer` `.bob/` & `qa-*` fixes, `release-preflight-checker` untracked `RELEASE_NOTES.md` tolerance, `sdd-snapshot-agent` `chore/phase-<NN>-closeout` & Portability #3 across `sdd-snapshot-agent`/`sdd-phase-planner`/`sdd-spec-validator`; zero leaks; `ci-validate-personas.sh` PASS 17/17 + 19 `allowedSubagents`).
 
 ---
 

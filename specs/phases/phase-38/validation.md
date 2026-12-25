@@ -2,7 +2,7 @@
 
 **Phase:** 38 — `sdd-assistant` Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability
 
-**Status:** 🔵 Active — 4 of 15 gates passed (4 of 12 pre-tag passed, 0 of 3 release passed)
+**Status:** 🔵 Active — 5 of 15 gates passed (5 of 12 pre-tag passed, 0 of 3 release passed)
 
 ---
 
@@ -51,7 +51,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V38-04 | `modes/sdd-assistant.yaml` DRYly consolidates delegation (`#55`, `#66`) & rule loading (`#56`, `#65`), uses count-free `D-25` (`#57`), 1-line `D-25 Step 4` pointer (`#58`), updated `C-14` summary (`#64`), inline-tagged 23-skill `AVAILABLE SKILLS` (`#70`), and Portability #1 | `! grep -nE '3-step\|specs/constitution\.md.*§\|§2\.6\|§7\.[56]' modes/sdd-assistant.yaml && test "$(grep -c 'ad-hoc/non-persona exploration' modes/sdd-assistant.yaml)" -eq 1 && test "$(grep -c 'overrides the generic' modes/sdd-assistant.yaml)" -eq 1 && ./scripts/ci-validate-personas.sh` | ✅ PASS (2026-12-25) | T38-04 | EC-38-C1 |
 | V38-05 | Task Execution Workflow 3 & Example 3 run `git-workflows-runner` (with `commit_message`) before Gate 1, enforce Gate 1 → Gate 5 → `gh-workflows-runner` + conditional Gate 2 (`--no-pr`), and re-open gates on failure (`#62`, `#69`) | `grep -q 'commit_message' modes/sdd-assistant.yaml && grep -q 'omitted when \`--no-pr\`' modes/sdd-assistant.yaml && grep -q 're-opens that gate' modes/sdd-assistant.yaml && ./scripts/ci-validate-personas.sh` | ⬜ PENDING | T38-05 | EC-38-C2 |
 | V38-06 | Compact Shared Stage 0 + 1-line pointers cover non-task workflows (`#60`), `post-merge` uses `chore/phase-<NN>-closeout` (`#59`), and Release Pipeline + Example 4 follow the repo-agnostic two-phase flow with Gate 4 + Gate 5 (`#61`) | `grep -q 'Shared Stage 0' modes/sdd-assistant.yaml && grep -q 'chore/phase-<NN>-closeout' modes/sdd-assistant.yaml && grep -q 'release/v<X.Y.Z>' modes/sdd-assistant.yaml && ! grep -qE 'scripts/release\.sh\|DEC-P' modes/sdd-assistant.yaml` | ⬜ PENDING | T38-06 | EC-38-C3 |
-| V38-07 | `agent_personas/` updated (`git-workflows-runner`, `task-implementer`, `release-preflight-checker`, `sdd-snapshot-agent`, `sdd-phase-planner`, `sdd-spec-validator`) resolving `#59`, `#61`, `#67`, `#68` & Portability #3; `ci-validate-personas.sh` passes | `grep -q 'commit_message' agent_personas/git-workflows-runner.md && grep -q '\.bob/rules-sdd-assistant/sdd-rules.md' agent_personas/task-implementer.md && ! grep -rnE 'go-qa\|python-qa\|rust-qa\|phase-file-examples\|DEC-P\|specs/constitution\.md.*§\|§7\.[56]' agent_personas/*.md && ./scripts/ci-validate-personas.sh` | ⬜ PENDING | T38-07 | EC-38-D1 |
+| V38-07 | `agent_personas/` updated (`git-workflows-runner`, `task-implementer`, `release-preflight-checker`, `sdd-snapshot-agent`, `sdd-phase-planner`, `sdd-spec-validator`) resolving `#59`, `#61`, `#67`, `#68` & Portability #3; `ci-validate-personas.sh` passes | `grep -q 'commit_message' agent_personas/git-workflows-runner.md && grep -q '\.bob/rules-sdd-assistant/sdd-rules.md' agent_personas/task-implementer.md && ! grep -rnE 'go-qa\|python-qa\|rust-qa\|phase-file-examples\|DEC-P\|specs/constitution\.md.*§\|§7\.[56]' agent_personas/*.md && ./scripts/ci-validate-personas.sh` | ✅ PASS (2026-12-25) | T38-07 | EC-38-D1 |
 | V38-08 | `skills/` updated (`git-workflows`, `sdd-rotate-phase`, `sdd-*`, `task-implement`, `task-verify`, `release-prepare`, `subagent-creator`) resolving `#57`, `#59`, `#63`, `#64` & Portability #4; all 23 skills pass validation | `! grep -rnE 'create_pull_request\|3-step\|Phase 32\+\|phase-file-examples\|specs/root-files-conventions\|DEC-P[0-9]' skills/*/SKILL.md && ./scripts/ci-lint.sh` | ⬜ PENDING | T38-08 | EC-38-D2 |
 | V38-09 | `scripts/ci-lint.sh` enforces Pass 5 post-install portability across all 4 installed asset classes and Pass 3 `<= 1,000`-line check on `NN >= 32` + any non-`🔒 Frozen` phase spec | `bash -n scripts/ci-lint.sh && grep -q 'Pass 5' scripts/ci-lint.sh && ./scripts/ci-lint.sh` | ⬜ PENDING | T38-09 | EC-38-D3 |
 | V38-10 | All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-210`–`SPEC-216` `Implemented`) synchronized | `! grep -q 'phase-file-examples' specs/AGENTS.md && grep -q 'Pass 5' AGENTS.md scripts/AGENTS.md docs/ARCHITECTURE.md && test "$(grep -cE '^\| SPEC-21[0-6] .*Implemented' specs/spec-index.md)" -eq 7` | ⬜ PENDING | T38-10 | EC-38-E1 |
@@ -84,7 +84,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | A — Governance & Constitution | V38-01, V38-02 | pre-tag | 2 | 0 |
 | B — Rules Consolidation & Remediation | V38-03 | pre-tag | 1 | 0 |
 | C — Mode DRY Consolidation, Gates, Branching & Release | V38-04, V38-05, V38-06 | pre-tag | 1 | 2 |
-| D — Personas, Skills & CI Portability Enforcement | V38-07, V38-08, V38-09 | pre-tag | 0 | 3 |
+| D — Personas, Skills & CI Portability Enforcement | V38-07, V38-08, V38-09 | pre-tag | 1 | 2 |
 | E — Governance Sync & Full Validation | V38-10, V38-11, V38-12 | pre-tag | 0 | 3 |
 | F — Release `v1.32.0` & Freeze-in-Place Closeout | V38-13, V38-14, V38-15 | release | 0 | 3 |
-| **Total** | **15** | — | **4** | **11** |
+| **Total** | **15** | — | **5** | **10** |

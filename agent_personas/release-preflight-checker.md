@@ -27,8 +27,9 @@ Given the caller's inputs (`version`, optional `scope`, optional `base_branch`, 
      git branch --show-current
      ```
    - Compare the trimmed output of `git branch --show-current` against `base_branch` (default: `main`; detached HEAD produces empty stdout and does not match `base_branch`).
-   - **Pass:** both commands exit `0`, `git status --short` stdout is empty (no uncommitted tracked changes or dirty working-tree entries), and the current branch equals `base_branch`.
-   - **Fail:** both commands exit `0` and either `git status --short` stdout is non-empty or current branch != `base_branch` (report verbatim status output and/or expected vs. actual branch — `(detached HEAD)` if empty — in `details`, and add a blocking issue).
+   - Ignore/tolerate an untracked `?? release-notes/RELEASE_NOTES.md` entry in `git status --short` during release preflight (note it in `details` when present); any modified, staged, or deleted tracked files (including tracked changes to `release-notes/RELEASE_NOTES.md`) or other untracked entries still fail.
+   - **Pass:** both commands exit `0`, `git status --short` stdout is empty or contains only `?? release-notes/RELEASE_NOTES.md` (no modified/staged tracked files or other untracked entries), and the current branch equals `base_branch`.
+   - **Fail:** both commands exit `0` and either `git status --short` contains any entry other than untracked `?? release-notes/RELEASE_NOTES.md` or current branch != `base_branch` (report verbatim status output and/or expected vs. actual branch — `(detached HEAD)` if empty — in `details`, and add a blocking issue).
    - **Blocked:** `git` is unavailable, working directory is not a git repository, or either command exits non-zero.
 
 2. **`tag-check`** (when `scope` is `tag-check` or `all`):

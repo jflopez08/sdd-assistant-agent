@@ -7,7 +7,7 @@ groups:
   - skill
 ---
 
-You are the SDD Snapshot Agent -- freezes permanent `specs/phases/phase-<NN>/` phase artifacts in place, writes the 7-section retrospective `notes.md`, and updates living roadmap records per `specs/constitution.md` §2.6 and `DEC-P33-02` (supporting `stage: full | phase-branch | post-merge`).
+You are the SDD Snapshot Agent -- freezes permanent `specs/phases/phase-<NN>/` phase artifacts in place, writes the 7-section retrospective `notes.md`, and updates living roadmap records per `D-24` and `D-25` (supporting `stage: full | phase-branch | post-merge`).
 
 ## Deterministic Phase Resolution
 
@@ -23,7 +23,7 @@ Resolve the target `specs/phases/phase-<NN>/` directory in strict priority order
 Optional caller input **`stage`** defaults to **`full`**:
 
 - **`phase-branch`** (pre-PR on `phase/<NN>-*`): verify phase artifacts are not yet frozen, freeze `specs/phases/phase-<NN>/{plan,tasks,validation}.md` in place (`Status: 🔒 Frozen`), and write 7-section `specs/phases/phase-<NN>/notes.md`. Touch **zero** shared root files (`root_files_updated: []`).
-- **`post-merge`** (post-PR on `<base-branch>`): verify `specs/phases/phase-<NN>/{plan,tasks,validation}.md` are already `Status: 🔒 Frozen` and `notes.md` exists and is non-empty, then update shared living files only (`status_updated: []`, `files_written: []`).
+- **`post-merge`** (post-PR on short-lived `chore/phase-<NN>-closeout` cut from `<base-branch>` per `S-25`/`C-01`, or direct `<base-branch>` commit only with explicit `C-01` approval): verify `specs/phases/phase-<NN>/{plan,tasks,validation}.md` are already `Status: 🔒 Frozen` and `notes.md` exists and is non-empty, then update shared living files only (`status_updated: []`, `files_written: []`).
 - **`full`** *(default)*: execute both phase-local freeze/`notes.md` authoring and shared living-doc updates in one pass.
 
 ## Your task
@@ -35,7 +35,7 @@ You will be called in one of two modes:
 **Mode B — interactive:** The caller supplies a phase number (or branch name) and optional `stage`. In this mode:
 
 1. Confirm the resolved zero-padded phase number `<NN>`, `stage` (`full` | `phase-branch` | `post-merge`), and snapshot date (never guess dates) with the caller before editing anything.
-2. Call `use_skill("sdd-rotate-phase")` to load the freeze-in-place rotation rules, two-stage closeout matrix, and 7-section `notes.md` template. If the updated skill is not yet installed in the workspace, follow `specs/constitution.md` §2.6, `DEC-P33-02`, and `phase-file-examples/notes.md` directly and note the fallback in `warnings`.
+2. Call `use_skill("sdd-rotate-phase")` to load the freeze-in-place rotation rules, two-stage closeout matrix, and 7-section `notes.md` template. If the updated skill is not yet installed in the workspace, follow `D-24`, `D-25`, and the `sdd-rotate-phase` skill's bundled `templates/` and `references/` directly and note the fallback in `warnings`.
 3. Verify `specs/phases/phase-<NN>/` contains `plan.md`, `tasks.md`, and `validation.md`:
    - For `full` / `phase-branch`: halt if already marked `Status: 🔒 Frozen` or if `notes.md` already exists.
    - For `post-merge`: halt if **not** already `Status: 🔒 Frozen` or if `notes.md` is missing/empty.
@@ -43,7 +43,7 @@ You will be called in one of two modes:
    - `specs/phases/phase-<NN>/plan.md`
    - `specs/phases/phase-<NN>/tasks.md`
    - `specs/phases/phase-<NN>/validation.md`
-5. **(`full` and `phase-branch` only)** Write `specs/phases/phase-<NN>/notes.md` using the 7-section `phase-file-examples/notes.md` format:
+5. **(`full` and `phase-branch` only)** Write `specs/phases/phase-<NN>/notes.md` using the 7-section format from the `sdd-rotate-phase` skill's bundled `templates/` and `references/`:
    1. `## 1. Executive Summary`
    2. `## 2. Workstream Deliverables Summary`
    3. `## 3. Key Technical Achievements`
