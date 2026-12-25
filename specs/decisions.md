@@ -5066,7 +5066,7 @@ Keep custom personas strictly enforced for named workflow stages while enabling 
 
 - [x] Decision recorded in specs/decisions.md (T37-01)
 - [x] `specs/constitution.md` §7.6 amended to v1.22 documenting 17 custom personas + 2 built-in agents in `allowedSubagents` (T37-02)
-- [ ] `modes/sdd-assistant.yaml`, `rules/sdd-rules.md` (`C-20`, `T-07`), and `scripts/ci-validate-personas.sh` Check 4 updated and passing (T37-03)
+- [x] `modes/sdd-assistant.yaml`, `rules/sdd-rules.md` (`C-20`, `T-07`), and `scripts/ci-validate-personas.sh` Check 4 updated and passing (T37-03)
 - [ ] `AGENTS.md`, `agent_personas/AGENTS.md`, and `docs/ARCHITECTURE.md` synchronized with built-in subagent policy (T37-11)
 - [ ] Issues `#38` and `#39` verified closed citing resolving commit SHAs and full CI passes (T37-12)
 

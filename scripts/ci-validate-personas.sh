@@ -10,7 +10,8 @@
 #   3. use_skill() ↔ skill group consistency — if a persona body (after closing
 #      ---) contains use_skill(, its YAML frontmatter groups: list includes "skill"
 #   4. Mode parity — modes/sdd-assistant.yaml allowedSubagents matches the exact
-#      set of agent_personas/*.md stems (no duplicates) and every persona stem
+#      set of agent_personas/*.md stems plus built-in allow-listed agents
+#      (explore, general) with no duplicates, and every custom persona stem
 #      appears in customModes[0].customInstructions
 #
 # Usage:
@@ -275,24 +276,26 @@ persona_stems = sorted(
     if name.endswith(".md") and name != "AGENTS.md" and os.path.isfile(os.path.join(personas_dir, name))
 )
 
+BUILTIN_ALLOWED_SUBAGENTS = {"explore", "general"}
+
 errors = []
 if len(allowed_list) != len(set(allowed_list)):
     seen = set()
     dups = sorted({x for x in allowed_list if x in seen or seen.add(x)})
     errors.append(f"FAIL: {mode_path} — duplicate entries in allowedSubagents: {', '.join(dups)}")
 
-expected_set = set(persona_stems)
+expected_set = set(persona_stems) | BUILTIN_ALLOWED_SUBAGENTS
 actual_set = set(allowed_list)
 missing_in_mode = sorted(expected_set - actual_set)
 extra_in_mode = sorted(actual_set - expected_set)
 
 if missing_in_mode:
     errors.append(
-        f"FAIL: {mode_path} — missing from allowedSubagents: {', '.join(missing_in_mode)}"
+        f"FAIL: {mode_path} — missing from allowedSubagents (expected persona stems + built-in allow-list {sorted(BUILTIN_ALLOWED_SUBAGENTS)}): {', '.join(missing_in_mode)}"
     )
 if extra_in_mode:
     errors.append(
-        f"FAIL: {mode_path} — extra entries in allowedSubagents (no persona file): {', '.join(extra_in_mode)}"
+        f"FAIL: {mode_path} — extra entries in allowedSubagents (not a persona file or built-in allow-list {sorted(BUILTIN_ALLOWED_SUBAGENTS)}): {', '.join(extra_in_mode)}"
     )
 
 missing_in_instructions = sorted(
@@ -309,7 +312,7 @@ if errors:
     sys.exit(1)
 
 print(
-    f"OK:   {mode_path} — {len(allowed_list)}/{len(persona_stems)} allowedSubagents match with 0 duplicates; all stems referenced in customInstructions"
+    f"OK:   {mode_path} — {len(allowed_list)} allowedSubagents ({len(persona_stems)} custom personas + {len(BUILTIN_ALLOWED_SUBAGENTS)} built-in agents) match with 0 duplicates; all custom stems referenced in customInstructions"
 )
 sys.exit(0)
 PYEOF
