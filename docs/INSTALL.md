@@ -44,7 +44,11 @@ content that Bob reads directly.
 
 ---
 
-## Quick Start
+## Global Installation (Quick Start)
+
+Global installation makes SDD Assistant available across all projects on your machine (`~/.bob/`
+on macOS/Linux or `$HOME\.bob\` on Windows). To install into a single project instead, see
+[Workspace-Scoped Installation](#workspace-scoped-installation) below.
 
 ### macOS / Linux
 
@@ -139,16 +143,32 @@ directory.
 
 ### macOS / Linux
 
+**Option A — install from local clone:**
+
 ```bash
 bash install.sh --workspace /path/to/my-project
 # or short form:
 bash install.sh -w /path/to/my-project
 ```
 
+**Option B — pipe from raw URL (pass flags via `bash -s --`):**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/install.sh | bash -s -- --workspace /path/to/my-project
+```
+
 ### Windows (PowerShell)
+
+**Option A — install from local clone:**
 
 ```powershell
 .\install.ps1 -Workspace C:\path\to\my-project
+```
+
+**Option B — run from raw URL:**
+
+```powershell
+. ([scriptblock]::Create((irm https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/install.ps1))) -Workspace C:\path\to\my-project
 ```
 
 ### Workspace Directory Layout
