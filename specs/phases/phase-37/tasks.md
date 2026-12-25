@@ -6,7 +6,7 @@
 
 **Target Release:** `v1.31.0`
 
-**Status:** 🔵 Active
+**Status:** 🔒 Frozen
 
 ---
 
@@ -63,7 +63,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T37-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` | E | — | T37-02, T37-05, T37-06, T37-07, T37-10 | [x] |
 | T37-12 | Run full CI suite, uninstall smoke tests, GitHub issue closure audit (`#38`–`#50`), line-limit & frozen-history audits | E | `#38`–`#50` (audit) | T37-11 | [x] |
 | T37-13 | Record pre-tag gates `V37-01`–`V37-12`, mitigate `RSK-P37-*`, bump `VERSION` → `1.31.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T37-12 | [x] |
-| T37-14 | Merge release PR, publish tag `v1.31.0` & GitHub release, close `V37-13`–`V37-15`, freeze Phase 37 in place & write 7-section `notes.md` | F | — | T37-13 | [ ] |
+| T37-14 | Merge release PR, publish tag `v1.31.0` & GitHub release, close `V37-13`–`V37-15`, freeze Phase 37 in place & write 7-section `notes.md` | F | — | T37-13 | [x] |
 
 *\*Partial issue work: `#42`, `#46`, and `#50` span `modes/sdd-assistant.yaml`, `skills/`/`agent_personas/`, and `rules/sdd-rules.md`; close each multi-task issue once its final task (`T37-07`) is committed and pushed, citing all resolving commit SHAs.*
 
@@ -586,7 +586,7 @@ Expected: `12`, `0`, `23   version: "1.31.0"`, `validate-changelog.sh` OK, `[v1.
 
 ### T37-14 — Merge Release PR, Publish `v1.31.0`, Close `V37-13`–`V37-15`, Freeze Phase 37 & Write `notes.md`
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Merge the Phase 37 release PR with green CI, publish annotated tag `v1.31.0` & GitHub release, close release gates, freeze Phase 37 in place, and write its 7-section retrospective.
 
@@ -614,3 +614,5 @@ grep -E "^\| V37-" specs/phases/phase-37/validation.md | grep -vc "✅ PAS[S]"
 Expected: `v1.31.0`, non-empty `notes.md`, `1` frozen header per file, `0` pending gates.
 
 **Gate:** `V37-15` (`EC-37-F3`)
+
+**Task record:** 2026-12-25 — PR `#52` (`https://github.com/jflopez08/sdd-assistant-agent/pull/52`) passed all 3 CI checks (`Agent Persona Lint` `15s`, `Skill Lint` `1m3s` incl. `pwsh` AST, `Skill Eval` `1m42s`) and rebase-merged onto `main` (`eb596d7`..`cc6c5a8`); tag `v1.31.0` (`cc6c5a8`) & GitHub Release published; `V37-13`–`V37-15` marked `✅ PASS` (`15/15`), `EC-37-F3` checked, `specs/phases/phase-37/{plan,tasks,validation}.md` frozen in place, 7-section `notes.md` written, and `specs/plan.md`, `specs/phases/README.md`, and `DEC-P37-06` updated.

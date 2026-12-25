@@ -2,7 +2,7 @@
 
 **Project:** `sdd-assistant-agent`  
 **Phase:** 37 — `sdd-assistant` Issue Remediation (`#38`–`#50`), Built-In Subagent Support & Surgical Installer Uninstall  
-**Status:** 🔵 Active  
+**Status:** 🔒 Frozen  
 **Target Release:** Git tag `v1.31.0` (`1.30.0` → `1.31.0`, MINOR)  
 **Planned On:** 2026-12-25  
 **Baseline:** `VERSION` `1.30.0`; planning baseline commit `35a7597` (`main`); prior frozen phase `specs/phases/phase-36/`
@@ -186,7 +186,7 @@ Every issue below follows the lifecycle: **open** → **`in-progress` + assigned
 - [x] **EC-37-E3:** `specs/phases/phase-37/plan.md` and `tasks.md` are both `<= 1000` lines; frozen `specs/phases/phase-01`–`phase-36` and `phase-file-examples/` unmodified; `RSK-P37-01`–`RSK-P37-05` mitigated with zero open `🔴` risks.
 - [x] **EC-37-F1:** `VERSION` is `1.31.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.31.0"`.
 - [x] **EC-37-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh`, `CHANGELOG.md` contains `[v1.31.0]`, and `./scripts/release.sh --dry-run 1.31.0` exits 0.
-- [ ] **EC-37-F3:** Release PR passes all GitHub Actions checks (including `pwsh` AST check on `install.ps1` and `ci-validate-personas.sh` Check 4), tag `v1.31.0` & GitHub release published, and Phase 37 frozen in place with 7-section `specs/phases/phase-37/notes.md`.
+- [x] **EC-37-F3:** Release PR passes all GitHub Actions checks (including `pwsh` AST check on `install.ps1` and `ci-validate-personas.sh` Check 4), tag `v1.31.0` & GitHub release published, and Phase 37 frozen in place with 7-section `specs/phases/phase-37/notes.md`.
 
 ### Maintainer Decisions Resolved (Planning)
 
