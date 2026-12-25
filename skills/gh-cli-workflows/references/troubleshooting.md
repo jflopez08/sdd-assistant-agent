@@ -1,6 +1,6 @@
-# Troubleshooting — `github-cli`
+# Troubleshooting — `gh-cli-workflows`
 
-Common failure modes encountered when running `gh` commands through the `github-cli` skill, with
+Common failure modes encountered when running `gh` commands through the `gh-cli-workflows` skill, with
 diagnostic steps and remediation actions for each.
 
 ---
@@ -119,7 +119,7 @@ Commands such as `gh pr create`, `gh workflow run`, `gh release create`, or `gh 
   ```bash
   gh pr list --repo owner/repo --state open
   ```
-- If no remote is configured, run outside `github-cli` (or via `git-workflows`) to configure `origin` before retrying.
+- If no remote is configured, run outside `gh-cli-workflows` (or via `git-workflows`) to configure `origin` before retrying.
 
 ---
 
@@ -187,3 +187,4 @@ during `--paginate` queries or rapid polling loops.
 - [`issues.md`](issues.md) — issue querying, creation, and labeling reference
 - [`repositories.md`](repositories.md) — repository inspection, defaults, and fork workflows
 - [`workflows.md`](workflows.md) — GitHub Actions workflow dispatch and run monitoring
+- [`releases.md`](releases.md) — release drafting, publishing, assets, and `gh api` patterns
