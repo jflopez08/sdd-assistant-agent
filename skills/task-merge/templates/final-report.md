@@ -56,7 +56,7 @@
 
 <!-- Guidance for what to do after this merge. Choose one or combine. -->
 
-> - **Run release pipeline** — if this was the last task in the milestone, use the `sdd-workflower` mode to run the full release pipeline.
+> - **Run release pipeline** — if this was the last task in the milestone, use the `sdd-assistant` mode to run the full release pipeline.
 > - **Continue with next task** — next incomplete task is <!-- T15-XX -->.
 > - **No further action** — standalone fix; nothing else required.
 

@@ -21,18 +21,18 @@ generic and is never adapted to that domain.
 |------|-------|
 | Original file | Added during the PR #26 review (T01-27); 734 lines, 99 distinct tokens |
 | Baseline commit | `895ca4d` (`git show 895ca4d:templates/modes/mode-template.yaml`) |
-| Upstream source of the additions | `external-references/sdd-workflower.yaml` (646 lines) |
+| Upstream source of the additions | Legacy upstream mode snapshot in `external-references/` (646 lines) |
 | Enhanced in | Phase 15, task T15-08, by insertions only |
 | Enhanced file | 910 newline characters (911 lines), 123 distinct tokens |
 | Added / deleted lines | 177 added, 0 deleted against `895ca4d` |
 | Plan and decisions | `specs/plan.md` Phase 15 Workstream C; `DEC-15-10`, `DEC-15-11` |
 
-`external-references/sdd-workflower.yaml` is **read-only frozen history**. It is listed in
+The legacy upstream mode snapshot in `external-references/` is **read-only frozen history**. It is listed in
 `external-references/README.md` as historical provenance, not adopted. It was read, never edited,
 and the same holds for `modes/support-troubleshooter.yaml`:
 
 ```bash
-git diff --stat 895ca4d -- external-references/sdd-workflower.yaml modes/support-troubleshooter.yaml
+git diff --stat 895ca4d -- external-references/ modes/support-troubleshooter.yaml
 # Expected: no output
 ```
 
@@ -84,7 +84,7 @@ These source ranges were not added because the baseline already carries the same
 ## Dropped SDD Elements
 
 These source elements were left out because they are specific to spec-driven development or to
-the SDD workflower mode, not generic:
+the SDD Assistant mode, not generic:
 
 | Source lines | Dropped element | Reason |
 |--------------|-----------------|--------|
@@ -95,13 +95,13 @@ the SDD workflower mode, not generic:
 | 509 to 627 | Five SDD worked examples | Replaced by one neutral example skeleton (block 7). |
 | various | `specs/` file names (`plan.md`, `tasks.md`, `validation.md`) | Repository convention of one project, not generic. |
 | various | Task-id branch convention (`feature/<task-id>`) | Repository convention of one project. |
-| various | `rules-sdd-workflower` path | Replaced by `{{RULES_DIRECTORY}}`. |
+| various | `rules-sdd-assistant` path | Replaced by `{{RULES_DIRECTORY}}`. |
 
 Genericity check on the added lines (prints nothing when clean):
 
 ```bash
 git diff -U0 895ca4d -- templates/modes/mode-template.yaml | grep '^+' \
-  | grep -E "sdd-|task-implement|task-verify|task-commit|release-prepare|release-publish|rules-sdd-workflower|/Users/|/home/" || true
+  | grep -E "sdd-|task-implement|task-verify|task-commit|release-prepare|release-publish|rules-sdd-assistant|/Users/|/home/" || true
 ```
 
 ---
@@ -214,7 +214,7 @@ can merge into neighbouring lines. Authors who extend the template must follow t
 - `templates/modes/mode-template.yaml` is a **generic template, not an installable
   support-troubleshooter mode**. It is not installed by `install.sh` or `install.ps1`.
 - Modify it only by an explicit maintainer decision, and keep it generic.
-- `external-references/sdd-workflower.yaml` stays read-only frozen history.
+- The legacy upstream mode snapshot in `external-references/` stays read-only frozen history.
 - When the template changes, update this file (line ranges, token list, counts) and
   `templates/modes/README.md` in the same change.
 

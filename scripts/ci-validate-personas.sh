@@ -9,7 +9,7 @@
 #      agent_personas/*.md file (excluding AGENTS.md)
 #   3. use_skill() ↔ skill group consistency — if a persona body (after closing
 #      ---) contains use_skill(, its YAML frontmatter groups: list includes "skill"
-#   4. Mode parity — modes/sdd-workflower.yaml allowedSubagents matches the exact
+#   4. Mode parity — modes/sdd-assistant.yaml allowedSubagents matches the exact
 #      set of agent_personas/*.md stems (no duplicates) and every persona stem
 #      appears in customModes[0].customInstructions
 #
@@ -227,8 +227,8 @@ PYEOF
 
     echo ""
 
-    # ─── Check 4: modes/sdd-workflower.yaml allowedSubagents & customInstructions ─
-    log_info "Check 4/4: modes/sdd-workflower.yaml allowedSubagents parity & customInstructions coverage..."
+    # ─── Check 4: modes/sdd-assistant.yaml allowedSubagents & customInstructions ─
+    log_info "Check 4/4: modes/sdd-assistant.yaml allowedSubagents parity & customInstructions coverage..."
     echo ""
 
     local mode_result
@@ -239,7 +239,7 @@ import os
 import sys
 import yaml
 
-mode_path = os.path.join("modes", "sdd-workflower.yaml")
+mode_path = os.path.join("modes", "sdd-assistant.yaml")
 personas_dir = "agent_personas"
 
 if not os.path.isfile(mode_path):

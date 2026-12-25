@@ -4954,7 +4954,7 @@ Rebrand all active repository surfaces while strictly preserving immutable histo
 - [x] Decision recorded in specs/decisions.md (T36-01)
 - [x] `specs/constitution.md` (v1.21) and `specs/requirements.md` updated to `SDD Assistant` / `sdd-assistant-agent` (T36-03)
 - [x] `modes/sdd-workflower.yaml` renamed to `modes/sdd-assistant.yaml` (`slug: sdd-assistant`) and `rules/sdd-rules.md` rebranded (T36-07)
-- [ ] `scripts/`, `.github/workflows/`, `templates/modes/`, and active `skills/` rebranded (T36-08)
+- [x] `scripts/`, `.github/workflows/`, `templates/modes/`, and active `skills/` rebranded (T36-08)
 - [ ] `install.sh --clean` and `install.ps1 -Clean` retire `github-cli`, `rules-sdd-workflower/`, and `sdd-workflower` mode entries (T36-09, T36-10)
 - [ ] Living `specs/`, `docs/`, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files synchronized with zero frozen-history edits (T36-11, T36-12)
 
@@ -4987,7 +4987,7 @@ Update `run_sync` in `scripts/release.sh` to propagate `--dry-run` to `scripts/s
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T36-01)
-- [ ] `scripts/release.sh` `run_sync` propagates `--dry-run` when `DRY_RUN=true` (T36-08)
+- [x] `scripts/release.sh` `run_sync` propagates `--dry-run` when `DRY_RUN=true` (T36-08)
 - [ ] `./scripts/release.sh --dry-run 1.30.0` verified with zero mutated files (T36-12)
 
 ---

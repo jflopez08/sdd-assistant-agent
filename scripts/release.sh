@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# release.sh — Full release pipeline for sdd-workflower-agent
+# release.sh — Full release pipeline for sdd-assistant-agent
 #
 # Runs in order:
 #   1. Preflight checks     — clean tree, tag absent, VERSION matches
@@ -166,11 +166,19 @@ preflight() {
 # Version sync runs before validate so that validate sees up-to-date versions.
 run_sync() {
     log_step "Step 1 / 5 — Version sync"
-    "${SCRIPT_DIR}/sync-skill-versions.sh" || {
-        log_error "sync-skill-versions.sh failed"
-        exit 2
-    }
-    log_success "sync-skill-versions.sh finished — all SKILL.md files updated to ${VERSION}"
+    if "${DRY_RUN}"; then
+        "${SCRIPT_DIR}/sync-skill-versions.sh" --dry-run || {
+            log_error "sync-skill-versions.sh --dry-run failed"
+            exit 2
+        }
+        log_warn "[DRY_RUN] sync-skill-versions.sh ran in dry-run mode — no SKILL.md files were modified"
+    else
+        "${SCRIPT_DIR}/sync-skill-versions.sh" || {
+            log_error "sync-skill-versions.sh failed"
+            exit 2
+        }
+        log_success "sync-skill-versions.sh finished — all SKILL.md files updated to ${VERSION}"
+    fi
 }
 
 # ─── Step 2: Validate ────────────────────────────────────────────────────────
@@ -308,7 +316,7 @@ print_summary() {
 
 # ─── Main ────────────────────────────────────────────────────────────────────
 main() {
-    log_info "release.sh — release pipeline for sdd-workflower-agent"
+    log_info "release.sh — release pipeline for sdd-assistant-agent"
     log_info "Version: ${TAG}"
     if "${DRY_RUN}"; then
         log_warn "DRY_RUN=true — commit/tag/push/release steps will be skipped"

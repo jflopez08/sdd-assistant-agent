@@ -113,7 +113,7 @@ If the changes are large enough to warrant separate commits, split them — run
 | Checking project health / progress only | `sdd-status` (default read-only) |
 | Task is **in progress** — saving checkpoint | `sdd-status --sync` (gated via `ask_followup_question`) |
 | Task is **fully complete** — ready to commit | `git-workflows` |
-| Task is complete + needs PR review | `sdd-workflower` mode (full pipeline) |
+| Task is complete + needs PR review | `sdd-assistant` mode (full pipeline) |
 
 Default `/sdd-status` performs no writes. Use `/sdd-status --sync` for incremental
 checkpoints, and switch to `git-workflows` once a task passes all verification gates.

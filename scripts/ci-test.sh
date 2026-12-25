@@ -1,20 +1,21 @@
 #!/usr/bin/env bash
 #
-# ci-test.sh — CI test runner for the sdd-workflower-agent skill repository
+# ci-test.sh — CI test runner for the sdd-assistant-agent skill repository
 #
 # Exercises all automated checks available in the repository:
 #   - SKILL.md metadata validation (via ci-validate.sh)
+#   - gh-cli-workflows offline unit tests (when skills/gh-cli-workflows/scripts/test_gh_scripts.sh exists)
 #   - Agent persona validation (via ci-validate-personas.sh & test_validate_agent.py)
-#   - Shell script syntax checking (via bash -n on scripts/*.sh and install.sh)
+#   - Shell script syntax checking (via bash -n on scripts/*.sh, skills/gh-cli-workflows/scripts/*.sh, and install.sh)
 #   - PowerShell AST syntax checking (via pwsh on install.ps1, when pwsh is installed)
 #
 # Usage:
 #   ./scripts/ci-test.sh [test-type]
 #
 # Test types:
-#   validate — run ci-validate.sh metadata checks only
+#   validate — run ci-validate.sh metadata checks and gh-cli-workflows offline unit tests
 #   personas — run ci-validate-personas.sh and validate_agent.py unit tests
-#   syntax   — run bash -n on scripts/*.sh and install.sh, plus pwsh AST check on install.ps1
+#   syntax   — run bash -n on scripts/*.sh, skills/gh-cli-workflows/scripts/*.sh (when present), and install.sh, plus pwsh AST check on install.ps1
 #   all      — run validate, personas, then syntax (default)
 #
 # Exit codes:
@@ -53,6 +54,19 @@ run_validate() {
     else
         log_error "Metadata validation failed."
         exit 1
+    fi
+
+    local gh_tests="${PROJECT_ROOT}/skills/gh-cli-workflows/scripts/test_gh_scripts.sh"
+    if [ -f "${gh_tests}" ]; then
+        echo ""
+        log_info "Running gh-cli-workflows offline unit tests..."
+        echo ""
+        if bash "${gh_tests}"; then
+            log_success "gh-cli-workflows unit tests passed."
+        else
+            log_error "gh-cli-workflows unit tests failed."
+            exit 1
+        fi
     fi
 }
 
@@ -108,7 +122,16 @@ run_syntax() {
 
     local failed=0
 
-    for f in "${SCRIPT_DIR}"/*.sh "${PROJECT_ROOT}/install.sh"; do
+    local syntax_files=("${SCRIPT_DIR}"/*.sh "${PROJECT_ROOT}/install.sh")
+    if [ -d "${PROJECT_ROOT}/skills/gh-cli-workflows/scripts" ]; then
+        for gh_sh in "${PROJECT_ROOT}/skills/gh-cli-workflows/scripts"/*.sh; do
+            if [ -f "${gh_sh}" ]; then
+                syntax_files+=("${gh_sh}")
+            fi
+        done
+    fi
+
+    for f in "${syntax_files[@]}"; do
         set +e
         bash -n "${f}" 2>/dev/null
         local rc=$?
@@ -150,7 +173,7 @@ run_syntax() {
 
 # ─── Main ────────────────────────────────────────────────────────────────────
 main() {
-    log_info "ci-test.sh — sdd-workflower-agent CI test runner"
+    log_info "ci-test.sh — sdd-assistant-agent CI test runner"
     log_info "Test type: ${TEST_TYPE}"
     echo ""
 
