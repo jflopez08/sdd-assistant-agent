@@ -59,7 +59,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T37-07 | Resolve `#45`, `#48`, `#50` (and rules parts of `#42`, `#46`) in `rules/sdd-rules.md` (`95` rules preserved, conditional 5th section) | C | `#42`, `#45`, `#46`, `#48`, `#50` | T37-02, T37-03 | [x] |
 | T37-08 | Implement surgical `-u` / `--uninstall` in `install.sh` (`--workspace`/`-w`, `--dry-run`, `--clean`, offline/piped, idempotent) | D | — | T37-01 | [x] |
 | T37-09 | Implement surgical `-Uninstall` (`-u` alias) in `install.ps1` with full parity to `install.sh` | D | — | T37-01 | [x] |
-| T37-10 | Add & execute automated uninstall integration test suite (`scripts/tests/test_install_uninstall.sh`) and wire into `scripts/ci-test.sh` | D | — | T37-08, T37-09 | [ ] |
+| T37-10 | Add & execute automated uninstall integration test suite (`scripts/tests/test_install_uninstall.sh`) and wire into `scripts/ci-test.sh` | D | — | T37-08, T37-09 | [x] |
 | T37-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` | E | — | T37-02, T37-05, T37-06, T37-07, T37-10 | [ ] |
 | T37-12 | Run full CI suite, uninstall smoke tests, GitHub issue closure audit (`#38`–`#50`), line-limit & frozen-history audits | E | `#38`–`#50` (audit) | T37-11 | [ ] |
 | T37-13 | Record pre-tag gates `V37-01`–`V37-12`, mitigate `RSK-P37-*`, bump `VERSION` → `1.31.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T37-12 | [ ] |
@@ -431,7 +431,7 @@ Expected: exit 0 on all checks.
 
 ### T37-10 — Add & Run Automated Uninstall Integration Tests
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Add an offline automated integration test suite covering global & workspace install/uninstall, `--dry-run`, surgical preservation of user assets, and idempotency, and wire it into `scripts/ci-test.sh`.
 
@@ -462,6 +462,8 @@ bash scripts/tests/test_install_uninstall.sh
 Expected: all assertions pass and `ci-test.sh all` exits 0.
 
 **Gate:** `V37-09` (`EC-37-D2`)
+
+**Task record:** 2026-12-25 — Added offline 4-scenario `scripts/tests/test_install_uninstall.sh` (`T1` global/dry-run/surgical/idempotent, `T2` workspace, `T3` piped offline dry-run, `T4` piped offline `--uninstall --clean`), wired into `scripts/ci-test.sh` (`run_validate` + `run_syntax`), and fixed post-clean empty `rules-sdd-assistant/` removal caught by `T4` in `install.sh` & `install.ps1`; `test_install_uninstall.sh` (`54/54`) and `ci-test.sh all` exit `0`.
 
 ---
 

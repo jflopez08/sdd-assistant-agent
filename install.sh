@@ -1467,7 +1467,15 @@ main() {
 
         collect_uninstall_targets
         run_uninstall
-        ${FLAG_CLEAN} && run_clean
+        if ${FLAG_CLEAN}; then
+            run_clean
+            if ! ${FLAG_DRY_RUN} && [ -d "${RULES_DIR}" ] && [ "$(basename "${RULES_DIR}")" = "rules-sdd-assistant" ] && [ -z "$(ls -A "${RULES_DIR}" 2>/dev/null || true)" ]; then
+                if rmdir "${RULES_DIR}" 2>/dev/null; then
+                    log_info "  Removed empty rules directory: ${RULES_DIR}"
+                    UNINSTALL_REMOVED_RULES_DIR=true
+                fi
+            fi
+        fi
         print_uninstall_summary
         exit 0
     fi

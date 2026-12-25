@@ -1,4 +1,4 @@
-﻿# install.ps1 — Install or upgrade sdd-assistant-agent skills, agents, rules, and mode on Windows
+# install.ps1 — Install or upgrade sdd-assistant-agent skills, agents, rules, and mode on Windows
 #
 # Usage:
 #   .\install.ps1 [-Version <tag>] [-Workspace <path>] [-Uninstall] [-DryRun] [-Clean] [-Help]
@@ -1407,7 +1407,20 @@ function Main {
         if ($Uninstall) {
             $targets = Get-UninstallTargets
             $stats = Invoke-Uninstall -Targets $targets
-            if ($Clean) { Invoke-Clean -SkillDirs $targets.Skills }
+            if ($Clean) {
+                Invoke-Clean -SkillDirs $targets.Skills
+                if (-not $DryRun -and (Test-Path -Path $RulesDir -PathType Container)) {
+                    $trimmedRulesDir = $RulesDir.TrimEnd('\', '/')
+                    if ($trimmedRulesDir -and (Split-Path -Leaf $trimmedRulesDir) -eq "rules-sdd-assistant") {
+                        $remaining = @(Get-ChildItem -Force -Path $RulesDir -ErrorAction SilentlyContinue)
+                        if ($remaining.Count -eq 0) {
+                            Remove-Item -Force -Path $RulesDir
+                            Write-Info "  Removed empty rules directory: $RulesDir"
+                            $stats.RulesDirRemoved = $true
+                        }
+                    }
+                }
+            }
             Show-UninstallSummary -Stats $stats
             return
         }
