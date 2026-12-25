@@ -4507,7 +4507,7 @@ Upgrade `modes/sdd-workflower.yaml` to official IBM Bob `allowedSubagents:` conf
 - [x] `modes/sdd-workflower.yaml` declares `allowedSubagents:` (15/15 parity), adopts mandatory delegation, wires all 15 personas in `customInstructions`, and `install.sh` / `install.ps1` `--clean` handles 4 retired personas (T34-09)
 - [x] Scoped `AGENTS.md` files, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` synchronized (T34-10)
 - [x] `VERSION` bumped to `1.28.0`, 20 skills synced, and `CHANGELOG.md` / `RELEASE_NOTES.md` validated with `--clean` upgrade guidance (T34-13)
-- [ ] Tag `v1.28.0` and GitHub release published and Phase 34 frozen in place (T34-14)
+- [x] Tag `v1.28.0` and GitHub release published and Phase 34 frozen in place (T34-14)
 
 ---
 

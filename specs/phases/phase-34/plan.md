@@ -2,7 +2,7 @@
 
 **Project:** `sdd-workflower-agent`  
 **Phase:** 34 — Agent Persona Consolidation, Task Execution Personas, `allowedSubagents` Mode Configuration & Rule Consolidation  
-**Status:** 🔵 Active  
+**Status:** 🔒 Frozen  
 **Target Release:** Git tag `v1.28.0` (`1.27.0` → `1.28.0`, MINOR)  
 **Planned On:** 2026-12-24  
 **Baseline:** `VERSION` `1.27.0`; planning baseline commit `b2db00c96605475524650b32f5ec0f1eebf7a8cc` (`b2db00c`); prior frozen phase `specs/phases/phase-33/`
@@ -158,7 +158,7 @@
 - [x] **EC-34-E2:** `specs/phases/phase-34/plan.md` and `tasks.md` are both `<= 1000` lines; `specs/phases/phase-01`–`phase-33` and `phase-file-examples/` unmodified; zero open `🔴` risks.
 - [x] **EC-34-F1:** `VERSION` is `1.28.0` and all 20 `skills/*/SKILL.md` `metadata.version` values equal `"1.28.0"`.
 - [x] **EC-34-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh` and `CHANGELOG.md` contains `[v1.28.0]`.
-- [ ] **EC-34-F3:** Tag `v1.28.0` and GitHub release published; Phase 34 artifacts frozen in place with 7-section `specs/phases/phase-34/notes.md`.
+- [x] **EC-34-F3:** Tag `v1.28.0` and GitHub release published; Phase 34 artifacts frozen in place with 7-section `specs/phases/phase-34/notes.md`.
 
 ### Maintainer Decisions Resolved (Planning)
 
