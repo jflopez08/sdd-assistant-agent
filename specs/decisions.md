@@ -5068,7 +5068,7 @@ Keep custom personas strictly enforced for named workflow stages while enabling 
 - [x] `specs/constitution.md` §7.6 amended to v1.22 documenting 17 custom personas + 2 built-in agents in `allowedSubagents` (T37-02)
 - [x] `modes/sdd-assistant.yaml`, `rules/sdd-rules.md` (`C-20`, `T-07`), and `scripts/ci-validate-personas.sh` Check 4 updated and passing (T37-03)
 - [x] `AGENTS.md`, `agent_personas/AGENTS.md`, and `docs/ARCHITECTURE.md` synchronized with built-in subagent policy (T37-11)
-- [ ] Issues `#38` and `#39` verified closed citing resolving commit SHAs and full CI passes (T37-12)
+- [x] Issues `#38` and `#39` verified closed citing resolving commit SHAs and full CI passes (T37-12)
 
 ---
 
@@ -5101,7 +5101,7 @@ Standardize the canonical release notes path on **`release-notes/RELEASE_NOTES.m
 - [x] Decision recorded in specs/decisions.md (T37-01)
 - [x] `modes/sdd-assistant.yaml` updated to reference `release-notes/RELEASE_NOTES.md` canonically (T37-05)
 - [x] Related skill and persona references verified aligned with `release-notes/RELEASE_NOTES.md` (T37-06)
-- [ ] Issue `#43` verified closed citing resolving commit SHA (T37-12)
+- [x] Issue `#43` verified closed citing resolving commit SHA (T37-12)
 
 ---
 
@@ -5140,7 +5140,7 @@ Retain the single consolidated `rules/sdd-rules.md` file with all **95 unchanged
 - [x] Decision recorded in specs/decisions.md (T37-01)
 - [x] `specs/constitution.md` §2.5 amended to v1.22 documenting the conditional `## Skills-Repository Rules` section (T37-02)
 - [x] `rules/sdd-rules.md` reorganized with 95 unchanged rule IDs, `## Skills-Repository Rules`, and generalized `C-09`, `T-04`, `S-31`–`S-33`, `T-05`–`T-06`; `ci-lint.sh` passes (T37-07)
-- [ ] Issue `#45` verified closed citing resolving commit SHA (T37-12)
+- [x] Issue `#45` verified closed citing resolving commit SHA (T37-12)
 
 ---
 
@@ -5181,7 +5181,7 @@ Standardize all three behaviors canonically across rules, mode instructions, per
 - [x] `modes/sdd-assistant.yaml` aligned with `<base-branch>` resolution and missing-`specs/` handling (T37-05)
 - [x] `agent_personas/release-preflight-checker.md` updated to use `base_branch` (T37-06)
 - [x] `rules/sdd-rules.md` updated with `D-15` `none (<reason>)`, `D-22` 3-step `<base-branch>`, and `D-25` Step 4 fallback (T37-07)
-- [ ] Issues `#46`, `#48`, and `#50` verified closed citing resolving commit SHAs (T37-12)
+- [x] Issues `#46`, `#48`, and `#50` verified closed citing resolving commit SHAs (T37-12)
 
 ---
 
@@ -5224,7 +5224,7 @@ Implement surgical uninstall support with full Bash/PowerShell parity:
 - [x] `install.ps1` implements `-Uninstall` (`-u` alias) with full parity (T37-09)
 - [x] `scripts/tests/test_install_uninstall.sh` passes and is wired into `scripts/ci-test.sh` (T37-10)
 - [x] `AGENTS.md`, `README.md`, and `docs/INSTALL.md` document uninstall usage (T37-11)
-- [ ] Full CI suite passes including uninstall integration tests (T37-12)
+- [x] Full CI suite passes including uninstall integration tests (T37-12)
 
 ---
 
@@ -5260,6 +5260,6 @@ Publish Phase 37 as **`MINOR` release `v1.31.0` (`1.30.0` → `1.31.0`)** with c
 
 - [x] Decision recorded in specs/decisions.md (T37-01)
 - [x] All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T37-11)
-- [ ] Full CI suite, uninstall integration tests, GitHub issue closure audit (`#38`–`#50`), line-limit & frozen-history audits pass (T37-12)
+- [x] Full CI suite, uninstall integration tests, GitHub issue closure audit (`#38`–`#50`), line-limit & frozen-history audits pass (T37-12)
 - [ ] Pre-tag gates `V37-01`–`V37-12` recorded `✅ PASS`, `RSK-P37-01`–`RSK-P37-05` mitigated, `VERSION` bumped to `1.31.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.31.0` passes (T37-13)
 - [ ] Release PR merged, tag `v1.31.0` & GitHub release published, `V37-13`–`V37-15` closed, Phase 37 frozen in place, and 7-section `notes.md` created (T37-14)

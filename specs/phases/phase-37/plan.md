@@ -182,7 +182,7 @@ Every issue below follows the lifecycle: **open** → **`in-progress` + assigned
 - [x] **EC-37-D1:** `install.sh` (`-u` / `--uninstall`) and `install.ps1` (`-Uninstall` / `-u`) perform surgical, idempotent removal across global and workspace targets with `--dry-run`, env overrides, and offline/piped support, leaving unrelated user items intact.
 - [x] **EC-37-D2:** Automated uninstall integration tests pass (global, workspace, `--dry-run`, preservation of unrelated skills/personas/modes, idempotent re-run) and `install.ps1` passes `pwsh` AST check.
 - [x] **EC-37-E1:** All governance files synchronized: all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `specs/plan.md`, and `specs/spec-index.md`.
-- [ ] **EC-37-E2:** All 13 GitHub issues (`#38`–`#50`) moved through `in-progress` and closed citing their resolving commit SHA; full CI suite passes (`ci-test.sh all`, `ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`).
+- [x] **EC-37-E2:** All 13 GitHub issues (`#38`–`#50`) moved through `in-progress` and closed citing their resolving commit SHA; full CI suite passes (`ci-test.sh all`, `ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`).
 - [ ] **EC-37-E3:** `specs/phases/phase-37/plan.md` and `tasks.md` are both `<= 1000` lines; frozen `specs/phases/phase-01`–`phase-36` and `phase-file-examples/` unmodified; `RSK-P37-01`–`RSK-P37-05` mitigated with zero open `🔴` risks.
 - [ ] **EC-37-F1:** `VERSION` is `1.31.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.31.0"`.
 - [ ] **EC-37-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh`, `CHANGELOG.md` contains `[v1.31.0]`, and `./scripts/release.sh --dry-run 1.31.0` exits 0.
