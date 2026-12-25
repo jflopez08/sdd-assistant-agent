@@ -27,9 +27,9 @@ phase management through task execution, QA, and release automation.
 
 | Directory | Contents |
 |-----------|---------|
-| `skills/` | 20 skill directories, each with a `SKILL.md` |
+| `skills/` | 23 skill directories, each with a `SKILL.md` |
 | `templates/` | Canonical authoring templates (`templates/skills/`, `templates/modes/`) |
-| `agent_personas/` | 15 agent persona Markdown files |
+| `agent_personas/` | 17 agent persona Markdown files |
 | `rules/` | 1 consolidated rule file (`sdd-rules.md` — 95 rules in `- (Letter-##)` prefix format) |
 | `specs/` | SDD specification documents (constitution, plan, tasks, validation, decisions …) |
 | `scripts/` | Release automation and CI helpers |
@@ -61,12 +61,13 @@ phase management through task execution, QA, and release automation.
   (`D-01`–`D-26`).
 - **Custom mode & `allowedSubagents:` delegation:** `modes/sdd-workflower.yaml` keeps only
   critical orchestrator rules inline (deferring all other rules to `rules/sdd-rules.md`),
-  declares all 15 active personas in IBM Bob's native `allowedSubagents:` flat multi-line YAML
-  block-list (1:1 parity with `agent_personas/`), and enforces mandatory per-workflow subagent
-  delegation (`C-20`) with the required opener (`Act as the <agent_persona_name> agent persona.`).
+  declares all 17 active personas in IBM Bob's native `allowedSubagents:` flat multi-line YAML
+  block-list (1:1 parity with `agent_personas/`, enforced by `ci-validate-personas.sh` Check 4),
+  and enforces mandatory per-workflow subagent delegation (`C-20`) with the required opener
+  (`Act as the <agent_persona_name> agent persona.`).
 - **SKILL.md edits:** Read the file first; use `apply_diff` for targeted patches; never
   rewrite the full body without explicit user instruction.
-- **Managed skill directories:** Modifications to the 20 managed skill directories listed in
+- **Managed skill directories:** Modifications to the 23 managed skill directories listed in
   `specs/constitution.md §7.5` require activating the `skill-creator` skill first (except when
   editing `skills/skill-creator/` itself — loop-prevention exception; validate directly with
   `scripts/validate-skill.sh skills/skill-creator`).
@@ -81,9 +82,11 @@ phase management through task execution, QA, and release automation.
 | `scripts/sync-skill-versions.sh` | Patch `metadata.version` in all SKILL.md files |
 | `scripts/validate-skill.sh` | Validate a single skill directory (Checks 1–10) |
 | `scripts/validate_agent.py` | Validate an agent persona Markdown file (official Bob schema) |
-| `scripts/ci-validate-personas.sh` | Validate all agent personas (parity, Bob schema, `skill` group) |
+| `scripts/ci-validate-personas.sh` | Validate all agent personas (parity, Bob schema, `skill` group, mode `allowedSubagents:` parity Check 4) |
+| `scripts/ci-lint.sh` | Lint `SKILL.md` (Passes 1–2), Phase 32+ line cap (Pass 3), and `rules/sdd-rules.md` prefix format (Pass 4) |
+| `scripts/ci-test.sh` | CI test runner (`validate`, `personas`, `syntax` incl. `install.sh` + conditional `pwsh` AST check on `install.ps1`) |
 | `scripts/ci-validate.sh` | Full CI validation suite |
-| `scripts/release.sh` | End-to-end release automation |
+| `scripts/release.sh` | End-to-end release automation (supports `--dry-run`; defaults to `GH_HOST=github.com`) |
 
 ## AGENTS.md Update Policy
 

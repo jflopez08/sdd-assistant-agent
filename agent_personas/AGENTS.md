@@ -56,13 +56,15 @@ The Markdown body must include:
 - **`## Output Constraints`** as the **final section heading** of the prompt (`DEC-P30-01`),
   defining the exact output structure/JSON schema the persona must return.
 
-## Current Persona Inventory (15 files)
+## Current Persona Inventory (17 files)
 
 | File | Purpose |
 |------|---------|
 | `gh-workflows-runner.md` | GitHub CLI operations subagent (open PRs, failing workflows, issue backlog, release readiness) |
 | `git-workflows-runner.md` | Local Git operations subagent aligned with unified `git-workflows` (commit lint, branch/phase/worktree audit, hooks, pre-merge checks) |
+| `qa-runner-bash.md` | Bash/POSIX shell `bash -n`, `shellcheck`, `shfmt`, and `bats` QA subagent aligned with `qa-bash` |
 | `qa-runner-go.md` | Go `go test`, `go vet`, and lint subagent |
+| `qa-runner-powershell.md` | PowerShell AST syntax, `PSScriptAnalyzer`, and `Pester` v5 QA subagent aligned with `qa-powershell` |
 | `qa-runner-python.md` | Python `pytest`, `ruff`, and type-check subagent |
 | `qa-runner-rust.md` | Rust `cargo test`, `clippy`, and `rustfmt` subagent |
 | `release-changelog-validator.md` | CHANGELOG and `RELEASE_NOTES.md` format validation subagent |
@@ -73,7 +75,7 @@ The Markdown body must include:
 | `sdd-spec-author.md` | Repo-wide living SDD specification author (`specs/*.md`) |
 | `sdd-spec-validator.md` | Strictly read-only SDD schema, cross-doc, and ≤ 1,000-line validator plus fast `scope: "status-only"` `tasks.md` progress analyst with Step 1.5 branch-name inference |
 | `task-implementer.md` | Full single-task implementation subagent aligned with `task-implement` (`groups:` `read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`, `subagent`, `subtask`, `workflow`; confirmation-gate safe — never commits, pushes, tags, or merges) |
-| `task-reviewer.md` | Independent, strictly read-only 5-dimension PR/diff reviewer aligned with `task-merge`, `specs/constitution.md`, `rules/sdd-rules.md`, and active `tasks.md` |
+| `task-reviewer.md` | Independent, strictly read-only 5-dimension PR/diff reviewer aligned with `task-review`, `specs/constitution.md`, `rules/sdd-rules.md`, and active `tasks.md` |
 | `task-verifier.md` | Headless, language-agnostic task verification runner aligned with `task-verify` and `D-22` (runs `**Validation:**` blocks + optional test suite, returning dated JSON evidence) |
 
 > **Retired in Phase 34 (`DEC-P34-02`, `DEC-P34-03`):** Four overlapping/fragmented personas were retired and consolidated:

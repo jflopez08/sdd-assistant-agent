@@ -65,7 +65,7 @@ task's Validation block pass (Rule C-12).
 | T35-08 | Create `agent_personas/qa-runner-powershell.md` leveraging `qa-powershell` | C | T35-06 | [x] |
 | T35-10 | Update `modes/sdd-workflower.yaml` (23 skills, 17 `allowedSubagents:`, Bash/PS QA & Stage 5 `task-review`/`task-merge`) | D | T35-04, T35-07, T35-08 | [x] |
 | T35-11 | Promote CI parity gates (`ci-lint.sh`, `ci-validate-personas.sh`, `ci-test.sh`) & add `pwsh` AST check in `.github/workflows/` | D | T35-09, T35-10 | [x] |
-| T35-12 | Synchronize `AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `README.md`, and `specs/spec-index.md` | D | T35-02, T35-11 | [ ] |
+| T35-12 | Synchronize `AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `README.md`, and `specs/spec-index.md` | D | T35-02, T35-11 | [x] |
 | T35-13 | Run full CI suite (`23/23` skills, `17/17` personas, mode & rules parity), installer dry-run, `release.sh --dry-run`, line-count & frozen-history audit | E | T35-12 | [ ] |
 | T35-14 | Record pre-tag gates `V35-01`–`V35-13` in `specs/phases/phase-35/validation.md` and mitigate `RSK-P35-*` | E | T35-13 | [ ] |
 | T35-15 | Bump `VERSION` to `1.29.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T35-14 | [ ] |
@@ -476,7 +476,7 @@ Expected: exit 0 on all checks; `Workflows OK`.
 
 ### T35-12 — Synchronize Scoped `AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `README.md` & `specs/spec-index.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Bring all user-facing docs, scoped `AGENTS.md` files (§9.3), and `specs/spec-index.md` into full alignment with 23 skills, 17 personas, public GitHub `https://github.com/jflopez08/sdd-workflower-agent` installation, and new CI/release capabilities.
 
@@ -508,6 +508,7 @@ grep -q "qa-runner-powershell" README.md docs/ARCHITECTURE.md agent_personas/AGE
 Expected: exit 0 on all checks.
 
 **Gate:** `V35-11` (`EC-35-D4`)
+**Task record:** Verified 2026-12-24 — 8 doc/AGENTS/spec-index files synced (`23` skills, `17` personas, `jflopez08/sdd-workflower-agent`, zero `jfls/`, `SPEC-188`–`194` `Implemented`) (`V35-11` PASS).
 
 ---
 

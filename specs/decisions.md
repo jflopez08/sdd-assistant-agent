@@ -4590,7 +4590,7 @@ Split `skills/task-merge/` into two cohesive, subagent-free skills (`DEC-P31-01`
 - [x] `skills/task-review/` created and `agent_personas/task-reviewer.md` updated to `use_skill("task-review")` (T35-03)
 - [x] `skills/task-merge/` refactored to merge-only with lightweight pre-merge guardrails; duplicated `review-checklist.md` and `review-report.md` removed (T35-04)
 - [x] `modes/sdd-workflower.yaml` updated for 23 skills and Stage 5 `task-review` → gate `C-17` → `task-merge` flow (T35-10)
-- [ ] Scoped `AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, and `README.md` synchronized (T35-12)
+- [x] Scoped `AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, and `README.md` synchronized (T35-12)
 
 ---
 
@@ -4630,7 +4630,7 @@ Add **`skills/qa-bash/`** and **`skills/qa-powershell/`** mirroring the exact di
 - [x] `skills/qa-bash/` created, `SKILL.md <= 500`, `scripts/validate-skill.sh skills/qa-bash` exits 0, and `run_checks.sh --scope syntax` smoke-tested (T35-05)
 - [x] `skills/qa-powershell/` created, `SKILL.md <= 500`, `scripts/validate-skill.sh skills/qa-powershell` exits 0 (T35-06)
 - [x] `modes/sdd-workflower.yaml` wires `qa-bash` and `qa-powershell` (T35-10)
-- [ ] Scoped `AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, and `README.md` synchronized (T35-12)
+- [x] Scoped `AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, and `README.md` synchronized (T35-12)
 
 ---
 
@@ -4671,7 +4671,7 @@ Add **`agent_personas/qa-runner-bash.md`** and **`agent_personas/qa-runner-power
 - [x] `agent_personas/qa-runner-bash.md` created and passes `scripts/validate_agent.py` (T35-07)
 - [x] `agent_personas/qa-runner-powershell.md` created and passes `scripts/validate_agent.py` (T35-08)
 - [x] `modes/sdd-workflower.yaml` declares all 17 personas in `allowedSubagents:` and wires both new runners in `customInstructions` (T35-10)
-- [ ] Scoped `AGENTS.md`, `docs/ARCHITECTURE.md`, and `README.md` synchronized (T35-12)
+- [x] Scoped `AGENTS.md`, `docs/ARCHITECTURE.md`, and `README.md` synchronized (T35-12)
 
 ---
 
@@ -4709,7 +4709,7 @@ Align all default remote host/repo references to public GitHub and add CLI flag 
 
 - [x] Decision recorded in specs/decisions.md (T35-01)
 - [x] `scripts/release.sh`, `install.sh`, and `install.ps1` updated with `github.com`, `jflopez08/sdd-workflower-agent`, and `--dry-run`/`--help` flags (T35-09)
-- [ ] `docs/INSTALL.md` and `README.md` updated with public GitHub quick-start and zero `jfls/sdd-workflower-agent` defaults (T35-12)
+- [x] `docs/INSTALL.md` and `README.md` updated with public GitHub quick-start and zero `jfls/sdd-workflower-agent` defaults (T35-12)
 - [ ] `bash install.sh --dry-run` and `./scripts/release.sh --dry-run 1.29.0` verified (T35-13)
 
 ---
@@ -4750,7 +4750,7 @@ Promote all three checks into permanent CI scripts and GitHub Actions workflows:
 - [x] Decision recorded in specs/decisions.md (T35-01)
 - [x] `specs/constitution.md` §2.5 and §7.6 amended to v1.20 codifying CI enforcement of prefix format and `allowedSubagents:` parity (T35-02)
 - [x] `scripts/ci-lint.sh`, `scripts/ci-validate-personas.sh`, `scripts/ci-test.sh`, `.github/workflows/skill-lint.yml`, and `.github/workflows/agent-persona-lint.yml` updated and passing (T35-11)
-- [ ] `scripts/AGENTS.md` and `docs/ARCHITECTURE.md` updated to document promoted CI parity gates (T35-12)
+- [x] `scripts/AGENTS.md` and `docs/ARCHITECTURE.md` updated to document promoted CI parity gates (T35-12)
 - [ ] Full CI suite passes on final branch state (T35-13)
 
 ---

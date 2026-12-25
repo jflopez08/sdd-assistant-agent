@@ -12,7 +12,7 @@ workflow diagrams, and governance references for the **SDD Workflow Skills** pro
 spec-driven development (SDD) lifecycle — from project initialization and phase management,
 through structured task execution, quality assurance, and automated release publishing.
 
-The repository ships **20 skills**, **15 agent personas**, and **1 consolidated rule file**
+The repository ships **23 skills**, **17 agent personas**, and **1 consolidated rule file**
 (`rules/sdd-rules.md`). Skills provide self-contained, subagent-free natural-language workflows
 that Bob follows directly when triggered. Custom agents in `agent_personas/` remain independently
 invocable (via `@agent:<name>` or modes) and can invoke skills via `use_skill` for focused,
@@ -36,7 +36,8 @@ isolated workloads (e.g., running QA checks or freezing phase artifacts).
 - **Independently invocable custom agents & `allowedSubagents:` orchestration**: Skills remain
   strictly subagent-free (`DEC-P31-01`) and execute inline. Custom agents in `agent_personas/`
   are independently invocable via `@agent:<name>` and are declared in `modes/sdd-workflower.yaml`
-  under IBM Bob's native `allowedSubagents:` flat multi-line YAML block-list (15/15 parity).
+  under IBM Bob's native `allowedSubagents:` flat multi-line YAML block-list (17/17 parity,
+  enforced by `scripts/ci-validate-personas.sh` Check 4).
   `modes/sdd-workflower.yaml` retains only critical orchestrator rules inline (deferring all 95
   normative rules to `rules/sdd-rules.md`) and enforces mandatory per-workflow subagent
   delegation (`C-20`), while personas apply least-privilege `groups:` scoping (read-only,
@@ -78,7 +79,7 @@ sdd-workflower-agent/
 ├── rules/                           # Consolidated rule file (installed to ~/.bob/rules-sdd-workflower/)
 │   └── sdd-rules.md                 # 95 prefix-formatted rules: Critical (C-00…C-20), Code Style (S-01…S-33), Testing (T-01…T-15), Docs/Process (D-01…D-26)
 │
-├── skills/                          # All 20 Bob skill directories
+├── skills/                          # All 23 Bob skill directories
 │   ├── sdd-constitution/
 │   ├── sdd-requirements/
 │   ├── sdd-plan/
@@ -89,12 +90,15 @@ sdd-workflower-agent/
 │   ├── sdd-rotate-phase/
 │   ├── task-implement/
 │   ├── task-verify/
+│   ├── task-review/
 │   ├── task-merge/
 │   ├── release-prepare/
 │   ├── release-publish/
 │   ├── git-workflows/
 │   ├── github-cli/
+│   ├── qa-bash/
 │   ├── qa-go/
+│   ├── qa-powershell/
 │   ├── qa-python/
 │   ├── qa-rust/
 │   ├── subagent-creator/
@@ -103,10 +107,12 @@ sdd-workflower-agent/
 │   ├── skills/                      # Skill templates (SKILL.core.md, SKILL.specialized.md, SKILL.md, references/)
 │   └── modes/                       # Mode definition templates
 │
-├── agent_personas/                  # 15 custom-agent persona Markdown files (1:1 parity with allowedSubagents)
+├── agent_personas/                  # 17 custom-agent persona Markdown files (1:1 parity with allowedSubagents)
 │   ├── gh-workflows-runner.md
 │   ├── git-workflows-runner.md
+│   ├── qa-runner-bash.md
 │   ├── qa-runner-go.md
+│   ├── qa-runner-powershell.md
 │   ├── qa-runner-python.md
 │   ├── qa-runner-rust.md
 │   ├── release-changelog-validator.md
@@ -139,12 +145,12 @@ sdd-workflower-agent/
 │           └── notes.md             # 7-section retrospective added at close
 │
 ├── scripts/                         # Release automation and CI helpers
-│   ├── release.sh
-│   ├── ci-lint.sh                   # SKILL.md checks (Passes 1–2) + Phase 32+ <=1,000-line cap (Pass 3)
+│   ├── release.sh                   # Release pipeline (supports --dry-run; defaults to GH_HOST=github.com)
+│   ├── ci-lint.sh                   # SKILL.md (Passes 1–2), Phase 32+ <=1,000-line cap (Pass 3), rules/sdd-rules.md prefix format (Pass 4)
 │   ├── ci-release.sh
-│   ├── ci-test.sh
+│   ├── ci-test.sh                   # validate / personas / syntax (incl. install.sh + conditional pwsh AST on install.ps1) / all
 │   ├── ci-validate.sh
-│   ├── ci-validate-personas.sh      # Agent persona parity, Bob schema & skill-group validation (T30-10)
+│   ├── ci-validate-personas.sh      # Validator parity, Bob schema, skill-group & mode allowedSubagents parity (Checks 1–4)
 │   ├── cleanup.sh
 │   ├── sync-skill-versions.sh
 │   ├── test-sync-skill-versions.sh
@@ -162,7 +168,7 @@ sdd-workflower-agent/
         ├── agent-persona-lint.yml   # Agent persona parity, Bob schema & unit test CI (T30-11)
         ├── release.yml
         ├── skill-eval.yml
-        └── skill-lint.yml
+        └── skill-lint.yml           # Runs ci-lint.sh (Passes 1–4) + pwsh AST syntax check on install.ps1
 ```
 
 ### Installer Destinations
@@ -183,7 +189,7 @@ before modification). See [`docs/INSTALL.md`](INSTALL.md) for flags and override
 
 ## Skill Inventory
 
-All 20 skills follow the schema defined in [`specs/constitution.md §1.1`](../specs/constitution.md)
+All 23 skills follow the schema defined in [`specs/constitution.md §1.1`](../specs/constitution.md)
 and the canonical authoring templates in `templates/skills/` (adapted to the flat
 `skills/<name>/` layout): each `SKILL.md` is subagent-free, stays ≤ 500 lines, and includes
 `## ⚠️ Mandatory Rules` (`ask_followup_question`), while every `references/*.md` file carries a
@@ -208,7 +214,8 @@ and the canonical authoring templates in `templates/skills/` (adapted to the fla
 |---|---|---|---|
 | `task-implement` | Task Implement | "implement T-01", "work on this task from tasks.md", "start the next task" | Implements a task from `specs/phases/phase-<NN>/tasks.md` by reading its definition, checking dependencies, and executing steps methodically. |
 | `task-verify` | Task Verify | "verify T-01", "run tests for task", "validate my implementation" | Runs the task's Verification block and the full test suite to confirm correctness and no regressions. |
-| `task-merge` | Task Merge | "merge the PR", "review and merge", "merge phase/33-consolidation with --strategy squash" | Reviews a task or phase PR across five quality dimensions (with phase-completion gate on phase branches) and merges into `<base-branch>` via `--strategy rebase\|squash\|merge`. |
+| `task-review` | Task Review | "review the PR", "review this PR without merging", "task-review" | Strictly read-only 5-dimension diff/PR review and phase-PR completion gate audit against `specs/constitution.md` and `rules/sdd-rules.md`; hands off to `task-merge`. |
+| `task-merge` | Task Merge | "merge the PR", "task-merge", "merge phase/33-consolidation with --strategy squash" | Merge-only PR integration with lightweight pre-merge guardrails (review-status and phase-PR completion checks) targeting `<base-branch>` via `--strategy rebase\|squash\|merge`. |
 
 > **Note:** Tracked task/phase commits and PRs (including `--no-pr` and `--base <branch>`) are handled by `git-workflows` (Workflow 1). For the full end-to-end task pipeline (implement → verify → confirm → commit + PR), use the `sdd-workflower` mode (`modes/sdd-workflower.yaml`). See DEC-043.
 
@@ -232,7 +239,9 @@ and the canonical authoring templates in `templates/skills/` (adapted to the fla
 
 | Skill Directory | Display Name | Primary Trigger Phrases | Purpose |
 |---|---|---|---|
+| `qa-bash` | Bash QA | "write a bats test", "set up shellcheck", "format with shfmt" | Comprehensive Bash/POSIX shell QA: `bash -n`, `shellcheck`, `shfmt`, `bats-core`, strict mode, and portability. |
 | `qa-go` | Go QA | "write a Go test", "set up golangci-lint", "Go coverage" | Comprehensive Go QA: `go test`, `golangci-lint`, `gofmt`, table-driven tests, and benchmarks. |
+| `qa-powershell` | PowerShell QA | "write a Pester test", "run PSScriptAnalyzer", "AST syntax check" | Comprehensive PowerShell QA: AST syntax parsing, `PSScriptAnalyzer`, `Pester` v5, strict mode, and `pwsh`/5.1 compatibility. |
 | `qa-python` | Python QA | "write a pytest test", "set up ruff", "configure mypy", "Python coverage" | Comprehensive Python QA: `pytest`, `ruff`, `mypy`/`pyright`, parametrized fixtures, and coverage. |
 | `qa-rust` | Rust QA | "write a Rust test", "run clippy", "add criterion benchmarks", "Rust coverage" | Comprehensive Rust QA: `cargo test`, `clippy`, `rustfmt`, `criterion` benchmarks, and unsafe detection. |
 
@@ -250,7 +259,7 @@ and the canonical authoring templates in `templates/skills/` (adapted to the fla
 Agent personas are custom-agent Markdown files (`.md`) located in `agent_personas/`.
 They remain independently invocable in Bob via `@agent:<name>` and are declared in
 `modes/sdd-workflower.yaml` under IBM Bob's native `allowedSubagents:` flat multi-line YAML
-block-list (15/15 exact parity; never delegated from inside `skills/` per `DEC-P31-01`).
+block-list (17/17 exact parity; never delegated from inside `skills/` per `DEC-P31-01`).
 Within `modes/sdd-workflower.yaml`, every defined workflow explicitly assigns its required
 subagent persona(s) under mandatory delegation (`C-20`), while mutating git/PR/merge/release
 actions remain behind parent confirmation gates. Personas follow least-privilege `groups:`
@@ -273,7 +282,8 @@ Each persona conforms to the official IBM Bob custom-agent Markdown schema (repl
   section heading (preserving the structured output contract in Bob's `Settings → Agents` editor).
 
 Schema compliance, `scripts/validate_agent.py` ↔ `skills/subagent-creator/scripts/validate_agent.py`
-parity, and `use_skill()` ↔ `skill` group consistency are enforced by
+parity, `use_skill()` ↔ `skill` group consistency, and `modes/sdd-workflower.yaml`
+`allowedSubagents:` parity & `customInstructions` wiring (Check 4) are enforced by
 `scripts/ci-validate-personas.sh` (unit-tested in `scripts/tests/test_validate_agent.py`) and
 `.github/workflows/agent-persona-lint.yml`.
 
@@ -281,7 +291,9 @@ parity, and `use_skill()` ↔ `skill` group consistency are enforced by
 |---|---|---|---|
 | `gh-workflows-runner` | gh-workflows-runner | `git-workflows`, `github-cli` | Queries a GitHub repository via `gh` CLI and returns a structured report on open PRs, failing workflows, issue backlog health, and release readiness. |
 | `git-workflows-runner` | git-workflows-runner | `git-workflows` | Runs local Git checks (`commit-lint`, `branch-audit` with phase-branch and `git worktree` awareness, `pre-merge`, hooks) and returns a structured JSON report. |
+| `qa-runner-bash` | qa-runner-bash | `qa-bash` | Runs Bash/POSIX shell syntax (`bash -n`), `shellcheck`, `shfmt`, and `bats` checks against a target project and returns a structured QA report. |
 | `qa-runner-go` | qa-runner-go | `qa-go` | Runs Go unit tests, linting, and formatting checks against a target module and returns a structured QA report. |
+| `qa-runner-powershell` | qa-runner-powershell | `qa-powershell` | Runs PowerShell AST syntax, `PSScriptAnalyzer`, and `Pester` v5 checks against a target project and returns a structured QA report. |
 | `qa-runner-python` | qa-runner-python | `qa-python` | Runs Python unit tests, ruff linting, mypy type checks, and format checks against a target project and returns a structured QA report. |
 | `qa-runner-rust` | qa-runner-rust | `qa-rust` | Runs Rust unit tests, clippy, rustfmt, and unsafe detection against a target workspace and returns a structured QA report. |
 | `release-changelog-validator` | release-changelog-validator | `release-prepare` | Reads `RELEASE_NOTES.md` and `CHANGELOG.md` against `references/changelog-format.md` and returns a structured pass/fail report with line-level errors. |
@@ -292,7 +304,7 @@ parity, and `use_skill()` ↔ `skill` group consistency are enforced by
 | `sdd-spec-author` | sdd-spec-author | `sdd-constitution`, `sdd-requirements`, `sdd-governance`, `sdd-plan` | Repo-wide living SDD specification author managing `specs/*.md` documents. |
 | `sdd-spec-validator` | sdd-spec-validator | `sdd-status`, `sdd-validation` | Strictly read-only SDD schema, cross-doc traceability, and ≤ 1,000-line validator plus fast `scope: "status-only"` `tasks.md` progress analyst with Step 1.5 branch-name inference. |
 | `task-implementer` | task-implementer | `task-implement` | Full single-task implementation specialist (`groups:` `read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`, `subagent`, `subtask`, `workflow`) executing task steps and validation while keeping commits, PRs, tags, and merges behind parent confirmation gates. |
-| `task-reviewer` | task-reviewer | `task-merge` | Independent, strictly read-only 5-dimension PR/diff reviewer evaluating task and phase branches against `specs/constitution.md`, `rules/sdd-rules.md`, and active `tasks.md`. |
+| `task-reviewer` | task-reviewer | `task-review` | Independent, strictly read-only 5-dimension PR/diff reviewer evaluating task and phase branches against `specs/constitution.md`, `rules/sdd-rules.md`, and active `tasks.md`. |
 | `task-verifier` | task-verifier | `task-verify` | Headless, language-agnostic task verification runner resolving active `tasks.md` (`D-25`), discovering project toolchains dynamically (`D-22`), executing `**Validation:**` blocks + optional test suites, and returning dated JSON evidence. |
 
 > **Phase 34 retirement & migration (`DEC-P34-02`, `DEC-P34-03`):** Four retired personas were consolidated in `v1.28.0` and are detected/removed by `install.sh --clean` / `install.ps1 -Clean`: `sdd-status-analyzer.md` → `sdd-spec-validator.md`; `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and `release-preflight-test-suite.md` → `release-preflight-checker.md`.
@@ -327,8 +339,8 @@ User: "run task T34-09"
            ▼
   ┌─────────────────┐
   │  Stage 2        │  Delegate → task-verifier (Validation block + D-22 suite)
-  │  Verify         │  + applicable qa-runner-{go,python,rust} in parallel
-  │  (subagents)    │  Return dated JSON evidence
+  │  Verify         │  + applicable qa-runner-{bash,go,powershell,python,rust}
+  │  (subagents)    │  in parallel; return dated JSON evidence
   └────────┬────────┘
            │
            ▼
@@ -347,8 +359,8 @@ User: "run task T34-09"
            │
            ▼
   ┌─────────────────┐
-  │  Stage 5        │  Delegate → task-reviewer (read-only 5-dimension review)
-  │  Review & Merge │  Parent (Gate 3 confirmed) → task-merge
+  │  Stage 5        │  Delegate → task-reviewer (via task-review, read-only)
+  │  Review & Merge │  → Gate 3 (C-17) confirmation → parent task-merge
   │  (optional)     │  (--strategy rebase|squash|merge → <base-branch>)
   └─────────────────┘
 ```
@@ -441,7 +453,7 @@ User: "/sdd-rotate-phase [--phase <NN>] [--stage full|phase-branch|post-merge]"
   └─────────────────────┘
 ```
 
-### QA Check Pipeline (Language Skills: `qa-go`, `qa-python`, `qa-rust`)
+### QA Check Pipeline (Language Skills: `qa-bash`, `qa-go`, `qa-powershell`, `qa-python`, `qa-rust`)
 
 ```
 User: "run all Go checks"
@@ -478,10 +490,17 @@ to subagents per `DEC-P31-01`; personas invoke skills via `use_skill`):
 
 | Orchestrator / Skill | Calls / Uses | When |
 |---|---|---|
-| `sdd-workflower` mode | `allowedSubagents:` (15 personas via `spawn_subagent`) | Mandatory per-workflow delegation across Code Review, SDD Setup/Planning, Task Execution, Release Preflight/QA, and Phase Cadence/Rotation |
+| `sdd-workflower` mode | `allowedSubagents:` (17 personas via `spawn_subagent`) | Mandatory per-workflow delegation across Code Review (`task-reviewer` via `task-review` + applicable `qa-runner-*` per `D-22`), SDD Setup/Planning, Task Execution, Release Preflight/QA, and Phase Cadence/Rotation |
 | `sdd-workflower` mode | `git-workflows`, `task-merge`, `release-prepare`, `release-publish`, `sdd-status --sync` | Parent-mode execution behind mandatory `ask_followup_question` confirmation gates |
 | `sdd-rotate-phase` | `sdd-status` (skill) | Read-only phase readiness audit before freeze-in-place rotation |
 | Custom agents (`agent_personas/*`) | `skills/*` via `use_skill` | Delegated or independently invoked persona leveraging a focused skill |
+
+### Promoted CI Parity Gates & Release Dry-Run
+
+- **`scripts/ci-lint.sh` Pass 4:** Enforces that `rules/sdd-rules.md` exists, zero stray `rules/[0-9][0-9]-*.md` files exist, every rule bullet matches `^- \([CSTD]-[0-9]{2}\) ` (≥ 95 rules), and zero trailing rule ID suffixes remain.
+- **`scripts/ci-validate-personas.sh` Check 4:** Enforces exact 1:1 parity between `agent_personas/*.md` stems and `modes/sdd-workflower.yaml` `allowedSubagents:` (no duplicates) and confirms every persona stem appears in `customModes[0].customInstructions`.
+- **`scripts/ci-test.sh` & `.github/workflows/skill-lint.yml`:** `ci-test.sh syntax` checks `scripts/*.sh` and `install.sh` with `bash -n` plus a conditional `pwsh` AST syntax check on `install.ps1` (always executed in `.github/workflows/skill-lint.yml` on `ubuntu-latest`).
+- **`scripts/release.sh --dry-run`:** Supports `--dry-run` (and `DRY_RUN=true`) to skip commit, tag, push, and GitHub release creation steps, defaulting to `GH_HOST=github.com`.
 
 ---
 
