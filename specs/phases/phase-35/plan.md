@@ -2,7 +2,7 @@
 
 **Project:** `sdd-workflower-agent`  
 **Phase:** 35 — `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment  
-**Status:** 🔵 Active  
+**Status:** 🔒 Frozen  
 **Target Release:** Git tag `v1.29.0` (`1.28.0` → `1.29.0`, MINOR)  
 **Planned On:** 2026-12-24  
 **Baseline:** `VERSION` `1.28.0`; planning baseline commit `069f7e707141d686294ea9f8652ba5fd60341431` (`069f7e7`); prior frozen phase `specs/phases/phase-34/`
@@ -156,7 +156,7 @@
 - [x] **EC-35-E2:** `specs/phases/phase-35/plan.md` and `tasks.md` are both `<= 1000` lines; `specs/phases/phase-01`–`phase-34` and `phase-file-examples/` unmodified; zero open `🔴` risks.
 - [x] **EC-35-F1:** `VERSION` is `1.29.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.29.0"`.
 - [x] **EC-35-F2:** `release-notes/RELEASE_NOTES.md` passes `scripts/validate-changelog.sh` and `CHANGELOG.md` contains `[v1.29.0]`.
-- [ ] **EC-35-F3:** Release PR passes all GitHub Actions checks (including `pwsh` AST syntax check on `install.ps1`), tag `v1.29.0` and GitHub release published, and Phase 35 artifacts frozen in place with 7-section `specs/phases/phase-35/notes.md`.
+- [x] **EC-35-F3:** Release PR passes all GitHub Actions checks (including `pwsh` AST syntax check on `install.ps1`), tag `v1.29.0` and GitHub release published, and Phase 35 artifacts frozen in place with 7-section `specs/phases/phase-35/notes.md`.
 
 ### Maintainer Decisions Resolved (Planning)
 

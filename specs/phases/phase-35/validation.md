@@ -2,7 +2,7 @@
 
 **Phase:** 35 — `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment
 
-**Status:** 🔵 Active — 13 of 16 gates passed (13 pre-tag passed, 3 release pending)
+**Status:** 🔒 Frozen — 16 of 16 gates passed (13 pre-tag passed, 3 release passed)
 
 ---
 
@@ -64,9 +64,9 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
-| V35-14 | `VERSION` is `1.29.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.29.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.29.0"`) | ⬜ PENDING | T35-15, T35-16 | EC-35-F1 |
-| V35-15 | Release notes validate cleanly and `CHANGELOG.md` contains `[v1.29.0]` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.29.0\]" CHANGELOG.md` (`1`) | ⬜ PENDING | T35-15, T35-16 | EC-35-F2 |
-| V35-16 | Release PR passes all GitHub Actions checks (including `pwsh` AST check on `install.ps1`); tag `v1.29.0` & GitHub release published; Phase 35 frozen in place with 7-section `specs/phases/phase-35/notes.md` | `git tag -l v1.29.0`; `test -s specs/phases/phase-35/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-35/plan.md specs/phases/phase-35/tasks.md specs/phases/phase-35/validation.md` | ⬜ PENDING | T35-16 | EC-35-F3 |
+| V35-14 | `VERSION` is `1.29.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.29.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.29.0"`) | ✅ PASS (2026-12-24) | T35-15, T35-16 | EC-35-F1 |
+| V35-15 | Release notes validate cleanly and `CHANGELOG.md` contains `[v1.29.0]` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.29.0\]" CHANGELOG.md` (`1`) | ✅ PASS (2026-12-24) | T35-15, T35-16 | EC-35-F2 |
+| V35-16 | Release PR passes all GitHub Actions checks (including `pwsh` AST check on `install.ps1`); tag `v1.29.0` & GitHub release published; Phase 35 frozen in place with 7-section `specs/phases/phase-35/notes.md` | `git tag -l v1.29.0`; `test -s specs/phases/phase-35/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-35/plan.md specs/phases/phase-35/tasks.md specs/phases/phase-35/validation.md` | ✅ PASS (2026-12-24) | T35-16 | EC-35-F3 |
 
 ---
 
@@ -91,9 +91,11 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 - **V35-12 (cited, T35-13 `3fd9d69`, 2026-12-24):** `./scripts/ci-test.sh all`, `./scripts/ci-lint.sh`, `./scripts/ci-validate.sh`, and `./scripts/ci-validate-personas.sh` all exited `0` (`23/23` skills, `17/17` personas, `95` rules, `Mode-parity: PASS`, `21/21` unit tests, `12/12` syntax); `install.sh --dry-run` (`23/17/1`, `jflopez08`) and `./scripts/release.sh --dry-run 1.29.0` (`GH_HOST=github.com`) exited `0`.
 - **V35-13 (re-run, T35-13 `3fd9d69` / T35-14, 2026-12-24):** `wc -l specs/phases/phase-35/plan.md specs/phases/phase-35/tasks.md` returned `169` and `640` (both `<= 1000`); `git diff --name-status 069f7e7 -- specs/phases/phase-01 specs/phases/phase-34 phase-file-examples` returned empty; `RSK-P35-01`–`RSK-P35-06` transitioned to `🟢 Mitigated` in `specs/risk-register.md` (`0` open `🔴` risk data rows; line 20 Status Legend definition unchanged).
 
-### V35-14 to V35-16 — Release Gates (Pending — `T35-16`)
+### V35-14 to V35-16 — Release Gates (PASS — 2026-12-24)
 
-_Pending `v1.29.0` release publication and freeze-in-place closeout (`T35-15`–`T35-16`)._
+- **V35-14 (re-run, T35-15 `ce7f70c` / T35-16, 2026-12-24):** `cat VERSION` returned `1.29.0`; `grep -h '^  version:' skills/*/SKILL.md | sort | uniq -c` returned `23   version: "1.29.0"`.
+- **V35-15 (re-run, T35-15 `ce7f70c` / T35-16, 2026-12-24):** `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md` returned `OK: release-notes/RELEASE_NOTES.md passes all release notes validation checks.`; `grep -c "\[v1.29.0\]" CHANGELOG.md` returned `1`.
+- **V35-16 (cited & re-run, T35-16, 2026-12-24):** Release PR #28 (`https://github.com/jflopez08/sdd-workflower-agent/pull/28`) passed all 3 GitHub Actions checks (`Skill Eval` 1m17s, `Agent Persona Lint` 13s, `Skill Lint` 1m30s including `pwsh` AST syntax check on `install.ps1`) and was rebase-merged onto `main` (`e68e3c7`..`ce7f70c`). Annotated tag `v1.29.0` (on `ce7f70c`) was pushed to `origin` and GitHub release published via `./scripts/release.sh 1.29.0` (`GH_HOST=github.com`) at `https://github.com/jflopez08/sdd-workflower-agent/releases/tag/v1.29.0`. Phase 35 artifacts (`plan.md`, `tasks.md`, `validation.md`) frozen in place (`Status: 🔒 Frozen`), 7-section `specs/phases/phase-35/notes.md` created, and `specs/plan.md`, `specs/phases/README.md`, and `specs/decisions.md` (`DEC-P35-06`) updated.
 
 ---
 
@@ -106,5 +108,5 @@ _Pending `v1.29.0` release publication and freeze-in-place closeout (`T35-15`–
 | C — Bash & PowerShell QA Skills & Personas | V35-05, V35-06, V35-07 | pre-tag | 3 | 0 |
 | D — Tooling, Mode, CI Parity Gates & Docs | V35-08, V35-09, V35-10, V35-11 | pre-tag | 4 | 0 |
 | E — Validation & Audit | V35-12, V35-13 | pre-tag | 2 | 0 |
-| F — Release `v1.29.0` | V35-14, V35-15, V35-16 | release | 0 | 3 |
-| **Total** | **16** | — | **13** | **3** |
+| F — Release `v1.29.0` | V35-14, V35-15, V35-16 | release | 3 | 0 |
+| **Total** | **16** | — | **16** | **0** |
