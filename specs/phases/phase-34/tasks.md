@@ -62,7 +62,7 @@ task's Validation block pass (Rule C-12).
 | T34-06 | Create `agent_personas/task-verifier.md` (language-agnostic task verification runner) | C | T34-01 | [x] |
 | T34-07 | Create `agent_personas/task-implementer.md` (full single-task implementation persona with scoped `groups:`) | C | T34-01 | [x] |
 | T34-08 | Consolidate non-critical mode rules into `rules/sdd-rules.md` (`C-20`, `D-24`–`D-26`), reformat all rules to `- (Letter-##) <Rule-definition>`, and update `rules/AGENTS.md` | D | T34-01 | [x] |
-| T34-09 | Update `modes/sdd-workflower.yaml` (critical rules only, `allowedSubagents:`, mandatory delegation & per-workflow subagents) and `install.sh` / `install.ps1` (`--clean`) | D | T34-03, T34-04, T34-05, T34-06, T34-07, T34-08 | [ ] |
+| T34-09 | Update `modes/sdd-workflower.yaml` (critical rules only, `allowedSubagents:`, mandatory delegation & per-workflow subagents) and `install.sh` / `install.ps1` (`--clean`) | D | T34-03, T34-04, T34-05, T34-06, T34-07, T34-08 | [x] |
 | T34-10 | Synchronize `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` | D | T34-02, T34-09 | [ ] |
 | T34-11 | Run full CI suite, rules format & mode `allowedSubagents` checks, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit | E | T34-10 | [ ] |
 | T34-12 | Record pre-tag gates `V34-01`–`V34-11` in `specs/phases/phase-34/validation.md` and mitigate `RSK-P34-*` | E | T34-11 | [ ] |
@@ -382,7 +382,7 @@ Expected: exit 0 (`95` prefix-formatted rules, `0` trailing suffix IDs).
 
 ### T34-09 — Update `modes/sdd-workflower.yaml` (Critical Rules Only, `allowedSubagents:`, Mandatory Delegation & Per-Workflow Subagents) and `install.sh` / `install.ps1` (`--clean`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Trim inline rules in `modes/sdd-workflower.yaml` to the most critical orchestrator rules (deferring all other rules to `rules/sdd-rules.md`), replace the prose persona inventory with `allowedSubagents:`, adopt `mode-template.yaml`'s mandatory subagent delegation with explicit per-workflow subagents, and update installer `--clean` / `-Clean` for the 4 retired personas.
 
@@ -435,6 +435,7 @@ bash -n install.sh
 Expected: `OK: allowedSubagents matches all 15 personas and all 15 are assigned in customInstructions` and exit 0.
 
 **Gate:** `V34-08` (`EC-34-D2`)
+**Task record:** Verified 2026-12-24 — `modes/sdd-workflower.yaml` trimmed to critical rules, `allowedSubagents:` 15/15 exact match, all 15 personas wired in `customInstructions`, mandatory delegation added, 0 retired refs; `install.sh`/`install.ps1` `--clean` removes all 4 retired personas with replacement hints (`bash -n install.sh` OK; `V34-08` PASS).
 
 ---
 
