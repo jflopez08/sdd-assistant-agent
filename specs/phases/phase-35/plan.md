@@ -142,7 +142,7 @@
 ### Exit Criteria
 
 - [x] **EC-35-A1:** `DEC-P35-01`–`DEC-P35-06`, `RSK-P35-01`–`RSK-P35-06`, and `SPEC-188`–`SPEC-194` recorded in `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index.md`.
-- [ ] **EC-35-A2:** `specs/constitution.md` amended to v1.20 (§1.3/§2.2/§7.5 23 skills, §7.6 17 personas & `allowedSubagents:` CI gate, §2.5 prefix CI gate).
+- [x] **EC-35-A2:** `specs/constitution.md` amended to v1.20 (§1.3/§2.2/§7.5 23 skills, §7.6 17 personas & `allowedSubagents:` CI gate, §2.5 prefix CI gate).
 - [ ] **EC-35-B1:** `skills/task-review/` created (read-only 5-dimension review & phase-PR completion gate, passes `validate-skill.sh`, `<= 500` lines) and `agent_personas/task-reviewer.md` updated to invoke `use_skill("task-review")`.
 - [ ] **EC-35-B2:** `skills/task-merge/` refactored strictly to merge execution with lightweight pre-merge guardrails (review approval & phase-PR gate verification + `C-17`/`C-19`), cross-referencing `task-review`, and passing `validate-skill.sh`.
 - [ ] **EC-35-C1:** `skills/qa-bash/` created following `qa-*` pattern (`shellcheck`, `shfmt`, `bash -n`, `bats`; `run_checks.sh`, `bootstrap_qa.sh`, `references/` TOCs, `templates/`, `evals/`) and passes `validate-skill.sh`.
