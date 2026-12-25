@@ -4749,7 +4749,7 @@ Promote all three checks into permanent CI scripts and GitHub Actions workflows:
 
 - [x] Decision recorded in specs/decisions.md (T35-01)
 - [x] `specs/constitution.md` §2.5 and §7.6 amended to v1.20 codifying CI enforcement of prefix format and `allowedSubagents:` parity (T35-02)
-- [ ] `scripts/ci-lint.sh`, `scripts/ci-validate-personas.sh`, `scripts/ci-test.sh`, `.github/workflows/skill-lint.yml`, and `.github/workflows/agent-persona-lint.yml` updated and passing (T35-11)
+- [x] `scripts/ci-lint.sh`, `scripts/ci-validate-personas.sh`, `scripts/ci-test.sh`, `.github/workflows/skill-lint.yml`, and `.github/workflows/agent-persona-lint.yml` updated and passing (T35-11)
 - [ ] `scripts/AGENTS.md` and `docs/ARCHITECTURE.md` updated to document promoted CI parity gates (T35-12)
 - [ ] Full CI suite passes on final branch state (T35-13)
 

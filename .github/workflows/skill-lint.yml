@@ -7,6 +7,10 @@ on:
     paths:
       - "skills/**"
       - "scripts/**"
+      - "rules/**"
+      - "modes/sdd-workflower.yaml"
+      - "install.sh"
+      - "install.ps1"
       - "VERSION"
 
 permissions:
@@ -26,3 +30,7 @@ jobs:
 
       - name: Run skill metadata lint
         run: ./scripts/ci-lint.sh
+
+      - name: Run PowerShell AST syntax check on install.ps1
+        run: |
+          pwsh -NoProfile -NonInteractive -Command '$errors = $null; [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path "install.ps1").Path, [ref]$null, [ref]$errors); if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.ToString() }; exit 1 }'
