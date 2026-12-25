@@ -1,13 +1,16 @@
 ﻿# install.ps1 — Install or upgrade sdd-assistant-agent skills, agents, rules, and mode on Windows
 #
 # Usage:
-#   .\install.ps1 [-Version <tag>] [-Workspace <path>] [-DryRun] [-Clean] [-Help]
+#   .\install.ps1 [-Version <tag>] [-Workspace <path>] [-Uninstall] [-DryRun] [-Clean] [-Help]
 #
 # Flags:
 #   -Version <tag>     Install a specific release tag (e.g. v1.30.0).
 #                      Without this flag the installer copies from the local working tree.
-#   -Workspace <path>  Install into <path>\.bob\{custom_modes.yaml,skills,agents,rules-sdd-assistant}
+#   -Workspace <path>  Install into or uninstall from <path>\.bob\{custom_modes.yaml,skills,agents,rules-sdd-assistant}
 #                      instead of $HOME\.bob.
+#   -Uninstall, -u     Surgically remove installed sdd-assistant skills, agents, rules, and mode entry
+#                      (leaves unrelated user skills, agents, rules, and custom modes intact).
+#                      Works offline/piped without downloading a tarball; pair with -Workspace, -DryRun, or -Clean.
 #   -DryRun            Print all intended actions without modifying any files.
 #   -Clean             Remove stale/retired rules, retired skills, retired personas, and legacy v1.30.0 artifacts; warn about other orphaned skills.
 #   -Help              Print usage text and exit.
@@ -24,6 +27,8 @@
 # Offline / local-clone usage:
 #   Run without -Version to install directly from the local working tree.
 #   The -Version flag downloads the specified release tarball from GitHub Releases.
+#   With -Uninstall (or -u), no tarball is ever downloaded — works offline and when piped/iex'd
+#   using the embedded managed manifest (merged with any local checkout if present).
 #
 # Requirements: PowerShell 5.1+
 
@@ -32,6 +37,8 @@
 param(
     [string] $Version   = "",
     [string] $Workspace = "",
+    [Alias("u")]
+    [switch] $Uninstall,
     [switch] $DryRun,
     [switch] $Clean,
     [switch] $Help
@@ -59,6 +66,53 @@ if (-not $Version -and $env:VERSION) { $Version = $env:VERSION }
 $script:WorkspaceRoot = ""
 $script:TmpDir        = $null
 $script:RepoDir       = $null
+
+# Canonical embedded manifest for offline / piped -Uninstall (active tree: 23 skills, 17 personas)
+$script:ManagedSkills = @(
+    "gh-cli-workflows",
+    "git-workflows",
+    "qa-bash",
+    "qa-go",
+    "qa-powershell",
+    "qa-python",
+    "qa-rust",
+    "release-prepare",
+    "release-publish",
+    "sdd-constitution",
+    "sdd-governance",
+    "sdd-plan",
+    "sdd-requirements",
+    "sdd-rotate-phase",
+    "sdd-status",
+    "sdd-tasks",
+    "sdd-validation",
+    "skill-creator",
+    "subagent-creator",
+    "task-implement",
+    "task-merge",
+    "task-review",
+    "task-verify"
+)
+
+$script:ManagedAgents = @(
+    "gh-workflows-runner.md",
+    "git-workflows-runner.md",
+    "qa-runner-bash.md",
+    "qa-runner-go.md",
+    "qa-runner-powershell.md",
+    "qa-runner-python.md",
+    "qa-runner-rust.md",
+    "release-changelog-validator.md",
+    "release-preflight-checker.md",
+    "release-qa-reviewer.md",
+    "sdd-phase-planner.md",
+    "sdd-snapshot-agent.md",
+    "sdd-spec-author.md",
+    "sdd-spec-validator.md",
+    "task-implementer.md",
+    "task-reviewer.md",
+    "task-verifier.md"
+)
 
 # ---------------------------------------------------------------------------
 # Colorized output — disabled when NO_COLOR is set or output is redirected
@@ -92,13 +146,16 @@ function Write-DryRun  { param([string]$Msg)
 function Show-Help {
     Write-Host @"
 
-Usage: .\install.ps1 [-Version <tag>] [-Workspace <path>] [-DryRun] [-Clean] [-Help]
+Usage: .\install.ps1 [-Version <tag>] [-Workspace <path>] [-Uninstall] [-DryRun] [-Clean] [-Help]
 
 Flags:
   -Version <tag>     Install a specific release tag (e.g. -Version v1.30.0).
                      Without this flag the installer copies from the local working tree.
-  -Workspace <path>  Install into <path>\.bob\{custom_modes.yaml,skills,agents,rules-sdd-assistant}
+  -Workspace <path>  Install into or uninstall from <path>\.bob\{custom_modes.yaml,skills,agents,rules-sdd-assistant}
                      instead of `$HOME\.bob.
+  -Uninstall, -u     Surgically remove installed sdd-assistant skills, agents, rules, and mode entry
+                     (leaves unrelated user skills, agents, rules, and custom modes intact).
+                     Works offline/piped without downloading a tarball; pair with -Workspace, -DryRun, or -Clean.
   -DryRun            Print all intended actions without modifying any files.
   -Clean             Remove stale/retired rules, retired skills, retired personas, and legacy v1.30.0 artifacts; warn about other orphaned skills.
   -Help              Print this help text and exit.
@@ -116,6 +173,8 @@ Environment variables:
 Offline / local-clone usage:
   Run without -Version to install directly from the local working tree.
   The -Version flag downloads the specified release tarball from GitHub Releases.
+  With -Uninstall (or -u), no tarball is ever downloaded — works offline and when piped/iex'd
+  using the embedded managed manifest (merged with any local checkout if present).
 
 "@
 }
@@ -610,8 +669,10 @@ function Invoke-Clean {
 
     if (Test-Path $RulesDir) {
         foreach ($fname in $staleRules) {
-            $srcRule = Join-Path (Join-Path $script:RepoDir "rules") $fname
-            if (Test-Path $srcRule) { continue }
+            if ($script:RepoDir) {
+                $srcRule = Join-Path (Join-Path $script:RepoDir "rules") $fname
+                if (Test-Path $srcRule) { continue }
+            }
             $stalePath = Join-Path $RulesDir $fname
             if (Test-Path $stalePath) {
                 if ($DryRun) {
@@ -625,8 +686,10 @@ function Invoke-Clean {
         }
 
         foreach ($fname in $retiredRules) {
-            $srcRule = Join-Path (Join-Path $script:RepoDir "rules") $fname
-            if (Test-Path $srcRule) { continue }
+            if ($script:RepoDir) {
+                $srcRule = Join-Path (Join-Path $script:RepoDir "rules") $fname
+                if (Test-Path $srcRule) { continue }
+            }
             $retiredRulePath = Join-Path $RulesDir $fname
             if (Test-Path $retiredRulePath) {
                 if ($DryRun) {
@@ -875,8 +938,10 @@ print("removed")
 
     if (Test-Path $AgentsDir) {
         foreach ($agentName in $deprecatedAgents) {
-            $srcAgent = Join-Path (Join-Path $script:RepoDir "agent_personas") $agentName
-            if (Test-Path $srcAgent) { continue }
+            if ($script:RepoDir) {
+                $srcAgent = Join-Path (Join-Path $script:RepoDir "agent_personas") $agentName
+                if (Test-Path $srcAgent) { continue }
+            }
             $deprecatedAgentPath = Join-Path $AgentsDir $agentName
             if (Test-Path $deprecatedAgentPath) {
                 $retiredVer  = ""
@@ -933,6 +998,347 @@ print("removed")
 }
 
 # ---------------------------------------------------------------------------
+# Resolve uninstall target lists by merging embedded manifest with local repo (offline-safe)
+# ---------------------------------------------------------------------------
+function Get-UninstallTargets {
+    $script:RepoDir = $null
+    $skills = @($script:ManagedSkills)
+    $agents = @($script:ManagedAgents)
+
+    $candidate = $null
+    if ($PSScriptRoot -and (
+        (Test-Path -Path (Join-Path $PSScriptRoot "skills") -PathType Container) -or
+        (Test-Path -Path (Join-Path $PSScriptRoot "agent_personas") -PathType Container)
+    )) {
+        $candidate = $PSScriptRoot
+    } elseif (
+        (Test-Path -Path (Join-Path (Get-Location).Path "skills") -PathType Container) -or
+        (Test-Path -Path (Join-Path (Get-Location).Path "agent_personas") -PathType Container)
+    ) {
+        $candidate = (Get-Location).Path
+    }
+
+    if ($candidate) {
+        $script:RepoDir = $candidate
+        $skillsRoot = Join-Path $candidate "skills"
+        if (Test-Path -Path $skillsRoot -PathType Container) {
+            $discoveredSkills = @(Get-SkillDirs -SkillsRoot $skillsRoot)
+            $skills = @($skills + $discoveredSkills)
+        }
+        $agentsRoot = Join-Path $candidate "agent_personas"
+        if (Test-Path -Path $agentsRoot -PathType Container) {
+            $discoveredAgents = @(
+                Get-ChildItem -Path $agentsRoot -File -ErrorAction SilentlyContinue |
+                    Where-Object { $_.Name -ne "AGENTS.md" -and $_.Name.EndsWith(".md") } |
+                    ForEach-Object { $_.Name }
+            )
+            $agents = @($agents + $discoveredAgents)
+        }
+        Write-Info "Using embedded manifest merged with local checkout: $($script:RepoDir)"
+    } else {
+        Write-Info "No local checkout detected — using embedded managed manifest (offline mode)."
+    }
+
+    return @{
+        Skills = @($skills | Sort-Object -Unique)
+        Agents = @($agents | Sort-Object -Unique)
+    }
+}
+
+# ---------------------------------------------------------------------------
+# Surgically uninstall managed skills, agent personas, rules, and custom mode entry
+# ---------------------------------------------------------------------------
+function Invoke-Uninstall {
+    param([hashtable]$Targets)
+
+    $stats = @{
+        SkillsRemoved   = 0
+        AgentsRemoved   = 0
+        RulesRemoved    = 0
+        RulesDirRemoved = $false
+        ModeStatus      = "absent"
+    }
+
+    # 1. Remove only managed skill directories
+    $skillList = @($Targets.Skills)
+    if (Test-Path -Path $SkillsDir -PathType Container) {
+        Write-Info "Checking $($skillList.Count) managed skill(s) in $SkillsDir..."
+        foreach ($skill in $skillList) {
+            $skillPath = Join-Path $SkillsDir $skill
+            if (Test-Path -Path $skillPath -PathType Container) {
+                if ($DryRun) {
+                    Write-DryRun "  Would remove skill: $skillPath"
+                } else {
+                    Remove-Item -Recurse -Force -Path $skillPath
+                    Write-Info "  Removed skill: $skillPath"
+                }
+                $stats.SkillsRemoved++
+            }
+        }
+        if ($stats.SkillsRemoved -eq 0) {
+            Write-Info "  No managed skill directories found in $SkillsDir."
+        } elseif ($DryRun) {
+            Write-DryRun "Skills: would remove $($stats.SkillsRemoved) managed skill(s)."
+        } else {
+            Write-Success "Skills removed: $($stats.SkillsRemoved) managed skill(s)."
+        }
+    } else {
+        Write-Info "Skills directory not found (already absent): $SkillsDir"
+    }
+
+    # 2. Remove only managed agent persona files
+    $agentList = @($Targets.Agents)
+    if (Test-Path -Path $AgentsDir -PathType Container) {
+        Write-Info "Checking $($agentList.Count) managed agent persona(s) in $AgentsDir..."
+        foreach ($agent in $agentList) {
+            $agentPath = Join-Path $AgentsDir $agent
+            if (Test-Path -Path $agentPath -PathType Leaf) {
+                if ($DryRun) {
+                    Write-DryRun "  Would remove agent: $agentPath"
+                } else {
+                    Remove-Item -Force -Path $agentPath
+                    Write-Info "  Removed agent: $agentPath"
+                }
+                $stats.AgentsRemoved++
+            }
+        }
+        if ($stats.AgentsRemoved -eq 0) {
+            Write-Info "  No managed agent personas found in $AgentsDir."
+        } elseif ($DryRun) {
+            Write-DryRun "Agents: would remove $($stats.AgentsRemoved) managed persona(s)."
+        } else {
+            Write-Success "Agents removed: $($stats.AgentsRemoved) managed persona(s)."
+        }
+    } else {
+        Write-Info "Agents directory not found (already absent): $AgentsDir"
+    }
+
+    # 3. Remove sdd-rules.md and remove $RulesDir only if leaf is rules-sdd-assistant and empty
+    if (Test-Path -Path $RulesDir -PathType Container) {
+        $rulePath = Join-Path $RulesDir "sdd-rules.md"
+        $hasRule = Test-Path -Path $rulePath -PathType Leaf
+        if ($hasRule) {
+            if ($DryRun) {
+                Write-DryRun "  Would remove rule: $rulePath"
+            } else {
+                Remove-Item -Force -Path $rulePath
+                Write-Info "  Removed rule: $rulePath"
+            }
+            $stats.RulesRemoved++
+        } else {
+            Write-Info "  Rule file not found (already absent): $rulePath"
+        }
+
+        $trimmedRulesDir = $RulesDir.TrimEnd('\', '/')
+        if ($trimmedRulesDir -and (Split-Path -Leaf $trimmedRulesDir) -eq "rules-sdd-assistant") {
+            $remaining = @(Get-ChildItem -Force -Path $RulesDir -ErrorAction SilentlyContinue)
+            if ($DryRun) {
+                $wouldBeEmpty = ($remaining.Count -eq 0) -or ($hasRule -and $remaining.Count -eq 1 -and $remaining[0].Name -eq "sdd-rules.md")
+                if ($wouldBeEmpty) {
+                    Write-DryRun "  Would remove empty rules directory: $RulesDir"
+                    $stats.RulesDirRemoved = $true
+                } else {
+                    Write-Info "  Leaving non-empty rules directory intact: $RulesDir ($($remaining.Count) item(s) remaining)"
+                }
+            } else {
+                if ($remaining.Count -eq 0) {
+                    Remove-Item -Force -Path $RulesDir
+                    Write-Info "  Removed empty rules directory: $RulesDir"
+                    $stats.RulesDirRemoved = $true
+                } else {
+                    Write-Info "  Leaving non-empty rules directory intact: $RulesDir ($($remaining.Count) item(s) remaining)"
+                }
+            }
+        } else {
+            Write-Info "  Skipping directory removal for custom RULES_DIR (leaf is not 'rules-sdd-assistant'): $RulesDir"
+        }
+    } else {
+        Write-Info "Rules directory not found (already absent): $RulesDir"
+    }
+
+    # 4. Surgically remove only slug == "sdd-assistant" from custom_modes.yaml
+    $customModes = Join-Path $ModesDir "custom_modes.yaml"
+    if (Test-Path -Path $customModes -PathType Leaf) {
+        $py = Get-Command python3 -ErrorAction SilentlyContinue
+        if (-not $py) { $py = Get-Command python -ErrorAction SilentlyContinue }
+        if (-not $py) {
+            Write-Warn "  python3 not found — skipping sdd-assistant mode entry removal in $customModes."
+            $stats.ModeStatus = "skipped-no-python"
+        } else {
+            $ts     = (Get-Date -Format "yyyyMMddHHmmss")
+            $backup = "$customModes.bak.$ts"
+            if (Test-Path -Path $backup) {
+                $backup = "$customModes.bak.$ts.pre-uninstall"
+            }
+            $tmpOut = "$customModes.uninstall.tmp"
+
+            $venvDir = Join-Path ([System.IO.Path]::GetTempPath()) ("sdd-venv-" + [System.IO.Path]::GetRandomFileName())
+            & $py.Source -m venv --system-site-packages $venvDir 2>$null
+            $venvPy  = Join-Path $venvDir "Scripts\python.exe"
+            $venvPip = Join-Path $venvDir "Scripts\pip.exe"
+            if (-not (Test-Path $venvPy)) {
+                $venvPy  = Join-Path $venvDir "bin/python3"
+                $venvPip = Join-Path $venvDir "bin/pip"
+            }
+            & $venvPy -c "import yaml" 2>$null | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+                & $venvPip install --quiet pyyaml 2>$null | Out-Null
+            }
+
+            $pyUninstallScript = @'
+import sys, os, shutil
+
+try:
+    import yaml
+except ImportError:
+    print("[WARN]    PyYAML not available — skipping mode entry removal.", file=sys.stderr)
+    print("skip")
+    sys.exit(0)
+
+class _LiteralStr(str):
+    pass
+
+def _literal_representer(dumper, data):
+    if "\n" in data:
+        return dumper.represent_scalar("tag:yaml.org,2002:str", data, style="|")
+    return dumper.represent_scalar("tag:yaml.org,2002:str", data)
+
+def _mark_multiline(obj):
+    if isinstance(obj, dict):
+        return {k: _mark_multiline(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_mark_multiline(v) for v in obj]
+    if isinstance(obj, str) and "\n" in obj:
+        return _LiteralStr(obj)
+    return obj
+
+yaml.add_representer(_LiteralStr, _literal_representer)
+
+custom_modes_path, tmp_out, backup_path, dry_run_flag = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+dry_run = (dry_run_flag == "1")
+
+with open(custom_modes_path, "r", encoding="utf-8") as f:
+    loaded = yaml.safe_load(f)
+
+if not isinstance(loaded, dict):
+    print("none")
+    sys.exit(0)
+
+modes_list = loaded.get("customModes")
+if not isinstance(modes_list, list):
+    print("none")
+    sys.exit(0)
+
+new_modes = [e for e in modes_list if not (isinstance(e, dict) and e.get("slug") == "sdd-assistant")]
+if len(new_modes) == len(modes_list):
+    print("none")
+    sys.exit(0)
+
+if dry_run:
+    print("dry-run")
+    sys.exit(0)
+
+loaded["customModes"] = new_modes
+loaded = _mark_multiline(loaded)
+
+shutil.copy2(custom_modes_path, backup_path)
+with open(tmp_out, "w", encoding="utf-8") as f:
+    yaml.dump(loaded, f, default_flow_style=False, allow_unicode=True, sort_keys=False)
+
+with open(tmp_out, "r", encoding="utf-8") as f:
+    reloaded = yaml.safe_load(f)
+
+if not isinstance(reloaded, dict) or not isinstance(reloaded.get("customModes"), list):
+    raise RuntimeError("Round-trip validation failed: customModes list missing")
+
+print("removed")
+'@
+
+            if (-not $script:TmpDir) {
+                $tempBase = if ($env:TEMP) { $env:TEMP } elseif ($env:TMPDIR) { $env:TMPDIR } else { "/tmp" }
+                $script:TmpDir = Join-Path $tempBase "sdd-assistant-agent-install-$(Get-Random)"
+                New-Item -ItemType Directory -Path $script:TmpDir -Force | Out-Null
+            }
+            $pyUninstallPath = Join-Path $script:TmpDir "mode_uninstall.py"
+            [System.IO.File]::WriteAllText($pyUninstallPath, $pyUninstallScript, [System.Text.Encoding]::UTF8)
+
+            $dryArg = if ($DryRun) { "1" } else { "0" }
+            $pyUninstallOut = & $venvPy $pyUninstallPath $customModes $tmpOut $backup $dryArg
+            $pyExit = $LASTEXITCODE
+            Remove-Item -Recurse -Force $venvDir -ErrorAction SilentlyContinue
+
+            if ($pyExit -ne 0) {
+                Write-Err "Mode entry removal failed (exit $pyExit)."
+                if (-not $DryRun -and (Test-Path -Path $backup)) {
+                    Copy-Item -Force $backup $customModes
+                    Write-Warn "  Restored backup from $backup."
+                }
+                if (Test-Path -Path $tmpOut) { Remove-Item -Force $tmpOut }
+                exit $pyExit
+            }
+
+            $uninstallStatus = ($pyUninstallOut | Out-String).Trim()
+            if ($uninstallStatus -eq "dry-run") {
+                Write-DryRun "  Would remove mode entry: slug 'sdd-assistant' from $customModes"
+                $stats.ModeStatus = "would-remove"
+            } elseif ($uninstallStatus -eq "removed") {
+                if (Test-Path -Path $tmpOut) {
+                    Move-Item -Force $tmpOut $customModes
+                    Write-Info "  Backed up $customModes → $backup"
+                    Write-Success "  Removed mode entry: slug 'sdd-assistant' from $customModes"
+                    $stats.ModeStatus = "removed"
+                }
+            } elseif ($uninstallStatus -eq "skip") {
+                $stats.ModeStatus = "skipped-no-pyyaml"
+            } else {
+                Write-Info "  No 'sdd-assistant' mode entry found in $customModes."
+                $stats.ModeStatus = "absent"
+            }
+        }
+    } else {
+        Write-Info "custom_modes.yaml not found (already absent): $customModes"
+    }
+
+    return $stats
+}
+
+# ---------------------------------------------------------------------------
+# Print uninstall summary
+# ---------------------------------------------------------------------------
+function Show-UninstallSummary {
+    param([hashtable]$Stats)
+    Write-Host ""
+    if ($DryRun) {
+        Write-DryRun "Uninstall dry run complete — no files were modified."
+    } else {
+        Write-Success "Uninstall complete!"
+    }
+    Write-Host ""
+    if ($script:WorkspaceRoot) {
+        Write-Host "  Scope:      workspace ($script:WorkspaceRoot)"
+    } else {
+        Write-Host "  Scope:      global ($(Join-Path $HOME '.bob'))"
+    }
+    Write-Host "  Skills dir: $SkillsDir"
+    Write-Host "  Agents dir: $AgentsDir"
+    Write-Host "  Rules dir:  $RulesDir"
+    Write-Host "  Modes dir:  $ModesDir"
+    Write-Host ""
+    $verb = if ($DryRun) { "would remove" } else { "removed" }
+    Write-Host "  Skills:     $verb $($Stats.SkillsRemoved)"
+    Write-Host "  Agents:     $verb $($Stats.AgentsRemoved)"
+    Write-Host "  Rules:      $verb $($Stats.RulesRemoved) (rules dir removed: $($Stats.RulesDirRemoved))"
+    Write-Host "  Mode entry: $($Stats.ModeStatus)"
+    Write-Host ""
+    if ($Stats.ModeStatus -eq "removed") {
+        Write-Info "A timestamped backup of custom_modes.yaml (*.bak.*) was created next to the file."
+        Write-Host ""
+    }
+    Write-Info "Documentation: https://$GheHost/$Repo"
+    Write-Host ""
+}
+
+# ---------------------------------------------------------------------------
 # Print installation summary
 # ---------------------------------------------------------------------------
 function Show-Summary {
@@ -985,7 +1391,11 @@ function Main {
     if ($Help) { Show-Help; exit 0 }
 
     Write-Host ""
-    Write-Info "sdd-assistant agent for Bob — installer (Windows)"
+    if ($Uninstall) {
+        Write-Info "sdd-assistant agent for Bob — uninstaller (Windows)"
+    } else {
+        Write-Info "sdd-assistant agent for Bob — installer (Windows)"
+    }
     if ($DryRun) { Write-DryRun "Dry-run mode active — no files will be modified." }
     Write-Host ""
 
@@ -994,6 +1404,13 @@ function Main {
 
     try {
         Initialize-WorkspaceTargets
+        if ($Uninstall) {
+            $targets = Get-UninstallTargets
+            $stats = Invoke-Uninstall -Targets $targets
+            if ($Clean) { Invoke-Clean -SkillDirs $targets.Skills }
+            Show-UninstallSummary -Stats $stats
+            return
+        }
         Set-RepoDir
         $skillDirs = Get-SkillDirs -SkillsRoot (Join-Path $script:RepoDir "skills")
         Test-BobInstallation
