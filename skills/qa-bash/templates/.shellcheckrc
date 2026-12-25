@@ -1,0 +1,23 @@
+# .shellcheckrc — Starter ShellCheck configuration
+# Reference: https://www.shellcheck.net/wiki/Configuration
+
+# Default target dialect when a script has no shebang
+shell=bash
+
+# Follow sourced files relative to the script being checked
+source-path=SCRIPTDIR
+external-sources=true
+
+# Enable useful optional checks (keep focused; remove any that conflict with repo style)
+enable=add-default-case
+enable=avoid-nullary-conditions
+enable=check-unassigned-uppercase
+enable=quote-safe-variables
+enable=require-variable-braces
+
+# Minimum severity reported (error | warning | info | style)
+severity=style
+
+# Do NOT add blanket disables here without explicit approval.
+# Prefer fixing the code or placing a narrow inline disable with a comment explaining why:
+#   # shellcheck disable=SC2034 # Exported/read by sourced consumer script

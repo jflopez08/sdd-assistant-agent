@@ -1,0 +1,78 @@
+[
+  {
+    "query": "Write bats unit tests for this Bash script",
+    "trigger": true
+  },
+  {
+    "query": "Set up shellcheck and shfmt for my repository",
+    "trigger": true
+  },
+  {
+    "query": "Review this shell script for quoting and strict-mode issues",
+    "trigger": true
+  },
+  {
+    "query": "Fix the ShellCheck SC2086 and SC2046 warnings in this script",
+    "trigger": true
+  },
+  {
+    "query": "Add a GitHub Actions workflow for shell script QA",
+    "trigger": true
+  },
+  {
+    "query": "Run bash -n syntax checks across all .sh files in my project",
+    "trigger": true
+  },
+  {
+    "query": "Configure .shellcheckrc and .editorconfig for my bash scripts",
+    "trigger": true
+  },
+  {
+    "query": "Check whether this script is POSIX sh portable",
+    "trigger": true
+  },
+  {
+    "query": "How do I mock curl in a bats-core unit test?",
+    "trigger": true
+  },
+  {
+    "query": "Add set -euo pipefail safely to an existing bash script",
+    "trigger": true
+  },
+  {
+    "query": "Add a pre-commit hook that runs shellcheck and shfmt",
+    "trigger": true
+  },
+  {
+    "query": "How do I test stderr separately in bats-core?",
+    "trigger": true
+  },
+  {
+    "query": "My bash script breaks on macOS Bash 3.2 with mapfile not found",
+    "trigger": true
+  },
+  {
+    "query": "Write pytest tests for this Python function",
+    "trigger": false
+  },
+  {
+    "query": "Set up golangci-lint for my Go project",
+    "trigger": false
+  },
+  {
+    "query": "Add clippy checks to my Rust CI pipeline",
+    "trigger": false
+  },
+  {
+    "query": "Write unit tests for my React component",
+    "trigger": false
+  },
+  {
+    "query": "Open a pull request and assign reviewers with gh",
+    "trigger": false
+  },
+  {
+    "query": "Update the CHANGELOG.md and bump VERSION",
+    "trigger": false
+  }
+]

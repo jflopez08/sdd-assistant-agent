@@ -57,7 +57,7 @@ task's Validation block pass (Rule C-12).
 | T35-01 | Record `DEC-P35-01`–`DEC-P35-06`, `RSK-P35-01`–`RSK-P35-06`, and `SPEC-188`–`SPEC-194` | A | — | [x] |
 | T35-02 | Amend `specs/constitution.md` (v1.19 → v1.20: 23 skills, 17 personas, CI parity gates) | A | T35-01 | [x] |
 | T35-03 | Create `skills/task-review/` (5-dimension PR/diff review & phase-PR gate) and update `agent_personas/task-reviewer.md` | B | T35-01 | [x] |
-| T35-05 | Create `skills/qa-bash/` (`shellcheck`, `shfmt`, `bash -n`, `bats`) following `qa-*` pattern | C | T35-01 | [ ] |
+| T35-05 | Create `skills/qa-bash/` (`shellcheck`, `shfmt`, `bash -n`, `bats`) following `qa-*` pattern | C | T35-01 | [x] |
 | T35-06 | Create `skills/qa-powershell/` (`PSScriptAnalyzer`, AST parser, `Pester` v5, `pwsh`/PS 5.1+) following `qa-*` pattern | C | T35-01 | [ ] |
 | T35-09 | Update `scripts/release.sh` (`GH_HOST=github.com`, `--dry-run`) and `install.sh`/`install.ps1` (`github.com` + `jflopez08/sdd-workflower-agent`) | D | T35-01 | [ ] |
 | T35-04 | Refactor `skills/task-merge/` to merge-only execution with lightweight pre-merge guardrails | B | T35-03 | [ ] |
@@ -235,7 +235,7 @@ Expected: exit 0 on all checks.
 
 ### T35-05 — Create `skills/qa-bash/` Following `qa-*` Pattern
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Author a comprehensive Bash QA skill matching the structure, tooling rigor, and quality invariants of `qa-go`, `qa-python`, and `qa-rust`.
 
@@ -264,6 +264,7 @@ bash skills/qa-bash/scripts/run_checks.sh --project-dir scripts --scope syntax
 Expected: exit 0 on all checks.
 
 **Gate:** `V35-05` (`EC-35-C1`)
+**Task record:** Verified 2026-12-24 — `skills/qa-bash/` (`196L`, `PASS: qa-bash`), `bash -n` OK, `run_checks.sh --project-dir scripts --scope syntax` `11/11` PASS (`V35-05` PASS).
 
 ---
 

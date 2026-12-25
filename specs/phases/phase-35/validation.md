@@ -2,7 +2,7 @@
 
 **Phase:** 35 — `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment
 
-**Status:** 🔵 Active — 3 of 16 gates passed (10 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 4 of 16 gates passed (9 pre-tag pending, 3 release pending)
 
 ---
 
@@ -50,7 +50,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V35-02 | `specs/constitution.md` amended to v1.20 (§1.3/§2.2/§7.5 23 skills, §7.6 17 personas & `allowedSubagents:` CI gate, §2.5 prefix CI gate) | `grep -q "1.20" specs/constitution.md && grep -q "skills/task-review/" specs/constitution.md && grep -q "skills/qa-bash/" specs/constitution.md && grep -q "skills/qa-powershell/" specs/constitution.md && grep -q "qa-runner-bash.md" specs/constitution.md && grep -q "qa-runner-powershell.md" specs/constitution.md` | ✅ PASS (2026-12-24) | T35-02 | EC-35-A2 |
 | V35-03 | `skills/task-review/` created (read-only 5-dimension review & phase-PR gate, passes `validate-skill.sh`) and `agent_personas/task-reviewer.md` updated to `use_skill("task-review")` | `./scripts/validate-skill.sh skills/task-review && grep -q 'use_skill("task-review")' agent_personas/task-reviewer.md && ! grep -q 'use_skill("task-merge")' agent_personas/task-reviewer.md` | ✅ PASS (2026-12-24) | T35-03 | EC-35-B1 |
 | V35-04 | `skills/task-merge/` refactored to merge-only with lightweight pre-merge guardrails (`C-17`/`C-19`, review & phase-gate verification, cross-referencing `task-review`) | `./scripts/validate-skill.sh skills/task-merge && test ! -f skills/task-merge/references/review-checklist.md && test ! -f skills/task-merge/templates/review-report.md && grep -q "task-review" skills/task-merge/SKILL.md` | ⬜ PENDING | T35-04 | EC-35-B2 |
-| V35-05 | `skills/qa-bash/` created following `qa-*` pattern (`shellcheck`, `shfmt`, `bash -n`, `bats`) and passes `validate-skill.sh` | `./scripts/validate-skill.sh skills/qa-bash && bash -n skills/qa-bash/scripts/run_checks.sh skills/qa-bash/scripts/bootstrap_qa.sh && bash skills/qa-bash/scripts/run_checks.sh --project-dir scripts --scope syntax` | ⬜ PENDING | T35-05 | EC-35-C1 |
+| V35-05 | `skills/qa-bash/` created following `qa-*` pattern (`shellcheck`, `shfmt`, `bash -n`, `bats`) and passes `validate-skill.sh` | `./scripts/validate-skill.sh skills/qa-bash && bash -n skills/qa-bash/scripts/run_checks.sh skills/qa-bash/scripts/bootstrap_qa.sh && bash skills/qa-bash/scripts/run_checks.sh --project-dir scripts --scope syntax` | ✅ PASS (2026-12-24) | T35-05 | EC-35-C1 |
 | V35-06 | `skills/qa-powershell/` created following `qa-*` pattern (`PSScriptAnalyzer`, AST parser, `Pester` v5, `pwsh`/PS 5.1+) and passes `validate-skill.sh` | `./scripts/validate-skill.sh skills/qa-powershell && bash -n skills/qa-powershell/scripts/run_checks.sh skills/qa-powershell/scripts/bootstrap_qa.sh` | ⬜ PENDING | T35-06 | EC-35-C2 |
 | V35-07 | `agent_personas/qa-runner-bash.md` and `agent_personas/qa-runner-powershell.md` created (`read`, `execute`, `skill`; `use_skill("qa-bash")` / `use_skill("qa-powershell")`) and pass `validate_agent.py` | `scripts/validate_agent.py` on both personas (via PyYAML venv) | ⬜ PENDING | T35-07, T35-08 | EC-35-C3 |
 | V35-08 | `scripts/release.sh` defaults to `GH_HOST=github.com` with `--dry-run` CLI flag; `install.sh` & `install.ps1` default to `github.com` + `jflopez08/sdd-workflower-agent` with optional `GH_TOKEN` | `bash -n scripts/release.sh install.sh && grep -q 'GH_HOST="${GH_HOST:-github.com}"' scripts/release.sh install.sh && grep -q 'jflopez08/sdd-workflower-agent' install.sh install.ps1 && ./scripts/release.sh --help` | ⬜ PENDING | T35-09 | EC-35-D1 |
@@ -91,8 +91,8 @@ _Pending `v1.29.0` release publication and freeze-in-place closeout (`T35-15`–
 |------------|-------|-------|---------|-----------|
 | A — Governance & Constitution | V35-01, V35-02 | pre-tag | 2 | 0 |
 | B — `task-merge` Split (`task-review` + `task-merge`) | V35-03, V35-04 | pre-tag | 1 | 1 |
-| C — Bash & PowerShell QA Skills & Personas | V35-05, V35-06, V35-07 | pre-tag | 0 | 3 |
+| C — Bash & PowerShell QA Skills & Personas | V35-05, V35-06, V35-07 | pre-tag | 1 | 2 |
 | D — Tooling, Mode, CI Parity Gates & Docs | V35-08, V35-09, V35-10, V35-11 | pre-tag | 0 | 4 |
 | E — Validation & Audit | V35-12, V35-13 | pre-tag | 0 | 2 |
 | F — Release `v1.29.0` | V35-14, V35-15, V35-16 | release | 0 | 3 |
-| **Total** | **16** | — | **3** | **13** |
+| **Total** | **16** | — | **4** | **12** |
