@@ -1,6 +1,6 @@
 # sdd-workflower Agent for Bob — Project Constitution
 
-**Version:** 1.18 (Phase 33 — v1.27.0)
+**Version:** 1.19 (Phase 34 — v1.28.0)
 **Applies to:** All contributors, agents, and automated tooling working in this repository.
 
 ---
@@ -187,15 +187,26 @@ All normative repository rules live in a **single consolidated file**: `rules/sd
 #### File & Section Layout
 
 `rules/` contains exactly two files: `sdd-rules.md` and `AGENTS.md`. Inside `rules/sdd-rules.md`,
-rules are organized into four ordered sections with preserved ID prefixes:
+all **95 normative rules** are organized into four ordered sections with preserved ID prefixes
+(`DEC-P34-06`):
 
-1. **Critical Rules (Highest Precedence)** — `C-00`–`C-19`
-2. **Code Style Rules** — `S-01`–`S-33`
-3. **Testing Rules** — `T-01`–`T-15`
-4. **Documentation & Process Rules** — `D-01`–`D-23`
+1. **Critical Rules (Highest Precedence)** — `C-00`–`C-20` (21 rules)
+2. **Code Style Rules** — `S-01`–`S-33` (33 rules)
+3. **Testing Rules** — `T-01`–`T-15` (15 rules)
+4. **Documentation & Process Rules** — `D-01`–`D-26` (26 rules)
 
-The `modes/sdd-workflower.yaml` operating rule that tells Bob which rule file to read must
-reference `rules/sdd-rules.md` directly.
+#### Canonical Rule Bullet Format & Mode-Rule Separation
+
+- **Canonical prefix bullet format (`DEC-P34-06`):** Every rule bullet in `rules/sdd-rules.md`
+  must use the leading prefix format **`- (<PREFIX>-<NN>) <Rule-definition>`** (for example,
+  `- (C-00) Intra-file section precedence: ...`), replacing the legacy trailing suffix format
+  `- <Rule-definition> (<PREFIX>-<NN>)`. All 95 rule bullets must match
+  `^- \([CSTD]-[0-9]{2}\) ` with zero trailing suffix IDs.
+- **Mode-to-rules separation (`DEC-P34-06`):** `modes/sdd-workflower.yaml` retains only the most
+  critical orchestrator rules inline (mandatory confirmation gates, mandatory subagent delegation
+  and opener, mandatory rule-file loading referencing `~/.bob/rules-sdd-workflower/sdd-rules.md`,
+  and mandatory timestamp & no-fabrication guard) and defers all other normative rules to
+  `rules/sdd-rules.md`.
 
 #### Intra-File Precedence
 
@@ -207,8 +218,9 @@ arises. Agents and tooling must honor this section order when evaluating rules.
 
 - **Preserve existing IDs:** Do not renumber existing rule IDs (`C-*`, `S-*`, `T-*`, `D-*`);
   historical specs, frozen phases, and skill references cite them directly.
-- **Adding new rules:** Append the next unused integer within the matching section prefix and
-  register structural changes in `rules/AGENTS.md` and `docs/ARCHITECTURE.md` (when applicable).
+- **Adding new rules:** Append the next unused integer within the matching section prefix using
+  the canonical prefix bullet format `- (<PREFIX>-<NN>) <Rule-definition>` and register
+  structural changes in `rules/AGENTS.md` and `docs/ARCHITECTURE.md` (when applicable).
 - **Breaking edits / renumbering:** Removing or renumbering an already-published rule ID is a
   breaking change and requires:
   1. A dedicated task in `specs/phases/phase-<NN>/tasks.md` for the change.
@@ -219,8 +231,10 @@ arises. Agents and tooling must honor this section order when evaluating rules.
 #### Validation & Upgrade Cleanup
 
 CI and maintainers verify that `rules/` contains `sdd-rules.md` (with no stray numbered
-`[0-9]{2}-*.md` files). `install.sh --clean` and `install.ps1 -Clean` remove the four retired
-numbered rule files from pre-v1.27.0 user installs to prevent duplicate rule loading.
+`[0-9]{2}-*.md` files) and that every rule bullet conforms to the `- (<PREFIX>-<NN>) ` prefix
+format with zero trailing suffix IDs. `install.sh --clean` and `install.ps1 -Clean` remove the
+four retired numbered rule files from pre-v1.27.0 user installs to prevent duplicate rule
+loading.
 
 ### 2.4 Architecture Documentation Maintenance
 
@@ -525,11 +539,53 @@ constraints, and behavior constraint conventions for agent persona Markdown file
 it ensures that any subagent persona added to support enhanced skills is well-defined,
 purposeful, and consistent with the official IBM Bob custom-agent schema.
 
-**Scope:** All `.md` files in `agent_personas/` (excluding `AGENTS.md`). This directory contains
-**15 active custom-agent persona Markdown files** (following the retirement of
-`quick-commit-agent.md` in Phase 33, `DEC-P33-05`) and is the canonical location for
-custom-agent personas (with YAML frontmatter) maintained as independently invocable assets per
-§1.3 / `DEC-P31-01`.
+**Scope & Updated 15-Persona Roster:** All `.md` files in `agent_personas/` (excluding
+`AGENTS.md`). This directory contains **15 active custom-agent persona Markdown files**
+(net total unchanged in Phase 34: 4 retired, 4 added; `DEC-P34-01`–`DEC-P34-04`) and is the
+canonical location for custom-agent personas (with YAML frontmatter) maintained as independently
+invocable assets per §1.3 / `DEC-P31-01`:
+
+```
+gh-workflows-runner.md          git-workflows-runner.md        qa-runner-go.md
+qa-runner-python.md             qa-runner-rust.md              release-changelog-validator.md
+release-preflight-checker.md    release-qa-reviewer.md         sdd-phase-planner.md
+sdd-snapshot-agent.md           sdd-spec-author.md             sdd-spec-validator.md
+task-implementer.md             task-reviewer.md               task-verifier.md
+```
+
+- **Retired in Phase 34 (4 personas; removed by `install.sh --clean` / `install.ps1 -Clean`):**
+  `sdd-status-analyzer.md` (merged into `sdd-spec-validator.md`, `DEC-P34-02`),
+  `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and
+  `release-preflight-test-suite.md` (consolidated into `release-preflight-checker.md`,
+  `DEC-P34-03`). (`quick-commit-agent.md` was previously retired in Phase 33, `DEC-P33-05`.)
+- **Added in Phase 34 (4 personas):**
+  - `release-preflight-checker.md` — consolidated, language-agnostic release preflight checker
+    (`clean-tree`, `tag-check`, `test-suite` via dynamic discovery per `D-22`; `DEC-P34-03`).
+  - `task-reviewer.md` — strictly read-only 5-dimension PR/diff reviewer (`read`, `execute`,
+    `skill`; `DEC-P34-04`).
+  - `task-verifier.md` — language-agnostic task verification runner (`read`, `execute`, `skill`;
+    `DEC-P34-04`).
+  - `task-implementer.md` — full single-task implementation specialist (`read`, `edit`,
+    `execute`, `mcp`, `skill`, `todo`; excludes `mode`, `subagent`, `subtask`, `workflow` and
+    enforces confirmation-gate safety; `DEC-P34-04`).
+- **Narrowed & unified SDD personas (`DEC-P34-01`, `DEC-P34-02`):**
+  - `sdd-phase-planner.md` is narrowed strictly to `create | update` for `plan.md`, `tasks.md`,
+    and `validation.md`; `sdd-snapshot-agent.md` is the sole owner of phase closeout,
+    freeze-in-place rotation, and `notes.md`.
+  - `sdd-spec-validator.md` unifies read-only spec validation and status reporting via
+    `scope: "status-only"` (preserving per-task workstream output) and Step 1.5 branch-name
+    phase inference (`^(feature/)?phase[-/]?0*([0-9]+)`).
+
+**Mode `allowedSubagents` & Per-Workflow Delegation (`DEC-P34-05`):**
+
+- `modes/sdd-workflower.yaml` **must** declare `allowedSubagents:` at the mode entry level
+  (alongside `groups:`) using flat multi-line YAML block-list syntax (`- <persona-name>` per
+  line; inline arrays `[...]` are forbidden) listing all 15 active personas in `agent_personas/`
+  with 1:1 parity (replacing the retired prose persona inventory in `roleDefinition`).
+- `modes/sdd-workflower.yaml` **must** specify explicit per-workflow subagent assignments inside
+  `customInstructions` (covering all 15 personas across the defined workflows) and enforce
+  mandatory subagent delegation (`C-20`), while keeping all `skills/` strictly subagent-free per
+  §1.3 / `DEC-P31-01` (personas invoke skills via `use_skill(...)`, never the reverse).
 
 **Official IBM Bob Custom-Agent Schema:**
 
@@ -665,3 +721,4 @@ This rule applies to all contributors, agents, and automated tooling.
 | 1.16 | 2026-12-23 (Phase 32 planning) | Added §2.6 (Phase Specification Layout & Line-Count Limits): codified permanent `specs/phases/phase-<NN>/` layout with freeze-in-place rotation, `phase-file-examples/` format alignment, deterministic 3-step phase resolution, and the mandatory `≤ 1,000`-line limit for `specs/phases/phase-<NN>/plan.md` and `specs/phases/phase-<NN>/tasks.md` (Phase 32+) |
 | 1.17 | 2026-12-23 (Phase 32 — v1.26.0) | Synchronized constitution with Phase 32 8-skill SDD lifecycle (`DEC-P32-01`): updated §1.3 subagent-free contract to 22 skills, replaced `sdd-docs` in §2.2 dependency diagram with the 8-skill SDD lifecycle note, and updated §7.5 managed directories list from 20 to 22 active skills (added `sdd-constitution`, `sdd-requirements`, `sdd-plan`, `sdd-tasks`, `sdd-validation`, `sdd-governance`; removed `sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) (T32-14) |
 | 1.18 | 2026-12-24 (Phase 33 — v1.27.0) | Phase 33 amendments (`DEC-P33-01`–`DEC-P33-05`, T33-03): updated §1.3 subagent-free contract to 20 skills; fixed §1.4 legacy `agents/` → `agent_personas/`; updated §2.2 to reflect 20 active skills and unified `git-workflows`; amended §2.5 to single consolidated `rules/sdd-rules.md` (`C-00`–`C-19`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-23`, intra-file precedence `C-00`, rule-ID maintenance policy, retiring numbered files and legacy `specs/tasks.md` mention); updated §2.6 with Step 1.5 branch-name phase inference, concurrent active phase allowance, six conflict-avoidance guardrails / shared-root-file deferral, and two-stage `sdd-rotate-phase` closeout (`--stage phase-branch` / `--stage post-merge`); amended §6.3 for per-task and branch-per-phase PRs (`--base`, `--strategy rebase|squash|merge`, phase completion gate, `specs/phases/phase-<NN>/validation.md`); updated §7.5 managed directories from 22 to 20 active skills (retiring `quick-commit/` and `task-commit/`); updated §7.6 to note 15 active personas (retiring `quick-commit-agent.md`) |
+| 1.19 | 2026-12-24 (Phase 34 — v1.28.0) | Phase 34 amendments (`DEC-P34-01`–`DEC-P34-06`, T34-02): amended §2.5 with consolidated 95-rule ID ranges (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`), canonical prefix bullet format `- (<PREFIX>-<NN>) <Rule-definition>` (replacing trailing suffix IDs), and critical-only inline mode rules deferring remaining rules to `rules/sdd-rules.md`; amended §7.6 with the updated 15-persona roster (4 retired: `sdd-status-analyzer.md`, `release-preflight-{clean-tree,tag-check,test-suite}.md`; 4 added: `release-preflight-checker.md`, `task-reviewer.md`, `task-verifier.md`, `task-implementer.md`), narrowed `sdd-phase-planner` & unified `sdd-spec-validator` (`scope: "status-only"` + Step 1.5), flat multi-line YAML block-list `allowedSubagents:` requirement, and explicit per-workflow subagent assignments in `modes/sdd-workflower.yaml` `customInstructions` (keeping `skills/` subagent-free per `DEC-P31-01`) |
