@@ -54,7 +54,7 @@ task's Validation block pass (Rule C-12).
 
 | Task ID | Title | Workstream | Dependencies | Done |
 |---------|-------|------------|--------------|------|
-| T34-01 | Record `DEC-P34-01`–`DEC-P34-06`, `RSK-P34-01`–`RSK-P34-06`, and `SPEC-182`–`SPEC-187` | A | — | [ ] |
+| T34-01 | Record `DEC-P34-01`–`DEC-P34-06`, `RSK-P34-01`–`RSK-P34-06`, and `SPEC-182`–`SPEC-187` | A | — | [x] |
 | T34-02 | Amend `specs/constitution.md` (§2.5 prefix rule format & ID ranges; §7.6 updated 15-persona roster & `allowedSubagents`) | A | T34-01 | [ ] |
 | T34-03 | Narrow `sdd-phase-planner.md`, merge `sdd-status-analyzer` into `sdd-spec-validator.md` (+ Step 1.5), and remove `sdd-status-analyzer.md` | B | T34-01 | [ ] |
 | T34-04 | Consolidate 3 `release-preflight-*.md` personas into `release-preflight-checker.md` and remove legacy files | B | T34-01 | [ ] |
@@ -85,7 +85,7 @@ operate on disjoint files and can run in parallel once `T34-01` completes.
 
 ### T34-01 — Record `DEC-P34-01`–`DEC-P34-06`, `RSK-P34-01`–`RSK-P34-06`, and `SPEC-182`–`SPEC-187`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Lock all Phase 34 architectural decisions, risks, and capability spec entries in the repo-wide governance registers before modifying personas, rules, mode config, or installers.
 
@@ -116,6 +116,7 @@ grep -cE "^\| SPEC-18[2-7] " specs/spec-index.md
 Expected: `6`, `6`, `6` (zero historical entries deleted).
 
 **Gate:** `V34-01` (`EC-34-A1`)
+**Task record:** Verified 2026-12-24 — `DEC-P34-*` (`6`), `RSK-P34-*` (`6`), `SPEC-182`–`SPEC-187` (`6`) appended with zero historical deletions (`V34-01` PASS).
 
 ---
 
