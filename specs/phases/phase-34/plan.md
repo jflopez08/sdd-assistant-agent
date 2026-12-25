@@ -147,7 +147,7 @@
 
 - [x] **EC-34-A1:** `DEC-P34-01`–`DEC-P34-06`, `RSK-P34-01`–`RSK-P34-06`, and `SPEC-182`–`SPEC-187` recorded in `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index.md`.
 - [x] **EC-34-A2:** `specs/constitution.md` amended to v1.19 (§2.5 prefix rule-ID format & updated ID ranges; §7.6 updated 15-persona roster and `allowedSubagents` mode governance).
-- [ ] **EC-34-B1:** `sdd-phase-planner.md` narrowed to `create | update` (`plan.md`, `tasks.md`, `validation.md`, zero `freeze`/`notes.md`/`sdd-rotate-phase`); `sdd-spec-validator.md` implements `scope: "status-only"` + Step 1.5 branch-name inference; `sdd-status-analyzer.md` removed.
+- [x] **EC-34-B1:** `sdd-phase-planner.md` narrowed to `create | update` (`plan.md`, `tasks.md`, `validation.md`, zero `freeze`/`notes.md`/`sdd-rotate-phase`); `sdd-spec-validator.md` implements `scope: "status-only"` + Step 1.5 branch-name inference; `sdd-status-analyzer.md` removed.
 - [ ] **EC-34-B2:** `release-preflight-checker.md` created (accepting `version`, optional `scope` and `test_command`, language-agnostic discovery); `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and `release-preflight-test-suite.md` removed.
 - [ ] **EC-34-C1:** `task-reviewer.md` (read-only 5-dimension reviewer) and `task-verifier.md` (language-agnostic verification runner) created and pass `scripts/validate_agent.py`.
 - [ ] **EC-34-C2:** `task-implementer.md` created with `groups:` (`read`, `edit`, `execute`, `mcp`, `skill`, `todo`), excluding `mode`/`subagent`/`subtask`/`workflow`, enforcing confirmation-gate safety, and passing `scripts/validate_agent.py`.

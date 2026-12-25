@@ -56,7 +56,7 @@ task's Validation block pass (Rule C-12).
 |---------|-------|------------|--------------|------|
 | T34-01 | Record `DEC-P34-01`–`DEC-P34-06`, `RSK-P34-01`–`RSK-P34-06`, and `SPEC-182`–`SPEC-187` | A | — | [x] |
 | T34-02 | Amend `specs/constitution.md` (§2.5 prefix rule format & ID ranges; §7.6 updated 15-persona roster & `allowedSubagents`) | A | T34-01 | [x] |
-| T34-03 | Narrow `sdd-phase-planner.md`, merge `sdd-status-analyzer` into `sdd-spec-validator.md` (+ Step 1.5), and remove `sdd-status-analyzer.md` | B | T34-01 | [ ] |
+| T34-03 | Narrow `sdd-phase-planner.md`, merge `sdd-status-analyzer` into `sdd-spec-validator.md` (+ Step 1.5), and remove `sdd-status-analyzer.md` | B | T34-01 | [x] |
 | T34-04 | Consolidate 3 `release-preflight-*.md` personas into `release-preflight-checker.md` and remove legacy files | B | T34-01 | [ ] |
 | T34-05 | Create `agent_personas/task-reviewer.md` (read-only 5-dimension PR/diff reviewer) | C | T34-01 | [ ] |
 | T34-06 | Create `agent_personas/task-verifier.md` (language-agnostic task verification runner) | C | T34-01 | [ ] |
@@ -152,7 +152,7 @@ Expected: exit 0.
 
 ### T34-03 — Narrow `sdd-phase-planner.md`, Merge `sdd-status-analyzer` into `sdd-spec-validator.md` (+ Step 1.5), and Remove `sdd-status-analyzer.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Eliminate SDD persona overlap by making `sdd-snapshot-agent` the sole owner of phase closeout and unifying read-only status/validation into `sdd-spec-validator`.
 
@@ -187,6 +187,7 @@ grep -q "Step 1.5" agent_personas/sdd-spec-validator.md
 Expected: all checks pass, exit 0.
 
 **Gate:** `V34-03` (`EC-34-B1`)
+**Task record:** Verified 2026-12-24 — `sdd-phase-planner.md` narrowed to `create | update` (0 `sdd-rotate-phase`/`notes.md` refs); `sdd-spec-validator.md` adds `scope: "status-only"`, Step 1.5, & full status schema; `sdd-status-analyzer.md` deleted; `ci-validate-personas.sh` 15/15 PASS (`V34-03` PASS).
 
 ---
 
