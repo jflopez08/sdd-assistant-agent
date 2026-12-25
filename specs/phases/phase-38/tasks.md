@@ -55,7 +55,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T38-02 | Amend `specs/constitution.md` (v1.22 → v1.23) and update `specs/requirements.md` (portability invariant, 4-state `D-25`, closeout branch, universal line cap) | A | — | T38-01 | [x] |
 | T38-03 | Update `rules/sdd-rules.md` (`95` rules preserved): `C-14`, `S-25`/`D-23`, `D-24` (Option 1), `D-25` Step 4 (4-state) + Portability Correction #2 | B | `#58`*, `#59`*, `#60`*, `#61`*, `#63`*, `#64`* | T38-02 | [x] |
 | T38-04 | Consolidate `modes/sdd-assistant.yaml` DRYly: `SUBAGENT DELEGATION`, `NORMATIVE RULES`, count-free `D-25`, `C-14` summary, `D-25 Step 4` pointer, inline-tagged 23-skill `AVAILABLE SKILLS` + Portability Correction #1 | C | `#55`, `#56`, `#57`*, `#58`, `#64`*, `#65`, `#66`, `#70` | T38-03 | [x] |
-| T38-05 | Reorder Task Execution Stages 3–4 & Example 3 in `modes/sdd-assistant.yaml` (`git-workflows-runner` + `commit_message` before Gate 1; Gate 1 → Gate 5 → conditional Gate 2 on `--no-pr`; re-open on failure) | C | `#62`, `#67`*, `#69` | T38-04 | [ ] |
+| T38-05 | Reorder Task Execution Stages 3–4 & Example 3 in `modes/sdd-assistant.yaml` (`git-workflows-runner` + `commit_message` before Gate 1; Gate 1 → Gate 5 → conditional Gate 2 on `--no-pr`; re-open on failure) | C | `#62`, `#67`*, `#69` | T38-04 | [x] |
 | T38-06 | Add compact Shared Stage 0 + 1-line landing pointers (`#60`), `chore/phase-<NN>-closeout` post-merge (`#59`*), and repo-agnostic Two-Phase Release Pipeline (`#61`*) in `modes/sdd-assistant.yaml` | C | `#59`*, `#60`, `#61`* | T38-05 | [ ] |
 | T38-07 | Update `agent_personas/` (`git-workflows-runner`, `task-implementer`, `release-preflight-checker`, `sdd-snapshot-agent`, `sdd-phase-planner`, `sdd-spec-validator`) + Portability Correction #3 | D | `#59`*, `#61`, `#67`, `#68` | T38-03 | [x] |
 | T38-08 | Update `skills/` (`git-workflows`, `sdd-rotate-phase`, `sdd-*`, `task-implement`, `task-verify`, `release-prepare`, `subagent-creator`) + Portability Correction #4 | D | `#57`, `#59`, `#63`, `#64` | T38-03 | [x] |
@@ -257,7 +257,7 @@ Expected: exit `0` on all checks.
 
 ### T38-05 — Reorder Task Execution Gates & `--no-pr` Conditioning in `modes/sdd-assistant.yaml`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Run pre-commit checks before Gate 1 using the proposed commit message, define explicit ordered Gate 1 → Gate 5 → conditional Gate 2 steps, and handle post-gate failures cleanly.
 
@@ -288,6 +288,8 @@ grep -q 're-opens that gate' modes/sdd-assistant.yaml
 Expected: exit `0` on all checks.
 
 **Gate:** `V38-05` (`EC-38-C2`)
+
+**Task record:** Completed 2026-12-25 (`modes/sdd-assistant.yaml` +6 net lines: Workflow 3 Required Subagents updated for Stage 3 `git-workflows-runner` & conditional Stage 4 `gh-workflows-runner`, Stage 3 runs `git-workflows-runner` with `commit_message` before Gate 1 halting on lint failure per `C-13`, Stage 4 orders Gate 1 `C-15` → Gate 5 `C-19` → conditional `gh-workflows-runner` + Gate 2 `C-16` omitted when `--no-pr`, Error Recovery notes post-gate failure re-opens that gate, Example 3 aligned; all greps & `ci-validate-personas.sh` PASS 17/17 + 19 `allowedSubagents`, zero regressions on `3-step`/`ad-hoc`/`overrides`/`§2.6`/`§7.5`/`§7.6`).
 
 ---
 

@@ -437,7 +437,7 @@ customModes:
       complete (`[x]`). Clean git working tree on `<base-branch>` or active phase branch.
       **Inputs:** Task ID (e.g. `T34-09`), task definition from `specs/phases/phase-<NN>/tasks.md`.
       **Outputs:** Implemented code/docs, passing verification evidence, committed branch, opened PR, reviewed and merged into `<base-branch>`.
-      **Required Subagents:** `task-implementer` (Stage 1), `task-verifier` + applicable `qa-runner-bash` / `qa-runner-go` / `qa-runner-powershell` / `qa-runner-python` / `qa-runner-rust` (Stage 2), `git-workflows-runner` & `gh-workflows-runner` (Stage 4 pre-commit/PR checks), `task-reviewer` (Stage 5 read-only pre-merge review via `task-review`). Confirmation gates and mutating commit/push/PR/merge actions remain in parent mode.
+      **Required Subagents:** `task-implementer` (Stage 1), `task-verifier` + applicable `qa-runner-bash` / `qa-runner-go` / `qa-runner-powershell` / `qa-runner-python` / `qa-runner-rust` (Stage 2), `git-workflows-runner` (Stage 3 pre-commit check), `gh-workflows-runner` (Stage 4 pre-PR check when opening a PR; omitted when `--no-pr`), `task-reviewer` (Stage 5 read-only pre-merge review via `task-review`). Confirmation gates and mutating commit/push/PR/merge actions remain in parent mode.
 
       - **Stage 0 (Branch Creation — parent mode):**
         - Verify clean tree (`git status --short`) and ensure task/phase branch exists (`S-25`, `D-23`):
@@ -452,16 +452,17 @@ customModes:
         - When dynamic project discovery (`D-22`) detects Bash/shell, Go, PowerShell, Python, or Rust code in scope, spawn the matching QA runner(s) in parallel in the same turn (`T-07`):
           `spawn_subagent(description: "Act as the qa-runner-go agent persona. Run Go QA suite for task <TASK-ID>.", name: "qa-runner-go")`
           (or `qa-runner-bash` / `qa-runner-powershell` / `qa-runner-python` / `qa-runner-rust` as applicable; fail fast on any non-zero exit per `T-09`).
-      - **Stage 3 (Source Task Sync & Confirmation Gate — parent mode):**
+      - **Stage 3 (Task Sync & Pre-Commit Checks):**
         - Only after Stage 2 passes (`C-12`, `C-13`), mark `<TASK-ID>` `[x]` in `specs/phases/phase-<NN>/tasks.md` with its dated `**Task record:**` (`C-05`, `D-14`).
-        - Pause at mandatory `ask_followup_question` confirmation gate (`C-15`) presenting staged files, verification results, and proposed commit message.
-      - **Stage 4 (Pre-Commit/PR Checks — `git-workflows-runner` & `gh-workflows-runner`; Commit & PR — parent mode):**
-        - Delegate pre-commit/branch/worktree/commit-lint checks and (when opening a PR) GitHub/CI readiness checks:
-          `spawn_subagent(description: "Act as the git-workflows-runner agent persona. Run pre-commit, branch/worktree, and Conventional Commit lint checks for task <TASK-ID>.", name: "git-workflows-runner")`
-          `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check open PRs and GitHub Actions readiness before opening PR for task <TASK-ID>.", name: "gh-workflows-runner")`
-        - After explicit user approval at Gates 1, 2, and 5 (`C-15`, `C-16`, `C-19`), execute the mutating commit/push/PR in parent mode via `use_skill`:
-          `use_skill(skill_name: "git-workflows")` — then provide `<TASK-ID>` and `<approved-message>` in conversation.
-          *(Optional PR creation for intermediate phase commits: request `--no-pr` to commit without opening a PR; specify `--base <base-branch>` when opening a PR.)*
+        - Draft the proposed commit message (`S-26`) and spawn `git-workflows-runner` **before** Gate 1 passing the proposed `commit_message`:
+          `spawn_subagent(description: "Act as the git-workflows-runner agent persona. Run pre-commit, branch/worktree, and Conventional Commit lint checks for task <TASK-ID> using commit_message: \"<proposed-commit-message>\".", name: "git-workflows-runner")`
+        - Do not present Gate 1 if lint fails (`C-13`).
+      - **Stage 4 (Ordered Confirmation Gates & Execution — parent mode):**
+        1. **Gate 1 (`C-15` Commit):** present staged files, verification results, and lint-validated commit message via `ask_followup_question` → execute commit via `use_skill(skill_name: "git-workflows")`.
+        2. **Gate 5 (`C-19` Push):** present target remote and branch via `ask_followup_question` → execute push via `use_skill(skill_name: "git-workflows")`.
+        3. **Pre-PR Check & Gate 2 (`C-16` PR — omitted when `--no-pr` is requested):** spawn `gh-workflows-runner` to check open PRs/CI readiness:
+           `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check open PRs and GitHub Actions readiness before opening PR for task <TASK-ID>.", name: "gh-workflows-runner")`
+           Present PR title, target `<base-branch>`, and full body via `ask_followup_question` → open PR via `use_skill(skill_name: "git-workflows")` (`C-14`).
       - **Stage 5 (Pre-Merge Review — `task-reviewer` via `task-review`; Merge — parent mode, optional / user-requested):**
         - Delegate independent read-only 5-dimension PR/diff review via `task-review` before merge:
           `spawn_subagent(description: "Act as the task-reviewer agent persona. Perform read-only 5-dimension pre-merge review via task-review for task <TASK-ID> / PR #<PR> against <base-branch>.", name: "task-reviewer")`
@@ -471,6 +472,7 @@ customModes:
         - If dependency unmet: abort immediately naming the incomplete prerequisite task ID.
         - If `task-verifier` or `qa-runner-*` fails: return to `task-implementer` to fix and re-verify before any confirmation gate (`C-13`).
         - If user rejects at any confirmation gate: stop cleanly, preserve branch and working tree, do not commit/push/merge.
+        - If any check fails after a gate: stop and fix the failure, then that failure re-opens that gate before proceeding.
         - If push or merge hits a conflict: never force-push (`C-02`); halt and report to the user.
       - **Completion Criteria:**
         - `task-verifier` (and applicable `qa-runner-*`) pass with exit code 0.
@@ -612,10 +614,14 @@ customModes:
         `spawn_subagent(description: "Act as the task-implementer agent persona. Implement T34-09 from specs/phases/phase-34/tasks.md.", name: "task-implementer")`
       - Stage 2 (`task-verifier` + applicable `qa-runner-*` in parallel):
         `spawn_subagent(description: "Act as the task-verifier agent persona. Run Validation block and test suite for T34-09.", name: "task-verifier")`
-      - Stage 3 (parent): Mark `T34-09` `[x]` with dated `**Task record:**` (`date +%Y-%m-%d`) and pause at Confirmation Gate 1 (`ask_followup_question`).
-      - Stage 4 (`git-workflows-runner` & `gh-workflows-runner` checks, then confirmed parent `use_skill(skill_name: "git-workflows")`):
-        `spawn_subagent(description: "Act as the git-workflows-runner agent persona. Run pre-commit and Conventional Commit lint checks for T34-09.", name: "git-workflows-runner")`
-        `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check open PRs and CI status before opening PR for T34-09.", name: "gh-workflows-runner")`
+      - Stage 3 (Task Sync & Pre-Commit Checks): Mark `T34-09` `[x]` with dated `**Task record:**` (`date +%Y-%m-%d`), draft the proposed commit message (`S-26`), and spawn `git-workflows-runner` before Gate 1 (do not present Gate 1 if lint fails):
+        `spawn_subagent(description: "Act as the git-workflows-runner agent persona. Run pre-commit, branch/worktree, and Conventional Commit lint checks for T34-09 using commit_message: \"<proposed-commit-message>\".", name: "git-workflows-runner")`
+      - Stage 4 (Ordered Confirmation Gates & Execution — parent mode):
+        1. **Gate 1 (`C-15` Commit):** present staged files, verification results, and lint-validated commit message via `ask_followup_question` → commit via `use_skill(skill_name: "git-workflows")`.
+        2. **Gate 5 (`C-19` Push):** present target remote and branch via `ask_followup_question` → push via `use_skill(skill_name: "git-workflows")`.
+        3. **Pre-PR Check & Gate 2 (`C-16` PR — omitted when `--no-pr` is requested):**
+           `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check open PRs and CI status before opening PR for T34-09.", name: "gh-workflows-runner")`
+           Present PR title, target `<base-branch>`, and full body via `ask_followup_question` → open PR via `use_skill(skill_name: "git-workflows")` (`C-14`).
       - Stage 5 (optional merge — `task-reviewer` via `task-review`, then Confirmation Gate 3 + parent `use_skill(skill_name: "task-merge")` with lightweight pre-merge guardrails):
         `spawn_subagent(description: "Act as the task-reviewer agent persona. Run read-only 5-dimension review via task-review for T34-09 PR.", name: "task-reviewer")`
 
