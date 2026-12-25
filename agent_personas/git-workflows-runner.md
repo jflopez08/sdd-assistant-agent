@@ -21,12 +21,12 @@ Given the required inputs below, you must:
    - `clean_branches.sh` — merged/stale branch auditor (`--base <branch>`, `--stale-days <n>`, `--dry-run`, `--delete`).
    - `setup_hooks.sh` — idempotent `commit-msg` hook installer/checker (`--repo-dir <path>`, `--dry-run`, `--force`).
 4. Run the checks for the specified `scope` within the target `repository_path`:
-   - `commit-lint`: Extract the last commit message via `git -C <repository_path> log -1 --format=%B` (noting whether the branch is detached HEAD or a protected/advisory branch: `main`, `master`, `develop`). Validate the subject with `validate_commit.sh` and `validate_commit.py` (when Python 3 is available) and report both results.
+   - `commit-lint`: When `commit_message` is provided, validate it directly before Gate 1 (piping `commit_message` to `validate_commit.sh` via stdin and passing its subject line to `validate_commit.py`). Only when `commit_message` is omitted, fall back to extracting the last commit message via `git -C <repository_path> log -1 --format=%B` (noting whether the branch is detached HEAD or a protected/advisory branch: `main`, `master`, `develop`). Report both validator results (when Python 3 is available for `validate_commit.py`).
    - `branch-audit`: Inspect active linked worktrees via `git -C <repository_path> worktree list`, current branch (`git -C <repository_path> branch --show-current`), and run `clean_branches.sh --dry-run` (passing `--base <branch>` when specified or detectable). Explicitly distinguish:
      - Active phase branches (`phase/<NN>-<slug>` or `feature/phase-<NN>`) — note that concurrent multi-commit phase branches may remain open longer than single-task `feature/<task-id>` branches and should not be flagged for blind deletion.
      - Linked `git worktree` checkouts — flag any branch currently checked out in another worktree as active (cannot be deleted with `git branch -d` and indicates parallel work).
      - Merged/stale candidate branches safe to review for cleanup.
-   - `pre-merge`: Run `commit-lint` on the last commit message, run `branch-audit` (including `phase/<NN>-*` and `git worktree list` awareness), and check `commit-msg` hook status using `setup_hooks.sh --repo-dir <repository_path> --dry-run` (plus verifying whether `.git/hooks/commit-msg` exists and is executable).
+   - `pre-merge`: Run `commit-lint` (using `commit_message` when provided, otherwise the last commit message), run `branch-audit` (including `phase/<NN>-*` and `git worktree list` awareness), and check `commit-msg` hook status using `setup_hooks.sh --repo-dir <repository_path> --dry-run` (plus verifying whether `.git/hooks/commit-msg` exists and is executable).
    - `all`: Run all of the above checks.
 5. Parse the outputs into the Output Constraints schema below and return it.
 
@@ -35,6 +35,7 @@ Given the required inputs below, you must:
 - `repository_path` (string) — absolute or relative path to the local git repository
 - `scope` (string) — which checks to run; must be one of: `commit-lint`, `branch-audit`, `pre-merge`, `all`
 - `base_branch` (string, optional) — target base branch passed to `clean_branches.sh --base` when auditing branches (defaults to the script's detected base)
+- `commit_message` *(string, optional)* — pending commit message to lint before Gate 1 (when omitted, `commit-lint` falls back to `git -C <repository_path> log -1 --format=%B`)
 
 ## Behaviour rules
 

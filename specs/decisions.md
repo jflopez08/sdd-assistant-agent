@@ -5403,7 +5403,7 @@ Workflow sequencing defects created friction and rule conflicts across non-task 
 - [x] `rules/sdd-rules.md` `S-25` & `D-23` updated with canonical non-task branches (T38-03)
 - [ ] `modes/sdd-assistant.yaml` Workflow 3 Stages 3–4 & Example 3 reordered with `commit_message`, `--no-pr`, and gate re-open rule (T38-05)
 - [ ] `modes/sdd-assistant.yaml` Shared Stage 0, `chore/phase-<NN>-closeout`, and Two-Phase Release Pipeline added (T38-06)
-- [ ] `agent_personas/` (`git-workflows-runner`, `release-preflight-checker`, `sdd-snapshot-agent`) updated (T38-07)
+- [x] `agent_personas/` (`git-workflows-runner`, `release-preflight-checker`, `sdd-snapshot-agent`) updated (T38-07)
 - [ ] `skills/sdd-rotate-phase/SKILL.md` updated for `chore/phase-<NN>-closeout` (T38-08)
 - [ ] Issues `#59`, `#60`, `#61`, `#62`, `#67`, `#69` verified closed citing resolving commit SHAs (T38-11)
 
@@ -5488,7 +5488,7 @@ Adopt a binding **post-install portability invariant** across all 4 installed as
 - [x] `specs/constitution.md` §2.5 & §7.6 (v1.23) and `specs/requirements.md` codify the portability invariant (T38-02)
 - [x] Portability Correction #2 applied to `rules/sdd-rules.md` (T38-03)
 - [x] Portability Correction #1 applied to `modes/sdd-assistant.yaml` (T38-04)
-- [ ] Portability Correction #3 applied to `agent_personas/*.md` (T38-07)
+- [x] Portability Correction #3 applied to `agent_personas/*.md` (T38-07)
 - [ ] Portability Correction #4 applied to `skills/*/SKILL.md` (T38-08)
 - [ ] `scripts/ci-lint.sh` Pass 5 implemented and green across all 4 asset classes (T38-09)
 - [ ] Governance docs and all 6 `AGENTS.md` files updated describing Pass 5 (T38-10)
