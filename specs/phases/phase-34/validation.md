@@ -2,7 +2,7 @@
 
 **Phase:** 34 — Agent Persona Consolidation, Task Execution Personas, `allowedSubagents` Mode Configuration & Rule Consolidation
 
-**Status:** 🔵 Active — 6 of 14 gates passed (6 pre-tag passed, 5 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 7 of 14 gates passed (7 pre-tag passed, 4 pre-tag pending, 3 release pending)
 
 ---
 
@@ -52,7 +52,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V34-04 | `release-preflight-checker.md` created (language-agnostic, no hardcoded `go test ./...`); 3 legacy `release-preflight-*.md` files removed | `test -f agent_personas/release-preflight-checker.md && test ! -f agent_personas/release-preflight-clean-tree.md && test ! -f agent_personas/release-preflight-tag-check.md && test ! -f agent_personas/release-preflight-test-suite.md` | ✅ PASS (2026-12-24) | T34-04 | EC-34-B2 |
 | V34-05 | `task-reviewer.md` and `task-verifier.md` created, aligned with `task-merge` / `task-verify`, and pass `ci-validate-personas.sh` | `test -f agent_personas/task-reviewer.md && test -f agent_personas/task-verifier.md && ./scripts/ci-validate-personas.sh` | ✅ PASS (2026-12-24) | T34-05, T34-06 | EC-34-C1 |
 | V34-06 | `task-implementer.md` created with `groups:` (`read`, `edit`, `execute`, `mcp`, `skill`, `todo`), excluding `mode`/`subagent`/`subtask`/`workflow`, and passes `ci-validate-personas.sh` | Group check loop + `./scripts/ci-validate-personas.sh` | ✅ PASS (2026-12-24) | T34-07 | EC-34-C2 |
-| V34-07 | `rules/sdd-rules.md` consolidates non-critical mode rules (`C-20`, `D-24`–`D-26` = 95 rules), formats 100% of bullets as `- (Letter-##) <Rule-definition>` (0 trailing suffixes), and updates `rules/AGENTS.md` | `test "$(grep -cE '^- \([CSTD]-[0-9]{2}\) ' rules/sdd-rules.md)" -eq 95 && ! grep -qE ' \([CSTD]-[0-9]{2}\)$' rules/sdd-rules.md && grep -q "95 rules" rules/AGENTS.md` | ⬜ PENDING | T34-08 | EC-34-D1 |
+| V34-07 | `rules/sdd-rules.md` consolidates non-critical mode rules (`C-20`, `D-24`–`D-26` = 95 rules), formats 100% of bullets as `- (Letter-##) <Rule-definition>` (0 trailing suffixes), and updates `rules/AGENTS.md` | `test "$(grep -cE '^- \([CSTD]-[0-9]{2}\) ' rules/sdd-rules.md)" -eq 95 && ! grep -qE ' \([CSTD]-[0-9]{2}\)$' rules/sdd-rules.md && grep -q "95 rules" rules/AGENTS.md` | ✅ PASS (2026-12-24) | T34-08 | EC-34-D1 |
 | V34-08 | `modes/sdd-workflower.yaml` retains only critical inline rules, removes prose persona list, declares `allowedSubagents:` (15 personas), adopts `mode-template.yaml` mandatory delegation, assigns all 15 personas across `customInstructions` workflows, and parses cleanly; `install.sh`/`install.ps1` `--clean` removes 4 retired personas | PyYAML `allowedSubagents` + `customInstructions` coverage assertion (`15/15` exact match); `grep -q "SUBAGENT DELEGATION — MANDATORY" modes/sdd-workflower.yaml`; `bash -n install.sh`; `grep -q "sdd-status-analyzer.md" install.sh install.ps1` | ⬜ PENDING | T34-09 | EC-34-D2 |
 | V34-09 | `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` synced with zero dangling active refs | Grep checks for new personas, `allowedSubagents`, and updated rule ranges across docs; zero dangling retired refs | ⬜ PENDING | T34-10 | EC-34-D3 |
 | V34-10 | Full CI suite passes (`20` skills, `15` personas); `install.sh --dry-run` (`20/15/1`) & seeded `--clean --dry-run` flags all 4 newly retired personas | `./scripts/ci-test.sh all && ./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh`; installer dry-run checks | ⬜ PENDING | T34-11 | EC-34-E1 |
@@ -90,7 +90,7 @@ _Pending `T34-14` sign-off._
 | A — Governance & Constitution | V34-01, V34-02 | pre-tag | 2 | 0 |
 | B — SDD & Release Persona Consolidation | V34-03, V34-04 | pre-tag | 2 | 0 |
 | C — New Task Execution & Review Personas | V34-05, V34-06 | pre-tag | 2 | 0 |
-| D — Rules Consolidation, Mode `allowedSubagents`, Installers & Docs | V34-07, V34-08, V34-09 | pre-tag | 0 | 3 |
+| D — Rules Consolidation, Mode `allowedSubagents`, Installers & Docs | V34-07, V34-08, V34-09 | pre-tag | 1 | 2 |
 | E — Validation & Audit | V34-10, V34-11 | pre-tag | 0 | 2 |
 | F — Release `v1.28.0` | V34-12, V34-13, V34-14 | release | 0 | 3 |
-| **Total** | **14** | — | **6** | **8** |
+| **Total** | **14** | — | **7** | **7** |

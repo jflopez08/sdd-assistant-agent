@@ -61,7 +61,7 @@ task's Validation block pass (Rule C-12).
 | T34-05 | Create `agent_personas/task-reviewer.md` (read-only 5-dimension PR/diff reviewer) | C | T34-01 | [x] |
 | T34-06 | Create `agent_personas/task-verifier.md` (language-agnostic task verification runner) | C | T34-01 | [x] |
 | T34-07 | Create `agent_personas/task-implementer.md` (full single-task implementation persona with scoped `groups:`) | C | T34-01 | [x] |
-| T34-08 | Consolidate non-critical mode rules into `rules/sdd-rules.md` (`C-20`, `D-24`–`D-26`), reformat all rules to `- (Letter-##) <Rule-definition>`, and update `rules/AGENTS.md` | D | T34-01 | [ ] |
+| T34-08 | Consolidate non-critical mode rules into `rules/sdd-rules.md` (`C-20`, `D-24`–`D-26`), reformat all rules to `- (Letter-##) <Rule-definition>`, and update `rules/AGENTS.md` | D | T34-01 | [x] |
 | T34-09 | Update `modes/sdd-workflower.yaml` (critical rules only, `allowedSubagents:`, mandatory delegation & per-workflow subagents) and `install.sh` / `install.ps1` (`--clean`) | D | T34-03, T34-04, T34-05, T34-06, T34-07, T34-08 | [ ] |
 | T34-10 | Synchronize `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` | D | T34-02, T34-09 | [ ] |
 | T34-11 | Run full CI suite, rules format & mode `allowedSubagents` checks, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit | E | T34-10 | [ ] |
@@ -344,7 +344,7 @@ Expected: exit 0.
 
 ### T34-08 — Consolidate Non-Critical Mode Rules into `rules/sdd-rules.md` & Reformat to `- (Letter-##) <Rule-definition>`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Consolidate every non-critical rule from `modes/sdd-workflower.yaml` into `rules/sdd-rules.md` (zero renumbering), reformat all rule bullets from trailing suffix to leading prefix `- (Letter-##) <Rule-definition>`, and update `rules/AGENTS.md`.
 
@@ -376,6 +376,7 @@ grep -q "95 rules" rules/AGENTS.md && grep -q "prefix format" rules/AGENTS.md
 Expected: exit 0 (`95` prefix-formatted rules, `0` trailing suffix IDs).
 
 **Gate:** `V34-07` (`EC-34-D1`)
+**Task record:** Verified 2026-12-24 — `rules/sdd-rules.md` consolidated to 95 prefix-formatted rules (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`; 0 trailing suffix IDs); `rules/AGENTS.md` updated (`95 rules`, `prefix format`; `V34-07` PASS).
 
 ---
 
