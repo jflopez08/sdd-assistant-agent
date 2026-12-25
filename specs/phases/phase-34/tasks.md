@@ -55,7 +55,7 @@ task's Validation block pass (Rule C-12).
 | Task ID | Title | Workstream | Dependencies | Done |
 |---------|-------|------------|--------------|------|
 | T34-01 | Record `DEC-P34-01`–`DEC-P34-06`, `RSK-P34-01`–`RSK-P34-06`, and `SPEC-182`–`SPEC-187` | A | — | [x] |
-| T34-02 | Amend `specs/constitution.md` (§2.5 prefix rule format & ID ranges; §7.6 updated 15-persona roster & `allowedSubagents`) | A | T34-01 | [ ] |
+| T34-02 | Amend `specs/constitution.md` (§2.5 prefix rule format & ID ranges; §7.6 updated 15-persona roster & `allowedSubagents`) | A | T34-01 | [x] |
 | T34-03 | Narrow `sdd-phase-planner.md`, merge `sdd-status-analyzer` into `sdd-spec-validator.md` (+ Step 1.5), and remove `sdd-status-analyzer.md` | B | T34-01 | [ ] |
 | T34-04 | Consolidate 3 `release-preflight-*.md` personas into `release-preflight-checker.md` and remove legacy files | B | T34-01 | [ ] |
 | T34-05 | Create `agent_personas/task-reviewer.md` (read-only 5-dimension PR/diff reviewer) | C | T34-01 | [ ] |
@@ -122,7 +122,7 @@ Expected: `6`, `6`, `6` (zero historical entries deleted).
 
 ### T34-02 — Amend `specs/constitution.md` (§2.5 Prefix Rule Format & §7.6 Updated 15-Persona Roster)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Update `specs/constitution.md` (v1.18 → v1.19) to reflect the consolidated `rules/sdd-rules.md` prefix format and ID ranges (§2.5) and the updated 15-persona inventory + `allowedSubagents` mode governance (§7.6).
 
@@ -144,6 +144,7 @@ grep -q "1.19" specs/constitution.md && grep -q "allowedSubagents" specs/constit
 Expected: exit 0.
 
 **Gate:** `V34-02` (`EC-34-A2`)
+**Task record:** Verified 2026-12-24 — `specs/constitution.md` amended v1.18 → v1.19 (§2.5 prefix rule format & `C-00`–`C-20`/`D-01`–`D-26`; §7.6 updated 15-persona roster & `allowedSubagents`; `V34-02` PASS).
 
 ---
 

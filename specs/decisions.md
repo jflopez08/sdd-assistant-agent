@@ -4503,7 +4503,7 @@ Upgrade `modes/sdd-workflower.yaml` to official IBM Bob `allowedSubagents:` conf
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T34-01)
-- [ ] `specs/constitution.md` §7.6 amended to v1.19 documenting updated 15-persona roster and `allowedSubagents:` governance (T34-02)
+- [x] `specs/constitution.md` §7.6 amended to v1.19 documenting updated 15-persona roster and `allowedSubagents:` governance (T34-02)
 - [ ] `modes/sdd-workflower.yaml` declares `allowedSubagents:` (15/15 parity), adopts mandatory delegation, wires all 15 personas in `customInstructions`, and `install.sh` / `install.ps1` `--clean` handles 4 retired personas (T34-09)
 - [ ] Scoped `AGENTS.md` files, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` synchronized (T34-10)
 - [ ] `VERSION` bumped to `1.28.0`, 20 skills synced, and `CHANGELOG.md` / `RELEASE_NOTES.md` validated with `--clean` upgrade guidance (T34-13)
@@ -4546,7 +4546,7 @@ Establish `rules/sdd-rules.md` as the single comprehensive rules store with cano
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T34-01)
-- [ ] `specs/constitution.md` §2.5 amended to v1.19 documenting prefix format, `C-00`–`C-20` / `D-01`–`D-26` ranges, and critical-only inline mode rules (T34-02)
+- [x] `specs/constitution.md` §2.5 amended to v1.19 documenting prefix format, `C-00`–`C-20` / `D-01`–`D-26` ranges, and critical-only inline mode rules (T34-02)
 - [ ] `rules/sdd-rules.md` contains all 95 rules (`C-20`, `D-24`–`D-26` appended, 100% `- (Letter-##) ` prefix format, 0 trailing suffixes) and `rules/AGENTS.md` updated (T34-08)
 - [ ] `modes/sdd-workflower.yaml` trimmed to critical inline rules pointing to `~/.bob/rules-sdd-workflower/sdd-rules.md` (T34-09)
 - [ ] `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, and `specs/spec-index.md` synchronized with updated rule counts and ranges (T34-10)

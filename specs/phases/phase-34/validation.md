@@ -2,7 +2,7 @@
 
 **Phase:** 34 — Agent Persona Consolidation, Task Execution Personas, `allowedSubagents` Mode Configuration & Rule Consolidation
 
-**Status:** 🔵 Active — 1 of 14 gates passed (1 pre-tag passed, 10 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 2 of 14 gates passed (2 pre-tag passed, 9 pre-tag pending, 3 release pending)
 
 ---
 
@@ -47,7 +47,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
 | V34-01 | `DEC-P34-01`–`DEC-P34-06`, `RSK-P34-01`–`RSK-P34-06`, and `SPEC-182`–`SPEC-187` recorded with zero historical deletions | `grep -c "^## DEC-P34-" specs/decisions.md` (`6`); `grep -c "^\| RSK-P34-" specs/risk-register.md` (`6`); `grep -cE "^\| SPEC-18[2-7] " specs/spec-index.md` (`6`) | ✅ PASS (2026-12-24) | T34-01 | EC-34-A1 |
-| V34-02 | `specs/constitution.md` amended to v1.19 (§2.5 prefix rule format & ID ranges; §7.6 updated 15-persona roster & `allowedSubagents`) | `grep -q "1.19" specs/constitution.md && grep -q "allowedSubagents" specs/constitution.md && grep -q "C-20" specs/constitution.md && grep -q "D-26" specs/constitution.md` | ⬜ PENDING | T34-02 | EC-34-A2 |
+| V34-02 | `specs/constitution.md` amended to v1.19 (§2.5 prefix rule format & ID ranges; §7.6 updated 15-persona roster & `allowedSubagents`) | `grep -q "1.19" specs/constitution.md && grep -q "allowedSubagents" specs/constitution.md && grep -q "C-20" specs/constitution.md && grep -q "D-26" specs/constitution.md` | ✅ PASS (2026-12-24) | T34-02 | EC-34-A2 |
 | V34-03 | `sdd-phase-planner.md` narrowed (`create \| update`, zero `freeze`/`notes.md`/`sdd-rotate-phase`); `sdd-spec-validator.md` adds `scope: "status-only"` & Step 1.5; `sdd-status-analyzer.md` removed | `test ! -f agent_personas/sdd-status-analyzer.md && ! grep -qi "sdd-rotate-phase\|notes\.md" agent_personas/sdd-phase-planner.md && grep -q "status-only" agent_personas/sdd-spec-validator.md && grep -q "Step 1.5" agent_personas/sdd-spec-validator.md` | ⬜ PENDING | T34-03 | EC-34-B1 |
 | V34-04 | `release-preflight-checker.md` created (language-agnostic, no hardcoded `go test ./...`); 3 legacy `release-preflight-*.md` files removed | `test -f agent_personas/release-preflight-checker.md && test ! -f agent_personas/release-preflight-clean-tree.md && test ! -f agent_personas/release-preflight-tag-check.md && test ! -f agent_personas/release-preflight-test-suite.md` | ⬜ PENDING | T34-04 | EC-34-B2 |
 | V34-05 | `task-reviewer.md` and `task-verifier.md` created, aligned with `task-merge` / `task-verify`, and pass `ci-validate-personas.sh` | `test -f agent_personas/task-reviewer.md && test -f agent_personas/task-verifier.md && ./scripts/ci-validate-personas.sh` | ⬜ PENDING | T34-05, T34-06 | EC-34-C1 |
@@ -87,10 +87,10 @@ _Pending `T34-14` sign-off._
 
 | Workstream | Gates | Stage | ✅ PASS | ⬜ PENDING |
 |------------|-------|-------|---------|-----------|
-| A — Governance & Constitution | V34-01, V34-02 | pre-tag | 1 | 1 |
+| A — Governance & Constitution | V34-01, V34-02 | pre-tag | 2 | 0 |
 | B — SDD & Release Persona Consolidation | V34-03, V34-04 | pre-tag | 0 | 2 |
 | C — New Task Execution & Review Personas | V34-05, V34-06 | pre-tag | 0 | 2 |
 | D — Rules Consolidation, Mode `allowedSubagents`, Installers & Docs | V34-07, V34-08, V34-09 | pre-tag | 0 | 3 |
 | E — Validation & Audit | V34-10, V34-11 | pre-tag | 0 | 2 |
 | F — Release `v1.28.0` | V34-12, V34-13, V34-14 | release | 0 | 3 |
-| **Total** | **14** | — | **1** | **13** |
+| **Total** | **14** | — | **2** | **12** |
