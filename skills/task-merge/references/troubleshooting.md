@@ -15,6 +15,7 @@ cause, and resolution.
 - [6. GitHub Enterprise records PR as closed vs. merged](#6-github-enterprise-records-pr-as-closed-vs-merged)
 - [7. Phase-branch PR blocked by incomplete tasks or pending validation gates](#7-phase-branch-pr-blocked-by-incomplete-tasks-or-pending-validation-gates)
 - [8. Repeated per-commit conflicts when rebasing a divergent phase branch](#8-repeated-per-commit-conflicts-when-rebasing-a-divergent-phase-branch)
+- [9. Unreviewed, `NEEDS CHANGES`, or `BLOCKED` PR halted by pre-merge guardrails](#9-unreviewed-needs-changes-or-blocked-pr-halted-by-pre-merge-guardrails)
 
 ---
 
@@ -179,11 +180,10 @@ issue.
 ## 7. Phase-branch PR blocked by incomplete tasks or pending validation gates
 
 **Symptom**
-For a `phase/<NN>-<slug>` or `feature/phase-<NN>` PR, Phase 3 reports:
+For a `phase/<NN>-<slug>` or `feature/phase-<NN>` PR, Phase 2 / Phase 3 Pre-Merge Guardrails report:
 ```
-### ❌ Phase Completion Gate (phase-<NN>)
+- Phase gate (phase-<NN>): ❌ BLOCKED
 Unchecked tasks or pending pre-tag gates found.
-Overall: BLOCKED
 ```
 
 **Root cause**
@@ -219,3 +219,27 @@ files that also changed on `<base-branch>`, conflicts resurface repeatedly and h
 3. Sync once against the base branch: `git merge origin/<base-branch>`, resolve conflicts once,
    commit, and push normally with `git push origin <branch>`.
 4. Complete the PR merge with `gh pr merge <pr-number> --merge --delete-branch` (or `--squash`).
+
+---
+
+## 9. Unreviewed, `NEEDS CHANGES`, or `BLOCKED` PR halted by pre-merge guardrails
+
+**Symptom**
+Phase 2 Review Status Guardrail halts before Phase 3 Confirmation Gate because:
+- No `task-review` verdict or approving GitHub PR review exists (unreviewed),
+- The review verdict is `NEEDS CHANGES`, or
+- The review verdict is `BLOCKED` (or `CHANGES_REQUESTED`).
+
+**Root cause**
+`task-merge` is merge-only and does not run the 5-dimension diff review inline. Guardrails prevent
+merging unreviewed or blocked PRs silently.
+
+**Resolution**
+1. **Unreviewed:** Run **`task-review`** on the branch/PR first (recommended). If you intentionally
+   want to proceed without running `task-review`, choose the explicit override option via
+   `ask_followup_question`.
+2. **`NEEDS CHANGES`:** Fix the reported warnings and re-run `task-review`, or explicitly accept
+   the warnings via `ask_followup_question` before advancing to Phase 3.
+3. **`BLOCKED`:** Resolve every blocking finding listed by `task-review`, commit and push updates,
+   and re-run `task-review` until the verdict is `APPROVED`. Do not attempt to bypass a `BLOCKED`
+   verdict.

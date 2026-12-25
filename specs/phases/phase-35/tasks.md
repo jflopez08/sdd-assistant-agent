@@ -60,7 +60,7 @@ task's Validation block pass (Rule C-12).
 | T35-05 | Create `skills/qa-bash/` (`shellcheck`, `shfmt`, `bash -n`, `bats`) following `qa-*` pattern | C | T35-01 | [x] |
 | T35-06 | Create `skills/qa-powershell/` (`PSScriptAnalyzer`, AST parser, `Pester` v5, `pwsh`/PS 5.1+) following `qa-*` pattern | C | T35-01 | [x] |
 | T35-09 | Update `scripts/release.sh` (`GH_HOST=github.com`, `--dry-run`) and `install.sh`/`install.ps1` (`github.com` + `jflopez08/sdd-workflower-agent`) | D | T35-01 | [x] |
-| T35-04 | Refactor `skills/task-merge/` to merge-only execution with lightweight pre-merge guardrails | B | T35-03 | [ ] |
+| T35-04 | Refactor `skills/task-merge/` to merge-only execution with lightweight pre-merge guardrails | B | T35-03 | [x] |
 | T35-07 | Create `agent_personas/qa-runner-bash.md` leveraging `qa-bash` | C | T35-05 | [ ] |
 | T35-08 | Create `agent_personas/qa-runner-powershell.md` leveraging `qa-powershell` | C | T35-06 | [ ] |
 | T35-10 | Update `modes/sdd-workflower.yaml` (23 skills, 17 `allowedSubagents:`, Bash/PS QA & Stage 5 `task-review`/`task-merge`) | D | T35-04, T35-07, T35-08 | [ ] |
@@ -195,7 +195,7 @@ Expected: exit 0 on all checks; `skills/task-review/SKILL.md` `<= 500` lines.
 
 ### T35-04 — Refactor `skills/task-merge/` to Merge-Only Execution with Lightweight Pre-Merge Guardrails
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Focus `skills/task-merge/` exclusively on syncing and merging PRs (`rebase` / `squash` / `merge`) while preserving lightweight pre-merge safety guardrails without duplicating the 5-dimension diff review.
 
@@ -228,6 +228,7 @@ grep -q "task-review" skills/task-merge/SKILL.md
 Expected: exit 0 on all checks.
 
 **Gate:** `V35-04` (`EC-35-B2`)
+**Task record:** Verified 2026-12-24 — `skills/task-merge/` (`330L`, `PASS: task-merge`), duplicated review files removed, `task-review` cross-referenced (`V35-04` PASS).
 
 ---
 

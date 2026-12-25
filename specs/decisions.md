@@ -4588,7 +4588,7 @@ Split `skills/task-merge/` into two cohesive, subagent-free skills (`DEC-P31-01`
 
 - [x] Decision recorded in specs/decisions.md (T35-01)
 - [x] `skills/task-review/` created and `agent_personas/task-reviewer.md` updated to `use_skill("task-review")` (T35-03)
-- [ ] `skills/task-merge/` refactored to merge-only with lightweight pre-merge guardrails; duplicated `review-checklist.md` and `review-report.md` removed (T35-04)
+- [x] `skills/task-merge/` refactored to merge-only with lightweight pre-merge guardrails; duplicated `review-checklist.md` and `review-report.md` removed (T35-04)
 - [ ] `modes/sdd-workflower.yaml` updated for 23 skills and Stage 5 `task-review` → gate `C-17` → `task-merge` flow (T35-10)
 - [ ] Scoped `AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, and `README.md` synchronized (T35-12)
 
