@@ -323,7 +323,7 @@ parity, `use_skill()` ↔ `skill` group consistency, and `modes/sdd-assistant.ya
 
 ## Workflow Diagrams
 
-> **Legend:** Blue = Parent mode / inline execution · Purple = Delegated subagent · Amber hexagon (`⏸`) = Human confirmation gate
+> **Legend:** Blue = Parent mode / inline execution · Purple = Delegated subagent · Amber (`⏸`) = Human gate / mode branch · Red = Stop / fail-fast · Dashed arrows = Optional or retry/abort paths
 
 ### Task Execution Pipeline
 
@@ -353,24 +353,33 @@ flowchart TD
         S2B["qa-runner-*<br/>Applicable language QA checks"]:::subagent
     end
 
-    S2 -- "dated JSON evidence" --> S3
+    S2 -- "pass · dated JSON evidence" --> S3
+    S2 -. "fail · fix" .-> S1
 
-    S3{{"Stage 3 · ⏸ Gate 1 Confirmation (Parent)<br/>Mark [x] in tasks.md · Review diff + commit msg"}}:::gate --> S4
+    S3{{"Stage 3 · ⏸ Gate 1 Confirmation (Parent)<br/>Mark [x] in tasks.md · Review diff + commit msg"}}:::gate
+    S3 -- "approved" --> S4A
+    S3 -. "revise" .-> S1
 
-    S4["Stage 4 · Commit + PR<br/>git/gh-workflows-runner → parent git-workflows"]:::parent -. "optional" .-> S5A
+    S4A["Stage 4a · Pre-commit/PR Checks (Subagents)<br/>git-workflows-runner + gh-workflows-runner"]:::subagent --> S4B
+    S4B["Stage 4b · Commit + PR (Parent)<br/>git-workflows (Workflow 1): add → commit → push"]:::parent -. "optional" .-> S5A
 
     S5A["Stage 5a · Review (Subagent)<br/>task-reviewer → task-review (read-only)"]:::subagent --> S5B
-    S5B{{"⏸ Gate 3 Confirmation (C-17)"}}:::gate --> S5C
+    S5B{{"⏸ Gate 3 Confirmation (C-17)"}}:::gate
+    S5B -- "approved" --> S5C
+    S5B -. "changes requested" .-> S5Stop(["Stop / Revise PR"]):::stop
     S5C["Stage 5b · Merge (Parent)<br/>task-merge → base-branch"]:::parent
+
+    style S2 fill:none,stroke:#7c3aed,stroke-width:1.5px,stroke-dasharray:5 5
 
     classDef trigger fill:#f1f5f9,stroke:#475569,color:#0f172a
     classDef parent fill:#e8f1fb,stroke:#2563eb,color:#0f172a
     classDef subagent fill:#f3e8ff,stroke:#7c3aed,color:#1e1b4b
     classDef gate fill:#fef3c7,stroke:#d97706,color:#451a03
+    classDef stop fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
 ```
 
 - **Branching (Stage 0):** `git checkout -b feature/<task-id> <base>`, `git checkout -b phase/<NN>-<slug> <base>`, or `git worktree add ../repo-phase-<NN> origin/<base>`.
-- **Commit / PR (Stage 4):** `git-workflows` (Workflow 1): `add` → `commit` → `push` (`--no-pr` or `gh pr create --base <branch>`).
+- **Commit / PR (Stage 4b):** `git-workflows` (Workflow 1): `add` → `commit` → `push` (`--no-pr` or `gh pr create --base <branch>`).
 - **Merge (Stage 5b):** `task-merge --strategy rebase|squash|merge` targeting `<base-branch>`.
 
 ### Release Pipeline (orchestrated by `sdd-assistant` mode)
@@ -395,17 +404,23 @@ flowchart TD
     end
 
     S1 -- "all checks pass" --> S2
+    S1 -. "any check fails" .-> Fail(["Fix blockers before release"]):::stop
 
-    S2{{"Stage 2 · ⏸ Gate 4 Review Pause (Parent)<br/>Approve preflight summary, version + notes"}}:::gate --> S3
+    S2{{"Stage 2 · ⏸ Gate 4 Review Pause (Parent)<br/>Approve preflight summary, version + notes"}}:::gate
+    S2 -- "approved" --> S3
+    S2 -. "rejected" .-> Abort(["Abort release"]):::stop
 
     S3["Stage 3 · Publish (Parent)<br/>release-publish: tag, push, GitHub release + CHANGELOG"]:::parent --> S4
 
     S4["Post-publish QA (Subagent)<br/>release-qa-reviewer: verify tag, release, CHANGELOG + installers"]:::subagent
 
+    style S1 fill:none,stroke:#7c3aed,stroke-width:1.5px,stroke-dasharray:5 5
+
     classDef trigger fill:#f1f5f9,stroke:#475569,color:#0f172a
     classDef parent fill:#e8f1fb,stroke:#2563eb,color:#0f172a
     classDef subagent fill:#f3e8ff,stroke:#7c3aed,color:#1e1b4b
     classDef gate fill:#fef3c7,stroke:#d97706,color:#451a03
+    classDef stop fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
 ```
 
 ### SDD Phase Rotation Pipeline (`sdd-rotate-phase`)
@@ -427,17 +442,25 @@ config:
 flowchart TD
     Start(["User: /sdd-rotate-phase"]):::trigger --> R1
 
-    R1["Resolve and Audit<br/>--phase → branch regex → sdd-status (≤ 1,000 lines)"]:::subagent -- "gates pass" --> R2
+    R1["Resolve and Audit (Subagent)<br/>--phase → branch regex → sdd-status (≤ 1,000 lines)"]:::subagent
+    R1 -- "gates pass" --> R2
+    R1 -. "audit fails" .-> RFail(["Fix spec / gate issues"]):::stop
 
-    R2["Stage 1 · Freeze in Place<br/>Flip Status: 🔵 Active → 🔒 Frozen<br/>Write 7-section phase-NN/notes.md"]:::subagent -- "phase-branch: merge PR first" --> R3
+    R2["Stage 1 · Freeze in Place (Subagent)<br/>Flip Status: 🔵 Active → 🔒 Frozen<br/>Write 7-section phase-NN/notes.md"]:::subagent --> Mode{"--stage"}:::gate
 
-    R3["Stage 2 · Post-Merge Living Docs<br/>Update specs/plan.md, README.md + CHANGELOG.md<br/>Optionally scaffold next phase"]:::parent --> R4
+    Mode -- "full" --> R3
+    Mode -- "phase-branch" --> PR["Commit frozen phase dir (Parent)<br/>Open + merge phase PR first"]:::parent
+    PR -- "post-merge on base-branch" --> R3
+
+    R3["Stage 2 · Post-Merge Living Docs (Parent)<br/>Update specs/plan.md, README.md + CHANGELOG.md<br/>Optionally scaffold next phase"]:::parent --> R4
 
     R4["Commit Rotation (Parent)<br/>Conventional commit → push / open PR"]:::parent
 
     classDef trigger fill:#f1f5f9,stroke:#475569,color:#0f172a
     classDef parent fill:#e8f1fb,stroke:#2563eb,color:#0f172a
     classDef subagent fill:#f3e8ff,stroke:#7c3aed,color:#1e1b4b
+    classDef gate fill:#fef3c7,stroke:#d97706,color:#451a03
+    classDef stop fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
 ```
 
 ### QA Check Pipeline (Language Skills: `qa-bash`, `qa-go`, `qa-powershell`, `qa-python`, `qa-rust`)
@@ -460,12 +483,15 @@ flowchart TD
         Q2["Lint checks<br/>golangci-lint"]:::parent
     end
 
-    QA -- "collect results" --> Synth
+    QA -- "collect results" --> Synth["Synthesize Report (Parent)<br/>Merge test + lint results inline"]:::parent
+    Synth -- "all pass" --> Pass(["Unified QA Report (Pass)"]):::parent
+    Synth -. "non-zero exit" .-> Fail(["Fail-Fast QA Report"]):::stop
 
-    Synth["Synthesize Report<br/>Merge results · Fail-fast on non-zero exit"]:::parent
+    style QA fill:none,stroke:#2563eb,stroke-width:1.5px,stroke-dasharray:5 5
 
     classDef trigger fill:#f1f5f9,stroke:#475569,color:#0f172a
     classDef parent fill:#e8f1fb,stroke:#2563eb,color:#0f172a
+    classDef stop fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
 ```
 
 ---
