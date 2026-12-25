@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.31.0] - 2026-12-25
+
+### Added
+- **Surgical installer uninstall (`SPEC-208`, `SPEC-209`, `DEC-P37-05`)** — added `-u` / `--uninstall` in `install.sh` (`T37-08`, `469c56c`) and `[Alias("u")] [switch] $Uninstall` in `install.ps1` (`T37-09`, `1ed5fd6`) to cleanly and idempotently remove only `sdd-assistant-agent`-owned assets (23 bundled skills, 17 bundled personas, `rules-sdd-assistant/sdd-rules.md` plus empty dir cleanup, and only the `slug: sdd-assistant` entry in `custom_modes.yaml` with timestamped backup and YAML validation). Supports global and `--workspace`/`-w` (`-Workspace`) scopes, `--dry-run` (`-DryRun`), `--clean` (`-Clean`), env-var overrides, and offline/piped execution via embedded canonical asset lists.
+- **Automated uninstall integration tests (`SPEC-209`)** — added `scripts/tests/test_install_uninstall.sh` (`54` assertions covering global, workspace, `--dry-run`, preservation of unrelated user assets, idempotency, and offline/piped runs), wired into `scripts/ci-test.sh` (`T37-10`, `7b59341`).
+- **Phase 37 governance baseline (`DEC-P37-01`–`DEC-P37-06`, `RSK-P37-01`–`RSK-P37-05`, `SPEC-203`–`SPEC-209`)** — recorded Phase 37 ADRs, risks, and spec-index entries covering built-in `explore`/`general` subagents, canonical release notes path, conditional `Skills-Repository Rules` section, 3-step `<base-branch>` resolution, `D-25` Step 4 missing-`specs/` fallback, surgical uninstall, and `MINOR` release `v1.31.0` (`T37-01`, `c7a3e3d`).
+
+### Changed
+- **Built-in `explore` & `general` subagents and Check 4 allow-list (`#38`, `#39`, `SPEC-203`, `DEC-P37-01`)** — added IBM Bob built-in agents `explore` and `general` to `modes/sdd-assistant.yaml` `allowedSubagents:` (`19` total = `17` custom personas + `2` built-ins), allow-listed both built-ins in `scripts/ci-validate-personas.sh` Check 4 while keeping strict parity for custom personas, rewrote named workflow `spawn_subagent` calls and `C-20`/`T-07` to pass `name: "<persona>"`, and stated explicit delegation precedence overriding the generic "do it yourself" default (`T37-03`, `e3b8bdf`).
+- **Conditional 5th `Skills-Repository Rules` section (`#45`, `#46`, `#48`, `#50`, `SPEC-206`, `SPEC-207`, `DEC-P37-03`, `DEC-P37-04`)** — reorganized `rules/sdd-rules.md` into 4 general SDD sections plus a conditional 5th `## Skills-Repository Rules` section (active only when `SKILL.md` files exist per `D-22`), preserving all `95` unchanged rule IDs in canonical `- (Letter-##)` prefix format and removing/generalizing undefined local references (`§3.1`, `Gate V-03`, `Workstream A/B`). Updated `D-09` installed paths (`#42`), amended `D-15` to require `none (<reason>)` when no commit SHA or PR URL exists (`#48`), defined canonical 3-step `<base-branch>` resolution in `D-22` (`#46`), and added Step 4 missing-`specs/` fallback to `D-25` with 4 standalone/read-only exceptions (`#50`) (`T37-07`, `0bc910c`).
+- **Mode clarity, workflow-scope precedence & release alignment (`#41`, `#42`, `#43`, `#44`, `#46`, `#47`, `#49`, `#50`, `SPEC-205`, `SPEC-206`, `DEC-P37-02`)** — centralized canonical workspace-first `.bob/rules-sdd-assistant/sdd-rules.md` lookup with global fallback and stop-and-install error (`#41`), replaced bare `rules/sdd-rules.md` / `agent_personas/` runtime references with installed `.bob/` paths (`#42`), standardized on `release-notes/RELEASE_NOTES.md` (`#43`), aligned `release-prepare` invocations with `SKILL.md` (`#44`), generalized Release Pipeline prerequisites to `<base-branch> (default: main)` (`#46`), named the 8 spec-authoring skills and grouped `AVAILABLE SKILLS` without hard-coded `(23)` (`#47`), added workflow-scope precedence with up-front stage announcement and optional/user-gated stage labels (`#49`), and added the missing-`specs/` precondition and standalone exceptions (`#50`) (`T37-05`, `5d0133e`).
+- **Skill & persona path / base-branch updates (`#42`, `#46`, `SPEC-205`, `SPEC-206`)** — updated `skills/task-review/` and `agent_personas/task-reviewer.md` to reference installed `.bob/` rule paths (`#42`), and added optional `base_branch` input to `agent_personas/release-preflight-checker.md` (`#46`) (`T37-06`, `c0e1684`).
+- **Governance, docs & `AGENTS.md` sync (`SPEC-203`–`SPEC-209`)** — amended `specs/constitution.md` to v1.22 and updated `specs/requirements.md` (`T37-02`, `f62d087`); synchronized all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-203`–`SPEC-209` → `Implemented`) (`T37-11`, `45e660e`).
+- **`VERSION` & `skills/*/SKILL.md`** — bumped `VERSION` to `1.31.0` and synchronized `metadata.version: "1.31.0"` across all 23 `skills/*/SKILL.md` files via `scripts/sync-skill-versions.sh` (`T37-13`).
+
+### Fixed
+- **Resolved GitHub issues `#38`–`#50` (`13/13` closed with resolving commit SHAs)** — including `use_skill` tool-contract fix (`#40`, `SPEC-204`) replacing invalid `skill:`/`input:` object calls in `modes/sdd-assistant.yaml` with `skill_name: "<skill>"` and conversational prose parameters (`T37-04`, `43c4177`).
+- **Post-clean empty directory removal in installers** — fixed empty `rules-sdd-assistant/` / legacy directory removal after `--clean` / `-Clean` paired with uninstall in `install.sh` and `install.ps1` (`T37-10`, `7b59341`).
+
+---
+
 ## [v1.30.0] - 2026-12-24
 
 ### Added

@@ -2,7 +2,7 @@
 
 **Phase:** 37 — `sdd-assistant` Issue Remediation (`#38`–`#50`), Built-In Subagent Support & Surgical Installer Uninstall
 
-**Status:** 🔵 Active — 11 of 15 gates passed (1 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 12 of 15 gates passed (0 pre-tag pending, 3 release pending)
 
 ---
 
@@ -56,7 +56,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V37-09 | Automated uninstall integration test suite passes (global, workspace, `--dry-run`, preservation of unrelated user assets, idempotency, offline piped run) | `test -x scripts/tests/test_install_uninstall.sh && bash scripts/tests/test_install_uninstall.sh && ./scripts/ci-test.sh all` | ✅ PASS (2026-12-25) | T37-10 | EC-37-D2 |
 | V37-10 | All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-203`–`SPEC-209` `Implemented`) synchronized | `grep -q -- '--uninstall' AGENTS.md README.md docs/INSTALL.md && grep -q 'explore' AGENTS.md agent_personas/AGENTS.md docs/ARCHITECTURE.md && test "$(grep -cE '^\| SPEC-20[3-9] .*Implemented' specs/spec-index.md)" -eq 7` | ✅ PASS (2026-12-25) | T37-11 | EC-37-E1 |
 | V37-11 | Full CI suite passes (`ci-test.sh all`, `ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`) and all 13 GitHub issues (`#38`–`#50`) are closed citing resolving commit SHAs | `./scripts/ci-test.sh all && ./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh`; `gh issue list --state open` shows `0` open issues in `#38`–`#50` | ✅ PASS (2026-12-25) | T37-12 | EC-37-E2 |
-| V37-12 | Phase 37 `plan.md` & `tasks.md` `<= 1000` lines; frozen `phase-01`..`phase-36` & `phase-file-examples/` unmodified; zero open `🔴` risks | `wc -l specs/phases/phase-37/plan.md specs/phases/phase-37/tasks.md` (both `<= 1000`); `git diff --name-status 35a7597 -- specs/phases/phase-01 specs/phases/phase-36 phase-file-examples` (empty); `grep -c "^\| RSK-.*🔴 Open" specs/risk-register.md` (`0`) | ⬜ PENDING | T37-12, T37-13 | EC-37-E3 |
+| V37-12 | Phase 37 `plan.md` & `tasks.md` `<= 1000` lines; frozen `phase-01`..`phase-36` & `phase-file-examples/` unmodified; zero open `🔴` risks | `wc -l specs/phases/phase-37/plan.md specs/phases/phase-37/tasks.md` (both `<= 1000`); `git diff --name-status 35a7597 -- specs/phases/phase-01 specs/phases/phase-36 phase-file-examples` (empty); `grep -c "^\| RSK-.*🔴 Open" specs/risk-register.md` (`0`) | ✅ PASS (2026-12-25) | T37-12, T37-13 | EC-37-E3 |
 
 ### Release Gates (V37-13 to V37-15)
 
@@ -73,7 +73,20 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 <!-- Populated by T37-13 (pre-tag gates V37-01..V37-12) and T37-14 (release gates V37-13..V37-15).
      Label every entry as either "re-run" or "cited". -->
 
-*(Pending — populated during `T37-13` and `T37-14`.)*
+### V37-01 to V37-12 — Pre-tag Gates (✅ PASS — 2026-12-25)
+
+- **V37-01 (cited — `T37-01`, `c7a3e3d`):** Recorded `DEC-P37-01`–`DEC-P37-06` (`6`), `RSK-P37-01`–`RSK-P37-05` (`5`), and `SPEC-203`–`SPEC-209` (`7`) with zero historical deletions; updated `specs/plan.md`; verified `in-progress` label and `#38` acceptance criteria on GitHub.
+- **V37-02 (cited — `T37-02`, `f62d087`):** Amended `specs/constitution.md` to v1.22 and updated `specs/requirements.md` covering `--uninstall`/`-u`, built-in `explore`/`general` in `allowedSubagents`, conditional `Skills-Repository Rules` section, and `D-25` Step 4.
+- **V37-03 (cited & re-run — `T37-03`, `e3b8bdf`):** Added built-in `explore` and `general` to `modes/sdd-assistant.yaml` `allowedSubagents:` (`19` total = `17` custom personas + `2` built-ins); rewrote named-persona `spawn_subagent` calls and `C-20`/`T-07`; added delegation precedence; allow-listed built-ins in `scripts/ci-validate-personas.sh` Check 4 (re-run green in `T37-13`); closed `#38` and `#39`.
+- **V37-04 (cited — `T37-04`, `43c4177`):** Replaced all `use_skill` `skill:`/`input:` object calls in `modes/sdd-assistant.yaml` with `skill_name: "<skill>"` and conversational prose parameters; closed `#40`.
+- **V37-05 (cited & re-run — `T37-05`, `5d0133e`):** Resolved `#41`, `#43`, `#44`, `#47`, `#49` and mode parts of `#42`, `#46`, `#50` in `modes/sdd-assistant.yaml` (canonical `.bob/` rules lookup + missing-rules error, `release-notes/RELEASE_NOTES.md`, aligned `release-prepare`, `<base-branch>`, grouped `AVAILABLE SKILLS`, workflow-scope precedence + optional labels, missing-`specs/` precondition); `ci-validate-personas.sh` re-run green in `T37-13`.
+- **V37-06 (cited & re-run — `T37-06`, `c0e1684`):** Updated `skills/task-review/` and `agent_personas/task-reviewer.md` for installed `.bob/` paths (`#42`) and added optional `base_branch` to `agent_personas/release-preflight-checker.md` (`#46`); skill and persona validation re-run green via `ci-validate.sh` / `ci-validate-personas.sh` in `T37-13`.
+- **V37-07 (cited & re-run — `T37-07`, `0bc910c`):** Reorganized skills-repo-only rules into conditional 5th `## Skills-Repository Rules` section preserving all `95` rule IDs in `- (Letter-##)` prefix format with zero undefined local refs (`#45`), updated `D-09` (`#42`), amended `D-15` (`none (<reason>)`, `#48`), defined 3-step `<base-branch>` resolution in `D-22` (`#46`), and added Step 4 missing-`specs/` fallback in `D-25` (`#50`); closed `#45`, `#48`, and multi-task `#42`/`#46`/`#50` citing all resolving SHAs; `ci-lint.sh` re-run green in `T37-13`.
+- **V37-08 (cited & re-run — `T37-08` `469c56c`, `T37-09` `1ed5fd6`, `T37-10` `7b59341`):** Implemented surgical, idempotent `-u`/`--uninstall` (`install.sh`) and `-Uninstall`/`-u` (`install.ps1`) supporting global/workspace scopes, `--dry-run`, `--clean`, env overrides, and offline/piped execution (incl. post-clean empty dir fix in `7b59341`); syntax checks re-run green via `ci-test.sh all` in `T37-13`.
+- **V37-09 (cited & re-run — `T37-10`, `7b59341`):** Added `scripts/tests/test_install_uninstall.sh` (`54/54` assertions passing covering global, workspace, `--dry-run`, preservation of unrelated user assets, idempotency, and offline piped runs), wired into `scripts/ci-test.sh`; re-run green via `ci-test.sh all` in `T37-13`.
+- **V37-10 (cited — `T37-11`, `45e660e`):** Synchronized all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-203`–`SPEC-209` → `Implemented`).
+- **V37-11 (cited & re-run — `T37-12`, `7d6336d`):** All `13/13` GitHub issues (`#38`–`#50`) closed citing resolving commit SHAs (`0` open, `0` `in-progress`); full CI suite (`ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) re-run green in `T37-13`.
+- **V37-12 (cited & re-run — `T37-12` `7d6336d`, `T37-13`):** Re-run confirmed `specs/phases/phase-37/plan.md` (`200L`) and `tasks.md` (`614L`; `612L` at `7d6336d`) are both `<= 1000` lines; `git diff --name-status 35a7597 -- specs/phases/phase-01 specs/phases/phase-36 phase-file-examples` returned empty; `grep -c "^| RSK-.*🔴 Open" specs/risk-register.md` returned `0` after `T37-13` risk transitions.
 
 ---
 
@@ -85,6 +98,6 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | B — Tool-Contract & Delegation Fixes (`#38`–`#40`) | V37-03, V37-04 | pre-tag | 2 | 0 |
 | C — Paths, Release, Scoping & Missing `specs/` (`#41`–`#50`) | V37-05, V37-06, V37-07 | pre-tag | 3 | 0 |
 | D — Surgical Installer Uninstall & Tests | V37-08, V37-09 | pre-tag | 2 | 0 |
-| E — Governance Sync & Full Validation | V37-10, V37-11, V37-12 | pre-tag | 2 | 1 |
+| E — Governance Sync & Full Validation | V37-10, V37-11, V37-12 | pre-tag | 3 | 0 |
 | F — Release `v1.31.0` & Freeze-in-Place Closeout | V37-13, V37-14, V37-15 | release | 0 | 3 |
-| **Total** | **15** | — | **11** | **4** |
+| **Total** | **15** | — | **12** | **3** |
