@@ -1,12 +1,15 @@
-# sdd-workflower — Rules Directory
+# sdd-assistant — Rules Directory
 
 This file describes the `rules/` directory to agents that read, load, or modify rule files.
 Read this before touching any file here.
 
 ## Directory Purpose
 
-`rules/` contains the single canonical rule file loaded by the Bob `sdd-workflower` mode into its
-system context. It encodes non-negotiable constraints for agents working in any SDD-governed
+`rules/` contains the single canonical rule file loaded by the Bob `sdd-assistant` mode
+(`modes/sdd-assistant.yaml`) into its system context (installed to
+`<workspace>/.bob/rules-sdd-assistant/sdd-rules.md` for workspace installs or
+`~/.bob/rules-sdd-assistant/sdd-rules.md` globally; resolved workspace-first with global
+fallback). It encodes non-negotiable constraints for agents working in any SDD-governed
 project.
 
 ## Current Layout (2 files)
@@ -19,11 +22,14 @@ project.
 > **Consolidation History:** The four former numbered rule files (`01-critical.md`,
 > `02-code-style.md`, `03-testing.md`, `04-documentation.md`) were consolidated into
 > `rules/sdd-rules.md` in Phase 33 (`DEC-P33-04`, `v1.27.0`). In Phase 34 (`DEC-P34-06`,
-> `v1.28.0`), non-critical orchestrator rules previously embedded in `modes/sdd-workflower.yaml`
+> `v1.28.0`), non-critical orchestrator rules previously embedded in the mode YAML
 > were consolidated into `rules/sdd-rules.md` (`C-20`, `D-24`–`D-26`, 95 rules total) and every
 > rule bullet was standardized to leading prefix format (`- (<PREFIX>-<NN>) <Rule-definition>`).
-> Users upgrading from earlier versions should run `install.sh --clean` (or `install.ps1 -Clean`)
-> to remove retired rule files from `~/.bob/` and avoid duplicate rule loading.
+> In Phase 36 (`DEC-P36-04`, `v1.30.0`), the rule install target moved to the mode-scoped
+> `rules-sdd-assistant/` directory (avoiding workspace-wide `.bob/rules/` leakage). Users
+> upgrading from earlier versions should run `install.sh --clean` (or `install.ps1 -Clean`)
+> to remove retired rule files and the legacy pre-v1.30.0 rules directory and avoid duplicate
+> rule loading.
 
 ## Ordered Sections & Intra-File Precedence (`C-00`)
 

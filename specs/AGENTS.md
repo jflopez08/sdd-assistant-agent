@@ -1,11 +1,11 @@
-# sdd-workflower — Specs Directory
+# sdd-assistant — Specs Directory
 
 This file describes the `specs/` directory to agents working with SDD specification
 documents. Read this before creating, modifying, or interpreting any file here.
 
 ## Directory Purpose
 
-`specs/` contains the **normative SDD documents** governing the sdd-workflower project.
+`specs/` contains the **normative SDD documents** governing the sdd-assistant project.
 No skill bodies live here — only specification, planning, and governance files.
 
 ## Document Types

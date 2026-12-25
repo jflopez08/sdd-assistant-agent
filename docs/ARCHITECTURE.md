@@ -1,19 +1,21 @@
-# Architecture Overview — SDD Workflow Skills
+# Architecture Overview — SDD Assistant
 
 This document describes the full repository structure, skill inventory, agent persona inventory,
-workflow diagrams, and governance references for the **SDD Workflow Skills** project
-(`sdd-workflower-agent`).
+workflow diagrams, and governance references for **SDD Assistant**
+(`sdd-assistant-agent`, `jflopez08/sdd-assistant-agent`).
 
 ---
 
 ## Overview
 
-**SDD Workflow Skills** is a curated collection of Bob skills that implement the complete
-spec-driven development (SDD) lifecycle — from project initialization and phase management,
-through structured task execution, quality assurance, and automated release publishing.
+**SDD Assistant** is a curated bundle of a custom Bob mode, self-contained skills, and agent
+personas that implement the complete spec-driven development (SDD) lifecycle — from project
+initialization and phase management, through structured task execution, quality assurance, and
+automated release publishing.
 
 The repository ships **23 skills**, **17 agent personas**, and **1 consolidated rule file**
-(`rules/sdd-rules.md`). Skills provide self-contained, subagent-free natural-language workflows
+(`rules/sdd-rules.md`), licensed under Apache License 2.0 (root [`LICENSE`](../LICENSE);
+`skills/skill-creator/LICENSE.txt` retained for Apache 2.0 §4(a) standalone packaging). Skills provide self-contained, subagent-free natural-language workflows
 that Bob follows directly when triggered. Custom agents in `agent_personas/` remain independently
 invocable (via `@agent:<name>` or modes) and can invoke skills via `use_skill` for focused,
 isolated workloads (e.g., running QA checks or freezing phase artifacts).
@@ -35,12 +37,14 @@ isolated workloads (e.g., running QA checks or freezing phase artifacts).
   `release-publish`). Skills compose by calling each other sequentially; they do not share state.
 - **Independently invocable custom agents & `allowedSubagents:` orchestration**: Skills remain
   strictly subagent-free (`DEC-P31-01`) and execute inline. Custom agents in `agent_personas/`
-  are independently invocable via `@agent:<name>` and are declared in `modes/sdd-workflower.yaml`
+  are independently invocable via `@agent:<name>` and are declared in `modes/sdd-assistant.yaml`
   under IBM Bob's native `allowedSubagents:` flat multi-line YAML block-list (17/17 parity,
   enforced by `scripts/ci-validate-personas.sh` Check 4).
-  `modes/sdd-workflower.yaml` retains only critical orchestrator rules inline (deferring all 95
-  normative rules to `rules/sdd-rules.md`) and enforces mandatory per-workflow subagent
-  delegation (`C-20`), while personas apply least-privilege `groups:` scoping (read-only,
+  `modes/sdd-assistant.yaml` retains only critical orchestrator rules inline (deferring all 95
+  normative rules to `.bob/rules-sdd-assistant/sdd-rules.md` workspace-first with global
+  fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`), resolves agents workspace-first from
+  `.bob/agents/` with global fallback `~/.bob/agents/`, and enforces mandatory per-workflow
+  subagent delegation (`C-20`), while personas apply least-privilege `groups:` scoping (read-only,
   write-only, or scoped single-task execution without recursive orchestration or unconfirmed
   git/release mutations) and return structured JSON.
 - **Conventional commits — per-task PR or branch-per-phase**: Support both per-task branches
@@ -67,16 +71,17 @@ isolated workloads (e.g., running QA checks or freezing phase artifacts).
 ## Directory Layout
 
 ```text
-sdd-workflower-agent/
-├── README.md                        # Human overview and quick-reference skill table
-├── CONTRIBUTING.md                  # Version policy and release checklist
-├── VERSION                          # Single source of truth for the current version (e.g. "1.25.0")
+sdd-assistant-agent/
+├── README.md                        # Human overview, quick-reference skill table, and license
+├── CONTRIBUTING.md                  # Version policy, licensing, and release checklist
+├── LICENSE                          # Canonical Apache License 2.0 full text
+├── VERSION                          # Single source of truth for the current version (e.g. "1.29.0")
 ├── CHANGELOG.md                     # Keep a Changelog format; updated on every release
 │
 ├── modes/                           # Custom Bob mode definitions
-│   └── sdd-workflower.yaml          # SDD Workflower orchestrator mode (critical rules, allowedSubagents, mandatory delegation)
+│   └── sdd-assistant.yaml           # SDD Assistant orchestrator mode (critical rules, allowedSubagents, workspace-first resolution)
 │
-├── rules/                           # Consolidated rule file (installed to ~/.bob/rules-sdd-workflower/)
+├── rules/                           # Consolidated rule file (installed to rules-sdd-assistant/)
 │   └── sdd-rules.md                 # 95 prefix-formatted rules: Critical (C-00…C-20), Code Style (S-01…S-33), Testing (T-01…T-15), Docs/Process (D-01…D-26)
 │
 ├── skills/                          # All 23 Bob skill directories
@@ -95,14 +100,14 @@ sdd-workflower-agent/
 │   ├── release-prepare/
 │   ├── release-publish/
 │   ├── git-workflows/
-│   ├── github-cli/
+│   ├── gh-cli-workflows/            # references/ (incl. releases.md), templates/, scripts/ (+ tests), evals/, eval-viewer/
 │   ├── qa-bash/
 │   ├── qa-go/
 │   ├── qa-powershell/
 │   ├── qa-python/
 │   ├── qa-rust/
 │   ├── subagent-creator/
-│   └── skill-creator/
+│   └── skill-creator/               # retains LICENSE.txt for Apache 2.0 §4(a) standalone packaging
 ├── templates/                       # Canonical authoring templates
 │   ├── skills/                      # Skill templates (SKILL.core.md, SKILL.specialized.md, SKILL.md, references/)
 │   └── modes/                       # Mode definition templates
@@ -145,12 +150,12 @@ sdd-workflower-agent/
 │           └── notes.md             # 7-section retrospective added at close
 │
 ├── scripts/                         # Release automation and CI helpers
-│   ├── release.sh                   # Release pipeline (supports --dry-run; defaults to GH_HOST=github.com)
+│   ├── release.sh                   # Release pipeline (--dry-run propagates to sync-skill-versions.sh; defaults to GH_HOST=github.com)
 │   ├── ci-lint.sh                   # SKILL.md (Passes 1–2), Phase 32+ <=1,000-line cap (Pass 3), rules/sdd-rules.md prefix format (Pass 4)
 │   ├── ci-release.sh
-│   ├── ci-test.sh                   # validate / personas / syntax (incl. install.sh + conditional pwsh AST on install.ps1) / all
+│   ├── ci-test.sh                   # validate (incl. gh-cli-workflows tests) / personas / syntax (incl. install.sh + pwsh AST on install.ps1) / all
 │   ├── ci-validate.sh
-│   ├── ci-validate-personas.sh      # Validator parity, Bob schema, skill-group & mode allowedSubagents parity (Checks 1–4)
+│   ├── ci-validate-personas.sh      # Validator parity, Bob schema, skill-group & modes/sdd-assistant.yaml allowedSubagents parity (Checks 1–4)
 │   ├── cleanup.sh
 │   ├── sync-skill-versions.sh
 │   ├── test-sync-skill-versions.sh
@@ -171,19 +176,24 @@ sdd-workflower-agent/
         └── skill-lint.yml           # Runs ci-lint.sh (Passes 1–4) + pwsh AST syntax check on install.ps1
 ```
 
-### Installer Destinations
+### Installer Destinations (Global vs. Workspace-Scoped)
 
-When you run `install.sh` (macOS/Linux) or `install.ps1` (Windows), assets are copied to:
+When you run `install.sh` (macOS/Linux) or `install.ps1` (Windows), assets are copied to
+either global user directories or a workspace-scoped `<workspace>/.bob/` layout
+(`--workspace <path>` / `-w <path>` or `-Workspace <path>`):
 
-| Type   | Default path                              |
-|--------|-------------------------------------------|
-| Skills | `~/.bob/skills/`                          |
-| Agents | `~/.bob/agents/`                          |
-| Rules  | `~/.bob/rules-sdd-workflower/`            |
-| Mode   | `~/.bob/settings/custom_modes.yaml`       |
+| Type   | Global default path                 | Workspace-scoped path (`--workspace` / `-Workspace`) |
+|--------|-------------------------------------|------------------------------------------------------|
+| Skills | `~/.bob/skills/`                    | `<workspace>/.bob/skills/` |
+| Agents | `~/.bob/agents/`                    | `<workspace>/.bob/agents/` |
+| Rules  | `~/.bob/rules-sdd-assistant/`       | `<workspace>/.bob/rules-sdd-assistant/` *(mode-scoped; avoids `.bob/rules/` leakage)* |
+| Mode   | `~/.bob/settings/custom_modes.yaml` | `<workspace>/.bob/custom_modes.yaml` *(directly under `.bob/`, no `settings/` subdir)* |
 
-The mode entry is merged into `custom_modes.yaml` (existing entry replaced; backup created
-before modification). See [`docs/INSTALL.md`](INSTALL.md) for flags and override variables.
+The mode entry is merged into `custom_modes.yaml` (existing entry replaced; timestamped
+`.bak.*` backup created before modification). At runtime, `modes/sdd-assistant.yaml` resolves
+rules and agents **workspace-first** with **global fallback** (`~/.bob/...`). See
+[`docs/INSTALL.md`](INSTALL.md) for flags, workspace trust, `.gitignore` hygiene, `--clean`
+migration, and override variables.
 
 ---
 
@@ -217,7 +227,7 @@ and the canonical authoring templates in `templates/skills/` (adapted to the fla
 | `task-review` | Task Review | "review the PR", "review this PR without merging", "task-review" | Strictly read-only 5-dimension diff/PR review and phase-PR completion gate audit against `specs/constitution.md` and `rules/sdd-rules.md`; hands off to `task-merge`. |
 | `task-merge` | Task Merge | "merge the PR", "task-merge", "merge phase/33-consolidation with --strategy squash" | Merge-only PR integration with lightweight pre-merge guardrails (review-status and phase-PR completion checks) targeting `<base-branch>` via `--strategy rebase\|squash\|merge`. |
 
-> **Note:** Tracked task/phase commits and PRs (including `--no-pr` and `--base <branch>`) are handled by `git-workflows` (Workflow 1). For the full end-to-end task pipeline (implement → verify → confirm → commit + PR), use the `sdd-workflower` mode (`modes/sdd-workflower.yaml`). See DEC-043.
+> **Note:** Tracked task/phase commits and PRs (including `--no-pr` and `--base <branch>`) are handled by `git-workflows` (Workflow 1). For the full end-to-end task pipeline (implement → verify → confirm → commit + PR), use the `sdd-assistant` mode (`modes/sdd-assistant.yaml`). See DEC-043.
 
 ### Core SDD Cycle — Release
 
@@ -226,14 +236,14 @@ and the canonical authoring templates in `templates/skills/` (adapted to the fla
 | `release-prepare` | Release Prepare | "prepare a release", "draft release notes", "what should the next version be" | Analyzes git history since the last tag, proposes the next version bump, and drafts `release-notes/RELEASE_NOTES.md`. |
 | `release-publish` | Release Publish | "/release-publish v1.9.0", "cut the release", "tag and publish" | Executes the full release pipeline: git tag, build, package, GitHub release, and changelog update. |
 
-> **Note:** For the full end-to-end release pipeline (prepare → review pause → publish), use the `sdd-workflower` mode (`modes/sdd-workflower.yaml`). See DEC-043.
+> **Note:** For the full end-to-end release pipeline (prepare → review pause → publish), use the `sdd-assistant` mode (`modes/sdd-assistant.yaml`). See DEC-043.
 
 ### Complementary — Version Control
 
 | Skill Directory | Display Name | Primary Trigger Phrases | Purpose |
 |---|---|---|---|
 | `git-workflows` | Git Workflows | "commit and open a PR", "/quick-commit", "create a branch", "set up a git worktree", "rebase" | Unified Git workflow skill covering tracked task/phase commits & PRs (`--no-pr`, `--base`), ad-hoc `/quick-commit` pushes, branching, base sync, `git worktree`, and conflict resolution (absorbs former `task-commit` and `quick-commit`). |
-| `github-cli` | GitHub CLI | "list GitHub issues", "create a PR", "trigger workflow" | GitHub CLI (`gh`) reference for repositories, PRs, issues, Actions, and releases. |
+| `gh-cli-workflows` | GitHub CLI Workflows | "create a PR with gh", "triage GitHub issues", "inspect Actions run", "draft a GitHub release" | Structured 4-workflow GitHub CLI (`gh`) skill for PRs & reviews, issues & backlog triage, Actions/CI inspection, and releases/`gh api` automation — mirroring `git-workflows` with TOC-compliant `references/` (incl. `references/releases.md`), `templates/`, `scripts/` (+ offline unit tests), `evals/`, and `eval-viewer/`. |
 
 ### Complementary — Language QA
 
@@ -258,9 +268,9 @@ and the canonical authoring templates in `templates/skills/` (adapted to the fla
 
 Agent personas are custom-agent Markdown files (`.md`) located in `agent_personas/`.
 They remain independently invocable in Bob via `@agent:<name>` and are declared in
-`modes/sdd-workflower.yaml` under IBM Bob's native `allowedSubagents:` flat multi-line YAML
+`modes/sdd-assistant.yaml` under IBM Bob's native `allowedSubagents:` flat multi-line YAML
 block-list (17/17 exact parity; never delegated from inside `skills/` per `DEC-P31-01`).
-Within `modes/sdd-workflower.yaml`, every defined workflow explicitly assigns its required
+Within `modes/sdd-assistant.yaml`, every defined workflow explicitly assigns its required
 subagent persona(s) under mandatory delegation (`C-20`), while mutating git/PR/merge/release
 actions remain behind parent confirmation gates. Personas follow least-privilege `groups:`
 scoping (e.g., `task-implementer` declares `read`, `edit`, `execute`, `mcp`, `skill`, `todo`
@@ -282,14 +292,14 @@ Each persona conforms to the official IBM Bob custom-agent Markdown schema (repl
   section heading (preserving the structured output contract in Bob's `Settings → Agents` editor).
 
 Schema compliance, `scripts/validate_agent.py` ↔ `skills/subagent-creator/scripts/validate_agent.py`
-parity, `use_skill()` ↔ `skill` group consistency, and `modes/sdd-workflower.yaml`
+parity, `use_skill()` ↔ `skill` group consistency, and `modes/sdd-assistant.yaml`
 `allowedSubagents:` parity & `customInstructions` wiring (Check 4) are enforced by
 `scripts/ci-validate-personas.sh` (unit-tested in `scripts/tests/test_validate_agent.py`) and
 `.github/workflows/agent-persona-lint.yml`.
 
 | Persona File (without extension) | Display Name | Related Skill | Role |
 |---|---|---|---|
-| `gh-workflows-runner` | gh-workflows-runner | `git-workflows`, `github-cli` | Queries a GitHub repository via `gh` CLI and returns a structured report on open PRs, failing workflows, issue backlog health, and release readiness. |
+| `gh-workflows-runner` | gh-workflows-runner | `git-workflows`, `gh-cli-workflows` | Queries a GitHub repository via `gh` CLI and returns a structured report on open PRs, failing workflows, issue backlog health, and release readiness. |
 | `git-workflows-runner` | git-workflows-runner | `git-workflows` | Runs local Git checks (`commit-lint`, `branch-audit` with phase-branch and `git worktree` awareness, `pre-merge`, hooks) and returns a structured JSON report. |
 | `qa-runner-bash` | qa-runner-bash | `qa-bash` | Runs Bash/POSIX shell syntax (`bash -n`), `shellcheck`, `shfmt`, and `bats` checks against a target project and returns a structured QA report. |
 | `qa-runner-go` | qa-runner-go | `qa-go` | Runs Go unit tests, linting, and formatting checks against a target module and returns a structured QA report. |
@@ -315,7 +325,7 @@ parity, `use_skill()` ↔ `skill` group consistency, and `modes/sdd-workflower.y
 
 ### Task Execution Pipeline
 
-The `sdd-workflower` mode orchestrates the full task execution pipeline end-to-end with
+The `sdd-assistant` mode orchestrates the full task execution pipeline end-to-end with
 mandatory per-workflow subagent delegation (`allowedSubagents:` + `C-20`), keeping
 confirmation gates and mutating commit/push/PR/merge actions in the parent thread.
 
@@ -365,10 +375,10 @@ User: "run task T34-09"
   └─────────────────┘
 ```
 
-### Release Pipeline (orchestrated by `sdd-workflower` mode)
+### Release Pipeline (orchestrated by `sdd-assistant` mode)
 
 ```
-User: "do the full release" (via `sdd-workflower` mode)
+User: "do the full release" (via `sdd-assistant` mode)
          │
          ▼
   ┌────────────────────────────────────────────────────────┐
@@ -483,24 +493,25 @@ User: "run all Go checks"
 
 ## Skill Interactions
 
-The following summarizes how `modes/sdd-workflower.yaml` orchestrates workflows using
+The following summarizes how `modes/sdd-assistant.yaml` orchestrates workflows using
 `allowedSubagents:` (mandatory per-workflow delegation per `C-20`, with critical-only inline
-rules pointing to `rules/sdd-rules.md`) and how skills compose inline (skills never delegate
-to subagents per `DEC-P31-01`; personas invoke skills via `use_skill`):
+rules pointing to `.bob/rules-sdd-assistant/sdd-rules.md` workspace-first or global fallback
+`~/.bob/rules-sdd-assistant/sdd-rules.md`) and how skills compose inline (skills never
+delegate to subagents per `DEC-P31-01`; personas invoke skills via `use_skill`):
 
 | Orchestrator / Skill | Calls / Uses | When |
 |---|---|---|
-| `sdd-workflower` mode | `allowedSubagents:` (17 personas via `spawn_subagent`) | Mandatory per-workflow delegation across Code Review (`task-reviewer` via `task-review` + applicable `qa-runner-*` per `D-22`), SDD Setup/Planning, Task Execution, Release Preflight/QA, and Phase Cadence/Rotation |
-| `sdd-workflower` mode | `git-workflows`, `task-merge`, `release-prepare`, `release-publish`, `sdd-status --sync` | Parent-mode execution behind mandatory `ask_followup_question` confirmation gates |
+| `sdd-assistant` mode | `allowedSubagents:` (17 personas via `spawn_subagent`) | Mandatory per-workflow delegation across Code Review (`task-reviewer` via `task-review` + applicable `qa-runner-*` per `D-22`), SDD Setup/Planning, Task Execution, Release Preflight/QA, and Phase Cadence/Rotation |
+| `sdd-assistant` mode | `git-workflows`, `gh-cli-workflows`, `task-merge`, `release-prepare`, `release-publish`, `sdd-status --sync` | Parent-mode execution behind mandatory `ask_followup_question` confirmation gates |
 | `sdd-rotate-phase` | `sdd-status` (skill) | Read-only phase readiness audit before freeze-in-place rotation |
 | Custom agents (`agent_personas/*`) | `skills/*` via `use_skill` | Delegated or independently invoked persona leveraging a focused skill |
 
 ### Promoted CI Parity Gates & Release Dry-Run
 
 - **`scripts/ci-lint.sh` Pass 4:** Enforces that `rules/sdd-rules.md` exists, zero stray `rules/[0-9][0-9]-*.md` files exist, every rule bullet matches `^- \([CSTD]-[0-9]{2}\) ` (≥ 95 rules), and zero trailing rule ID suffixes remain.
-- **`scripts/ci-validate-personas.sh` Check 4:** Enforces exact 1:1 parity between `agent_personas/*.md` stems and `modes/sdd-workflower.yaml` `allowedSubagents:` (no duplicates) and confirms every persona stem appears in `customModes[0].customInstructions`.
-- **`scripts/ci-test.sh` & `.github/workflows/skill-lint.yml`:** `ci-test.sh syntax` checks `scripts/*.sh` and `install.sh` with `bash -n` plus a conditional `pwsh` AST syntax check on `install.ps1` (always executed in `.github/workflows/skill-lint.yml` on `ubuntu-latest`).
-- **`scripts/release.sh --dry-run`:** Supports `--dry-run` (and `DRY_RUN=true`) to skip commit, tag, push, and GitHub release creation steps, defaulting to `GH_HOST=github.com`.
+- **`scripts/ci-validate-personas.sh` Check 4:** Enforces exact 1:1 parity between `agent_personas/*.md` stems and `modes/sdd-assistant.yaml` `allowedSubagents:` (no duplicates) and confirms every persona stem appears in `customModes[0].customInstructions`.
+- **`scripts/ci-test.sh` & `.github/workflows/skill-lint.yml`:** `ci-test.sh validate` runs `ci-validate.sh` plus `skills/gh-cli-workflows/scripts/test_gh_scripts.sh` offline unit tests; `ci-test.sh syntax` checks `scripts/*.sh`, `skills/gh-cli-workflows/scripts/*.sh`, and `install.sh` with `bash -n` plus a conditional `pwsh` AST syntax check on `install.ps1` (always executed in `.github/workflows/skill-lint.yml` on `ubuntu-latest`).
+- **`scripts/release.sh --dry-run`:** Supports `--dry-run` (and `DRY_RUN=true`) to propagate `--dry-run` to `sync-skill-versions.sh` via `run_sync` and skip commit, tag, push, and GitHub release creation steps, defaulting to `GH_HOST=github.com`.
 
 ---
 
@@ -520,13 +531,15 @@ The following normative documents govern the conventions enforced by these skill
 ### Rule Files
 
 Rule definitions live in the single consolidated file [`rules/sdd-rules.md`](../rules/sdd-rules.md)
-(installed to `~/.bob/rules-sdd-workflower/sdd-rules.md` by the installer). Consolidated from the
-former four numbered files in Phase 33 (`DEC-P33-04`) and expanded in Phase 34 (`DEC-P34-06`) by
-consolidating non-critical orchestrator rules out of `modes/sdd-workflower.yaml` (keeping only
-critical orchestrator rules inline in the mode), it holds **95 rules** formatted as leading-prefix
-bullets (`- (<PREFIX>-<NN>) <Rule-definition>`, zero trailing suffix IDs) across four ordered
-sections with intra-file precedence — **Critical Rules** overrides all other sections on conflict
-(`C-00`). See [`specs/constitution.md §2.5`](../specs/constitution.md) for the consolidation policy.
+(installed to `<workspace>/.bob/rules-sdd-assistant/sdd-rules.md` for workspace installs or
+`~/.bob/rules-sdd-assistant/sdd-rules.md` globally; resolved workspace-first with global
+fallback). Consolidated from the former four numbered files in Phase 33 (`DEC-P33-04`) and
+expanded in Phase 34 (`DEC-P34-06`) by consolidating non-critical orchestrator rules out of the
+custom mode YAML (keeping only critical orchestrator rules inline in `modes/sdd-assistant.yaml`),
+it holds **95 rules** formatted as leading-prefix bullets (`- (<PREFIX>-<NN>) <Rule-definition>`,
+zero trailing suffix IDs) across four ordered sections with intra-file precedence —
+**Critical Rules** overrides all other sections on conflict (`C-00`). See
+[`specs/constitution.md §2.5`](../specs/constitution.md) for the consolidation policy.
 
 | Precedence | Section in `rules/sdd-rules.md` | Rule Set | Rule IDs | Count |
 |---|---|---|---|---|

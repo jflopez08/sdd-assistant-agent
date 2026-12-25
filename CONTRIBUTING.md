@@ -1,4 +1,4 @@
-# Contributing to SDD Workflow Skills
+# Contributing to SDD Assistant (`sdd-assistant-agent`)
 
 ## Version Management Policy
 
@@ -51,7 +51,19 @@ When cutting a new release:
     ```
     (or manually prepend `release-notes/RELEASE_NOTES.md` into `CHANGELOG.md`)
 
-The `/release-prepare` and `/release-publish` skills automate steps 1–10. For the full end-to-end release pipeline, use the `sdd-workflower` mode.
+The `/release-prepare` and `/release-publish` skills automate steps 1–10. For the full end-to-end release pipeline, use the `sdd-assistant` mode (`modes/sdd-assistant.yaml`).
+
+---
+
+## License
+
+This repository is licensed under the **Apache License, Version 2.0** — see the root
+[`LICENSE`](LICENSE) file for the full text.
+
+- Do not add duplicate license files inside skill directories.
+- `skills/skill-creator/LICENSE.txt` is intentionally retained for Apache 2.0 §4(a) standalone
+  packaging (duplicate `skills/subagent-creator/LICENSE.txt` was removed in Phase 36).
+- All contributions are submitted under the same Apache License 2.0 terms.
 
 ---
 

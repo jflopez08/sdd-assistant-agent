@@ -1,4 +1,4 @@
-# SDD Workflow Skills — Multi-Phase Roadmap
+# SDD Assistant — Multi-Phase Roadmap
 
 ## Roadmap Overview
 
@@ -205,102 +205,77 @@
 
 ### System Components
 
-**Current layout (pre-Phase 25):**
+**Current layout (Phase 36 — `sdd-assistant-agent`):**
 
-```
-sdd-workflower-agent/
-├── SKILL.md files          # One per skill directory; frontmatter = metadata contract
-├── VERSION                 # Single source of version truth ("1.0.0", no v prefix)
+```text
+sdd-assistant-agent/
+├── LICENSE                 # Canonical Apache License 2.0 full text
+├── VERSION                 # Single source of version truth (no v prefix)
 ├── CHANGELOG.md            # Keep a Changelog format; updated per release
-├── agents/                 # Agent persona YAML files for subagent-enhanced skills
-│                           # (use persona-creator skill before authoring — see §7.6)
-├── scripts/
-│   ├── sync-skill-versions.sh   # [Phase 1] Updates metadata.version in all SKILL.md files
-│   ├── ci-lint.sh               # [Phase 2] Metadata completeness + YAML validity lint gate
-│   └── ci-release.sh            # [Phase 2] Full release pipeline (tag → sync → push → GH release)
-├── install.sh              # [Phase 2] macOS/Linux skill + agent installer
-├── install.ps1             # [Phase 2] Windows skill + agent installer
-├── docs/
-│   └── INSTALL.md          # [Phase 2] Installation guide
-├── .github/
-│   └── workflows/
-│       ├── skill-lint.yml  # [Phase 2] PR gate: metadata lint on every PR
-│       └── release.yml     # [Phase 2] Release gate: version sync + GH release on tag push
-└── specs/                  # SDD specification documents (this folder)
-```
-
-**Target layout (post-Phase 25):**
-
-```
-sdd-workflower-agent/
-├── VERSION                 # Single source of version truth
-├── CHANGELOG.md            # Keep a Changelog format; updated per release
-├── skills/                 # [Phase 25] All skill directories consolidated here
-│   ├── git-workflows/
-│   ├── qa-go/
-│   ├── qa-python/
-│   ├── quick-commit/
+├── README.md               # Overview, skill inventory, workspace install, license
+├── CONTRIBUTING.md         # Version policy, licensing, and release checklist
+├── modes/
+│   └── sdd-assistant.yaml  # SDD Assistant orchestrator mode (allowedSubagents + workspace-first resolution)
+├── rules/
+│   └── sdd-rules.md        # 95 consolidated prefix-formatted rules (installed to rules-sdd-assistant/)
+├── skills/                 # 23 self-contained, subagent-free Bob skills
+│   ├── sdd-constitution/
+│   ├── sdd-requirements/
+│   ├── sdd-plan/
+│   ├── sdd-tasks/
+│   ├── sdd-validation/
+│   ├── sdd-governance/
+│   ├── sdd-status/
+│   ├── sdd-rotate-phase/
+│   ├── task-implement/
+│   ├── task-verify/
+│   ├── task-review/
+│   ├── task-merge/
 │   ├── release-prepare/
 │   ├── release-publish/
-│   ├── sdd-docs/
-│   ├── sdd-plan-next-phase/
-│   ├── sdd-populate-tasks/
-│   ├── sdd-rotate-phase/
-│   ├── sdd-status/
-│   ├── sdd-validate/
+│   ├── git-workflows/
+│   ├── gh-cli-workflows/   # references/ (incl. releases.md), templates/, scripts/ (+ tests), evals/, eval-viewer/
+│   ├── qa-bash/
+│   ├── qa-go/
+│   ├── qa-powershell/
+│   ├── qa-python/
 │   ├── qa-rust/
-│   ├── task-commit/
-│   ├── task-implement/
-│   ├── task-merge/
-│   └── task-verify/
-│   # NOTE: task-run/ and release-run/ removed in Phase 25 Goal 6
-├── agent_personas/         # [Phase 25] Renamed from agents/
-│   │                       # [Phase 27] All persona files renamed from .yaml to .md
-│   ├── gh-workflows-runner.md      # renamed from .yaml in Phase 27
-│   ├── git-workflows-runner.md     # renamed from .yaml in Phase 27
-│   ├── go-qa-runner.md             # renamed from .yaml in Phase 27
-│   ├── python-qa-runner.md         # renamed from .yaml in Phase 27
-│   ├── quick-commit-agent.md       # renamed from .yaml in Phase 27
-│   ├── release-changelog-validator.md  # renamed from .yaml in Phase 27
-│   ├── release-qa-reviewer.md      # renamed from .yaml in Phase 27
-│   ├── rust-qa-runner.md           # renamed from .yaml in Phase 27
-│   ├── sdd-snapshot-agent.md       # renamed from .yaml in Phase 27
-│   └── sdd-status-analyzer.md      # renamed from .yaml in Phase 27
-├── modes/                  # [Phase 25] Bob mode YAML files
-│   └── sdd-workflower.yaml
-├── scripts/
-│   ├── sync-skill-versions.sh
-│   ├── ci-lint.sh
-│   └── ci-release.sh
-├── install.sh              # macOS/Linux skill + agent installer
-├── install.ps1             # Windows skill + agent installer
+│   ├── subagent-creator/
+│   └── skill-creator/      # retains LICENSE.txt for Apache 2.0 §4(a) standalone packaging
+├── agent_personas/         # 17 custom-agent Markdown persona files (1:1 parity with allowedSubagents)
+├── templates/              # Canonical authoring templates (templates/skills/, templates/modes/)
+├── scripts/                # Release automation and CI validation scripts
+├── install.sh              # macOS/Linux installer (global or --workspace / -w, --clean migration)
+├── install.ps1             # Windows installer (global or -Workspace, -Clean migration)
 ├── docs/
-│   ├── INSTALL.md
-│   └── ARCHITECTURE.md     # [Phase 25] Complete workflow documentation
-├── .github/
-│   └── workflows/
-│       ├── skill-lint.yml
-│       └── release.yml
-└── specs/                  # SDD specification documents (this folder)
+│   ├── INSTALL.md          # Global & workspace-scoped installation and migration guide
+│   └── ARCHITECTURE.md     # Complete architecture and workflow documentation
+├── .github/workflows/      # CI/CD pipelines (skill-lint, agent-persona-lint, skill-eval, release)
+└── specs/                  # SDD specification documents (living root specs + permanent phases/)
 ```
 
 ### Component Responsibilities
 
 | Component | Responsibility |
 |-----------|----------------|
+| `LICENSE` | Canonical Apache License 2.0 full text covering the repository (`skills/skill-creator/LICENSE.txt` retained for §4(a) standalone packaging) |
 | `SKILL.md` frontmatter | Declares skill identity, metadata, and trigger patterns |
 | `VERSION` file | Single version source of truth for the repository |
-| `sync-skill-versions.sh` | Reads VERSION, patches `metadata.version` in every SKILL.md |
-| `ci-lint.sh` | Validates metadata completeness + YAML validity; called from CI and locally |
-| `ci-release.sh` | Full release pipeline: preflight → sync → tag → push → GitHub release |
-| `install.sh` | Installs all skills into `~/.bob/skills/` and agents into `~/.bob/agents/` |
-| `install.ps1` | Windows equivalent of `install.sh` |
-| `skills/release-prepare` | Analyzes git log, proposes version bump, writes RELEASE_NOTES.md |
+| `sync-skill-versions.sh` | Reads `VERSION`, patches `metadata.version` in every `SKILL.md` |
+| `ci-lint.sh` | Validates metadata, skill structure, Phase 32+ ≤ 1,000-line cap, and `rules/sdd-rules.md` prefix format (Passes 1–4) |
+| `ci-validate-personas.sh` | Validates validator parity, Bob schema, `skill` group consistency, and `modes/sdd-assistant.yaml` `allowedSubagents:` parity (Checks 1–4) |
+| `ci-test.sh` | Runs `validate` (incl. `gh-cli-workflows` offline tests), `personas`, and `syntax` (incl. `install.sh` + conditional `pwsh` AST check on `install.ps1`) |
+| `release.sh` | End-to-end release pipeline (supports `--dry-run` with `run_sync --dry-run` propagation; defaults to `GH_HOST=github.com`) |
+| `ci-release.sh` | CI-side release validation pipeline |
+| `install.sh` / `install.ps1` | Installs skills, agents, `rules-sdd-assistant/`, and `sdd-assistant` mode globally (`~/.bob/...`) or workspace-scoped (`--workspace`/`-Workspace` → `<ws>/.bob/{skills,agents,rules-sdd-assistant,custom_modes.yaml}`) with `--clean`/`-Clean` migration |
+| `skills/gh-cli-workflows` | 4-workflow GitHub CLI (`gh`) skill with `templates/`, `scripts/` (+ offline tests), `evals/`, `eval-viewer/`, and TOC-compliant `references/` |
+| `skills/release-prepare` | Analyzes git log, proposes version bump, writes `RELEASE_NOTES.md` |
 | `skills/release-publish` | Tags the repo, runs build/release scripts |
-| `modes/sdd-workflower.yaml` | Bob mode that orchestrates the end-to-end SDD task and release pipelines (replaces deprecated `task-run` and `release-run` skills) |
-| `agent_personas/` directory | Holds persona Markdown files (`.md`) for skills that use subagents; governed by DEC-008 (migrated to `.md` in Phase 27) |
+| `modes/sdd-assistant.yaml` | Custom Bob mode (`slug: sdd-assistant`) orchestrating the end-to-end SDD lifecycle with `allowedSubagents:` delegation, critical-only inline rules, and workspace-first rule/agent resolution |
+| `rules/sdd-rules.md` | Single consolidated rule file (95 prefix-formatted rules) loaded workspace-first from `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` |
+| `agent_personas/` directory | Holds 17 custom-agent persona Markdown files (`.md`) governed by `specs/constitution.md` §7.6 |
 
-> **Note:** `skills/task-run` and `skills/release-run` have been deprecated and removed in Phase 25 (DEC-043); their orchestrations are superseded by the `sdd-workflower` mode (`modes/sdd-workflower.yaml`).
+> **Note:** `skills/task-run` and `skills/release-run` were deprecated and removed in Phase 25 (DEC-043); their orchestrations are superseded by the `sdd-assistant` mode (`modes/sdd-assistant.yaml`).
 
 ### Data Flow
 

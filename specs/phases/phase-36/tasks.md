@@ -66,7 +66,7 @@ task's Validation block pass (Rule C-12).
 | T36-08 | Rebrand `scripts/`, `.github/workflows/`, `templates/modes/`, and remaining active `skills/` to `sdd-assistant` + fix `release.sh` `run_sync --dry-run` | C | T36-06, T36-07 | [x] |
 | T36-09 | Implement `--workspace`/`-w` installation, `sdd-assistant-agent` defaults, and `--clean` v1.30.0 migration in `install.sh` | D | T36-07 | [x] |
 | T36-10 | Implement `-Workspace` installation, `sdd-assistant-agent` defaults, and `-Clean` v1.30.0 migration in `install.ps1` | D | T36-07 | [x] |
-| T36-11 | Synchronize living `specs/`, `docs/`, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files | D | T36-02, T36-03, T36-05, T36-08, T36-09, T36-10 | [ ] |
+| T36-11 | Synchronize living `specs/`, `docs/`, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files | D | T36-02, T36-03, T36-05, T36-08, T36-09, T36-10 | [x] |
 | T36-12 | Run full CI suite, end-to-end workspace install & `--clean` test, `release.sh --dry-run`, rename/license/line-count/frozen-history audits | E | T36-11 | [ ] |
 | T36-13 | Record pre-tag gates `V36-01`–`V36-12` in `specs/phases/phase-36/validation.md` and mitigate `RSK-P36-01`–`RSK-P36-06` | E | T36-12 | [ ] |
 | T36-14 | Bump `VERSION` to `1.30.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T36-13 | [ ] |
@@ -492,7 +492,7 @@ Expected: exit 0 on all checks (plus clean `pwsh` AST parse on CI runner).
 
 ### T36-11 — Synchronize Living `specs/`, `docs/`, `README.md`, `CONTRIBUTING.md`, and All 6 `AGENTS.md` Files
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Synchronize every living documentation, contributor guide, spec index, roadmap architecture section, and scoped `AGENTS.md` file with the Phase 36 changes.
 
@@ -525,6 +525,8 @@ grep -q "modes/sdd-assistant.yaml" AGENTS.md scripts/AGENTS.md rules/AGENTS.md d
 Expected: exit 0 on all checks (note: `docs/INSTALL.md` may cite `sdd-workflower` and `github-cli` strictly inside its v1.30.0 `--clean` upgrade/migration section).
 
 **Gate:** `V36-10` (`EC-36-D2`)
+
+**Task record:** 2026-12-24 — Synchronized all 6 `AGENTS.md` files, `docs/{INSTALL,ARCHITECTURE}.md`, `README.md` (kept `Current Version` at `1.29.0`, added `## License`), `CONTRIBUTING.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-195`–`SPEC-202` → `Implemented`, `SPEC-022` → `gh-cli-workflows`, v6.1). Verified all `T36-11` grep checks exit 0 with zero stray `sdd-workflower` hits.
 
 ---
 
