@@ -4668,7 +4668,7 @@ Add **`agent_personas/qa-runner-bash.md`** and **`agent_personas/qa-runner-power
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T35-01)
-- [ ] `agent_personas/qa-runner-bash.md` created and passes `scripts/validate_agent.py` (T35-07)
+- [x] `agent_personas/qa-runner-bash.md` created and passes `scripts/validate_agent.py` (T35-07)
 - [ ] `agent_personas/qa-runner-powershell.md` created and passes `scripts/validate_agent.py` (T35-08)
 - [ ] `modes/sdd-workflower.yaml` declares all 17 personas in `allowedSubagents:` and wires both new runners in `customInstructions` (T35-10)
 - [ ] Scoped `AGENTS.md`, `docs/ARCHITECTURE.md`, and `README.md` synchronized (T35-12)
