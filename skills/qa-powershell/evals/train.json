@@ -1,0 +1,90 @@
+[
+  {
+    "query": "Write Pester v5 unit tests for this PowerShell script",
+    "trigger": true
+  },
+  {
+    "query": "Configure PSScriptAnalyzerSettings.psd1 for my PowerShell repo",
+    "trigger": true
+  },
+  {
+    "query": "Run Invoke-ScriptAnalyzer and fix PowerShell lint warnings",
+    "trigger": true
+  },
+  {
+    "query": "Check PowerShell AST syntax for all .ps1 and .psm1 files",
+    "trigger": true
+  },
+  {
+    "query": "How do I mock Invoke-RestMethod in Pester v5?",
+    "trigger": true
+  },
+  {
+    "query": "Use TestDrive: in Pester to avoid touching real files",
+    "trigger": true
+  },
+  {
+    "query": "Test a private function inside my PowerShell module with InModuleScope",
+    "trigger": true
+  },
+  {
+    "query": "Add Set-StrictMode -Version Latest to my PowerShell scripts",
+    "trigger": true
+  },
+  {
+    "query": "Make this PowerShell script compatible with both pwsh and Windows PowerShell 5.1",
+    "trigger": true
+  },
+  {
+    "query": "Add a GitHub Actions matrix running PSScriptAnalyzer and Pester",
+    "trigger": true
+  },
+  {
+    "query": "Enable Pester v5 code coverage output with New-PesterConfiguration",
+    "trigger": true
+  },
+  {
+    "query": "Migrate legacy Assert-MockCalled Pester tests to Should -Invoke",
+    "trigger": true
+  },
+  {
+    "query": "Validate my .psd1 module manifest and formatting rules with Invoke-Formatter",
+    "trigger": true
+  },
+  {
+    "query": "Parametrize Pester v5 tests using -ForEach",
+    "trigger": true
+  },
+  {
+    "query": "Write pytest tests for my Python CLI tool",
+    "trigger": false
+  },
+  {
+    "query": "Set up clippy and cargo test for my Rust crate",
+    "trigger": false
+  },
+  {
+    "query": "Configure golangci-lint for a Go microservice",
+    "trigger": false
+  },
+  {
+    "query": "Add ESLint rules to a TypeScript project",
+    "trigger": false
+  },
+  {
+    "query": "Deploy a Kubernetes Helm chart to staging",
+    "trigger": false
+  },
+  {
+    "query": "Debug a failing Bash script using shellcheck",
+    "trigger": false
+  },
+  {
+    "query": "Generate a conventional commit message for my PR",
+    "trigger": false
+  },
+  {
+    "query": "Review my Terraform module for AWS IAM permissions",
+    "trigger": false
+  }
+]

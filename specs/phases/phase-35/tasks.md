@@ -58,7 +58,7 @@ task's Validation block pass (Rule C-12).
 | T35-02 | Amend `specs/constitution.md` (v1.19 → v1.20: 23 skills, 17 personas, CI parity gates) | A | T35-01 | [x] |
 | T35-03 | Create `skills/task-review/` (5-dimension PR/diff review & phase-PR gate) and update `agent_personas/task-reviewer.md` | B | T35-01 | [x] |
 | T35-05 | Create `skills/qa-bash/` (`shellcheck`, `shfmt`, `bash -n`, `bats`) following `qa-*` pattern | C | T35-01 | [x] |
-| T35-06 | Create `skills/qa-powershell/` (`PSScriptAnalyzer`, AST parser, `Pester` v5, `pwsh`/PS 5.1+) following `qa-*` pattern | C | T35-01 | [ ] |
+| T35-06 | Create `skills/qa-powershell/` (`PSScriptAnalyzer`, AST parser, `Pester` v5, `pwsh`/PS 5.1+) following `qa-*` pattern | C | T35-01 | [x] |
 | T35-09 | Update `scripts/release.sh` (`GH_HOST=github.com`, `--dry-run`) and `install.sh`/`install.ps1` (`github.com` + `jflopez08/sdd-workflower-agent`) | D | T35-01 | [ ] |
 | T35-04 | Refactor `skills/task-merge/` to merge-only execution with lightweight pre-merge guardrails | B | T35-03 | [ ] |
 | T35-07 | Create `agent_personas/qa-runner-bash.md` leveraging `qa-bash` | C | T35-05 | [ ] |
@@ -270,7 +270,7 @@ Expected: exit 0 on all checks.
 
 ### T35-06 — Create `skills/qa-powershell/` Following `qa-*` Pattern
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Author a comprehensive PowerShell QA skill matching the structure, tooling rigor, and quality invariants of `qa-go`, `qa-python`, and `qa-rust`.
 
@@ -298,6 +298,7 @@ bash -n skills/qa-powershell/scripts/run_checks.sh skills/qa-powershell/scripts/
 Expected: exit 0 on all checks.
 
 **Gate:** `V35-06` (`EC-35-C2`)
+**Task record:** Verified 2026-12-24 — `skills/qa-powershell/` (`256L`, `PASS: qa-powershell`), `bash -n` OK, missing-`pwsh` handling verified (`V35-06` PASS).
 
 ---
 

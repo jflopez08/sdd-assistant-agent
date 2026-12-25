@@ -1,0 +1,61 @@
+[
+  {
+    "id": 1,
+    "prompt": "Write Pester v5 unit tests for a PowerShell function `Get-UserProfile -UserId <string>` that calls `Invoke-RestMethod` and throws when `UserId` is empty. Mock the HTTP call and use the AAA pattern.",
+    "expected_output": "A *.Tests.ps1 file using Pester v5 structure: BeforeAll to dot-source or load the function, Describe/Context/It blocks, Mock for Invoke-RestMethod with Should -Invoke verification, an AAA (Arrange-Act-Assert) layout, and a Should -Throw test for empty UserId.",
+    "expectations": [
+      "Uses Pester v5 BeforeAll, Describe, Context, and It blocks",
+      "Mocks Invoke-RestMethod so no live HTTP call is made",
+      "Verifies mock invocation using Should -Invoke (not legacy Assert-MockCalled)",
+      "Uses Pester v5 Should -Be / Should -Throw dash syntax",
+      "Covers both a valid response and the empty UserId error path"
+    ]
+  },
+  {
+    "id": 2,
+    "prompt": "Configure PSScriptAnalyzerSettings.psd1 for strict linting, formatting, security rules, and syntax compatibility across Windows PowerShell 5.1 and PowerShell 7.4.",
+    "expected_output": "A valid PowerShell data file (.psd1) with Severity = @('Error', 'Warning'), security rules (PSAvoidUsingPlainTextForPassword, PSAvoidUsingConvertToSecureStringWithPlainText, PSAvoidUsingInvokeExpression), formatting rules (PSPlaceOpenBrace, PSUseConsistentIndentation, PSUseConsistentWhitespace), and PSUseCompatibleSyntax targeting '5.1' and '7.4'.",
+    "expectations": [
+      "Outputs a valid .psd1 hashtable with Severity and Rules keys",
+      "Enables PSAvoidUsingPlainTextForPassword and PSAvoidUsingInvokeExpression",
+      "Configures PSUseConsistentIndentation and PSPlaceOpenBrace formatting rules",
+      "Enables PSUseCompatibleSyntax with TargetVersions including '5.1' and '7.4'",
+      "Documents the Invoke-ScriptAnalyzer command to run the config read-only"
+    ]
+  },
+  {
+    "id": 3,
+    "prompt": "Show how to validate PowerShell syntax for all .ps1, .psm1, and .psd1 files in a repository without executing the scripts, and add it to a GitHub Actions workflow.",
+    "expected_output": "A pwsh step using [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors) across all *.ps1, *.psm1, and *.psd1 files, printing file/line/column/message for errors and exiting 1 if any syntax errors are found, wired into a GitHub Actions workflow with shell: pwsh.",
+    "expectations": [
+      "Uses [System.Management.Automation.Language.Parser]::ParseFile with [ref]$tokens and [ref]$errors",
+      "Scans *.ps1, *.psm1, and *.psd1 files recursively",
+      "Exits non-zero when $errors.Count -gt 0",
+      "Never executes the script bodies during validation",
+      "Wraps the step cleanly in GitHub Actions YAML using shell: pwsh"
+    ]
+  },
+  {
+    "id": 4,
+    "prompt": "How do I harden a PowerShell script with strict mode and make it safe on both Linux pwsh 7+ and Windows PowerShell 5.1?",
+    "expected_output": "Adds #Requires -Version 5.1, Set-StrictMode -Version Latest, and $ErrorActionPreference = 'Stop'. Replaces bare $IsWindows/$IsLinux with a $PSVersionTable.PSVersion.Major -ge 6 guard, uses Join-Path instead of hardcoded backslashes, replaces aliases (curl, ls, where) with full cmdlet names, and handles UTF-8 encoding explicitly.",
+    "expectations": [
+      "Includes #Requires -Version 5.1, Set-StrictMode -Version Latest, and $ErrorActionPreference = 'Stop'",
+      "Guards $IsWindows / $IsLinux checks for Windows PowerShell 5.1 compatibility",
+      "Recommends Join-Path and full cmdlet names instead of hardcoded paths or aliases",
+      "Addresses UTF-8 BOM differences between PS 5.1 and pwsh 7+",
+      "Mentions PSUseCompatibleSyntax for automated checking"
+    ]
+  },
+  {
+    "id": 5,
+    "prompt": "My read-only PowerShell QA run fails because `pwsh` is not installed on the Linux host. How should the runner behave?",
+    "expected_output": "The runner prints a clear [FAIL] message stating that pwsh is not installed or not found in PATH, explains where to install PowerShell 7+, exits non-zero, does not silently skip the check, does not modify source files, and does not run Install-Module.",
+    "expectations": [
+      "Reports pwsh as missing with a clear [FAIL] / error message",
+      "Exits non-zero rather than silently skipping checks",
+      "Does not modify source files or invoke Install-Module",
+      "Suggests asking the user via ask_followup_question before installing tools or running in CI"
+    ]
+  }
+]
