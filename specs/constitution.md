@@ -1,6 +1,6 @@
 # sdd-workflower Agent for Bob — Project Constitution
 
-**Version:** 1.19 (Phase 34 — v1.28.0)
+**Version:** 1.20 (Phase 35 — v1.29.0)
 **Applies to:** All contributors, agents, and automated tooling working in this repository.
 
 ---
@@ -117,7 +117,7 @@ per-skill exemptions per `DEC-P31-01` and `DEC-P31-03`; enforced by
 - **Skill `README.md`:** Every skill directory must include a human-facing `README.md`.
 - **`references/` `## Contents` TOC:** Every non-stub `references/*.md` file must include a
   valid `## Contents` heading (standalone `Not applicable` stub files are excluded).
-- **Subagent-free contract (uniform across all 20 skills; zero exemptions):**
+- **Subagent-free contract (uniform across all 23 skills; zero exemptions):**
   - The following are **forbidden** in every skill directory:
     1. `metadata.uses_subagents` in `SKILL.md` frontmatter.
     2. `references/subagent-guide.md` and `references/companion-skills.md`.
@@ -160,7 +160,7 @@ git-workflows/SKILL.md    →  unified Git commit, PR, branch-per-phase, sync & 
                              Phase 33, DEC-P33-05)
 ```
 
-Across all **20 active skills**, no other cross-skill hard dependencies are permitted. Soft
+Across all **23 active skills**, no other cross-skill hard dependencies are permitted. Soft
 references (documentation links to sibling skills) are allowed.
 
 ### 2.3 Module Boundaries
@@ -230,9 +230,9 @@ arises. Agents and tooling must honor this section order when evaluating rules.
 
 #### Validation & Upgrade Cleanup
 
-CI and maintainers verify that `rules/` contains `sdd-rules.md` (with no stray numbered
+`scripts/ci-lint.sh` enforces in CI that `rules/` contains `sdd-rules.md` (with no stray numbered
 `[0-9]{2}-*.md` files) and that every rule bullet conforms to the `- (<PREFIX>-<NN>) ` prefix
-format with zero trailing suffix IDs. `install.sh --clean` and `install.ps1 -Clean` remove the
+formatting with zero trailing suffix IDs. `install.sh --clean` and `install.ps1 -Clean` remove the
 four retired numbered rule files from pre-v1.27.0 user installs to prevent duplicate rule
 loading.
 
@@ -487,17 +487,18 @@ Agents working in this repository may:
 
 ### 7.5 Skill-Creator Consultation (Managed Skill Directories)
 
-When any file inside the following 20 managed skill directories is **created, modified, or
+When any file inside the following 23 managed skill directories is **created, modified, or
 enhanced**, the agent **must** activate the `skill-creator` skill before applying changes:
 
 ```
-skills/github-cli/        skills/git-workflows/     skills/qa-go/
-skills/qa-python/         skills/qa-rust/           skills/release-prepare/
-skills/release-publish/   skills/sdd-constitution/  skills/sdd-governance/
-skills/sdd-plan/          skills/sdd-requirements/  skills/sdd-rotate-phase/
-skills/sdd-status/        skills/sdd-tasks/         skills/sdd-validation/
-skills/skill-creator/     skills/subagent-creator/  skills/task-implement/
-skills/task-merge/        skills/task-verify/
+skills/github-cli/        skills/git-workflows/       skills/qa-bash/
+skills/qa-go/             skills/qa-powershell/       skills/qa-python/
+skills/qa-rust/           skills/release-prepare/     skills/release-publish/
+skills/sdd-constitution/  skills/sdd-governance/      skills/sdd-plan/
+skills/sdd-requirements/  skills/sdd-rotate-phase/    skills/sdd-status/
+skills/sdd-tasks/         skills/sdd-validation/      skills/skill-creator/
+skills/subagent-creator/  skills/task-implement/      skills/task-merge/
+skills/task-review/       skills/task-verify/
 ```
 
 > **Note:** `gh-workflows/`, `task-run/`, `release-run/`, `release-notes/`, `sdd-docs/`,
@@ -539,20 +540,25 @@ constraints, and behavior constraint conventions for agent persona Markdown file
 it ensures that any subagent persona added to support enhanced skills is well-defined,
 purposeful, and consistent with the official IBM Bob custom-agent schema.
 
-**Scope & Updated 15-Persona Roster:** All `.md` files in `agent_personas/` (excluding
-`AGENTS.md`). This directory contains **15 active custom-agent persona Markdown files**
-(net total unchanged in Phase 34: 4 retired, 4 added; `DEC-P34-01`–`DEC-P34-04`) and is the
+**Scope & Updated 17-Persona Roster:** All `.md` files in `agent_personas/` (excluding
+`AGENTS.md`). This directory contains **17 active custom-agent persona Markdown files**
+(net total unchanged in Phase 34: 4 retired, 4 added; `DEC-P34-01`–`DEC-P34-04`; Phase 35 added
+`qa-runner-bash.md` and `qa-runner-powershell.md`) and is the
 canonical location for custom-agent personas (with YAML frontmatter) maintained as independently
 invocable assets per §1.3 / `DEC-P31-01`:
 
 ```
-gh-workflows-runner.md          git-workflows-runner.md        qa-runner-go.md
-qa-runner-python.md             qa-runner-rust.md              release-changelog-validator.md
-release-preflight-checker.md    release-qa-reviewer.md         sdd-phase-planner.md
-sdd-snapshot-agent.md           sdd-spec-author.md             sdd-spec-validator.md
-task-implementer.md             task-reviewer.md               task-verifier.md
+gh-workflows-runner.md          git-workflows-runner.md         qa-runner-bash.md
+qa-runner-go.md                 qa-runner-powershell.md         qa-runner-python.md
+qa-runner-rust.md               release-changelog-validator.md  release-preflight-checker.md
+release-qa-reviewer.md          sdd-phase-planner.md            sdd-snapshot-agent.md
+sdd-spec-author.md              sdd-spec-validator.md           task-implementer.md
+task-reviewer.md                task-verifier.md
 ```
 
+- **Added in Phase 35 (2 personas):**
+  - `qa-runner-bash.md` — Bash QA runner persona.
+  - `qa-runner-powershell.md` — PowerShell QA runner persona.
 - **Retired in Phase 34 (4 personas; removed by `install.sh --clean` / `install.ps1 -Clean`):**
   `sdd-status-analyzer.md` (merged into `sdd-spec-validator.md`, `DEC-P34-02`),
   `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and
@@ -580,12 +586,14 @@ task-implementer.md             task-reviewer.md               task-verifier.md
 
 - `modes/sdd-workflower.yaml` **must** declare `allowedSubagents:` at the mode entry level
   (alongside `groups:`) using flat multi-line YAML block-list syntax (`- <persona-name>` per
-  line; inline arrays `[...]` are forbidden) listing all 15 active personas in `agent_personas/`
+  line; inline arrays `[...]` are forbidden) listing all 17 active personas in `agent_personas/`
   with 1:1 parity (replacing the retired prose persona inventory in `roleDefinition`).
 - `modes/sdd-workflower.yaml` **must** specify explicit per-workflow subagent assignments inside
-  `customInstructions` (covering all 15 personas across the defined workflows) and enforce
+  `customInstructions` (covering all 17 personas across the defined workflows) and enforce
   mandatory subagent delegation (`C-20`), while keeping all `skills/` strictly subagent-free per
   §1.3 / `DEC-P31-01` (personas invoke skills via `use_skill(...)`, never the reverse).
+- `scripts/ci-validate-personas.sh` enforces `allowedSubagents:` 1:1 parity with
+  `agent_personas/` and `customInstructions` coverage in CI.
 
 **Official IBM Bob Custom-Agent Schema:**
 
@@ -722,3 +730,4 @@ This rule applies to all contributors, agents, and automated tooling.
 | 1.17 | 2026-12-23 (Phase 32 — v1.26.0) | Synchronized constitution with Phase 32 8-skill SDD lifecycle (`DEC-P32-01`): updated §1.3 subagent-free contract to 22 skills, replaced `sdd-docs` in §2.2 dependency diagram with the 8-skill SDD lifecycle note, and updated §7.5 managed directories list from 20 to 22 active skills (added `sdd-constitution`, `sdd-requirements`, `sdd-plan`, `sdd-tasks`, `sdd-validation`, `sdd-governance`; removed `sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`) (T32-14) |
 | 1.18 | 2026-12-24 (Phase 33 — v1.27.0) | Phase 33 amendments (`DEC-P33-01`–`DEC-P33-05`, T33-03): updated §1.3 subagent-free contract to 20 skills; fixed §1.4 legacy `agents/` → `agent_personas/`; updated §2.2 to reflect 20 active skills and unified `git-workflows`; amended §2.5 to single consolidated `rules/sdd-rules.md` (`C-00`–`C-19`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-23`, intra-file precedence `C-00`, rule-ID maintenance policy, retiring numbered files and legacy `specs/tasks.md` mention); updated §2.6 with Step 1.5 branch-name phase inference, concurrent active phase allowance, six conflict-avoidance guardrails / shared-root-file deferral, and two-stage `sdd-rotate-phase` closeout (`--stage phase-branch` / `--stage post-merge`); amended §6.3 for per-task and branch-per-phase PRs (`--base`, `--strategy rebase|squash|merge`, phase completion gate, `specs/phases/phase-<NN>/validation.md`); updated §7.5 managed directories from 22 to 20 active skills (retiring `quick-commit/` and `task-commit/`); updated §7.6 to note 15 active personas (retiring `quick-commit-agent.md`) |
 | 1.19 | 2026-12-24 (Phase 34 — v1.28.0) | Phase 34 amendments (`DEC-P34-01`–`DEC-P34-06`, T34-02): amended §2.5 with consolidated 95-rule ID ranges (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`), canonical prefix bullet format `- (<PREFIX>-<NN>) <Rule-definition>` (replacing trailing suffix IDs), and critical-only inline mode rules deferring remaining rules to `rules/sdd-rules.md`; amended §7.6 with the updated 15-persona roster (4 retired: `sdd-status-analyzer.md`, `release-preflight-{clean-tree,tag-check,test-suite}.md`; 4 added: `release-preflight-checker.md`, `task-reviewer.md`, `task-verifier.md`, `task-implementer.md`), narrowed `sdd-phase-planner` & unified `sdd-spec-validator` (`scope: "status-only"` + Step 1.5), flat multi-line YAML block-list `allowedSubagents:` requirement, and explicit per-workflow subagent assignments in `modes/sdd-workflower.yaml` `customInstructions` (keeping `skills/` subagent-free per `DEC-P31-01`) |
+| 1.20 | 2026-12-24 (Phase 35 — v1.29.0) | Phase 35 amendments (T35-02): updated §1.3, §2.2, and §7.5 from 20 to 23 managed skills (added `skills/task-review/`, `skills/qa-bash/`, `skills/qa-powershell/`); updated §7.6 from 15 to 17 active personas (added `qa-runner-bash.md`, `qa-runner-powershell.md`) and noted CI enforcement of `allowedSubagents:` parity and `customInstructions` coverage in `scripts/ci-validate-personas.sh`; updated §2.5 to note CI enforcement of `- (<PREFIX>-<NN>) ` prefix formatting and zero trailing suffix IDs in `scripts/ci-lint.sh` |

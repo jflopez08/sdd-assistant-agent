@@ -55,7 +55,7 @@ task's Validation block pass (Rule C-12).
 | Task ID | Title | Workstream | Dependencies | Done |
 |---------|-------|------------|--------------|------|
 | T35-01 | Record `DEC-P35-01`–`DEC-P35-06`, `RSK-P35-01`–`RSK-P35-06`, and `SPEC-188`–`SPEC-194` | A | — | [x] |
-| T35-02 | Amend `specs/constitution.md` (v1.19 → v1.20: 23 skills, 17 personas, CI parity gates) | A | T35-01 | [ ] |
+| T35-02 | Amend `specs/constitution.md` (v1.19 → v1.20: 23 skills, 17 personas, CI parity gates) | A | T35-01 | [x] |
 | T35-03 | Create `skills/task-review/` (5-dimension PR/diff review & phase-PR gate) and update `agent_personas/task-reviewer.md` | B | T35-01 | [ ] |
 | T35-05 | Create `skills/qa-bash/` (`shellcheck`, `shfmt`, `bash -n`, `bats`) following `qa-*` pattern | C | T35-01 | [ ] |
 | T35-06 | Create `skills/qa-powershell/` (`PSScriptAnalyzer`, AST parser, `Pester` v5, `pwsh`/PS 5.1+) following `qa-*` pattern | C | T35-01 | [ ] |
@@ -126,7 +126,7 @@ Expected: `6`, `6`, `7` (zero historical entries deleted).
 
 ### T35-02 — Amend `specs/constitution.md` (v1.19 → v1.20: 23 Skills, 17 Personas, CI Parity Gates)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Update `specs/constitution.md` to codify the expanded 23-skill and 17-persona inventories and the promoted CI parity gates.
 
@@ -149,6 +149,7 @@ grep -q "1.20" specs/constitution.md && grep -q "skills/task-review/" specs/cons
 Expected: exit 0.
 
 **Gate:** `V35-02` (`EC-35-A2`)
+**Task record:** Verified 2026-12-24 — `specs/constitution.md` v1.20 updated (§1.3, §2.2, §2.5, §7.5, §7.6, §9.2); grep checks exit 0 (`V35-02` PASS).
 
 ---
 

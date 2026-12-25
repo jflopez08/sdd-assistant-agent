@@ -4748,7 +4748,7 @@ Promote all three checks into permanent CI scripts and GitHub Actions workflows:
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T35-01)
-- [ ] `specs/constitution.md` §2.5 and §7.6 amended to v1.20 codifying CI enforcement of prefix format and `allowedSubagents:` parity (T35-02)
+- [x] `specs/constitution.md` §2.5 and §7.6 amended to v1.20 codifying CI enforcement of prefix format and `allowedSubagents:` parity (T35-02)
 - [ ] `scripts/ci-lint.sh`, `scripts/ci-validate-personas.sh`, `scripts/ci-test.sh`, `.github/workflows/skill-lint.yml`, and `.github/workflows/agent-persona-lint.yml` updated and passing (T35-11)
 - [ ] `scripts/AGENTS.md` and `docs/ARCHITECTURE.md` updated to document promoted CI parity gates (T35-12)
 - [ ] Full CI suite passes on final branch state (T35-13)
@@ -4786,7 +4786,7 @@ Publish Phase 35 as **`MINOR` release `v1.29.0` (`1.28.0` → `1.29.0`)** with c
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T35-01)
-- [ ] `specs/constitution.md` amended to v1.20 documenting 23 skills and 17 personas (T35-02)
+- [x] `specs/constitution.md` amended to v1.20 documenting 23 skills and 17 personas (T35-02)
 - [ ] Full CI suite, installer dry run, `release.sh --dry-run 1.29.0`, line-count, and frozen-history audits pass (T35-13)
 - [ ] Pre-tag gates `V35-01`–`V35-13` recorded `✅ PASS` and `RSK-P35-01`–`RSK-P35-06` transitioned to `🟢 Mitigated` (T35-14)
 - [ ] `VERSION` bumped to `1.29.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated (T35-15)
