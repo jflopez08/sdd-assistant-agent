@@ -4461,7 +4461,7 @@ Introduce three purpose-built task lifecycle personas aligned with IBM Bob custo
 - [x] Decision recorded in specs/decisions.md (T34-01)
 - [x] `agent_personas/task-reviewer.md` created (`read`, `execute`, `skill`; read-only 5-dimension reviewer) and passes `ci-validate-personas.sh` (T34-05)
 - [x] `agent_personas/task-verifier.md` created (`read`, `execute`, `skill`; language-agnostic verification runner) and passes `ci-validate-personas.sh` (T34-06)
-- [ ] `agent_personas/task-implementer.md` created (`read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`/`subagent`/`subtask`/`workflow`; confirmation-gate safe) and passes `ci-validate-personas.sh` (T34-07)
+- [x] `agent_personas/task-implementer.md` created (`read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`/`subagent`/`subtask`/`workflow`; confirmation-gate safe) and passes `ci-validate-personas.sh` (T34-07)
 - [ ] `modes/sdd-workflower.yaml` registers all 3 `task-*` personas in `allowedSubagents:` and assigns them across Code Review and Task Execution Pipeline workflows (T34-09)
 - [ ] `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` synchronized (T34-10)
 

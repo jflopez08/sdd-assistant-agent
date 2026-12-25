@@ -60,7 +60,7 @@ task's Validation block pass (Rule C-12).
 | T34-04 | Consolidate 3 `release-preflight-*.md` personas into `release-preflight-checker.md` and remove legacy files | B | T34-01 | [x] |
 | T34-05 | Create `agent_personas/task-reviewer.md` (read-only 5-dimension PR/diff reviewer) | C | T34-01 | [x] |
 | T34-06 | Create `agent_personas/task-verifier.md` (language-agnostic task verification runner) | C | T34-01 | [x] |
-| T34-07 | Create `agent_personas/task-implementer.md` (full single-task implementation persona with scoped `groups:`) | C | T34-01 | [ ] |
+| T34-07 | Create `agent_personas/task-implementer.md` (full single-task implementation persona with scoped `groups:`) | C | T34-01 | [x] |
 | T34-08 | Consolidate non-critical mode rules into `rules/sdd-rules.md` (`C-20`, `D-24`–`D-26`), reformat all rules to `- (Letter-##) <Rule-definition>`, and update `rules/AGENTS.md` | D | T34-01 | [ ] |
 | T34-09 | Update `modes/sdd-workflower.yaml` (critical rules only, `allowedSubagents:`, mandatory delegation & per-workflow subagents) and `install.sh` / `install.ps1` (`--clean`) | D | T34-03, T34-04, T34-05, T34-06, T34-07, T34-08 | [ ] |
 | T34-10 | Synchronize `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` | D | T34-02, T34-09 | [ ] |
@@ -300,7 +300,7 @@ Expected: exit 0.
 
 ### T34-07 — Create `agent_personas/task-implementer.md` (Full Single-Task Implementation Persona)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Add a dedicated single-task implementation persona aligned with `task-implement` whose `groups:` cover every legitimate single-task scenario while preserving orchestrator confirmation gates.
 
@@ -336,6 +336,7 @@ for g in mode subagent subtask workflow; do ! grep -q "^  - ${g}$" agent_persona
 Expected: exit 0.
 
 **Gate:** `V34-06` (`EC-34-C2`)
+**Task record:** Verified 2026-12-24 — `agent_personas/task-implementer.md` created (`read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`/`subagent`/`subtask`/`workflow`; confirmation-gate safe); `ci-validate-personas.sh` 15/15 PASS (`V34-06` PASS).
 
 ---
 
