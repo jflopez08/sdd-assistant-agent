@@ -64,7 +64,7 @@ task's Validation block pass (Rule C-12).
 | T34-08 | Consolidate non-critical mode rules into `rules/sdd-rules.md` (`C-20`, `D-24`–`D-26`), reformat all rules to `- (Letter-##) <Rule-definition>`, and update `rules/AGENTS.md` | D | T34-01 | [x] |
 | T34-09 | Update `modes/sdd-workflower.yaml` (critical rules only, `allowedSubagents:`, mandatory delegation & per-workflow subagents) and `install.sh` / `install.ps1` (`--clean`) | D | T34-03, T34-04, T34-05, T34-06, T34-07, T34-08 | [x] |
 | T34-10 | Synchronize `agent_personas/AGENTS.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, and `specs/spec-index.md` | D | T34-02, T34-09 | [x] |
-| T34-11 | Run full CI suite, rules format & mode `allowedSubagents` checks, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit | E | T34-10 | [ ] |
+| T34-11 | Run full CI suite, rules format & mode `allowedSubagents` checks, installer dry runs (`--dry-run` & `--clean`), line-count & frozen-history audit | E | T34-10 | [x] |
 | T34-12 | Record pre-tag gates `V34-01`–`V34-11` in `specs/phases/phase-34/validation.md` and mitigate `RSK-P34-*` | E | T34-11 | [ ] |
 | T34-13 | Bump `VERSION` to `1.28.0`, sync 20 skills, update `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T34-12 | [ ] |
 | T34-14 | Merge release PR, tag & publish `v1.28.0`, close `V34-12`–`V34-14`, freeze Phase 34 & write `notes.md` | F | T34-13 | [ ] |
@@ -481,7 +481,7 @@ Expected: exit 0.
 
 ### T34-11 — Run Full CI Suite, Rules Format & Mode `allowedSubagents` Checks, Installer Dry Runs, Line-Count & Frozen-History Audit
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Execute the complete repository validation suite, rules format check, mode `allowedSubagents` check, installer `--dry-run` and seeded `--clean --dry-run`, line-limit checks, and frozen-history integrity audit before signing off pre-tag gates.
 
@@ -505,6 +505,7 @@ wc -l specs/phases/phase-34/plan.md specs/phases/phase-34/tasks.md
 Expected: all CI scripts exit 0; 95 prefix-formatted rules; both line counts `<= 1000`.
 
 **Gate:** `V34-10`, `V34-11` (`EC-34-E1`, `EC-34-E2`)
+**Task record:** Verified 2026-12-24 — `ci-test.sh all` (21/21 unit tests, 11/11 shell syntax), `ci-lint.sh` (20/20 skills, 6/6 phase specs), `ci-validate.sh` (20/20), `ci-validate-personas.sh` (15/15), `rules/sdd-rules.md` (95 prefix / 0 suffix), `allowedSubagents` (15/15 + 15/15 `customInstructions`), `install.sh --dry-run` (20/15/1) & seeded `--clean --dry-run` (4/4 retired personas detected), `plan.md` 172L / `tasks.md` 607L (`<= 1000`), frozen diff empty (`V34-10` PASS; `V34-11` line-count & frozen audit PASS).
 
 ---
 
