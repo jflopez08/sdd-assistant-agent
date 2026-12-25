@@ -1,0 +1,98 @@
+# Validation — sdd-workflower-agent
+
+**Phase:** 35 — `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment
+
+**Status:** 🔵 Active — 0 of 16 gates passed (13 pre-tag pending, 3 release pending)
+
+---
+
+> **Lifecycle notice**
+>
+> **Permanent path (`specs/constitution.md` §2.6):** This file lives permanently at
+> `specs/phases/phase-35/validation.md` and is never moved on phase rotation. At Phase 35 close,
+> its status transitions from `🔵 Active` to `🔒 Frozen` in place.
+>
+> **Prior phase validation** is frozen under `specs/phases/phase-01/validation.md` through
+> [`specs/phases/phase-34/validation.md`](../phase-34/validation.md).
+
+---
+
+## Introduction
+
+This document tracks the acceptance-criteria evidence and gate sign-offs for Phase 35
+(`task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates &
+Public GitHub Alignment; Release `v1.29.0`). Every gate `V35-01` through `V35-16` maps directly
+to an `EC-35-*` exit criterion in [`specs/phases/phase-35/plan.md`](plan.md).
+
+**Baseline ref:** Planning baseline commit `069f7e707141d686294ea9f8652ba5fd60341431` (`069f7e7`,
+`VERSION` `1.28.0`, planned on `2026-12-24`).
+
+**Two marking points:**
+- **Pre-tag gates (`V35-01` to `V35-13`):** marked `✅ PASS` by `T35-14` after each evidence
+  command has run; the annotated tag `v1.29.0` may be created only after all 13 pre-tag gates
+  show `✅ PASS`.
+- **Release gates (`V35-14` to `V35-16`):** marked `✅ PASS` by `T35-16` after release
+  publication and freeze-in-place closeout.
+
+**Evidence labelling:** Each gate section below is labelled either **re-run** (executed during
+the closing task) or **cited** (captured in an earlier task's `**Task record:**`). Gate status
+checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its own grep.
+
+---
+
+## Phase 35 Gate Tables
+
+### Pre-tag Gates (V35-01 to V35-13)
+
+| Gate | Description | Evidence command | Status | Owner | EC |
+|------|-------------|-----------------|--------|-------|----|
+| V35-01 | `DEC-P35-01`–`DEC-P35-06`, `RSK-P35-01`–`RSK-P35-06`, and `SPEC-188`–`SPEC-194` recorded with zero historical deletions | `grep -c "^## DEC-P35-" specs/decisions.md` (`6`); `grep -c "^\| RSK-P35-" specs/risk-register.md` (`6`); `grep -cE "^\| SPEC-1(8[89]\|9[0-4]) " specs/spec-index.md` (`7`) | ⬜ PENDING | T35-01 | EC-35-A1 |
+| V35-02 | `specs/constitution.md` amended to v1.20 (§1.3/§2.2/§7.5 23 skills, §7.6 17 personas & `allowedSubagents:` CI gate, §2.5 prefix CI gate) | `grep -q "1.20" specs/constitution.md && grep -q "skills/task-review/" specs/constitution.md && grep -q "skills/qa-bash/" specs/constitution.md && grep -q "skills/qa-powershell/" specs/constitution.md && grep -q "qa-runner-bash.md" specs/constitution.md && grep -q "qa-runner-powershell.md" specs/constitution.md` | ⬜ PENDING | T35-02 | EC-35-A2 |
+| V35-03 | `skills/task-review/` created (read-only 5-dimension review & phase-PR gate, passes `validate-skill.sh`) and `agent_personas/task-reviewer.md` updated to `use_skill("task-review")` | `./scripts/validate-skill.sh skills/task-review && grep -q 'use_skill("task-review")' agent_personas/task-reviewer.md && ! grep -q 'use_skill("task-merge")' agent_personas/task-reviewer.md` | ⬜ PENDING | T35-03 | EC-35-B1 |
+| V35-04 | `skills/task-merge/` refactored to merge-only with lightweight pre-merge guardrails (`C-17`/`C-19`, review & phase-gate verification, cross-referencing `task-review`) | `./scripts/validate-skill.sh skills/task-merge && test ! -f skills/task-merge/references/review-checklist.md && test ! -f skills/task-merge/templates/review-report.md && grep -q "task-review" skills/task-merge/SKILL.md` | ⬜ PENDING | T35-04 | EC-35-B2 |
+| V35-05 | `skills/qa-bash/` created following `qa-*` pattern (`shellcheck`, `shfmt`, `bash -n`, `bats`) and passes `validate-skill.sh` | `./scripts/validate-skill.sh skills/qa-bash && bash -n skills/qa-bash/scripts/run_checks.sh skills/qa-bash/scripts/bootstrap_qa.sh && bash skills/qa-bash/scripts/run_checks.sh --project-dir scripts --scope syntax` | ⬜ PENDING | T35-05 | EC-35-C1 |
+| V35-06 | `skills/qa-powershell/` created following `qa-*` pattern (`PSScriptAnalyzer`, AST parser, `Pester` v5, `pwsh`/PS 5.1+) and passes `validate-skill.sh` | `./scripts/validate-skill.sh skills/qa-powershell && bash -n skills/qa-powershell/scripts/run_checks.sh skills/qa-powershell/scripts/bootstrap_qa.sh` | ⬜ PENDING | T35-06 | EC-35-C2 |
+| V35-07 | `agent_personas/qa-runner-bash.md` and `agent_personas/qa-runner-powershell.md` created (`read`, `execute`, `skill`; `use_skill("qa-bash")` / `use_skill("qa-powershell")`) and pass `validate_agent.py` | `scripts/validate_agent.py` on both personas (via PyYAML venv) | ⬜ PENDING | T35-07, T35-08 | EC-35-C3 |
+| V35-08 | `scripts/release.sh` defaults to `GH_HOST=github.com` with `--dry-run` CLI flag; `install.sh` & `install.ps1` default to `github.com` + `jflopez08/sdd-workflower-agent` with optional `GH_TOKEN` | `bash -n scripts/release.sh install.sh && grep -q 'GH_HOST="${GH_HOST:-github.com}"' scripts/release.sh install.sh && grep -q 'jflopez08/sdd-workflower-agent' install.sh install.ps1 && ./scripts/release.sh --help` | ⬜ PENDING | T35-09 | EC-35-D1 |
+| V35-09 | `modes/sdd-workflower.yaml` updated (`23` skills, `17/17` `allowedSubagents:` parity, Stage 2 Bash/PS QA, Stage 5 `task-review`/`task-merge`) and parses cleanly with PyYAML | PyYAML `allowedSubagents:` `17/17` exact parity & `customInstructions` coverage assertion | ⬜ PENDING | T35-10 | EC-35-D2 |
+| V35-10 | CI parity gates promoted (`ci-lint.sh` rules prefix check, `ci-validate-personas.sh` `allowedSubagents:` parity, `ci-test.sh` & `.github/workflows/skill-lint.yml` `pwsh` AST check + workflow triggers) | `./scripts/ci-lint.sh && ./scripts/ci-validate-personas.sh && ./scripts/ci-test.sh all` + PyYAML parse of `.github/workflows/{skill-lint,agent-persona-lint}.yml` | ⬜ PENDING | T35-11 | EC-35-D3 |
+| V35-11 | `AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `README.md`, and `specs/spec-index.md` synced (`23` skills, `17` personas, `https://github.com/jflopez08/sdd-workflower-agent`) | Grep checks across docs & scoped `AGENTS.md` for `jflopez08/sdd-workflower-agent`, `task-review`, `qa-bash`, `qa-powershell`, `qa-runner-bash`, `qa-runner-powershell`, and zero legacy `jfls/` defaults | ⬜ PENDING | T35-12 | EC-35-D4 |
+| V35-12 | Full CI suite passes (`23/23` skills, `17/17` personas, rules & mode parity); `install.sh --dry-run` (`23/17/1`) and `./scripts/release.sh --dry-run 1.29.0` verified | `./scripts/ci-test.sh all && ./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh`; `bash install.sh --dry-run`; `./scripts/release.sh --dry-run 1.29.0` | ⬜ PENDING | T35-13 | EC-35-E1 |
+| V35-13 | Phase 35 `plan.md` & `tasks.md` `<= 1000` lines; `phase-01`..`phase-34` & `phase-file-examples/` unmodified; zero open `🔴` risks | `wc -l specs/phases/phase-35/plan.md specs/phases/phase-35/tasks.md` (both `<= 1000`); `git diff --name-status 069f7e7 -- specs/phases/phase-01 specs/phases/phase-34 phase-file-examples` (empty); `grep -c "🔴 Open" specs/risk-register.md` (`0`) | ⬜ PENDING | T35-13, T35-14 | EC-35-E2 |
+
+### Release Gates (V35-14 to V35-16)
+
+| Gate | Description | Evidence command | Status | Owner | EC |
+|------|-------------|-----------------|--------|-------|----|
+| V35-14 | `VERSION` is `1.29.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.29.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.29.0"`) | ⬜ PENDING | T35-15, T35-16 | EC-35-F1 |
+| V35-15 | Release notes validate cleanly and `CHANGELOG.md` contains `[v1.29.0]` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.29.0\]" CHANGELOG.md` (`1`) | ⬜ PENDING | T35-15, T35-16 | EC-35-F2 |
+| V35-16 | Release PR passes all GitHub Actions checks (including `pwsh` AST check on `install.ps1`); tag `v1.29.0` & GitHub release published; Phase 35 frozen in place with 7-section `specs/phases/phase-35/notes.md` | `git tag -l v1.29.0`; `test -s specs/phases/phase-35/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-35/plan.md specs/phases/phase-35/tasks.md specs/phases/phase-35/validation.md` | ⬜ PENDING | T35-16 | EC-35-F3 |
+
+---
+
+## Evidence Section
+
+<!-- Populated by T35-14 (pre-tag gates V35-01..V35-13) and T35-16 (release gates V35-14..V35-16).
+     Label every entry as either "re-run" or "cited". -->
+
+### V35-01 to V35-13 — Pre-tag Gates (Pending — `T35-14`)
+
+_Pending execution of Phase 35 pre-tag validation (`T35-13`–`T35-14`)._
+
+### V35-14 to V35-16 — Release Gates (Pending — `T35-16`)
+
+_Pending `v1.29.0` release publication and freeze-in-place closeout (`T35-15`–`T35-16`)._
+
+---
+
+## Gate Coverage Summary
+
+| Workstream | Gates | Stage | ✅ PASS | ⬜ PENDING |
+|------------|-------|-------|---------|-----------|
+| A — Governance & Constitution | V35-01, V35-02 | pre-tag | 0 | 2 |
+| B — `task-merge` Split (`task-review` + `task-merge`) | V35-03, V35-04 | pre-tag | 0 | 2 |
+| C — Bash & PowerShell QA Skills & Personas | V35-05, V35-06, V35-07 | pre-tag | 0 | 3 |
+| D — Tooling, Mode, CI Parity Gates & Docs | V35-08, V35-09, V35-10, V35-11 | pre-tag | 0 | 4 |
+| E — Validation & Audit | V35-12, V35-13 | pre-tag | 0 | 2 |
+| F — Release `v1.29.0` | V35-14, V35-15, V35-16 | release | 0 | 3 |
+| **Total** | **16** | — | **0** | **16** |
