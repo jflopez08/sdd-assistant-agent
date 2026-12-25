@@ -5099,7 +5099,7 @@ Standardize the canonical release notes path on **`release-notes/RELEASE_NOTES.m
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T37-01)
-- [ ] `modes/sdd-assistant.yaml` updated to reference `release-notes/RELEASE_NOTES.md` canonically (T37-05)
+- [x] `modes/sdd-assistant.yaml` updated to reference `release-notes/RELEASE_NOTES.md` canonically (T37-05)
 - [x] Related skill and persona references verified aligned with `release-notes/RELEASE_NOTES.md` (T37-06)
 - [ ] Issue `#43` verified closed citing resolving commit SHA (T37-12)
 
@@ -5178,7 +5178,7 @@ Standardize all three behaviors canonically across rules, mode instructions, per
 
 - [x] Decision recorded in specs/decisions.md (T37-01)
 - [x] `specs/constitution.md` §2.6 amended to v1.22 with Step 4 missing-`specs/` fallback (T37-02)
-- [ ] `modes/sdd-assistant.yaml` aligned with `<base-branch>` resolution and missing-`specs/` handling (T37-05)
+- [x] `modes/sdd-assistant.yaml` aligned with `<base-branch>` resolution and missing-`specs/` handling (T37-05)
 - [x] `agent_personas/release-preflight-checker.md` updated to use `base_branch` (T37-06)
 - [x] `rules/sdd-rules.md` updated with `D-15` `none (<reason>)`, `D-22` 3-step `<base-branch>`, and `D-25` Step 4 fallback (T37-07)
 - [ ] Issues `#46`, `#48`, and `#50` verified closed citing resolving commit SHAs (T37-12)
