@@ -67,7 +67,7 @@ task's Validation block pass (Rule C-12).
 | T35-11 | Promote CI parity gates (`ci-lint.sh`, `ci-validate-personas.sh`, `ci-test.sh`) & add `pwsh` AST check in `.github/workflows/` | D | T35-09, T35-10 | [x] |
 | T35-12 | Synchronize `AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `README.md`, and `specs/spec-index.md` | D | T35-02, T35-11 | [x] |
 | T35-13 | Run full CI suite (`23/23` skills, `17/17` personas, mode & rules parity), installer dry-run, `release.sh --dry-run`, line-count & frozen-history audit | E | T35-12 | [x] |
-| T35-14 | Record pre-tag gates `V35-01`–`V35-13` in `specs/phases/phase-35/validation.md` and mitigate `RSK-P35-*` | E | T35-13 | [ ] |
+| T35-14 | Record pre-tag gates `V35-01`–`V35-13` in `specs/phases/phase-35/validation.md` and mitigate `RSK-P35-*` | E | T35-13 | [x] |
 | T35-15 | Bump `VERSION` to `1.29.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T35-14 | [ ] |
 | T35-16 | Merge release PR, publish tag `v1.29.0` & GitHub release, close `V35-14`–`V35-16`, freeze Phase 35 & write `notes.md` | F | T35-15 | [ ] |
 
@@ -546,7 +546,7 @@ Expected: all CI scripts exit 0; line counts `<= 1000`; zero frozen-phase diffs.
 
 ### T35-14 — Record Pre-Tag Gates `V35-01`–`V35-13` & Mitigate `RSK-P35-*`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Record verified evidence for all 13 pre-tag gates in `specs/phases/phase-35/validation.md` and transition `RSK-P35-01`–`RSK-P35-06` to `🟢 Mitigated`.
 
@@ -569,6 +569,7 @@ test "$(grep -c '🔴 Open' specs/risk-register.md)" -eq 0
 Expected: exit 0.
 
 **Gate:** `V35-13` (`EC-35-E2`)
+**Task record:** Verified 2026-12-24 — `V35-01`–`V35-13` (`13/13` pre-tag) marked `✅ PASS` with `cited`/`re-run` evidence in `validation.md`; `RSK-P35-01`–`06` transitioned to `🟢 Mitigated` (`0` open `🔴` risk data rows).
 
 ---
 
