@@ -61,7 +61,7 @@ task's Validation block pass (Rule C-12).
 | T35-06 | Create `skills/qa-powershell/` (`PSScriptAnalyzer`, AST parser, `Pester` v5, `pwsh`/PS 5.1+) following `qa-*` pattern | C | T35-01 | [x] |
 | T35-09 | Update `scripts/release.sh` (`GH_HOST=github.com`, `--dry-run`) and `install.sh`/`install.ps1` (`github.com` + `jflopez08/sdd-workflower-agent`) | D | T35-01 | [x] |
 | T35-04 | Refactor `skills/task-merge/` to merge-only execution with lightweight pre-merge guardrails | B | T35-03 | [x] |
-| T35-07 | Create `agent_personas/qa-runner-bash.md` leveraging `qa-bash` | C | T35-05 | [ ] |
+| T35-07 | Create `agent_personas/qa-runner-bash.md` leveraging `qa-bash` | C | T35-05 | [x] |
 | T35-08 | Create `agent_personas/qa-runner-powershell.md` leveraging `qa-powershell` | C | T35-06 | [ ] |
 | T35-10 | Update `modes/sdd-workflower.yaml` (23 skills, 17 `allowedSubagents:`, Bash/PS QA & Stage 5 `task-review`/`task-merge`) | D | T35-04, T35-07, T35-08 | [ ] |
 | T35-11 | Promote CI parity gates (`ci-lint.sh`, `ci-validate-personas.sh`, `ci-test.sh`) & add `pwsh` AST check in `.github/workflows/` | D | T35-09, T35-10 | [ ] |
@@ -305,7 +305,7 @@ Expected: exit 0 on all checks.
 
 ### T35-07 — Create `agent_personas/qa-runner-bash.md` Leveraging `qa-bash`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Create a headless, strictly read-only Bash QA runner persona aligned with `qa-runner-{go,python,rust}.md` that leverages `use_skill("qa-bash")`.
 
@@ -326,6 +326,7 @@ VENV_DIR=$(mktemp -d) && python3 -m venv --system-site-packages "$VENV_DIR" && (
 Expected: exit 0.
 
 **Gate:** `V35-07` (`EC-35-C3`)
+**Task record:** Verified 2026-12-24 — `agent_personas/qa-runner-bash.md` created; `scripts/validate_agent.py` exited 0 (`Agent file is valid.`).
 
 ---
 
