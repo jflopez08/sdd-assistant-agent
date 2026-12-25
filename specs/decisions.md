@@ -4791,3 +4791,240 @@ Publish Phase 35 as **`MINOR` release `v1.29.0` (`1.28.0` → `1.29.0`)** with c
 - [x] Pre-tag gates `V35-01`–`V35-13` recorded `✅ PASS` and `RSK-P35-01`–`RSK-P35-06` transitioned to `🟢 Mitigated` (T35-14)
 - [x] `VERSION` bumped to `1.29.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated (T35-15)
 - [x] Tag `v1.29.0` and GitHub release published, `V35-14`–`V35-16` closed, Phase 35 frozen in place, and `notes.md` created (T35-16)
+
+---
+
+## DEC-P36-01: Workspace-Scoped Installation (`--workspace` / `-Workspace`) with Mode-Scoped Rules & Workspace-First Resolution
+
+- **Date:** 2026-12-24 (Phase 36)
+- **Status:** Accepted
+- **Scope:** Installers (`install.sh`, `install.ps1`), Mode Configuration (`modes/sdd-assistant.yaml`), Rule Resolution & Documentation (`docs/INSTALL.md`, `README.md`)
+- **Related Docs:** [`phases/phase-36/plan.md`](phases/phase-36/plan.md), [`phases/phase-36/tasks.md`](phases/phase-36/tasks.md) T36-01, T36-03, T36-07, T36-09, T36-10, T36-11, T36-12, [`constitution.md`](constitution.md) §1.4, §2.5, [`spec-index.md`](spec-index.md) SPEC-195, SPEC-200, [`risk-register.md`](risk-register.md) RSK-P36-02, RSK-P36-03
+
+### Context
+
+`install.sh` and `install.ps1` currently install exclusively into the global `~/.bob/` directory (`custom_modes.yaml`, `skills/`, `agents/`, `rules-sdd-workflower/`). Teams that want project-pinned versions of `SDD Assistant`, isolated evaluation workspaces, or per-repository custom modes/rules without modifying their global Bob configuration lack a workspace-scoped installation target.
+
+### Decision
+
+Add workspace-scoped installation to both installers while preserving global `~/.bob/` as the default:
+
+- **Workspace CLI flags:** Support `--workspace <path>` / `-w <path>` in `install.sh` and `-Workspace <path>` in `install.ps1` (mutually validated with existing flags), targeting `<ws>/.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}`.
+- **Mode-scoped rules (never `.bob/rules/`):** Always install `sdd-rules.md` into `<ws>/.bob/rules-sdd-assistant/sdd-rules.md` rather than workspace-wide `<ws>/.bob/rules/`, preventing `SDD Assistant` rules from leaking into unrelated Bob modes (`RSK-P36-02`).
+- **Workspace-first resolution:** Configure `modes/sdd-assistant.yaml` to resolve rules and agent assets workspace-first (`.bob/rules-sdd-assistant/sdd-rules.md`, then global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`).
+- **Backup & trust guidance:** Emit clear backup/overwrite handling warnings (avoiding untracked `.bak.*` clutter in Git-tracked workspace repos via explicit backup notices or `.gitignore` hints, `RSK-P36-03`) and remind users about Bob workspace trust/security prompts when opening a project with `.bob/custom_modes.yaml`.
+
+### Alternatives Considered
+
+- **Install rules into `<ws>/.bob/rules/sdd-rules.md`** — Rejected. Workspace-wide `.bob/rules/` applies to every Bob mode in that workspace, leaking SDD-specific rules outside `sdd-assistant` (`RSK-P36-02`).
+- **Replace global `~/.bob/` install entirely with workspace-only install** — Rejected. Breaks existing single-user global workflows and backward compatibility.
+
+### Consequences
+
+- Developers and teams can install `SDD Assistant` into any project workspace independently of `~/.bob/`.
+- Mode-scoped `.bob/rules-sdd-assistant/` keeps other Bob modes clean in the same repository.
+- Documentation (`docs/INSTALL.md`, `README.md`) and installers provide clear backup, `.gitignore`, and workspace-trust guidance.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T36-01)
+- [ ] `specs/constitution.md` §1.4 and §2.5 amended for workspace-scoped installation and `rules-sdd-assistant/` (T36-03)
+- [ ] `modes/sdd-assistant.yaml` implements workspace-first rule resolution (T36-07)
+- [ ] `install.sh` supports `--workspace`/`-w` targeting `<ws>/.bob/{custom_modes.yaml,skills,agents,rules-sdd-assistant}` (T36-09)
+- [ ] `install.ps1` supports `-Workspace` with full feature parity (T36-10)
+- [ ] End-to-end workspace install & backup/trust guidance verified (T36-11, T36-12)
+
+---
+
+## DEC-P36-02: Repository-Wide Apache License 2.0 Unification
+
+- **Date:** 2026-12-24 (Phase 36)
+- **Status:** Accepted
+- **Scope:** Repository Licensing (`LICENSE`, `skills/skill-creator/LICENSE.txt`, `skills/subagent-creator/LICENSE.txt`, `specs/constitution.md` §9.3)
+- **Related Docs:** [`phases/phase-36/plan.md`](phases/phase-36/plan.md), [`phases/phase-36/tasks.md`](phases/phase-36/tasks.md) T36-01, T36-02, T36-03, T36-11, T36-12, [`spec-index.md`](spec-index.md) SPEC-197
+
+### Context
+
+The repository currently has no root `LICENSE` file, while two individual skill directories (`skills/skill-creator/LICENSE.txt` and `skills/subagent-creator/LICENSE.txt`) contain duplicate Apache License 2.0 copies. This creates ambiguity for downstream adopters, GitHub license detection, and packaging tooling.
+
+### Decision
+
+Unify the entire repository under a single canonical **Apache License, Version 2.0**:
+
+- **Canonical root `LICENSE`:** Create `LICENSE` at the repository root containing the full canonical Apache License 2.0 text (with trailing newline).
+- **Retain `skills/skill-creator/LICENSE.txt` only:** Preserve `skills/skill-creator/LICENSE.txt` solely for Apache 2.0 §4(a) standalone upstream skill packaging compliance.
+- **Delete duplicate `skills/subagent-creator/LICENSE.txt`:** Remove `skills/subagent-creator/LICENSE.txt` so no redundant license copies remain.
+- **Governance tracking:** List root `LICENSE` as a governed top-level entry point in `specs/constitution.md` §9.3 and root `AGENTS.md`.
+
+### Alternatives Considered
+
+- **Leave license files only inside individual skill directories** — Rejected. Leaves repository-level licensing undefined and breaks GitHub's repository license badge/detection.
+- **Delete `skills/skill-creator/LICENSE.txt` too** — Rejected. Risks violating Apache 2.0 §4(a) redistribution notice requirements when `skill-creator` is packaged standalone.
+
+### Consequences
+
+- Exactly two license files exist in the repository: `./LICENSE` and `./skills/skill-creator/LICENSE.txt`.
+- GitHub and automated tooling cleanly detect Apache License 2.0 at the repository root.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T36-01)
+- [ ] Root `LICENSE` created, `skills/subagent-creator/LICENSE.txt` deleted, and `skills/skill-creator/LICENSE.txt` retained (T36-02)
+- [ ] `specs/constitution.md` §9.3 and root `AGENTS.md` / `README.md` updated to reference root `LICENSE` (T36-03, T36-11)
+- [ ] License file audit confirms exactly `./LICENSE` and `./skills/skill-creator/LICENSE.txt` (T36-12)
+
+---
+
+## DEC-P36-03: Rename `skills/github-cli/` → `skills/gh-cli-workflows/` & Mirror `skills/git-workflows/` Structure
+
+- **Date:** 2026-12-24 (Phase 36)
+- **Status:** Accepted
+- **Scope:** GitHub CLI Skill (`skills/gh-cli-workflows/`), `agent_personas/gh-workflows-runner.md`, Cross-Skill & Mode References
+- **Related Docs:** [`phases/phase-36/plan.md`](phases/phase-36/plan.md), [`phases/phase-36/tasks.md`](phases/phase-36/tasks.md) T36-01, T36-03, T36-04, T36-05, T36-06, T36-12, [`DEC-P31-01`](#dec-p31-01-subagent-free-skill-architecture), [`DEC-P33-05`](#dec-p33-05-unify-quick-commit-task-commit-and-git-workflows-into-skillsgit-workflows), [`spec-index.md`](spec-index.md) SPEC-198, SPEC-199, [`risk-register.md`](risk-register.md) RSK-P36-01, RSK-P36-04, RSK-P36-06
+
+### Context
+
+Following Phase 33's unification of `skills/git-workflows/`, `skills/github-cli/` remains asymmetrically named compared to its companion persona `agent_personas/gh-workflows-runner.md` and lacks the companion tooling shipped with `git-workflows` (`templates/`, executable `scripts/` with offline tests, `evals/`, `eval-viewer/`, and TOC-compliant `references/`).
+
+### Decision
+
+Rename `skills/github-cli/` → **`skills/gh-cli-workflows/`** and bring it to structural and quality parity with `skills/git-workflows/`:
+
+- **Directory & skill rename:** Rename `skills/github-cli/` to `skills/gh-cli-workflows/` (`name: gh-cli-workflows`, `display_name: GitHub CLI Workflows`), keeping the skill count at **23** and strictly subagent-free (`DEC-P31-01`).
+- **`SKILL.md` & `README.md` refactor:** Restructure `SKILL.md` (strictly `<= 500` lines, inline single-line `description` without colons) with `## Workflow Selection`, `## Use When` / `## Do Not Use When` / `## Routed From`, `## Operating Assumptions`, `## ⚠️ Mandatory Rules`, `## Reference Files`, and 4 structured workflows (PRs & Code Reviews; Issues, Labels & Backlog Triage; GitHub Actions & CI Inspection; Releases, Repositories & `gh api` Automation). Mirror `skills/git-workflows/README.md`.
+- **Companion tooling parity:** Add/update TOC-compliant `references/` (`## Contents`), `templates/`, `scripts/` (`check_gh_auth.sh`, `pr_status_summary.sh`, `test_gh_scripts.sh`, `validate_skill.py` with `.sh` executable under `set -euo pipefail`), `evals/{evals.json,train.json}`, and `eval-viewer/{generate_review.py,viewer.html}` (`RSK-P36-06`).
+- **Active reference migration & legacy cleanup:** Migrate `agent_personas/gh-workflows-runner.md`, all active `skills/`, `modes/sdd-assistant.yaml`, and docs to `gh-cli-workflows`, and add legacy `github-cli` removal to `--clean` / `-Clean` (`RSK-P36-01`, `RSK-P36-04`).
+
+### Alternatives Considered
+
+- **Keep directory name `skills/github-cli/` while adding companion files** — Rejected. Leaves naming asymmetric against `git-workflows` and `gh-workflows-runner.md`.
+- **Merge `gh-cli-workflows` into `git-workflows`** — Rejected. Would bloat `git-workflows/SKILL.md` past the 500-line ceiling and conflate local git operations with GitHub API/Actions/PR workflows.
+
+### Consequences
+
+- Consistent sibling pair: `skills/git-workflows/` (`git-workflows-runner.md`) and `skills/gh-cli-workflows/` (`gh-workflows-runner.md`).
+- Users upgrading from `v1.29.0` remove stale `github-cli` copies automatically via `--clean` / `-Clean`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T36-01)
+- [ ] `skills/github-cli/` renamed to `skills/gh-cli-workflows/` with refactored `SKILL.md` (`<= 500` lines) and `README.md` (T36-04)
+- [ ] Companion `references/` TOCs, `templates/`, `scripts/` (+ offline tests), `evals/`, and `eval-viewer/` added and passing (T36-05)
+- [ ] `agent_personas/gh-workflows-runner.md` and active `skills/` migrated from `github-cli` to `gh-cli-workflows` (T36-06)
+- [ ] Full skill validation and rename audit pass with zero dangling active `github-cli` refs (T36-12)
+
+---
+
+## DEC-P36-04: Rebrand `SDD Workflower` → `SDD Assistant` (`sdd-assistant-agent`, Mode `sdd-assistant`, `rules-sdd-assistant/`)
+
+- **Date:** 2026-12-24 (Phase 36)
+- **Status:** Accepted
+- **Scope:** Brand/Repository Identity, Mode (`modes/sdd-assistant.yaml`), Rules Directory (`rules-sdd-assistant/`), Installers (`--clean`/`-Clean`), Scripts, Workflows & Living Docs
+- **Related Docs:** [`phases/phase-36/plan.md`](phases/phase-36/plan.md), [`phases/phase-36/tasks.md`](phases/phase-36/tasks.md) T36-01, T36-03, T36-07, T36-08, T36-09, T36-10, T36-11, T36-12, [`spec-index.md`](spec-index.md) SPEC-200, [`risk-register.md`](risk-register.md) RSK-P36-01, RSK-P36-04, RSK-P36-05
+
+### Context
+
+The bundle has evolved beyond a rigid workflow runner into a full specification-driven development assistant spanning lifecycle skills, language QA runners, code review, git/GitHub workflows, and release automation. Renaming the public brand, repository slug, mode slug, and mode-scoped rules folder aligns the product identity with its current scope.
+
+### Decision
+
+Rebrand all active repository surfaces while strictly preserving immutable historical records:
+
+- **Canonical new identity:**
+  - Display name: **`SDD Assistant`** (replacing `SDD Workflower`)
+  - Repository slug / remote default: **`sdd-assistant-agent`** / `jflopez08/sdd-assistant-agent` (replacing `sdd-workflower-agent` / `jflopez08/sdd-workflower-agent`, preserving `GH_HOST`/`REPO`/`GH_TOKEN` overrides)
+  - Mode file & slug: **`modes/sdd-assistant.yaml`** with `slug: sdd-assistant` (replacing `modes/sdd-workflower.yaml` / `sdd-workflower`)
+  - Mode-scoped rules directory: **`rules-sdd-assistant/`** (replacing `rules-sdd-workflower/`)
+- **Frozen historical snapshots untouched:** Do **not** alter `specs/phases/phase-01/`–`phase-35/`, `phase-file-examples/`, `phase-planning-prompts/`, or historical entries in `CHANGELOG.md` and `specs/decisions.md` (`RSK-P36-05`).
+- **Automated upgrade migration (`--clean` / `-Clean`):** Extend `install.sh --clean` and `install.ps1 -Clean` to detect and remove legacy `github-cli`, `rules-sdd-workflower/`, and legacy `sdd-workflower` mode entries with migration hints (`RSK-P36-04`).
+
+### Alternatives Considered
+
+- **Global find-and-replace including frozen phases and historical `CHANGELOG.md` entries** — Rejected. Corrupts immutable historical records and violates `specs/constitution.md` §2.6 (`RSK-P36-05`).
+- **Rename display name only while keeping `sdd-workflower` slug and `rules-sdd-workflower/`** — Rejected. Leaves confusing split branding between docs, mode YAML, and installed directories.
+
+### Consequences
+
+- Active repo surfaces uniformly present `SDD Assistant` / `sdd-assistant-agent` / `sdd-assistant` / `rules-sdd-assistant/`.
+- Existing users upgrading via `--clean` / `-Clean` cleanly retire legacy `sdd-workflower` mode entries, `rules-sdd-workflower/`, and `github-cli`.
+- Historical phase archives and changelogs remain byte-for-byte intact.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T36-01)
+- [ ] `specs/constitution.md` (v1.21) and `specs/requirements.md` updated to `SDD Assistant` / `sdd-assistant-agent` (T36-03)
+- [ ] `modes/sdd-workflower.yaml` renamed to `modes/sdd-assistant.yaml` (`slug: sdd-assistant`) and `rules/sdd-rules.md` rebranded (T36-07)
+- [ ] `scripts/`, `.github/workflows/`, `templates/modes/`, and active `skills/` rebranded (T36-08)
+- [ ] `install.sh --clean` and `install.ps1 -Clean` retire `github-cli`, `rules-sdd-workflower/`, and `sdd-workflower` mode entries (T36-09, T36-10)
+- [ ] Living `specs/`, `docs/`, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files synchronized with zero frozen-history edits (T36-11, T36-12)
+
+---
+
+## DEC-P36-05: Propagate `--dry-run` in `scripts/release.sh` `run_sync` (Phase 35 Carryover #1)
+
+- **Date:** 2026-12-24 (Phase 36)
+- **Status:** Accepted
+- **Scope:** Release Automation (`scripts/release.sh`)
+- **Related Docs:** [`phases/phase-36/plan.md`](phases/phase-36/plan.md), [`phases/phase-36/tasks.md`](phases/phase-36/tasks.md) T36-01, T36-08, T36-12, [`DEC-P35-04`](#dec-p35-04-align-default-hostrepo-to-githubcomjflopez08sdd-workflower-agent--add-scriptsreleasesh---dry-run), [`spec-index.md`](spec-index.md) SPEC-201
+
+### Context
+
+Phase 35 Carryover #1 identified that `scripts/release.sh` accepts `--dry-run` (and `DRY_RUN=true`) at the top level, but its `run_sync` helper does not propagate `--dry-run` when invoking `scripts/sync-skill-versions.sh`, creating inconsistent dry-run behavior and risking unintended workspace edits if a dry-run path hits sync directly.
+
+### Decision
+
+Update `run_sync` in `scripts/release.sh` to propagate `--dry-run` to `scripts/sync-skill-versions.sh` whenever `DRY_RUN=true` (while preserving non-dry-run behavior unchanged).
+
+### Alternatives Considered
+
+- **Skip calling `run_sync` entirely during `DRY_RUN=true`** — Rejected. Loses dry-run visibility into which `SKILL.md` files `sync-skill-versions.sh` would modify.
+
+### Consequences
+
+- `./scripts/release.sh --dry-run <version>` and `DRY_RUN=true ./scripts/release.sh <version>` both exercise `sync-skill-versions.sh --dry-run` cleanly without mutating files.
+- Closes Phase 35 Carryover #1 permanently.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T36-01)
+- [ ] `scripts/release.sh` `run_sync` propagates `--dry-run` when `DRY_RUN=true` (T36-08)
+- [ ] `./scripts/release.sh --dry-run 1.30.0` verified with zero mutated files (T36-12)
+
+---
+
+## DEC-P36-06: `MINOR` Release `v1.30.0` (`1.29.0` → `1.30.0`)
+
+- **Date:** 2026-12-24 (Phase 36)
+- **Status:** Accepted
+- **Scope:** Versioning, Release Notes, Inventory Counts & Release `v1.30.0`
+- **Related Docs:** [`phases/phase-36/plan.md`](phases/phase-36/plan.md), [`phases/phase-36/tasks.md`](phases/phase-36/tasks.md) T36-01, T36-11, T36-12, T36-13, T36-14, T36-15, [`DEC-P35-06`](#dec-p35-06-minor-release-v1290-1280--1290), [`spec-index.md`](spec-index.md) SPEC-202, [`risk-register.md`](risk-register.md) RSK-P36-04
+
+### Context
+
+Phase 36 delivers workspace-scoped installation, Apache 2.0 root `LICENSE` unification, `github-cli` → `gh-cli-workflows` rename and tooling enhancement, the `SDD Assistant` / `sdd-assistant-agent` rebrand, and the `release.sh` `run_sync --dry-run` fix — while keeping inventory totals at **23 skills**, **17 agent personas**, **1 rule file** (`95` rules), and **1 mode** (`sdd-assistant`) and providing automated `--clean` / `-Clean` migration.
+
+### Decision
+
+Publish Phase 36 as **`MINOR` release `v1.30.0` (`1.29.0` → `1.30.0`)** with canonical inventory totals of **23 skills**, **17 agent personas**, **1 rule file** (`95` rules), and **1 mode** (`sdd-assistant`):
+
+- **SemVer rationale:** Follows the repository's `1.x` minor cadence (`DEC-P32-06`, `DEC-P33-06`, `DEC-P34-05`, `DEC-P35-06`), pairing new capabilities and renames with automated `--clean`/`-Clean` upgrade migration and prominent upgrade notes in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` (`RSK-P36-04`).
+- **Release hygiene:** Sync all 23 `skills/*/SKILL.md` `metadata.version` fields to `1.30.0` via `scripts/sync-skill-versions.sh`, validate `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`, rehearse via `./scripts/release.sh --dry-run 1.30.0`, merge release PR, publish tag `v1.30.0`, freeze Phase 36 in place, and write `specs/phases/phase-36/notes.md`.
+
+### Alternatives Considered
+
+- **`PATCH` bump (`v1.29.1`)** — Rejected. Scope includes workspace installation, root `LICENSE`, skill rename/enhancement, and full rebrand.
+- **`MAJOR` bump (`v2.0.0`)** — Rejected. Continues the `1.x` minor cadence with preserved global default installs, unchanged inventory counts (`23`/`17`/`1`/`1`), and automated `--clean`/`-Clean` migration.
+
+### Consequences
+
+- Version advances cleanly from `1.29.0` to `1.30.0` across `VERSION`, all 23 `SKILL.md` files, `README.md`, `CHANGELOG.md`, and GitHub Release `v1.30.0`.
+- Phase 36 closes via freeze-in-place (`Status: 🔒 Frozen`) with 7-section `specs/phases/phase-36/notes.md`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in specs/decisions.md (T36-01)
+- [ ] Living specs, docs, `README.md`, `CONTRIBUTING.md`, and all 6 `AGENTS.md` files synchronized (T36-11)
+- [ ] Full CI suite, workspace install & `--clean` tests, `release.sh --dry-run`, rename/license/line-count/frozen-history audits pass (T36-12)
+- [ ] Pre-tag gates `V36-01`–`V36-12` recorded `✅ PASS` and `RSK-P36-01`–`RSK-P36-06` transitioned to `🟢 Mitigated` (T36-13)
+- [ ] `VERSION` bumped to `1.30.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated (T36-14)
+- [ ] Tag `v1.30.0` and GitHub release published, `V36-13`–`V36-15` closed, Phase 36 frozen in place, and `notes.md` created (T36-15)

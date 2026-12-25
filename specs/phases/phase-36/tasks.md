@@ -56,7 +56,7 @@ task's Validation block pass (Rule C-12).
 
 | Task ID | Title | Workstream | Dependencies | Done |
 |---------|-------|------------|--------------|------|
-| T36-01 | Record `DEC-P36-01`–`DEC-P36-06`, `RSK-P36-01`–`RSK-P36-06`, and `SPEC-195`–`SPEC-202` | A | — | [ ] |
+| T36-01 | Record `DEC-P36-01`–`DEC-P36-06`, `RSK-P36-01`–`RSK-P36-06`, and `SPEC-195`–`SPEC-202` | A | — | [x] |
 | T36-02 | Unify repository under Apache License 2.0 (add root `LICENSE`, remove `skills/subagent-creator/LICENSE.txt`, keep `skills/skill-creator/LICENSE.txt`) | A | T36-01 | [ ] |
 | T36-03 | Amend `specs/constitution.md` (v1.20 → v1.21) and update `specs/requirements.md` for `SDD Assistant`, `gh-cli-workflows`, workspace install & `LICENSE` | A | T36-01 | [ ] |
 | T36-04 | Rename `skills/github-cli/` → `skills/gh-cli-workflows/` and rewrite `SKILL.md` & `README.md` following `git-workflows` format | B | T36-01 | [ ] |
@@ -90,7 +90,7 @@ in parallel once their direct prerequisites complete.
 
 ### T36-01 — Record `DEC-P36-01`–`DEC-P36-06`, `RSK-P36-01`–`RSK-P36-06`, and `SPEC-195`–`SPEC-202`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Lock all Phase 36 architectural decisions, risks, and capability spec entries in the repo-wide governance registers before modifying code, skills, mode, or docs.
 
@@ -121,6 +121,8 @@ grep -cE "^\| SPEC-(19[5-9]|20[0-2]) " specs/spec-index.md
 Expected: `6`, `6`, `8` (zero historical entries deleted).
 
 **Gate:** `V36-01` (`EC-36-A1`)
+
+**Task record:** 2026-12-24 — Appended `DEC-P36-01`–`DEC-P36-06` to `specs/decisions.md`, added `RSK-P36-01`–`RSK-P36-06` & `V-RSK-P36-01`–`06` to `specs/risk-register.md` (v2.3), and registered `SPEC-195`–`SPEC-202` as `Planned` in `specs/spec-index.md` (v6.0). Verified counts: `6`, `6`, `8` with zero historical deletions.
 
 ---
 

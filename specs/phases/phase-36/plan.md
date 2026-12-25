@@ -139,7 +139,7 @@
 
 ### Exit Criteria
 
-- [ ] **EC-36-A1:** `DEC-P36-01`–`DEC-P36-06`, `RSK-P36-01`–`RSK-P36-06`, and `SPEC-195`–`SPEC-202` recorded in `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index.md` with zero historical deletions.
+- [x] **EC-36-A1:** `DEC-P36-01`–`DEC-P36-06`, `RSK-P36-01`–`RSK-P36-06`, and `SPEC-195`–`SPEC-202` recorded in `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index.md` with zero historical deletions.
 - [ ] **EC-36-A2:** Canonical Apache 2.0 `LICENSE` exists at repository root, `skills/skill-creator/LICENSE.txt` is retained, and `skills/subagent-creator/LICENSE.txt` is removed (only those two license files exist in the repo).
 - [ ] **EC-36-A3:** `specs/constitution.md` amended to v1.21 and `specs/requirements.md` updated for `SDD Assistant` / `sdd-assistant-agent`, `gh-cli-workflows`, workspace-scoped installation, `modes/sdd-assistant.yaml`, `rules-sdd-assistant/`, and root `LICENSE`.
 - [ ] **EC-36-B1:** `skills/github-cli/` renamed to `skills/gh-cli-workflows/` (`skills/github-cli/` removed) with `SKILL.md` (`<= 500` lines, subagent-free) and `README.md` refactored following `skills/git-workflows/` format.
