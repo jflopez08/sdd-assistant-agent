@@ -3,7 +3,7 @@ name: sdd-rotate-phase
 description: Freeze a completed SDD phase in place under specs/phases/phase-XX/, generate its 7-section retrospective notes.md, update living roadmap and changelog records, and optionally scaffold the next phase directory. Use this skill whenever an SDD phase is finishing and you need to close it, mark specs/phases/phase-XX/ artifacts frozen without moving files or trimming root plan.md, write notes.md, or prepare phase NN+1. Also trigger for "/sdd-rotate-phase", "complete the current phase", "freeze phase XX", "rotate phase", or "close phase and prepare phase N+1".
 metadata:
   author: "Product Excellence Office"
-  version: "1.27.0"
+  version: "1.28.0"
   display_name: Rotate Phase (SDD)
   short_description: Freezes a completed SDD phase in place under specs/phases/phase-XX/, writes 7-section notes.md, updates living records, and optionally scaffolds phase NN+1.
   iconName: renew

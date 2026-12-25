@@ -974,14 +974,14 @@
 - **Severity:** M | **Probability:** H | **Status:** 🟢 Mitigated
 - **Description:** Users upgrading from `v1.27.0` to `v1.28.0` without `--clean` / `-Clean` retain the 4 retired agent persona files (`sdd-status-analyzer.md`, `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and `release-preflight-test-suite.md`) in `~/.bob/agents/` alongside the consolidated `sdd-spec-validator.md` and `release-preflight-checker.md` personas, causing stale or conflicting subagent listings.
 - **Mitigation:** `T34-09` adds all 4 retired persona filenames to `install.sh --clean` and `install.ps1 -Clean` with replacement hints; `T34-11` verifies seeded `--clean --dry-run` detection; `T34-13` documents `--clean` / `-Clean` upgrade steps and manual cleanup commands in `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md` (`DEC-P34-02`, `DEC-P34-03`, `DEC-P34-05`).
-- **Residual risk:** Low; `install.sh` / `install.ps1` `--clean`/`-Clean` handling and dry-run detection (`V34-08`, `V34-10`) verified; `V34-13` release-notes upgrade guidance pending `T34-13`.
+- **Residual risk:** Low; `install.sh` / `install.ps1` `--clean`/`-Clean` handling, dry-run detection (`V34-08`, `V34-10`), and release-notes `--clean` upgrade guidance (`T34-13`, `validate-changelog.sh` OK) verified. Formal `V34-13` gate sign-off occurs in `T34-14`.
 - **Introduced:** Phase 34
 
 #### Validation Gate V-RSK-P34-01
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `install.sh --clean --dry-run` flags all 4 retired personas (`sdd-status-analyzer.md`, `release-preflight-{clean-tree,tag-check,test-suite}.md`), `install.ps1 -Clean` has parity, and release notes document `--clean` upgrade guidance | `V34-08`, `V34-10`, and `V34-13` pass | ✅ PASS (2026-12-24) | `V34-08` (`T34-09`, `ea25601`: `install.sh` `bash -n` OK, `install.ps1` `-Clean` parity for all 4 retired personas) and `V34-10` (`T34-11`, `1273b24`: seeded `--clean --dry-run` detected 4/4 retired personas with replacement hints) passed; `V34-13` release-notes `--clean` guidance pending `T34-13`. |
+| `install.sh --clean --dry-run` flags all 4 retired personas (`sdd-status-analyzer.md`, `release-preflight-{clean-tree,tag-check,test-suite}.md`), `install.ps1 -Clean` has parity, and release notes document `--clean` upgrade guidance | `V34-08`, `V34-10`, and `V34-13` pass | ✅ PASS (2026-12-24) | `V34-08` (`T34-09`, `ea25601`: `install.sh` `bash -n` OK, `install.ps1` `-Clean` parity for all 4 retired personas), `V34-10` (`T34-11`, `1273b24`: seeded `--clean --dry-run` detected 4/4 retired personas with replacement hints), and `T34-13` (`CHANGELOG.md` `[v1.28.0]` & `release-notes/RELEASE_NOTES.md` `--clean`/`-Clean` + manual `rm` Upgrade Guide for all 4 retired personas pass `validate-changelog.sh`). |
 
 ---
 

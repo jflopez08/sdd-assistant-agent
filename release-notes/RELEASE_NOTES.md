@@ -1,13 +1,12 @@
-## [v1.27.0] - 2026-12-24
+## [v1.28.0] - 2026-12-24
 
 ### Added
-- **`specs/decisions.md` (`DEC-P33-01`–`DEC-P33-06`)** — accepted ADRs adopting branch-per-phase execution with configurable `--base <branch>` and `--strategy rebase|squash|merge` (`DEC-P33-01`), Step 1.5 branch-name phase inference and two-stage `sdd-rotate-phase` closeout (`DEC-P33-02`), six conflict-avoidance guardrails with `git worktree` recipes (`DEC-P33-03`), consolidation of `rules/01-critical.md`–`04-documentation.md` into single `rules/sdd-rules.md` (`DEC-P33-04`), unification of `quick-commit`, `task-commit`, and `git-workflows` into `skills/git-workflows/` (`DEC-P33-05`), and `MINOR` release `v1.27.0` with `--clean` upgrade guidance (`DEC-P33-06`).
-- **Branch-per-phase workflow (`SPEC-176`)** — work on `phase/<NN>-<slug>` or `feature/phase-<NN>` branches (alongside per-task `feature/<task-id-lowercase>`) with `--no-pr` intermediate commits, configurable `--base <branch>`, `--strategy rebase|squash|merge`, and a phase-completion PR gate across `skills/git-workflows/` and `skills/task-merge/`.
-- **Branch-name phase inference & two-stage `sdd-rotate-phase` (`SPEC-178`)** — Step 1.5 infers the active phase from the current branch via `^(feature/)?phase[-/]?0*([0-9]+)`, and `sdd-rotate-phase` / `sdd-snapshot-agent.md` support `--stage phase-branch|post-merge|full` so branch-side freezing and post-merge living-doc updates stay conflict-free.
-- **Six conflict-avoidance guardrails & `git worktree` recipes (`SPEC-177`)** — covers disjoint ownership, phase-scoped IDs, shared-root-file deferral, periodic base sync, `merge`/`squash` for divergent phase PRs, and `git worktree` isolation across SDD lifecycle skills, `skills/git-workflows/references/branching.md`, and personas.
+- **`specs/decisions.md` (`DEC-P34-01`–`DEC-P34-06`)** — accepted ADRs narrowing `sdd-phase-planner` to `create | update` (`DEC-P34-01`), merging `sdd-status-analyzer` into `sdd-spec-validator` with `scope: "status-only"` and Step 1.5 inference (`DEC-P34-02`), consolidating the 3 `release-preflight-*` personas into language-agnostic `release-preflight-checker` (`DEC-P34-03`), introducing `task-reviewer`, `task-verifier`, and `task-implementer` with least-privilege `groups:` (`DEC-P34-04`), adopting IBM Bob's native `allowedSubagents:` flat list and mandatory per-workflow subagent delegation in `modes/sdd-workflower.yaml` for `MINOR` release `v1.28.0` (`DEC-P34-05`), and consolidating non-critical mode rules into `rules/sdd-rules.md` in canonical `- (Letter-##)` prefix format (`DEC-P34-06`).
+- **Consolidated `agent_personas/release-preflight-checker.md` (`SPEC-183`)** — replaces the 3 single-command `release-preflight-*` wrappers with one language-agnostic preflight persona accepting `version`, optional `scope` (`clean-tree | tag-check | test-suite | all`), and optional `test_command` with dynamic project test discovery per `D-22`.
+- **3 new task lifecycle personas (`SPEC-184`)** — added `agent_personas/task-reviewer.md` (strictly read-only 5-dimension PR/diff reviewer aligned with `task-merge`; `groups: read, execute, skill`), `agent_personas/task-verifier.md` (language-agnostic task Verification block and test-suite runner aligned with `task-verify`; `groups: read, execute, skill`), and `agent_personas/task-implementer.md` (full single-task implementation persona aligned with `task-implement` with least-privilege `groups: read, edit, execute, mcp, skill, todo`, explicitly excluding `mode`, `subagent`, `subtask`, and `workflow`, and forbidding unconfirmed git commits, pushes, tags, or PR mutations). Net repository totals remain **20 skills**, **15 agent personas**, and **1 rule file**.
 
 ### Changed
-- **Upgrade Guide (REQUIRED action when upgrading from `v1.26.0`):** run the installer with `--clean` (macOS/Linux) or `-Clean` (Windows) to remove all 7 retired artifacts and prevent stale rules, skills, or personas from shadowing the new consolidated layout:
+- **Upgrade Guide (`RSK-P34-01`) — REQUIRED action when upgrading from `v1.27.0`:** run the installer with `--clean` (macOS/Linux) or `-Clean` (Windows) to remove all 4 retired agent personas and prevent stale subagent listings from shadowing the consolidated personas:
   ```bash
   # macOS / Linux
   ./install.sh --clean
@@ -16,23 +15,32 @@
   # Windows (PowerShell)
   .\install.ps1 -Clean
   ```
-  **Retired artifacts removed by `--clean` / `-Clean` (7 total):**
-  - Rules (4): `~/.bob/rules/01-critical.md`, `02-code-style.md`, `03-testing.md`, `04-documentation.md` → replaced by `~/.bob/rules/sdd-rules.md`
-  - Skills (2): `~/.bob/skills/quick-commit/`, `~/.bob/skills/task-commit/` → replaced by `~/.bob/skills/git-workflows/`
-  - Persona (1): `~/.bob/agents/quick-commit-agent.md` → replaced by `~/.bob/agents/git-workflows-runner.md`
-  - Note: on Windows, paths live under `%USERPROFILE%\.bob\`. Upgrades from `v1.25.0` or earlier also remove the 4 Phase 32 retired skills (`sdd-docs`, `sdd-plan-next-phase`, `sdd-populate-tasks`, `sdd-validate`).
-- **Single consolidated `rules/sdd-rules.md` (`SPEC-179`)** — consolidates all 91 rules (`C-00`–`C-19`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-23`) into one file with intra-file precedence (`C-00` Critical Rules highest), amending `specs/constitution.md` §2.5.
-- **Unified `skills/git-workflows/` (`SPEC-180`)** — absorbs `task-commit` and `quick-commit` into one subagent-free skill (Workflow 1: tracked task/phase commits & PRs; Workflow 2: ad-hoc commits), adds `scripts/validate_commit.py` and commit/PR templates, and refreshes `agent_personas/git-workflows-runner.md` (**20 skills**, **15 personas**).
-- **Enhanced `skills/task-merge/`** — adds `--base <branch>`, `--strategy rebase|squash|merge`, and phase-PR gate enforcement against `specs/phases/phase-<NN>/validation.md`.
-- **`modes/sdd-workflower.yaml`, installers & docs (`SPEC-181`)** — updated custom mode, `install.sh` / `install.ps1` cleanup logic, `specs/constitution.md` (v1.18), `AGENTS.md` files, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `specs/spec-index.md`, and `specs/risk-register.md`.
-- **`VERSION` & `skills/*/SKILL.md`** — bumped `VERSION` to `1.27.0` and synchronized `metadata.version: "1.27.0"` across all 20 `skills/*/SKILL.md` files via `scripts/sync-skill-versions.sh`.
+  **Manual fallback (if upgrading without `--clean` / `-Clean`):**
+  ```bash
+  # macOS / Linux
+  rm -f ~/.bob/agents/sdd-status-analyzer.md \
+        ~/.bob/agents/release-preflight-clean-tree.md \
+        ~/.bob/agents/release-preflight-tag-check.md \
+        ~/.bob/agents/release-preflight-test-suite.md
+  ```
+  ```powershell
+  # Windows (PowerShell)
+  Remove-Item -Force -ErrorAction SilentlyContinue `
+    "$env:USERPROFILE\.bob\agents\sdd-status-analyzer.md", `
+    "$env:USERPROFILE\.bob\agents\release-preflight-clean-tree.md", `
+    "$env:USERPROFILE\.bob\agents\release-preflight-tag-check.md", `
+    "$env:USERPROFILE\.bob\agents\release-preflight-test-suite.md"
+  ```
+  **Retired personas removed by `--clean` / `-Clean` (4 total):**
+  - `~/.bob/agents/sdd-status-analyzer.md` → replaced by `~/.bob/agents/sdd-spec-validator.md` (`scope: "status-only"`)
+  - `~/.bob/agents/release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, `release-preflight-test-suite.md` → replaced by `~/.bob/agents/release-preflight-checker.md`
+  - Note: on Windows, paths live under `%USERPROFILE%\.bob\`. Upgrades from `v1.26.0` or earlier also remove the 7 Phase 33 retired artifacts and 4 Phase 32 retired skills.
+- **SDD persona consolidation (`SPEC-182`)** — narrowed `agent_personas/sdd-phase-planner.md` to `create | update` for `plan.md`, `tasks.md`, and `validation.md` only (making `sdd-snapshot-agent.md` the sole owner of phase closeout and `notes.md`); merged `sdd-status-analyzer` into `agent_personas/sdd-spec-validator.md` by adding `scope: "status-only"`, Step 1.5 branch-name phase inference (`^(feature/)?phase[-/]?0*([0-9]+)`), and `tasks`/`in_progress_ids`/`next_pending_id` fields in `## Output Constraints`.
+- **`modes/sdd-workflower.yaml` upgrade (`SPEC-186`)** — replaced the prose `**SDD LIFECYCLE AGENT PERSONAS (15):**` list with IBM Bob's official mode-level `allowedSubagents:` flat multi-line YAML block-list (15/15 exact parity with `agent_personas/`), adopted mandatory per-workflow subagent delegation (`C-20`) with the required opener (`Act as the <agent_persona_name> agent persona.`) across all defined workflows in `customInstructions` (keeping `skills/` subagent-free per `DEC-P31-01`), and trimmed inline mode rules to the most critical orchestrator rules only, deferring all 95 normative rules to `rules/sdd-rules.md`.
+- **Consolidated & prefix-formatted `rules/sdd-rules.md` (`SPEC-185`)** — absorbed non-critical rules from `modes/sdd-workflower.yaml` by appending `C-20` and `D-24`–`D-26` without renumbering any existing rule ID (**95 rules** total: `C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`), and reformatted 100% of rule bullets to canonical leading-prefix format `- (Letter-##) <Rule-definition>` (zero trailing suffix IDs).
+- **Installers, governance & documentation refresh (`SPEC-187`)** — updated `install.sh --clean` and `install.ps1 -Clean` for the 4 retired personas with replacement hints; amended `specs/constitution.md` to v1.19 (§2.5, §7.6); refreshed `AGENTS.md`, `agent_personas/AGENTS.md`, `rules/AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INSTALL.md`, `specs/spec-index.md` (`SPEC-182`–`SPEC-187` implemented; `SPEC-026`, `SPEC-033`, `SPEC-147` marked `Superseded`), and `specs/risk-register.md` (`RSK-P34-01`–`RSK-P34-06` mitigated).
+- **`VERSION` & `skills/*/SKILL.md`** — bumped `VERSION` to `1.28.0` and synchronized `metadata.version: "1.28.0"` across all 20 `skills/*/SKILL.md` files via `scripts/sync-skill-versions.sh`.
 
 ### Removed
-- **4 numbered rule files** — removed `rules/01-critical.md`, `rules/02-code-style.md`, `rules/03-testing.md`, and `rules/04-documentation.md` (replaced by `rules/sdd-rules.md`).
-- **2 retired git skills & 1 retired persona** — removed `skills/quick-commit/`, `skills/task-commit/`, and `agent_personas/quick-commit-agent.md` (replaced by `skills/git-workflows/` and `agent_personas/git-workflows-runner.md`).
-- **Legacy `skills/git-workflows/reference/` directory** — replaced by canonical `skills/git-workflows/references/`.
-
-### Fixed
-- **Step 1.5 phase-branch regex slash separator** — updated phase-branch inference across 23 files to allow slash separators (`^(feature/)?phase[-/]?0*([0-9]+)`).
-- **Phase 32 installer carryover fixes (`SPEC-181`)** — `install.sh` now creates Python validation venvs with `--system-site-packages` and verifies `import yaml`; `install.ps1` invokes `$py.Source` instead of `$pyExe`.
-- **Constitution legacy-path cleanups** — corrected `agents/` → `agent_personas/` in `specs/constitution.md` §1.4 and removed stale root `specs/tasks.md` reference in §2.5.
+- **4 retired agent personas (`SPEC-182`, `SPEC-183`)** — removed `agent_personas/sdd-status-analyzer.md` (merged into `sdd-spec-validator.md`) and `agent_personas/release-preflight-clean-tree.md`, `agent_personas/release-preflight-tag-check.md`, and `agent_personas/release-preflight-test-suite.md` (consolidated into `release-preflight-checker.md`; net bundle remains 15 personas).
+- **Redundant inline mode sections (`SPEC-185`, `SPEC-186`)** — removed the prose `**SDD LIFECYCLE AGENT PERSONAS (15):**` inventory and duplicated non-critical operating/search rules from `modes/sdd-workflower.yaml` (superseded by `allowedSubagents:` and `rules/sdd-rules.md`).
