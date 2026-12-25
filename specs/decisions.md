@@ -4708,7 +4708,7 @@ Align all default remote host/repo references to public GitHub and add CLI flag 
 ### Verification & Exit Gates
 
 - [x] Decision recorded in specs/decisions.md (T35-01)
-- [ ] `scripts/release.sh`, `install.sh`, and `install.ps1` updated with `github.com`, `jflopez08/sdd-workflower-agent`, and `--dry-run`/`--help` flags (T35-09)
+- [x] `scripts/release.sh`, `install.sh`, and `install.ps1` updated with `github.com`, `jflopez08/sdd-workflower-agent`, and `--dry-run`/`--help` flags (T35-09)
 - [ ] `docs/INSTALL.md` and `README.md` updated with public GitHub quick-start and zero `jfls/sdd-workflower-agent` defaults (T35-12)
 - [ ] `bash install.sh --dry-run` and `./scripts/release.sh --dry-run 1.29.0` verified (T35-13)
 

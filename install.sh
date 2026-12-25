@@ -12,13 +12,13 @@
 #   --help            Print this usage text and exit.
 #
 # Environment variables (export before running or piping to bash):
-#   GH_TOKEN     — personal access token for SAML-protected GHE (required when using --version)
+#   GH_TOKEN     — personal access token (optional for public GitHub; required for private repos/GHE or to avoid rate limits)
 #   SKILLS_DIR   — override skills install directory (default: ~/.bob/skills)
 #   AGENTS_DIR   — override agents install directory (default: ~/.bob/agents)
 #   RULES_DIR    — override rules install directory (default: ~/.bob/rules-sdd-workflower)
 #   MODES_DIR    — override custom modes directory (default: ~/.bob/settings)
-#   GH_HOST      — GitHub host (default: github.ibm.com)
-#   REPO         — repository path (default: jfls/sdd-workflower-agent)
+#   GH_HOST      — GitHub host (default: github.com; override for GHE)
+#   REPO         — repository path (default: jflopez08/sdd-workflower-agent)
 #   NO_COLOR     — set to any value to disable colored output
 
 set -euo pipefail
@@ -26,8 +26,8 @@ set -euo pipefail
 # ---------------------------------------------------------------------------
 # Configuration (overridable via environment)
 # ---------------------------------------------------------------------------
-GH_HOST="${GH_HOST:-github.ibm.com}"
-REPO="${REPO:-jfls/sdd-workflower-agent}"
+GH_HOST="${GH_HOST:-github.com}"
+REPO="${REPO:-jflopez08/sdd-workflower-agent}"
 SKILLS_DIR="${SKILLS_DIR:-${HOME}/.bob/skills}"
 AGENTS_DIR="${AGENTS_DIR:-${HOME}/.bob/agents}"
 RULES_DIR="${RULES_DIR:-${HOME}/.bob/rules-sdd-workflower}"
@@ -114,14 +114,14 @@ Flags:
   --help            Print this help text and exit 0.
 
 Environment variables:
-  GH_TOKEN     Personal access token for github.ibm.com (required with --version)
+  GH_TOKEN     Personal access token (optional for public GitHub; required for private repos/GHE or avoiding rate limits)
   VERSION      Pin to a specific release tag (overridden by --version)
   SKILLS_DIR   Skills install directory      (default: ~/.bob/skills)
   AGENTS_DIR   Agents install directory      (default: ~/.bob/agents)
   RULES_DIR    Rules install directory       (default: ~/.bob/rules-sdd-workflower)
   MODES_DIR    Custom modes directory        (default: ~/.bob/settings)
-  GH_HOST      GitHub host                  (default: github.ibm.com)
-  REPO         Repository path              (default: jfls/sdd-workflower-agent)
+  GH_HOST      GitHub host                  (default: github.com; override for GHE)
+  REPO         Repository path              (default: jflopez08/sdd-workflower-agent)
   NO_COLOR     Set to any value to disable colored output
 
 Offline / local-clone usage:
@@ -132,7 +132,7 @@ EOF
 }
 
 # ---------------------------------------------------------------------------
-# Discover skill directories dynamically (any skills/ subdirectory containing SKILL.md; active tree: 20 skills)
+# Discover skill directories dynamically (any skills/ subdirectory containing SKILL.md; active tree: 23 skills)
 # ---------------------------------------------------------------------------
 discover_skills() {
     # REPO_DIR is set by set_repo_dir() — either the local tree or a downloaded tarball
