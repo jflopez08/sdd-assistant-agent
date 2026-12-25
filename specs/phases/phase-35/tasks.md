@@ -66,7 +66,7 @@ task's Validation block pass (Rule C-12).
 | T35-10 | Update `modes/sdd-workflower.yaml` (23 skills, 17 `allowedSubagents:`, Bash/PS QA & Stage 5 `task-review`/`task-merge`) | D | T35-04, T35-07, T35-08 | [x] |
 | T35-11 | Promote CI parity gates (`ci-lint.sh`, `ci-validate-personas.sh`, `ci-test.sh`) & add `pwsh` AST check in `.github/workflows/` | D | T35-09, T35-10 | [x] |
 | T35-12 | Synchronize `AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `README.md`, and `specs/spec-index.md` | D | T35-02, T35-11 | [x] |
-| T35-13 | Run full CI suite (`23/23` skills, `17/17` personas, mode & rules parity), installer dry-run, `release.sh --dry-run`, line-count & frozen-history audit | E | T35-12 | [ ] |
+| T35-13 | Run full CI suite (`23/23` skills, `17/17` personas, mode & rules parity), installer dry-run, `release.sh --dry-run`, line-count & frozen-history audit | E | T35-12 | [x] |
 | T35-14 | Record pre-tag gates `V35-01`–`V35-13` in `specs/phases/phase-35/validation.md` and mitigate `RSK-P35-*` | E | T35-13 | [ ] |
 | T35-15 | Bump `VERSION` to `1.29.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | T35-14 | [ ] |
 | T35-16 | Merge release PR, publish tag `v1.29.0` & GitHub release, close `V35-14`–`V35-16`, freeze Phase 35 & write `notes.md` | F | T35-15 | [ ] |
@@ -516,7 +516,7 @@ Expected: exit 0 on all checks.
 
 ### T35-13 — Full CI Suite, Installer Dry Run, `release.sh --dry-run`, Line-Count & Frozen-History Audit
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Run every automated CI, installer, release dry-run, line-limit, and frozen-history check prior to recording pre-tag validation gates.
 
@@ -540,6 +540,7 @@ wc -l specs/phases/phase-35/plan.md specs/phases/phase-35/tasks.md
 Expected: all CI scripts exit 0; line counts `<= 1000`; zero frozen-phase diffs.
 
 **Gate:** `V35-12`, `V35-13` (`EC-35-E1`, `EC-35-E2`)
+**Task record:** Verified 2026-12-24 — `ci-test.sh all`, `ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh` all exit 0 (`23/23` skills, `17/17` personas, `95` rules, `Mode-parity: PASS`, `21/21` unit tests, `12/12` syntax); `install.sh --dry-run` (`23/17/1`, `jflopez08`); `release.sh --dry-run 1.29.0` exit 0 (`GH_HOST=github.com`); `plan.md` `169L` / `tasks.md` `639L` (`<= 1000`); frozen diff empty (`V35-12` PASS; `V35-13` pending risk closure in `T35-14`).
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Phase:** 35 — `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment
 
-**Status:** 🔵 Active — 11 of 16 gates passed (2 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 12 of 16 gates passed (1 pre-tag pending, 3 release pending)
 
 ---
 
@@ -57,7 +57,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V35-09 | `modes/sdd-workflower.yaml` updated (`23` skills, `17/17` `allowedSubagents:` parity, Stage 2 Bash/PS QA, Stage 5 `task-review`/`task-merge`) and parses cleanly with PyYAML | PyYAML `allowedSubagents:` `17/17` exact parity & `customInstructions` coverage assertion | ✅ PASS (2026-12-24) | T35-10 | EC-35-D2 |
 | V35-10 | CI parity gates promoted (`ci-lint.sh` rules prefix check, `ci-validate-personas.sh` `allowedSubagents:` parity, `ci-test.sh` & `.github/workflows/skill-lint.yml` `pwsh` AST check + workflow triggers) | `./scripts/ci-lint.sh && ./scripts/ci-validate-personas.sh && ./scripts/ci-test.sh all` + PyYAML parse of `.github/workflows/{skill-lint,agent-persona-lint}.yml` | ✅ PASS (2026-12-24) | T35-11 | EC-35-D3 |
 | V35-11 | `AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `README.md`, and `specs/spec-index.md` synced (`23` skills, `17` personas, `https://github.com/jflopez08/sdd-workflower-agent`) | Grep checks across docs & scoped `AGENTS.md` for `jflopez08/sdd-workflower-agent`, `task-review`, `qa-bash`, `qa-powershell`, `qa-runner-bash`, `qa-runner-powershell`, and zero legacy `jfls/` defaults | ✅ PASS (2026-12-24) | T35-12 | EC-35-D4 |
-| V35-12 | Full CI suite passes (`23/23` skills, `17/17` personas, rules & mode parity); `install.sh --dry-run` (`23/17/1`) and `./scripts/release.sh --dry-run 1.29.0` verified | `./scripts/ci-test.sh all && ./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh`; `bash install.sh --dry-run`; `./scripts/release.sh --dry-run 1.29.0` | ⬜ PENDING | T35-13 | EC-35-E1 |
+| V35-12 | Full CI suite passes (`23/23` skills, `17/17` personas, rules & mode parity); `install.sh --dry-run` (`23/17/1`) and `./scripts/release.sh --dry-run 1.29.0` verified | `./scripts/ci-test.sh all && ./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh`; `bash install.sh --dry-run`; `./scripts/release.sh --dry-run 1.29.0` | ✅ PASS (2026-12-24) | T35-13 | EC-35-E1 |
 | V35-13 | Phase 35 `plan.md` & `tasks.md` `<= 1000` lines; `phase-01`..`phase-34` & `phase-file-examples/` unmodified; zero open `🔴` risks | `wc -l specs/phases/phase-35/plan.md specs/phases/phase-35/tasks.md` (both `<= 1000`); `git diff --name-status 069f7e7 -- specs/phases/phase-01 specs/phases/phase-34 phase-file-examples` (empty); `grep -c "🔴 Open" specs/risk-register.md` (`0`) | ⬜ PENDING | T35-13, T35-14 | EC-35-E2 |
 
 ### Release Gates (V35-14 to V35-16)
@@ -93,6 +93,6 @@ _Pending `v1.29.0` release publication and freeze-in-place closeout (`T35-15`–
 | B — `task-merge` Split (`task-review` + `task-merge`) | V35-03, V35-04 | pre-tag | 2 | 0 |
 | C — Bash & PowerShell QA Skills & Personas | V35-05, V35-06, V35-07 | pre-tag | 3 | 0 |
 | D — Tooling, Mode, CI Parity Gates & Docs | V35-08, V35-09, V35-10, V35-11 | pre-tag | 4 | 0 |
-| E — Validation & Audit | V35-12, V35-13 | pre-tag | 0 | 2 |
+| E — Validation & Audit | V35-12, V35-13 | pre-tag | 1 | 1 |
 | F — Release `v1.29.0` | V35-14, V35-15, V35-16 | release | 0 | 3 |
-| **Total** | **16** | — | **11** | **5** |
+| **Total** | **16** | — | **12** | **4** |

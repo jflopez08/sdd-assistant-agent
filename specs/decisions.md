@@ -4710,7 +4710,7 @@ Align all default remote host/repo references to public GitHub and add CLI flag 
 - [x] Decision recorded in specs/decisions.md (T35-01)
 - [x] `scripts/release.sh`, `install.sh`, and `install.ps1` updated with `github.com`, `jflopez08/sdd-workflower-agent`, and `--dry-run`/`--help` flags (T35-09)
 - [x] `docs/INSTALL.md` and `README.md` updated with public GitHub quick-start and zero `jfls/sdd-workflower-agent` defaults (T35-12)
-- [ ] `bash install.sh --dry-run` and `./scripts/release.sh --dry-run 1.29.0` verified (T35-13)
+- [x] `bash install.sh --dry-run` and `./scripts/release.sh --dry-run 1.29.0` verified (T35-13)
 
 ---
 
@@ -4751,7 +4751,7 @@ Promote all three checks into permanent CI scripts and GitHub Actions workflows:
 - [x] `specs/constitution.md` §2.5 and §7.6 amended to v1.20 codifying CI enforcement of prefix format and `allowedSubagents:` parity (T35-02)
 - [x] `scripts/ci-lint.sh`, `scripts/ci-validate-personas.sh`, `scripts/ci-test.sh`, `.github/workflows/skill-lint.yml`, and `.github/workflows/agent-persona-lint.yml` updated and passing (T35-11)
 - [x] `scripts/AGENTS.md` and `docs/ARCHITECTURE.md` updated to document promoted CI parity gates (T35-12)
-- [ ] Full CI suite passes on final branch state (T35-13)
+- [x] Full CI suite passes on final branch state (T35-13)
 
 ---
 
@@ -4787,7 +4787,7 @@ Publish Phase 35 as **`MINOR` release `v1.29.0` (`1.28.0` → `1.29.0`)** with c
 
 - [x] Decision recorded in specs/decisions.md (T35-01)
 - [x] `specs/constitution.md` amended to v1.20 documenting 23 skills and 17 personas (T35-02)
-- [ ] Full CI suite, installer dry run, `release.sh --dry-run 1.29.0`, line-count, and frozen-history audits pass (T35-13)
+- [x] Full CI suite, installer dry run, `release.sh --dry-run 1.29.0`, line-count, and frozen-history audits pass (T35-13)
 - [ ] Pre-tag gates `V35-01`–`V35-13` recorded `✅ PASS` and `RSK-P35-01`–`RSK-P35-06` transitioned to `🟢 Mitigated` (T35-14)
 - [ ] `VERSION` bumped to `1.29.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated (T35-15)
 - [ ] Tag `v1.29.0` and GitHub release published, `V35-14`–`V35-16` closed, Phase 35 frozen in place, and `notes.md` created (T35-16)
