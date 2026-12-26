@@ -56,7 +56,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---------|-------|------------|--------|--------------|------|
 | T40-01 | Record `DEC-P40-01`–`DEC-P40-06`, `RSK-P40-01`–`RSK-P40-05`, `SPEC-225`–`SPEC-232`, verify `specs/plan.md`, `in-progress` label & `#86`–`#94` baseline | A | — | — | [x] |
-| T40-02 | Amend `specs/constitution.md` (`v1.24` → `v1.25` per `D-21`) and update `specs/requirements.md` (18-rule conditional relocation, `S-15` exception, 5-step `D-22`, `sdd-spec-validator` `execute`, Stage 1/3 single ownership, Pass 5 guard) | A | `#89`*, `#90`*, `#91`* | T40-01 | [ ] |
+| T40-02 | Amend `specs/constitution.md` (`v1.24` → `v1.25` per `D-21`) and update `specs/requirements.md` (18-rule conditional relocation, `S-15` exception, 5-step `D-22`, `sdd-spec-validator` `execute`, Stage 1/3 single ownership, Pass 5 guard) | A | `#89`*, `#90`*, `#91`* | T40-01 | [x] |
 | T40-03 | Update `rules/sdd-rules.md` (`95` rules preserved): move 18 source-repo rules under `## Skills-Repository Rules (Conditional)` + `S-15` aggregator/PowerShell wording (`#91`), canonical 5-step `D-22` (`#89`) | B | `#89`*, `#91`* | T40-02 | [ ] |
 | T40-04 | Update `modes/sdd-assistant.yaml` DRYly: Stage 3 parent `[x]` `C-20` exception (`#93`), simplified 6 `sdd-spec-validator` spawns (`#90`), Stage 1 release validation alignment (`#87`/`#88`) | B | `#87`*, `#88`*, `#90`*, `#93`* | T40-03 | [ ] |
 | T40-05 | Remediate `sdd-spec-validator.md` (`#90` allow-listed OS-aware `execute`) & `release-changelog-validator.md` (`#88` dual-file scope & remove `"training knowledge"` fallback) | C | `#88`*, `#90`* | T40-03 | [ ] |
@@ -133,7 +133,7 @@ Expected: `6`, `5`, `8`, exit `0` on `plan.md` and `in-progress` label checks (z
 
 ### T40-02 — Amend `specs/constitution.md` (`v1.24` → `v1.25`) & Update `specs/requirements.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Codify the 18-rule conditional relocation, `S-15` aggregator exception + PowerShell parity, canonical 5-step `D-22`, `sdd-spec-validator` allow-listed `execute` (`#90`), Stage 1/3 single ownership (`#87`, `#93`), and Pass 5 `rules/sdd-rules.md` guard in the constitution and requirements.
 
@@ -163,6 +163,8 @@ grep -q "allow-list" specs/constitution.md
 Expected: exit `0` on all checks.
 
 **Gate:** `V40-02` (`EC-40-A2`)
+
+**Task record:** Completed 2026-12-25 (`specs/constitution.md` v1.24 → v1.25, `921L` — §1.2 `S-15` aggregator exception + PowerShell strict mode, §2.5 18-rule conditional relocation & Pass 5 `rules/sdd-rules.md` guard, §6.3 canonical 5-step `D-22` incl. `baseRefName`, §7.6 per `D-21`/`#90` `sdd-spec-validator` `[read, execute, skill]` allow-list & dual-file `release-changelog-validator` without `"training knowledge"`, §9.2 row `1.25`; `specs/requirements.md`, `376L`; `#89`, `#90`, `#91` moved to `in-progress`; validation greps `1.25`, `set -uo pipefail`, `baseRefName`, `allow-list` all exited `0`).
 
 ---
 
