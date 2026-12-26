@@ -251,7 +251,7 @@
 
 ### System Components
 
-**Current layout (Phase 38 — `sdd-assistant-agent`):**
+**Current layout (Phase 39 — `sdd-assistant-agent`):**
 
 ```text
 sdd-assistant-agent/
@@ -308,18 +308,18 @@ sdd-assistant-agent/
 | `SKILL.md` frontmatter | Declares skill identity, metadata, and trigger patterns |
 | `VERSION` file | Single version source of truth for the repository |
 | `sync-skill-versions.sh` | Reads `VERSION`, patches `metadata.version` in every `SKILL.md` |
-| `ci-lint.sh` | Validates `SKILL.md` metadata/YAML (Pass 1), skill structure/subagent-free checks (Pass 2), universal ≤ 1,000-line cap on `NN >= 32` & non-frozen phase specs (Pass 3), `rules/sdd-rules.md` prefix format / 95 rules / zero stray files (Pass 4), and post-install portability across all 42 runtime assets (Pass 5) |
+| `ci-lint.sh` | Validates `SKILL.md` metadata/YAML (Pass 1), skill structure/subagent-free checks (Pass 2), universal ≤ 1,000-line cap on `NN >= 32` & non-frozen phase specs (Pass 3), `rules/sdd-rules.md` prefix format / 95 rules / zero stray files (Pass 4), and 3-class post-install portability across **226 files** (Pass 5: 42 primary runtime + 184 skill support) |
 | `ci-validate-personas.sh` | Validates validator parity, Bob schema, `skill` group consistency, and `modes/sdd-assistant.yaml` `allowedSubagents:` parity incl. allow-listed built-ins `explore` and `general` (Checks 1–4) |
-| `ci-test.sh` | Runs `validate` (incl. `gh-cli-workflows` offline tests + `test_install_uninstall.sh`), `personas`, and `syntax` (incl. `install.sh`, `test_install_uninstall.sh` + conditional `pwsh` AST check on `install.ps1`) |
+| `ci-test.sh` | Runs `validate` (incl. `gh-cli-workflows`, `git-workflows/scripts/test_validate_commit.sh` + `test_install_uninstall.sh`), `personas`, and `syntax` (incl. `install.sh`, `test_install_uninstall.sh`, `skills/{gh-cli-workflows,git-workflows}/scripts/*.sh` + conditional `pwsh` AST check on `install.ps1`) |
 | `release.sh` | End-to-end release pipeline (supports `--dry-run` with `run_sync --dry-run` propagation; defaults to `GH_HOST=github.com`) |
 | `ci-release.sh` | CI-side release validation pipeline |
-| `install.sh` / `install.ps1` | Installs or surgically uninstalls (`--uninstall`/`-u`, `-Uninstall`/`-u`) skills, agents, `rules-sdd-assistant/`, and `sdd-assistant` mode globally (`~/.bob/...`) or workspace-scoped (`--workspace`/`-Workspace` → `<ws>/.bob/{skills,agents,rules-sdd-assistant,custom_modes.yaml}`) with `--clean`/`-Clean` migration |
+| `install.sh` / `install.ps1` | Installs or surgically uninstalls (`--uninstall`/`-u`, `-Uninstall`/`-u`) skills, agents, `rules-sdd-assistant/`, and `sdd-assistant` mode globally (`~/.bob/...`) or workspace-scoped (`--workspace`/`-Workspace` → `<ws>/.bob/{skills,agents,rules-sdd-assistant,custom_modes.yaml}` plus global fallback `sdd-rules.md` unless `RULES_DIR` overrides; uninstall removes workspace copy only so sibling workspaces stay intact) with `--clean`/`-Clean` migration |
 | `skills/gh-cli-workflows` | 4-workflow GitHub CLI (`gh`) skill with `templates/`, `scripts/` (+ offline tests), `evals/`, `eval-viewer/`, and TOC-compliant `references/` |
 | `skills/release-prepare` | Analyzes git log, proposes version bump, writes `release-notes/RELEASE_NOTES.md` |
 | `skills/release-publish` | Tags the repo, runs build/release scripts |
-| `modes/sdd-assistant.yaml` | Custom Bob mode (`slug: sdd-assistant`) orchestrating the end-to-end SDD lifecycle with DRY-consolidated `SUBAGENT DELEGATION` (`C-20`) & `NORMATIVE RULES` (context-injection guard + actionable install commands), inline 3-tier + meta `AVAILABLE SKILLS` (23 skills), Shared Stage 0 + 1-line workflow pointers, Task Execution pre-commit lint (`commit_message`) before Gate 1 → Gate 5 → conditional Gate 2 (`--no-pr`), repo-agnostic Two-Phase Release Pipeline, **19 `allowedSubagents:` entries** (17 custom personas + built-in `explore`/`general`), and `use_skill(skill_name: "<skill>")` prose-parameter contract |
-| `rules/sdd-rules.md` | Single consolidated portable rule file (95 unchanged rule IDs across 4 general SDD sections + conditional 5th `Skills-Repository Rules` section; `C-14`, `S-25`/`D-23` non-task branches, universal `D-24`, 4-state `D-25` Step 4) loaded workspace-first from `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` |
-| `agent_personas/` directory | Holds 17 portable custom-agent persona Markdown files (`.md`) governed by `specs/constitution.md` §7.6 (`git-workflows-runner` optional `commit_message`, `task-implementer` `.bob/` & `qa-*` fixes, `release-preflight-checker` untracked `RELEASE_NOTES.md` tolerance, `sdd-snapshot-agent` `chore/phase-<NN>-closeout`) |
+| `modes/sdd-assistant.yaml` | Custom Bob mode (`slug: sdd-assistant`) orchestrating the end-to-end SDD lifecycle with DRY-consolidated `SUBAGENT DELEGATION` (`C-20`, portable delegation-precedence note in `description:`) & `NORMATIVE RULES` (context-injection guard + actionable install commands), inline 3-tier + meta `AVAILABLE SKILLS` (23 skills), Shared Stage 0 + 1-line workflow pointers, Task Execution pre-commit lint (`commit_message`) before Gate 1 → Gate 5 → conditional Gate 2 (`--no-pr`), repo-agnostic Two-Phase Release Pipeline, **19 `allowedSubagents:` entries** (17 custom personas + built-in `explore`/`general`), `use_skill(skill_name: "<skill>")` prose-parameter contract, and DRY Linux/macOS + Windows/PowerShell parity |
+| `rules/sdd-rules.md` | Single consolidated portable rule file (95 unchanged rule IDs across 4 general SDD sections incl. always-on `D-08` + conditional 5th `Skills-Repository Rules (Conditional)` section excluding `.bob/`, `~/.bob/`, `$HOME\.bob\`; `C-02` `--force-with-lease` behind Gate 5 `C-19`, `C-14`, 11-type `S-26`, `S-25`/`D-23` non-task branches, universal `D-24`, 4-state `D-25` Step 4, hardened `T-05`/`T-06`, OS-awareness parity) loaded workspace-first from `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` |
+| `agent_personas/` directory | Holds 17 portable custom-agent persona Markdown files (`.md`) governed by `specs/constitution.md` §7.6 (`git-workflows-runner` optional `commit_message` & `C-02`, unified 5-runner `qa-runner-*` `run_checks.sh` discovery + Windows/PowerShell parity, read-only `sdd-spec-validator` caller-supplied `line_counts`, `task-implementer` `.bob/` & `qa-*` fixes, `release-preflight-checker` untracked `RELEASE_NOTES.md` tolerance, `sdd-snapshot-agent` `chore/phase-<NN>-closeout`) |
 
 > **Note:** `skills/task-run` and `skills/release-run` were deprecated and removed in Phase 25 (DEC-043); their orchestrations are superseded by the `sdd-assistant` mode (`modes/sdd-assistant.yaml`).
 

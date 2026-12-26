@@ -180,7 +180,7 @@ The target directory must already exist. Unless overridden by explicit `SKILLS_D
 |--------|--------------------------------------------------|-------|
 | Skills | `<workspace>/.bob/skills/`                       | 23 self-contained skill directories |
 | Agents | `<workspace>/.bob/agents/`                       | 17 custom-agent persona `.md` files |
-| Rules  | `<workspace>/.bob/rules-sdd-assistant/`          | Mode-scoped rule directory (avoids workspace-wide `.bob/rules/` leakage) |
+| Rules  | `<workspace>/.bob/rules-sdd-assistant/`          | Mode-scoped rule directory (avoids workspace-wide `.bob/rules/` leakage); also installs `sdd-rules.md` to the global fallback (`~/.bob/rules-sdd-assistant/` / `$HOME\.bob\rules-sdd-assistant\`) unless `RULES_DIR` overrides it |
 | Mode   | `<workspace>/.bob/custom_modes.yaml`             | Directly under `.bob/` (no `settings/` subdir) |
 
 ### Workspace-First Resolution
@@ -189,7 +189,10 @@ The `sdd-assistant` custom mode (`modes/sdd-assistant.yaml`) resolves rules and 
 **workspace-first with global fallback**:
 
 - **Rules:** reads `<workspace>/.bob/rules-sdd-assistant/sdd-rules.md` if present; otherwise
-  falls back to `~/.bob/rules-sdd-assistant/sdd-rules.md`.
+  falls back to `~/.bob/rules-sdd-assistant/sdd-rules.md` (or
+  `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows). Unless `RULES_DIR` is explicitly
+  set, `--workspace` / `-Workspace` also populates the global fallback copy so rule loading
+  succeeds even if a workspace copy is absent or overridden.
 - **Agents:** resolves personas from `<workspace>/.bob/agents/` if present; otherwise falls
   back to `~/.bob/agents/`.
 
@@ -388,13 +391,17 @@ unrelated workspace modes). The `sdd-assistant` mode skips redundant `read_file`
 `sdd-rules.md` is already injected as a project rule, otherwise loads workspace-first with
 global fallback (stopping with actionable `install.sh` / `install.ps1` instructions pointing to
 `https://github.com/jflopez08/sdd-assistant-agent` if absent from both context and disk),
-applying its four general SDD sections plus a conditional 5th **`Skills-Repository Rules`**
-section (active only when `SKILL.md` files exist per `D-22`). Key cross-repo defaults include
-`C-14` (`git-workflows` / `gh pr create` after Gate 2), `S-25`/`D-23` non-task branches
-(`docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`), universal active/new-phase
-`<= 1,000`-line cap (`D-24`, pre-existing `Status: 🔒 Frozen` phases exempt), and 4-state
-missing-`specs/` preconditions (`D-25` Step 4: uninitialized, constitution-only, phase-only,
-both present, plus 4 standalone/read-only exceptions).
+applying its four general SDD sections (including always-on `D-08`) plus a conditional 5th
+**`Skills-Repository Rules (Conditional)`** section (single canonical trigger excluding
+`.bob/`, `~/.bob/`, and `$HOME\.bob\`). Key cross-repo defaults include `C-02`
+(`--force`/`-f` forbidden; `--force-with-lease` on personal task/phase branches only after
+explicit Gate 5 `C-19` approval naming the branch, never on `<base-branch>`), `C-14`
+(`git-workflows` / `gh pr create` after Gate 2), `S-26` (all 11 standard Conventional Commits
+types), `S-25`/`D-23` non-task branches (`docs/<slug>`, `chore/phase-<NN>-closeout`,
+`release/v<X.Y.Z>`), universal active/new-phase `<= 1,000`-line cap (`D-24`, pre-existing
+`Status: 🔒 Frozen` phases exempt), and 4-state missing-`specs/` preconditions (`D-25` Step 4:
+uninitialized, constitution-only, phase-only, both present, plus 4 standalone/read-only
+exceptions).
 **Critical Rules (Highest Precedence)** overrides all other sections on conflict (`C-00`):
 
 | Precedence | Section in `sdd-rules.md` | Contents |
@@ -402,8 +409,8 @@ both present, plus 4 standalone/read-only exceptions).
 | 1 (highest) | Critical Rules (Highest Precedence) | Mandatory constraints (`C-00`–`C-20`, 21 rules) |
 | 2 | Code Style Rules | Coding conventions (`S-14`–`S-27`, `S-30`, 15 rules) |
 | 3 | Testing Rules | Testing standards (`T-01`–`T-02`, `T-07`–`T-15`, 11 rules) |
-| 4 | Documentation & Process Rules | Documentation and process standards (`D-01`–`D-07`, `D-09`–`D-26`, 25 rules) |
-| 5 (conditional — `SKILL.md` repos only per `D-22`) | Skills-Repository Rules | Skill metadata, sync, and authoring rules (`S-01`–`S-13`, `S-28`, `S-29`, `S-31`–`S-33`, `T-03`–`T-06`, `D-08`, 23 rules) |
+| 4 | Documentation & Process Rules | Documentation and process standards (`D-01`–`D-26`, 26 rules) |
+| 5 (conditional — excludes `.bob/`, `~/.bob/`, `$HOME\.bob\`) | Skills-Repository Rules (Conditional) | Skill metadata, sync, and authoring rules (`S-01`–`S-13`, `S-28`, `S-29`, `S-31`–`S-33`, `T-03`–`T-06`, 22 rules) |
 
 ---
 
@@ -499,7 +506,9 @@ Both `install.sh` (`--uninstall` / `-u`) and `install.ps1` (`-Uninstall` / `-u` 
 
 - **23** managed skill directories under `SKILLS_DIR`
 - **17** managed custom-agent persona `.md` files under `AGENTS_DIR`
-- `sdd-rules.md` under `RULES_DIR` (removing `rules-sdd-assistant/` **only** when empty)
+- `sdd-rules.md` under `RULES_DIR` (removing `rules-sdd-assistant/` **only** when empty;
+  with `--workspace` / `-Workspace`, only the workspace copy is removed so sibling workspaces
+  retain the global fallback)
 - The `slug: sdd-assistant` entry in `custom_modes.yaml` (creating a timestamped `.bak.*`
   backup and validating the YAML via round-trip check before finishing)
 
@@ -549,8 +558,9 @@ curl -fsSL https://raw.githubusercontent.com/jflopez08/sdd-assistant-agent/main/
 
 Explicit `SKILLS_DIR`, `AGENTS_DIR`, `RULES_DIR`, and `MODES_DIR` environment overrides work
 identically for uninstall. Re-running uninstall on an already-clean target exits `0` safely.
-Automated offline coverage lives in `scripts/tests/test_install_uninstall.sh` (4 scenarios,
-54 assertions; executed via `bash scripts/ci-test.sh validate`).
+Automated offline coverage lives in `scripts/tests/test_install_uninstall.sh` (6 scenarios,
+74 assertions, including workspace+global fallback installation and `RULES_DIR` override tests;
+executed via `bash scripts/ci-test.sh validate`).
 
 ---
 

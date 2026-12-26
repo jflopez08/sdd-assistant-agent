@@ -17,7 +17,7 @@ on one another at runtime.
 | Directory | Skill Name | Category |
 |-----------|-----------|----------|
 | `gh-cli-workflows/` | gh-cli-workflows | Version Control |
-| `git-workflows/` | git-workflows | Version Control (count-free `D-25`, `C-14` via `git-workflows` / `gh pr create` after Gate 2) |
+| `git-workflows/` | git-workflows | Version Control (count-free `D-25`, `C-14` via `git-workflows` / `gh pr create` after Gate 2, 11-type `S-26` + `scripts/test_validate_commit.sh`) |
 | `qa-bash/` | qa-bash | Language QA |
 | `qa-go/` | qa-go | Language QA |
 | `qa-powershell/` | qa-powershell | Language QA |
@@ -100,7 +100,7 @@ in non-stub `references/*.md` files.
 Repo-wide CI scripts:
 
 - `scripts/ci-validate.sh` — validates all skills across the repository.
-- `scripts/ci-lint.sh` — lints `SKILL.md` metadata/structure (Passes 1–2), enforces the universal ≤ 1,000-line cap on `NN >= 32` and non-frozen `specs/phases/phase-<NN>/{plan,tasks}.md` (Pass 3), checks `rules/sdd-rules.md` prefix format with zero stray numbered rule files (Pass 4), and enforces post-install portability across all 42 runtime assets (Pass 5).
+- `scripts/ci-lint.sh` — lints `SKILL.md` metadata/structure (Passes 1–2), enforces the universal ≤ 1,000-line cap on `NN >= 32` and non-frozen `specs/phases/phase-<NN>/{plan,tasks}.md` (Pass 3), checks `rules/sdd-rules.md` prefix format with zero stray numbered rule files (Pass 4), and enforces 3-class post-install portability across **226 files** (Pass 5: `42` primary runtime assets + `184` skill support files `README.md`, `references/*.md`, `templates/*.md`, `evals/*.json`).
 
 ## Managed Skill Directories
 
@@ -126,12 +126,16 @@ task-merge/        task-review/       task-verify/
 - Match `name` to the containing directory name (kebab-case) and avoid directory renames
   without an explicit task and companion reference updates.
 - Use relative paths or `~` conventions only (no absolute paths in skill bodies).
-- **Post-install portability (`ci-lint.sh` Pass 5):** Keep every `SKILL.md` self-contained
-  for consumer repos — do not cite repo-only files or IDs (`specs/root-files-conventions.md`,
-  `phase-file-examples/`, `DEC-P*`, `DEC-0*` [exempt only for illustrative ADR examples in
-  `sdd-governance`], `specs/constitution.md §*`, bare `§2.6`/`§7.5`/`§7.6`). Use count-free
-  `deterministic phase resolution (D-25)`, universal `D-24` `<= 1,000`-line wording (no
-  `"Phase 32+"`), and `C-14` (`git-workflows` / `gh pr create` after Gate 2).
+- **Post-install portability (`ci-lint.sh` Pass 5):** Keep every `SKILL.md` and skill
+  support file (`README.md`, `references/*.md`, `templates/*.md`, `evals/*.json`)
+  self-contained for consumer repos — do not cite repo-only files or IDs
+  (`specs/root-files-conventions.md`, `phase-file-examples/`, `DEC-P*`, `DEC-0*` [exempt only
+  for illustrative ADR examples in `sdd-governance/SKILL.md`], `specs/constitution.md §*`, bare
+  `§2.6`/`§7.5`/`§7.6`, `"Phase 32+"`, unguarded `agent_personas/`, or unguarded
+  `"this repository('s)? root"` — label source-repo context explicitly when needed). Use
+  count-free `deterministic phase resolution (D-25)`, universal `D-24` `<= 1,000`-line wording,
+  `C-02` (`--force-with-lease` only after Gate 5 `C-19`), `C-14` (`git-workflows` /
+  `gh pr create` after Gate 2), and DRY Linux/macOS + Windows/PowerShell command/path parity.
 - No cross-skill runtime imports; soft documentation references by skill name are allowed.
 - **Licensing:** The repository is licensed under Apache License 2.0 (root [`LICENSE`](../LICENSE)).
   `skills/skill-creator/LICENSE.txt` is retained for Apache 2.0 §4(a) standalone packaging;

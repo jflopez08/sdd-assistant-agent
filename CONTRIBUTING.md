@@ -106,13 +106,15 @@ bash scripts/ci-test.sh all
 `ci-lint.sh` runs **Passes 1–5**: `SKILL.md` YAML/metadata (Pass 1), skill structure &
 subagent-free checks (Pass 2), universal `<= 1,000`-line cap on `NN >= 32` and non-frozen
 phase specs (Pass 3), `rules/sdd-rules.md` prefix format / 95 rules / zero stray files
-(Pass 4), and **post-install portability scan** across all 42 installed runtime assets
-(Pass 5).
+(Pass 4), and **3-class post-install portability scan** across **226 files** (Pass 5:
+`42` primary runtime assets + `184` skill support files: `README.md`, `references/*.md`,
+`templates/*.md`, `evals/*.json`, blocking `"Phase 32+"`, `specs/root-files-conventions.md`,
+unguarded `agent_personas/`, and unguarded `"this repository('s)? root"`).
 
 `ci-test.sh all` runs:
-- `validate` — `ci-validate.sh` (all 23 skills), `skills/gh-cli-workflows/scripts/test_gh_scripts.sh` offline unit tests, and `scripts/tests/test_install_uninstall.sh` (4 offline scenarios, 54 assertions covering surgical `--uninstall`/`-u`).
+- `validate` — `ci-validate.sh` (all 23 skills), `skills/gh-cli-workflows/scripts/test_gh_scripts.sh` offline unit tests, `skills/git-workflows/scripts/test_validate_commit.sh` (24/24 dual-validator tests for all 11 Conventional Commits types per `S-26`), and `scripts/tests/test_install_uninstall.sh` (6 offline scenarios, 74 assertions covering surgical `--uninstall`/`-u` and workspace+global `sdd-rules.md` fallback isolation).
 - `personas` — `ci-validate-personas.sh` (incl. Check 4 parity across the 17 custom personas + allow-listed IBM Bob built-ins `explore` and `general` in `modes/sdd-assistant.yaml`) and `test_validate_agent.py`.
-- `syntax` — `bash -n` on `scripts/*.sh`, `scripts/tests/test_install_uninstall.sh`, `skills/gh-cli-workflows/scripts/*.sh`, and `install.sh`, plus conditional `pwsh` AST syntax check on `install.ps1`.
+- `syntax` — `bash -n` on `scripts/*.sh`, `scripts/tests/test_install_uninstall.sh`, `skills/gh-cli-workflows/scripts/*.sh`, `skills/git-workflows/scripts/*.sh`, and `install.sh`, plus conditional `pwsh` AST syntax check on `install.ps1`.
 
 ### Code Style
 
