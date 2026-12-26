@@ -6030,7 +6030,7 @@ Publish Phase 40 as **`MINOR` release `v1.34.0` (`1.33.0` → `1.34.0`)** with c
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T40-01)
-- [ ] All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T40-11)
+- [x] All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T40-11)
 - [ ] Full CI suite, `#86`–`#94` closure audit, DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T40-12)
 - [ ] Pre-tag gates `V40-01`–`V40-13` recorded `✅ PASS`, `RSK-P40-01`–`RSK-P40-05` mitigated, `VERSION` bumped to `1.34.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.34.0` passes (T40-13)
 - [ ] Release PR merged, tag `v1.34.0` & GitHub release published, `V40-14`–`V40-16` closed, Phase 40 frozen in place, and 7-section `notes.md` landed via `chore/phase-40-closeout` (T40-14)

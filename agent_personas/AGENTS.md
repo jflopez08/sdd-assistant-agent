@@ -70,15 +70,15 @@ The Markdown body must include:
 | `qa-runner-powershell.md` | PowerShell AST syntax, `PSScriptAnalyzer`, and `Pester` v5 QA subagent aligned with `qa-powershell` (unified `run_checks.ps1`/`run_checks.sh` discovery + cross-platform parity) |
 | `qa-runner-python.md` | Python `pytest`, `ruff`, and type-check subagent (unified `run_checks.sh` discovery + Windows/PowerShell equivalents) |
 | `qa-runner-rust.md` | Rust `cargo test`, `clippy`, and `rustfmt` subagent (unified `run_checks.sh` discovery + Windows/PowerShell equivalents) |
-| `release-changelog-validator.md` | CHANGELOG and `RELEASE_NOTES.md` format validation subagent |
-| `release-preflight-checker.md` | Consolidated, language-agnostic pre-release preflight checker (`clean-tree` tolerating untracked `release-notes/RELEASE_NOTES.md`, `tag-check`, dynamically discovered `test-suite` per `D-22`, optional `base_branch` defaulting to `main`) |
+| `release-changelog-validator.md` | Dual-file `RELEASE_NOTES.md` and `CHANGELOG.md` format validation subagent with dual-OS path lookup falling back strictly to explicit inline rules (no `"training knowledge"` fallback) |
+| `release-preflight-checker.md` | Consolidated, language-agnostic pre-release preflight checker (`clean-tree` tolerating untracked `release-notes/RELEASE_NOTES.md`, `tag-check`, dynamically discovered `test-suite` per `D-22`, DRY pointer to canonical 5-step `D-22` `<base-branch>` ladder) |
 | `release-qa-reviewer.md` | Post-publish release QA review subagent |
 | `sdd-phase-planner.md` | Permanent `specs/phases/phase-NN/` artifact author strictly scoped to `create \| update` for `plan.md`, `tasks.md`, and `validation.md` (enforces universal ≤ 1,000-line ceiling per `D-24` using bundled skill templates; phase freeze/closeout belongs exclusively to `sdd-snapshot-agent.md`) |
 | `sdd-snapshot-agent.md` | Sole owner of freeze-in-place phase rotation (`full` / `phase-branch` / `post-merge` via `chore/phase-<NN>-closeout` per `S-25`/`C-01`) and 7-section `notes.md` authoring |
 | `sdd-spec-author.md` | Repo-wide living SDD specification author (`specs/*.md`) |
-| `sdd-spec-validator.md` | Strictly read-only (`groups: [read, skill]`) SDD schema, cross-doc, and universal ≤ 1,000-line validator (`D-24`/`D-25`) using caller-supplied `line_counts` computed by the parent (`wc -l` / PowerShell `(Get-Content <file> \| Measure-Object -Line).Lines`), plus fast `scope: "status-only"` `tasks.md` progress analyst with Step 1.5 branch-name inference |
-| `task-implementer.md` | Full single-task implementation subagent aligned with `task-implement` (`groups:` `read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`, `subagent`, `subtask`, `workflow`; uses `.bob/rules-sdd-assistant/sdd-rules.md`, `.bob/agents/` / `agent_personas/` per `D-09`, and `qa-*` skills; confirmation-gate safe — never commits, pushes, tags, or merges) |
-| `task-reviewer.md` | Independent, strictly read-only 5-dimension PR/diff reviewer aligned with `task-review`, `specs/constitution.md`, `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`), and active `tasks.md` |
+| `sdd-spec-validator.md` | Read-only (`groups: [read, execute, skill]`) SDD schema, cross-doc, and universal ≤ 1,000-line validator (`D-24`/`D-25`) with explicit OS-aware read-only allow-list (Unix: `wc -l`, `grep`, `find`, `date +%Y-%m-%d`, `git branch --show-current`, `git status --short`; PowerShell: `(Get-Content <file> \| Measure-Object -Line).Lines`, `Select-String`, `Get-ChildItem`, `Get-Date -Format yyyy-MM-dd`, `git branch --show-current`, `git status --short`; optional `line_counts` cross-check), plus fast `scope: "status-only"` `tasks.md` progress analyst with Step 1.5 branch-name inference |
+| `task-implementer.md` | Full single-task implementation subagent aligned with `task-implement` (`groups:` `read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`, `subagent`, `subtask`, `workflow`; leaves `update_task_checkbox` unset in Stage 1 — `true` standalone Mode B only; uses `.bob/rules-sdd-assistant/sdd-rules.md`, `.bob/agents/` / `agent_personas/` per `D-09`, and `qa-*` skills; confirmation-gate safe — never commits, pushes, tags, or merges) |
+| `task-reviewer.md` | Independent, strictly read-only 5-dimension PR/diff reviewer aligned with `task-review`, `specs/constitution.md`, `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`), active `tasks.md`, and DRY pointer to canonical 5-step `D-22` |
 | `task-verifier.md` | Headless, language-agnostic task verification runner aligned with `task-verify` and `D-22` (runs `**Validation:**` blocks + optional test suite, returning dated JSON evidence) |
 
 > **Retired in Phase 34 (`DEC-P34-02`, `DEC-P34-03`):** Four overlapping/fragmented personas were retired and consolidated:
@@ -125,9 +125,9 @@ Procedure:
 - **Post-install portability (`ci-lint.sh` Pass 5):** Persona files must not cite repo-only
   files or IDs (`specs/root-files-conventions.md`, `phase-file-examples/`, `DEC-P*`, `DEC-0*`,
   `specs/constitution.md §*`, bare `§2.6`/`§7.5`/`§7.6`, `"Phase 32+"`, unguarded
-  `agent_personas/`, unguarded `"this repository('s)? root"`, `docs/INSTALL.md`,
-  `scripts/release.sh`); cite generic rule IDs (`C-02`, `D-08`, `D-09`, `D-24`, `D-25`) and
-  bundled skill templates instead.
+  `agent_personas/`, unguarded `rules/sdd-rules.md`, unguarded `"this repository('s)? root"`,
+  `docs/INSTALL.md`, `scripts/release.sh`); cite generic rule IDs (`C-02`, `D-08`, `D-09`,
+  `D-24`, `D-25`) and bundled skill templates instead.
 - Adding or modifying a persona is a `MINOR` version bump (see `specs/constitution.md §8.1`).
 
 ## AGENTS.md Update Policy

@@ -52,13 +52,16 @@ isolated workloads (e.g., running QA checks or freezing phase artifacts).
   `~/.bob/agents/`, invokes parent skills via `use_skill(skill_name: "<skill>")` with prose
   parameters, tags all 23 **`AVAILABLE SKILLS`** inline across 3 execution tiers + meta tier
   (`[parent]`, `[dual: <persona> / parent]`, `[delegated: <persona>]`,
-  `[task-implementer / ad-hoc parent]`), pairs a compact Shared Stage 0 branch/landing rule
+  `[task-implementer / ad-hoc parent]`, plus explicit `C-20` Stage 3 parent inline exception
+  on `sdd-tasks`), simplifies all 6 `sdd-spec-validator` spawns (no mandatory parent `wc -l`/
+  `Measure-Object -Line` pre-computation), pairs a compact Shared Stage 0 branch/landing rule
   with 1-line workflow pointers, marks optional workflow stages explicitly with workflow-scope
-  precedence, and enforces mandatory per-workflow subagent delegation (`C-20`) passing
-  `name: "<persona>"` with precedence over generic inline defaults — while personas apply
-  least-privilege `groups:` scoping (read-only, write-only, or scoped single-task execution
-  without recursive orchestration or unconfirmed git/release mutations) and return structured
-  JSON.
+  precedence (Release Pipeline Stage 1 `release-prepare` owns `CHANGELOG.md`; Stage 4
+  `release-publish` verifies & cleans artifacts only), and enforces mandatory per-workflow
+  subagent delegation (`C-20`) passing `name: "<persona>"` with precedence over generic inline
+  defaults — while personas apply least-privilege `groups:` scoping (read-only or
+  allow-listed OS-aware `execute`, write-only, or scoped single-task execution without
+  recursive orchestration or unconfirmed git/release mutations) and return structured JSON.
 - **Post-install portability invariant (`ci-lint.sh` Pass 5)**: 3-class scanning across
   **226 files** — `42` primary runtime assets (`modes/sdd-assistant.yaml`, `rules/sdd-rules.md`,
   17 `agent_personas/*.md` excl. `AGENTS.md`, and 23 `skills/*/SKILL.md`) plus `184` skill
@@ -67,8 +70,8 @@ isolated workloads (e.g., running QA checks or freezing phase artifacts).
   (`specs/root-files-conventions.md`, `phase-file-examples`, `DEC-P*`, `DEC-0*` [exempt only
   for illustrative ADR examples in `sdd-governance/SKILL.md`], `specs/constitution.md §*`, bare
   `§2.6`/`§7.[56]`, `"Phase 32+"`, unguarded `agent_personas/`, unguarded
-  `"this repository('s)? root"`, and `docs/INSTALL.md`/`scripts/release.sh` in non-skill
-  assets).
+  `rules/sdd-rules.md`, unguarded `"this repository('s)? root"`, and
+  `docs/INSTALL.md`/`scripts/release.sh` in non-skill assets).
 - **DRY cross-platform OS-awareness (`DEC-P39-04`)**: Linux/macOS and Windows/PowerShell
   command and path equivalents are maintained across `rules/`, `modes/`, `agent_personas/`,
   and `skills/` (keeping every `SKILL.md <= 500` lines), alongside unified `run_checks.sh`
@@ -109,7 +112,7 @@ sdd-assistant-agent/
 │   └── sdd-assistant.yaml           # SDD Assistant orchestrator mode (critical rules, 19 allowedSubagents, workspace-first resolution)
 │
 ├── rules/                           # Consolidated rule file (installed to rules-sdd-assistant/)
-│   └── sdd-rules.md                 # 95 prefix-formatted rules (4 general SDD sections + conditional Skills-Repository Rules)
+│   └── sdd-rules.md                 # 95 prefix-formatted rules (55 always-on + 40 conditional Skills-Repository Rules)
 │
 ├── skills/                          # All 23 Bob skill directories
 │   ├── sdd-constitution/
@@ -178,12 +181,12 @@ sdd-assistant-agent/
 │
 ├── scripts/                         # Release automation and CI helpers
 │   ├── release.sh                   # Release pipeline (--dry-run propagates to sync-skill-versions.sh; defaults to GH_HOST=github.com)
-│   ├── ci-lint.sh                   # Passes 1–5: SKILL.md (1–2), non-frozen <=1,000L (3), sdd-rules.md (4), 3-class portability / 226 files (5)
+│   ├── ci-lint.sh                   # Passes 1–5: SKILL.md (1–2), non-frozen <=1,000L (3), sdd-rules.md (4), 3-class portability incl. unguarded rules/sdd-rules.md / 226 files (5)
 │   ├── ci-release.sh
-│   ├── ci-test.sh                   # validate (incl. gh-cli-workflows, test_validate_commit.sh, test_install_uninstall.sh) / personas / syntax (incl. install.sh, skills/{gh-cli-workflows,git-workflows}/scripts/*.sh + pwsh AST on install.ps1) / all
+│   ├── ci-test.sh                   # validate (incl. gh-cli-workflows, test_validate_commit.sh, test_clean_branches.sh, test_install_uninstall.sh) / personas / syntax (incl. install.sh, skills/{gh-cli-workflows,git-workflows}/scripts/*.sh + pwsh AST on install.ps1) / all
 │   ├── ci-validate.sh
 │   ├── ci-validate-personas.sh      # Validator parity, Bob schema, skill-group & allowedSubagents parity incl. explore/general allow-list (Checks 1–4)
-│   ├── cleanup.sh
+│   ├── cleanup.sh                   # Idempotent post-release cleanup ([vX.Y.Z] skip)
 │   ├── sync-skill-versions.sh
 │   ├── test-sync-skill-versions.sh
 │   ├── validate-changelog.sh
@@ -260,8 +263,8 @@ and the canonical authoring templates in `templates/skills/` (adapted to the fla
 
 | Skill Directory | Display Name | Primary Trigger Phrases | Purpose |
 |---|---|---|---|
-| `release-prepare` | Release Prepare | "prepare a release", "draft release notes", "what should the next version be" | Analyzes git history since the last tag, proposes the next version bump, and drafts `release-notes/RELEASE_NOTES.md`. |
-| `release-publish` | Release Publish | "/release-publish v1.9.0", "cut the release", "tag and publish" | Executes the full release pipeline: git tag, build, package, GitHub release, and changelog update. |
+| `release-prepare` | Release Prepare | "prepare a release", "draft release notes", "what should the next version be" | Analyzes git history since the last tag, proposes the next version bump, and owns Stage 1 `CHANGELOG.md` + `release-notes/RELEASE_NOTES.md` (DRY Optional Scripts & Fallbacks table, `S-04` 3-part quoted semver). |
+| `release-publish` | Release Publish | "/release-publish v1.9.0", "cut the release", "tag and publish" | Executes the release pipeline: git tag, build, package, GitHub release, post-publish verification, and OS-aware artifact cleanup (`rm -rf` / `Remove-Item`). |
 
 > **Note:** For the full end-to-end release pipeline (prepare → review pause → publish), use the `sdd-assistant` mode (`modes/sdd-assistant.yaml`). See DEC-043.
 
@@ -335,15 +338,15 @@ parity, `use_skill()` ↔ `skill` group consistency, and `modes/sdd-assistant.ya
 | `qa-runner-powershell` | qa-runner-powershell | `qa-powershell` | Runs PowerShell AST syntax, `PSScriptAnalyzer`, and `Pester` v5 checks against a target project and returns a structured QA report. |
 | `qa-runner-python` | qa-runner-python | `qa-python` | Runs Python unit tests, ruff linting, mypy type checks, and format checks against a target project and returns a structured QA report. |
 | `qa-runner-rust` | qa-runner-rust | `qa-rust` | Runs Rust unit tests, clippy, rustfmt, and unsafe detection against a target workspace and returns a structured QA report. |
-| `release-changelog-validator` | release-changelog-validator | `release-prepare` | Reads `RELEASE_NOTES.md` and `CHANGELOG.md` against `references/changelog-format.md` and returns a structured pass/fail report with line-level errors. |
-| `release-preflight-checker` | release-preflight-checker | `release-prepare` | Consolidated, language-agnostic release preflight checker (`clean-tree` tolerating untracked `release-notes/RELEASE_NOTES.md`, `tag-check`, and dynamically discovered `test-suite` per `D-22`); accepts `version`, optional `scope`, optional `base_branch` (default `main`), and optional `test_command`. |
+| `release-changelog-validator` | release-changelog-validator | `release-prepare` | Validates both `RELEASE_NOTES.md` and `CHANGELOG.md` against `references/changelog-format.md` using dual-OS path lookup (explicit inline rules only — no `"training knowledge"` fallback) and returns a structured pass/fail report with line-level errors. |
+| `release-preflight-checker` | release-preflight-checker | `release-prepare` | Consolidated, language-agnostic release preflight checker (`clean-tree` tolerating untracked `release-notes/RELEASE_NOTES.md`, `tag-check`, and dynamically discovered `test-suite` per `D-22`); points DRYly to canonical 5-step `D-22` `<base-branch>` ladder. |
 | `release-qa-reviewer` | release-qa-reviewer | `release-prepare` | Post-publish QA specialist: verifies git tag reachability, GitHub release visibility, CHANGELOG head entry, and install script version references. |
 | `sdd-phase-planner` | sdd-phase-planner | `sdd-plan`, `sdd-tasks`, `sdd-validation` | Permanent `specs/phases/phase-NN/` artifact author strictly scoped to `create \| update` for `plan.md`, `tasks.md`, and `validation.md` while enforcing the universal ≤ 1,000-line ceiling (`D-24`; phase freeze/closeout belongs exclusively to `sdd-snapshot-agent`). |
 | `sdd-snapshot-agent` | sdd-snapshot-agent | `sdd-rotate-phase` | Sole owner of freeze-in-place phase rotation (`full` / `phase-branch` / `post-merge` via `chore/phase-<NN>-closeout` per `S-25`/`C-01`), flipping `Status: 🔒 Frozen` and writing 7-section `notes.md`. |
 | `sdd-spec-author` | sdd-spec-author | `sdd-constitution`, `sdd-requirements`, `sdd-governance`, `sdd-plan` | Repo-wide living SDD specification author managing `specs/*.md` documents. |
-| `sdd-spec-validator` | sdd-spec-validator | `sdd-status`, `sdd-validation` | Strictly read-only (`groups: [read, skill]`) SDD schema, cross-doc traceability, and ≤ 1,000-line validator (caller-supplied `line_counts` handoff computed by the parent) plus fast `scope: "status-only"` `tasks.md` progress analyst with Step 1.5 branch-name inference. |
-| `task-implementer` | task-implementer | `task-implement` | Full single-task implementation specialist (`groups:` `read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`, `subagent`, `subtask`, `workflow`) executing task steps and validation using `.bob/rules-sdd-assistant/sdd-rules.md`, `.bob/agents/` (`agent_personas/` per `D-09`), and `qa-*` skills while keeping commits, PRs, tags, and merges behind parent confirmation gates. |
-| `task-reviewer` | task-reviewer | `task-review` | Independent, strictly read-only 5-dimension PR/diff reviewer evaluating task and phase branches against `specs/constitution.md`, `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`), and active `tasks.md`. |
+| `sdd-spec-validator` | sdd-spec-validator | `sdd-status`, `sdd-validation` | Read-only (`groups: [read, execute, skill]`) SDD schema, cross-doc traceability, and ≤ 1,000-line validator with explicit OS-aware read-only allow-list (Unix: `wc -l`, `grep`, `find`, `date +%Y-%m-%d`, `git branch --show-current`, `git status --short`; PowerShell equivalents; optional `line_counts` cross-check) plus fast `scope: "status-only"` `tasks.md` progress analyst with Step 1.5 branch-name inference. |
+| `task-implementer` | task-implementer | `task-implement` | Full single-task implementation specialist (`groups:` `read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`, `subagent`, `subtask`, `workflow`; leaves `update_task_checkbox` unset in Stage 1 — `true` standalone Mode B only) executing task steps and validation using `.bob/rules-sdd-assistant/sdd-rules.md`, `.bob/agents/` (`agent_personas/` per `D-09`), and `qa-*` skills while keeping commits, PRs, tags, and merges behind parent confirmation gates. |
+| `task-reviewer` | task-reviewer | `task-review` | Independent, strictly read-only 5-dimension PR/diff reviewer evaluating task and phase branches against `specs/constitution.md`, `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`), active `tasks.md`, and canonical 5-step `D-22`. |
 | `task-verifier` | task-verifier | `task-verify` | Headless, language-agnostic task verification runner resolving active `tasks.md` (`D-25`), discovering project toolchains dynamically (`D-22`), executing `**Validation:**` blocks + optional test suites, and returning dated JSON evidence. |
 
 > **Phase 34 retirement & migration (`DEC-P34-02`, `DEC-P34-03`):** Four retired personas were consolidated in `v1.28.0` and are detected/removed by `install.sh --clean` / `install.ps1 -Clean`: `sdd-status-analyzer.md` → `sdd-spec-validator.md`; `release-preflight-clean-tree.md`, `release-preflight-tag-check.md`, and `release-preflight-test-suite.md` → `release-preflight-checker.md`.
@@ -586,9 +589,9 @@ flowchart TD
 
 ### Promoted CI Parity Gates & Release Dry-Run
 
-- **`scripts/ci-lint.sh` Passes 1–5:** Runs `SKILL.md` YAML/metadata (Pass 1), skill structure & subagent-free checks via `validate-skill.sh` (Pass 2), universal `<= 1,000`-line cap on `NN >= 32` and non-frozen `specs/phases/phase-<NN>/{plan,tasks}.md` (Pass 3), `rules/sdd-rules.md` prefix format / ≥ 95 rules / zero trailing suffixes / zero stray `rules/[0-9][0-9]-*.md` files (Pass 4), and **Pass 5** 3-class post-install portability scan across **226 files** (`42` primary runtime assets + `184` skill support files: `README.md`, `references/*.md`, `templates/*.md`, `evals/*.json`, blocking `"Phase 32+"`, `specs/root-files-conventions.md`, unguarded `agent_personas/`, and unguarded `"this repository('s)? root"`).
+- **`scripts/ci-lint.sh` Passes 1–5:** Runs `SKILL.md` YAML/metadata (Pass 1), skill structure & subagent-free checks via `validate-skill.sh` (Pass 2), universal `<= 1,000`-line cap on `NN >= 32` and non-frozen `specs/phases/phase-<NN>/{plan,tasks}.md` (Pass 3), `rules/sdd-rules.md` prefix format / ≥ 95 rules / zero trailing suffixes / zero stray `rules/[0-9][0-9]-*.md` files (Pass 4), and **Pass 5** 3-class post-install portability scan across **226 files** (`42` primary runtime assets + `184` skill support files: `README.md`, `references/*.md`, `templates/*.md`, `evals/*.json`, blocking `"Phase 32+"`, `specs/root-files-conventions.md`, unguarded `agent_personas/`, unguarded `rules/sdd-rules.md`, and unguarded `"this repository('s)? root"`).
 - **`scripts/ci-validate-personas.sh` Check 4:** Enforces exact parity between `agent_personas/*.md` stems plus allow-listed IBM Bob built-in agents (`explore`, `general`) and `modes/sdd-assistant.yaml` `allowedSubagents:` (no duplicates), and confirms every custom persona stem appears in `customModes[0].customInstructions`.
-- **`scripts/ci-test.sh` & `.github/workflows/skill-lint.yml`:** `ci-test.sh validate` runs `ci-validate.sh`, `skills/gh-cli-workflows/scripts/test_gh_scripts.sh` offline unit tests, `skills/git-workflows/scripts/test_validate_commit.sh` (24/24 dual-validator unit tests for 11-type `S-26`), and `scripts/tests/test_install_uninstall.sh` (6 offline scenarios, 74 assertions verifying surgical `--uninstall`/`-u` and workspace+global fallback isolation); `ci-test.sh syntax` checks `scripts/*.sh`, `scripts/tests/test_install_uninstall.sh`, `skills/gh-cli-workflows/scripts/*.sh`, `skills/git-workflows/scripts/*.sh`, and `install.sh` with `bash -n` plus a conditional `pwsh` AST syntax check on `install.ps1` (always executed in `.github/workflows/skill-lint.yml` on `ubuntu-latest`).
+- **`scripts/ci-test.sh` & `.github/workflows/skill-lint.yml`:** `ci-test.sh validate` runs `ci-validate.sh`, `skills/gh-cli-workflows/scripts/test_gh_scripts.sh` offline unit tests, `skills/git-workflows/scripts/test_validate_commit.sh` (24/24 dual-validator unit tests for 11-type `S-26`), `skills/git-workflows/scripts/test_clean_branches.sh` (10/10 branch-cleanup unit tests), and `scripts/tests/test_install_uninstall.sh` (6 offline scenarios, 74 assertions verifying surgical `--uninstall`/`-u` and workspace+global fallback isolation); `ci-test.sh syntax` checks `scripts/*.sh`, `scripts/tests/test_install_uninstall.sh`, `skills/gh-cli-workflows/scripts/*.sh`, `skills/git-workflows/scripts/*.sh`, and `install.sh` with `bash -n` plus a conditional `pwsh` AST syntax check on `install.ps1` (always executed in `.github/workflows/skill-lint.yml` on `ubuntu-latest`).
 - **`scripts/release.sh --dry-run`:** Supports `--dry-run` (and `DRY_RUN=true`) to propagate `--dry-run` to `sync-skill-versions.sh` via `run_sync` and skip commit, tag, push, and GitHub release creation steps, defaulting to `GH_HOST=github.com`.
 
 ---
@@ -632,13 +635,18 @@ to all 11 standard Conventional Commits types, moved `D-08` next to `D-09` in al
 `## Documentation & Process Rules` (95 rules preserved), scoped the single canonical
 `Skills-Repository Rules (Conditional)` trigger to exclude `.bob/`, `~/.bob/`, and
 `$HOME\.bob\`, added `-not -path './.bob/*'` to `T-05`/`T-06`, and added DRY Linux/macOS +
-Windows/PowerShell equivalents. See [`specs/constitution.md §2.5`](../specs/constitution.md)
-for the consolidation policy.
+Windows/PowerShell equivalents. Phase 40 (`#89`, `#91`) relocated 18 source-repository rules
+(`S-14`–`S-19`, `T-01`–`T-02`, `T-11`–`T-15`, `D-01`, `D-02`, `D-05`, `D-19`, `D-20`) under
+`## Skills-Repository Rules (Conditional)` (**55 always-on + 40 conditional = 95 rules**
+preserved; `D-08` remains always-on), added the `set -uo pipefail` aggregator exception +
+PowerShell strict mode to `S-15`, and defined the canonical **5-step `D-22` `<base-branch>`
+resolution ladder**. See [`specs/constitution.md §2.5`](../specs/constitution.md) for the
+consolidation policy.
 
 | Precedence | Section in `rules/sdd-rules.md` | Rule Set | Rule IDs | Count |
 |---|---|---|---|---|
 | 1 (highest) | Critical Rules (Highest Precedence) | Mandatory constraints | C-00 … C-20 | 21 |
-| 2 | Code Style Rules | Coding conventions | S-14 … S-27, S-30 | 15 |
-| 3 | Testing Rules | Testing standards | T-01 … T-02, T-07 … T-15 | 11 |
-| 4 | Documentation & Process Rules | Documentation & process standards | D-01 … D-26 | 26 |
-| 5 (conditional — excludes `.bob/`, `~/.bob/`, `$HOME\.bob\`) | Skills-Repository Rules (Conditional) | Skill metadata, sync & authoring rules | S-01 … S-13, S-28, S-29, S-31 … S-33, T-03 … T-06 | 22 |
+| 2 | Code Style Rules | Coding conventions | S-20 … S-27, S-30 | 9 |
+| 3 | Testing Rules | Testing standards | T-07 … T-10 | 4 |
+| 4 | Documentation & Process Rules | Documentation & process standards | D-03, D-04, D-06 … D-18, D-21 … D-26 | 21 |
+| 5 (conditional — excludes `.bob/`, `~/.bob/`, `$HOME\.bob\`) | Skills-Repository Rules (Conditional) | Skill metadata, script safety, sync & authoring rules | S-01 … S-19, S-28, S-29, S-31 … S-33, T-01 … T-06, T-11 … T-15, D-01, D-02, D-05, D-19, D-20 | 40 |

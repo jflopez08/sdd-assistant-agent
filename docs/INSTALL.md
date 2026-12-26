@@ -354,8 +354,8 @@ Each of the **23 skills** corresponds to a subdirectory under `skills/` in the r
 | `qa-powershell`        | PowerShell QA: AST syntax parsing, `PSScriptAnalyzer`, `Pester` v5, strict mode, and `pwsh`/5.1 compatibility |
 | `qa-python`            | Python code quality: `pytest`, `ruff`, `mypy`/`pyright`, and fixtures    |
 | `qa-rust`              | Rust code quality: `cargo test`, `clippy`, `rustfmt`, and `cargo audit`  |
-| `release-prepare`      | Analyze git log, propose version bump, and write release notes           |
-| `release-publish`      | Tag the repo, run sync script, create GitHub release                     |
+| `release-prepare`      | Analyze git log, propose version bump, own Stage 1 `CHANGELOG.md` + `release-notes/RELEASE_NOTES.md` |
+| `release-publish`      | Tag the repo, run build/release scripts, verify release & OS-aware artifact cleanup |
 | `sdd-constitution`     | Create, update, and validate `specs/constitution.md`                     |
 | `sdd-governance`       | Create, update, and validate `decisions.md`, `risk-register.md`, and `spec-index.md` |
 | `sdd-plan`             | Own living `specs/plan.md` roadmap and permanent `specs/phases/phase-<NN>/plan.md` |
@@ -391,26 +391,27 @@ unrelated workspace modes). The `sdd-assistant` mode skips redundant `read_file`
 `sdd-rules.md` is already injected as a project rule, otherwise loads workspace-first with
 global fallback (stopping with actionable `install.sh` / `install.ps1` instructions pointing to
 `https://github.com/jflopez08/sdd-assistant-agent` if absent from both context and disk),
-applying its four general SDD sections (including always-on `D-08`) plus a conditional 5th
-**`Skills-Repository Rules (Conditional)`** section (single canonical trigger excluding
-`.bob/`, `~/.bob/`, and `$HOME\.bob\`). Key cross-repo defaults include `C-02`
-(`--force`/`-f` forbidden; `--force-with-lease` on personal task/phase branches only after
-explicit Gate 5 `C-19` approval naming the branch, never on `<base-branch>`), `C-14`
+applying its four always-on SDD sections (**55 rules**, including `D-08`) plus a conditional
+5th **`Skills-Repository Rules (Conditional)`** section (**40 rules**; single canonical
+trigger excluding `.bob/`, `~/.bob/`, and `$HOME\.bob\`). Key cross-repo defaults include
+`C-02` (`--force`/`-f` forbidden; `--force-with-lease` on personal task/phase branches only
+after explicit Gate 5 `C-19` approval naming the branch, never on `<base-branch>`), `C-14`
 (`git-workflows` / `gh pr create` after Gate 2), `S-26` (all 11 standard Conventional Commits
 types), `S-25`/`D-23` non-task branches (`docs/<slug>`, `chore/phase-<NN>-closeout`,
-`release/v<X.Y.Z>`), universal active/new-phase `<= 1,000`-line cap (`D-24`, pre-existing
-`Status: 🔒 Frozen` phases exempt), and 4-state missing-`specs/` preconditions (`D-25` Step 4:
-uninitialized, constitution-only, phase-only, both present, plus 4 standalone/read-only
-exceptions).
+`release/v<X.Y.Z>`), canonical **5-step `D-22` `<base-branch>` resolution ladder**, `S-15`
+(`set -euo pipefail` with `set -uo pipefail` aggregator exception + PowerShell strict mode),
+universal active/new-phase `<= 1,000`-line cap (`D-24`, pre-existing `Status: 🔒 Frozen`
+phases exempt), and 4-state missing-`specs/` preconditions (`D-25` Step 4: uninitialized,
+constitution-only, phase-only, both present, plus 4 standalone/read-only exceptions).
 **Critical Rules (Highest Precedence)** overrides all other sections on conflict (`C-00`):
 
 | Precedence | Section in `sdd-rules.md` | Contents |
 |------------|---------------------------|----------|
 | 1 (highest) | Critical Rules (Highest Precedence) | Mandatory constraints (`C-00`–`C-20`, 21 rules) |
-| 2 | Code Style Rules | Coding conventions (`S-14`–`S-27`, `S-30`, 15 rules) |
-| 3 | Testing Rules | Testing standards (`T-01`–`T-02`, `T-07`–`T-15`, 11 rules) |
-| 4 | Documentation & Process Rules | Documentation and process standards (`D-01`–`D-26`, 26 rules) |
-| 5 (conditional — excludes `.bob/`, `~/.bob/`, `$HOME\.bob\`) | Skills-Repository Rules (Conditional) | Skill metadata, sync, and authoring rules (`S-01`–`S-13`, `S-28`, `S-29`, `S-31`–`S-33`, `T-03`–`T-06`, 22 rules) |
+| 2 | Code Style Rules | Coding conventions (`S-20`–`S-27`, `S-30`, 9 rules) |
+| 3 | Testing Rules | Testing standards (`T-07`–`T-10`, 4 rules) |
+| 4 | Documentation & Process Rules | Documentation and process standards (`D-03`, `D-04`, `D-06`–`D-18`, `D-21`–`D-26`, 21 rules) |
+| 5 (conditional — excludes `.bob/`, `~/.bob/`, `$HOME\.bob\`) | Skills-Repository Rules (Conditional) | Skill metadata, script safety, sync, and authoring rules (`S-01`–`S-19`, `S-28`, `S-29`, `S-31`–`S-33`, `T-01`–`T-06`, `T-11`–`T-15`, `D-01`, `D-02`, `D-05`, `D-19`, `D-20`, 40 rules) |
 
 ---
 

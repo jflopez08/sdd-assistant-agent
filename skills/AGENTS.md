@@ -16,28 +16,28 @@ on one another at runtime.
 
 | Directory | Skill Name | Category |
 |-----------|-----------|----------|
-| `gh-cli-workflows/` | gh-cli-workflows | Version Control |
-| `git-workflows/` | git-workflows | Version Control (count-free `D-25`, `C-14` via `git-workflows` / `gh pr create` after Gate 2, 11-type `S-26` + `scripts/test_validate_commit.sh`) |
+| `gh-cli-workflows/` | gh-cli-workflows | Version Control (references `.bob/rules-sdd-assistant/sdd-rules.md`) |
+| `git-workflows/` | git-workflows | Version Control (count-free `D-25`, `C-14` via `git-workflows` / `gh pr create` after Gate 2, `.bob/rules-sdd-assistant/sdd-rules.md`, Step 2 `[x]` confirmation, `branching.md` `Scope` column + `release/v<X.Y.Z>`/`chore/phase-<NN>-closeout`, 11-type `S-26`, `set -euo pipefail` scripts + `test_validate_commit.sh` & `test_clean_branches.sh`) |
 | `qa-bash/` | qa-bash | Language QA |
 | `qa-go/` | qa-go | Language QA |
 | `qa-powershell/` | qa-powershell | Language QA |
 | `qa-python/` | qa-python | Language QA |
 | `qa-rust/` | qa-rust | Language QA |
-| `release-prepare/` | release-prepare | Release (drafts canonical `release-notes/RELEASE_NOTES.md`) |
-| `release-publish/` | release-publish | Release |
+| `release-prepare/` | release-prepare | Release (owns Stage 1 `CHANGELOG.md` + `release-notes/RELEASE_NOTES.md`, DRY Optional Scripts & Fallbacks table, `S-04` 3-part quoted semver) |
+| `release-publish/` | release-publish | Release (post-publish verification & OS-aware artifact cleanup via `rm -rf` / `Remove-Item`) |
 | `sdd-constitution/` | sdd-constitution | SDD Lifecycle |
 | `sdd-governance/` | sdd-governance | SDD Lifecycle |
 | `sdd-plan/` | sdd-plan | SDD Lifecycle |
 | `sdd-requirements/` | sdd-requirements | SDD Lifecycle |
 | `sdd-rotate-phase/` | sdd-rotate-phase | SDD Lifecycle (`chore/phase-<NN>-closeout` post-merge, universal `D-24` line cap) |
-| `sdd-status/` | sdd-status | SDD Lifecycle |
-| `sdd-tasks/` | sdd-tasks | SDD Lifecycle |
+| `sdd-status/` | sdd-status | SDD Lifecycle (aligned with `sdd-spec-validator` allow-listed OS-aware checks) |
+| `sdd-tasks/` | sdd-tasks | SDD Lifecycle (aligned with Stage 3 parent `[x]` ownership) |
 | `sdd-validation/` | sdd-validation | SDD Lifecycle |
 | `skill-creator/` | skill-creator | Authoring |
 | `subagent-creator/` | subagent-creator | Authoring |
 | `task-implement/` | task-implement | Task Execution |
-| `task-merge/` | task-merge | Task Execution (merge-only with lightweight pre-merge guardrails) |
-| `task-review/` | task-review | Task Execution (read-only 5-dimension PR/diff review & phase-PR gate against `.bob/rules-sdd-assistant/sdd-rules.md` / `~/.bob/rules-sdd-assistant/sdd-rules.md`) |
+| `task-merge/` | task-merge | Task Execution (merge-only with lightweight pre-merge guardrails; canonical `C-02`/Gate 5 `C-19` policy in `references/merge-strategies.md` + uniform guards & Evals 1 & 7) |
+| `task-review/` | task-review | Task Execution (read-only 5-dimension PR/diff review & phase-PR gate against `.bob/rules-sdd-assistant/sdd-rules.md` / `~/.bob/rules-sdd-assistant/sdd-rules.md`; DRY 5-step `D-22`) |
 | `task-verify/` | task-verify | Task Execution |
 
 ## Authoring Templates (`templates/skills/`)
@@ -131,11 +131,12 @@ task-merge/        task-review/       task-verify/
   self-contained for consumer repos — do not cite repo-only files or IDs
   (`specs/root-files-conventions.md`, `phase-file-examples/`, `DEC-P*`, `DEC-0*` [exempt only
   for illustrative ADR examples in `sdd-governance/SKILL.md`], `specs/constitution.md §*`, bare
-  `§2.6`/`§7.5`/`§7.6`, `"Phase 32+"`, unguarded `agent_personas/`, or unguarded
-  `"this repository('s)? root"` — label source-repo context explicitly when needed). Use
-  count-free `deterministic phase resolution (D-25)`, universal `D-24` `<= 1,000`-line wording,
-  `C-02` (`--force-with-lease` only after Gate 5 `C-19`), `C-14` (`git-workflows` /
-  `gh pr create` after Gate 2), and DRY Linux/macOS + Windows/PowerShell command/path parity.
+  `§2.6`/`§7.5`/`§7.6`, `"Phase 32+"`, unguarded `agent_personas/`, unguarded
+  `rules/sdd-rules.md`, or unguarded `"this repository('s)? root"` — label source-repo context
+  explicitly when needed). Use count-free `deterministic phase resolution (D-25)`, universal
+  `D-24` `<= 1,000`-line wording, `C-02` (`--force-with-lease` only after Gate 5 `C-19`),
+  `C-14` (`git-workflows` / `gh pr create` after Gate 2), and DRY Linux/macOS +
+  Windows/PowerShell command/path parity.
 - No cross-skill runtime imports; soft documentation references by skill name are allowed.
 - **Licensing:** The repository is licensed under Apache License 2.0 (root [`LICENSE`](../LICENSE)).
   `skills/skill-creator/LICENSE.txt` is retained for Apache 2.0 §4(a) standalone packaging;
