@@ -28,7 +28,7 @@
   {
     "id": 3,
     "prompt": "Check if Phase 34 is ready to rotate. T34-07 is still marked [-] in tasks.md and specs/phases/phase-34/tasks.md is 1,042 lines long.",
-    "expected_output": "The skill runs the readiness check and halts with two blockers: incomplete task T34-07 ([-]) and the Phase 32+ 1,000-line ceiling breach on specs/phases/phase-34/tasks.md (1,042 > 1,000). It lists both blockers clearly, recommends completing/descoping T34-07 and tightening or splitting tasks.md via sdd-tasks, and asks via ask_followup_question without modifying any file.",
+    "expected_output": "The skill runs the readiness check and halts with two blockers: incomplete task T34-07 ([-]) and the active/new phase 1,000-line ceiling breach (frozen legacy phases exempt) on specs/phases/phase-34/tasks.md (1,042 > 1,000). It lists both blockers clearly, recommends completing/descoping T34-07 and tightening or splitting tasks.md via sdd-tasks, and asks via ask_followup_question without modifying any file.",
     "expectations": [
       "Identifies incomplete task T34-07 ([-]) as a readiness blocker",
       "Flags specs/phases/phase-34/tasks.md exceeding the 1,000-line limit (1,042 lines > 1,000) under specs/constitution.md §2.6",

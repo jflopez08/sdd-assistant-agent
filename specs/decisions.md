@@ -5576,7 +5576,7 @@ Three Phase 39 issues address delegation framing, workspace fallback rule availa
 - [x] `modes/sdd-assistant.yaml` updated for `#74` `description:`, `#75` fallback paths & `#77` `C-02` alignment (T39-05)
 - [x] `agent_personas/git-workflows-runner.md` aligned with `#77` (T39-06)
 - [ ] `agent_personas/task-{implementer,reviewer}.md` aligned with `#75` fallback paths (T39-07)
-- [ ] `skills/task-review/SKILL.md`, `skills/task-merge/SKILL.md`, and `skills/git-workflows/references/pull-requests.md` aligned for `#75` and `#77` (T39-08)
+- [x] `skills/task-review/SKILL.md`, `skills/task-merge/SKILL.md`, and `skills/git-workflows/references/pull-requests.md` aligned for `#75` and `#77` (T39-08)
 - [ ] Issues `#74`, `#75`, and `#77` verified closed citing resolving commit SHAs (T39-12)
 
 ---
@@ -5621,7 +5621,7 @@ Three Phase 39 issues address read-only validation boundaries, commit-type drift
 - [x] `rules/sdd-rules.md` updated (`95` rules preserved): 11-type `S-26`, single Skills-Repo trigger, always-on `D-08`, hardened `T-05`/`T-06` (T39-03)
 - [x] `modes/sdd-assistant.yaml` updated with `#81` trigger pointer and `#79` parent line-count handoff (T39-05)
 - [x] `agent_personas/sdd-spec-validator.md` updated for caller-supplied `line_counts` while staying `[read, skill]` (T39-06)
-- [ ] `skills/git-workflows/scripts/test_validate_commit.sh` expanded for allowed + rejected types (T39-08)
+- [x] `skills/git-workflows/scripts/test_validate_commit.sh` expanded for allowed + rejected types (T39-08)
 - [ ] `scripts/ci-test.sh` wired to execute `test_validate_commit.sh` (T39-10)
 - [ ] Issues `#79`, `#80`, and `#81` verified closed citing resolving commit SHAs (T39-12)
 
@@ -5665,7 +5665,7 @@ Three portability defects escaped Phase 38's initial Pass 5 scan because Pass 5 
 - [x] Decision recorded in `specs/decisions.md` (T39-01)
 - [x] `specs/constitution.md` §2.5 (v1.24) and `specs/requirements.md` codify extended Pass 5 scope (T39-02)
 - [x] All 5 `qa-runner-*.md` personas updated with unified search order & Windows/PS execution (T39-06)
-- [ ] All 13 `#76` skill files (+ `plan-snapshot.md`) and 7+ `#82` READMEs/references remediated (T39-08)
+- [x] All 13 `#76` skill files (+ `plan-snapshot.md`) and 7+ `#82` READMEs/references remediated (T39-08)
 - [ ] `scripts/ci-lint.sh` Pass 5 extended across skill support files and passes with `0` leaks (T39-10)
 - [ ] Issues `#76`, `#78`, and `#82` verified closed citing resolving commit SHAs (T39-12)
 

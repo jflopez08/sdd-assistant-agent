@@ -70,7 +70,7 @@ Never override the default strategy without explicit user instruction.
 - The `gh` CLI is available on `PATH` and authenticated (or the manual fallback in [`references/merge-strategies.md`](references/merge-strategies.md) is used).
 - Target `<base-branch>` resolves via `--base <branch>` → `gh pr view --json baseRefName` → detected remote default (`origin/HEAD` → `origin/main` or `origin/master`).
 - Active phase files resolve via deterministic phase resolution including Step 1.5 branch-name inference (`^(feature/)?phase[-/]?0*([0-9]+)`), with legacy root `specs/tasks.md` fallback.
-- Single-task PRs default to local rebase + `--force-with-lease` + `gh pr merge --rebase`; phase-branch PRs support `--strategy merge` or `--strategy squash` to resolve conflicts once rather than per-commit.
+- Single-task PRs default to local rebase + `--force-with-lease` (on personal task/phase branches only, after explicit Gate 5 (`C-19`) approval naming the branch; never `--force`/`-f` and never on `<base-branch>`) + `gh pr merge --rebase`; phase-branch PRs support `--strategy merge` or `--strategy squash` to resolve conflicts once rather than per-commit.
 
 ## ⚠️ Mandatory Rules
 
@@ -79,7 +79,7 @@ Never override the default strategy without explicit user instruction.
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step (unreviewed PR recommendation, `NEEDS CHANGES` handling, strategy recommendation, and Confirmation Gate `C-17` / `C-19`). | Do not ask in plain prose or execute any mutating git or GitHub command without an explicit answer. |
 | Halt immediately on any `BLOCKED` or `NEEDS CHANGES` review verdict, or on any unchecked task or pending/failing pre-tag gate on a phase-branch PR. Do not duplicate the 5-dimension diff review inline — route unreviewed or blocked reviews to `task-review`. | Do not merge a `BLOCKED` PR, bypass incomplete phase gates, silently merge an unreviewed PR without prompting, or re-run a full 5-dimension review inside `task-merge`. |
 | Enforce Confirmation Gates (`C-17` / `C-19`) before mutating git or GitHub state (`git rebase`, `git merge`, `git push`, `gh pr merge`, `git branch -d`). | Do not mutate branches, push, or merge automatically without explicit confirmation. |
-| Default to `rebase` (`gh pr merge --rebase`) after local rebase and `--force-with-lease` for single-task PRs; honor `--strategy rebase\|squash\|merge` when explicitly requested (recommend `merge` or `squash` for multi-commit divergent phase PRs via `ask_followup_question`). | Do not silently squash-merge, merge-commit, fast-forward merge, push directly to `<base-branch>`, or use `--force` without explicit user instruction/approval. |
+| Default to `rebase` (`gh pr merge --rebase`) after local rebase and `--force-with-lease` (permitted on personal task or phase branches only after explicit Gate 5 (`C-19`) approval naming the branch) for single-task PRs; honor `--strategy rebase\|squash\|merge` when explicitly requested (recommend `merge` or `squash` for multi-commit divergent phase PRs via `ask_followup_question`). | Do not silently squash-merge, merge-commit, fast-forward merge, push directly to `<base-branch>`, use `--force` / `-f`, or run `--force-with-lease` on `<base-branch>` or without explicit Gate 5 (`C-19`) approval naming the branch. |
 
 ---
 
@@ -242,12 +242,12 @@ Do **not** push directly to `<base-branch>` — that bypasses the GitHub API and
      manually. Once resolved, complete the merge commit (`git commit`) before proceeding.
 
 4. Push the updated branch to `origin`:
-   - **After `rebase`:** use `--force-with-lease`:
+   - **After `rebase`:** use `--force-with-lease` on a personal task or phase branch **only after explicit Gate 5 (`C-19`) approval naming `<branch>`** (never `--force` / `-f`, and never on `<base-branch>`):
      ```bash
      git push origin <branch> --force-with-lease
      ```
      `--force-with-lease` refuses to overwrite if someone else pushed to the branch since the last
-     fetch — safer than `--force`. If it fails, stop and report; do not force-push.
+     fetch — safer than `--force`. If it fails, stop and report; do not force-push (`--force` / `-f`).
    - **After `merge` (or when no history rewrite occurred):** push normally:
      ```bash
      git push origin <branch>
@@ -325,6 +325,6 @@ Format the result using [`templates/final-report.md`](templates/final-report.md)
 
 | File | Contents |
 |---|---|
-| [`references/merge-strategies.md`](references/merge-strategies.md) | Rebase vs. merge vs. squash trade-offs, `--force-with-lease` guidance, GHE semantics, manual fallback |
+| [`references/merge-strategies.md`](references/merge-strategies.md) | Rebase vs. merge vs. squash trade-offs, Gate 5 (`C-19`) `--force-with-lease` rules (personal branches only, never `--force`/`-f` or `<base-branch>`), GHE semantics, manual fallback |
 | [`references/troubleshooting.md`](references/troubleshooting.md) | Common failure patterns with root cause and resolution (including pre-merge guardrail halts) |
 | [`templates/final-report.md`](templates/final-report.md) | Canonical Markdown final merge report template |

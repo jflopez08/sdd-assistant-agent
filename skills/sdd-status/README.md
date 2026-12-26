@@ -14,8 +14,7 @@ self-contained skill:
   `specs/tasks.md` fallback with migration hint), verifies presence and placement of all
   5 core specs and optional governance docs, audits `plan.md` ↔ `tasks.md` ↔ `validation.md`
   ↔ `requirements.md` traceability under `constitution.md` (`EC-<NN>-*` ↔ `V<NN>-*` ↔
-  `T<N>-*`), enforces `wc -l <= 1000` on Phase 32+ `plan.md` and `tasks.md` (exempting frozen
-  `phase-01`–`phase-31`), and counts task & gate progress using the bracket-form
+  `T<N>-*`), enforces `wc -l <= 1000` on active and new phase `plan.md` and `tasks.md` (exempting frozen legacy phases), and counts task & gate progress using the bracket-form
   `"✅ PAS[S]"` grep convention.
 - **Opt-in `--sync` mode (gated):** Preserves mid-phase checkpointing (`CHANGELOG.md`,
   confirmed task markers, and optional commit/push) only when explicitly requested and
@@ -58,8 +57,8 @@ Normal response:
 3. **Structural validation** — `VR-*` rules from `references/cross-doc-validation.md`.
 4. **Cross-document traceability** — `EC-<NN>-*` ↔ `V<NN>-*` ↔ `T<N>-*`, Task Index ↔
    blocks, summary lockstep.
-5. **Line-ceiling check** — `wc -l <= 1000` on Phase 32+ `plan.md` and `tasks.md`
-   (frozen `phase-01`–`phase-31` exempt).
+5. **Line-ceiling check** — `wc -l <= 1000` on active and new phase `plan.md` and `tasks.md`
+   (frozen legacy phases exempt).
 6. **Progress snapshot** — task checkboxes and gate counts via `"✅ PAS[S]"`.
 7. **Report** — rendered from `templates/status-validation-report.md`.
 8. **Opt-in `--sync` (only when explicitly requested)** — gated edits to `tasks.md` /

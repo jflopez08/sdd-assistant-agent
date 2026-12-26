@@ -1,6 +1,6 @@
 # gh-cli-workflows
 
-Unified GitHub CLI (`gh`) workflow skill for `sdd-assistant-agent` covering pull requests and code
+Unified GitHub CLI (`gh`) workflow skill covering pull requests and code
 reviews, issues and backlog triage, GitHub Actions CI inspection, releases, repository operations,
 and `gh api` automation.
 
@@ -116,8 +116,8 @@ calls) always require explicit confirmation via `ask_followup_question`.
 ## Subagent Usage
 
 `gh-cli-workflows` runs entirely inline in the active context and does not spawn subagents
-(`DEC-P31-01`). It also serves as the knowledge source for the `gh-workflows-runner` persona in
-`agent_personas/gh-workflows-runner.md`.
+(`DEC-P31-01`). It also serves as the knowledge source for the `gh-workflows-runner` persona installed at
+`.bob/agents/gh-workflows-runner.md` (source-repository location: `agent_personas/` in `sdd-assistant-agent`, not present in installed workspaces).
 
 ## See Also
 

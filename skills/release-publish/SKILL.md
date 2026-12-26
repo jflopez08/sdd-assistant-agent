@@ -353,9 +353,9 @@ Note the absence and suggest one of:
 
 **Option A — Create from template**
 Copy the appropriate reference installer and adapt the configuration block:
-- **Binary project:** use the root `install.sh` / `install.ps1` as a starting point and adapt
+- **Binary project:** use `install.sh` / `install.ps1` from the `sdd-assistant-agent` source repository root (not present in installed workspaces) as a starting point and adapt
   `REPO`, `GHE_HOST`, `BINARY_NAME`, and `INSTALL_DIR` for a binary distribution layout.
-- **Skill / docs repo:** copy from this repository's root `install.sh` / `install.ps1`
+- **Skill / docs repo:** copy `install.sh` / `install.ps1` from the `sdd-assistant-agent` source repository root (not present in installed workspaces)
   and update `REPO`, `GH_HOST`, `SKILLS_DIR`, `AGENTS_DIR`, and `SKILL_DIRS`.
 
 Place both files at the **repository root** before creating the GitHub release.
@@ -372,7 +372,7 @@ Add an `## Installation` heading that includes the release download URL or
   per-script interfaces, and cleanup behavior.
 - [`references/install-script-guide.md`](references/install-script-guide.md) — Installer patterns,
   archive naming conventions, configurable variables, and per-project-type adaptation.
-- Root `install.sh` / `install.ps1` — Reference implementations of installer patterns for skill and binary projects.
+- `install.sh` / `install.ps1` at the `sdd-assistant-agent` source repository root (not present in installed workspaces) — Reference implementations of installer patterns for skill and binary projects.
 
 ## Hand-off
 

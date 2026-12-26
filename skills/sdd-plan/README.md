@@ -5,7 +5,7 @@ Core spec-driven development (SDD) skill that owns the **living repository roadm
 
 Absorbs roadmap authoring from legacy `sdd-docs` and next-phase drafting from legacy
 `sdd-plan-next-phase` while aligning phase plans with the canonical `phase-file-examples/`
-schema and enforcing the hard **≤ 1,000-line ceiling** (`wc -l <= 1000`) for Phase 32+.
+schema and enforcing the hard **≤ 1,000-line ceiling** (`wc -l <= 1000`) for active and new phases (frozen legacy phases exempt; `D-24`).
 
 ## Directory Structure
 
@@ -38,7 +38,7 @@ skills/sdd-plan/
 - **Permanent phase paths:** Phase plans live directly at `specs/phases/phase-<NN>/plan.md`
   and transition `Status: 🔵 Active` → `Status: 🔒 Frozen` in place at phase close (no file
   moves, no root `plan.md` trimming).
-- **Hard 1,000-line ceiling:** Phase 32+ `specs/phases/phase-<NN>/plan.md` files must satisfy
+- **Hard 1,000-line ceiling:** Active and new `specs/phases/phase-<NN>/plan.md` files (frozen legacy phases exempt) must satisfy
   `wc -l <= 1000`. Oversized plans halt and split into two sequential phases.
 - **Deterministic 3-step resolution:** (1) explicit `--phase <NN>` or `T<N>-XX` prefix,
   (2) `Status: 🔵 Active` / `🔵 In Progress` scan, (3) legacy root fallback with migration hint.

@@ -60,7 +60,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T39-05 | Update `modes/sdd-assistant.yaml` DRYly: portable `#74` `description:`, `#75`/`#77`/`#81` pointers, `#79` parent line-count handoff, and canonical OS-aware equivalents | B | `#74`, `#75`*, `#77`*, `#79`*, `#81` | T39-03, T39-04 | [x] |
 | T39-06 | Update `agent_personas/` for `#78` (5 `qa-runner-*.md` unified search order + Windows/PS execution), `#77` (`git-workflows-runner.md`), and `#79` (`sdd-spec-validator.md` caller-supplied `line_counts`) | C | `#77`*, `#78`, `#79` | T39-03 | [x] |
 | T39-07 | Add DRY Windows/PowerShell equivalents & `#75` fallback alignment across remaining 8 OS-affected `agent_personas/*.md` | C | `#75`* | T39-03, T39-04, T39-06 | [ ] |
-| T39-08 | Remediate `skills/` for `#75` (`task-review`), `#76` (all 13 `"Phase 32+"` files + `plan-snapshot.md`), `#77` (`task-merge`, `pull-requests.md`), `#80` (`test_validate_commit.sh`), and `#82` (7+ READMEs/refs) | D | `#75`, `#76`*, `#77`, `#80`*, `#82`* | T39-03, T39-04 | [ ] |
+| T39-08 | Remediate `skills/` for `#75` (`task-review`), `#76` (all 13 `"Phase 32+"` files + `plan-snapshot.md`), `#77` (`task-merge`, `pull-requests.md`), `#80` (`test_validate_commit.sh`), and `#82` (7+ READMEs/refs) | D | `#75`, `#76`*, `#77`, `#80`*, `#82`* | T39-03, T39-04 | [x] |
 | T39-09 | Add DRY Windows/PowerShell command & path equivalents across all 16 Unix-command `skills/*/SKILL.md` files (preserving `<= 500` lines per `S-23`) | D | — | T39-08 | [ ] |
 | T39-10 | Extend `scripts/ci-lint.sh` Pass 5 to scan installed skill support files + block `"Phase 32+"` & unguarded source-repo leaks; wire `test_validate_commit.sh` into `scripts/ci-test.sh` | D | `#76`, `#80`, `#82` | T39-05, T39-07, T39-09 | [ ] |
 | T39-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-217`–`SPEC-224` → `Implemented`) | E | — | T39-10 | [ ] |
@@ -369,7 +369,7 @@ Expected: exit `0` on all checks.
 
 ### T39-08 — Remediate Skills for `#75`, `#76` (All 13 Files), `#77`, `#80` & `#82`
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Resolve all skill-layer issues (`#75` fallback parity, `#76` all 13 `"Phase 32+"` files + `plan-snapshot.md` `§2.6`, `#77` `--force-with-lease` alignment, `#80` commit-type linter tests, and `#82` source-repo path relabeling).
 
@@ -402,6 +402,8 @@ bash skills/git-workflows/scripts/test_validate_commit.sh
 Expected: exit `0` on all checks (`23/23` skills pass).
 
 **Gate:** `V39-08` (`EC-39-D1`)
+
+**Task record:** Completed 2026-12-25 (`skill-creator` read per `D-08`; `27` skill files updated: `task-review/SKILL.md` `#75`, `15` files across `sdd-{plan,tasks,status,rotate-phase,governance}` `#76` incl. `plan-snapshot.md`, `task-merge/SKILL.md` + `git-workflows/references/pull-requests.md` `#77`, `test_validate_commit.sh` dual-validator `#80` `24/24` passed, and `8` READMEs/evals/refs `#82`; `0` `Phase 32+` hits, all `evals.json` valid JSON, `./scripts/ci-lint.sh` exit `0`).
 
 ---
 

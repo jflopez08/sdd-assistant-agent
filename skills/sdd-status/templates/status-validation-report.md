@@ -27,7 +27,7 @@ section unless the user explicitly requested `--sync`.
 | Core specs present | `<present>/6` (`constitution`, `requirements`, root `plan`, phase `plan`/`tasks`/`validation`) |
 | Optional governance docs | `<present>/3` (`decisions`, `risk-register`, `spec-index`) |
 | Placement violations | `<0 | count>` |
-| Phase line ceiling (`<= 1,000`, Phase 32+) | `<✅ PASS | ❌ FAIL | ⏭️ Exempt>` |
+| Phase line ceiling (`<= 1,000`, active/new phases) | `<✅ PASS | ❌ FAIL | ⏭️ Exempt>` |
 | Structural checks (`VR-*`) | `<pass>` passed / `<warn>` warn / `<fail>` fail |
 | Cross-doc traceability | `<✅ PASS | ⚠️ WARN | ❌ FAIL>` |
 | Task progress | `<done>/<total>` (`<pct>%`) — `<in-progress>` in progress, `<pending>` pending |
@@ -60,8 +60,8 @@ section unless the user explicitly requested `--sync`.
 
 | File | Lines | Limit | Phase Rule | Status |
 |------|-------|-------|------------|--------|
-| `specs/phases/phase-<NN>/plan.md` | `<N>` | `1,000` | `Phase 32+` / `Grandfathered` | ✅ PASS / ❌ FAIL / ⏭️ Exempt |
-| `specs/phases/phase-<NN>/tasks.md` | `<M>` | `1,000` | `Phase 32+` / `Grandfathered` | ✅ PASS / ❌ FAIL / ⏭️ Exempt |
+| `specs/phases/phase-<NN>/plan.md` | `<N>` | `1,000` | `Active/new` / `Frozen legacy (exempt)` | ✅ PASS / ❌ FAIL / ⏭️ Exempt |
+| `specs/phases/phase-<NN>/tasks.md` | `<M>` | `1,000` | `Active/new` / `Frozen legacy (exempt)` | ✅ PASS / ❌ FAIL / ⏭️ Exempt |
 
 ---
 

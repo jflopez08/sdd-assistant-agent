@@ -102,7 +102,7 @@ Overall: APPROVED
 
 ## Persona alignment
 
-`task-review` pairs 1:1 with the read-only `agent_personas/task-reviewer.md` persona (`use_skill("task-review")`). The skill itself runs without subagent delegation.
+`task-review` pairs 1:1 with the read-only `.bob/agents/task-reviewer.md` persona (source-repository location: `agent_personas/` in `sdd-assistant-agent`, not present in installed workspaces) (`use_skill("task-review")`). The skill itself runs without subagent delegation.
 
 ## See also
 

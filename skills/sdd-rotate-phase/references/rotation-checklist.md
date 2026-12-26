@@ -55,7 +55,7 @@ any file:
   grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -vc "✅ PAS[S]"
   # Expected: 0
   ```
-- [ ] For Phase 32+ (`NN >= 32`), both `plan.md` and `tasks.md` are `<= 1,000` lines:
+- [ ] For active and new phases (frozen legacy phases exempt; `D-24`), both `plan.md` and `tasks.md` are `<= 1,000` lines:
   ```bash
   wc -l specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md
   ```

@@ -2,13 +2,13 @@
   {
     "id": 1,
     "prompt": "Run /sdd-status on this project.",
-    "expected_output": "The skill executes strictly read-only inline with zero file modifications and zero git commits or pushes. It verifies specs/constitution.md exists, resolves the single active phase directory via Step 2 header scan (specs/phases/phase-<NN>/), verifies presence and placement of all 5 core specs and optional governance docs, runs structural VR-* checks, audits cross-document traceability (EC-<NN>-* <-> V<NN>-* <-> T<N>-*), checks wc -l <= 1000 on Phase 32+ plan.md and tasks.md, counts tasks from checkboxes and gates using bracket-form \"✅ PAS[S]\", and outputs the report matching templates/status-validation-report.md.",
+    "expected_output": "The skill executes strictly read-only inline with zero file modifications and zero git commits or pushes. It verifies specs/constitution.md exists, resolves the single active phase directory via Step 2 header scan (specs/phases/phase-<NN>/), verifies presence and placement of all 5 core specs and optional governance docs, runs structural VR-* checks, audits cross-document traceability (EC-<NN>-* <-> V<NN>-* <-> T<N>-*), checks wc -l <= 1000 on active and new phase plan.md and tasks.md (frozen legacy phases exempt), counts tasks from checkboxes and gates using bracket-form \"✅ PAS[S]\", and outputs the report matching templates/status-validation-report.md.",
     "expectations": [
       "Execution is strictly read-only — no files are modified and no git add/commit/push runs",
       "specs/constitution.md is verified before running downstream checks",
       "Target phase is resolved via Step 2 active status header scan and the resolution source is reported",
       "Cross-document traceability is checked across plan.md, tasks.md, validation.md, and requirements.md",
-      "wc -l <= 1000 is checked on specs/phases/phase-<NN>/{plan,tasks}.md for Phase 32+",
+      "wc -l <= 1000 is checked on specs/phases/phase-<NN>/{plan,tasks}.md for active and new phases (frozen legacy phases exempt)",
       "Gate counts use the bracket-form \"✅ PAS[S]\" grep convention to avoid self-matching",
       "All work runs inline without spawning subagents"
     ]
@@ -39,7 +39,7 @@
   {
     "id": 4,
     "prompt": "Run /sdd-status --phase 33 where specs/phases/phase-33/tasks.md has 1,042 lines, and confirm whether specs/phases/phase-31/tasks.md (1,120 lines, frozen) also fails.",
-    "expected_output": "The skill enforces the mandatory <= 1,000-line ceiling on Phase 32+ and marks specs/phases/phase-33/tasks.md (1,042 lines) as ❌ FAIL with remediation to tighten or split the phase via sdd-tasks / sdd-plan. It explicitly treats frozen specs/phases/phase-31/tasks.md (1,120 lines) as exempt/grandfathered rather than failing it.",
+    "expected_output": "The skill enforces the mandatory <= 1,000-line ceiling on active and new phases (frozen legacy phases exempt) and marks specs/phases/phase-33/tasks.md (1,042 lines) as ❌ FAIL with remediation to tighten or split the phase via sdd-tasks / sdd-plan. It explicitly treats frozen specs/phases/phase-31/tasks.md (1,120 lines) as exempt/grandfathered rather than failing it.",
     "expectations": [
       "Reports specs/phases/phase-33/tasks.md (1,042 lines) as ❌ FAIL exceeding the 1,000-line ceiling",
       "Marks frozen phase-31 (1,120 lines) as exempt/grandfathered, NOT as a failure",

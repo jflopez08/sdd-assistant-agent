@@ -54,7 +54,7 @@
       "Uses deterministic 3-step phase resolution (explicit/T<N>-XX -> active status scan -> legacy root fallback)",
       "Remains strictly read-only and modifies zero files",
       "Evaluates both root VR-PLAN-* and phase VR-PPLAN-* rules including lifecycle notice, EC-<NN>-* IDs, and status parity",
-      "Checks wc -l <= 1000 for Phase 32+ phase plans",
+      "Checks wc -l <= 1000 for active and new phase plans (frozen legacy phases exempt)",
       "Outputs structured PASS/WARN/FAIL validation report with remediation steps"
     ]
   },

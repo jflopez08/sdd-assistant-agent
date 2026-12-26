@@ -78,7 +78,7 @@ The repository uses the pre-Phase-32 root layout (`specs/tasks.md` / `specs/vali
 
 ### Symptom
 ```text
-❌ FAIL: specs/phases/phase-33/tasks.md has 1,042 lines (limit: <= 1,000 for Phase 32+)
+❌ FAIL: specs/phases/phase-33/tasks.md has 1,042 lines (limit: <= 1,000 for active/new phases per D-24)
 ```
 
 ### Likely Cause
@@ -92,7 +92,7 @@ Too much prose, inline examples, or combined workstreams in a single phase `plan
    ```
 2. Confirm whether the phase is `>= 32`. Frozen `phase-01`–`phase-31` are exempt
    (grandfathered) — never edit them.
-3. For Phase 32+, tighten verbose blocks or split the phase into two sequential phases using
+3. For active and new phases (frozen legacy phases exempt), tighten verbose blocks or split the phase into two sequential phases using
    `sdd-plan` and `sdd-tasks`.
 
 ---

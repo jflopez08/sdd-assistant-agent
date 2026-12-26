@@ -1,6 +1,6 @@
 # git-workflows
 
-Unified Git workflow skill for `sdd-assistant-agent` covering tracked task and phase commits/PRs,
+Unified Git workflow skill covering tracked task and phase commits/PRs,
 direct ad-hoc pushes without a PR, branching, base-branch syncing, `git worktree` isolation,
 conflict resolution, and repository maintenance.
 
@@ -68,8 +68,8 @@ conflict resolution, and repository maintenance.
 ## Subagent Usage
 
 `git-workflows` runs entirely inline in the active context and does not spawn subagents
-(`DEC-P31-01`). It also serves as the knowledge source for the `git-workflows-runner` persona in
-`agent_personas/git-workflows-runner.md`.
+(`DEC-P31-01`). It also serves as the knowledge source for the `git-workflows-runner` persona installed at
+`.bob/agents/git-workflows-runner.md` (source-repository location: `agent_personas/` in `sdd-assistant-agent`, not present in installed workspaces).
 
 ## See Also
 
