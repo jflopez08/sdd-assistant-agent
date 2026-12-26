@@ -5829,7 +5829,7 @@ Two Phase 40 issues address rule-scoping leakage into consumer repositories and 
 
 - [x] Decision recorded in `specs/decisions.md` (T40-01)
 - [x] `specs/constitution.md` §1.2, §2.5 & §6.3 (v1.25) and `specs/requirements.md` updated for `#89` and `#91` (T40-02)
-- [ ] `rules/sdd-rules.md` updated (`95` rules preserved): 18 rules relocated under `## Skills-Repository Rules (Conditional)`, `S-15` aggregator exception + PowerShell parity, canonical 5-step `D-22` (T40-03)
+- [x] `rules/sdd-rules.md` updated (`95` rules preserved): 18 rules relocated under `## Skills-Repository Rules (Conditional)`, `S-15` aggregator exception + PowerShell parity, canonical 5-step `D-22` (T40-03)
 - [ ] `agent_personas/task-reviewer.md` and `agent_personas/release-preflight-checker.md` updated with DRY `D-22` pointers (T40-06)
 - [ ] `skills/{git-workflows,task-review,task-merge}/SKILL.md` and `skills/git-workflows/references/pull-requests.md` aligned with `D-22` (T40-07)
 - [ ] `skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh` upgraded to `set -euo pipefail` and unit tests pass (T40-09)
