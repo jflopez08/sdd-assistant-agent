@@ -2,7 +2,7 @@
 
 **Project:** `sdd-assistant-agent`  
 **Phase:** 40 — `sdd-assistant` Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment  
-**Status:** 🔵 Active  
+**Status:** 🔒 Frozen  
 **Target Release:** Git tag `v1.34.0` (`1.33.0` → `1.34.0`, MINOR)  
 **Planned On:** 2026-12-25  
 **Baseline:** `VERSION` `1.33.0`; planning baseline commit `4060c17` (`main`); prior frozen phase `specs/phases/phase-39/`
@@ -158,7 +158,7 @@ Every issue follows the mandatory lifecycle: **open** → **`in-progress` + assi
 - [x] **EC-40-E3:** `specs/phases/phase-40/{plan,tasks}.md` `<= 1,000` lines; all 23 `skills/*/SKILL.md` `<= 500` lines; frozen `specs/phases/phase-01`–`phase-39` unmodified vs `4060c17`; `RSK-P40-01`–`RSK-P40-05` mitigated (`0` open `🔴` risks).
 - [x] **EC-40-F1:** `VERSION` is `1.34.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.34.0"`.
 - [x] **EC-40-F2:** `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.34.0]`, and `./scripts/release.sh --dry-run 1.34.0` exits `0`.
-- [ ] **EC-40-F3:** Release PR passes all GitHub Actions checks, tag `v1.34.0` & GitHub Release published, Phase 40 frozen in place with 7-section `specs/phases/phase-40/notes.md`, and post-merge closeout landed via `chore/phase-40-closeout`.
+- [x] **EC-40-F3:** Release PR passes all GitHub Actions checks, tag `v1.34.0` & GitHub Release published, Phase 40 frozen in place with 7-section `specs/phases/phase-40/notes.md`, and post-merge closeout landed via `chore/phase-40-closeout`.
 
 ### Maintainer Decisions Resolved (Planning)
 
