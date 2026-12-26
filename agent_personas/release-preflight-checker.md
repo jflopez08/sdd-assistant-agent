@@ -15,7 +15,7 @@ Given the caller's inputs (`version`, optional `scope`, optional `base_branch`, 
 **Inputs:**
 - `version` — target release version string (e.g., `v1.28.0` or `1.28.0`). Required when `scope` is `tag-check` or `all`; optional when `scope` is `clean-tree` or `test-suite`.
 - `scope` (optional) — one of `clean-tree | tag-check | test-suite | all` (default: `all`).
-- `base_branch` (optional) — expected release base branch received from the parent per Rule `D-22` (default: `main`).
+- `base_branch` (optional) — expected release base branch received from the parent or resolved per the canonical 5-step `<base-branch>` resolution in Rule `D-22` (`.bob/rules-sdd-assistant/sdd-rules.md`, global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows); return `status: "blocked"` when unresolvable rather than silently guessing `main`.
 - `test_command` (optional) — explicit shell command to run the project's test suite.
 
 **Checks (run all checks included in `scope`):**
@@ -26,7 +26,7 @@ Given the caller's inputs (`version`, optional `scope`, optional `base_branch`, 
      git status --short
      git branch --show-current
      ```
-   - Compare the trimmed output of `git branch --show-current` against `base_branch` (default: `main`; detached HEAD produces empty stdout and does not match `base_branch`).
+   - Resolve `base_branch` per the canonical 5-step `<base-branch>` resolution in Rule `D-22` (`.bob/rules-sdd-assistant/sdd-rules.md`) if omitted by the caller. If unresolvable, mark `clean_tree` as `status: "blocked"` (so `overall_status` is `"blocked"` unless another check fails) and add a blocking issue rather than silently guessing `main`; otherwise compare the trimmed output of `git branch --show-current` against `base_branch` (detached HEAD produces empty stdout and does not match `base_branch`).
    - Ignore/tolerate an untracked `?? release-notes/RELEASE_NOTES.md` entry in `git status --short` during release preflight (note it in `details` when present); any modified, staged, or deleted tracked files (including tracked changes to `release-notes/RELEASE_NOTES.md`) or other untracked entries still fail.
    - **Pass:** both commands exit `0`, `git status --short` stdout is empty or contains only `?? release-notes/RELEASE_NOTES.md` (no modified/staged tracked files or other untracked entries), and the current branch equals `base_branch`.
    - **Fail:** both commands exit `0` and either `git status --short` contains any entry other than untracked `?? release-notes/RELEASE_NOTES.md` or current branch != `base_branch` (report verbatim status output and/or expected vs. actual branch — `(detached HEAD)` if empty — in `details`, and add a blocking issue).

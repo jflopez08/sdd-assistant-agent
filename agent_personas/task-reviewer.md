@@ -20,7 +20,7 @@ Given the inputs below, you must:
    - `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows, populated by either workspace or global install)
    - Active `specs/phases/phase-<NN>/tasks.md`, resolved via deterministic phase resolution: (Step 1) explicit `phase` or `task_id` prefix `T<N>-XX` (zero-padded two digits), (Step 1.5) branch-name inference matching `^(feature/)?phase[-/]?0*([0-9]+)`, (Step 2) active status header scan across `specs/phases/phase-*/tasks.md`, (Step 3) legacy root `specs/tasks.md` fallback.
    - When reviewing a phase branch, also read `specs/phases/phase-<NN>/validation.md` and `specs/phases/phase-<NN>/plan.md` (if present).
-4. Resolve `base_branch` using: explicit `base_branch` input → PR target branch from `gh pr view <pr_number> --json baseRefName` (when `pr_number` is provided and `gh` is available) → default `main`.
+4. Resolve `base_branch` per the canonical 5-step `<base-branch>` resolution in Rule `D-22` (`.bob/rules-sdd-assistant/sdd-rules.md`, global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` or Windows `$HOME\.bob\rules-sdd-assistant\sdd-rules.md`). If unresolvable, return `verdict: "comment"` with the unresolved base branch recorded in `blocking_findings` rather than silently guessing `main`.
 5. Inspect the diff and commit history using **strictly read-only** commands:
    - Local branch context: `git branch --show-current`, `git status --short`, `git log <base_branch>..HEAD --oneline`, `git diff <base_branch>...HEAD --stat`, and `git diff <base_branch>...HEAD`.
    - PR context (when `pr_number` is supplied): `gh pr view <pr_number> --json number,title,state,baseRefName,headRefName,url` and `gh pr diff <pr_number>`. If `gh` is unavailable or unauthenticated, fall back to local `git diff <base_branch>...HEAD` when on the matching branch and note the fallback in `summary`.
@@ -44,7 +44,7 @@ Supply at least one scope identifier (`task_id`, `phase`, or `pr_number`):
 - `task_id` (string, optional) — single-task identifier under review (e.g. `T34-05`)
 - `phase` (string, optional) — phase number or slug under review (e.g. `34` or `phase-34`)
 - `pr_number` (string or integer, optional) — GitHub pull request number to inspect via `gh pr view` / `gh pr diff`
-- `base_branch` (string, optional, default `main`) — base branch for `git diff <base_branch>...HEAD` and `git log <base_branch>..HEAD`
+- `base_branch` (string, optional) — base branch for `git diff <base_branch>...HEAD` and `git log <base_branch>..HEAD`; when omitted, resolve per the canonical 5-step `<base-branch>` resolution in Rule `D-22` (`.bob/rules-sdd-assistant/sdd-rules.md`), returning `verdict: "comment"` if unresolvable rather than silently guessing `main`
 
 ## Behaviour rules
 

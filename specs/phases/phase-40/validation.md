@@ -2,7 +2,7 @@
 
 **Phase:** 40 — `sdd-assistant` Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment
 
-**Status:** 🔵 Active — 5 of 16 gates passed (5 pre-tag passed, 8 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 6 of 16 gates passed (6 pre-tag passed, 7 pre-tag pending, 3 release pending)
 
 ---
 
@@ -50,7 +50,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V40-03 | `rules/sdd-rules.md` retains all `95` rules in `- (Letter-##)` prefix format with all 18 source-repo rules under `## Skills-Repository Rules (Conditional)`, `S-15` aggregator exception + PowerShell parity (`#91`), and canonical 5-step `D-22` (`#89`) | `test "$(grep -cE '^- \([CSTD]-[0-9]{2}\) ' rules/sdd-rules.md)" -eq 95 && awk '/^## Skills-Repository Rules/{exit} {print}' rules/sdd-rules.md \| ! grep -qE 'docs/ARCHITECTURE\.md\|\.github/workflows/\|scripts/' && grep -q 'set -uo pipefail' rules/sdd-rules.md && grep -q 'baseRefName' rules/sdd-rules.md && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-25) | T40-03 | EC-40-B1 |
 | V40-04 | `modes/sdd-assistant.yaml` records Stage 3 parent `[x]` `C-20` exception (`#93`), simplifies all 6 `sdd-spec-validator` spawns (`#90`), and aligns Stage 1 release validation (`#87`/`#88`); `ci-validate-personas.sh` passes | `grep -q 'parent inline exception for Stage 3' modes/sdd-assistant.yaml && ! grep -q 'line_counts: {"plan.md"' modes/sdd-assistant.yaml && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-25) | T40-04 | EC-40-B2 |
 | V40-05 | `sdd-spec-validator.md` includes `execute` with OS-aware read-only allow-list (`#90`), and `release-changelog-validator.md` validates both `RELEASE_NOTES.md` and `CHANGELOG.md` without `"training knowledge"` fallback (`#88`) | `grep -q '^  - execute$' agent_personas/sdd-spec-validator.md && grep -q 'Select-String' agent_personas/sdd-spec-validator.md && ! grep -qi 'training knowledge' agent_personas/release-changelog-validator.md && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-25) | T40-05 | EC-40-C1 |
-| V40-06 | `task-implementer.md` documents Stage 1 `update_task_checkbox` unset (`#93`), and `task-reviewer.md` + `release-preflight-checker.md` point DRYly to `D-22` (`#89`); `ci-validate-personas.sh` passes (`17/17` + `19` `allowedSubagents`) | `grep -q 'Stage 3' agent_personas/task-implementer.md && grep -q 'D-22' agent_personas/task-reviewer.md agent_personas/release-preflight-checker.md && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ⬜ PENDING | T40-06 | EC-40-C2 |
+| V40-06 | `task-implementer.md` documents Stage 1 `update_task_checkbox` unset (`#93`), and `task-reviewer.md` + `release-preflight-checker.md` point DRYly to `D-22` (`#89`); `ci-validate-personas.sh` passes (`17/17` + `19` `allowedSubagents`) | `grep -q 'Stage 3' agent_personas/task-implementer.md && grep -q 'D-22' agent_personas/task-reviewer.md agent_personas/release-preflight-checker.md && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-25) | T40-06 | EC-40-C2 |
 | V40-07 | `git-workflows`, `gh-cli-workflows`, `task-merge`, and `task-review` remediated for `#86`, `#89`, `#92`, `#93`, and `#94` | `! grep -rn 'rules/sdd-rules\.md' skills/ --exclude='AGENTS.md' \| grep -v 'rules-sdd-assistant' && ! grep -q 'Use \`--force\` only when' skills/task-merge/references/merge-strategies.md && grep -q 'Gate 5' skills/task-merge/references/merge-strategies.md skills/task-merge/evals/evals.json && grep -q 'chore/phase-<NN>-closeout' skills/git-workflows/references/branching.md && ./scripts/ci-lint.sh` | ⬜ PENDING | T40-07 | EC-40-D1 |
 | V40-08 | `release-prepare`, `release-publish`, and `scripts/cleanup.sh` remediated for `#87` (Stage 1 single-owner `CHANGELOG.md`, `release-publish` verify+cleanup, idempotent `cleanup.sh`) and `#88` (portable `changelog-format.md`, DRY Optional Scripts & Fallbacks table, `S-04` semver fix) | `bash -n scripts/cleanup.sh && ./scripts/cleanup.sh --dry-run && ! grep -q 'All notable changes to the SDD Workflow Skills' skills/release-prepare/references/changelog-format.md && grep -q 'Remove-Item' skills/release-publish/SKILL.md && ! grep -q 'strip the patch segment' skills/release-prepare/SKILL.md && ./scripts/ci-lint.sh` | ⬜ PENDING | T40-08 | EC-40-D2 |
 | V40-09 | `sdd-status/SKILL.md` (`#90`), `sdd-tasks/SKILL.md` (`#93`), and `skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh` (`#91` `set -euo pipefail`) updated and verified | `for s in clean_branches.sh setup_hooks.sh validate_commit.sh; do grep -q '^set -euo pipefail$' "skills/git-workflows/scripts/${s}"; done && bash skills/git-workflows/scripts/test_clean_branches.sh && bash skills/git-workflows/scripts/test_validate_commit.sh && ./scripts/ci-lint.sh` | ⬜ PENDING | T40-09 | EC-40-D3 |
@@ -84,8 +84,8 @@ _Pending execution of Phase 40 tasks (`T40-01`–`T40-14`)._
 |------------|-------|-------|---------|-----------|
 | A — Governance & Constitution | V40-01, V40-02 | pre-tag | 2 | 0 |
 | B — Rules & Mode Remediation | V40-03, V40-04 | pre-tag | 2 | 0 |
-| C — Agent Personas Remediation | V40-05, V40-06 | pre-tag | 1 | 1 |
+| C — Agent Personas Remediation | V40-05, V40-06 | pre-tag | 2 | 0 |
 | D — Skills, Bundled Scripts & CI Guards | V40-07, V40-08, V40-09, V40-10 | pre-tag | 0 | 4 |
 | E — Governance Sync & Full Validation | V40-11, V40-12, V40-13 | pre-tag | 0 | 3 |
 | F — Release `v1.34.0` & Freeze-in-Place Closeout | V40-14, V40-15, V40-16 | release | 0 | 3 |
-| **Total** | **16** | — | **5** | **11** |
+| **Total** | **16** | — | **6** | **10** |

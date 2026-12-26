@@ -60,7 +60,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T40-03 | Update `rules/sdd-rules.md` (`95` rules preserved): move 18 source-repo rules under `## Skills-Repository Rules (Conditional)` + `S-15` aggregator/PowerShell wording (`#91`), canonical 5-step `D-22` (`#89`) | B | `#89`*, `#91`* | T40-02 | [x] |
 | T40-04 | Update `modes/sdd-assistant.yaml` DRYly: Stage 3 parent `[x]` `C-20` exception (`#93`), simplified 6 `sdd-spec-validator` spawns (`#90`), Stage 1 release validation alignment (`#87`/`#88`) | B | `#87`*, `#88`*, `#90`*, `#93`* | T40-03 | [x] |
 | T40-05 | Remediate `sdd-spec-validator.md` (`#90` allow-listed OS-aware `execute`) & `release-changelog-validator.md` (`#88` dual-file scope & remove `"training knowledge"` fallback) | C | `#88`*, `#90`* | T40-03 | [x] |
-| T40-06 | Remediate `task-implementer.md` (`#93` Stage 1 `update_task_checkbox` contract) and `task-reviewer.md` + `release-preflight-checker.md` (`#89` DRY `D-22` pointers) | C | `#89`*, `#93`* | T40-03 | [ ] |
+| T40-06 | Remediate `task-implementer.md` (`#93` Stage 1 `update_task_checkbox` contract) and `task-reviewer.md` + `release-preflight-checker.md` (`#89` DRY `D-22` pointers) | C | `#89`*, `#93`* | T40-03 | [x] |
 | T40-07 | Remediate `git-workflows`, `gh-cli-workflows`, `task-merge`, and `task-review` for `#86`, `#89`, `#92`*, `#93`*, and `#94` | D | `#86`, `#89`, `#92`*, `#93`*, `#94` | T40-03, T40-04, T40-06 | [ ] |
 | T40-08 | Remediate `release-prepare`, `release-publish`, and `scripts/cleanup.sh` for `#87` (Stage 1 single-owner `CHANGELOG.md`, idempotent cleanup) & `#88` (repo-agnostic fallbacks, `changelog-format.md`, `S-04` semver fix) | D | `#87`, `#88` | T40-04, T40-05 | [ ] |
 | T40-09 | Remediate `sdd-status/SKILL.md` (`#90`), `sdd-tasks/SKILL.md` (`#93`), and upgrade `skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh` to `set -euo pipefail` (`#91`*) | D | `#90`, `#91`*, `#93` | T40-04, T40-05, T40-06 | [ ] |
@@ -282,7 +282,7 @@ Expected: exit `0` on all checks.
 
 ### T40-06 — Remediate `task-implementer.md` (`#93`), `task-reviewer.md` & `release-preflight-checker.md` (`#89`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Align `task-implementer.md` with Stage 3 parent `[x]` ownership and replace bespoke `<base-branch>` defaults in `task-reviewer.md` and `release-preflight-checker.md` with DRY `D-22` pointers.
 
@@ -309,6 +309,8 @@ grep -q 'D-22' agent_personas/release-preflight-checker.md
 Expected: exit `0` on all checks (`17/17` personas + `19` `allowedSubagents`).
 
 **Gate:** `V40-06` (`EC-40-C2`)
+
+**Task record:** Completed 2026-12-25 (`subagent-creator` read per `D-09`; `agent_personas/task-implementer.md` `+3/-3`: Stage 1 always leaves `update_task_checkbox` unset, `true` standalone Mode B only; `agent_personas/task-reviewer.md` `+2/-2` & `agent_personas/release-preflight-checker.md` `+2/-2`: DRY canonical 5-step `D-22` pointers returning `verdict: "comment"` / `status: "blocked"` when unresolvable; greps, `ci-validate-personas.sh` `17/17` + `19` `allowedSubagents`, and `ci-lint.sh` exit `0`).
 
 ---
 
