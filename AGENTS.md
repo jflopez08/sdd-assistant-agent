@@ -23,9 +23,9 @@ was removed).
 | `CHANGELOG.md` | Keep a Changelog format; updated on every release |
 | `LICENSE` | Canonical Apache License 2.0 full text covering the repository |
 | `VERSION` | Single source of truth for the current version |
-| `install.sh` | End-user installer for macOS/Linux (global or `--workspace` / `-w`, `--clean` migration, surgical `--uninstall` / `-u`) |
-| `install.ps1` | End-user installer for Windows (global or `-Workspace`, `-Clean` migration, surgical `-Uninstall` / `-u`) |
-| `modes/sdd-assistant.yaml` | Custom Bob mode definition (DRY consolidated `SUBAGENT DELEGATION` & `NORMATIVE RULES` with context-injection guard, inline 3-tier + meta `AVAILABLE SKILLS` across 23 skills, Shared Stage 0 + Two-Phase Release Pipeline, `allowedSubagents:` 19 entries = 17 custom + `explore`/`general`, `use_skill(skill_name: ...)` contract, workspace-first rule/agent resolution) |
+| `install.sh` | End-user installer for macOS/Linux (global or `--workspace` / `-w` with global `sdd-rules.md` fallback unless `RULES_DIR` overrides, `--clean` migration, surgical `--uninstall` / `-u` keeping sibling workspaces intact) |
+| `install.ps1` | End-user installer for Windows (global or `-Workspace` with global `sdd-rules.md` fallback unless `RULES_DIR` overrides, `-Clean` migration, surgical `-Uninstall` / `-u` keeping sibling workspaces intact) |
+| `modes/sdd-assistant.yaml` | Custom Bob mode definition (DRY consolidated `SUBAGENT DELEGATION` & `NORMATIVE RULES` with context-injection guard & portable delegation-precedence note in `description:`, inline 3-tier + meta `AVAILABLE SKILLS` across 23 skills, Shared Stage 0 + Two-Phase Release Pipeline, `allowedSubagents:` 19 entries = 17 custom + `explore`/`general`, `use_skill(skill_name: ...)` contract, workspace-first rule/agent resolution, DRY cross-platform Linux/macOS + Windows/PowerShell parity) |
 
 ## Key Directories
 
@@ -34,7 +34,7 @@ was removed).
 | `skills/` | 23 skill directories, each with a `SKILL.md` |
 | `templates/` | Canonical authoring templates (`templates/skills/`, `templates/modes/`) |
 | `agent_personas/` | 17 agent persona Markdown files |
-| `rules/` | 1 consolidated rule file (`sdd-rules.md` — 95 rules in `- (Letter-##)` prefix format across 4 general SDD sections + conditional 5th `Skills-Repository Rules` section) |
+| `rules/` | 1 consolidated rule file (`sdd-rules.md` — 95 rules in `- (Letter-##)` prefix format across 4 general SDD sections incl. always-on `D-08` + conditional 5th `Skills-Repository Rules (Conditional)` section) |
 | `specs/` | SDD specification documents (constitution, plan, tasks, validation, decisions …) |
 | `scripts/` | Release automation and CI helpers |
 | `docs/` | User-facing reference docs (`INSTALL.md`, `ARCHITECTURE.md`) |
@@ -46,7 +46,8 @@ was removed).
 
 - **Version management:** All `SKILL.md` `metadata.version` fields must match `VERSION`
   exactly. Use `scripts/sync-skill-versions.sh` to propagate a version bump.
-- **Commit style:** Conventional Commits (`feat`, `fix`, `chore`, `docs`, `refactor`).
+- **Commit style:** All 11 standard Conventional Commits types per `S-26` (`feat`, `fix`, `docs`,
+  `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`).
   Branch naming (`S-25` / `D-23`): `feature/<task-id-lowercase>` for per-task PRs,
   `phase/<NN>-<slug>` / `feature/phase-<NN>` for branch-per-phase PRs (supports `--no-pr`
   intermediate commits, configurable `--base <branch>`, `--strategy rebase|squash|merge`, and
@@ -57,22 +58,30 @@ was removed).
   (disjoint ownership, phase-scoped IDs, shared-root-file deferral, periodic base sync,
   `merge`/`squash` for divergent phase PRs, `git worktree` isolation) and use two-stage
   `sdd-rotate-phase --stage phase-branch|post-merge`.
-- **No direct pushes to `main` (or `<base-branch>`):** All changes go through a PR unless the
-  user explicitly approves a direct push (SDD doc-only commits only).
+- **No direct pushes to `main` (or `<base-branch>`) & force-push rule (`C-02`):** All changes
+  go through a PR unless the user explicitly approves a direct push (SDD doc-only commits
+  only). `--force` / `-f` is forbidden; `--force-with-lease` is permitted only on personal
+  task/phase branches after explicit Gate 5 (`C-19`) approval naming the branch (never on
+  `<base-branch>`).
 - **Spec authority:** `specs/constitution.md` is the normative policy document. When any rule
   here conflicts with `constitution.md`, `constitution.md` wins.
 - **Critical rules & prefix format:** `rules/sdd-rules.md` consolidates all **95 normative
   rules** in canonical leading-prefix bullet format (`- (Letter-##) <Rule-definition>`, zero
   trailing suffix IDs) across 4 general SDD sections — **Critical Rules (Highest Precedence)**
-  (`C-00`–`C-20`), Code Style, Testing, and Documentation & Process — plus a conditional 5th
-  **`## Skills-Repository Rules`** section (active only when `SKILL.md` files exist per `D-22`).
-  Critical Rules override all other sections on conflict (`C-00`). `C-14` opens PRs via
-  `git-workflows` / `gh pr create` after Gate 2, `D-22` defines 3-step `<base-branch>`
-  resolution (default `main`), `D-15` requires `none (<reason>)` when no commit SHA or PR URL
-  exists, `D-24` enforces a universal `<= 1,000`-line ceiling on all active/new
-  `specs/phases/phase-<NN>/{plan,tasks}.md` (pre-existing `Status: 🔒 Frozen` phases exempt),
-  and `D-25` Step 4 defines the 4-state missing-`specs/` precondition (uninitialized,
-  constitution-only, phase-only, both present) with 4 standalone/read-only exceptions.
+  (`C-00`–`C-20`), Code Style (`S-26`: 11 Conventional Commits types), Testing (`T-05`/`T-06`
+  excluding `./.bob/*`), and Documentation & Process (`D-01`–`D-26`, incl. always-on `D-08`
+  next to `D-09`) — plus a conditional 5th **`## Skills-Repository Rules (Conditional)`**
+  section (22 rules; single canonical trigger excluding `.bob/`, `~/.bob/`, `$HOME\.bob\`).
+  Critical Rules override all other sections on conflict (`C-00`). `C-02` allows
+  `--force-with-lease` only on personal task/phase branches after Gate 5 (`C-19`) approval
+  naming the branch, `C-14` opens PRs via `git-workflows` / `gh pr create` after Gate 2,
+  `D-22` defines 3-step `<base-branch>` resolution (default `main`), `D-15` requires
+  `none (<reason>)` when no commit SHA or PR URL exists, `D-24` enforces a universal
+  `<= 1,000`-line ceiling on all active/new `specs/phases/phase-<NN>/{plan,tasks}.md`
+  (pre-existing `Status: 🔒 Frozen` phases exempt), and `D-25` Step 4 defines the 4-state
+  missing-`specs/` precondition (uninitialized, constitution-only, phase-only, both present)
+  with 4 standalone/read-only exceptions. DRY cross-platform Linux/macOS + Windows/PowerShell
+  command/path parity applies across `rules/`, `modes/`, `agent_personas/`, and `skills/`.
 - **Custom mode & `allowedSubagents:` delegation:** `modes/sdd-assistant.yaml` keeps only
   critical orchestrator rules inline, DRYly consolidates `NORMATIVE RULES` (skipping redundant
   `read_file` if already injected as a project rule, loading workspace-first
@@ -108,8 +117,8 @@ was removed).
 | `scripts/validate-skill.sh` | Validate a single skill directory (Checks 1–10) |
 | `scripts/validate_agent.py` | Validate an agent persona Markdown file (official Bob schema) |
 | `scripts/ci-validate-personas.sh` | Validate all agent personas (parity, Bob schema, `skill` group, `modes/sdd-assistant.yaml` `allowedSubagents:` parity Check 4 allow-listing built-in `explore` and `general`) |
-| `scripts/ci-lint.sh` | Lint `SKILL.md` (Passes 1–2), Phase 32+ & non-frozen line cap (Pass 3), `rules/sdd-rules.md` prefix format (Pass 4), and post-install portability across 42 runtime assets (Pass 5) |
-| `scripts/ci-test.sh` | CI test runner (`validate` incl. `gh-cli-workflows` offline unit tests + `scripts/tests/test_install_uninstall.sh`, `personas`, `syntax` incl. `install.sh`, `test_install_uninstall.sh`, and conditional `pwsh` AST check on `install.ps1`) |
+| `scripts/ci-lint.sh` | Lint `SKILL.md` (Passes 1–2), universal active/new-phase line cap (Pass 3), `rules/sdd-rules.md` prefix format (Pass 4), and 3-class post-install portability across 226 files (Pass 5: 42 primary runtime + 184 skill support) |
+| `scripts/ci-test.sh` | CI test runner (`validate` incl. `gh-cli-workflows` & `git-workflows/scripts/test_validate_commit.sh` offline unit tests + `scripts/tests/test_install_uninstall.sh`, `personas`, `syntax` incl. `install.sh`, `test_install_uninstall.sh`, `skills/{gh-cli-workflows,git-workflows}/scripts/*.sh`, and conditional `pwsh` AST check on `install.ps1`) |
 | `scripts/ci-validate.sh` | Full CI validation suite |
 | `scripts/release.sh` | End-to-end release automation (supports `--dry-run` with `run_sync --dry-run` propagation; defaults to `GH_HOST=github.com`) |
 

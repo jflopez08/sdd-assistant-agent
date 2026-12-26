@@ -63,7 +63,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T39-08 | Remediate `skills/` for `#75` (`task-review`), `#76` (all 13 `"Phase 32+"` files + `plan-snapshot.md`), `#77` (`task-merge`, `pull-requests.md`), `#80` (`test_validate_commit.sh`), and `#82` (7+ READMEs/refs) | D | `#75`, `#76`*, `#77`, `#80`*, `#82`* | T39-03, T39-04 | [x] |
 | T39-09 | Add DRY Windows/PowerShell command & path equivalents across all 16 Unix-command `skills/*/SKILL.md` files (preserving `<= 500` lines per `S-23`) | D | — | T39-08 | [x] |
 | T39-10 | Extend `scripts/ci-lint.sh` Pass 5 to scan installed skill support files + block `"Phase 32+"` & unguarded source-repo leaks; wire `test_validate_commit.sh` into `scripts/ci-test.sh` | D | `#76`, `#80`, `#82` | T39-05, T39-07, T39-09 | [x] |
-| T39-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-217`–`SPEC-224` → `Implemented`) | E | — | T39-10 | [ ] |
+| T39-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-217`–`SPEC-224` → `Implemented`) | E | — | T39-10 | [x] |
 | T39-12 | Run full CI suite, GitHub issue lifecycle audit (`#74`–`#82` all closed with SHAs), OS-awareness & DRY/portability audit, line-limit & frozen-history audits | E | `#74`–`#82` (audit) | T39-11 | [ ] |
 | T39-13 | Record pre-tag gates `V39-01`–`V39-13`, mitigate `RSK-P39-*`, bump `VERSION` → `1.33.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T39-12 | [ ] |
 | T39-14 | Merge release PR, publish tag `v1.33.0` & GitHub Release, close `V39-14`–`V39-16`, freeze Phase 39 in place & write 7-section `notes.md` via `chore/phase-39-closeout` | F | — | T39-13 | [ ] |
@@ -484,7 +484,7 @@ Expected: exit `0`; Pass 5 scans all runtime + skill support files with `0` leak
 
 ### T39-11 — Synchronize All Governance Files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/`, `specs/`)
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Synchronize all required governance, architecture, installation, and living specification documents with the exact post-Phase-39 codebase.
 
@@ -510,6 +510,8 @@ test "$(grep -cE '^\| SPEC-2(1[7-9]|2[0-4]) .*Implemented' specs/spec-index.md)"
 Expected: exit `0` on all checks.
 
 **Gate:** `V39-11` (`EC-39-E1`)
+
+**Task record:** Completed 2026-12-25 (all 6 `AGENTS.md` files, `README.md` [keeping `Current Version` `1.32.0` until `T39-13`], `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md` [`Architecture Overview`], and `specs/spec-index.md` [`SPEC-217`–`SPEC-224` → `Implemented`, `v6.7`] synchronized; all 4 validation checks exit `0`).
 
 ---
 

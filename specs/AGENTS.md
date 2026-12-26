@@ -39,12 +39,13 @@ directly inside `specs/phases/phase-<NN>/` and **frozen in place** on phase rota
 (`Status: 🔵 Active` → `Status: 🔒 Frozen`) rather than moved across folders. Legacy root
 `specs/tasks.md` and `specs/validation.md` have been removed.
 
-**Mandatory line-count limit (`specs/constitution.md` §2.6 v1.23, `D-24`):**
-- `specs/phases/phase-<NN>/plan.md` **must not exceed 1,000 lines** (`wc -l <= 1000`) for all
-  active and new phases (enforced by `scripts/ci-lint.sh` Pass 3 for `NN >= 32` and any
-  non-`🔒 Frozen` phase; pre-existing frozen `phase-01`–`phase-31` snapshots are grandfathered).
-- `specs/phases/phase-<NN>/tasks.md` **must not exceed 1,000 lines** (`wc -l <= 1000`) under
-  the same universal active/new-phase rule.
+**Mandatory line-count limit (`specs/constitution.md` §2.6 v1.24, `D-24`):**
+- `specs/phases/phase-<NN>/plan.md` **must not exceed 1,000 lines** (`wc -l <= 1000` / PowerShell
+  `(Get-Content <file> | Measure-Object -Line).Lines <= 1000`) for all active and new phases
+  (enforced by `scripts/ci-lint.sh` Pass 3 for `NN >= 32` and any non-`🔒 Frozen` phase;
+  pre-existing frozen `phase-01`–`phase-31` snapshots are grandfathered).
+- `specs/phases/phase-<NN>/tasks.md` **must not exceed 1,000 lines** under the same universal
+  active/new-phase rule.
 - Phase file formats follow the owning `sdd-*` skill's bundled `templates/` and `references/`
   (e.g. `sdd-plan`, `sdd-tasks`, `sdd-validation`, `sdd-rotate-phase`).
 
@@ -75,7 +76,7 @@ Never manually archive or edit frozen phase files — always use `sdd-rotate-pha
 
 ## Constitution Authority
 
-`specs/constitution.md` (currently **v1.23**) is the normative authority for this repository.
+`specs/constitution.md` (currently **v1.24**) is the normative authority for this repository.
 When any rule, instruction, or AGENTS.md file conflicts with `constitution.md`, `constitution.md`
 wins. Agents must read `constitution.md` before making changes to managed directories.
 
@@ -91,9 +92,14 @@ wins. Agents must read `constitution.md` before making changes to managed direct
   `sdd-constitution` only; (4) **Both present** — proceed normally. The 4 standalone/read-only
   exceptions are Code & Configuration Review without spec audit, Documentation Search against
   non-spec docs, ad-hoc Git/GitHub/QA, and standalone `release-prepare`.
-- Post-install portability (`specs/constitution.md` §2.5 & §7.6 v1.23): repo-only governance
-  citations (`DEC-P*`, `specs/constitution.md §*`, etc.) stay inside `specs/` and repo docs —
-  never in installed runtime assets (`scripts/ci-lint.sh` Pass 5).
+- Post-install portability (`specs/constitution.md` §2.5 & §7.6 v1.24): repo-only governance
+  citations (`DEC-P*`, `specs/constitution.md §*`, `"Phase 32+"`, unguarded
+  `agent_personas/` / `"this repository('s)? root"`, etc.) stay inside `specs/` and repo docs
+  — never in installed runtime assets or skill support files (`scripts/ci-lint.sh` Pass 5,
+  226 files across 3 asset classes).
+- `C-02` force-push policy (`specs/constitution.md` §7.7 per `D-21`): `--force`/`-f` is
+  forbidden; `--force-with-lease` is permitted only on personal task/phase branches after
+  explicit Gate 5 (`C-19`) approval naming the branch (never on `<base-branch>`).
 - `constitution.md` changes require a `docs(specs):` PR and explicit maintainer approval for
   changes to §7 (Agent Rules) or §8 (Versioning).
 - Record new architectural decisions in `decisions.md`, not in `constitution.md` directly.

@@ -2,7 +2,7 @@
 
 **Phase:** 39 — `sdd-assistant` Issue Remediation (`#74`–`#82`), OS-Aware Command Parity, DRY Consolidation & Extended Portability
 
-**Status:** 🔵 Active — 10 of 16 gates passed (10 pre-tag passed, 3 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 11 of 16 gates passed (11 pre-tag passed, 2 pre-tag pending, 3 release pending)
 
 ---
 
@@ -55,7 +55,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V39-08 | Skills remediated for `#75` (`task-review`), `#76` (all 13 `"Phase 32+"` files + `plan-snapshot.md` `§2.6`), `#77` (`task-merge`, `pull-requests.md`), `#80` (`test_validate_commit.sh`), and `#82` (all 7+ READMEs/references) | `! grep -rn 'Phase 32+' skills/ --exclude='AGENTS.md' && ! grep -q 'specs/constitution\.md.*§' skills/sdd-rotate-phase/templates/plan-snapshot.md && bash skills/git-workflows/scripts/test_validate_commit.sh && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-25) | T39-08 | EC-39-D1 |
 | V39-09 | All 16 Unix-command `skills/*/SKILL.md` files include DRY Windows/PowerShell equivalents, stay `<= 500` lines (`S-23`), and pass `validate-skill.sh` / `ci-lint.sh` | `awk 'ENDFILE{if(FNR>500){print FILENAME": "FNR; exit 1}}' skills/*/SKILL.md && grep -q 'Get-Date -Format yyyy-MM-dd' skills/sdd-plan/SKILL.md && grep -q '\$HOME\\\.bob\\' skills/subagent-creator/SKILL.md && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-25) | T39-09 | EC-39-D2 |
 | V39-10 | `scripts/ci-lint.sh` Pass 5 scans installed skill support files (`README.md`, `references/`, `templates/`, `evals/`) and blocks `"Phase 32+"` + unguarded source-repo leaks; `scripts/ci-test.sh` runs `test_validate_commit.sh` | `bash -n scripts/ci-lint.sh scripts/ci-test.sh && grep -q 'Phase 32+' scripts/ci-lint.sh && grep -q 'test_validate_commit.sh' scripts/ci-test.sh && ./scripts/ci-lint.sh && ./scripts/ci-test.sh all` | ✅ PASS (2026-12-25) | T39-10 | EC-39-D3 |
-| V39-11 | All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-217`–`SPEC-224` `Implemented`) synchronized | `grep -q 'force-with-lease' AGENTS.md rules/AGENTS.md && grep -q 'test_validate_commit.sh' scripts/AGENTS.md docs/ARCHITECTURE.md && test "$(grep -cE '^\| SPEC-2(1[7-9]\|2[0-4]) .*Implemented' specs/spec-index.md)" -eq 8` | ⬜ PENDING | T39-11 | EC-39-E1 |
+| V39-11 | All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-217`–`SPEC-224` `Implemented`) synchronized | `grep -q 'force-with-lease' AGENTS.md rules/AGENTS.md && grep -q 'test_validate_commit.sh' scripts/AGENTS.md docs/ARCHITECTURE.md && test "$(grep -cE '^\| SPEC-2(1[7-9]\|2[0-4]) .*Implemented' specs/spec-index.md)" -eq 8` | ✅ PASS (2026-12-25) | T39-11 | EC-39-E1 |
 | V39-12 | Full CI suite passes (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), all 9 GitHub issues (`#74`–`#82`) closed citing resolving commit SHAs (`0` open, `0` `in-progress`), and OS-awareness audit passes | `./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh && ./scripts/ci-test.sh all`; `gh issue list --state open` shows `0` open in `#74`–`#82`; `0` `in-progress` | ⬜ PENDING | T39-12 | EC-39-E2 |
 | V39-13 | Phase 39 `plan.md` & `tasks.md` `<= 1,000` lines; all 23 `SKILL.md <= 500` lines; frozen `phase-01`..`phase-38` unmodified vs `da6a6af`; zero open `🔴` risks | `wc -l specs/phases/phase-39/plan.md specs/phases/phase-39/tasks.md` (both `<= 1000`); `git diff --name-status da6a6af -- specs/phases/phase-01 specs/phases/phase-38` (empty); `grep -c "^\| RSK-.*🔴 Open" specs/risk-register.md` (`0`) | ⬜ PENDING | T39-12, T39-13 | EC-39-E3 |
 
@@ -86,6 +86,6 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | B — Rules, Installer & Mode Remediation | V39-03, V39-04, V39-05 | pre-tag | 3 | 0 |
 | C — Agent Personas Remediation & OS-Awareness | V39-06, V39-07 | pre-tag | 2 | 0 |
 | D — Skills Remediation, OS-Awareness & Extended CI | V39-08, V39-09, V39-10 | pre-tag | 3 | 0 |
-| E — Governance Sync & Full Validation | V39-11, V39-12, V39-13 | pre-tag | 0 | 3 |
+| E — Governance Sync & Full Validation | V39-11, V39-12, V39-13 | pre-tag | 1 | 2 |
 | F — Release `v1.33.0` & Freeze-in-Place Closeout | V39-14, V39-15, V39-16 | release | 0 | 3 |
-| **Total** | **16** | — | **10** | **6** |
+| **Total** | **16** | — | **11** | **5** |

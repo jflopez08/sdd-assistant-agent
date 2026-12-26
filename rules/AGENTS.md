@@ -16,7 +16,7 @@ project.
 
 | File | Purpose |
 |------|---------|
-| `sdd-rules.md` | Single consolidated rule file containing all 95 unchanged rule IDs across 4 general SDD sections plus a conditional 5th `Skills-Repository Rules` section (active only when `SKILL.md` files exist per `D-22`) in canonical prefix format |
+| `sdd-rules.md` | Single consolidated rule file containing all 95 unchanged rule IDs across 4 general SDD sections (incl. always-on `D-08`) plus a conditional 5th `Skills-Repository Rules (Conditional)` section (single canonical trigger excluding `.bob/`, `~/.bob/`, `$HOME\.bob\`) in canonical prefix format |
 | `AGENTS.md` | This directory guide |
 
 > **Consolidation History:** The four former numbered rule files (`01-critical.md`,
@@ -41,7 +41,15 @@ project.
 > `Status: 🔒 Frozen` phases exempt), `D-25` Step 4 adopted the 4-state missing-`specs/`
 > precondition, and Portability Correction #2 removed repo-only citations (`DEC-P*`,
 > `modes/sdd-assistant.yaml`, `specs/constitution.md §2.6`), enforced by `scripts/ci-lint.sh`
-> Passes 4 & 5.
+> Passes 4 & 5. In Phase 39, `C-02` forbade `--force`/`-f` and permitted
+> `--force-with-lease` on personal task/phase branches only after explicit Gate 5 (`C-19`)
+> approval naming the branch (never on `<base-branch>`), `S-26` expanded to all 11 standard
+> Conventional Commits types (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
+> `build`, `ci`, `chore`, `revert`), `D-08` moved next to `D-09` in always-on
+> `## Documentation & Process Rules` (95 rules preserved), the conditional Skills-Repository
+> trigger excluded `.bob/`, `~/.bob/`, and `$HOME\.bob\`, `T-05`/`T-06` added
+> `-not -path './.bob/*'`, and DRY Linux/macOS + Windows/PowerShell OS-awareness equivalents
+> were added.
 
 ## Ordered Sections & Intra-File Precedence (`C-00`)
 
@@ -53,13 +61,13 @@ sections plus one conditional section for skills repositories):
 | 1st (highest precedence) | `## Critical Rules (Highest Precedence)` | `C-00`–`C-20` | 21 rules |
 | 2nd | `## Code Style Rules` | `S-14`–`S-27`, `S-30` | 15 rules |
 | 3rd | `## Testing Rules` | `T-01`–`T-02`, `T-07`–`T-15` | 11 rules |
-| 4th | `## Documentation & Process Rules` | `D-01`–`D-07`, `D-09`–`D-26` | 25 rules |
-| 5th (conditional — `SKILL.md` repos only per `D-22`) | `## Skills-Repository Rules` | `S-01`–`S-13`, `S-28`, `S-29`, `S-31`–`S-33`, `T-03`–`T-06`, `D-08` | 23 rules |
+| 4th | `## Documentation & Process Rules` | `D-01`–`D-26` | 26 rules |
+| 5th (conditional — excludes `.bob/`, `~/.bob/`, `$HOME\.bob\`) | `## Skills-Repository Rules (Conditional)` | `S-01`–`S-13`, `S-28`, `S-29`, `S-31`–`S-33`, `T-03`–`T-06` | 22 rules |
 
 **Intra-file section precedence (`C-00`):** Rules in `## Critical Rules (Highest Precedence)`
 override all rules in `## Code Style Rules`, `## Testing Rules`,
-`## Documentation & Process Rules`, and conditional `## Skills-Repository Rules` whenever a
-conflict exists.
+`## Documentation & Process Rules`, and conditional `## Skills-Repository Rules (Conditional)`
+whenever a conflict exists.
 
 ## Rule-ID Maintenance Policy
 

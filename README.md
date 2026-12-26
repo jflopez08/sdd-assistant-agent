@@ -115,7 +115,7 @@ The bundle includes a custom Bob mode (`modes/sdd-assistant.yaml`) that activate
 
 | Mode | File | Purpose |
 |------|------|---------|
-| **`sdd-assistant`** | [`modes/sdd-assistant.yaml`](modes/sdd-assistant.yaml) | Expert SDD orchestrator covering the entire lifecycle: DRY-consolidated `SUBAGENT DELEGATION` (`C-20`) and `NORMATIVE RULES` (skipping redundant `read_file` if injected, workspace-first `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` and actionable install stop message), inline 3-tier + meta `AVAILABLE SKILLS` tags across all 23 skills, Shared Stage 0 non-task branching (`docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`), Task Execution pre-commit lint (`commit_message`) before Gate 1 → Gate 5 → conditional Gate 2 (`--no-pr`), repo-agnostic Two-Phase Release Pipeline, **19 `allowedSubagents:` entries** (17 custom personas + built-in `explore` and `general`), and `use_skill(skill_name: "<skill>")` prose-parameter contract across all 95 prefix-formatted rules (4 general SDD sections + conditional 5th `Skills-Repository Rules` section). |
+| **`sdd-assistant`** | [`modes/sdd-assistant.yaml`](modes/sdd-assistant.yaml) | Expert SDD orchestrator covering the entire lifecycle: DRY-consolidated `SUBAGENT DELEGATION` (`C-20`, plus portable delegation-precedence note in `description:`) and `NORMATIVE RULES` (skipping redundant `read_file` if injected, workspace-first `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` and actionable install stop message), inline 3-tier + meta `AVAILABLE SKILLS` tags across all 23 skills, Shared Stage 0 non-task branching (`docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`), Task Execution pre-commit lint (`commit_message`) before Gate 1 → Gate 5 → conditional Gate 2 (`--no-pr`), repo-agnostic Two-Phase Release Pipeline, **19 `allowedSubagents:` entries** (17 custom personas + built-in `explore` and `general`), `use_skill(skill_name: "<skill>")` prose-parameter contract, and DRY Linux/macOS + Windows/PowerShell parity across all 95 prefix-formatted rules (4 general SDD sections incl. always-on `D-08` + conditional 5th `Skills-Repository Rules (Conditional)` section). |
 
 The installer automatically merges this mode entry into `~/.bob/settings/custom_modes.yaml`
 (macOS/Linux), `$HOME\.bob\settings\custom_modes.yaml` (Windows), or
@@ -140,7 +140,7 @@ The bundle includes **17** independently invocable custom agent personas (`agent
 | [`sdd-phase-planner`](agent_personas/sdd-phase-planner.md) | Permanent `specs/phases/phase-NN/` artifact author (`create \| update` for `plan.md`, `tasks.md`, `validation.md`; enforces universal ≤ 1,000-line ceiling per `D-24`) |
 | [`sdd-snapshot-agent`](agent_personas/sdd-snapshot-agent.md) | Sole owner of freeze-in-place phase rotation (`full` / `phase-branch` / `post-merge` via `chore/phase-<NN>-closeout`) and 7-section `notes.md` creation |
 | [`sdd-spec-author`](agent_personas/sdd-spec-author.md) | Repo-wide living SDD specification author (`specs/*.md`) |
-| [`sdd-spec-validator`](agent_personas/sdd-spec-validator.md) | Strictly read-only SDD schema, cross-doc, and ≤ 1,000-line validator + fast `status-only` progress analyst with Step 1.5 branch-name inference |
+| [`sdd-spec-validator`](agent_personas/sdd-spec-validator.md) | Strictly read-only (`groups: [read, skill]`) SDD schema, cross-doc, and ≤ 1,000-line validator (caller-supplied `line_counts` handoff) + fast `status-only` progress analyst with Step 1.5 branch-name inference |
 | [`task-implementer`](agent_personas/task-implementer.md) | Single-task implementation specialist (`read`, `edit`, `execute`, `mcp`, `skill`, `todo`; confirmation-gate safe) |
 | [`task-reviewer`](agent_personas/task-reviewer.md) | Independent, strictly read-only 5-dimension PR/diff reviewer aligned with `task-review` |
 | [`task-verifier`](agent_personas/task-verifier.md) | Headless, language-agnostic task verification and test-suite runner aligned with `task-verify` |
@@ -159,7 +159,7 @@ The SDD Assistant agent enforces a canonical project layout. See `specs/` for fu
 ├── modes/                   # Custom Bob mode definitions
 │   └── sdd-assistant.yaml   # SDD Assistant orchestrator mode (19 allowedSubagents + workspace-first resolution)
 ├── rules/                   # Consolidated rule file (installed to rules-sdd-assistant/)
-│   └── sdd-rules.md         # 95 prefix-formatted rules (4 general SDD sections + conditional Skills-Repository Rules)
+│   └── sdd-rules.md         # 95 prefix-formatted rules (4 general SDD sections incl. D-08 + conditional Skills-Repository Rules)
 ├── specs/                   # SDD specification documents
 │   ├── constitution.md      # living repo-wide policy
 │   ├── requirements.md      # living repo-wide requirements
@@ -251,9 +251,10 @@ flat `skills/<name>/` directory layout) and follow the subagent-free skill contr
 self-contained procedural workflows without delegation metadata or boilerplate companion files,
 carry a `## ⚠️ Mandatory Rules` table (enforcing `ask_followup_question`), stay ≤ 500 lines, and
 include `## Contents` tables of contents in every `references/*.md` file. Installed runtime
-assets (`modes/`, `rules/`, `agent_personas/`, `skills/*/SKILL.md`) also satisfy the post-install
-portability invariant with zero repo-only dead references (`scripts/ci-lint.sh` Passes 1–5;
-`scripts/validate-skill.sh` Checks 1–10).
+assets and skill support files (`modes/`, `rules/`, `agent_personas/`, `skills/*/SKILL.md`,
+and `README.md`/`references/*.md`/`templates/*.md`/`evals/*.json`) also satisfy the 3-class
+post-install portability invariant with zero repo-only dead references (`scripts/ci-lint.sh`
+Passes 1–5 across 226 files; `scripts/validate-skill.sh` Checks 1–10).
 
 ## Version Policy
 
