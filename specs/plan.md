@@ -43,6 +43,7 @@
 | Phase 37 | `sdd-assistant` Issue Remediation (`#38`–`#50`), Built-In Subagent Support & Surgical Installer Uninstall ([phase-37/plan.md](phases/phase-37/plan.md), PR #52) | ✅ Complete | v1.30.0 → v1.31.0 |
 | Phase 38 | `sdd-assistant` Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability ([phase-38/plan.md](phases/phase-38/plan.md), PR #72) | ✅ Complete | v1.31.0 → v1.32.0 |
 | Phase 39 | `sdd-assistant` Issue Remediation (`#74`–`#82`), OS-Aware Command Parity, DRY Consolidation & Extended Portability ([phase-39/plan.md](phases/phase-39/plan.md), PR #84) | ✅ Complete | v1.32.0 → v1.33.0 |
+| Phase 40 | `sdd-assistant` Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment ([phase-40/plan.md](phases/phase-40/plan.md)) | 🔵 In Progress | v1.33.0 → v1.34.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -244,6 +245,24 @@
   CI, `#74`–`#82` closure, OS-awareness, line-limit & frozen-history audits) and WS-F
   (`T39-13`–`T39-14` `v1.33.0` release and freeze-in-place closeout via
   `chore/phase-39-closeout`).
+- Phase 40 depends on Phase 39 (`v1.33.0` released; baseline `4060c17`). Detailed Phase 40
+  plan, tasks, and validation live permanently at [`specs/phases/phase-40/`](phases/phase-40/)
+  per `specs/constitution.md` §2.6 (`plan.md` and `tasks.md` capped at ≤ 1,000 lines). WS-A
+  (`T40-01` governance baseline → `T40-02` constitution `v1.25` & requirements) unlocks
+  `T40-03` (`rules/sdd-rules.md` 18-rule conditional relocation, `S-15` aggregator/PowerShell
+  parity, canonical 5-step `D-22`), which unlocks parallel `T40-04` (`modes/sdd-assistant.yaml`
+  Stage 3 `[x]` exception, simplified `sdd-spec-validator` spawns, Stage 1 release alignment),
+  `T40-05` (`sdd-spec-validator` allow-listed OS-aware `execute` & `release-changelog-validator`
+  dual-file scope), and `T40-06` (`task-implementer`, `task-reviewer`,
+  `release-preflight-checker`). Those unlock parallel WS-D `T40-07`
+  (`git-workflows`/`gh-cli-workflows`/`task-merge`/`task-review` `#86`/`#89`/`#92`/`#93`/`#94`),
+  `T40-08` (`release-prepare`/`release-publish`/`scripts/cleanup.sh` `#87`/`#88`), and `T40-09`
+  (`sdd-status`/`sdd-tasks`/`git-workflows/scripts/*.sh` `#90`/`#91`/`#93`), converging in
+  `T40-10` (`ci-lint.sh` Pass 5 `rules/sdd-rules.md` guard & `test_clean_branches.sh` in
+  `ci-test.sh`), WS-E (`T40-11` all 6 `AGENTS.md`, docs & living specs sync; `T40-12` full CI,
+  `#86`–`#94` closure, DRY/portability/OS-awareness, line-limit & frozen-history audits), and
+  WS-F (`T40-13`–`T40-14` `v1.34.0` release and freeze-in-place closeout via
+  `chore/phase-40-closeout`).
 
 ---
 
