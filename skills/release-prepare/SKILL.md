@@ -17,8 +17,9 @@ metadata:
 
 # Release Prepare
 
-Guide the user through deciding the next version and producing a `release-notes/RELEASE_NOTES.md`
-ready for `release-publish` to consume.
+Guide the user through deciding the next version, validating `release-notes/RELEASE_NOTES.md`,
+and prepending the new entry into `CHANGELOG.md` (Stage 1 is the sole owner of `CHANGELOG.md`
+updates) before `release-publish` tags, publishes, and cleans up build artifacts.
 
 For file-output, overwrite, and redaction rules, see [`references/file-output.md`](references/file-output.md).
 For common failure modes and remediation, see [`references/troubleshooting.md`](references/troubleshooting.md).
@@ -38,8 +39,9 @@ For common failure modes and remediation, see [`references/troubleshooting.md`](
 
 - Commands run at the repository root inside an initialized Git repository.
 - Release notes are written to `release-notes/RELEASE_NOTES.md` in Keep a Changelog format.
-- Format validation runs inline using `./scripts/validate-changelog.sh` (Git Bash on Windows) or direct checklist verification if the script is absent.
-- On Windows PowerShell (`pwsh`), `.sh` scripts require Git Bash; use `Get-ChildItem` (`find`/`ls`), `Select-String` (`grep`), `Get-Content` (`cat`), and `Set-Content` (`echo >`) for inline checks below.
+- Format validation runs inline using optional `./scripts/validate-changelog.sh` (Git Bash on Windows) or direct checklist verification if the script is absent.
+- `release-prepare` (Stage 1) is the sole owner of updating `CHANGELOG.md`; `release-publish` only verifies it.
+- On Windows PowerShell (`pwsh`), `.sh` scripts require Git Bash; use `Get-ChildItem` (`find`/`ls`), `Select-String` (`grep`), `Get-Content` (`cat`), `Get-Date -Format yyyy-MM-dd` (`date +%Y-%m-%d`), and `Set-Content` (`echo >`) for inline checks below.
 
 ## ⚠️ Mandatory Rules
 
@@ -97,6 +99,19 @@ Record:
 
 See [`references/script-reference.md`](references/script-reference.md) for each script's
 interface, environment variables, and exit codes.
+
+## Optional Scripts & Consumer-Repo Fallbacks
+
+All scripts under `scripts/` are optional. When a script is absent in a consumer repository,
+use the inline fallback (Bash / PowerShell):
+
+| Script | Role in Stage 1 | Inline fallback (Bash / PowerShell) |
+|---|---|---|
+| `scripts/validate-changelog.sh` | Validate `RELEASE_NOTES.md` format | Check every rule in [`references/changelog-format.md`](references/changelog-format.md) and confirm no duplicate heading: `grep -qE '^## \[v<VER>\]' CHANGELOG.md` / `Select-String -Path CHANGELOG.md -Pattern '^## \[v<VER>\]' -Quiet` |
+| `scripts/cleanup.sh` | Idempotent prepend into `CHANGELOG.md` | Prepend `RELEASE_NOTES.md` before the first `^## [` line (date via `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`); skip if `## [v<VER>]` already exists |
+| `scripts/sync-skill-versions.sh` | Sync `metadata.version` (skill-repo) | Replace quoted 3-part semver across `*/SKILL.md` (`version: "<OLD>"` → `"<NEW>"`) |
+| `scripts/release.sh` | Canonical publish pipeline (Stage 2) | Hand off to `release-publish` manual path (tag, push, `gh release create`) |
+| `scripts/ci-test.sh` | Pre-release validation suite | Run project test command (e.g. `go test ./...`, `pytest`, `npm test`) |
 
 ## Step 1 — Read the Last Tag and Git Log
 
@@ -171,8 +186,8 @@ Write `release-notes/RELEASE_NOTES.md` using `write_file`.
 **Format:** Keep a Changelog (`https://keepachangelog.com/en/1.0.0/`).
 
 This file is consumed by two things:
-1. `scripts/cleanup.sh` — prepends it verbatim into `CHANGELOG.md` after a release
-2. `gh release create --notes-file` — populates the GitHub release description
+1. Stage 1 `CHANGELOG.md` update — prepended into `CHANGELOG.md` in this skill (inline or via optional idempotent `scripts/cleanup.sh`)
+2. `gh release create --notes-file` — populates the GitHub release description in `release-publish`
 
 The format must therefore match the `CHANGELOG.md` entry structure exactly.
 
@@ -194,15 +209,13 @@ The format must therefore match the `CHANGELOG.md` entry structure exactly.
 
 ### Security
 - <dependency bump or vulnerability fix>
-
----
 ```
 
 Rules:
 - **Only include sections that have entries** — omit `### Security` if no security changes.
-- The `---` separator after each entry is required. It marks the boundary for `cleanup.sh`.
+- `cleanup.sh` anchors insertion on the first `^## [` version heading in `CHANGELOG.md` (do not end `RELEASE_NOTES.md` with trailing blank lines).
 - Version headings use the full `v` prefix: `## [v1.9.0]`.
-- Date format is ISO 8601: `YYYY-MM-DD`.
+- Date format is ISO 8601: `YYYY-MM-DD` (`date +%Y-%m-%d`; PowerShell: `Get-Date -Format yyyy-MM-dd`).
 - Each bullet is one line. No padding with boilerplate.
 - Source file/package references in backtick parentheses: `(`scripts/build.sh`)`
 
@@ -227,17 +240,36 @@ new version. Use today's date. Populate bullets from git log commits and `specs/
 Refer to [`references/changelog-format.md`](references/changelog-format.md) for the full
 rules, conforming/non-conforming examples, and the quick-validation checklist.
 
-**Before running `release-publish`, validate `release-notes/RELEASE_NOTES.md` inline:**
+**Validate `release-notes/RELEASE_NOTES.md` and check for duplicate version in `CHANGELOG.md`:**
 
 ```bash
-./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md   # Git Bash on Windows
+./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md   # optional; Git Bash on Windows
+grep -qE '^## \[v<NEW_VERSION_WITHOUT_V>\]' CHANGELOG.md && echo "DUPLICATE" || echo "OK"
+# PowerShell: if (Select-String -Path CHANGELOG.md -Pattern '^## \[v<NEW_VERSION_WITHOUT_V>\]' -Quiet) { "DUPLICATE" } else { "OK" }
 ```
 
-This script exits non-zero if the heading is malformed, a section heading is invalid, or the
-version already exists in `CHANGELOG.md`. If `./scripts/validate-changelog.sh` is absent, verify
-every rule in the [`references/changelog-format.md`](references/changelog-format.md) checklist
-and confirm `## [v<VERSION>]` does not already appear in `CHANGELOG.md`. Fix any reported issues
-and re-validate before continuing to Step 6.
+This exits non-zero if the heading is malformed or a section heading is invalid, and flags if
+the version already exists in `CHANGELOG.md`. If `./scripts/validate-changelog.sh` is absent,
+verify every rule in the [`references/changelog-format.md`](references/changelog-format.md)
+checklist inline. Fix any reported issues and re-validate before updating `CHANGELOG.md`.
+
+### Prepend Entry into `CHANGELOG.md` (Stage 1 Owner)
+
+`release-prepare` is the **sole owner** of updating `CHANGELOG.md` (`release-publish` only
+verifies it). After validation and the duplicate-version check pass:
+
+- **With optional idempotent helper (`scripts/cleanup.sh`):**
+  ```bash
+  ./scripts/cleanup.sh --dry-run   # preview (Git Bash on Windows)
+  ./scripts/cleanup.sh             # prepends RELEASE_NOTES.md; exits 0 no-op if already present
+  ```
+- **Inline fallback (no `scripts/cleanup.sh`):** Prepend `release-notes/RELEASE_NOTES.md`
+  immediately before the first `^## [` heading in `CHANGELOG.md` (preserving the existing
+  header block, or scaffolding a generic Keep a Changelog header if `CHANGELOG.md` does not
+  exist yet — see [`references/changelog-format.md`](references/changelog-format.md)). Use
+  `date +%Y-%m-%d` (PowerShell: `Get-Date -Format yyyy-MM-dd`) if populating the heading date.
+
+`release-notes/RELEASE_NOTES.md` is preserved as the tracked per-release notes artifact.
 
 ### Example RELEASE_NOTES.md
 
@@ -284,20 +316,20 @@ to match `v<VERSION>` so `VERSION` and tag consistency are verified across relea
 
 Skip this step if `PROJECT_TYPE` is not `skill-repo`.
 
-For skill-repo projects, update the `metadata.version` field in every `SKILL.md` to the new
-MAJOR.MINOR version (strip the patch segment):
-- Tag `v1.9.0` → metadata version `"1.9"`
-- Tag `v2.0.0` → metadata version `"2.0"`
+For skill-repo projects, update the `metadata.version` field in every `SKILL.md` to the exact
+quoted three-part semver matching `VERSION` (no `v` prefix):
+- Tag `v1.9.0` → `metadata.version: "1.9.0"`
+- Tag `v2.0.0` → `metadata.version: "2.0.0"`
 
 If `scripts/sync-skill-versions.sh` is present, run it (it reads `VERSION` automatically; Git Bash on Windows):
 ```bash
 ./scripts/sync-skill-versions.sh
 ```
 
-Otherwise use `search_and_replace` across all `*/SKILL.md` files:
+Otherwise use search-and-replace across all `*/SKILL.md` files:
 ```text
-search:  version: "1.8"
-replace: version: "1.9"
+search:  version: "1.8.0"
+replace: version: "1.9.0"
 ```
 
 Commit the version bump before tagging.
@@ -328,9 +360,9 @@ Print the proposed version prominently so it is easy to copy.
 
 | Aspect | Description |
 |--------|-------------|
-| Produces | Approved `release-notes/RELEASE_NOTES.md`, updated `VERSION`, and synced metadata |
+| Produces | Approved `release-notes/RELEASE_NOTES.md`, updated `CHANGELOG.md`, updated `VERSION`, and synced metadata |
 | Next skill | release-publish |
-| Hand-off condition | User approved the version bump and `release-notes/RELEASE_NOTES.md` passed validation |
+| Hand-off condition | User approved the version bump, `release-notes/RELEASE_NOTES.md` passed validation, and `CHANGELOG.md` contains the new entry |
 
 ## References
 

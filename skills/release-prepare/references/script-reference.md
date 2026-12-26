@@ -95,9 +95,11 @@ transparent pass-through via `exec`.
 ## cleanup.sh
 
 **Location:** `scripts/cleanup.sh`  
-**Role:** Post-release housekeeping. Prepends `release-notes/RELEASE_NOTES.md` into
-`CHANGELOG.md` before the first `## [` version heading. Run **after** the GitHub release has
-been published successfully.
+**Role:** Optional, idempotent Stage 1 (`release-prepare`) changelog helper. Validates and
+prepends `release-notes/RELEASE_NOTES.md` into `CHANGELOG.md` before the first `## [` version
+heading. Extracts the `[vX.Y.Z]` token from the first non-blank line of
+`release-notes/RELEASE_NOTES.md`; if `CHANGELOG.md` already contains that version heading, it
+logs an `[INFO]` (or `[DRY-RUN]`) message and exits `0` without re-validating or prepending.
 
 ### Usage
 
@@ -120,10 +122,13 @@ None.
 
 | Code | Meaning |
 |---|---|
-| `0` | Cleanup complete (or dry-run preview complete) |
+| `0` | Changelog updated, already up to date (idempotent skip), or dry-run preview complete |
+| `1` | `validate-changelog.sh` failed before prepending |
 
 ### Notes
 
+- `release-prepare` (Stage 1) is the sole owner of updating `CHANGELOG.md`; `release-publish`
+  only verifies that `[vX.Y.Z]` is present and performs OS-aware build artifact cleanup.
 - `release-notes/RELEASE_NOTES.md` is intentionally **preserved** after prepending — it is
   human-authored content tracked in git and not deleted by this script.
 - If `CHANGELOG.md` has no existing `## [` version heading, the notes are appended at the end.
@@ -328,7 +333,13 @@ FAIL: bad-skill — SKILL.md not found
 The following shows which scripts are called and in what order when `release.sh` runs:
 
 ```
-release.sh <version>
+Stage 1 (`release-prepare` — before `release.sh`):
+  validate-changelog.sh (optional) → cleanup.sh (optional, idempotent)
+        validates release-notes/RELEASE_NOTES.md and prepends into CHANGELOG.md
+        (exits 0 no-op if [vX.Y.Z] is already present)
+
+Stage 2 (`release-publish`):
+  release.sh <version>
   │
   ├─ Preflight  (inline — no sub-script)
   │     checks: git, clean working tree, tag absent, VERSION file match
@@ -349,12 +360,11 @@ release.sh <version>
   ├─ Step 5: git push     (inline — no sub-script)
   │     pushes tag to origin
   │
-  └─ GitHub release       (inline via gh CLI)
-        uses release-notes/RELEASE_NOTES.md if present; falls back to --generate-notes
-
-After release (manual step):
-  cleanup.sh
-        prepends release-notes/RELEASE_NOTES.md into CHANGELOG.md
+  ├─ GitHub release       (inline via gh CLI)
+  │     uses release-notes/RELEASE_NOTES.md if present; falls back to --generate-notes
+  │
+  └─ Verify & cleanup     (inline — never prepends CHANGELOG.md)
+        verifies CHANGELOG.md contains [v<version>]; removes dist/ & release/ if present
 ```
 
 `ci-test.sh` is the CI entry point that runs before a release is cut:
@@ -432,11 +442,14 @@ release notes. `cleanup.sh` works unchanged.
 - **Format:** Keep-a-Changelog style — top-level `## [vX.Y.Z] - YYYY-MM-DD` heading followed
   by `### Added`, `### Changed`, `### Fixed`, `### Removed` sections as needed.
 - **Lifecycle:**
-  1. Author the notes in `release-notes/RELEASE_NOTES.md` before cutting the release.
-  2. `release.sh` passes this file to `gh release create --notes-file` when creating the
-     GitHub release.
-  3. After the release is published, run `cleanup.sh` to prepend the notes into `CHANGELOG.md`.
-  4. The file is **preserved** in `release-notes/` after cleanup — it is tracked in git and
-     serves as the canonical per-version notes artifact.
+  1. Author and validate `release-notes/RELEASE_NOTES.md` in Stage 1 (`release-prepare`).
+  2. Prepend the validated entry into `CHANGELOG.md` in Stage 1 (inline or via optional
+     idempotent `cleanup.sh`).
+  3. `release.sh` passes `release-notes/RELEASE_NOTES.md` to `gh release create --notes-file`
+     when creating the GitHub release in Stage 2 (`release-publish`).
+  4. `release-publish` verifies `CHANGELOG.md` contains `[vX.Y.Z]` and removes any generated
+     `dist/` or `release/` build artifacts (skipped for docs/skill/source-only repos).
+  5. The file is **preserved** in `release-notes/` — it is tracked in git and serves as the
+     canonical per-version notes artifact.
 - **Fallback:** If `release-notes/RELEASE_NOTES.md` does not exist when `release.sh` runs,
   the GitHub release is created with `--generate-notes` (auto-generated from commit history).

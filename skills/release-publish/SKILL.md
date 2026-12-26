@@ -5,7 +5,7 @@ metadata:
   author: "Product Excellence Office"
   version: "1.33.0"
   display_name: Release Publish
-  short_description: Executes the full release pipeline — git tag, build, package, GitHub release, and changelog update — using build-release.sh when available.
+  short_description: Executes the full release pipeline — git tag, build, package, GitHub release, post-publish verification, and artifact cleanup — using build-release.sh when available.
   iconName: deploy
   example_prompts:
     - "/release-publish v1.9.0"
@@ -18,10 +18,11 @@ metadata:
 
 # Release Publish
 
-Execute the full mechanical release pipeline: git tag → build → package → GitHub release → cleanup.
+Execute the full mechanical release pipeline: git tag → build → package → GitHub release → verify & cleanup.
 
-**Prerequisite:** `release-notes/RELEASE_NOTES.md` must exist (produced by `release-prepare`).
-If it does not exist, stop and tell the user to run `/release-prepare` first.
+**Prerequisite:** `release-notes/RELEASE_NOTES.md` must exist and `CHANGELOG.md` must already
+contain the `[<VERSION>]` entry (both produced in Stage 1 by `release-prepare`).
+If either is missing, stop and tell the user to run `/release-prepare` first.
 
 > **Directory convention:** `release-notes/` = human-authored notes (git-tracked).
 > `release/` = generated archives (gitignored, created by `scripts/release.sh`).
@@ -68,6 +69,20 @@ cat VERSION 2>/dev/null || echo "VERSION file absent"
 - If `scripts/build-release.sh` is present → use it as the **single orchestrating command**
   (Steps 1–6 are handled by the script). Jump to the `build-release.sh` path below.
 - Otherwise → execute each step manually using the individual scripts.
+
+## Optional Scripts & Consumer-Repo Fallbacks
+
+All scripts under `scripts/` are optional. Docs, skill, and source-only repositories skip
+binary/archive build steps and have no `dist/` or `release/` artifacts to clean up.
+
+| Script | Role in Stage 2 | Fallback (Bash / PowerShell) |
+|---|---|---|
+| `scripts/build-release.sh` | Single-command release pipeline | Use Path B manual steps |
+| `scripts/build.sh` | Build compiled/packaged artifacts | Project build command; skip for docs/skill/source-only repos |
+| `scripts/release.sh` | Package archives or run skill-repo release | Manual archive + `SHA256SUMS.txt` + `gh release create`; skip archives for docs/skill/source-only repos |
+| `scripts/ci-test.sh` | Pre-flight test suite | Project test command (e.g. `go test ./...`, `pytest`, `npm test`) |
+| `scripts/cleanup.sh` | Optional idempotent Stage 1 helper | Do **not** prepend `CHANGELOG.md` here; verify `CHANGELOG.md` and run OS-aware artifact cleanup only |
+| `scripts/sync-skill-versions.sh` | Sync `metadata.version` (skill-repo) | Replace quoted 3-part semver across `*/SKILL.md` |
 
 ---
 
@@ -119,17 +134,20 @@ GH_HOST=github.yourcompany.com ./scripts/build-release.sh <VERSION_WITHOUT_V>
 
 If the script exits non-zero at any step, report the full output and stop.
 
-### Step A4 — Post-Release Cleanup
+### Step A4 — Post-Publish Artifact Cleanup
 
-`build-release.sh` does NOT run `scripts/cleanup.sh` automatically. Run it after the GitHub
-release is confirmed:
+`CHANGELOG.md` is owned by Stage 1 (`release-prepare`) — **never** prepend into `CHANGELOG.md`
+during `release-publish`. Confirm the entry is already present in Step A5; remove generated
+build artifact directories only if they exist (skip for docs/skill/source-only repos):
 
 ```bash
-./scripts/cleanup.sh
+# macOS/Linux
+rm -rf dist release
+# Windows PowerShell
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue dist, release
 ```
 
-This prepends `release-notes/RELEASE_NOTES.md` into `CHANGELOG.md` (see CHANGELOG format below)
-and removes any generated build artifacts. The `release-notes/RELEASE_NOTES.md` file is preserved.
+The `release-notes/RELEASE_NOTES.md` file is preserved.
 
 ### Step A5 — Post-Publish QA Check
 
@@ -143,7 +161,7 @@ After cleanup completes, run all four post-publish verification checks inline:
    ```bash
    gh release view <VERSION>
    ```
-3. `CHANGELOG.md` head entry matches `[<VERSION>]`:
+3. `CHANGELOG.md` head entry matches `[<VERSION>]` (if missing, return to Stage 1 `release-prepare` rather than prepending here):
    ```bash
    grep -n -m 1 '^## \[' CHANGELOG.md
    # PowerShell: Select-String -Path CHANGELOG.md -Pattern '^## \[' | Select-Object -First 1
@@ -158,10 +176,10 @@ If any check fails, report the full output and remediation steps before closing 
 ✅ Release <VERSION> published via build-release.sh
 
   Tag:       <VERSION>
-  Binaries:  dist/ (removed by cleanup)
-  Archives:  release/ (removed by cleanup)
+  Binaries:  dist/ (removed if present; skipped for docs/skill/source-only repos)
+  Archives:  release/ (removed if present; skipped for docs/skill/source-only repos)
   Notes:     release-notes/RELEASE_NOTES.md (preserved)
-  Changelog: CHANGELOG.md updated
+  Changelog: CHANGELOG.md verified (updated in Stage 1 by release-prepare)
   QA Check:  <PASS / FAIL summary of post-publish checks>
 ```
 
@@ -240,14 +258,20 @@ GH_HOST=<github-host> gh release create <VERSION> \
 
 If `gh` is not available, print the manual steps and stop.
 
-### Step B8 — Post-Release Cleanup
+### Step B8 — Post-Publish Artifact Cleanup
+
+Do **not** prepend into `CHANGELOG.md` in `release-publish` (`CHANGELOG.md` is owned by Stage 1
+`release-prepare`). Remove generated build artifact directories only if created in Steps B5–B6
+(skip for docs/skill/source-only repos):
 
 ```bash
-./scripts/cleanup.sh
+# macOS/Linux
+rm -rf dist release
+# Windows PowerShell
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue dist, release
 ```
 
-**Fallback (no cleanup.sh):** Manually prepend release notes into `CHANGELOG.md` and
-remove any generated build artifact directories created in the previous steps.
+The `release-notes/RELEASE_NOTES.md` file is preserved.
 
 ### Step B9 — Post-Publish QA Check
 
@@ -260,32 +284,9 @@ steps before closing the release. Otherwise, report completion.
 
 ## CHANGELOG.md Format
 
-The `scripts/cleanup.sh` script prepends `release-notes/RELEASE_NOTES.md` into `CHANGELOG.md`
-at the position immediately before the first existing `## [` version heading.
-
-`CHANGELOG.md` follows Keep a Changelog format with this exact structure:
-
-```markdown
-# Changelog
-
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
----
-
-## [v<NEW_VERSION>] - <YYYY-MM-DD>
-<content from release-notes/RELEASE_NOTES.md>
-
----
-
-## [v<PREVIOUS>] - <DATE>
-...
-```
-
-The `release-notes/RELEASE_NOTES.md` file must use the same format for the prepend to
-produce a valid changelog. If `cleanup.sh` is absent, replicate this insertion manually.
+`CHANGELOG.md` is updated in Stage 1 (`release-prepare`), never in `release-publish`.
+See [`../release-prepare/references/changelog-format.md`](../release-prepare/references/changelog-format.md)
+for the canonical entry format, preamble rules, and validation checklist.
 
 ---
 
@@ -382,6 +383,6 @@ Add an `## Installation` heading that includes the release download URL or
 
 | Aspect | Description |
 |--------|-------------|
-| Produces | Annotated git tag, published GitHub Release, updated `CHANGELOG.md`, and post-publish QA report |
+| Produces | Annotated git tag, published GitHub Release, verified `CHANGELOG.md`, cleaned build artifacts (if any), and post-publish QA report |
 | Next skill | sdd-rotate-phase (at phase boundary) or none — end of flow |
-| Hand-off condition | Tag pushed, release created, post-release cleanup completed, and post-publish QA check passed |
+| Hand-off condition | Tag pushed, release created, artifact cleanup completed, and post-publish QA check passed |

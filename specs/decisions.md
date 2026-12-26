@@ -5917,7 +5917,7 @@ Two Phase 40 issues expose duplicate `CHANGELOG.md` ownership and source-reposit
 - [x] Decision recorded in `specs/decisions.md` (T40-01)
 - [x] `modes/sdd-assistant.yaml` Stage 1 / Stage 4 release validation wording verified aligned (T40-04)
 - [x] `agent_personas/release-changelog-validator.md` updated for dual-file validation and `"training knowledge"` removed (T40-05)
-- [ ] `skills/release-prepare/`, `skills/release-publish/`, `script-reference.md`, and idempotent `scripts/cleanup.sh` updated and dry-run verified (T40-08)
+- [x] `skills/release-prepare/`, `skills/release-publish/`, `script-reference.md`, and idempotent `scripts/cleanup.sh` updated and dry-run verified (T40-08)
 - [ ] Issues `#87` and `#88` verified closed citing resolving commit SHAs (T40-12)
 
 ---

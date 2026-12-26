@@ -1,8 +1,10 @@
 # Changelog Format Reference
 
-This document defines the canonical format for `CHANGELOG.md` in the `sdd-assistant-agent` source repository.
-All automated scripts (`validate-changelog.sh`, `cleanup.sh`) and the `release-prepare`
-skill enforce these rules.
+This document defines the canonical format for `CHANGELOG.md` entries produced by the
+`release-prepare` skill across any target project.
+Optional automation scripts (`validate-changelog.sh`, `cleanup.sh`), when present in the
+repository, enforce these rules; otherwise apply the
+[Quick Validation Checklist](#quick-validation-checklist) inline.
 
 ---
 
@@ -22,18 +24,21 @@ skill enforce these rules.
 
 ## Header Block
 
-The file must begin with the following preamble (lines 1–6), exactly as shown:
+Preserve the target project's existing `# Changelog` header block as-is. If no `CHANGELOG.md`
+exists yet, scaffold a generic Keep a Changelog preamble (replacing `<project name>` with
+the target repository's name):
 
-```
+```markdown
 # Changelog
 
-All notable changes to the SDD Workflow Skills will be documented in this file.
+All notable changes to <project name> will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ```
 
 A `---` horizontal rule follows the header block, separating it from the first version entry.
+The version-entry format rules below apply universally regardless of project preamble wording.
 
 ---
 
@@ -121,9 +126,11 @@ The `release-notes/RELEASE_NOTES.md` file must begin with a conforming version h
 ```
 
 This heading is the first line of the file (no preamble, no `# Changelog` header).
-`validate-changelog.sh` (T7-02) reads this file and verifies the heading matches the
-`## [vX.Y.Z] - YYYY-MM-DD` pattern before `cleanup.sh` (T7-03) prepends it to
-`CHANGELOG.md`.
+When present, the optional `validate-changelog.sh` script reads this file and verifies the
+heading, allowed section headings, and trailing-blank-line discipline before the optional
+idempotent `cleanup.sh` script (or inline Stage 1 prepend) inserts it into `CHANGELOG.md`.
+If those scripts are absent, apply the [Quick Validation Checklist](#quick-validation-checklist)
+inline and verify the version heading does not already exist in `CHANGELOG.md`.
 
 ---
 
@@ -188,3 +195,8 @@ Fixes required:
 | One blank line before each new `## [` version heading | Blank-line discipline |
 | No blank line between a section heading and its first bullet | Blank-line discipline |
 | `release-notes/RELEASE_NOTES.md` begins with `## [vX.Y.Z] - YYYY-MM-DD` | Release notes gate |
+| Version heading `## [vX.Y.Z]` does not already exist in `CHANGELOG.md` | Duplicate-version check |
+
+> **Note:** `validate-changelog.sh` and `cleanup.sh` are optional automation helpers. When
+> absent from a consumer repository, verify every row above inline before prepending the entry
+> to `CHANGELOG.md`.
