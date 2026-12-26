@@ -3,7 +3,7 @@ name: skill-creator
 description: Create new skills, modify and improve existing skills, and measure skill performance. Use when users want to create a skill from scratch, edit, or optimize an existing skill, run evals to test a skill, benchmark skill performance with variance analysis, or optimize a skill's description for better triggering accuracy.
 metadata:
   author: "Product Excellence Office"
-  version: "1.33.0"
+  version: "1.34.0"
   display_name: Skill Creator
   short_description: Guide for creating effective skills that extend Bob's capabilities with specialized knowledge, workflows, or tool integrations.
   iconName: wrench

@@ -67,7 +67,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T40-10 | Add unguarded `rules/sdd-rules.md` Pass 5 check in `scripts/ci-lint.sh` (`#92`) and wire `test_clean_branches.sh` into `scripts/ci-test.sh` (`#91`) | D | `#91`, `#92` | T40-07, T40-08, T40-09 | [x] |
 | T40-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-225`–`SPEC-232` → `Implemented`) | E | — | T40-10 | [x] |
 | T40-12 | Run full CI suite, GitHub issue lifecycle audit (`#86`–`#94` all closed with SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits | E | `#86`–`#94` (audit) | T40-11 | [x] |
-| T40-13 | Record pre-tag gates `V40-01`–`V40-13`, mitigate `RSK-P40-*`, bump `VERSION` → `1.34.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T40-12 | [ ] |
+| T40-13 | Record pre-tag gates `V40-01`–`V40-13`, mitigate `RSK-P40-*`, bump `VERSION` → `1.34.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T40-12 | [x] |
 | T40-14 | Merge release PR, publish tag `v1.34.0` & GitHub Release, close `V40-14`–`V40-16`, freeze Phase 40 in place & write 7-section `notes.md` via `chore/phase-40-closeout` | F | — | T40-13 | [ ] |
 
 *\*Partial multi-task issue work: `#87`, `#88`, `#89`, `#90`, `#91`, `#92`, `#93` span multiple tasks. Move each issue to active (`in-progress` + `@me`) on its first task, and close it only once its final task is committed and pushed, citing every resolving commit SHA.*
@@ -547,7 +547,7 @@ Expected: CI exits `0`; open issues in `#86`–`#94` = `0`; `in-progress` count 
 
 ### T40-13 — Record Pre-Tag Gates, Mitigate Risks, Bump `VERSION` → `1.34.0`, Sync Skills & Dry-Run Release
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Close all pre-tag gates (`V40-01`–`V40-13`), mitigate all Phase 40 risks, bump version to `1.34.0` across `VERSION`, 23 skills, `README.md`, `CHANGELOG.md`, and `release-notes/RELEASE_NOTES.md`, and rehearse release dry-run.
 
@@ -578,6 +578,8 @@ grep -c "^| RSK-.*🔴 Open" specs/risk-register.md
 Expected: `1.34.0`, `23   version: "1.34.0"`, changelog OK, `1`, `0` open `🔴` risks, dry-run exits `0`.
 
 **Gate:** `V40-13`, `V40-14`, `V40-15` (`EC-40-E3`, `EC-40-F1`, `EC-40-F2`)
+
+**Task record:** Completed 2026-12-25 (`V40-01`–`V40-13` recorded `✅ PASS` with labelled `cited`/`re-run` evidence in `validation.md` [`13/16`]; `RSK-P40-01`–`RSK-P40-05` transitioned to `🟢 Mitigated` + `V-RSK-P40-01..05` `✅ PASS` [`0` open `🔴` risks]; `VERSION` & `README.md` bumped to `1.34.0`; `23/23` `skills/*/SKILL.md` synced to `"1.34.0"` with `0` missing `iconName`/`example_prompts`; `RELEASE_NOTES.md` validated via `validate-changelog.sh` and `[v1.34.0]` prepended to `CHANGELOG.md` [`1` match]; full CI suite exit `0`; `plan.md` `171L` / `tasks.md` `612L`; empty frozen diff vs `4060c17`; `./scripts/release.sh --dry-run 1.34.0` verified after commit).
 
 ---
 
