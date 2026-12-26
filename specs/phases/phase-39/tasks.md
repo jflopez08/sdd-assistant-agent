@@ -64,7 +64,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T39-09 | Add DRY Windows/PowerShell command & path equivalents across all 16 Unix-command `skills/*/SKILL.md` files (preserving `<= 500` lines per `S-23`) | D | — | T39-08 | [x] |
 | T39-10 | Extend `scripts/ci-lint.sh` Pass 5 to scan installed skill support files + block `"Phase 32+"` & unguarded source-repo leaks; wire `test_validate_commit.sh` into `scripts/ci-test.sh` | D | `#76`, `#80`, `#82` | T39-05, T39-07, T39-09 | [x] |
 | T39-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-217`–`SPEC-224` → `Implemented`) | E | — | T39-10 | [x] |
-| T39-12 | Run full CI suite, GitHub issue lifecycle audit (`#74`–`#82` all closed with SHAs), OS-awareness & DRY/portability audit, line-limit & frozen-history audits | E | `#74`–`#82` (audit) | T39-11 | [ ] |
+| T39-12 | Run full CI suite, GitHub issue lifecycle audit (`#74`–`#82` all closed with SHAs), OS-awareness & DRY/portability audit, line-limit & frozen-history audits | E | `#74`–`#82` (audit) | T39-11 | [x] |
 | T39-13 | Record pre-tag gates `V39-01`–`V39-13`, mitigate `RSK-P39-*`, bump `VERSION` → `1.33.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T39-12 | [ ] |
 | T39-14 | Merge release PR, publish tag `v1.33.0` & GitHub Release, close `V39-14`–`V39-16`, freeze Phase 39 in place & write 7-section `notes.md` via `chore/phase-39-closeout` | F | — | T39-13 | [ ] |
 
@@ -517,7 +517,7 @@ Expected: exit `0` on all checks.
 
 ### T39-12 — Full CI Suite, GitHub Issue Closure (`#74`–`#82`), OS-Awareness, Line-Limit & Frozen-History Audits
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Verify end-to-end repository quality, confirm all 9 GitHub issues (`#74`–`#82`) are closed citing resolving commit SHAs with zero `in-progress` labels, confirm cross-platform OS-awareness parity, and verify line-limit and frozen-history invariants.
 
@@ -543,6 +543,8 @@ git diff --name-status da6a6af -- specs/phases/phase-01 specs/phases/phase-38
 Expected: CI exits `0`; open issues in `#74`–`#82` = `0`; `in-progress` count = `0`; both phase files `<= 1000` lines; frozen diff empty.
 
 **Gate:** `V39-12`, `V39-13` (`EC-39-E2`, `EC-39-E3`)
+
+**Task record:** Completed 2026-12-25 (full CI suite exit `0`: `ci-lint.sh` `23/23` skills, `17/17` phase specs, `95` rules, `226` portable files [`42` primary + `184` support]; `ci-validate.sh` `23/23`; `ci-validate-personas.sh` `17/17` + `19` `allowedSubagents`; `ci-test.sh all`: `13/13` `gh-cli-workflows`, `24/24` `test_validate_commit.sh`, `74/74` `test_install_uninstall.sh`, `21/21` `validate_agent.py`, `21/21` `.sh` syntax [`pwsh` skipped locally]; GitHub audit: `0` open in `#74`–`#82`, `0` `in-progress`, `9/9` closed with SHAs; OS-awareness audit `0` gaps; `plan.md` `173L`, `tasks.md` `615L`, max `SKILL.md` `420L`; frozen diff vs `da6a6af` empty).
 
 ---
 

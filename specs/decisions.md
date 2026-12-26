@@ -5577,7 +5577,7 @@ Three Phase 39 issues address delegation framing, workspace fallback rule availa
 - [x] `agent_personas/git-workflows-runner.md` aligned with `#77` (T39-06)
 - [x] `agent_personas/task-{implementer,reviewer}.md` aligned with `#75` fallback paths (T39-07)
 - [x] `skills/task-review/SKILL.md`, `skills/task-merge/SKILL.md`, and `skills/git-workflows/references/pull-requests.md` aligned for `#75` and `#77` (T39-08)
-- [ ] Issues `#74`, `#75`, and `#77` verified closed citing resolving commit SHAs (T39-12)
+- [x] Issues `#74`, `#75`, and `#77` verified closed citing resolving commit SHAs (T39-12)
 
 ---
 
@@ -5623,7 +5623,7 @@ Three Phase 39 issues address read-only validation boundaries, commit-type drift
 - [x] `agent_personas/sdd-spec-validator.md` updated for caller-supplied `line_counts` while staying `[read, skill]` (T39-06)
 - [x] `skills/git-workflows/scripts/test_validate_commit.sh` expanded for allowed + rejected types (T39-08)
 - [x] `scripts/ci-test.sh` wired to execute `test_validate_commit.sh` (T39-10)
-- [ ] Issues `#79`, `#80`, and `#81` verified closed citing resolving commit SHAs (T39-12)
+- [x] Issues `#79`, `#80`, and `#81` verified closed citing resolving commit SHAs (T39-12)
 
 ---
 
@@ -5667,7 +5667,7 @@ Three portability defects escaped Phase 38's initial Pass 5 scan because Pass 5 
 - [x] All 5 `qa-runner-*.md` personas updated with unified search order & Windows/PS execution (T39-06)
 - [x] All 13 `#76` skill files (+ `plan-snapshot.md`) and 7+ `#82` READMEs/references remediated (T39-08)
 - [x] `scripts/ci-lint.sh` Pass 5 extended across skill support files and passes with `0` leaks (T39-10)
-- [ ] Issues `#76`, `#78`, and `#82` verified closed citing resolving commit SHAs (T39-12)
+- [x] Issues `#76`, `#78`, and `#82` verified closed citing resolving commit SHAs (T39-12)
 
 ---
 
@@ -5715,7 +5715,7 @@ Adopt a DRY cross-platform **OS-awareness standard** across all 4 installed runt
 - [x] QA runners, `git-workflows-runner`, and `sdd-spec-validator` include Windows/PowerShell equivalents (T39-06)
 - [x] Remaining 8 OS-affected `agent_personas/*.md` include DRY Windows/PowerShell equivalents (T39-07)
 - [x] All 16 Unix-command `skills/*/SKILL.md` include DRY Windows/PowerShell equivalents while staying `<= 500` lines (T39-09)
-- [ ] Cross-platform OS-awareness audit passes across all 4 asset classes (T39-12)
+- [x] Cross-platform OS-awareness audit passes across all 4 asset classes (T39-12)
 
 ---
 
@@ -5787,6 +5787,6 @@ Publish Phase 39 as **`MINOR` release `v1.33.0` (`1.32.0` → `1.33.0`)** with c
 
 - [x] Decision recorded in `specs/decisions.md` (T39-01)
 - [x] All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T39-11)
-- [ ] Full CI suite, `#74`–`#82` closure audit, OS-awareness & DRY/portability audit, line-limit & frozen-history audits pass (T39-12)
+- [x] Full CI suite, `#74`–`#82` closure audit, OS-awareness & DRY/portability audit, line-limit & frozen-history audits pass (T39-12)
 - [ ] Pre-tag gates `V39-01`–`V39-13` recorded `✅ PASS`, `RSK-P39-01`–`RSK-P39-05` mitigated, `VERSION` bumped to `1.33.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.33.0` passes (T39-13)
 - [ ] Release PR merged, tag `v1.33.0` & GitHub release published, `V39-14`–`V39-16` closed, Phase 39 frozen in place, and 7-section `notes.md` landed via `chore/phase-39-closeout` (T39-14)
