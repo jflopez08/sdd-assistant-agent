@@ -146,7 +146,7 @@ Every issue follows the mandatory lifecycle: **open** → **`in-progress` + assi
 ### Exit Criteria
 
 - [x] **EC-39-A1:** `DEC-P39-01`–`DEC-P39-06`, `RSK-P39-01`–`RSK-P39-05`, and `SPEC-217`–`SPEC-224` recorded with zero historical deletions; `specs/plan.md`, `in-progress` label & `#74`–`#82` open baseline verified.
-- [ ] **EC-39-A2:** `specs/constitution.md` amended to v1.24 (with `D-21` approval on §7) and `specs/requirements.md` updated (workspace+global fallback, `C-02`/`S-26`/`D-08`, OS-awareness invariant, extended Pass 5).
+- [x] **EC-39-A2:** `specs/constitution.md` amended to v1.24 (with `D-21` approval on §7) and `specs/requirements.md` updated (workspace+global fallback, `C-02`/`S-26`/`D-08`, OS-awareness invariant, extended Pass 5).
 - [ ] **EC-39-B1:** `rules/sdd-rules.md` retains all `95` rules in `- (Letter-##)` prefix format with updated `C-02` (`#77`), 11-type `S-26` (`#80`), single-source Skills-Repo trigger + always-on `D-08` + hardened `T-05`/`T-06` (`#81`), and Windows/PowerShell equivalents.
 - [ ] **EC-39-B2:** `install.sh` (`--workspace`) and `install.ps1` (`-Workspace`) install `sdd-rules.md` to global fallback while `--workspace --uninstall` leaves global fallback intact (`#75`); `scripts/tests/test_install_uninstall.sh` and `pwsh` AST check pass.
 - [ ] **EC-39-B3:** `modes/sdd-assistant.yaml` includes portable `#74` acceptance sentence in `description:`, DRY `#75`/`#77`/`#81` pointers, `#79` parent line-count handoff to `sdd-spec-validator`, and canonical OS-aware equivalents; `ci-validate-personas.sh` passes.
