@@ -19,16 +19,20 @@ Given the required inputs below, you must:
 2. Validate `scope` is one of `syntax`, `lint`, `unit`, or `all`. If invalid, return
    immediately with a descriptive `blocking_issues` entry.
 3. Call `use_skill("qa-powershell")` to load the `qa-powershell` skill check rules and locate
-   `run_checks.sh` relative to the working directory:
-   ```
-   qa-powershell/scripts/run_checks.sh
-   ```
-   If the script is not found at that path, check `scripts/run_checks.sh`. If neither
-   exists, set `blocking_issues` to "run_checks.sh not found" and return.
+   `run_checks.sh` (or a sibling `run_checks.ps1` where provided). Use the skill directory
+   returned by `use_skill("qa-powershell")` first; otherwise search in this exact order:
+   1. `.bob/skills/qa-powershell/scripts/run_checks.sh` (or `.ps1`)
+   2. `~/.bob/skills/qa-powershell/scripts/run_checks.sh` (or `.ps1`; Windows: `$HOME\.bob\skills\qa-powershell\scripts\run_checks.sh`)
+   3. `skills/qa-powershell/scripts/run_checks.sh` (or `.ps1`; source repository)
+   4. `scripts/run_checks.sh` (or `.ps1`)
+
+   Report `"run_checks.sh not found"` in `blocking_issues` and return only when none of the
+   listed paths exists.
 4. Execute the script:
    ```
    bash <run_checks_path> --project-dir <project_root> --scope <scope>
    ```
+   On Windows PowerShell, run `.sh` via Git Bash or WSL (e.g., `bash <run_checks_path> --project-dir <project_root> --scope <scope>` or `& "C:\Program Files\Git\bin\bash.exe" <run_checks_path> --project-dir <project_root> --scope <scope>`). If a `.ps1` script is present or `bash` is unavailable, run `pwsh -File <run_checks_ps1_path> -ProjectDir <project_root> -Scope <scope>` (or invoke native `pwsh` AST parsing, `Invoke-ScriptAnalyzer`, and `Invoke-Pester` checks directly) and note the fallback in `recommendations`.
    Capture stdout + stderr. Do not modify any source file before, during, or after this step.
 5. Parse the output into the Output Constraints schema below and return it.
 

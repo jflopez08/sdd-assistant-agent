@@ -19,16 +19,20 @@ Given the required inputs below, you must:
 2. Validate `scope` is one of `unit`, `lint`, `types`, or `all`. If invalid, return immediately
    with a descriptive `blocking_issues` entry.
 3. Call `use_skill("qa-python")` to load the `qa-python` skill check rules and locate
-   `run_checks.sh` relative to the working directory:
-   ```
-   qa-python/scripts/run_checks.sh
-   ```
-   If the script is not found at that path, check `scripts/run_checks.sh`. If neither
-   exists, set `blocking_issues` to "run_checks.sh not found" and return.
+   `run_checks.sh`. Use the skill directory returned by `use_skill("qa-python")` first;
+   otherwise search in this exact order:
+   1. `.bob/skills/qa-python/scripts/run_checks.sh`
+   2. `~/.bob/skills/qa-python/scripts/run_checks.sh` (Windows: `$HOME\.bob\skills\qa-python\scripts\run_checks.sh`)
+   3. `skills/qa-python/scripts/run_checks.sh` (source repository)
+   4. `scripts/run_checks.sh`
+
+   Report `"run_checks.sh not found"` in `blocking_issues` and return only when none of the
+   listed paths exists.
 4. Execute the script:
    ```
    bash <run_checks_path> --project-dir <project_root> --scope <scope>
    ```
+   On Windows PowerShell, run via Git Bash or WSL (e.g., `bash <run_checks_path> --project-dir <project_root> --scope <scope>` or `& "C:\Program Files\Git\bin\bash.exe" <run_checks_path> --project-dir <project_root> --scope <scope>`). If `bash` is unavailable, fall back to `pwsh -File` for any `.ps1` wrapper or invoke the native Python toolchain directly (`pytest --tb=short`, `ruff check .`, `ruff format --check .`, `mypy .`) and note the fallback in `blocking_issues` if a required tool is missing.
    Capture stdout + stderr. Do not modify any source file before, during, or after this step.
 5. Parse the output into the Output Constraints schema below and return it.
 
