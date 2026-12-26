@@ -5570,7 +5570,7 @@ Three Phase 39 issues address delegation framing, workspace fallback rule availa
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T39-01)
-- [ ] `specs/constitution.md` §1.4 & §7 (v1.24) and `specs/requirements.md` updated for `#75` and `#77` (T39-02)
+- [x] `specs/constitution.md` §1.4 & §7 (v1.24) and `specs/requirements.md` updated for `#75` and `#77` (T39-02)
 - [ ] `rules/sdd-rules.md` `C-02` amended per `#77` Option 1 (T39-03)
 - [ ] `install.sh`, `install.ps1`, and `scripts/tests/test_install_uninstall.sh` updated for `#75` global fallback & uninstall isolation (T39-04)
 - [ ] `modes/sdd-assistant.yaml` updated for `#74` `description:`, `#75` fallback paths & `#77` `C-02` alignment (T39-05)
@@ -5617,7 +5617,7 @@ Three Phase 39 issues address read-only validation boundaries, commit-type drift
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T39-01)
-- [ ] `specs/constitution.md` §2.5, §7 & §7.6 (v1.24) and `specs/requirements.md` updated for `#79`, `#80`, `#81` (T39-02)
+- [x] `specs/constitution.md` §2.5, §7 & §7.6 (v1.24) and `specs/requirements.md` updated for `#79`, `#80`, `#81` (T39-02)
 - [ ] `rules/sdd-rules.md` updated (`95` rules preserved): 11-type `S-26`, single Skills-Repo trigger, always-on `D-08`, hardened `T-05`/`T-06` (T39-03)
 - [ ] `modes/sdd-assistant.yaml` updated with `#81` trigger pointer and `#79` parent line-count handoff (T39-05)
 - [ ] `agent_personas/sdd-spec-validator.md` updated for caller-supplied `line_counts` while staying `[read, skill]` (T39-06)
@@ -5663,7 +5663,7 @@ Three portability defects escaped Phase 38's initial Pass 5 scan because Pass 5 
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T39-01)
-- [ ] `specs/constitution.md` §2.5 (v1.24) and `specs/requirements.md` codify extended Pass 5 scope (T39-02)
+- [x] `specs/constitution.md` §2.5 (v1.24) and `specs/requirements.md` codify extended Pass 5 scope (T39-02)
 - [ ] All 5 `qa-runner-*.md` personas updated with unified search order & Windows/PS execution (T39-06)
 - [ ] All 13 `#76` skill files (+ `plan-snapshot.md`) and 7+ `#82` READMEs/references remediated (T39-08)
 - [ ] `scripts/ci-lint.sh` Pass 5 extended across skill support files and passes with `0` leaks (T39-10)
@@ -5709,7 +5709,7 @@ Adopt a DRY cross-platform **OS-awareness standard** across all 4 installed runt
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T39-01)
-- [ ] `specs/constitution.md` §2.5 & §7.6 (v1.24) and `specs/requirements.md` codify OS-awareness invariant (T39-02)
+- [x] `specs/constitution.md` §2.5 & §7.6 (v1.24) and `specs/requirements.md` codify OS-awareness invariant (T39-02)
 - [ ] `rules/sdd-rules.md` updated with Windows/PowerShell equivalents (`C-05`, `S-16`, `S-30`, `D-08`/`D-09`, `D-24`, `T-05`/`T-06`) (T39-03)
 - [ ] `modes/sdd-assistant.yaml` updated with canonical OS-aware equivalents (T39-05)
 - [ ] QA runners, `git-workflows-runner`, and `sdd-spec-validator` include Windows/PowerShell equivalents (T39-06)
@@ -5751,7 +5751,7 @@ Amend `specs/constitution.md` from **v1.23 → v1.24** (and align `specs/require
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T39-01)
-- [ ] `specs/constitution.md` amended v1.23 → v1.24 (§1.4, §2.5, §7 per `D-21`, §7.6, Version History row `1.24`) and `specs/requirements.md` updated (T39-02)
+- [x] `specs/constitution.md` amended v1.23 → v1.24 (§1.4, §2.5, §7 per `D-21`, §7.6, Version History row `1.24`) and `specs/requirements.md` updated (T39-02)
 
 ---
 

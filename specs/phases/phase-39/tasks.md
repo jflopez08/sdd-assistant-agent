@@ -54,7 +54,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---------|-------|------------|--------|--------------|------|
 | T39-01 | Record `DEC-P39-01`–`DEC-P39-06`, `RSK-P39-01`–`RSK-P39-05`, `SPEC-217`–`SPEC-224`, verify `specs/plan.md`, `in-progress` label & `#74`–`#82` baseline | A | `#74`* | — | [x] |
-| T39-02 | Amend `specs/constitution.md` (v1.23 → v1.24 per `D-21`) and update `specs/requirements.md` (workspace+global fallback, `C-02`/`S-26`/`D-08`, OS-awareness invariant, extended Pass 5) | A | `#77`* | T39-01 | [ ] |
+| T39-02 | Amend `specs/constitution.md` (v1.23 → v1.24 per `D-21`) and update `specs/requirements.md` (workspace+global fallback, `C-02`/`S-26`/`D-08`, OS-awareness invariant, extended Pass 5) | A | `#77`* | T39-01 | [x] |
 | T39-03 | Update `rules/sdd-rules.md` (`95` rules preserved): `C-02` (`#77`), 11-type `S-26` (`#80`), single-source Skills-Repo trigger + always-on `D-08` + hardened `T-05`/`T-06` (`#81`), Windows/PowerShell equivalents | B | `#77`*, `#80`*, `#81`* | T39-02 | [ ] |
 | T39-04 | Update `install.sh` (`--workspace`), `install.ps1` (`-Workspace`), and `scripts/tests/test_install_uninstall.sh` for global rules fallback & uninstall isolation (`#75`) | B | `#75`* | T39-02 | [ ] |
 | T39-05 | Update `modes/sdd-assistant.yaml` DRYly: portable `#74` `description:`, `#75`/`#77`/`#81` pointers, `#79` parent line-count handoff, and canonical OS-aware equivalents | B | `#74`, `#75`*, `#77`*, `#79`*, `#81` | T39-03, T39-04 | [ ] |
@@ -132,7 +132,7 @@ Expected: `6`, `5`, `8`, exit `0` on `plan.md` and `in-progress` label checks (z
 
 ### T39-02 — Amend `specs/constitution.md` (v1.23 → v1.24) & Update `specs/requirements.md`
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Codify workspace+global rules fallback installation, `C-02` `--force-with-lease` behind Gate 5 (`D-21`), 11-type `S-26`, always-on `D-08` and source-repo Skills-Repository trigger, DRY OS-awareness invariant, `sdd-spec-validator` caller-supplied `line_counts`, and extended Pass 5 portability scope in the constitution and requirements.
 
@@ -161,6 +161,8 @@ grep -qE "PowerShell|OS-aware" specs/constitution.md specs/requirements.md
 Expected: exit `0` on all checks.
 
 **Gate:** `V39-02` (`EC-39-A2`)
+
+**Task record:** Completed 2026-12-25 (`specs/constitution.md` amended v1.23 → v1.24, `890L`: §1.4 workspace+global fallback & uninstall isolation, §2.5 extended Pass 5 + OS-awareness invariant + source-repo Skills-Repo trigger & always-on `D-08`, §7.6 `sdd-spec-validator` caller-supplied `line_counts` & OS-aware personas, §7.7 `C-02` `--force-with-lease` & 11-type `S-26` per `D-21`/`#77`, §9.2 row `1.24`; `specs/requirements.md` updated `346L`; `#77` moved to `in-progress`).
 
 ---
 
