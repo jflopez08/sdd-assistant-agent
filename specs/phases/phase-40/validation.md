@@ -2,7 +2,7 @@
 
 **Phase:** 40 — `sdd-assistant` Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment
 
-**Status:** 🔵 Active — 9 of 16 gates passed (9 pre-tag passed, 4 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 10 of 16 gates passed (10 pre-tag passed, 3 pre-tag pending, 3 release pending)
 
 ---
 
@@ -54,7 +54,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V40-07 | `git-workflows`, `gh-cli-workflows`, `task-merge`, and `task-review` remediated for `#86`, `#89`, `#92`, `#93`, and `#94` | `! grep -rn 'rules/sdd-rules\.md' skills/ --exclude='AGENTS.md' \| grep -v 'rules-sdd-assistant' && ! grep -q 'Use \`--force\` only when' skills/task-merge/references/merge-strategies.md && grep -q 'Gate 5' skills/task-merge/references/merge-strategies.md skills/task-merge/evals/evals.json && grep -q 'chore/phase-<NN>-closeout' skills/git-workflows/references/branching.md && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-25) | T40-07 | EC-40-D1 |
 | V40-08 | `release-prepare`, `release-publish`, and `scripts/cleanup.sh` remediated for `#87` (Stage 1 single-owner `CHANGELOG.md`, `release-publish` verify+cleanup, idempotent `cleanup.sh`) and `#88` (portable `changelog-format.md`, DRY Optional Scripts & Fallbacks table, `S-04` semver fix) | `bash -n scripts/cleanup.sh && ./scripts/cleanup.sh --dry-run && ! grep -q 'All notable changes to the SDD Workflow Skills' skills/release-prepare/references/changelog-format.md && grep -q 'Remove-Item' skills/release-publish/SKILL.md && ! grep -q 'strip the patch segment' skills/release-prepare/SKILL.md && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-25) | T40-08 | EC-40-D2 |
 | V40-09 | `sdd-status/SKILL.md` (`#90`), `sdd-tasks/SKILL.md` (`#93`), and `skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh` (`#91` `set -euo pipefail`) updated and verified | `for s in clean_branches.sh setup_hooks.sh validate_commit.sh; do grep -q '^set -euo pipefail$' "skills/git-workflows/scripts/${s}"; done && bash skills/git-workflows/scripts/test_clean_branches.sh && bash skills/git-workflows/scripts/test_validate_commit.sh && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-25) | T40-09 | EC-40-D3 |
-| V40-10 | `scripts/ci-lint.sh` Pass 5 blocks unguarded `rules/sdd-rules.md` paths (`#92`), and `scripts/ci-test.sh` executes `test_clean_branches.sh` (`#91`) | `bash -n scripts/ci-lint.sh scripts/ci-test.sh && grep -q 'rules/sdd-rules' scripts/ci-lint.sh && grep -q 'test_clean_branches.sh' scripts/ci-test.sh && ./scripts/ci-lint.sh && ./scripts/ci-test.sh all` | ⬜ PENDING | T40-10 | EC-40-D4 |
+| V40-10 | `scripts/ci-lint.sh` Pass 5 blocks unguarded `rules/sdd-rules.md` paths (`#92`), and `scripts/ci-test.sh` executes `test_clean_branches.sh` (`#91`) | `bash -n scripts/ci-lint.sh scripts/ci-test.sh && grep -q 'rules/sdd-rules' scripts/ci-lint.sh && grep -q 'test_clean_branches.sh' scripts/ci-test.sh && ./scripts/ci-lint.sh && ./scripts/ci-test.sh all` | ✅ PASS (2026-12-25) | T40-10 | EC-40-D4 |
 | V40-11 | All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-225`–`SPEC-232` `Implemented`) synchronized | `grep -q 'test_clean_branches.sh' scripts/AGENTS.md docs/ARCHITECTURE.md && grep -q 'allow-list' agent_personas/AGENTS.md && test "$(grep -cE '^\| SPEC-2(2[5-9]\|3[0-2]) .*Implemented' specs/spec-index.md)" -eq 8` | ⬜ PENDING | T40-11 | EC-40-E1 |
 | V40-12 | Full CI suite passes (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), all 9 GitHub issues (`#86`–`#94`) closed citing resolving commit SHAs (`0` open, `0` `in-progress`), and DRY/portability/OS-awareness audit passes | `./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh && ./scripts/ci-test.sh all`; `gh issue list --state open` shows `0` open in `#86`–`#94`; `0` `in-progress` | ⬜ PENDING | T40-12 | EC-40-E2 |
 | V40-13 | Phase 40 `plan.md` & `tasks.md` `<= 1,000` lines; all 23 `SKILL.md <= 500` lines; frozen `phase-01`..`phase-39` unmodified vs `4060c17`; zero open `🔴` risks | `wc -l specs/phases/phase-40/plan.md specs/phases/phase-40/tasks.md` (both `<= 1000`); `git diff --name-status 4060c17 -- specs/phases/phase-01 specs/phases/phase-39` (empty); `grep -c "^\| RSK-.*🔴 Open" specs/risk-register.md` (`0`) | ⬜ PENDING | T40-12, T40-13 | EC-40-E3 |
@@ -85,7 +85,7 @@ _Pending execution of Phase 40 tasks (`T40-01`–`T40-14`)._
 | A — Governance & Constitution | V40-01, V40-02 | pre-tag | 2 | 0 |
 | B — Rules & Mode Remediation | V40-03, V40-04 | pre-tag | 2 | 0 |
 | C — Agent Personas Remediation | V40-05, V40-06 | pre-tag | 2 | 0 |
-| D — Skills, Bundled Scripts & CI Guards | V40-07, V40-08, V40-09, V40-10 | pre-tag | 3 | 1 |
+| D — Skills, Bundled Scripts & CI Guards | V40-07, V40-08, V40-09, V40-10 | pre-tag | 4 | 0 |
 | E — Governance Sync & Full Validation | V40-11, V40-12, V40-13 | pre-tag | 0 | 3 |
 | F — Release `v1.34.0` & Freeze-in-Place Closeout | V40-14, V40-15, V40-16 | release | 0 | 3 |
-| **Total** | **16** | — | **9** | **7** |
+| **Total** | **16** | — | **10** | **6** |

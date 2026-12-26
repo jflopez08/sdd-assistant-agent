@@ -6,6 +6,7 @@
 #   - SKILL.md metadata validation (via ci-validate.sh)
 #   - gh-cli-workflows offline unit tests (when skills/gh-cli-workflows/scripts/test_gh_scripts.sh exists)
 #   - git-workflows commit validation unit tests (when skills/git-workflows/scripts/test_validate_commit.sh exists)
+#   - git-workflows branch cleanup unit tests (when skills/git-workflows/scripts/test_clean_branches.sh exists)
 #   - install.sh surgical uninstall integration tests (scripts/tests/test_install_uninstall.sh)
 #   - Agent persona validation (via ci-validate-personas.sh & test_validate_agent.py)
 #   - Shell script syntax checking (via bash -n on scripts/*.sh, scripts/tests/test_install_uninstall.sh, skills/gh-cli-workflows/scripts/*.sh, skills/git-workflows/scripts/*.sh, and install.sh)
@@ -15,7 +16,7 @@
 #   ./scripts/ci-test.sh [test-type]
 #
 # Test types:
-#   validate — run ci-validate.sh metadata checks, gh-cli-workflows and git-workflows offline unit tests, and test_install_uninstall.sh
+#   validate — run ci-validate.sh metadata checks, gh-cli-workflows and git-workflows offline unit tests (test_validate_commit.sh, test_clean_branches.sh), and test_install_uninstall.sh
 #   personas — run ci-validate-personas.sh and validate_agent.py unit tests
 #   syntax   — run bash -n on scripts/*.sh, scripts/tests/test_install_uninstall.sh, skills/gh-cli-workflows/scripts/*.sh (when present), skills/git-workflows/scripts/*.sh (when present), and install.sh, plus pwsh AST check on install.ps1
 #   all      — run validate, personas, then syntax (default)
@@ -80,6 +81,19 @@ run_validate() {
             log_success "git-workflows commit validation unit tests passed."
         else
             log_error "git-workflows commit validation unit tests failed."
+            exit 1
+        fi
+    fi
+
+    local clean_branch_tests="${PROJECT_ROOT}/skills/git-workflows/scripts/test_clean_branches.sh"
+    if [ -f "${clean_branch_tests}" ]; then
+        echo ""
+        log_info "Running git-workflows branch cleanup unit tests..."
+        echo ""
+        if bash "${clean_branch_tests}"; then
+            log_success "git-workflows branch cleanup unit tests passed."
+        else
+            log_error "git-workflows branch cleanup unit tests failed."
             exit 1
         fi
     fi

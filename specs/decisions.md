@@ -5833,7 +5833,7 @@ Two Phase 40 issues address rule-scoping leakage into consumer repositories and 
 - [x] `agent_personas/task-reviewer.md` and `agent_personas/release-preflight-checker.md` updated with DRY `D-22` pointers (T40-06)
 - [x] `skills/{git-workflows,task-review,task-merge}/SKILL.md` and `skills/git-workflows/references/pull-requests.md` aligned with `D-22` (T40-07)
 - [x] `skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh` upgraded to `set -euo pipefail` and unit tests pass (T40-09)
-- [ ] `skills/git-workflows/scripts/test_clean_branches.sh` wired into `scripts/ci-test.sh` (T40-10)
+- [x] `skills/git-workflows/scripts/test_clean_branches.sh` wired into `scripts/ci-test.sh` (T40-10)
 - [ ] Issues `#89` and `#91` verified closed citing resolving commit SHAs (T40-12)
 
 ---
@@ -5958,7 +5958,7 @@ Three residual Phase 40 issues cover force-push wording gaps, installed rules-pa
 
 - [x] Decision recorded in `specs/decisions.md` (T40-01)
 - [x] `task-merge`, `git-workflows`, and `gh-cli-workflows` updated for `#86`, `#92`, and `#94` (T40-07)
-- [ ] `scripts/ci-lint.sh` Pass 5 extended with unguarded `rules/sdd-rules.md` guard and negative-tested (T40-10)
+- [x] `scripts/ci-lint.sh` Pass 5 extended with unguarded `rules/sdd-rules.md` guard and negative-tested (T40-10)
 - [ ] Issues `#86`, `#92`, and `#94` verified closed citing resolving commit SHAs (T40-12)
 
 ---

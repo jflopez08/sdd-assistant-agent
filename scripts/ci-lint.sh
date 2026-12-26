@@ -17,7 +17,7 @@
 #         - skill_md (23): skills/*/SKILL.md — full common_patterns + guarded source-repo checks
 #         - skill_support (184): skills/*/README.md, references/*.md, templates/*.md, evals/*.json
 #           — support_file_patterns ("Phase 32+", specs/root-files-conventions.md) + guarded
-#           agent_personas/ and "this repository('s)? root" checks.
+#           agent_personas/, rules/sdd-rules.md, and "this repository('s)? root" checks.
 #
 # Usage:
 #   ./scripts/ci-lint.sh [--fix]
@@ -434,11 +434,12 @@ support_file_patterns = [
     ("specs/root-files-conventions.md", re.compile(r"specs/root-files-conventions\.md")),
 ]
 
-# Catch unguarded source-repo path leaks (#82) unless the line explicitly marks source-repo context.
+# Catch unguarded source-repo path leaks (#82/#92) unless the line explicitly marks source-repo context.
 agent_personas_re = re.compile(r"agent_personas/")
 agent_personas_guard_re = re.compile(
     r"(?:source[- ]repository|source tree|source to)", re.IGNORECASE
 )
+rules_sdd_rules_re = re.compile(r"(?<!rules-sdd-assistant/)rules/sdd-rules\.md")
 this_repo_root_re = re.compile(r"\bthis repository(?:'s)? root\b", re.IGNORECASE)
 this_repo_root_guard_re = re.compile(
     r"(?:sdd-assistant-agent|source[- ]repository)", re.IGNORECASE
@@ -486,6 +487,10 @@ for filepath, asset_class in targets:
         if agent_personas_re.search(line) and not agent_personas_guard_re.search(line):
             errors.append(
                 f"FAIL: {relpath}:{lineno} — unguarded 'agent_personas/' reference: {line.strip()}"
+            )
+        if rules_sdd_rules_re.search(line) and not agent_personas_guard_re.search(line):
+            errors.append(
+                f"FAIL: {relpath}:{lineno} — unguarded 'rules/sdd-rules.md' reference: {line.strip()}"
             )
         if this_repo_root_re.search(line) and not this_repo_root_guard_re.search(line):
             errors.append(
