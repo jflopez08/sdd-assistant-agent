@@ -11,6 +11,9 @@
 #   3. Piped offline stdin simulation (--uninstall --dry-run)
 #   4. Piped offline --uninstall --clean removes active + legacy retired artifacts
 #      while preserving user-owned assets
+#   5. Workspace global fallback rules: dry-run, dual install, idempotency,
+#      and uninstall preservation
+#   6. Workspace RULES_DIR env override suppresses global fallback write
 
 set -euo pipefail
 
@@ -404,6 +407,106 @@ assert_absent "${T4_BOB}/agents/quick-commit-agent.md" "T4 uninstall+clean: reti
 assert_exists "${T4_BOB}/skills/custom-user-skill/SKILL.md" "T4 uninstall+clean: custom-user-skill survives"
 assert_exists "${T4_BOB}/agents/custom-user-agent.md" "T4 uninstall+clean: custom-user-agent.md survives"
 assert_yaml_slugs "${T4_BOB}/custom_modes.yaml" "my-custom-mode" "T4 uninstall+clean: custom_modes.yaml retains only my-custom-mode"
+
+# ===========================================================================
+# Test 5 — Workspace global fallback rules (dry-run, dual install, idempotency, uninstall)
+# ===========================================================================
+printf '\n--- Test 5: Workspace global fallback rules ---\n'
+T5_HOME="${TMP_ROOT}/t5-home"
+T5_WS="${TMP_ROOT}/t5-ws"
+T5_WS_RULES="${T5_WS}/.bob/rules-sdd-assistant"
+T5_GLOBAL_RULES="${T5_HOME}/.bob/rules-sdd-assistant"
+mkdir -p "${T5_HOME}" "${T5_WS}"
+
+t5_dry_out=""
+if t5_dry_out="$(env -u SKILLS_DIR -u AGENTS_DIR -u RULES_DIR -u MODES_DIR \
+    HOME="${T5_HOME}" NO_COLOR=1 bash "${INSTALL_SH}" --workspace "${T5_WS}" --dry-run 2>&1)"; then
+    pass "T5 dry-run: --workspace --dry-run exited 0"
+else
+    fail "T5 dry-run: --workspace --dry-run failed (${t5_dry_out})"
+fi
+assert_absent "${T5_WS_RULES}/sdd-rules.md" "T5 dry-run: workspace sdd-rules.md not written"
+assert_absent "${T5_GLOBAL_RULES}/sdd-rules.md" "T5 dry-run: global fallback sdd-rules.md not written"
+
+t5_install1_out=""
+if t5_install1_out="$(env -u SKILLS_DIR -u AGENTS_DIR -u RULES_DIR -u MODES_DIR \
+    HOME="${T5_HOME}" NO_COLOR=1 bash "${INSTALL_SH}" --workspace "${T5_WS}" 2>&1)"; then
+    pass "T5 install 1: --workspace exited 0"
+else
+    fail "T5 install 1: --workspace failed (${t5_install1_out})"
+fi
+assert_exists "${T5_WS_RULES}/sdd-rules.md" "T5 install 1: workspace sdd-rules.md present"
+assert_exists "${T5_GLOBAL_RULES}/sdd-rules.md" "T5 install 1: global fallback sdd-rules.md present"
+if printf '%s\n' "${t5_install1_out}" | grep -qF "Rules fallback: ${T5_GLOBAL_RULES}"; then
+    pass "T5 install 1: summary prints global fallback path"
+else
+    fail "T5 install 1: summary missing 'Rules fallback: ${T5_GLOBAL_RULES}'"
+fi
+if cmp -s "${PROJECT_ROOT}/rules/sdd-rules.md" "${T5_WS_RULES}/sdd-rules.md" \
+    && cmp -s "${T5_WS_RULES}/sdd-rules.md" "${T5_GLOBAL_RULES}/sdd-rules.md"; then
+    pass "T5 install 1: workspace and global fallback copies match source"
+else
+    fail "T5 install 1: workspace/global fallback copies differ from source"
+fi
+
+# Save snapshots before second install to assert idempotency (T-02)
+cp "${T5_WS_RULES}/sdd-rules.md" "${TMP_ROOT}/t5-ws-rules.first"
+cp "${T5_GLOBAL_RULES}/sdd-rules.md" "${TMP_ROOT}/t5-global-rules.first"
+
+t5_install2_out=""
+if t5_install2_out="$(env -u SKILLS_DIR -u AGENTS_DIR -u RULES_DIR -u MODES_DIR \
+    HOME="${T5_HOME}" NO_COLOR=1 bash "${INSTALL_SH}" --workspace "${T5_WS}" 2>&1)"; then
+    pass "T5 install 2: idempotent --workspace exited 0"
+else
+    fail "T5 install 2: idempotent --workspace failed (${t5_install2_out})"
+fi
+if cmp -s "${TMP_ROOT}/t5-ws-rules.first" "${T5_WS_RULES}/sdd-rules.md" \
+    && cmp -s "${TMP_ROOT}/t5-global-rules.first" "${T5_GLOBAL_RULES}/sdd-rules.md"; then
+    pass "T5 install 2: workspace and global fallback copies identical after re-run"
+else
+    fail "T5 install 2: files changed after idempotent re-run"
+fi
+
+t5_uninst_out=""
+if t5_uninst_out="$(env -u SKILLS_DIR -u AGENTS_DIR -u RULES_DIR -u MODES_DIR \
+    HOME="${T5_HOME}" NO_COLOR=1 bash "${INSTALL_SH}" --workspace "${T5_WS}" --uninstall 2>&1)"; then
+    pass "T5 uninstall: --workspace --uninstall exited 0"
+else
+    fail "T5 uninstall: --workspace --uninstall failed (${t5_uninst_out})"
+fi
+assert_absent "${T5_WS_RULES}/sdd-rules.md" "T5 uninstall: workspace sdd-rules.md removed"
+assert_absent "${T5_WS_RULES}" "T5 uninstall: empty workspace rules-sdd-assistant removed"
+assert_exists "${T5_GLOBAL_RULES}/sdd-rules.md" "T5 uninstall: global fallback sdd-rules.md preserved"
+if printf '%s\n' "${t5_uninst_out}" | grep -qF -- "--uninstall"; then
+    pass "T5 uninstall: output prints note mentioning global --uninstall"
+else
+    fail "T5 uninstall: output missing note mentioning global --uninstall"
+fi
+
+# ===========================================================================
+# Test 6 — Workspace RULES_DIR override suppresses global fallback write
+# ===========================================================================
+printf '\n--- Test 6: Workspace RULES_DIR override suppresses fallback ---\n'
+T6_HOME="${TMP_ROOT}/t6-home"
+T6_WS="${TMP_ROOT}/t6-ws"
+T6_RULES="${TMP_ROOT}/t6-custom-rules"
+mkdir -p "${T6_HOME}" "${T6_WS}"
+
+t6_out=""
+if t6_out="$(env -u SKILLS_DIR -u AGENTS_DIR -u MODES_DIR \
+    HOME="${T6_HOME}" RULES_DIR="${T6_RULES}" NO_COLOR=1 bash "${INSTALL_SH}" --workspace "${T6_WS}" 2>&1)"; then
+    pass "T6 override: --workspace with RULES_DIR exited 0"
+else
+    fail "T6 override: --workspace with RULES_DIR failed (${t6_out})"
+fi
+assert_exists "${T6_RULES}/sdd-rules.md" "T6 override: custom RULES_DIR received sdd-rules.md"
+assert_absent "${T6_WS}/.bob/rules-sdd-assistant/sdd-rules.md" "T6 override: default workspace rules dir not populated"
+assert_absent "${T6_HOME}/.bob/rules-sdd-assistant/sdd-rules.md" "T6 override: global fallback sdd-rules.md not written"
+if printf '%s\n' "${t6_out}" | grep -qF "Rules fallback:"; then
+    fail "T6 override: summary unexpectedly printed Rules fallback"
+else
+    pass "T6 override: summary omits Rules fallback"
+fi
 
 # ─── Summary ─────────────────────────────────────────────────────────────────
 printf '\nResults: %d passed, %d failed\n' "${PASS}" "${FAIL}"

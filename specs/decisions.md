@@ -5572,7 +5572,7 @@ Three Phase 39 issues address delegation framing, workspace fallback rule availa
 - [x] Decision recorded in `specs/decisions.md` (T39-01)
 - [x] `specs/constitution.md` §1.4 & §7 (v1.24) and `specs/requirements.md` updated for `#75` and `#77` (T39-02)
 - [x] `rules/sdd-rules.md` `C-02` amended per `#77` Option 1 (T39-03)
-- [ ] `install.sh`, `install.ps1`, and `scripts/tests/test_install_uninstall.sh` updated for `#75` global fallback & uninstall isolation (T39-04)
+- [x] `install.sh`, `install.ps1`, and `scripts/tests/test_install_uninstall.sh` updated for `#75` global fallback & uninstall isolation (T39-04)
 - [ ] `modes/sdd-assistant.yaml` updated for `#74` `description:`, `#75` fallback paths & `#77` `C-02` alignment (T39-05)
 - [ ] `agent_personas/git-workflows-runner.md` aligned with `#77` (T39-06)
 - [ ] `agent_personas/task-{implementer,reviewer}.md` aligned with `#75` fallback paths (T39-07)

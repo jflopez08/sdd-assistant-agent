@@ -153,6 +153,9 @@ Flags:
                      Without this flag the installer copies from the local working tree.
   -Workspace <path>  Install into or uninstall from <path>\.bob\{custom_modes.yaml,skills,agents,rules-sdd-assistant}
                      instead of `$HOME\.bob.
+                     Also installs sdd-rules.md to `$HOME\.bob\rules-sdd-assistant as a global
+                     fallback unless RULES_DIR is overridden. -Workspace -Uninstall removes only
+                     the workspace copy (run -Uninstall without -Workspace to remove the global fallback copy).
   -Uninstall, -u     Surgically remove installed sdd-assistant skills, agents, rules, and mode entry
                      (leaves unrelated user skills, agents, rules, and custom modes intact).
                      Works offline/piped without downloading a tarball; pair with -Workspace, -DryRun, or -Clean.
@@ -481,6 +484,32 @@ function Install-Rules {
 
     if (-not $DryRun) {
         Write-Success "Rules installed: $($ruleFiles.Count) file(s)."
+    }
+
+    # For workspace installs without an explicit RULES_DIR override, also install
+    # rules to $HOME\.bob\rules-sdd-assistant as a global fallback.
+    if ($script:WorkspaceRoot -and -not $env:RULES_DIR) {
+        $fallbackRulesDir = Join-Path $HOME ".bob\rules-sdd-assistant"
+        if ($RulesDir.TrimEnd('\', '/') -ne $fallbackRulesDir.TrimEnd('\', '/')) {
+            Write-Info "Installing $($ruleFiles.Count) global fallback rule file(s) to $fallbackRulesDir..."
+            if (-not $DryRun) {
+                if (-not (Test-Path $fallbackRulesDir)) { New-Item -ItemType Directory -Path $fallbackRulesDir -Force | Out-Null }
+            }
+
+            foreach ($ruleFile in $ruleFiles) {
+                $dest = Join-Path $fallbackRulesDir $ruleFile.Name
+                if ($DryRun) {
+                    Write-DryRun "  Would install global fallback rule: $($ruleFile.Name) → $dest"
+                } else {
+                    Copy-Item -Force -Path $ruleFile.FullName -Destination $dest
+                    Write-Info "  Installed global fallback rule: $($ruleFile.Name) → $dest"
+                }
+            }
+
+            if (-not $DryRun) {
+                Write-Success "Global fallback rules installed: $($ruleFiles.Count) file(s)."
+            }
+        }
     }
 }
 
@@ -1156,6 +1185,15 @@ function Invoke-Uninstall {
         Write-Info "Rules directory not found (already absent): $RulesDir"
     }
 
+    if ($script:WorkspaceRoot -and -not $env:RULES_DIR) {
+        $fallbackRulesDir = Join-Path $HOME ".bob\rules-sdd-assistant"
+        $fallbackRulePath = Join-Path $fallbackRulesDir "sdd-rules.md"
+        if (($RulesDir.TrimEnd('\', '/') -ne $fallbackRulesDir.TrimEnd('\', '/')) -and (Test-Path -Path $fallbackRulePath -PathType Leaf)) {
+            Write-Info "  Preserved global fallback rule file: $fallbackRulePath"
+            Write-Info "  To remove the global fallback copy, run '.\install.ps1 -Uninstall' (without -Workspace)."
+        }
+    }
+
     # 4. Surgically remove only slug == "sdd-assistant" from custom_modes.yaml
     $customModes = Join-Path $ModesDir "custom_modes.yaml"
     if (Test-Path -Path $customModes -PathType Leaf) {
@@ -1363,6 +1401,12 @@ function Show-Summary {
     Write-Host "  Skills dir: $SkillsDir"
     Write-Host "  Agents dir: $AgentsDir"
     Write-Host "  Rules dir:  $RulesDir"
+    if ($script:WorkspaceRoot -and -not $env:RULES_DIR) {
+        $fallbackRulesDir = Join-Path $HOME ".bob\rules-sdd-assistant"
+        if ($RulesDir.TrimEnd('\', '/') -ne $fallbackRulesDir.TrimEnd('\', '/')) {
+            Write-Host "  Rules fallback: $fallbackRulesDir"
+        }
+    }
     Write-Host "  Modes dir:  $ModesDir"
     Write-Host ""
     if (-not $DryRun) {

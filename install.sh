@@ -223,6 +223,10 @@ Flags:
                           <path>/.bob/agents
                           <path>/.bob/rules-sdd-assistant
                           <path>/.bob/custom_modes.yaml (directly under .bob/, no settings/ subdir)
+                        Also installs sdd-rules.md to ~/.bob/rules-sdd-assistant as a global
+                        fallback unless RULES_DIR is overridden. --workspace --uninstall removes
+                        only the workspace copy (run --uninstall without --workspace to remove
+                        the global fallback copy).
                         Explicit SKILLS_DIR/AGENTS_DIR/RULES_DIR/MODES_DIR env overrides take precedence.
   --dry-run             Print all intended actions without modifying any files.
   --clean               Remove stale/retired rules, skills, personas, and legacy v1.30.0 migration artifacts; warn about other orphaned skills.
@@ -602,6 +606,33 @@ install_rules() {
     if ! ${FLAG_DRY_RUN}; then
         log_success "Rules installed: ${#rule_files[@]} file(s)."
     fi
+
+    # For workspace installs without an explicit RULES_DIR override, also install
+    # rules to ~/.bob/rules-sdd-assistant as a global fallback.
+    if [ -n "${WORKSPACE_ROOT}" ] && [ -z "${_ENV_RULES_DIR}" ]; then
+        local fallback_rules_dir="${HOME}/.bob/rules-sdd-assistant"
+        if [ "${RULES_DIR%/}" != "${fallback_rules_dir%/}" ]; then
+            log_info "Installing ${#rule_files[@]} global fallback rule file(s) to ${fallback_rules_dir}..."
+            if ! ${FLAG_DRY_RUN}; then
+                mkdir -p "${fallback_rules_dir}"
+            fi
+
+            for rule_file in "${rule_files[@]}"; do
+                local fname
+                fname=$(basename "${rule_file}")
+                if ${FLAG_DRY_RUN}; then
+                    log_dry "  Would install global fallback rule: ${fname} → ${fallback_rules_dir}/${fname}"
+                else
+                    cp "${rule_file}" "${fallback_rules_dir}/${fname}"
+                    log_info "  Installed global fallback rule: ${fname} → ${fallback_rules_dir}/${fname}"
+                fi
+            done
+
+            if ! ${FLAG_DRY_RUN}; then
+                log_success "Global fallback rules installed: ${#rule_files[@]} file(s)."
+            fi
+        fi
+    fi
 }
 
 # ---------------------------------------------------------------------------
@@ -841,6 +872,15 @@ run_uninstall() {
         ((UNINSTALL_REMOVED_RULES++)) || true
     else
         log_info "  No managed rule file found (${rules_file})."
+    fi
+
+    if [ -n "${WORKSPACE_ROOT}" ] && [ -z "${_ENV_RULES_DIR}" ]; then
+        local fallback_rules_dir="${HOME}/.bob/rules-sdd-assistant"
+        local fallback_rules_file="${fallback_rules_dir}/sdd-rules.md"
+        if [ "${RULES_DIR%/}" != "${fallback_rules_dir%/}" ] && { [ -f "${fallback_rules_file}" ] || [ -L "${fallback_rules_file}" ]; }; then
+            log_info "  Preserved global fallback rule file: ${fallback_rules_file}"
+            log_info "  To remove the global fallback copy, run 'bash install.sh --uninstall' (without --workspace)."
+        fi
     fi
 
     # 4. Remove ONLY slug == 'sdd-assistant' from custom_modes.yaml
@@ -1380,6 +1420,9 @@ print_summary() {
     echo "  Skills dir: ${SKILLS_DIR}"
     echo "  Agents dir: ${AGENTS_DIR}"
     echo "  Rules dir:  ${RULES_DIR}"
+    if [ -n "${WORKSPACE_ROOT}" ] && [ -z "${_ENV_RULES_DIR}" ] && [ "${RULES_DIR%/}" != "${HOME%/}/.bob/rules-sdd-assistant" ]; then
+        echo "  Rules fallback: ${HOME}/.bob/rules-sdd-assistant"
+    fi
     echo "  Modes dir:  ${MODES_DIR}"
     echo ""
     if [ -n "${WORKSPACE_ROOT}" ]; then
