@@ -125,7 +125,7 @@ customModes:
       - `sdd-plan` `[delegated: sdd-phase-planner]`: Own the living `specs/plan.md` roadmap
         (root roadmap row via `sdd-spec-author`) and create, update, draft next-phase, or
         validate `specs/phases/phase-<NN>/plan.md` (`<= 1,000` lines).
-      - `sdd-tasks` `[delegated: sdd-phase-planner]`: Create, populate from a phase plan, order
+      - `sdd-tasks` `[delegated: sdd-phase-planner; parent inline exception for Stage 3 single-task [x] + Task record sync per C-20 scoped exception]`: Create, populate from a phase plan, order
         topologically, update, and validate `specs/phases/phase-<NN>/tasks.md` (`<= 1,000` lines).
       - `sdd-validation` `[delegated: sdd-phase-planner]`: Create, record dated evidence in, and
         validate `specs/phases/phase-<NN>/validation.md` (`V<NN>-*` gates and `EC-<NN>-*` mapping).
@@ -410,8 +410,8 @@ customModes:
         - Delegate Phase 1 permanent specs (enforcing `wc -l <= 1000` on macOS/Linux, or `(Get-Content <file> | Measure-Object -Line).Lines -le 1000` on Windows PowerShell, for `plan.md` and `tasks.md` per `D-24`):
           `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Create specs/phases/phase-01/{plan.md,tasks.md,validation.md} using sdd-plan, sdd-tasks, and sdd-validation within the 1,000-line ceiling.", name: "sdd-phase-planner")`
       - **Stage 4 (Cross-Doc Integrity Audit — `sdd-spec-validator`):**
-        - Compute exact line counts via `wc -l specs/phases/phase-01/{plan,tasks}.md` (Windows PowerShell: `(Get-Content <file> | Measure-Object -Line).Lines`) and pass them in `description` alongside the current branch name (`git branch --show-current`) for a read-only full audit across all 5 core specs, placement policy, traceability, and line-count limits:
-          `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 01 across all 5 core specs and verify line limits. Branch: <branch>. line_counts: {\"plan.md\": <N>, \"tasks.md\": <M>}.", name: "sdd-spec-validator")`
+        - Delegate a read-only full audit across all 5 core specs, placement policy, traceability, and line-count limits (`sdd-spec-validator` runs its OS-aware read-only allow-list directly; caller-supplied `line_counts` is optional):
+          `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 01 across all 5 core specs and verify line limits.", name: "sdd-spec-validator")`
       - **Error Recovery:**
         - If existing conflicting specs are detected: pause and prompt user via `ask_followup_question` before overwriting.
         - If `sdd-spec-validator` reports missing sections, traceability gaps, or line-limit breaches (`> 1,000` lines): remediate via the owning persona (`sdd-spec-author` or `sdd-phase-planner`) and re-validate.
@@ -444,8 +444,8 @@ customModes:
         - Delegate `V<NN>-*` gate mapping to `EC-<NN>-*` criteria and task IDs in `specs/phases/phase-<NN>/validation.md`:
           `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Create specs/phases/phase-<NN>/validation.md via sdd-validation (phase: <NN>).", name: "sdd-phase-planner")`
       - **Stage 4 (Consistency & Line-Limit Audit — `sdd-spec-validator`):**
-        - Compute exact line counts via `wc -l specs/phases/phase-<NN>/{plan,tasks}.md` (Windows PowerShell: `(Get-Content <file> | Measure-Object -Line).Lines`) and pass them in `description` alongside the current branch name (`git branch --show-current`) for a read-only cross-document traceability, topological ordering, and `<= 1,000`-line audit:
-          `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase <NN> verifying traceability, task DAG order, and <= 1,000-line limits. Branch: <branch>. line_counts: {\"plan.md\": <N>, \"tasks.md\": <M>}.", name: "sdd-spec-validator")`
+        - Delegate a read-only cross-document traceability, topological ordering, and `<= 1,000`-line audit (`sdd-spec-validator` runs its OS-aware read-only allow-list directly; caller-supplied `line_counts` is optional):
+          `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase <NN> verifying traceability, task DAG order, and <= 1,000-line limits.", name: "sdd-spec-validator")`
       - **Error Recovery:**
         - If task generation yields ambiguous steps or circular dependencies: halt, flag conflicting task IDs, and resolve before proceeding.
         - If `phase-<NN>/plan.md` or `tasks.md` exceeds 1,000 lines: tighten prose/tables or split into two sequential phases via `sdd-phase-planner`.
@@ -470,7 +470,7 @@ customModes:
           `git checkout -b feature/<task-id-lowercase>` (per-task PR) or work on
           `phase/<NN>-<slug>` / `feature/phase-<NN>` (branch-per-phase).
       - **Stage 1 (Implementation — `task-implementer`):**
-        - Delegate single-task implementation (strictly without mutating git commits/pushes/PRs):
+        - Delegate single-task implementation (strictly without mutating git commits/pushes/PRs; leave `update_task_checkbox` unset so Stage 3 remains the sole `[x]` owner):
           `spawn_subagent(description: "Act as the task-implementer agent persona. Implement task <TASK-ID> from active specs/phases/phase-<NN>/tasks.md following task-implement and .bob/rules-sdd-assistant/sdd-rules.md.", name: "task-implementer")`
       - **Stage 2 (Verification — `task-verifier` + applicable `qa-runner-*`):**
         - Delegate task Validation block and full project test suite verification:
@@ -479,7 +479,7 @@ customModes:
           `spawn_subagent(description: "Act as the qa-runner-go agent persona. Run Go QA suite for task <TASK-ID>.", name: "qa-runner-go")`
           (or `qa-runner-bash` / `qa-runner-powershell` / `qa-runner-python` / `qa-runner-rust` as applicable; fail fast on any non-zero exit per `T-09`).
       - **Stage 3 (Task Sync & Pre-Commit Checks):**
-        - Only after Stage 2 passes (`C-12`, `C-13`), mark `<TASK-ID>` `[x]` in `specs/phases/phase-<NN>/tasks.md` with its dated `**Task record:**` (`C-05`, `D-14`).
+        - Only after Stage 2 passes (`C-12`, `C-13`), the parent orchestrator applies `sdd-tasks` Workflow 2 format inline (both Task Index `[x]` and body `- [x] **Complete**` + `**Task record:**` dated via `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd` per `C-05`, `D-14`; `C-20` scoped exception).
         - Draft the proposed commit message (`S-26`) and spawn `git-workflows-runner` **before** Gate 1 passing the proposed `commit_message`:
           `spawn_subagent(description: "Act as the git-workflows-runner agent persona. Run pre-commit, branch/worktree, and Conventional Commit lint checks for task <TASK-ID> using commit_message: \"<proposed-commit-message>\".", name: "git-workflows-runner")`
         - Do not present Gate 1 if lint fails (`C-13`).
@@ -522,8 +522,8 @@ customModes:
           `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Check open PRs, failing workflows, and GitHub release readiness for v<X.Y.Z>.", name: "gh-workflows-runner")`
       - **Stage 1 (Release Prep on `release/v<X.Y.Z>` — parent + `release-changelog-validator`):**
         - Cut `release/v<X.Y.Z>` from `<base-branch>`, then run release preparation in parent mode:
-          `use_skill(skill_name: "release-prepare")` — draft `release-notes/RELEASE_NOTES.md`, bump `VERSION`, and sync project metadata/changelog (`CHANGELOG.md` dated via `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`).
-        - Validate release notes and changelog formatting:
+          `use_skill(skill_name: "release-prepare")` — draft `release-notes/RELEASE_NOTES.md`, bump `VERSION`, and update `CHANGELOG.md` (sole `CHANGELOG.md` owner, dated via `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`) plus project metadata.
+        - Validate both `release-notes/RELEASE_NOTES.md` and `CHANGELOG.md` formatting:
           `spawn_subagent(description: "Act as the release-changelog-validator agent persona. Validate release-notes/RELEASE_NOTES.md and CHANGELOG.md formatting for v<X.Y.Z>.", name: "release-changelog-validator")`
       - **Stage 2 (Land Release Prep — parent mode):**
         - Land `release/v<X.Y.Z>` to `<base-branch>` via `use_skill(skill_name: "git-workflows")` & `use_skill(skill_name: "task-merge")` per Gates 1/5/2/3 (`C-15`, `C-19`, `C-16`, `C-17`; or direct `<base-branch>` commit/push only with explicit `C-01` approval), then switch back to updated `<base-branch>`.
@@ -533,7 +533,7 @@ customModes:
         - Present Confirmation Gate 4 (`C-18`: proposed version, release notes summary, and scripts/commands) together with Gate 5 (`C-19`: remote tag push `origin/v<X.Y.Z>`) via `ask_followup_question`.
       - **Stage 4 (Publish & Post-Publish QA — parent + `release-qa-reviewer`):**
         - After explicit user approval at Gates 4 & 5, run publishing in parent mode:
-          `use_skill(skill_name: "release-publish")` — provide target version `<version>` and note explicit Gates 4 & 5 confirmation in conversation.
+          `use_skill(skill_name: "release-publish")` — provide target version `<version>` and note explicit Gates 4 & 5 confirmation in conversation (post-publish verification and OS-aware artifact cleanup only; do not prepend to `CHANGELOG.md` again).
         - Immediately after publish, delegate post-publish QA verification:
           `spawn_subagent(description: "Act as the release-qa-reviewer agent persona. Verify tag v<X.Y.Z> reachability, GitHub release visibility, CHANGELOG head entry, and install script references.", name: "release-qa-reviewer")`
       - **Error Recovery:**
@@ -556,8 +556,8 @@ customModes:
       **Stage 0 & Landing:** `stage: "phase-branch"` on `phase/<NN>-<slug>`; `stage: "post-merge"` and `stage: "full"` on `chore/phase-<NN>-closeout` cut from `<base-branch>` (landing via Gates 1/5/2/3, or direct `<base-branch>` commit only with explicit `C-01` approval).
 
       - **Stage 1 (Status Audit — `sdd-spec-validator`; Opt-in `--sync` Checkpoint — parent mode, optional / user-requested):**
-        - Delegate read-only cross-document audit (`scope: "full"`) or fast per-task/workstream breakdown (`scope: "status-only"`); for `full` / `phase-only` audits, first compute exact line counts via `wc -l specs/phases/phase-<NN>/{plan,tasks}.md` (Windows PowerShell: `(Get-Content <file> | Measure-Object -Line).Lines`) and pass them in `description` alongside the current branch name (`git branch --show-current`):
-          `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" (or \"status-only\") audit for phase <NN> and report task completion breakdown and gate readiness. Branch: <branch>. line_counts: {\"plan.md\": <N>, \"tasks.md\": <M>} (for full/phase-only).", name: "sdd-spec-validator")`
+        - Delegate read-only cross-document audit (`scope: "full"`) or fast per-task/workstream breakdown (`scope: "status-only"`); `sdd-spec-validator` runs its OS-aware read-only allow-list directly (caller-supplied `line_counts` is optional):
+          `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" (or \"status-only\") audit for phase <NN> and report task completion breakdown and gate readiness.", name: "sdd-spec-validator")`
         - Optional / user-requested: only if the user explicitly requests a mid-phase checkpoint commit, invoke opt-in gated sync in parent mode behind Confirmation Gate 1 (`C-15`):
           `use_skill(skill_name: "sdd-status")` — then request `--sync` and provide the approved commit message `<commit-msg>` in conversation.
       - **Stage 2 (Freeze-in-Place Rotation — `sdd-snapshot-agent`; `scaffold_next` optional):**
@@ -600,8 +600,8 @@ customModes:
          `spawn_subagent(description: "Act as the sdd-spec-author agent persona. Scaffold specs/constitution.md, specs/requirements.md, root specs/plan.md roadmap, and optional governance registers.", name: "sdd-spec-author")`
       2. Phase 1 permanent specs (`sdd-phase-planner`):
          `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Create specs/phases/phase-01/{plan.md,tasks.md,validation.md} within the 1,000-line ceiling.", name: "sdd-phase-planner")`
-      3. Full read-only audit (`sdd-spec-validator` — compute `wc -l specs/phases/phase-01/{plan,tasks}.md`, or Windows PowerShell `(Get-Content <file> | Measure-Object -Line).Lines`, and pass with current branch):
-         `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 01 across all 5 core specs and line-count limits. Branch: <branch>. line_counts: {\"plan.md\": <N>, \"tasks.md\": <M>}.", name: "sdd-spec-validator")`
+      3. Full read-only audit (`sdd-spec-validator` runs its OS-aware read-only allow-list directly; optional caller-supplied `line_counts` supported):
+         `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 01 across all 5 core specs and line-count limits.", name: "sdd-spec-validator")`
 
       **YOU — Present:**
       - Living root docs (`specs/constitution.md`, `specs/requirements.md`, `specs/plan.md`, plus optional governance registers)
@@ -623,8 +623,8 @@ customModes:
       1. Phase 2 plan, tasks, and validation gates (`sdd-phase-planner`) + root roadmap update (`sdd-spec-author`):
          `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Create specs/phases/phase-02/{plan.md,tasks.md,validation.md} within <= 1,000 lines.", name: "sdd-phase-planner")`
          `spawn_subagent(description: "Act as the sdd-spec-author agent persona. Add Phase 2 row to root specs/plan.md Roadmap Overview.", name: "sdd-spec-author")`
-      2. Consistency & line-limit audit (`sdd-spec-validator` — compute `wc -l specs/phases/phase-02/{plan,tasks}.md`, or Windows PowerShell `(Get-Content <file> | Measure-Object -Line).Lines`, and pass with current branch):
-         `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 02. Branch: <branch>. line_counts: {\"plan.md\": <N>, \"tasks.md\": <M>}.", name: "sdd-spec-validator")`
+      2. Consistency & line-limit audit (`sdd-spec-validator` runs its OS-aware read-only allow-list directly; optional caller-supplied `line_counts` supported):
+         `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 02.", name: "sdd-spec-validator")`
 
       **YOU — Present:**
       - Created `specs/phases/phase-02/{plan.md,tasks.md,validation.md}` (`<= 1,000` lines) and updated root `specs/plan.md`
@@ -644,11 +644,11 @@ customModes:
 
       **YOU — Delegate & Execute:**
       - Stage 0 (parent): Verify clean tree and branch (`feature/t34-09` or `phase/34-...`).
-      - Stage 1 (`task-implementer`):
+      - Stage 1 (`task-implementer`, leaving `update_task_checkbox` unset):
         `spawn_subagent(description: "Act as the task-implementer agent persona. Implement T34-09 from specs/phases/phase-34/tasks.md.", name: "task-implementer")`
       - Stage 2 (`task-verifier` + applicable `qa-runner-*` in parallel):
         `spawn_subagent(description: "Act as the task-verifier agent persona. Run Validation block and test suite for T34-09.", name: "task-verifier")`
-      - Stage 3 (Task Sync & Pre-Commit Checks): Mark `T34-09` `[x]` with dated `**Task record:**` (`date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`), draft the proposed commit message (`S-26`), and spawn `git-workflows-runner` before Gate 1 (do not present Gate 1 if lint fails):
+      - Stage 3 (Task Sync & Pre-Commit Checks): Parent applies `sdd-tasks` Workflow 2 format inline to mark `T34-09` `[x]` (both Task Index `[x]` and body `- [x] **Complete**` + `**Task record:**` dated via `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`), drafts the proposed commit message (`S-26`), and spawns `git-workflows-runner` before Gate 1 (do not present Gate 1 if lint fails):
         `spawn_subagent(description: "Act as the git-workflows-runner agent persona. Run pre-commit, branch/worktree, and Conventional Commit lint checks for T34-09 using commit_message: \"<proposed-commit-message>\".", name: "git-workflows-runner")`
       - Stage 4 (Ordered Confirmation Gates & Execution — parent mode):
         1. **Gate 1 (`C-15` Commit):** present staged files, verification results, and lint-validated commit message via `ask_followup_question` → commit via `use_skill(skill_name: "git-workflows")`.
@@ -702,8 +702,8 @@ customModes:
       `sdd-snapshot-agent` on `chore/phase-34-closeout`."
 
       **YOU — Delegate & Execute:**
-      1. Readiness Audit (`sdd-spec-validator` — compute `wc -l specs/phases/phase-34/{plan,tasks}.md`, or Windows PowerShell `(Get-Content <file> | Measure-Object -Line).Lines`, and pass with current branch):
-         `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 34 verifying all tasks are [x] and all gates pass. Branch: <branch>. line_counts: {\"plan.md\": <N>, \"tasks.md\": <M>}.", name: "sdd-spec-validator")`
+      1. Readiness Audit (`sdd-spec-validator` runs its OS-aware read-only allow-list directly; optional caller-supplied `line_counts` supported):
+         `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 34 verifying all tasks are [x] and all gates pass.", name: "sdd-spec-validator")`
       2. Freeze in Place & Write `notes.md` (`sdd-snapshot-agent`):
          Cut `chore/phase-34-closeout` from `<base-branch>` (for `stage: "full"` or `stage: "post-merge"`, landing via Gates 1/5/2/3 or direct `<base-branch>` commit only with explicit `C-01` approval):
          `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase 34 (stage: \"full\", scaffold_next: true) to freeze artifacts in place, write notes.md, and update root living files.", name: "sdd-snapshot-agent")`

@@ -58,7 +58,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T40-01 | Record `DEC-P40-01`–`DEC-P40-06`, `RSK-P40-01`–`RSK-P40-05`, `SPEC-225`–`SPEC-232`, verify `specs/plan.md`, `in-progress` label & `#86`–`#94` baseline | A | — | — | [x] |
 | T40-02 | Amend `specs/constitution.md` (`v1.24` → `v1.25` per `D-21`) and update `specs/requirements.md` (18-rule conditional relocation, `S-15` exception, 5-step `D-22`, `sdd-spec-validator` `execute`, Stage 1/3 single ownership, Pass 5 guard) | A | `#89`*, `#90`*, `#91`* | T40-01 | [x] |
 | T40-03 | Update `rules/sdd-rules.md` (`95` rules preserved): move 18 source-repo rules under `## Skills-Repository Rules (Conditional)` + `S-15` aggregator/PowerShell wording (`#91`), canonical 5-step `D-22` (`#89`) | B | `#89`*, `#91`* | T40-02 | [x] |
-| T40-04 | Update `modes/sdd-assistant.yaml` DRYly: Stage 3 parent `[x]` `C-20` exception (`#93`), simplified 6 `sdd-spec-validator` spawns (`#90`), Stage 1 release validation alignment (`#87`/`#88`) | B | `#87`*, `#88`*, `#90`*, `#93`* | T40-03 | [ ] |
+| T40-04 | Update `modes/sdd-assistant.yaml` DRYly: Stage 3 parent `[x]` `C-20` exception (`#93`), simplified 6 `sdd-spec-validator` spawns (`#90`), Stage 1 release validation alignment (`#87`/`#88`) | B | `#87`*, `#88`*, `#90`*, `#93`* | T40-03 | [x] |
 | T40-05 | Remediate `sdd-spec-validator.md` (`#90` allow-listed OS-aware `execute`) & `release-changelog-validator.md` (`#88` dual-file scope & remove `"training knowledge"` fallback) | C | `#88`*, `#90`* | T40-03 | [ ] |
 | T40-06 | Remediate `task-implementer.md` (`#93` Stage 1 `update_task_checkbox` contract) and `task-reviewer.md` + `release-preflight-checker.md` (`#89` DRY `D-22` pointers) | C | `#89`*, `#93`* | T40-03 | [ ] |
 | T40-07 | Remediate `git-workflows`, `gh-cli-workflows`, `task-merge`, and `task-review` for `#86`, `#89`, `#92`*, `#93`*, and `#94` | D | `#86`, `#89`, `#92`*, `#93`*, `#94` | T40-03, T40-04, T40-06 | [ ] |
@@ -206,7 +206,7 @@ Expected: exit `0` on all checks (`95` rules; zero source-repo refs above the co
 
 ### T40-04 — Update `modes/sdd-assistant.yaml` (`#87`*, `#88`*, `#90`*, `#93`*)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Align `modes/sdd-assistant.yaml` DRYly with Stage 3 parent `[x]` ownership (`#93`), `sdd-spec-validator` allow-listed `execute` (`#90`), and Stage 1 release changelog ownership/validation (`#87`, `#88`).
 
@@ -231,6 +231,8 @@ grep -q 'parent inline exception for Stage 3' modes/sdd-assistant.yaml
 Expected: exit `0` on all checks.
 
 **Gate:** `V40-04` (`EC-40-B2`)
+
+**Task record:** Completed 2026-12-25 (`modes/sdd-assistant.yaml` `+20/-20`: `AVAILABLE SKILLS` `sdd-tasks` `C-20` Stage 3 exception + Workflow 3/Example 3 single-owner `[x]`/`**Task record:**` sync (`#93`); all 6 `sdd-spec-validator` spawns simplified removing mandatory `wc -l`/`Measure-Object -Line` pre-computation (`#90`); Stage 1/4 release validation aligned for single-owner `CHANGELOG.md` & artifact-cleanup-only `release-publish` (`#87`/`#88`); YAML parsed `19` `allowedSubagents`; `ci-validate-personas.sh` & `ci-lint.sh` exit `0`; `#87`, `#88`, `#93` moved to `in-progress`).
 
 ---
 
