@@ -1,11 +1,10 @@
 # sdd-assistant — Consolidated Rules
 
 This is the single canonical rules file loaded by the Bob `sdd-assistant` mode into its system
-context. It organizes all rules into five ordered sections (four general SDD sections plus one
-conditional **Skills-Repository Rules** section that applies only when dynamic discovery per
-`D-22` detects `SKILL.md` files in the target repository) totalling **95 rules**
-(`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`). Every rule bullet uses the
-canonical leading prefix format `- (<PREFIX>-<NN>) <Rule-definition>`.
+context. It organizes all rules into five ordered sections (four general SDD sections plus
+conditional **Skills-Repository Rules** (when applicable per the section trigger below))
+totalling **95 rules** (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`). Every rule
+bullet uses the canonical leading prefix format `- (<PREFIX>-<NN>) <Rule-definition>`.
 
 **Section Precedence:** On any conflict, rules in **Critical Rules (Highest Precedence)** override
 rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rules**, and
@@ -15,12 +14,12 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 
 ## Critical Rules (Highest Precedence)
 
-- (C-00) Intra-file section precedence: rules in this **Critical Rules** section override all rules in the **Code Style Rules**, **Testing Rules**, **Documentation & Process Rules**, and conditional **Skills-Repository Rules** (applicable only when dynamic discovery per `D-22` detects `SKILL.md` files in the target repository) sections on conflict.
+- (C-00) Intra-file section precedence: rules in this **Critical Rules** section override all rules in the **Code Style Rules**, **Testing Rules**, **Documentation & Process Rules**, and conditional **Skills-Repository Rules** (when applicable per the section trigger below) sections on conflict.
 - (C-01) Never commit directly to `main` (or the configured `<base-branch>`) without a PR unless the user explicitly approves a direct push.
-- (C-02) Never force-push. If `git push` fails due to non-fast-forward, stop and report to the user.
+- (C-02) Never force-push (`--force`, `-f`). `--force-with-lease` on a personal task or phase branch is allowed only after explicit Gate 5 (`C-19`) approval naming the branch; never on `<base-branch>`. If `git push` fails due to non-fast-forward without approved rebase, stop and report to the user.
 - (C-03) Gate every irreversible or destructive action behind explicit user confirmation (`ask_followup_question`) before proceeding.
 - (C-04) Never invent task IDs, file paths, test results, or commit SHAs.
-- (C-05) Never hard-code or guess a date; always run `date +%Y-%m-%d` first and use its output.
+- (C-05) Never hard-code or guess a date; always run `date +%Y-%m-%d` (macOS/Linux) or `Get-Date -Format yyyy-MM-dd` (Windows PowerShell) first and use its output.
 - (C-06) Never rewrite a SKILL.md body in full without explicit user instruction.
 - (C-07) Never rename skill directories.
 - (C-08) Never change the `name` field in a SKILL.md without changing the directory name to match, or vice versa.
@@ -43,7 +42,7 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 
 - (S-14) Shell scripts in `scripts/` must use `#!/usr/bin/env bash` shebang.
 - (S-15) Shell scripts must include `set -euo pipefail` at the top.
-- (S-16) Shell scripts must be executable (`chmod +x`).
+- (S-16) Shell scripts must be executable (`chmod +x` on macOS/Linux; not required on Windows PowerShell).
 - (S-17) Shell scripts must support `--dry-run` flag for all write operations.
 - (S-18) Scripts print errors to stderr (`>&2`) and progress to stdout.
 - (S-19) Scripts exit with documented codes: 0 = success, 1 = config error, 2 = validation error.
@@ -53,9 +52,9 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 - (S-23) SKILL.md files must not exceed 500 lines total; move excess prose to `references/` and link from the body.
 - (S-24) No skill body may reference absolute file paths; use relative paths and `~` conventions only.
 - (S-25) Branch naming: `feature/<task-id-lowercase>` for per-task PRs (e.g. T01-01 → `feature/t01-01`), `phase/<NN>-<slug>` / `feature/phase-<NN>` for branch-per-phase PRs (e.g. `phase/33-consolidation`, `feature/phase-33`), and non-task branches: `docs/<slug>` (spec/docs/bootstrap/knowledge capture), `chore/phase-<NN>-closeout` (post-merge closeout), and `release/v<X.Y.Z>` (release preparation).
-- (S-26) Commit messages must follow Conventional Commits (`feat`, `fix`, `chore`, `docs`, `refactor`).
+- (S-26) Commit messages must follow Conventional Commits (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`).
 - (S-27) `VERSION` file: plain semver, no `v` prefix (e.g. `1.1.0`).
-- (S-30) Any agent-run inline `python3 -c` that imports `yaml` must use the venv pattern and clean up afterwards.
+- (S-30) Any agent-run inline `python3 -c` (or `py -3 -c` on Windows) that imports `yaml` must use the venv pattern (`python3 -m venv` / `.venv/bin/python3` on macOS/Linux; `py -3 -m venv` / `.venv\Scripts\python.exe` on Windows PowerShell) and clean up afterwards.
 
 ---
 
@@ -84,7 +83,8 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 - (D-05) PRs must not introduce new missing metadata fields.
 - (D-06) Merge strategy: support approved `--strategy rebase|squash|merge` overrides targeting `<base-branch>` (default: `rebase` with no merge commits for single-task PRs; `merge` or `squash` recommended for divergent multi-commit phase branches). On concurrent phase branches, defer edits to shared root living files (`CHANGELOG.md`, `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`, `VERSION`) until post-merge closeout or integration.
 - (D-07) All validation gates in the active `specs/phases/phase-<NN>/validation.md` for the current phase must be `✅ PASS` before the phase is closed.
-- (D-09) When any custom-agent Markdown (`.md`) file in `.bob/agents/` (or `~/.bob/agents/` global fallback; `agent_personas/` only when working in the `sdd-assistant-agent` source repository) is created or modified, activate the `subagent-creator` skill before applying changes.
+- (D-08) When any file in `.bob/skills/` (or `~/.bob/skills/` / `$HOME\.bob\skills\` global fallback; `skills/` in a skills source repository; except when editing `skill-creator` itself) is created, modified, or enhanced, activate the `skill-creator` skill before applying changes.
+- (D-09) When any custom-agent Markdown (`.md`) file in `.bob/agents/` (or `~/.bob/agents/` / `$HOME\.bob\agents\` global fallback; `agent_personas/` only when working in the `sdd-assistant-agent` source repository) is created or modified, activate the `subagent-creator` skill before applying changes.
 - (D-10) Keep `specs/` documents (including `specs/plan.md` and the active `specs/phases/phase-<NN>/plan.md`, `specs/phases/phase-<NN>/tasks.md`, and `specs/phases/phase-<NN>/validation.md`) accurate and up to date.
 - (D-11) All project work is governed by the active `specs/phases/phase-<NN>/tasks.md`; never start work outside the task list without explicit user instruction.
 - (D-12) Always read the active `specs/phases/phase-<NN>/tasks.md` before starting any implementation to confirm the task ID is valid, dependencies are complete, and the task is not already marked `[x]`.
@@ -92,24 +92,25 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 - (D-14) After implementation and verification pass, mark the task `[x]` in the active `specs/phases/phase-<NN>/tasks.md` (and add its `**Task record:**` line) before presenting the confirmation gate.
 - (D-15) At the end of every completed pipeline, report each item that exists: task ID and goal; files created/modified with links; verification results; commit SHA; PR URL or `gh` command; next task ID. When no commit SHA or PR URL was produced, write `none (<reason>)` (for example `none (read-only audit)` or `none (stopped at Gate 1)`), never inventing values per C-04.
 - (D-16) Do not answer from generic assumptions when project documentation exists; prefer repository content over external references.
-- (D-17) When a new dependency is required, document it in `specs/decisions.md` with rationale and macOS installation instructions.
+- (D-17) When a new dependency is required, document it in `specs/decisions.md` with rationale and installation instructions (macOS/Linux/Windows as applicable).
 - (D-18) No PII in skill bodies, example prompts, or scripts; example prompts must use fictional names and generic scenarios.
 - (D-19) Scripts print only: file paths, version strings, and exit codes; no full SKILL.md body to stdout.
 - (D-20) Install scripts must print a summary of installed skills and their paths on completion.
 - (D-21) Constitution updates to §7 (Agent Rules) or §8 (Versioning) require explicit maintainer approval via a `docs(specs):` PR.
 - (D-22) Discover target-project context dynamically before every task: read `specs/constitution.md`, `specs/plan.md`, `Makefile`, `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod` in priority order before writing any code or choosing toolchain commands. Resolve `<base-branch>` in 3-step priority order: (1) explicit `--base <branch>` / user instruction → (2) `specs/constitution.md` → (3) repository default branch (`git symbolic-ref refs/remotes/origin/HEAD`, falling back to `main`).
 - (D-23) Create an appropriate non-base branch per `S-25` before touching any file — task/phase branches (`git checkout -b feature/<task-id-lowercase>` for per-task PRs, or `git checkout -b phase/<NN>-<slug>` / `git checkout -b feature/phase-<NN>` for branch-per-phase PRs; use `--no-pr` via `git-workflows` for intermediate commits on a phase branch and open one phase PR into `--base <branch>` when ready) or non-task branches per `S-25` (`docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`).
-- (D-24) Permanent phase layout: phase artifacts live permanently under `specs/phases/phase-<NN>/` with freeze-in-place rotation (`Status: 🔒 Frozen`, never moved or trimmed) and a hard <= 1,000-line ceiling (`wc -l <= 1000`) on all active and new `specs/phases/phase-<NN>/{plan,tasks}.md` files (phases already `Status: 🔒 Frozen` before this rule was adopted are exempt); never modify frozen phase directories.
+- (D-24) Permanent phase layout: phase artifacts live permanently under `specs/phases/phase-<NN>/` with freeze-in-place rotation (`Status: 🔒 Frozen`, never moved or trimmed) and a hard <= 1,000-line ceiling (`wc -l <= 1000` on macOS/Linux; `(Get-Content <path> | Measure-Object -Line).Lines -le 1000` on Windows PowerShell) on all active and new `specs/phases/phase-<NN>/{plan,tasks}.md` files (phases already `Status: 🔒 Frozen` before this rule was adopted are exempt); never modify frozen phase directories.
 - (D-25) Deterministic phase resolution: resolve the target `specs/phases/phase-<NN>/tasks.md` in priority order — Step 1 (`--phase <NN>` or `T<N>-XX` task-ID prefix, zero-padded) → Step 1.5 (`git branch --show-current` matching `^(feature/)?phase[-/]?0*([0-9]+)`) → Step 2 (active status header scan for `Status: 🔵 Active` or `Status: 🔵 In Progress`, halting if multiple match) → Step 3 (legacy root `specs/tasks.md` fallback with migration hint when no active phase directory exists) → Step 4 (missing-`specs/` 4-state precondition: State 1 — Uninitialized [neither `specs/constitution.md` nor phase dir / legacy `specs/tasks.md`]: stop, report missing paths, and offer **SDD Setup & Bootstrap**; State 2 — Constitution-only [`specs/constitution.md` present, no phase dir / legacy `specs/tasks.md`]: allow Planning [`phase-01/`] and root spec editing, halt Task Execution / Phase Rotation, and offer Phase 01 Planning; State 3 — Phase-only [phase dir or legacy `specs/tasks.md` present, no `specs/constitution.md`]: halt spec-compliance/governance audits and offer `sdd-constitution` only [do not offer full Bootstrap over existing phase files]; State 4 — Both present: proceed normally via Steps 1 → 1.5 → 2 → 3; standalone/read-only workflows allowed without `specs/` are Code & Configuration Review without spec audit, Documentation Search against non-spec docs, ad-hoc Git/GitHub/QA, and standalone `release-prepare`).
 - (D-26) Documentation conflict & freeze-distinction rule: distinguish active specs from `Status: 🔒 Frozen` phases; never invent paths, filenames, owners, or procedures; when documentation conflicts, state the conflict and escalate to the authoritative owner for review rather than guessing.
 
 ---
 
-## Skills-Repository Rules (Conditional — applies only when SKILL.md files exist per D-22)
+## Skills-Repository Rules (Conditional)
 
-This conditional section applies only when dynamic discovery per `D-22` detects `SKILL.md` files in
-the target repository. On conflict, **Critical Rules (Highest Precedence)** override rules in this
-section per `C-00`.
+This conditional section applies **only** when the target repository owns `SKILL.md` files
+**outside** installed tool directories (`.bob/`, `~/.bob/`, `$HOME\.bob\`), e.g.
+`skills/*/SKILL.md`, or when `specs/constitution.md` declares a skills repository. On conflict,
+**Critical Rules (Highest Precedence)** override rules in this section per `C-00`.
 
 - (S-01) SKILL.md frontmatter must contain all required fields in order: `name`, `description`, `metadata` (with `author`, `version`, `display_name`, `short_description`, `iconName`, `example_prompts`).
 - (S-02) `name` field: kebab-case; must match the containing directory name exactly.
@@ -131,6 +132,5 @@ section per `C-00`.
 - (S-33) Do not mix unrelated commit concerns (such as skill metadata, version sync, and feature logic) in a single commit.
 - (T-03) Every script must be tested against a SKILL.md with an unquoted `version:` value as an edge case.
 - (T-04) Every `SKILL.md` change must pass `scripts/validate-skill.sh` and YAML validity checks before committing.
-- (T-05) After any skill-metadata or version-sync commit in a skills repository, `find . -name 'SKILL.md' -not -path './.git/*' | xargs grep -L 'iconName'` must produce no output.
-- (T-06) After any skill-metadata or version-sync commit in a skills repository, `find . -name 'SKILL.md' -not -path './.git/*' | xargs grep -L 'example_prompts'` must produce no output.
-- (D-08) When any file in a managed skill directory is created, modified, or enhanced, activate the `skill-creator` skill before applying changes.
+- (T-05) After any skill-metadata or version-sync commit in a skills repository, `find . -name 'SKILL.md' -not -path './.git/*' -not -path './.bob/*' | xargs grep -L 'iconName'` (macOS/Linux) or `Get-ChildItem -Recurse -Filter SKILL.md | Where-Object { $_.FullName -notmatch '(\\|/)(\.git|\.bob)(\\|/)' } | Where-Object { -not (Select-String -Path $_.FullName -Pattern 'iconName' -Quiet) }` (Windows PowerShell) must produce no output.
+- (T-06) After any skill-metadata or version-sync commit in a skills repository, `find . -name 'SKILL.md' -not -path './.git/*' -not -path './.bob/*' | xargs grep -L 'example_prompts'` (macOS/Linux) or `Get-ChildItem -Recurse -Filter SKILL.md | Where-Object { $_.FullName -notmatch '(\\|/)(\.git|\.bob)(\\|/)' } | Where-Object { -not (Select-String -Path $_.FullName -Pattern 'example_prompts' -Quiet) }` (Windows PowerShell) must produce no output.

@@ -55,7 +55,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 |---------|-------|------------|--------|--------------|------|
 | T39-01 | Record `DEC-P39-01`–`DEC-P39-06`, `RSK-P39-01`–`RSK-P39-05`, `SPEC-217`–`SPEC-224`, verify `specs/plan.md`, `in-progress` label & `#74`–`#82` baseline | A | `#74`* | — | [x] |
 | T39-02 | Amend `specs/constitution.md` (v1.23 → v1.24 per `D-21`) and update `specs/requirements.md` (workspace+global fallback, `C-02`/`S-26`/`D-08`, OS-awareness invariant, extended Pass 5) | A | `#77`* | T39-01 | [x] |
-| T39-03 | Update `rules/sdd-rules.md` (`95` rules preserved): `C-02` (`#77`), 11-type `S-26` (`#80`), single-source Skills-Repo trigger + always-on `D-08` + hardened `T-05`/`T-06` (`#81`), Windows/PowerShell equivalents | B | `#77`*, `#80`*, `#81`* | T39-02 | [ ] |
+| T39-03 | Update `rules/sdd-rules.md` (`95` rules preserved): `C-02` (`#77`), 11-type `S-26` (`#80`), single-source Skills-Repo trigger + always-on `D-08` + hardened `T-05`/`T-06` (`#81`), Windows/PowerShell equivalents | B | `#77`*, `#80`*, `#81`* | T39-02 | [x] |
 | T39-04 | Update `install.sh` (`--workspace`), `install.ps1` (`-Workspace`), and `scripts/tests/test_install_uninstall.sh` for global rules fallback & uninstall isolation (`#75`) | B | `#75`* | T39-02 | [ ] |
 | T39-05 | Update `modes/sdd-assistant.yaml` DRYly: portable `#74` `description:`, `#75`/`#77`/`#81` pointers, `#79` parent line-count handoff, and canonical OS-aware equivalents | B | `#74`, `#75`*, `#77`*, `#79`*, `#81` | T39-03, T39-04 | [ ] |
 | T39-06 | Update `agent_personas/` for `#78` (5 `qa-runner-*.md` unified search order + Windows/PS execution), `#77` (`git-workflows-runner.md`), and `#79` (`sdd-spec-validator.md` caller-supplied `line_counts`) | C | `#77`*, `#78`, `#79` | T39-03 | [ ] |
@@ -170,7 +170,7 @@ Expected: exit `0` on all checks.
 
 ### T39-03 — Update `rules/sdd-rules.md` (`#77`, `#80`, `#81` & OS-Aware Equivalents)
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Remediate `C-02`, `S-26`, Skills-Repository trigger, `D-08` placement, and `T-05`/`T-06` in `rules/sdd-rules.md` while adding DRY Windows/PowerShell equivalents and preserving all `95` rule IDs.
 
@@ -211,6 +211,8 @@ grep -q "\-not -path '\./\.bob/\*'" rules/sdd-rules.md
 Expected: exit `0` on all checks.
 
 **Gate:** `V39-03` (`EC-39-B1`)
+
+**Task record:** Completed 2026-12-25 (`rules/sdd-rules.md` updated keeping exact `95` rule IDs and `- (Letter-##)` prefix format: `C-02` `--force-with-lease` behind Gate 5 `C-19`, 11-type `S-26`, single-source Skills-Repo trigger + always-on `D-08` + hardened `T-05`/`T-06` with `-not -path './.bob/*'`, and Windows/PowerShell equivalents on `C-05`/`S-16`/`S-30`/`D-08`/`D-09`/`D-17`/`D-24`/`T-05`/`T-06`; `./scripts/ci-lint.sh` exit `0` — `23/23` skills, `17/17` phase specs, `95` rules, `42/42` portable assets).
 
 ---
 
