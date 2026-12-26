@@ -49,7 +49,8 @@ and remediation, see [`references/troubleshooting.md`](references/troubleshootin
   (`plan.md`, `tasks.md`, `validation.md`). For legacy repositories without active phase
   directories, root `specs/tasks.md` and `specs/validation.md` may exist and should be linked
   accurately with a non-blocking migration note.
-- Shell access is available when checking the current date (`date +%Y-%m-%d`), current branch
+- Shell access is available when checking the current date (`date +%Y-%m-%d`; PowerShell:
+  `Get-Date -Format yyyy-MM-dd`), current branch
   (`git branch --show-current`), or running read-only file inspection checks; this skill
   performs no git mutations.
 - When concurrent phase branches exist, use **phase-scoped IDs** (`DEC-P<NN>-<XX>`,
@@ -67,7 +68,7 @@ and remediation, see [`references/troubleshooting.md`](references/troubleshootin
 | Enforce strict **append-only** history on `specs/decisions.md`: only append new entries and transition existing `Status:` lines (e.g., `Accepted` → `Superseded (by DEC-P<NN>-01)`). | Never delete, renumber, truncate, or rewrite the `Context`, `Decision`, `Alternatives`, or `Consequences` of any prior ADR. |
 | Keep all three governance files directly under `specs/` (`specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`). | Never create governance logs at the repository root, in `docs/`, or inside `specs/phases/phase-*/`. |
 | Never modify frozen phase directories (`specs/phases/phase-<NN>/` with `Status: 🔒 Frozen`) when repairing or updating cross-references. | Never edit historical phase snapshots to fix a link or ID mismatch. |
-| Always run `date +%Y-%m-%d` before writing dates into new ADRs, risk reviews, or `spec-index.md` version history. | Never guess, reuse, or fabricate dates, IDs, task IDs, or gate IDs. |
+| Always run `date +%Y-%m-%d` (PowerShell: `Get-Date -Format yyyy-MM-dd`) before writing dates into new ADRs, risk reviews, or `spec-index.md` version history. | Never guess, reuse, or fabricate dates, IDs, task IDs, or gate IDs. |
 | Never overwrite an existing governance file with a template when updating or validating. | Never replace populated registers during an update or run destructive edits during validation. |
 | Never run git commands (`git add`, `git commit`, `git push`) as part of this skill. | Do not commit governance edits automatically; let the user or commit skill handle git. |
 | Always use **phase-scoped IDs** (`DEC-P<NN>-<XX>`, `RSK-P<NN>-<XX>`) whenever concurrent phase branches exist, and defer shared living-file edits until post-merge integration when parallel branches are active. | Do not allocate sequential `DEC-NNN` / `R-NNN` IDs across concurrent phase branches where they can collide on merge. |
@@ -93,7 +94,7 @@ and remediation, see [`references/troubleshooting.md`](references/troubleshootin
 2. Identify the requested operation (`create`, `update`, or `validate`) and target document(s).
    If either is ambiguous — or if an update targets a file that does not exist yet — use
    `ask_followup_question` to confirm before writing.
-3. For `create` or `update` operations that record dates, run `date +%Y-%m-%d` first.
+3. For `create` or `update` operations that record dates, run `date +%Y-%m-%d` (PowerShell: `Get-Date -Format yyyy-MM-dd`) first.
 4. When validating or linking phase artifacts, inspect `specs/phases/` (zero-padded `phase-<NN>/`)
    to resolve active/referenced paths; fall back to root `specs/tasks.md` / `specs/validation.md`
    only when no active `specs/phases/phase-*/` directory exists, noting the legacy layout.
@@ -105,7 +106,7 @@ before overwriting if a file already exists):
 
 1. **`specs/decisions.md`**:
    - Scaffold from [`templates/decisions.md.template`](templates/decisions.md.template).
-   - Fill project name, repository slug, and baseline date (`date +%Y-%m-%d`).
+   - Fill project name, repository slug, and baseline date (`date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`).
    - Confirm ID style with the user if unspecified: sequential (`DEC-001`) or phase-scoped
      (`DEC-P<NN>-01`). **Whenever concurrent phase branches exist, enforce phase-scoped IDs
      (`DEC-P<NN>-<XX>`)** to prevent collisions. See
@@ -133,7 +134,7 @@ edits. Preserve existing formatting, ID style, and ordering conventions.
    prefer deferring edits to shared `specs/decisions.md` until post-merge integration. Never
    reuse or renumber an ID.
 2. Append the new ADR block to the **end** of `specs/decisions.md` with:
-   - `Date` (from `date +%Y-%m-%d`), `Status` (`Proposed`, `Accepted`, or `Deferred`), `Scope`,
+   - `Date` (from `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`), `Status` (`Proposed`, `Accepted`, or `Deferred`), `Scope`,
      `Related Docs` (relative links inside `specs/` or repo-relative links).
    - `### Context`, `### Decision`, `### Alternatives Considered`, `### Consequences`, and
      `### Verification & Exit Gates` (or `### Follow-up`).

@@ -61,7 +61,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T39-06 | Update `agent_personas/` for `#78` (5 `qa-runner-*.md` unified search order + Windows/PS execution), `#77` (`git-workflows-runner.md`), and `#79` (`sdd-spec-validator.md` caller-supplied `line_counts`) | C | `#77`*, `#78`, `#79` | T39-03 | [x] |
 | T39-07 | Add DRY Windows/PowerShell equivalents & `#75` fallback alignment across remaining 8 OS-affected `agent_personas/*.md` | C | `#75`* | T39-03, T39-04, T39-06 | [x] |
 | T39-08 | Remediate `skills/` for `#75` (`task-review`), `#76` (all 13 `"Phase 32+"` files + `plan-snapshot.md`), `#77` (`task-merge`, `pull-requests.md`), `#80` (`test_validate_commit.sh`), and `#82` (7+ READMEs/refs) | D | `#75`, `#76`*, `#77`, `#80`*, `#82`* | T39-03, T39-04 | [x] |
-| T39-09 | Add DRY Windows/PowerShell command & path equivalents across all 16 Unix-command `skills/*/SKILL.md` files (preserving `<= 500` lines per `S-23`) | D | — | T39-08 | [ ] |
+| T39-09 | Add DRY Windows/PowerShell command & path equivalents across all 16 Unix-command `skills/*/SKILL.md` files (preserving `<= 500` lines per `S-23`) | D | — | T39-08 | [x] |
 | T39-10 | Extend `scripts/ci-lint.sh` Pass 5 to scan installed skill support files + block `"Phase 32+"` & unguarded source-repo leaks; wire `test_validate_commit.sh` into `scripts/ci-test.sh` | D | `#76`, `#80`, `#82` | T39-05, T39-07, T39-09 | [ ] |
 | T39-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-217`–`SPEC-224` → `Implemented`) | E | — | T39-10 | [ ] |
 | T39-12 | Run full CI suite, GitHub issue lifecycle audit (`#74`–`#82` all closed with SHAs), OS-awareness & DRY/portability audit, line-limit & frozen-history audits | E | `#74`–`#82` (audit) | T39-11 | [ ] |
@@ -411,7 +411,7 @@ Expected: exit `0` on all checks (`23/23` skills pass).
 
 ### T39-09 — Add DRY Windows/PowerShell Equivalents Across All 16 Unix-Command `skills/*/SKILL.md`
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Give every skill that invokes Linux/macOS commands or `~/.bob/` paths concise, portable Windows/PowerShell equivalents while keeping every `SKILL.md <= 500` lines (`S-23`).
 
@@ -441,6 +441,8 @@ done
 Expected: exit `0` on all checks; every `SKILL.md <= 500` lines; `23/23` skills pass.
 
 **Gate:** `V39-09` (`EC-39-D2`)
+
+**Task record:** Completed 2026-12-25 (`skill-creator` read per `D-08`; `16` Unix-command `skills/*/SKILL.md` + `task-{implement,merge,verify}/SKILL.md` updated with DRY Windows/PowerShell equivalents, plus `release-publish/references/script-reference.md` and `release-prepare/references/changelog-format.md` labeled as source-repo refs per `#82`; all `23` `SKILL.md <= 500L` [max `subagent-creator` `420L`]; all grep checks & `./scripts/ci-lint.sh` passed).
 
 ---
 

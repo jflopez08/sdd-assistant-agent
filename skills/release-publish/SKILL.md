@@ -40,7 +40,7 @@ If it does not exist, stop and tell the user to run `/release-prepare` first.
 
 ## Operating Assumptions
 
-- Commands run at the repository root with Git remote access (and `gh` for GitHub Releases).
+- Commands run at the repository root with Git remote access (and `gh` for GitHub Releases). On Windows PowerShell (`pwsh`), `.sh` scripts require Git Bash (or use the manual `Get-ChildItem`/`Get-Content`/`Select-String`/`py -3` equivalents noted below).
 - `release-notes/RELEASE_NOTES.md` already exists and passed validation.
 - Manual preflight checks and post-publish QA verification run inline in the active context.
 
@@ -61,6 +61,7 @@ Check which scripts and files are present:
 ```bash
 ls scripts/build.sh scripts/release.sh scripts/build-release.sh scripts/cleanup.sh scripts/ci-test.sh 2>/dev/null
 cat VERSION 2>/dev/null || echo "VERSION file absent"
+# PowerShell: Get-ChildItem scripts/*.sh -ErrorAction SilentlyContinue; if (Test-Path VERSION) { Get-Content VERSION } else { "VERSION file absent" }
 ```
 
 **Decision point — preferred pipeline:**
@@ -145,6 +146,7 @@ After cleanup completes, run all four post-publish verification checks inline:
 3. `CHANGELOG.md` head entry matches `[<VERSION>]`:
    ```bash
    grep -n -m 1 '^## \[' CHANGELOG.md
+   # PowerShell: Select-String -Path CHANGELOG.md -Pattern '^## \[' | Select-Object -First 1
    ```
 4. Present install scripts (`install.sh`, `install.ps1`) reference `<VERSION>` (when applicable; check any hardcoded version constant or confirm dynamic tag resolution).
 
@@ -215,7 +217,7 @@ git push origin <VERSION>
 | Project type | What to do |
 |---|---|
 | **Binary (Go, Rust, C)** | `mkdir -p dist && go build -ldflags "-X main.serverVersion=${VERSION#v}" -o dist/<binary>-<VERSION>-$(go env GOOS)-$(go env GOARCH) ./cmd/<binary>` |
-| **Python** | `pip install build && python -m build` — produces `dist/*.whl` and `dist/*.tar.gz` |
+| **Python** | `pip install build && python -m build` (Windows: `py -3`/`python`) — produces `dist/*.whl` and `dist/*.tar.gz` |
 | **Node.js** | `npm pack` — produces a `.tgz` in the project root; move to `dist/` |
 | **Docs / Skill repo** | No build step — release assets are the repository files themselves; proceed directly to Step B6 |
 
@@ -233,6 +235,7 @@ GH_HOST=<github-host> gh release create <VERSION> \
   --title "Release <VERSION>" \
   --notes-file release-notes/RELEASE_NOTES.md \
   release/*.tar.gz release/*.zip release/SHA256SUMS.txt
+# PowerShell: $env:GH_HOST="<github-host>"; gh release create ...
 ```
 
 If `gh` is not available, print the manual steps and stop.
@@ -292,7 +295,7 @@ Before tagging, ensure `VERSION` is updated to match the release:
 
 ```bash
 echo "<VERSION_WITHOUT_V>" > VERSION
-# e.g. echo "1.9.0" > VERSION
+# PowerShell: Set-Content -Path VERSION -Value "<VERSION_WITHOUT_V>"   # e.g. "1.9.0"
 ```
 
 Then update `README.md`'s `| **Current Version** |` row to `v<VERSION>`.
@@ -330,6 +333,7 @@ Before creating the GitHub release, check whether installer scripts are present 
 
 ```bash
 ls install.sh install.ps1 2>/dev/null
+# PowerShell: Get-ChildItem install.sh, install.ps1 -ErrorAction SilentlyContinue
 ```
 
 ### If install scripts are present

@@ -58,7 +58,7 @@ safe, reversible defaults under `rules/sdd-rules.md`.
 
 ## Operating Assumptions
 
-- The `gh` CLI is installed and authenticated (`gh auth status` succeeds or `scripts/check_gh_auth.sh` passes).
+- The `gh` CLI is installed and authenticated (`gh auth status` succeeds or `scripts/check_gh_auth.sh` passes). On Windows PowerShell, `.sh` helpers run via Git Bash; the direct `gh` commands below work in both Bash and `pwsh`.
 - Target repository is resolved from the current remote or explicit `--repo OWNER/REPO` (and `--hostname HOST` for GitHub Enterprise Server).
 - All `gh` commands and response summaries run inline in the active context.
 - Authentication credentials live in the OS keyring or environment variables (`GH_TOKEN`, `GITHUB_TOKEN`) — never printed, logged, or committed (`C-10`).
@@ -99,7 +99,7 @@ or post review comments. For merging a verified task or phase PR, hand off to `t
 ### Step 1 — Preflight Auth & Repository Context
 
 ```bash
-bash skills/gh-cli-workflows/scripts/check_gh_auth.sh
+bash skills/gh-cli-workflows/scripts/check_gh_auth.sh   # Git Bash on Windows
 # Or directly:
 gh auth status
 gh repo view --json nameWithOwner,defaultBranchRef --jq '.nameWithOwner + " (" + .defaultBranchRef.name + ")"'
@@ -111,7 +111,7 @@ See [`references/troubleshooting.md`](references/troubleshooting.md).
 ### Step 2 — List & Inspect PR Status
 
 ```bash
-# Formatted PR + CI status summary
+# Formatted PR + CI status summary (Git Bash on Windows)
 bash skills/gh-cli-workflows/scripts/pr_status_summary.sh --state open
 
 # Direct queries
@@ -230,7 +230,7 @@ gh run list --branch <branch> --status failure --limit 10
 ```bash
 gh run view <run-id>
 gh run view <run-id> --log-failed
-# Save full logs locally for deeper inspection when needed
+# Save full logs locally for deeper inspection when needed (PowerShell: > "$env:TEMP\run-<run-id>.log")
 gh run view <run-id> --log > /tmp/run-<run-id>.log
 ```
 

@@ -70,7 +70,9 @@ preserved strictly as an **opt-in gated `--sync` mode**.
 - Pre-existing `Status: 🔒 Frozen` phases are immutable and grandfathered from the
   `<= 1,000`-line ceiling (`D-24`).
 - Default execution is **strictly read-only**: it runs only read-only checks (`date +%Y-%m-%d`,
-  `git branch --show-current`, `git status --short`, `wc -l`, `grep`, `find`) and never edits
+  `git branch --show-current`, `git status --short`, `wc -l`, `grep`, `find`; PowerShell:
+  `Get-Date -Format yyyy-MM-dd`, `(Get-Content <file> | Measure-Object -Line).Lines`,
+  `Select-String`, `Get-ChildItem`) and never edits
   files, stages, commits, or pushes.
 - Never guess dates, commit SHAs, line counts, task totals, or gate statuses.
 
@@ -83,8 +85,8 @@ preserved strictly as an **opt-in gated `--sync` mode**.
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
 | Default to **strictly read-only** execution; enter write/commit actions **only** on explicit `--sync` (or explicit user request) after approval via `ask_followup_question`. | Do not edit files, update `CHANGELOG.md`, run `git add`, commit, or push during a default `/sdd-status` run. |
 | Halt immediately with `❌ FATAL` if `specs/constitution.md` is missing or if multiple phases report `Status: 🔵 Active` (ask via `ask_followup_question`). | Do not skip past a missing constitution or guess which active phase to audit. |
-| Enforce `wc -l <= 1000` on non-frozen `specs/phases/phase-<NN>/{plan,tasks}.md` (`D-24`); exempt pre-existing `Status: 🔒 Frozen` phases. | Do not waive, omit, or silently pass a non-frozen plan or tasks file exceeding 1,000 lines. |
-| Always use the bracket form **`"✅ PAS[S]"`** in automated gate-counting greps against `validation.md` so self-quoting gate rows never skew totals. | Do not use plain `"✅ PASS"` in automated gate-counting grep commands. |
+| Enforce `wc -l <= 1000` (PowerShell: `(Get-Content <file> | Measure-Object -Line).Lines <= 1000`) on non-frozen `specs/phases/phase-<NN>/{plan,tasks}.md` (`D-24`); exempt pre-existing `Status: 🔒 Frozen` phases. | Do not waive, omit, or silently pass a non-frozen plan or tasks file exceeding 1,000 lines. |
+| Always use the bracket form **`"✅ PAS[S]"`** in automated gate-counting `grep`/`Select-String` checks against `validation.md` so self-quoting gate rows never skew totals. | Do not use plain `"✅ PASS"` in automated gate-counting grep commands. |
 | Never mark a task `[x]` complete in `--sync` mode without explicit user confirmation and verified evidence, and never modify a `Status: 🔒 Frozen` phase. | Do not infer task completion from git log/prose alone or mutate frozen phase history. |
 | **Parallel phase branches:** Warn before running `--sync` concurrently on parallel phase branches because shared `CHANGELOG.md` edits cause merge conflicts; defer shared-root updates until post-merge integration. | Do not run `--sync` concurrently across parallel phase branches to mutate `CHANGELOG.md` without explicit user acknowledgment. |
 
@@ -200,6 +202,9 @@ not `Status: 🔒 Frozen`), check:
 ```bash
 wc -l specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md
 ```
+```powershell
+'plan.md','tasks.md' | ForEach-Object { (Get-Content "specs/phases/phase-<NN>/$_" | Measure-Object -Line).Lines }
+```
 
 - `<= 1,000` lines → `✅ PASS`.
 - `> 1,000` lines → `❌ FAIL` (remediation: tighten prose or split into two sequential phases
@@ -210,10 +215,14 @@ wc -l specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md
 
 1. **Tasks** (from resolved `tasks.md` Task Index checkboxes only): count `[x]` complete,
    `[-]` in progress, `[ ]` pending, total, and completion percentage; list active/next task ID.
-2. **Gates** (from resolved `validation.md` using bracket-form grep to avoid self-matching):
+2. **Gates** (from resolved `validation.md` using bracket-form `grep`/`Select-String` to avoid self-matching):
    ```bash
    grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -c "✅ PAS[S]"
    grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -vc "✅ PAS[S]"
+   ```
+   ```powershell
+   $r = Select-String -Path specs/phases/phase-<NN>/validation.md -Pattern '^\| V<NN>-'
+   ($r | Where-Object { $_.Line -match '✅ PAS[S]' }).Count; ($r | Where-Object { $_.Line -notmatch '✅ PAS[S]' }).Count
    ```
    Report Pre-tag and Release counts separately when separated in `validation.md`.
 

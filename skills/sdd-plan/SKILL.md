@@ -56,8 +56,9 @@ and absorbs `sdd-plan-next-phase` into four inline workflows: **Create**, **Plan
   1,000 lines** (`wc -l <= 1000`). Pre-existing `Status: 🔒 Frozen` phases are immutable and
   grandfathered.
 - Shell commands used by this skill are read-only checks (`date +%Y-%m-%d`,
-  `git branch --show-current`, `git rev-parse --short HEAD`, `wc -l`, `grep`). Never guess
-  dates or commit SHAs.
+  `git branch --show-current`, `git rev-parse --short HEAD`, `wc -l`, `grep`; PowerShell:
+  `Get-Date -Format yyyy-MM-dd`, `(Get-Content <file> | Measure-Object -Line).Lines`,
+  `Select-String`). Never guess dates or commit SHAs.
 - Legacy root `specs/tasks.md` and `specs/validation.md` are retired; read them only during
   Step 3 legacy fallback when inspecting older repositories.
 
@@ -69,10 +70,10 @@ and absorbs `sdd-plan-next-phase` into four inline workflows: **Create**, **Plan
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
 | Always create phase detail plans directly at `specs/phases/phase-<NN>/plan.md` with `Status: 🔵 Active` and keep root `specs/plan.md` roadmap-only. | Do not put full phase deliverables/tasks inside root `specs/plan.md` or create plan files outside `specs/`. |
-| Always verify `wc -l <= 1000` on non-frozen `specs/phases/phase-<NN>/plan.md` (`D-24`) before writing/finalizing; halt or split the phase if exceeded. | Do not waive, ignore, or silently write a phase plan exceeding 1,000 lines. |
+| Always verify `wc -l <= 1000` (PowerShell: `(Get-Content <file> | Measure-Object -Line).Lines <= 1000`) on non-frozen `specs/phases/phase-<NN>/plan.md` (`D-24`) before writing/finalizing; halt or split the phase if exceeded. | Do not waive, ignore, or silently write a phase plan exceeding 1,000 lines. |
 | Never write to `specs/plan.md` or `specs/phases/phase-<NN>/plan.md` until the user explicitly approves the draft via `ask_followup_question`. | Do not overwrite, append, or scaffold plan files without explicit user approval. |
 | Never edit a phase directory whose `plan.md` is marked `Status: 🔒 Frozen` (pre-existing frozen phases are exempt from edits and line-count caps per `D-24`). | Do not rewrite frozen phase history or remove rows from the root Roadmap Overview table. |
-| Always run `date +%Y-%m-%d` (and `git rev-parse --short HEAD` for baselines) before recording dates or SHAs. | Do not invent dates, commit SHAs, exit criteria, or task IDs. |
+| Always run `date +%Y-%m-%d` (PowerShell: `Get-Date -Format yyyy-MM-dd`) and `git rev-parse --short HEAD` for baselines before recording dates or SHAs. | Do not invent dates, commit SHAs, exit criteria, or task IDs. |
 
 ---
 
@@ -232,7 +233,8 @@ Applies the full rule table in
      `Non-Goals`, `Specs and Phase-Notes Update Tracker`, `Dependencies`, `Exit Criteria`
      (`EC-<NN>-*` checkboxes), `Maintainer Decisions Resolved (Planning)`.
    - `Status` is consistent with root `specs/plan.md` roadmap row.
-   - **Hard line-count check (`D-24`):** `wc -l specs/phases/phase-<NN>/plan.md` must be
+   - **Hard line-count check (`D-24`):** `wc -l specs/phases/phase-<NN>/plan.md` (PowerShell:
+     `(Get-Content specs/phases/phase-<NN>/plan.md | Measure-Object -Line).Lines`) must be
      `<= 1000` for non-frozen phases (pre-existing `Status: 🔒 Frozen` phases exempt).
 4. **Report results:** Emit a compact table (`Rule ID | Check | Status | Notes`) with `✅ PASS`,
    `⚠️ WARN`, or `❌ FAIL` and concrete remediation steps (including split-phase guidance on

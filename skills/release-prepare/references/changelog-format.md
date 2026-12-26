@@ -1,6 +1,6 @@
 # Changelog Format Reference
 
-This document defines the canonical format for `CHANGELOG.md` in this repository.
+This document defines the canonical format for `CHANGELOG.md` in the `sdd-assistant-agent` source repository.
 All automated scripts (`validate-changelog.sh`, `cleanup.sh`) and the `release-prepare`
 skill enforce these rules.
 

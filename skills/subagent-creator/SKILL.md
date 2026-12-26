@@ -17,7 +17,7 @@ metadata:
 
 # Subagent Creator
 
-A guided workflow for designing and deploying specialist subagents and custom agents as `.md` files in `~/.bob/agents/`.
+A guided workflow for designing and deploying specialist subagents and custom agents as `.md` files in `~/.bob/agents/` (Windows: `$HOME\.bob\agents\`).
 
 For common failure modes and remediation, see [`references/troubleshooting.md`](references/troubleshooting.md).
 
@@ -27,7 +27,7 @@ Bob agents are standalone `.md` files (with YAML frontmatter) defining a special
 
 ## Operating Assumptions
 
-- Target agent files are standalone Markdown documents in `~/.bob/agents/` (global) or `.bob/agents/` (workspace-local).
+- Target agent files are standalone Markdown documents in `~/.bob/agents/` (Windows: `$HOME\.bob\agents\`) (global) or `.bob/agents/` (workspace-local).
 - All 7 frontmatter fields are optional (`name`, `description`, `groups`, `modelTier`, `maxTurns`, `allowTools`, `denyTools`); list fields (`groups`, `allowTools`, `denyTools`) must use multi-line YAML block lists (inline arrays are ignored by Bob).
 - Only valid `groups` values (`read`, `edit`, `execute`, `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`) are used.
 - Check for existing agent files and obtain confirmation before overwriting.
@@ -167,7 +167,7 @@ Enumerate these as a checklist the agent will verify before acting. Good example
 - "Synthesised findings, at least one knowledge URL, and QRadar version" (SF response drafter)
 
 ### 1.6 File Location, Precedence, and Runtime Availability
-Agent files live in `~/.bob/agents/<name>.md` (global) or `.bob/agents/<name>.md` (workspace-local).
+Agent files live in `~/.bob/agents/<name>.md` (Windows: `$HOME\.bob\agents\<name>.md`) (global) or `.bob/agents/<name>.md` (workspace-local).
 Workspace-local definitions override global agents of the same name and require **workspace trust**.
 Do not use reserved built-in names `explore` or `general`.
 
@@ -313,7 +313,7 @@ Pattern: `[Role] for [domain]. [What it does]. [Key constraint].`
 
 ## STEP 4 - Write the File
 
-1. Check whether `~/.bob/agents/` (or `.bob/agents/`) exists; create it if not
+1. Check whether `~/.bob/agents/` (Windows: `$HOME\.bob\agents\`) or `.bob/agents/` exists; create it if not
 2. Check whether a file with the same `name` already exists — confirm before overwriting
 3. Write the file with `write_file` to `~/.bob/agents/<name>.md`
 
@@ -378,7 +378,7 @@ read `references/persona-design-patterns.md`.
 
 ## Quick Reference
 
-Valid `groups` (10, multi-line block list): `read`, `edit`, `execute`, `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`. Optional frontmatter (all 7): `name`, `description`, `groups`, `modelTier` (`fast`/`premium`/`ultra`, never `model`), `maxTurns`, `allowTools`, `denyTools`. Final section: `## Output Constraints`. Locations: `~/.bob/agents/<name>.md` (global) or `.bob/agents/<name>.md` (workspace, takes precedence).
+Valid `groups` (10, multi-line block list): `read`, `edit`, `execute`, `mcp`, `skill`, `workflow`, `todo`, `subtask`, `subagent`, `mode`. Optional frontmatter (all 7): `name`, `description`, `groups`, `modelTier` (`fast`/`premium`/`ultra`, never `model`), `maxTurns`, `allowTools`, `denyTools`. Final section: `## Output Constraints`. Locations: `~/.bob/agents/<name>.md` (Windows: `$HOME\.bob\agents\<name>.md`) or `.bob/agents/<name>.md` (workspace, takes precedence).
 
 See [`references/tooling-and-evals.md`](references/tooling-and-evals.md#quick-reference) for the full `groups` table, individual Bob tools catalogue, section order, and common mistakes.
 

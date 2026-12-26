@@ -68,7 +68,7 @@ Resolve the target `tasks.md` path using **deterministic phase resolution (`D-25
 
 Once `<TASKS_FILE>` is resolved:
 
-1. Use `grep` to locate the task ID in `<TASKS_FILE>`.
+1. Use `grep` (PowerShell: `Select-String`) to locate the task ID in `<TASKS_FILE>`.
 2. Read the full task block with `read_file` — extract the **Validation** / **Verification** commands verbatim.
 3. Also note any **Expected changes** listed — use these to confirm the right files were touched.
 

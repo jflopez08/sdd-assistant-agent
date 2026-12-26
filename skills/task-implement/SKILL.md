@@ -63,7 +63,7 @@ Resolve the target `tasks.md` path using **deterministic phase resolution (`D-25
 
 Once `<TASKS_FILE>` is resolved:
 
-1. Use `grep` to locate the task ID in `<TASKS_FILE>`.
+1. Use `grep` (PowerShell: `Select-String`) to locate the task ID in `<TASKS_FILE>`.
 2. Read the full task block using `read_file` — capture: **Objective** / **Goal**, **Implementation Steps** / **Steps**, **Validation** / **Verification**, **Dependencies**, and any linked docs or specs.
 3. If the task references sibling spec files (e.g. `specs/phases/phase-<NN>/plan.md` or `validation.md`), read the relevant sections before proceeding.
 

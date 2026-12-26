@@ -34,7 +34,7 @@ branching, syncing, worktrees, and conflict recovery with safe, reversible defau
 
 ## Operating Assumptions
 
-- Commands run inside an initialized Git repository with `git` installed and remote auth configured when pushing or fetching.
+- Commands run inside an initialized Git repository with `git` installed and remote auth configured when pushing or fetching. On Windows PowerShell, run `.sh` scripts via Git Bash (or use the `python3` → `py -3`/`python`, `grep` → `Select-String`, and direct `git` equivalents below).
 - All Git operations, commit validation, and PR creation run inline in the active context.
 - For Workflow 1, `task-verify` (or all phase validation gates for a phase PR) has already passed, and task metadata is resolved from `specs/phases/phase-<NN>/tasks.md`.
 - For Workflow 2, changes are miscellaneous/out-of-band and unrelated to any active `tasks.md` task.
@@ -117,7 +117,7 @@ Validate the subject line:
 
 ```bash
 printf '%s\n' "<subject>" | bash skills/git-workflows/scripts/validate_commit.sh
-# or portable Python validator:
+# or portable Python validator (Windows: `py -3` or `python`):
 python3 skills/git-workflows/scripts/validate_commit.py "<subject>"
 ```
 
@@ -143,7 +143,7 @@ On non-fast-forward rejection, stop immediately and never force-push (`C-02`). S
 - **Otherwise:** Resolve `<base-branch>` in precedence order (details in [`references/pull-requests.md`](references/pull-requests.md#configurable-base-branch-detection---base)):
   1. Explicit `--base <branch>` flag.
   2. Existing PR `baseRefName` (`gh pr view --json baseRefName --jq '.baseRefName'`).
-  3. Remote default: `git branch -r | grep -E 'origin/(main|master)$'` (prefer `main`).
+  3. Remote default: `git branch -r | grep -E 'origin/(main|master)$'` (PowerShell: `git branch -r | Select-String 'origin/(main|master)$'`; prefer `main`).
   4. Missing/ambiguous → halt and ask via `ask_followup_question`.
 - Populate [`templates/pr-body.md`](templates/pr-body.md) with Task/Phase ID, base branch, goal, summary of changes, and verification status.
 - Present title, target `<base-branch>`, and full body via `ask_followup_question` (`C-16`).
@@ -212,7 +212,7 @@ period; omit body for trivial changes; add `BREAKING CHANGE:` footer when `!` is
 
 ```bash
 printf '%s\n' "<subject>" | bash skills/git-workflows/scripts/validate_commit.sh
-# or:
+# or (Windows: `py -3` or `python`):
 python3 skills/git-workflows/scripts/validate_commit.py "<subject>"
 ```
 
@@ -254,7 +254,7 @@ hooks, and repository maintenance.
 git checkout -b feature/<task-id-lowercase> <base-branch>
 git checkout -b phase/<NN>-<slug> <base-branch>
 
-# Inspect merged branches (safe cleanup — confirm before deleting)
+# Inspect merged branches (safe cleanup — confirm before deleting; Git Bash on Windows)
 bash skills/git-workflows/scripts/clean_branches.sh --base <base-branch> --dry-run
 # Or directly:
 git branch --merged <base-branch>
@@ -304,7 +304,7 @@ git rebase --abort      # or: git merge --abort / git cherry-pick --abort
 ```
 
 - **Merge strategy guidance:** Default to `--strategy rebase` for single-task PRs (linear history). For divergent multi-commit phase PRs, recommend `--strategy merge` (`--no-ff`) or `--strategy squash` to avoid repeated per-commit rebase conflicts (`D-06`, [`references/pull-requests.md`](references/pull-requests.md#merge-strategy-trade-offs)).
-- **Other recipes:** For `commit-msg` hook installation, run `bash skills/git-workflows/scripts/setup_hooks.sh --dry-run`. For stash, cherry-pick, detached HEAD, `git reset`, `git reflog`, and submodule recovery, consult [`references/troubleshooting.md`](references/troubleshooting.md).
+- **Other recipes:** For `commit-msg` hook installation, run `bash skills/git-workflows/scripts/setup_hooks.sh --dry-run` (Git Bash on Windows). For stash, cherry-pick, detached HEAD, `git reset`, `git reflog`, and submodule recovery, consult [`references/troubleshooting.md`](references/troubleshooting.md).
 
 ## Hand-off
 

@@ -84,6 +84,7 @@ issues a structured verdict (`APPROVED` / `NEEDS CHANGES` / `BLOCKED`), and hand
 3. Surface PR metadata via `gh` when available (read-only):
    ```bash
    gh pr view [<pr-number>] --json number,title,state,baseRefName,headRefName,url 2>/dev/null || echo "gh CLI unavailable or no open PR"
+   # PowerShell: try { gh pr view [<pr-number>] --json number,title,state,baseRefName,headRefName,url } catch { "gh CLI unavailable or no open PR" }
    ```
    Record the PR number, title, URL, head branch, base branch, and state if returned. If `gh` is unavailable or unauthenticated, continue with local read-only git inspection and note the fallback in the review summary.
 

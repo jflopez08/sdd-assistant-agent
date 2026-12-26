@@ -82,7 +82,7 @@ Use this skill when the user:
 
 ## Bundled QA runner
 
-Use [`scripts/run_checks.sh`](scripts/run_checks.sh) for strictly read-only automated checks:
+Use [`scripts/run_checks.sh`](scripts/run_checks.sh) for strictly read-only automated checks (on Windows, run `.sh` scripts via Git Bash/WSL, or execute the direct `pwsh` commands in §§1–3 below):
 
 ```bash
 ./skills/qa-powershell/scripts/run_checks.sh --project-dir . --scope all

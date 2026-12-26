@@ -73,7 +73,7 @@ Use this skill when the user:
 ## Operating Assumptions
 
 - The target project contains `*.sh` (or `*.bash` / `*.bats`) shell scripts.
-- `bash` is always available for syntax checks (`bash -n`); optional tools (`shellcheck`, `shfmt`, `bats`) may or may not be installed locally and missing tools must be reported cleanly rather than silently skipped or auto-installed during read-only checks.
+- `bash` is always available for syntax checks (`bash -n`; on Windows, run via Git Bash or WSL — `pwsh` is not a Bash interpreter); optional tools (`shellcheck`, `shfmt`, `bats`) may or may not be installed locally and missing tools must be reported cleanly rather than silently skipped or auto-installed during read-only checks.
 - Read-only QA runs never modify script files, install packages, or execute Git commands.
 
 ## Quality assurance tools
@@ -97,8 +97,8 @@ set -euo pipefail
 - **`-e` (`errexit`)** — exit immediately when a simple command fails (understand caveats in `if`, `&&`, `||`, and subshells).
 - **`-u` (`nounset`)** — treat unset variables as errors (guard optional vars with `${var:-}` or `${var-}`).
 - **`-o pipefail`** — fail a pipeline when any stage fails, not only the last command.
-- **Cleanup traps** — register `trap 'rm -rf -- "${tmp_dir}"' EXIT` after creating temp files with `mktemp`.
-- **Safe options terminator** — pass `--` before dynamic filenames (`rm -rf -- "${path}"`, `grep -- "${pattern}" "${file}"`).
+- **Cleanup traps** — register `trap 'rm -rf -- "${tmp_dir}"' EXIT` after creating temp files with `mktemp` (Windows PowerShell equivalents: `New-TemporaryFile` / `New-Item -ItemType Directory` and `Remove-Item -Recurse -Force`).
+- **Safe options terminator** — pass `--` before dynamic filenames (`rm -rf -- "${path}"`, `grep -- "${pattern}" "${file}"`; PowerShell: `Select-String`).
 
 ## Quoting and portability rules
 
@@ -145,6 +145,8 @@ project/
 
 ## Running checks with bundled script
 
+Run on macOS/Linux or via Git Bash/WSL on Windows:
+
 ```bash
 ./skills/qa-bash/scripts/run_checks.sh --project-dir scripts --scope syntax
 ./skills/qa-bash/scripts/run_checks.sh --project-dir . --scope lint
@@ -176,7 +178,7 @@ Before committing:
 - [ ] Strict mode (`set -euo pipefail`) enabled for Bash scripts
 - [ ] All expansions quoted and external calls checked
 - [ ] Temp files cleaned up via `trap ... EXIT`
-- [ ] Scripts are executable (`chmod +x`) where intended
+- [ ] Scripts are executable (`chmod +x` on macOS/Linux; not required on Windows PowerShell) where intended
 
 ## Setup recommendation
 

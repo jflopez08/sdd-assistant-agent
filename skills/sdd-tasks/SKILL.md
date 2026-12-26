@@ -62,8 +62,9 @@ leveled-BFS topological ordering, and cycle detection into three inline workflow
 - Task IDs follow `T<N>-XX` (sequential across all workstreams in the phase; never reset per
   workstream and never renumbered once referenced).
 - Shell commands used by this skill are read-only checks (`date +%Y-%m-%d`,
-  `git branch --show-current`, `git rev-parse --short HEAD`, `wc -l`, `grep`). Never guess
-  dates or commit SHAs.
+  `git branch --show-current`, `git rev-parse --short HEAD`, `wc -l`, `grep`; PowerShell:
+  `Get-Date -Format yyyy-MM-dd`, `(Get-Content <file> | Measure-Object -Line).Lines`,
+  `Select-String`). Never guess dates or commit SHAs.
 - On **parallel phase branches**, defer edits to shared root living files (`CHANGELOG.md`,
   `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`,
   `specs/spec-index.md`, `VERSION`) until post-merge integration.
@@ -77,7 +78,7 @@ leveled-BFS topological ordering, and cycle detection into three inline workflow
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
 | Always target permanent `specs/phases/phase-<NN>/tasks.md` with `Status: 🔵 Active` (never root `specs/tasks.md` for new phases). | Do not write new phase tasks to root `specs/tasks.md` or create `tasks.md` outside `specs/`. |
 | Always order the Task Index strictly by dependency tier via leveled-BFS topological ordering and halt immediately on any dependency cycle. | Do not place a task before a prerequisite or emit a partial/cyclic ordering. |
-| Always verify `wc -l <= 1000` on non-frozen `specs/phases/phase-<NN>/tasks.md` (`D-24`) before writing/finalizing; halt, tighten, or propose splitting the phase if exceeded. | Do not waive, ignore, or silently write a phase `tasks.md` exceeding 1,000 lines. |
+| Always verify `wc -l <= 1000` (PowerShell: `(Get-Content <file> | Measure-Object -Line).Lines <= 1000`) on non-frozen `specs/phases/phase-<NN>/tasks.md` (`D-24`) before writing/finalizing; halt, tighten, or propose splitting the phase if exceeded. | Do not waive, ignore, or silently write a phase `tasks.md` exceeding 1,000 lines. |
 | Never mark `- [x] **Complete**` or `[x]` in the Task Index until both implementation **and** the task's `**Validation:**` block pass, and always record a `**Task record:**` line below `**Gate:**`. | Do not check off tasks speculatively, on partial runs, or without recorded verification evidence. |
 | Never write to `specs/phases/phase-<NN>/tasks.md` until the user explicitly approves the draft/update via `ask_followup_question`, and never edit a `Status: 🔒 Frozen` phase (exempt per `D-24`). | Do not overwrite active task files without approval or rewrite frozen phase history. |
 
@@ -137,7 +138,7 @@ directly into `specs/phases/phase-<NN>/tasks.md` with `Status: 🔵 Active`.
      distinct system boundaries or ordered compound deliverables (`X` then `Y`). Target
      roughly 30–90 minutes of focused work per task.
    - Map each `EC-<NN>-*` criterion to its governing task's `**Validation:**` block as a
-     concrete `bash` command (use `# Manual: <criterion>` only for subjective sign-offs).
+     concrete `bash`/`pwsh` command (use `# Manual: <criterion>` only for subjective sign-offs).
    - For carried-forward tasks, preserve the original ID (or link to it) and add a
      `> **Deferred from Phase <N-1>**` note.
    - **Shared-root-file deferral (concurrent phases):** When parallel phase branches exist,
@@ -164,7 +165,7 @@ directly into `specs/phases/phase-<NN>/tasks.md` with `Status: 🔵 Active`.
    - Workstream-grouped task blocks (`- [ ] **Complete**`, `Objective`, `Expected changes`,
      `Dependencies`, `Implementation Steps`, `Validation`, `Gate`). Include explicit
      `use_skill(...)` steps when constitution rules require them.
-   - Run `date +%Y-%m-%d` and `git rev-parse --short HEAD` before recording dates or SHAs.
+   - Run `date +%Y-%m-%d` (PowerShell: `Get-Date -Format yyyy-MM-dd`) and `git rev-parse --short HEAD` before recording dates or SHAs.
 7. **Enforce the 1,000-line ceiling:** Measure line count of the drafted content.
    - **`<= 850` lines:** Healthy budget; proceed.
    - **`851–1,000` lines:** Warn that headroom is tight; tighten verbose prose/comments.
@@ -197,7 +198,7 @@ Use when recording task completion after verification or applying scoped edits t
 4. **Prepare minimal targeted diff:**
    - Flip **both** the Task Index `Done` cell (`[ ]` → `[x]`) **and** the task body checkbox
      (`- [ ] **Complete**` → `- [x] **Complete**`).
-   - Run `date +%Y-%m-%d` and append/update a single concise line directly below `**Gate:**`:
+   - Run `date +%Y-%m-%d` (PowerShell: `Get-Date -Format yyyy-MM-dd`) and append/update a single concise line directly below `**Gate:**`:
      `**Task record:** YYYY-MM-DD — <commands run, key outputs/counts, exit codes>.`
    - Never renumber existing task IDs or alter unrelated task blocks.
 5. **Line-count & approval check:** Verify the updated file remains `<= 1,000` lines. Present
@@ -224,7 +225,7 @@ Read-only audit of `specs/phases/phase-<NN>/tasks.md` against all `VR-TASKS-*` r
    over all task edges; confirm zero cycles and zero forward references (no task depends on a
    row appearing below it in the Task Index). Confirm all referenced dependency IDs exist.
 5. **Check line limit (`VR-TASKS-13`):** For `NN >= 32`, verify
-   `wc -l specs/phases/phase-<NN>/tasks.md` is `<= 1000`. Exceeding 1,000 lines is a blocking
+   `wc -l specs/phases/phase-<NN>/tasks.md` (PowerShell: `(Get-Content specs/phases/phase-<NN>/tasks.md | Measure-Object -Line).Lines`) is `<= 1000`. Exceeding 1,000 lines is a blocking
    `FAIL`.
 6. **Report results:** Emit a compact report table (`Rule ID | Check | Status | Notes`) with
    `✅ PASS`, `⚠️ WARN`, or `❌ FAIL`, exact line count `<N> / 1000`, and concrete
