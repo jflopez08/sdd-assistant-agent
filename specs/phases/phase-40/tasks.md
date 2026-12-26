@@ -59,7 +59,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T40-02 | Amend `specs/constitution.md` (`v1.24` → `v1.25` per `D-21`) and update `specs/requirements.md` (18-rule conditional relocation, `S-15` exception, 5-step `D-22`, `sdd-spec-validator` `execute`, Stage 1/3 single ownership, Pass 5 guard) | A | `#89`*, `#90`*, `#91`* | T40-01 | [x] |
 | T40-03 | Update `rules/sdd-rules.md` (`95` rules preserved): move 18 source-repo rules under `## Skills-Repository Rules (Conditional)` + `S-15` aggregator/PowerShell wording (`#91`), canonical 5-step `D-22` (`#89`) | B | `#89`*, `#91`* | T40-02 | [x] |
 | T40-04 | Update `modes/sdd-assistant.yaml` DRYly: Stage 3 parent `[x]` `C-20` exception (`#93`), simplified 6 `sdd-spec-validator` spawns (`#90`), Stage 1 release validation alignment (`#87`/`#88`) | B | `#87`*, `#88`*, `#90`*, `#93`* | T40-03 | [x] |
-| T40-05 | Remediate `sdd-spec-validator.md` (`#90` allow-listed OS-aware `execute`) & `release-changelog-validator.md` (`#88` dual-file scope & remove `"training knowledge"` fallback) | C | `#88`*, `#90`* | T40-03 | [ ] |
+| T40-05 | Remediate `sdd-spec-validator.md` (`#90` allow-listed OS-aware `execute`) & `release-changelog-validator.md` (`#88` dual-file scope & remove `"training knowledge"` fallback) | C | `#88`*, `#90`* | T40-03 | [x] |
 | T40-06 | Remediate `task-implementer.md` (`#93` Stage 1 `update_task_checkbox` contract) and `task-reviewer.md` + `release-preflight-checker.md` (`#89` DRY `D-22` pointers) | C | `#89`*, `#93`* | T40-03 | [ ] |
 | T40-07 | Remediate `git-workflows`, `gh-cli-workflows`, `task-merge`, and `task-review` for `#86`, `#89`, `#92`*, `#93`*, and `#94` | D | `#86`, `#89`, `#92`*, `#93`*, `#94` | T40-03, T40-04, T40-06 | [ ] |
 | T40-08 | Remediate `release-prepare`, `release-publish`, and `scripts/cleanup.sh` for `#87` (Stage 1 single-owner `CHANGELOG.md`, idempotent cleanup) & `#88` (repo-agnostic fallbacks, `changelog-format.md`, `S-04` semver fix) | D | `#87`, `#88` | T40-04, T40-05 | [ ] |
@@ -240,7 +240,7 @@ Expected: exit `0` on all checks.
 
 ### T40-05 — Remediate `sdd-spec-validator.md` (`#90`) & `release-changelog-validator.md` (`#88`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Implement owner-selected Option 1 (`execute` + OS-aware read-only allow-list) in `sdd-spec-validator.md` and extend `release-changelog-validator.md` to validate both `RELEASE_NOTES.md` and `CHANGELOG.md` without the `"training knowledge"` contradiction.
 
@@ -275,6 +275,8 @@ grep -q '\$HOME\\\.bob\\skills\\release-prepare' agent_personas/release-changelo
 Expected: exit `0` on all checks.
 
 **Gate:** `V40-05` (`EC-40-C1`)
+
+**Task record:** Completed 2026-12-25 (`subagent-creator` read per `D-09`; `agent_personas/sdd-spec-validator.md` `+11/-8`: `execute` added with explicit OS-aware read-only allow-list [Unix + PowerShell], optional `line_counts` cross-check, `edit`/mutating git still forbidden; `agent_personas/release-changelog-validator.md` `+25/-19`: dual-file `RELEASE_NOTES.md` + `CHANGELOG.md` validation, `"training knowledge"` fallback deleted in favor of dual-OS path resolution + explicit inline checklist rules; greps, `ci-validate-personas.sh` `17/17`, and `ci-lint.sh` exit `0`).
 
 ---
 
