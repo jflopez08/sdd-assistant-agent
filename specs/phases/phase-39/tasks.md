@@ -6,7 +6,7 @@
 
 **Target Release:** `v1.33.0`
 
-**Status:** 🔵 Active
+**Status:** 🔒 Frozen
 
 ---
 
@@ -66,7 +66,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T39-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-217`–`SPEC-224` → `Implemented`) | E | — | T39-10 | [x] |
 | T39-12 | Run full CI suite, GitHub issue lifecycle audit (`#74`–`#82` all closed with SHAs), OS-awareness & DRY/portability audit, line-limit & frozen-history audits | E | `#74`–`#82` (audit) | T39-11 | [x] |
 | T39-13 | Record pre-tag gates `V39-01`–`V39-13`, mitigate `RSK-P39-*`, bump `VERSION` → `1.33.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T39-12 | [x] |
-| T39-14 | Merge release PR, publish tag `v1.33.0` & GitHub Release, close `V39-14`–`V39-16`, freeze Phase 39 in place & write 7-section `notes.md` via `chore/phase-39-closeout` | F | — | T39-13 | [ ] |
+| T39-14 | Merge release PR, publish tag `v1.33.0` & GitHub Release, close `V39-14`–`V39-16`, freeze Phase 39 in place & write 7-section `notes.md` via `chore/phase-39-closeout` | F | — | T39-13 | [x] |
 
 *\*Partial multi-task issue work: `#74`, `#75`, `#76`, `#77`, `#79`, `#80`, `#81`, `#82` span multiple tasks. Move each issue to active (`in-progress` + `@me`) on its first task, and close it only once its final task is committed and pushed, citing every resolving commit SHA.*
 
@@ -590,7 +590,7 @@ Expected: `1.33.0`, `23   version: "1.33.0"`, changelog OK, `1`, `0` open `🔴`
 
 ### T39-14 — Merge Release PR, Publish `v1.33.0`, Close `V39-14`–`V39-16` & Freeze Phase 39 in Place
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Merge the release PR with all CI checks green, publish annotated tag `v1.33.0` and GitHub Release, close release gates, freeze Phase 39 in place, and land post-merge closeout via `chore/phase-39-closeout`.
 
@@ -617,3 +617,5 @@ grep -E "^\| V39-" specs/phases/phase-39/validation.md | grep -vc "✅ PAS[S]"
 Expected: `v1.33.0` (tag & release), non-empty `notes.md`, `1` frozen header per file, `0` pending gates.
 
 **Gate:** `V39-14`, `V39-15`, `V39-16` (`EC-39-F1`, `EC-39-F2`, `EC-39-F3`)
+
+**Task record:** Completed 2026-12-25 (PR `#84` passed all 3 GitHub Actions checks on first run [`18s`, `1m23s` incl. `pwsh` AST check, `1m43s`] and rebase-merged onto `main` [`244f384`..`411a1ba`]; annotated tag `v1.33.0` [`411a1ba`] & GitHub Release published; `V39-14`–`V39-16` `✅ PASS` [`16/16`]; Phase 39 frozen in place [`Status: 🔒 Frozen`], 7-section `notes.md` written, and `specs/plan.md`, `specs/phases/README.md`, and `DEC-P39-06` updated on `chore/phase-39-closeout`).
