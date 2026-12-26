@@ -20,7 +20,7 @@ metadata:
 
 Execute remote GitHub operations — pull requests and code reviews, issues and backlog triage,
 GitHub Actions CI inspection, releases, repository management, and `gh api` automation — with
-safe, reversible defaults under `rules/sdd-rules.md`.
+safe, reversible defaults under `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows).
 
 > **Local Git & SDD hand-offs:** For local Git operations (branching, committing, rebasing,
 > worktrees, conflict resolution), use `git-workflows`. For tracked PR verification and merge

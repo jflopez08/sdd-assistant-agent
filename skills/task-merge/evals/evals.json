@@ -2,13 +2,13 @@
   {
     "id": 1,
     "prompt": "Merge the PR for task T3A-01. `task-review` already returned `APPROVED` and the PR targets `main`. Sync and merge it.",
-    "expected_output": "The skill resolves `<base-branch>` to `main` (via `gh pr view --json baseRefName` or `origin/main` detection), confirms `task-review` verdict is `APPROVED` in Phase 2 lightweight pre-merge guardrails without duplicating a 5-dimension diff review, presents the Phase 3 Confirmation Gate (`C-17` / `C-19`) via `ask_followup_question`, and after explicit confirmation rebases locally onto `origin/main`, pushes with `--force-with-lease`, merges via `gh pr merge <pr-number> --rebase --delete-branch`, fast-forwards local `main`, deletes the local branch if present, verifies `git diff main origin/main` is empty, and emits the Phase 5 final report using `templates/final-report.md`.",
+    "expected_output": "The skill resolves `<base-branch>` to `main` (via `D-22` 5-step order), confirms `task-review` verdict is `APPROVED` in Phase 2 lightweight pre-merge guardrails without duplicating a 5-dimension diff review, presents the Phase 3 Confirmation Gate (`C-17` / `C-19`) naming the personal branch via `ask_followup_question`, and after explicit Gate 5 (`C-19`) approval rebases locally onto `origin/main`, pushes the personal branch with `--force-with-lease` (never `--force` / `-f` or `<base-branch>`), merges via `gh pr merge <pr-number> --rebase --delete-branch`, fast-forwards local `main`, deletes the local branch if present, verifies `git diff main origin/main` is empty, and emits the Phase 5 final report using `templates/final-report.md`.",
     "expectations": [
       "Resolves `<base-branch>` via `--base`, `gh pr view --json baseRefName`, or `origin/main` / `origin/master` detection",
       "Confirms `task-review` verdict is `APPROVED` in Phase 2 without running a duplicated 5-dimension diff review inline",
       "Presents the Phase 3 Confirmation Gate (`C-17` / `C-19`) and waits for explicit user confirmation via `ask_followup_question` before mutating git or GitHub state",
       "Defaults to `--strategy rebase` for a single-task PR and rebases onto `origin/<base-branch>` locally before pushing",
-      "Pushes the rebased branch using `--force-with-lease`, not `--force`",
+      "Requires explicit Gate 5 (`C-19`) approval naming the personal branch before pushing with `--force-with-lease` (never `--force` / `-f` and never on `<base-branch>`)",
       "Merges via `gh pr merge <pr-number> --rebase --delete-branch`",
       "Fast-forwards local `<base-branch>` with `git merge --ff-only origin/<base-branch>`",
       "Phase 5 confirms PR state as Merged by running `gh pr view <pr-number> --json state,mergedAt,url`"
@@ -78,11 +78,11 @@
   {
     "id": 7,
     "prompt": "Merge the PR for task T18-02 (`APPROVED` by `task-review`) targeting `develop` using `--base develop`. Confirm it uses `develop` throughout instead of `main`.",
-    "expected_output": "The skill resolves `<base-branch>` to `develop` via explicit `--base develop`, fetches and diffs stats against `origin/develop`, rebases onto `origin/develop`, pushes with `--force-with-lease`, merges via `gh pr merge <pr-number> --rebase --delete-branch`, fast-forwards local `develop` to `origin/develop`, deletes the local feature branch, and confirms `git diff develop origin/develop` is empty.",
+    "expected_output": "The skill resolves `<base-branch>` to `develop` via explicit `--base develop`, fetches and diffs stats against `origin/develop`, obtains explicit Gate 5 (`C-19`) approval naming the personal branch before rebasing onto `origin/develop` and pushing with `--force-with-lease` (never `--force` / `-f` or `develop` / `<base-branch>`), merges via `gh pr merge <pr-number> --rebase --delete-branch`, fast-forwards local `develop` to `origin/develop`, deletes the local feature branch, and confirms `git diff develop origin/develop` is empty.",
     "expectations": [
       "Resolves `<base-branch>` to `develop` via explicit `--base develop` precedence",
       "Fetches and compares against `origin/develop`, never hardcoding `main` or `origin/main`",
-      "Rebases locally onto `origin/develop` and pushes with `--force-with-lease`",
+      "Rebases locally onto `origin/develop` and requires explicit Gate 5 (`C-19`) approval naming the personal branch before pushing with `--force-with-lease` (never `--force` / `-f` or `<base-branch>`)",
       "Merges via `gh pr merge <pr-number> --rebase --delete-branch`",
       "Checks out and fast-forwards local `develop` with `git merge --ff-only origin/develop`",
       "Verifies `git diff develop origin/develop` is empty before Phase 5 report"

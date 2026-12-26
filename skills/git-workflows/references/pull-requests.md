@@ -65,21 +65,35 @@ chore(deps): upgrade axios from 1.3 to 1.7
 
 ## Configurable Base Branch Detection (`--base`)
 
-Never hard-code `main` when opening or inspecting PRs. Resolve `<base-branch>` using this exact
-precedence order:
+Never hard-code `main` when opening or inspecting PRs. Resolve `<base-branch>` using the canonical
+5-step `D-22` precedence order (`.bob/rules-sdd-assistant/sdd-rules.md`; global fallback
+`~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows):
 
-1. **Explicit flag:** `--base <branch>` provided by the user or caller.
-2. **Existing PR metadata:** If a PR already exists for the current branch, query its target:
+1. **Explicit flag / caller / user instruction:** `--base <branch>`, caller-supplied `base_branch`, or explicit user instruction.
+2. **Existing PR target (when PR-scoped):**
    ```bash
-   gh pr view --json baseRefName --jq '.baseRefName' 2>/dev/null
+   # Bash (macOS/Linux):
+   gh pr view [<pr>] --json baseRefName --jq '.baseRefName' 2>/dev/null
    ```
-3. **Remote default detection:** Check available integration branches:
+   ```powershell
+   # Windows PowerShell:
+   gh pr view [<pr>] --json baseRefName --jq '.baseRefName' 2>$null
+   ```
+3. **Constitution declaration:** `specs/constitution.md` (when declared).
+4. **Remote/local default branch:** Check `origin/HEAD` (strip `origin/`), falling back to `origin/main` → `origin/master` → local `main` / `master`:
    ```bash
+   # Bash (macOS/Linux):
+   git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||'
    git branch -r | grep -E 'origin/(main|master)$'
+   git branch --list main master
    ```
-   - If `origin/main` exists → `main` (preferred if both exist).
-   - If only `origin/master` exists → `master`.
-4. **Ambiguous / missing:** Halt and ask the user to specify `<base-branch>` via `ask_followup_question`.
+   ```powershell
+   # Windows PowerShell:
+   (git symbolic-ref --short refs/remotes/origin/HEAD 2>$null) -replace '^origin/', ''
+   git branch -r | Select-String 'origin/(main|master)$'
+   git branch --list main master
+   ```
+5. **Unresolved:** Halt and ask via `ask_followup_question` (or return `verdict: "comment"` / `status: "blocked"` in read-only subagents).
 
 ---
 
@@ -89,7 +103,7 @@ When executing multiple tasks on a single branch-per-phase branch (`phase/<NN>-<
 `feature/phase-<NN>`), pass `--no-pr` to commit and push each verified task **without** opening a
 PR per task:
 
-- Marks the task `[x]` in the resolved `specs/phases/phase-<NN>/tasks.md`.
+- Confirms `<TASK-ID>` is already marked `[x]` with its dated `**Task record:**` line in the resolved `specs/phases/phase-<NN>/tasks.md` (marking only when invoked standalone after verification passes, `C-12`).
 - Stages, validates, confirms (`C-15`), commits, and pushes (`C-19`) the task changes to the phase branch.
 - Skips PR creation and reports commit SHA, pushed branch, and next task ID.
 - After all tasks and validation gates in the phase pass, run pre-PR closeout (`sdd-rotate-phase --stage phase-branch`) and open a single **phase PR** against `<base-branch>` (without `--no-pr`).

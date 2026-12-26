@@ -25,16 +25,19 @@ and cleanup patterns.
 
 Branch names are lowercase, hyphen-separated, and prefixed with a type that signals intent.
 
-| Prefix | Purpose | Example |
-|--------|---------|---------|
-| `feature/` | New capability or user-facing change | `feature/user-authentication` |
-| `fix/` | Bug fix targeting the current release cycle | `fix/login-redirect-loop` |
-| `hotfix/` | Emergency patch applied directly to a production branch | `hotfix/null-pointer-checkout` |
-| `refactor/` | Internal restructuring with no behaviour change | `refactor/extract-payment-service` |
-| `docs/` | Documentation-only change | `docs/update-api-reference` |
-| `test/` | Adding or updating automated tests | `test/add-cart-integration-tests` |
-| `chore/` | Tooling, config, dependency updates | `chore/upgrade-node-20` |
-| `phase/` | Branch-per-phase SDD delivery (`phase/<NN>-<slug>`) | `phase/33-consolidation` |
+| Prefix | Scope | Purpose | Example |
+|--------|-------|---------|---------|
+| `feature/` | `SDD Pipeline (S-25)` | Per-task PRs (`feature/<task-id-lowercase>`) or general new capability | `feature/t13-02` |
+| `phase/` | `SDD Pipeline (S-25)` | Branch-per-phase SDD delivery (`phase/<NN>-<slug>`) | `phase/33-consolidation` |
+| `feature/phase-<NN>` | `SDD Pipeline (S-25)` | Alternate branch-per-phase SDD delivery pattern | `feature/phase-33` |
+| `docs/` | `SDD Pipeline (S-25)` | Spec, docs, bootstrap, or knowledge-capture change | `docs/update-api-reference` |
+| `chore/phase-<NN>-closeout` | `SDD Pipeline (S-25)` | Post-merge phase closeout updating shared root living files | `chore/phase-33-closeout` |
+| `release/v<X.Y.Z>` | `SDD Pipeline (S-25)` | Release preparation branch | `release/v1.33.0` |
+| `fix/` | `Ad-hoc / Non-Pipeline` | Bug fix targeting the current release cycle | `fix/login-redirect-loop` |
+| `hotfix/` | `Ad-hoc / Non-Pipeline` | Emergency patch applied directly to a production branch | `hotfix/null-pointer-checkout` |
+| `refactor/` | `Ad-hoc / Non-Pipeline` | Internal restructuring with no behaviour change | `refactor/extract-payment-service` |
+| `test/` | `Ad-hoc / Non-Pipeline` | Adding or updating automated tests | `test/add-cart-integration-tests` |
+| `chore/` | `Ad-hoc / Non-Pipeline` | Generic tooling, config, or dependency updates (use `chore/phase-<NN>-closeout` for SDD closeout) | `chore/upgrade-node-20` |
 
 ### Rules
 
@@ -48,7 +51,7 @@ Branch names are lowercase, hyphen-separated, and prefixed with a type that sign
 
 ## Branch-per-Phase Naming and Lifecycle
 
-In SDD workflows (per `rules/sdd-rules.md` `S-25` / `D-23`), teams may choose between two branch models:
+In SDD workflows (per `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows) `S-25` / `D-23`), teams may choose between two branch models:
 
 | Model | Branch pattern | Commit / PR cadence | Recommended merge strategy |
 |-------|----------------|---------------------|----------------------------|
@@ -128,7 +131,7 @@ advisory warning.
 - **Small teams / solo repos:** Respond **yes** to the advisory for trivial fixes, typos, or version bumps when remote protection permits.
 - **Medium teams (3–10 contributors):** Reserve direct pushes for emergency hotfixes with team acknowledgement; use PRs otherwise.
 - **Large teams (10+ contributors):** Enforce strict remote branch protection; treat any advisory prompt as a signal to stop, create a feature branch, and open a PR.
-- **If the remote rejects the push:** Never retry with `--force`. Keep the local commit intact, create a branch (`git checkout -b fix/<slug>`), push it, and open a PR.
+- **If the remote rejects the push:** Never retry with `--force` / `-f`. Keep the local commit intact, create a branch using an `S-25` prefix (`feature/<task-id-lowercase>`, `phase/<NN>-<slug>`, `docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`) — or `fix/<slug>` for ad-hoc recovery — push it, and open a PR.
 
 ---
 
@@ -225,12 +228,15 @@ git rebase origin/<base-branch>
 # Resolve any conflicts, then:
 git add <resolved-files>
 git rebase --continue
-# Safe update for personal branch (only after explicit user confirmation):
+# Personal task/phase branch ONLY, after explicit Gate 5 (C-19) approval naming <branch>
+# (never --force/-f and never on <base-branch>):
 git push --force-with-lease origin <branch>
 ```
 
-> **Rule (`C-02`):** Never force-push automatically. If a branch is shared across engineers or a
-> non-fast-forward rejection occurs, stop and confirm with the user via `ask_followup_question`.
+> **Rule (`C-02` / `C-19`):** Never use `--force` or `-f`. `--force-with-lease` is permitted only
+> on a personal task or phase branch after explicit Gate 5 (`C-19`) approval naming `<branch>`
+> (never on `<base-branch>`). If a branch is shared across engineers or a non-fast-forward
+> rejection occurs, stop and confirm with the user via `ask_followup_question`.
 
 ### Option B — Merge (best for shared or multi-commit phase branches)
 
@@ -304,17 +310,19 @@ Limiting how long a branch lives keeps the repository clean and reduces integrat
 
 ### Recommended Limits
 
-| Branch Type | Recommended Lifetime |
-|-------------|---------------------|
-| `feature/` | ≤ 5 business days |
-| `fix/` | ≤ 2 business days |
-| `hotfix/` | ≤ 4 hours (emergency use only) |
-| `refactor/` | ≤ 7 business days |
-| `docs/` | ≤ 3 business days |
-| `test/` | ≤ 3 business days |
-| `chore/` | ≤ 2 business days |
-| `phase/` (branch-per-phase) | Duration of the phase; sync `<base-branch>` regularly |
-| `release/*` (GitFlow) | Duration of release process only |
+| Branch Type | Scope | Recommended Lifetime |
+|-------------|-------|---------------------|
+| `feature/` | `SDD Pipeline (S-25)` | ≤ 5 business days |
+| `phase/` | `SDD Pipeline (S-25)` | Duration of the phase; sync `<base-branch>` regularly |
+| `feature/phase-<NN>` | `SDD Pipeline (S-25)` | Duration of the phase; sync `<base-branch>` regularly |
+| `docs/` | `SDD Pipeline (S-25)` | ≤ 3 business days |
+| `chore/phase-<NN>-closeout` | `SDD Pipeline (S-25)` | ≤ 2 business days (post-merge closeout only) |
+| `release/v<X.Y.Z>` | `SDD Pipeline (S-25)` | Duration of release process only |
+| `fix/` | `Ad-hoc / Non-Pipeline` | ≤ 2 business days |
+| `hotfix/` | `Ad-hoc / Non-Pipeline` | ≤ 4 hours (emergency use only) |
+| `refactor/` | `Ad-hoc / Non-Pipeline` | ≤ 7 business days |
+| `test/` | `Ad-hoc / Non-Pipeline` | ≤ 3 business days |
+| `chore/` | `Ad-hoc / Non-Pipeline` | ≤ 2 business days |
 
 ### Enforcement Strategies
 

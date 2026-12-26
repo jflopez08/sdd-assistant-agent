@@ -88,11 +88,7 @@ issues a structured verdict (`APPROVED` / `NEEDS CHANGES` / `BLOCKED`), and hand
    ```
    Record the PR number, title, URL, head branch, base branch, and state if returned. If `gh` is unavailable or unauthenticated, continue with local read-only git inspection and note the fallback in the review summary.
 
-4. Resolve `<base-branch>` using this deterministic precedence order:
-   1. Explicit `--base <branch>` argument.
-   2. PR target branch from `gh pr view [<pr-number>] --json baseRefName --jq '.baseRefName'`.
-   3. Detected remote default branch: `git symbolic-ref --short refs/remotes/origin/HEAD` (strip leading `origin/`), or whichever of `origin/main` or `origin/master` exists locally (or local `main` / `master`).
-   If `<base-branch>` cannot be determined unambiguously, halt and call `ask_followup_question`.
+4. Resolve `<base-branch>` using the canonical 5-step `D-22` precedence order in `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows): explicit `--base` / caller → existing PR `baseRefName` → `specs/constitution.md` → `origin/HEAD` / `origin/main` / `origin/master` / local `main` or `master` → halt and call `ask_followup_question` (or return `"comment"` / `"blocked"` in read-only subagents).
 
 5. Resolve the active phase specification (`<TASKS_FILE>`) using this deterministic 4-step rule:
    1. **Step 1:** Explicit `--phase <NN>` or task-ID prefix (`T<N>-XX` → `specs/phases/phase-<NN>/tasks.md`, zero-padded to two digits).

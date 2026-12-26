@@ -61,7 +61,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T40-04 | Update `modes/sdd-assistant.yaml` DRYly: Stage 3 parent `[x]` `C-20` exception (`#93`), simplified 6 `sdd-spec-validator` spawns (`#90`), Stage 1 release validation alignment (`#87`/`#88`) | B | `#87`*, `#88`*, `#90`*, `#93`* | T40-03 | [x] |
 | T40-05 | Remediate `sdd-spec-validator.md` (`#90` allow-listed OS-aware `execute`) & `release-changelog-validator.md` (`#88` dual-file scope & remove `"training knowledge"` fallback) | C | `#88`*, `#90`* | T40-03 | [x] |
 | T40-06 | Remediate `task-implementer.md` (`#93` Stage 1 `update_task_checkbox` contract) and `task-reviewer.md` + `release-preflight-checker.md` (`#89` DRY `D-22` pointers) | C | `#89`*, `#93`* | T40-03 | [x] |
-| T40-07 | Remediate `git-workflows`, `gh-cli-workflows`, `task-merge`, and `task-review` for `#86`, `#89`, `#92`*, `#93`*, and `#94` | D | `#86`, `#89`, `#92`*, `#93`*, `#94` | T40-03, T40-04, T40-06 | [ ] |
+| T40-07 | Remediate `git-workflows`, `gh-cli-workflows`, `task-merge`, and `task-review` for `#86`, `#89`, `#92`*, `#93`*, and `#94` | D | `#86`, `#89`, `#92`*, `#93`*, `#94` | T40-03, T40-04, T40-06 | [x] |
 | T40-08 | Remediate `release-prepare`, `release-publish`, and `scripts/cleanup.sh` for `#87` (Stage 1 single-owner `CHANGELOG.md`, idempotent cleanup) & `#88` (repo-agnostic fallbacks, `changelog-format.md`, `S-04` semver fix) | D | `#87`, `#88` | T40-04, T40-05 | [ ] |
 | T40-09 | Remediate `sdd-status/SKILL.md` (`#90`), `sdd-tasks/SKILL.md` (`#93`), and upgrade `skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh` to `set -euo pipefail` (`#91`*) | D | `#90`, `#91`*, `#93` | T40-04, T40-05, T40-06 | [ ] |
 | T40-10 | Add unguarded `rules/sdd-rules.md` Pass 5 check in `scripts/ci-lint.sh` (`#92`) and wire `test_clean_branches.sh` into `scripts/ci-test.sh` (`#91`) | D | `#91`, `#92` | T40-07, T40-08, T40-09 | [ ] |
@@ -318,7 +318,7 @@ Expected: exit `0` on all checks (`17/17` personas + `19` `allowedSubagents`).
 
 ### T40-07 — Remediate `git-workflows`, `gh-cli-workflows`, `task-merge` & `task-review` (`#86`, `#89`, `#92`*, `#93`*, `#94`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Close all residual `--force-with-lease` docs/evals (`#86`), unify `<base-branch>` pointers (`#89`), fix all 4 `rules/sdd-rules.md` paths (`#92`), align `git-workflows` `[x]` confirmation (`#93`), and reconcile `branching.md` prefixes with `S-25` (`#94`).
 
@@ -355,6 +355,8 @@ python3 -m json.tool skills/task-merge/evals/evals.json >/dev/null
 Expected: exit `0` on all checks; all edited `SKILL.md <= 500` lines.
 
 **Gate:** `V40-07` (`EC-40-D1`)
+
+**Task record:** Completed 2026-12-25 (`skill-creator` read per `D-08`; 10 files updated across `task-merge`, `git-workflows`, `gh-cli-workflows`, `task-review`: `#86` canonical Gate 5/`C-02` section in `merge-strategies.md` removing `--force` loophole + uniform guards + Evals 1 & 7; `#89` DRY 5-step `D-22` pointers + paired Bash/PS `pull-requests.md`; `#92` all 4 `rules/sdd-rules.md` paths → `.bob/rules-sdd-assistant/sdd-rules.md` + dual-OS fallback; `#93` `git-workflows` confirms `[x]`; `#94` `Scope` column & `release/v<X.Y.Z>`/`chore/phase-<NN>-closeout` in `branching.md`; `SKILL.md` lines `312`/`343`/`325`/`206 <= 500`; JSON valid, `validate-skill.sh` `4/4`, `ci-lint.sh` exit `0`).
 
 ---
 
