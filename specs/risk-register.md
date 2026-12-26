@@ -1,7 +1,7 @@
 # SDD Workflow Skills — Risk Register
 
-**Version:** 2.6 (Phase 39 — v1.33.0; RSK-P39-01–RSK-P39-05 mitigated)
-**Scope:** Phases 1–39 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle, Permanent Phase Directories, Branch-per-Phase Workflow, Rules Consolidation, Unified Git Workflows, Agent Persona Consolidation, Task Personas & `allowedSubagents` Mode Configuration, `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment, Workspace-Scoped Installation, Apache 2.0 License Unification, `gh-cli-workflows` Enhancement, `SDD Assistant` Rebrand, Issue Remediation (`#38`–`#50`), Built-In Subagent Support, Surgical Installer Uninstall, Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability, Issue Remediation (`#74`–`#82`), OS-Aware Command Parity & Extended Portability
+**Version:** 2.7 (Phase 40 — v1.34.0 target; RSK-P40-01–RSK-P40-05 open)
+**Scope:** Phases 1–40 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle, Permanent Phase Directories, Branch-per-Phase Workflow, Rules Consolidation, Unified Git Workflows, Agent Persona Consolidation, Task Personas & `allowedSubagents` Mode Configuration, `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment, Workspace-Scoped Installation, Apache 2.0 License Unification, `gh-cli-workflows` Enhancement, `SDD Assistant` Rebrand, Issue Remediation (`#38`–`#50`), Built-In Subagent Support, Surgical Installer Uninstall, Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability, Issue Remediation (`#74`–`#82`), OS-Aware Command Parity & Extended Portability, Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment
 **Review cycle:** At each phase boundary, or after any release incident.
 
 > Cross-reference: [`plan.md` — Risks & Tradeoffs](plan.md#risks--tradeoffs) contains
@@ -115,6 +115,11 @@
 | RSK-P39-03 | OS-awareness additions bloating `skills/*/SKILL.md` beyond `S-23` 500-line cap or leaking repo-only refs | H | H | 🟢 Mitigated | T39-09 (concise DRY inline pairs + `references/` extraction + `wc -l <= 500` & `ci-lint.sh`), T39-12 (line-limit & portability audit) | [V-RSK-P39-03](#validation-gate-v-rsk-p39-03) (`V39-09`, `V39-12`) |
 | RSK-P39-04 | Extended `scripts/ci-lint.sh` Pass 5 false positives on guarded source-repo notes or `DEC-0*` examples | M | H | 🟢 Mitigated | T39-10 (scoped Pass 5 regexes allowing explicit `"source repository"` notes & `sdd-governance` `DEC-0*` exemption), T39-12 (full CI suite) | [V-RSK-P39-04](#validation-gate-v-rsk-p39-04) (`V39-10`, `V39-12`) |
 | RSK-P39-05 | Incomplete `#74`–`#82` GitHub issue lifecycle or accidental edits to frozen historical phases | H | M | 🟢 Mitigated | T39-01–T39-10 (`in-progress` → closed citing commit SHAs), T39-12 (issue closure & `git diff` frozen-history audit vs `da6a6af`) | [V-RSK-P39-05](#validation-gate-v-rsk-p39-05) (`V39-12`, `V39-13`) |
+| RSK-P40-01 | 18-rule conditional relocation or `D-21` Pass 4 format breakage (`rules/sdd-rules.md`, `specs/constitution.md`) | H | M | 🔴 Open | T40-02 (`constitution.md` v1.25 w/ `D-21`), T40-03 (preserve 95 IDs & `- (Letter-##) ` format + `ci-lint.sh`), T40-12 (full CI audit) | [V-RSK-P40-01](#validation-gate-v-rsk-p40-01) (`V40-02`, `V40-03`, `V40-12`) |
+| RSK-P40-02 | `sdd-spec-validator` `execute` scope creep beyond read-only OS-aware allow-list (`agent_personas/sdd-spec-validator.md`) | H | M | 🔴 Open | T40-02 (`§7.6` allow-list contract), T40-05 (explicit Bash + PowerShell read-only allow-list & no-mutation guard), T40-09 (`sdd-status` no-`--sync` note), T40-12 (audit) | [V-RSK-P40-02](#validation-gate-v-rsk-p40-02) (`V40-02`, `V40-05`, `V40-09`, `V40-12`) |
+| RSK-P40-03 | `set -euo pipefail` breaking edge cases in `git-workflows` utility scripts (`clean_branches.sh`, `setup_hooks.sh`, `validate_commit.sh`) | M | M | 🔴 Open | T40-09 (guard expected non-zero probes + `bash -n` + unit tests), T40-10 (wire `test_clean_branches.sh` into `ci-test.sh`), T40-12 (full CI audit) | [V-RSK-P40-03](#validation-gate-v-rsk-p40-03) (`V40-09`, `V40-10`, `V40-12`) |
+| RSK-P40-04 | Pass 5 `rules/sdd-rules.md` regex false positives on guarded source-repo notes (`scripts/ci-lint.sh`) | M | H | 🔴 Open | T40-07 (fix 4 paths to `.bob/rules-sdd-assistant/sdd-rules.md`), T40-10 (scoped Pass 5 regex excluding `rules-sdd-assistant/` & `"source repository"` + negative test), T40-12 (full CI audit) | [V-RSK-P40-04](#validation-gate-v-rsk-p40-04) (`V40-07`, `V40-10`, `V40-12`) |
+| RSK-P40-05 | Incomplete `#86`–`#94` GitHub issue lifecycle or accidental edits to frozen historical phases | H | M | 🔴 Open | T40-02–T40-10 (`in-progress` → closed citing commit SHAs), T40-12 (issue closure & `git diff` frozen-history audit vs `4060c17`) | [V-RSK-P40-05](#validation-gate-v-rsk-p40-05) (`V40-12`, `V40-13`) |
 
 ---
 
@@ -1521,3 +1526,83 @@
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
 | All 9 issues (`#74`–`#82`) closed removing `in-progress` and citing resolving commit SHAs; `git diff --name-status da6a6af -- specs/phases/phase-01 specs/phases/phase-38` is empty; Phase 39 `plan.md`/`tasks.md` `<= 1000` lines | `V39-12` and `V39-13` pass | ✅ PASS (2026-12-25) | `V39-12`/`V39-13` (`T39-12`, `7b3a05d`: `9/9` issues `#74`–`#82` closed citing SHAs, `0` open, `0` `in-progress`; re-run in `T39-13`: `plan.md` `173L`, `tasks.md` `617L`, max `SKILL.md` `420L`, empty frozen diff vs `da6a6af`). |
+
+---
+
+### RSK-P40-01: 18-rule conditional relocation or `D-21` Pass 4 format breakage (`rules/sdd-rules.md`, `specs/constitution.md`)
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Relocating all 18 source-repository rules (`S-14`–`S-19`, `T-01`–`T-02`, `T-11`–`T-15`, `D-01`, `D-02`, `D-05`, `D-19`, `D-20`) under `## Skills-Repository Rules (Conditional)` (`#91`), updating `S-15`, and replacing `D-22` with the canonical 5-step `<base-branch>` ladder (`#89`) risks dropping or duplicating one of the `95` rule IDs, breaking `scripts/ci-lint.sh` Pass 4 prefix formatting (`^- \([CSTD]-[0-9]{2}\) `), leaving source-repo refs in always-on sections, or editing `specs/constitution.md` out of sync with `D-21`.
+- **Mitigation:** `T40-02` amends `specs/constitution.md` to v1.25 (per `D-21`); `T40-03` preserves exact `95` rule IDs (`40` conditional + `55` always-on) in `- (Letter-##)` format, verifies zero `scripts/` / `docs/ARCHITECTURE.md` / `.github/workflows/` refs above the conditional heading, and runs `./scripts/ci-lint.sh`; `T40-12` re-runs the full CI suite before tagging.
+- **Residual risk:** Pending Phase 40 execution.
+- **Introduced:** Phase 40
+
+#### Validation Gate V-RSK-P40-01
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `specs/constitution.md` v1.25 aligns with `D-21`; `rules/sdd-rules.md` retains exactly `95` rules in `- (Letter-##) ` format with all 18 source-repo rules under `## Skills-Repository Rules (Conditional)`, `S-15` aggregator exception + PowerShell parity, canonical 5-step `D-22`, and passes `scripts/ci-lint.sh` Pass 4 | `V40-02`, `V40-03`, and `V40-12` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P40-02: `sdd-spec-validator` `execute` scope creep beyond read-only OS-aware allow-list (`agent_personas/sdd-spec-validator.md`)
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Granting the `execute` tool group to `agent_personas/sdd-spec-validator.md` (`#90` Option 1) widens the persona's technical permission boundary beyond `[read, skill]`. Without an explicit OS-aware read-only allow-list and clear prohibition on edits or mutating git commands, future edits or prompts could invoke mutating shell commands or `--sync`.
+- **Mitigation:** `T40-02` codifies the allow-list boundary in `specs/constitution.md` §7.6; `T40-05` explicitly enumerates allowed read-only commands for macOS/Linux (`wc -l`, `grep`, `find`, `date +%Y-%m-%d`, `git branch --show-current`, `git status --short`) and Windows PowerShell (`Measure-Object -Line`, `Select-String`, `Get-ChildItem`, `Get-Date -Format yyyy-MM-dd`, plus git read-only commands) while forbidding file edits and mutating git commands; `T40-09` notes `sdd-status` never passes `--sync`; `T40-12` audits persona validation and allow-list wording.
+- **Residual risk:** Pending Phase 40 execution.
+- **Introduced:** Phase 40
+
+#### Validation Gate V-RSK-P40-02
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `agent_personas/sdd-spec-validator.md` defines `execute` with explicit OS-aware read-only allow-list and strict no-mutation guard, passes `ci-validate-personas.sh`, and `skills/sdd-status/SKILL.md` aligns (`#90`) | `V40-02`, `V40-05`, `V40-09`, and `V40-12` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P40-03: `set -euo pipefail` breaking edge cases in `git-workflows` utility scripts
+
+- **Severity:** M | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Upgrading `skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh` from `set -u` to `set -euo pipefail` (`#91`) can cause premature exits on expected non-zero probes (e.g., empty `grep` matches, missing optional git refs/hooks, or non-matching branch checks) if those probes are not explicitly guarded.
+- **Mitigation:** `T40-09` inspects and guards every expected non-zero probe cleanly while preserving existing exit codes, running `bash -n`, `test_clean_branches.sh`, and `test_validate_commit.sh`; `T40-10` wires `test_clean_branches.sh` into `scripts/ci-test.sh` so regressions fail CI automatically; `T40-12` re-runs `ci-test.sh all`.
+- **Residual risk:** Pending Phase 40 execution.
+- **Introduced:** Phase 40
+
+#### Validation Gate V-RSK-P40-03
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| All 3 utility scripts declare `set -euo pipefail`, pass `bash -n`, pass `test_clean_branches.sh` and `test_validate_commit.sh`, and `scripts/ci-test.sh all` runs `test_clean_branches.sh` cleanly | `V40-09`, `V40-10`, and `V40-12` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P40-04: Pass 5 `rules/sdd-rules.md` regex false positives on guarded source-repo notes (`scripts/ci-lint.sh`)
+
+- **Severity:** M | **Probability:** H | **Status:** 🔴 Open
+- **Description:** Adding an unguarded `rules/sdd-rules.md` portability check to `scripts/ci-lint.sh` Pass 5 (`#92`) risks triggering false positives on valid `.bob/rules-sdd-assistant/sdd-rules.md` paths or lines that explicitly cite `rules/sdd-rules.md` as a `"source repository"` origin note across the 3 scanned asset classes.
+- **Mitigation:** `T40-07` replaces all 4 unguarded `rules/sdd-rules.md` references in `skills/` with `.bob/rules-sdd-assistant/sdd-rules.md`; `T40-10` scopes the Pass 5 regex to exclude `rules-sdd-assistant/` and lines marked `"source repository"` (mirroring the `agent_personas/` guard) and verifies via isolated negative testing that unguarded leaks fail and guarded mentions pass; `T40-12` re-runs the full CI suite.
+- **Residual risk:** Pending Phase 40 execution.
+- **Introduced:** Phase 40
+
+#### Validation Gate V-RSK-P40-04
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| Zero unguarded `rules/sdd-rules.md` paths remain in `skills/`; `scripts/ci-lint.sh` Pass 5 catches injected unguarded leaks, allows `.bob/rules-sdd-assistant/sdd-rules.md` and `"source repository"` notes, and exits `0` | `V40-07`, `V40-10`, and `V40-12` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P40-05: Incomplete `#86`–`#94` GitHub issue lifecycle or accidental edits to frozen historical phases
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Remediating 9 GitHub issues (`#86`–`#94`, with 7 spanning multiple tasks: `#87`, `#88`, `#89`, `#90`, `#91`, `#92`, `#93`) risks leaving issues open, omitting `in-progress` label cleanup or resolving commit SHAs, or accidentally modifying frozen historical snapshots (`specs/phases/phase-01/`–`phase-39/`) in violation of `specs/constitution.md` §2.6.
+- **Mitigation:** `T40-02`–`T40-10` move every issue to `in-progress` + `@me` on its first task and close it only once its final task lands with resolving commit SHA(s) cited; `T40-12` executes explicit `gh issue list` audits for `#86`–`#94` and `in-progress`, plus `git diff --name-status 4060c17 -- specs/phases/phase-01 specs/phases/phase-39`.
+- **Residual risk:** Pending Phase 40 execution.
+- **Introduced:** Phase 40
+
+#### Validation Gate V-RSK-P40-05
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| All 9 issues (`#86`–`#94`) closed removing `in-progress` and citing resolving commit SHAs; `git diff --name-status 4060c17 -- specs/phases/phase-01 specs/phases/phase-39` is empty; Phase 40 `plan.md`/`tasks.md` `<= 1000` lines | `V40-12` and `V40-13` pass | ⬜ PENDING | |

@@ -55,7 +55,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---------|-------|------------|--------|--------------|------|
-| T40-01 | Record `DEC-P40-01`–`DEC-P40-06`, `RSK-P40-01`–`RSK-P40-05`, `SPEC-225`–`SPEC-232`, verify `specs/plan.md`, `in-progress` label & `#86`–`#94` baseline | A | — | — | [ ] |
+| T40-01 | Record `DEC-P40-01`–`DEC-P40-06`, `RSK-P40-01`–`RSK-P40-05`, `SPEC-225`–`SPEC-232`, verify `specs/plan.md`, `in-progress` label & `#86`–`#94` baseline | A | — | — | [x] |
 | T40-02 | Amend `specs/constitution.md` (`v1.24` → `v1.25` per `D-21`) and update `specs/requirements.md` (18-rule conditional relocation, `S-15` exception, 5-step `D-22`, `sdd-spec-validator` `execute`, Stage 1/3 single ownership, Pass 5 guard) | A | `#89`*, `#90`*, `#91`* | T40-01 | [ ] |
 | T40-03 | Update `rules/sdd-rules.md` (`95` rules preserved): move 18 source-repo rules under `## Skills-Repository Rules (Conditional)` + `S-15` aggregator/PowerShell wording (`#91`), canonical 5-step `D-22` (`#89`) | B | `#89`*, `#91`* | T40-02 | [ ] |
 | T40-04 | Update `modes/sdd-assistant.yaml` DRYly: Stage 3 parent `[x]` `C-20` exception (`#93`), simplified 6 `sdd-spec-validator` spawns (`#90`), Stage 1 release validation alignment (`#87`/`#88`) | B | `#87`*, `#88`*, `#90`*, `#93`* | T40-03 | [ ] |
@@ -92,7 +92,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 
 ### T40-01 — Record Phase 40 Decisions, Risks, Spec Index & Issue Baseline
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Lock Phase 40 architectural decisions (refined resolutions for `#86`–`#94`), risks, and capability specs in governance registers, verify `specs/plan.md`, and confirm the GitHub `in-progress` label and `#86`–`#94` baseline.
 
@@ -126,6 +126,8 @@ gh label list | grep -q "in-progress"
 Expected: `6`, `5`, `8`, exit `0` on `plan.md` and `in-progress` label checks (zero historical deletions).
 
 **Gate:** `V40-01` (`EC-40-A1`)
+
+**Task record:** Completed 2026-12-25 (`DEC-P40-01`–`DEC-P40-06` = `6`, `RSK-P40-01`–`RSK-P40-05` = `5` + `V-RSK-P40-01..05`, `SPEC-225`–`SPEC-232` = `8`, `specs/spec-index.md` `v6.8`, `specs/risk-register.md` `v2.7`; `specs/plan.md` lists Phase 40 `🔵 In Progress`; `in-progress` label verified; `#86`–`#94` open baseline confirmed; zero historical deletions).
 
 ---
 
