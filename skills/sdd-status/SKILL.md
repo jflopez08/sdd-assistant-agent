@@ -74,6 +74,8 @@ preserved strictly as an **opt-in gated `--sync` mode**.
   `Get-Date -Format yyyy-MM-dd`, `(Get-Content <file> | Measure-Object -Line).Lines`,
   `Select-String`, `Get-ChildItem`) and never edits
   files, stages, commits, or pushes.
+- When delegated to `sdd-spec-validator`, the validator runs the explicit OS-aware read-only
+  allow-list directly (macOS/Linux + Windows PowerShell) and never runs `--sync`.
 - Never guess dates, commit SHAs, line counts, task totals, or gate statuses.
 
 ---

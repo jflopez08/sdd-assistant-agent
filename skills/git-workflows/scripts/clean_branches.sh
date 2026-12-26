@@ -6,7 +6,7 @@
 #   0  No candidates found, or all operations completed successfully
 #   1  <base> branch does not exist, or git is not available
 
-set -u
+set -euo pipefail
 
 base_branch=""
 stale_days=""
@@ -78,7 +78,7 @@ else
 fi
 
 # Determine the currently checked-out branch (HEAD).
-current_branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
+current_branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)
 
 # --- Merged branches ---
 merged_candidates=()
@@ -87,9 +87,13 @@ while IFS= read -r raw; do
   branch="${raw#\* }"      # remove leading '* ' (current branch marker)
   branch="${branch#  }"    # remove leading '  ' (two spaces for non-current branches)
   branch="${branch%% *}"   # safety: strip anything after first space (shouldn't occur)
-  [[ -z "$branch" ]] && continue
+  if [[ -z "$branch" ]]; then
+    continue
+  fi
   # Never include the base branch itself.
-  [[ "$branch" == "$base_branch" ]] && continue
+  if [[ "$branch" == "$base_branch" ]]; then
+    continue
+  fi
   merged_candidates+=("$branch")
 done < <(git branch --merged "$base_branch" 2>/dev/null)
 
@@ -109,8 +113,7 @@ for branch in "${merged_candidates[@]+"${merged_candidates[@]}"}"; do
   fi
 done
 
-merged_count=${#merged_candidates[@]+"${#merged_candidates[@]}"}
-merged_count=${merged_count:-0}
+merged_count=${#merged_candidates[@]}
 if $do_delete && ! $dry_run && [[ $merged_count -eq 0 || $merged_deleted -eq 0 ]]; then
   printf '%s\n' 'No merged branches to delete'
 fi
@@ -123,11 +126,14 @@ if [[ -n "$stale_days" ]]; then
   while IFS= read -r raw; do
     branch="${raw#\* }"
     branch="${branch#  }"
-    [[ -z "$branch" ]] && continue
-    [[ "$branch" == "$base_branch" ]] && continue
+    if [[ -z "$branch" || "$branch" == "$base_branch" ]]; then
+      continue
+    fi
 
-    last_commit_epoch=$(git log -1 --format="%ct" "$branch" 2>/dev/null)
-    [[ -z "$last_commit_epoch" ]] && continue
+    last_commit_epoch=$(git log -1 --format="%ct" "$branch" 2>/dev/null || true)
+    if [[ -z "$last_commit_epoch" ]]; then
+      continue
+    fi
 
     if (( last_commit_epoch < cutoff )); then
       age_days=$(( (now_epoch - last_commit_epoch) / 86400 ))
@@ -135,3 +141,5 @@ if [[ -n "$stale_days" ]]; then
     fi
   done < <(git branch 2>/dev/null)
 fi
+
+exit 0

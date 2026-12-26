@@ -185,6 +185,10 @@ directly into `specs/phases/phase-<NN>/tasks.md` with `Status: 🔵 Active`.
 Use when recording task completion after verification or applying scoped edits to an active
 `specs/phases/phase-<NN>/tasks.md`.
 
+> **Stage 3 orchestrator note (`C-20`):** During Task Execution Stage 3, the parent orchestrator
+> applies this single-task `[x]` and dated `**Task record:**` sync inline as an explicit `C-20`
+> scoped exception.
+
 1. **Resolve target phase** using deterministic phase resolution (`D-25`) and locate the target task `T<N>-XX`.
 2. **Freeze guard:** If the file header contains `Status: 🔒 Frozen`, **refuse to edit** unless
    the user cites explicit maintainer approval for a controlled historical correction.
