@@ -11,9 +11,13 @@
 # Pass 4: rules/sdd-rules.md exists, zero stray rules/[0-9][0-9]-*.md files exist,
 #         every rule bullet matches `^- \([CSTD]-[0-9]{2}\) ` (>= 95 rules), and
 #         zero lines end with a trailing suffix ` \([CSTD]-[0-9]{2}\)$`.
-# Pass 5: Post-install portability scan across all 4 installed runtime asset classes
-#         (modes/sdd-assistant.yaml, rules/sdd-rules.md, agent_personas/*.md excl.
-#         AGENTS.md, skills/*/SKILL.md) failing on prohibited repo-only references.
+# Pass 5: Post-install portability scan across 3 asset classes (226 files total):
+#         - non_skill (19): modes/sdd-assistant.yaml, rules/sdd-rules.md, agent_personas/*.md
+#           excl. AGENTS.md — full common_patterns + non_skill_patterns + guarded source-repo checks
+#         - skill_md (23): skills/*/SKILL.md — full common_patterns + guarded source-repo checks
+#         - skill_support (184): skills/*/README.md, references/*.md, templates/*.md, evals/*.json
+#           — support_file_patterns ("Phase 32+", specs/root-files-conventions.md) + guarded
+#           agent_personas/ and "this repository('s)? root" checks.
 #
 # Usage:
 #   ./scripts/ci-lint.sh [--fix]
@@ -372,8 +376,8 @@ PYEOF
 
     echo ""
 
-    # ─── Pass 5: Post-install portability check across 4 runtime asset classes ──
-    log_info "Checking post-install portability across installed runtime assets..."
+    # ─── Pass 5: Post-install portability check across 4 runtime asset classes + skill support files ──
+    log_info "Checking post-install portability across installed runtime assets and skill support files..."
     echo ""
 
     local portability_failed=0
@@ -388,18 +392,30 @@ import re
 import sys
 
 # Collect all 4 installed runtime asset classes (excluding agent_personas/AGENTS.md)
+# plus installed skill support files (README.md, references/*.md, templates/*.md, evals/*.json)
+# tagged by asset class: "non_skill", "skill_md", or "skill_support".
 targets = []
 for fixed in ("modes/sdd-assistant.yaml", "rules/sdd-rules.md"):
     if os.path.isfile(fixed):
-        targets.append((fixed, True))  # strict_repo_refs=True
+        targets.append((fixed, "non_skill"))
 
 for path in sorted(glob.glob(os.path.join("agent_personas", "*.md"))):
     if os.path.basename(path) == "AGENTS.md":
         continue
-    targets.append((path, True))
+    targets.append((path, "non_skill"))
 
 for path in sorted(glob.glob(os.path.join("skills", "*", "SKILL.md"))):
-    targets.append((path, False))
+    targets.append((path, "skill_md"))
+
+support_globs = (
+    os.path.join("skills", "*", "README.md"),
+    os.path.join("skills", "*", "references", "*.md"),
+    os.path.join("skills", "*", "templates", "*.md"),
+    os.path.join("skills", "*", "evals", "*.json"),
+)
+for pattern in support_globs:
+    for path in sorted(glob.glob(pattern)):
+        targets.append((path, "skill_support"))
 
 common_patterns = [
     ("specs/root-files-conventions.md", re.compile(r"specs/root-files-conventions\.md")),
@@ -409,7 +425,24 @@ common_patterns = [
     ("specs/constitution.md.*§[0-9]", re.compile(r"specs/constitution\.md.*§[0-9]")),
     ("§2.6", re.compile(r"§2\.6")),
     ("§7.[56]", re.compile(r"§7\.[56]")),
+    ("Phase 32+", re.compile(r"Phase 32\+")),
 ]
+
+# Scoped support-file patterns (#76/#82) avoid false positives on consumer-template §2.6 / ADR refs.
+support_file_patterns = [
+    ("Phase 32+", re.compile(r"Phase 32\+")),
+    ("specs/root-files-conventions.md", re.compile(r"specs/root-files-conventions\.md")),
+]
+
+# Catch unguarded source-repo path leaks (#82) unless the line explicitly marks source-repo context.
+agent_personas_re = re.compile(r"agent_personas/")
+agent_personas_guard_re = re.compile(
+    r"(?:source[- ]repository|source tree|source to)", re.IGNORECASE
+)
+this_repo_root_re = re.compile(r"\bthis repository(?:'s)? root\b", re.IGNORECASE)
+this_repo_root_guard_re = re.compile(
+    r"(?:sdd-assistant-agent|source[- ]repository)", re.IGNORECASE
+)
 
 # Enforce docs/INSTALL.md & scripts/release.sh only in modes/, rules/, and agent_personas/;
 # skills/release-{prepare,publish}/SKILL.md dynamically detect optional user release scripts.
@@ -422,11 +455,19 @@ non_skill_patterns = [
 dec0_exempt = {"skills/sdd-governance/SKILL.md"}
 
 errors = []
-for filepath, is_non_skill in targets:
+primary_count = 0
+support_count = 0
+for filepath, asset_class in targets:
     relpath = filepath.replace(os.sep, "/")
-    patterns = list(common_patterns)
-    if is_non_skill:
-        patterns.extend(non_skill_patterns)
+    if asset_class == "non_skill":
+        patterns = list(common_patterns) + non_skill_patterns
+        primary_count += 1
+    elif asset_class == "skill_md":
+        patterns = list(common_patterns)
+        primary_count += 1
+    else:
+        patterns = list(support_file_patterns)
+        support_count += 1
     try:
         with open(filepath, encoding="utf-8") as fh:
             lines = fh.read().splitlines()
@@ -442,6 +483,14 @@ for filepath, is_non_skill in targets:
                 errors.append(
                     f"FAIL: {relpath}:{lineno} — matched prohibited pattern '{label}': {line.strip()}"
                 )
+        if agent_personas_re.search(line) and not agent_personas_guard_re.search(line):
+            errors.append(
+                f"FAIL: {relpath}:{lineno} — unguarded 'agent_personas/' reference: {line.strip()}"
+            )
+        if this_repo_root_re.search(line) and not this_repo_root_guard_re.search(line):
+            errors.append(
+                f"FAIL: {relpath}:{lineno} — unguarded \"this repository('s)? root\" reference: {line.strip()}"
+            )
 
 if errors:
     for err in errors:
@@ -449,7 +498,7 @@ if errors:
     sys.exit(1)
 
 print(
-    f"OK:   {len(targets)} installed runtime asset file(s) scanned, 0 prohibited repo-only references"
+    f"OK:   {len(targets)} installed runtime & skill support file(s) scanned ({primary_count} primary runtime + {support_count} skill support), 0 prohibited references"
 )
 sys.exit(0)
 PYEOF

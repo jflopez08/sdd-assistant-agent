@@ -5622,7 +5622,7 @@ Three Phase 39 issues address read-only validation boundaries, commit-type drift
 - [x] `modes/sdd-assistant.yaml` updated with `#81` trigger pointer and `#79` parent line-count handoff (T39-05)
 - [x] `agent_personas/sdd-spec-validator.md` updated for caller-supplied `line_counts` while staying `[read, skill]` (T39-06)
 - [x] `skills/git-workflows/scripts/test_validate_commit.sh` expanded for allowed + rejected types (T39-08)
-- [ ] `scripts/ci-test.sh` wired to execute `test_validate_commit.sh` (T39-10)
+- [x] `scripts/ci-test.sh` wired to execute `test_validate_commit.sh` (T39-10)
 - [ ] Issues `#79`, `#80`, and `#81` verified closed citing resolving commit SHAs (T39-12)
 
 ---
@@ -5666,7 +5666,7 @@ Three portability defects escaped Phase 38's initial Pass 5 scan because Pass 5 
 - [x] `specs/constitution.md` §2.5 (v1.24) and `specs/requirements.md` codify extended Pass 5 scope (T39-02)
 - [x] All 5 `qa-runner-*.md` personas updated with unified search order & Windows/PS execution (T39-06)
 - [x] All 13 `#76` skill files (+ `plan-snapshot.md`) and 7+ `#82` READMEs/references remediated (T39-08)
-- [ ] `scripts/ci-lint.sh` Pass 5 extended across skill support files and passes with `0` leaks (T39-10)
+- [x] `scripts/ci-lint.sh` Pass 5 extended across skill support files and passes with `0` leaks (T39-10)
 - [ ] Issues `#76`, `#78`, and `#82` verified closed citing resolving commit SHAs (T39-12)
 
 ---

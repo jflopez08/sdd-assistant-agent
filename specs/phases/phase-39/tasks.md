@@ -62,7 +62,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T39-07 | Add DRY Windows/PowerShell equivalents & `#75` fallback alignment across remaining 8 OS-affected `agent_personas/*.md` | C | `#75`* | T39-03, T39-04, T39-06 | [x] |
 | T39-08 | Remediate `skills/` for `#75` (`task-review`), `#76` (all 13 `"Phase 32+"` files + `plan-snapshot.md`), `#77` (`task-merge`, `pull-requests.md`), `#80` (`test_validate_commit.sh`), and `#82` (7+ READMEs/refs) | D | `#75`, `#76`*, `#77`, `#80`*, `#82`* | T39-03, T39-04 | [x] |
 | T39-09 | Add DRY Windows/PowerShell command & path equivalents across all 16 Unix-command `skills/*/SKILL.md` files (preserving `<= 500` lines per `S-23`) | D | — | T39-08 | [x] |
-| T39-10 | Extend `scripts/ci-lint.sh` Pass 5 to scan installed skill support files + block `"Phase 32+"` & unguarded source-repo leaks; wire `test_validate_commit.sh` into `scripts/ci-test.sh` | D | `#76`, `#80`, `#82` | T39-05, T39-07, T39-09 | [ ] |
+| T39-10 | Extend `scripts/ci-lint.sh` Pass 5 to scan installed skill support files + block `"Phase 32+"` & unguarded source-repo leaks; wire `test_validate_commit.sh` into `scripts/ci-test.sh` | D | `#76`, `#80`, `#82` | T39-05, T39-07, T39-09 | [x] |
 | T39-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-217`–`SPEC-224` → `Implemented`) | E | — | T39-10 | [ ] |
 | T39-12 | Run full CI suite, GitHub issue lifecycle audit (`#74`–`#82` all closed with SHAs), OS-awareness & DRY/portability audit, line-limit & frozen-history audits | E | `#74`–`#82` (audit) | T39-11 | [ ] |
 | T39-13 | Record pre-tag gates `V39-01`–`V39-13`, mitigate `RSK-P39-*`, bump `VERSION` → `1.33.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T39-12 | [ ] |
@@ -448,7 +448,7 @@ Expected: exit `0` on all checks; every `SKILL.md <= 500` lines; `23/23` skills 
 
 ### T39-10 — Extend `scripts/ci-lint.sh` Pass 5 & Wire `test_validate_commit.sh` in `scripts/ci-test.sh`
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Close the CI blind spot that allowed `#76` and `#82` to escape Pass 5 by scanning installed skill support files (`README.md`, `references/`, `templates/`, `evals/`), and run `test_validate_commit.sh` automatically inside `ci-test.sh`.
 
@@ -475,6 +475,8 @@ grep -q 'test_validate_commit.sh' scripts/ci-test.sh
 Expected: exit `0`; Pass 5 scans all runtime + skill support files with `0` leaks; `ci-test.sh all` runs `test_validate_commit.sh` and passes.
 
 **Gate:** `V39-10` (`EC-39-D3`)
+
+**Task record:** Completed 2026-12-25 (`scripts/ci-lint.sh` Pass 5 extended with 3-class scoping across `226` files [`42` primary + `184` skill support], blocking `Phase 32+`, `specs/root-files-conventions.md`, unguarded `agent_personas/`, and unguarded `this repository('s)? root`; `scripts/ci-test.sh` wired to run `test_validate_commit.sh` `24/24` + syntax-check `skills/git-workflows/scripts/*.sh`; negative test caught `4/4` injected leaks & allowed `3/3` guarded mentions; `bash -n`, `ci-lint.sh`, and `ci-test.sh all` exit `0`).
 
 ---
 
