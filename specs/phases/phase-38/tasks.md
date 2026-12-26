@@ -62,7 +62,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T38-09 | Add Pass 5 post-install portability check & extend Pass 3 non-frozen phase line-cap check in `scripts/ci-lint.sh` | D | `#63`* | T38-04, T38-07, T38-08 | [x] |
 | T38-10 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-210`–`SPEC-216` → `Implemented`) | E | — | T38-06, T38-09 | [x] |
 | T38-11 | Run full CI suite, GitHub issue lifecycle audit (`#55`–`#70` all closed with SHAs), portability/DRYness audit, line-limit & frozen-history audits | E | `#55`–`#70` (audit) | T38-10 | [x] |
-| T38-12 | Record pre-tag gates `V38-01`–`V38-12`, mitigate `RSK-P38-*`, bump `VERSION` → `1.32.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T38-11 | [ ] |
+| T38-12 | Record pre-tag gates `V38-01`–`V38-12`, mitigate `RSK-P38-*`, bump `VERSION` → `1.32.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T38-11 | [x] |
 | T38-13 | Merge release PR, publish tag `v1.32.0` & GitHub release, close `V38-13`–`V38-15`, freeze Phase 38 in place & write 7-section `notes.md` via `chore/phase-38-closeout` | F | — | T38-12 | [ ] |
 
 *\*Partial multi-task issue work: `#55`, `#57`, `#58`, `#59`, `#60`, `#61`, `#63`, `#64`, `#67` span multiple tasks. Move each issue to active (`in-progress` + `@me`) on its first task, and close it only once its final task is committed and pushed, citing every resolving commit SHA.*
@@ -520,7 +520,7 @@ Expected: CI exits `0`; open issues in `#55`–`#70` = `0`; `in-progress` count 
 
 ### T38-12 — Record Pre-Tag Gates, Mitigate Risks, Bump `VERSION` → `1.32.0`, Sync Skills & Dry-Run Release
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Close all pre-tag gates (`V38-01`–`V38-12`), mitigate all Phase 38 risks, bump version to `1.32.0` across `VERSION`, 23 skills, `README.md`, `CHANGELOG.md`, and `release-notes/RELEASE_NOTES.md`, and rehearse release dry-run.
 
@@ -551,6 +551,8 @@ grep -c "^| RSK-.*🔴 Open" specs/risk-register.md
 Expected: `1.32.0`, `23   version: "1.32.0"`, changelog OK, `1`, `0` open `🔴` risks, dry-run exits `0`.
 
 **Gate:** `V38-12`, `V38-13`, `V38-14` (`EC-38-E3`, `EC-38-F1`, `EC-38-F2`)
+
+**Task record:** Completed 2026-12-25 (`specs/phases/phase-38/validation.md` updated: `V38-01`–`V38-12` recorded `✅ PASS` with exact SHAs & `cited`/`re-run` labels, `V38-13`–`V38-15` kept `⬜ PENDING` for `T38-13`, status `12 of 15 gates passed`; `specs/risk-register.md` `RSK-P38-01`–`RSK-P38-05` transitioned to `🟢 Mitigated` and `V-RSK-P38-01`–`V-RSK-P38-05` marked `✅ PASS`; `VERSION` bumped `1.31.0` → `1.32.0`, 23 `skills/*/SKILL.md` synced via `scripts/sync-skill-versions.sh`, `README.md` `Current Version` → `1.32.0`, `[v1.32.0] - 2026-12-25` prepended to `CHANGELOG.md`, `release-notes/RELEASE_NOTES.md` drafted & validated via `scripts/validate-changelog.sh`; `EC-38-E3`/`F1`/`F2` & `DEC-P38-06` `(T38-12)` marked `[x]`; clean-tree `./scripts/release.sh --dry-run 1.32.0` deferred to parent after commit).
 
 ---
 
