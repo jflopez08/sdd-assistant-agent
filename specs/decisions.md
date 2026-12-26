@@ -5790,3 +5790,247 @@ Publish Phase 39 as **`MINOR` release `v1.33.0` (`1.32.0` → `1.33.0`)** with c
 - [x] Full CI suite, `#74`–`#82` closure audit, OS-awareness & DRY/portability audit, line-limit & frozen-history audits pass (T39-12)
 - [x] Pre-tag gates `V39-01`–`V39-13` recorded `✅ PASS`, `RSK-P39-01`–`RSK-P39-05` mitigated, `VERSION` bumped to `1.33.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.33.0` passes (T39-13)
 - [x] Release PR merged, tag `v1.33.0` & GitHub release published, `V39-14`–`V39-16` closed, Phase 39 frozen in place, and 7-section `notes.md` landed via `chore/phase-39-closeout` (T39-14)
+
+---
+
+## DEC-P40-01: `#91` Conditional Relocation of 18 Source-Repo Rules, Hybrid `S-15` Fix & `#89` Canonical 5-Step `D-22`
+
+- **Date:** 2026-12-25 (Phase 40)
+- **Status:** Accepted
+- **Scope:** Consolidated Rules (`rules/sdd-rules.md` `S-14`–`S-19`, `T-01`–`T-02`, `T-11`–`T-15`, `D-01`, `D-02`, `D-05`, `D-19`, `D-20`, `D-22`, `## Skills-Repository Rules (Conditional)`), Constitution (`specs/constitution.md` §1.2, §2.5, §6.3), Personas (`task-reviewer`, `release-preflight-checker`), Skills (`git-workflows`, `task-review`, `task-merge`), Bundled Scripts (`skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh`), CI Tests (`scripts/ci-test.sh`) (`#89`, `#91`)
+- **Related Docs:** [`phases/phase-40/plan.md`](phases/phase-40/plan.md), [`phases/phase-40/tasks.md`](phases/phase-40/tasks.md) T40-01, T40-02, T40-03, T40-06, T40-07, T40-09, T40-10, T40-12, [`spec-index.md`](spec-index.md) SPEC-225, SPEC-226, [`risk-register.md`](risk-register.md) RSK-P40-01, RSK-P40-03
+
+### Context
+
+Two Phase 40 issues address rule-scoping leakage into consumer repositories and diverging `<base-branch>` resolution orders:
+
+- `#91`: Eighteen rules targeting this source repository's own scripts, workflows, or docs (`S-14`–`S-19`, `T-01`–`T-02`, `T-11`–`T-15`, `D-01`, `D-02`, `D-05`, `D-19`, `D-20`) remained inside always-on sections of `rules/sdd-rules.md`, producing false findings on consumer repos during `task-review` Dimension 3. Additionally, 3 single-operation `git-workflows` utility scripts used `set -u` instead of `set -euo pipefail`, 5 multi-check/test-aggregating runners intentionally omit `-e` to aggregate failures, and `test_clean_branches.sh` was not wired into `scripts/ci-test.sh`.
+- `#89`: Five separate `<base-branch>` resolution ladders existed across `rules/sdd-rules.md` (`D-22`), `task-reviewer.md`, `release-preflight-checker.md`, `git-workflows`, `task-review`, and `task-merge`, with some personas silently guessing `main` instead of halting when unresolvable.
+
+### Decision
+
+- **`#91` — 18-rule conditional relocation (`95` IDs preserved):** Move `S-14`–`S-19`, `T-01`–`T-02`, `T-11`–`T-15`, `D-01`, `D-02`, `D-05`, `D-19`, and `D-20` out of the always-on sections into `## Skills-Repository Rules (Conditional)` (resulting in `40` conditional + `55` always-on = `95` rule IDs intact, zero renumbering, zero `scripts/`, `docs/ARCHITECTURE.md`, or `.github/workflows/` refs above the conditional heading).
+- **`#91` — Hybrid `S-15` fix & CI-wired tests:** Upgrade the 3 single-operation utility scripts (`skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh`) from `set -u` to `set -euo pipefail` with guarded non-zero probes. Update `S-15` to require `set -euo pipefail` for Bash scripts while explicitly permitting `set -uo pipefail` for multi-check/test-aggregating runners (`qa-{go,python,rust}/scripts/run_checks.sh`, `test_clean_branches.sh`, `test_validate_commit.sh`) that collect multiple failures and exit non-zero, paired with PowerShell `.ps1` equivalents (`$ErrorActionPreference = 'Stop'`, `Set-StrictMode -Version Latest`). Wire `skills/git-workflows/scripts/test_clean_branches.sh` into `scripts/ci-test.sh`.
+- **`#89` — Single canonical 5-step `D-22` `<base-branch>` resolution:** Replace the 3-step `D-22` ladder with one canonical 5-step order: (1) explicit `--base <branch>` / caller-supplied `base_branch` / user instruction → (2) existing PR target (`gh pr view [<pr>] --json baseRefName --jq '.baseRefName'`, when PR-scoped) → (3) `specs/constitution.md` (when declared) → (4) `git symbolic-ref --short refs/remotes/origin/HEAD` (strip `origin/`), falling back to `origin/main` → `origin/master` → local `main` / `master` → (5) halt and ask via `ask_followup_question` (or return `verdict: "comment"` / `status: "blocked"` in read-only subagents) when unresolved. Replace the 5 bespoke ladders across `task-reviewer.md`, `release-preflight-checker.md`, `git-workflows/SKILL.md`, `task-review/SKILL.md`, and `task-merge/SKILL.md` with concise DRY pointers to `D-22`, and align `git-workflows/references/pull-requests.md` with paired Bash + PowerShell commands.
+
+### Alternatives Considered
+
+- **Force `-e` onto the 5 multi-check/test-aggregating runners (`#91`)** — Rejected. Aborts on the first check/test failure and breaks aggregated diagnostic reporting.
+- **Delete or renumber the 18 source-repo rules (`#91`)** — Rejected. Breaks rule-ID stability and removes useful governance guardrails when working inside this source repository.
+- **Repeat the 5-step `<base-branch>` ladder verbatim in every skill and persona (`#89`)** — Rejected. Recreates the exact multi-file drift `#89` fixes.
+
+### Consequences
+
+- Consumer repositories no longer evaluate source-repo-only rules during reviews while all `95` rule IDs remain intact and enforced in this repository.
+- All 3 `git-workflows` utility scripts fail fast on pipeline/command errors while aggregating runners preserve complete failure output under an explicit `S-15` exception.
+- Every skill and persona resolves `<base-branch>` consistently via `D-22` and halts/blocks rather than silently guessing `main`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T40-01)
+- [ ] `specs/constitution.md` §1.2, §2.5 & §6.3 (v1.25) and `specs/requirements.md` updated for `#89` and `#91` (T40-02)
+- [ ] `rules/sdd-rules.md` updated (`95` rules preserved): 18 rules relocated under `## Skills-Repository Rules (Conditional)`, `S-15` aggregator exception + PowerShell parity, canonical 5-step `D-22` (T40-03)
+- [ ] `agent_personas/task-reviewer.md` and `agent_personas/release-preflight-checker.md` updated with DRY `D-22` pointers (T40-06)
+- [ ] `skills/{git-workflows,task-review,task-merge}/SKILL.md` and `skills/git-workflows/references/pull-requests.md` aligned with `D-22` (T40-07)
+- [ ] `skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh` upgraded to `set -euo pipefail` and unit tests pass (T40-09)
+- [ ] `skills/git-workflows/scripts/test_clean_branches.sh` wired into `scripts/ci-test.sh` (T40-10)
+- [ ] Issues `#89` and `#91` verified closed citing resolving commit SHAs (T40-12)
+
+---
+
+## DEC-P40-02: `#90` `sdd-spec-validator` Allow-Listed `execute` (Option 1) & `#93` Single Task `[x]` Owner
+
+- **Date:** 2026-12-25 (Phase 40)
+- **Status:** Accepted
+- **Scope:** Constitution (`specs/constitution.md` §7.6), Mode (`modes/sdd-assistant.yaml`), Personas (`agent_personas/sdd-spec-validator.md`, `agent_personas/task-implementer.md`), Skills (`skills/sdd-status/SKILL.md`, `skills/sdd-tasks/SKILL.md`, `skills/git-workflows/SKILL.md`, `skills/git-workflows/references/pull-requests.md`) (`#90`, `#93`)
+- **Related Docs:** [`phases/phase-40/plan.md`](phases/phase-40/plan.md), [`phases/phase-40/tasks.md`](phases/phase-40/tasks.md) T40-01, T40-02, T40-04, T40-05, T40-06, T40-07, T40-09, T40-12, [`DEC-P39-02`](#dec-p39-02-79-read-only-sdd-spec-validator-line-counts-option-1-80-11-type-s-26-option-1--81-single-source-skills-repo-trigger--always-on-d-08), [`spec-index.md`](spec-index.md) SPEC-227, SPEC-228, [`risk-register.md`](risk-register.md) RSK-P40-02
+
+### Context
+
+Two Phase 40 issues address unnecessary parent pre-computation and ambiguous task-checkbox ownership:
+
+- `#90`: Keeping `sdd-spec-validator.md` strictly `[read, skill]` forced the parent orchestrator in `modes/sdd-assistant.yaml` to pre-compute `wc -l` / `Measure-Object -Line` before 6 separate spawn blocks, adding boilerplate and risking stale or omitted counts in interactive Mode B.
+- `#93`: Task checkbox `[x]` and dated `**Task record:**` updates were mentioned across `task-implementer.md`, `modes/sdd-assistant.yaml` Stage 3, and `git-workflows/SKILL.md` Step 2, creating overlapping ownership during Task Execution.
+
+### Decision
+
+- **`#90` — Owner-selected Option 1 (allow-listed OS-aware `execute` on `sdd-spec-validator`):** Supersede the strictly `[read, skill]` constraint from `DEC-P39-02` for `agent_personas/sdd-spec-validator.md` by adding `- execute` to `groups:` (`read`, `execute`, `skill`) paired with an explicit OS-aware read-only allow-list:
+  - macOS/Linux: `wc -l`, `grep` (incl. `grep -c "✅ PAS[S]"`), `find`, `date +%Y-%m-%d`, `git branch --show-current`, `git status --short`.
+  - Windows PowerShell: `(Get-Content <file> | Measure-Object -Line).Lines`, `Select-String`, `Get-ChildItem`, `Get-Date -Format yyyy-MM-dd`, `git branch --show-current`, `git status --short`.
+  - File edits and mutating git commands remain strictly prohibited. Simplify all 6 `sdd-spec-validator` spawn blocks in `modes/sdd-assistant.yaml` (keeping `line_counts` optional as a cross-check) and add a clarifying note in `skills/sdd-status/SKILL.md` (noting it never passes `--sync`).
+- **`#93` — Single task `[x]` owner (parent orchestrator in Stage 3):** Assign `[x]` + dated `**Task record:**` sync exclusively to the parent orchestrator in `modes/sdd-assistant.yaml` Stage 3 after Stage 2 verification passes (`C-12`), recorded as an explicit `C-20` scoped exception on `sdd-tasks` in `AVAILABLE SKILLS` (applying `sdd-tasks` Workflow 2 format to both Task Index and body). Keep `agent_personas/task-implementer.md`'s `update_task_checkbox` unset (`false`) in Stage 1 (reserving `true` strictly for standalone Mode B / non-pipeline callers). Update `skills/git-workflows/SKILL.md` Step 2 and `references/pull-requests.md` to confirm `<TASK-ID>` is already `[x]` with dated `**Task record:**` (marking only when invoked standalone after verification passes), and document the Stage 3 inline contract in `skills/sdd-tasks/SKILL.md` Workflow 2.
+
+### Alternatives Considered
+
+- **Keep `sdd-spec-validator.md` `[read, skill]` (`#90`)** — Rejected by owner in favor of Option 1 to eliminate duplicated parent pre-computation across 6 spawn sites while retaining strict read-only command allow-listing.
+- **Let `task-implementer` mark `[x]` during Stage 1 (`#93`)** — Rejected. Violates `C-12` because implementation occurs before Stage 2 verification passes.
+
+### Consequences
+
+- `sdd-spec-validator` performs deterministic read-only checks directly across macOS/Linux and Windows PowerShell while `modes/sdd-assistant.yaml` drops repetitive `line_counts` scaffolding.
+- Task `[x]` completion has exactly one owner during Task Execution (Stage 3 parent orchestrator), preventing premature Stage 1 marks and redundant Stage 4 rewrites.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T40-01)
+- [ ] `specs/constitution.md` §7.6 (v1.25, per `D-21`) and `specs/requirements.md` updated for `#90` Option 1 and `#93` single ownership (T40-02)
+- [ ] `modes/sdd-assistant.yaml` updated with `sdd-tasks` Stage 3 `C-20` exception, Example 3 wording, and 6 simplified `sdd-spec-validator` spawns (T40-04)
+- [ ] `agent_personas/sdd-spec-validator.md` updated with `execute` + OS-aware read-only allow-list (T40-05)
+- [ ] `agent_personas/task-implementer.md` updated clarifying Stage 1 `update_task_checkbox` unset (T40-06)
+- [ ] `skills/git-workflows/SKILL.md` Step 2 & `references/pull-requests.md` aligned to confirm `[x]` (T40-07)
+- [ ] `skills/sdd-status/SKILL.md` (`#90`) and `skills/sdd-tasks/SKILL.md` (`#93`) updated (T40-09)
+- [ ] Issues `#90` and `#93` verified closed citing resolving commit SHAs (T40-12)
+
+---
+
+## DEC-P40-03: `#87` Stage 1 Single-Owner `CHANGELOG.md` (Option 1) & `#88` Repo-Agnostic Release Pipeline
+
+- **Date:** 2026-12-25 (Phase 40)
+- **Status:** Accepted
+- **Scope:** Mode (`modes/sdd-assistant.yaml`), Persona (`agent_personas/release-changelog-validator.md`), Skills (`skills/release-prepare/`, `skills/release-publish/`), Scripts (`scripts/cleanup.sh`) (`#87`, `#88`)
+- **Related Docs:** [`phases/phase-40/plan.md`](phases/phase-40/plan.md), [`phases/phase-40/tasks.md`](phases/phase-40/tasks.md) T40-01, T40-04, T40-05, T40-08, T40-12, [`spec-index.md`](spec-index.md) SPEC-229, SPEC-230
+
+### Context
+
+Two Phase 40 issues expose duplicate `CHANGELOG.md` ownership and source-repository coupling inside the release pipeline:
+
+- `#87`: Both Stage 1 (`release-prepare`) and Stage 4 (`release-publish`) claimed to update/prepend `CHANGELOG.md`, `release-publish/SKILL.md` duplicated the changelog format block from `release-prepare`, and `scripts/cleanup.sh` failed if the version heading was already prepended.
+- `#88`: `release-prepare/references/changelog-format.md` mandated a hard-coded `"SDD Workflow Skills"` preamble, `release-prepare` Step 7 contained a two-part semver bug conflicting with `S-04`/`S-28`, optional source-repo scripts lacked compact consumer-repo fallbacks (Bash + PowerShell), and `release-changelog-validator.md` contradicted itself by forbidding inferred rules while instructing the agent to load rules from `"training knowledge"`.
+
+### Decision
+
+- **`#87` — Option 1 (Stage 1 pre-tag `CHANGELOG.md` ownership & idempotent `cleanup.sh`):** Make Stage 1 (`release-prepare`) the sole owner of updating `CHANGELOG.md` on `release/v<X.Y.Z>` before landing and tagging (validating `RELEASE_NOTES.md` before prepending). Convert `release-publish/SKILL.md` Steps A4 and B8 strictly to post-publish head-entry verification and OS-aware artifact cleanup (`rm -rf dist release` / PowerShell `Remove-Item -Recurse -Force -ErrorAction SilentlyContinue dist, release`) — never prepending into `CHANGELOG.md`. Replace `release-publish`'s duplicated `## CHANGELOG.md Format` block with a concise 2-line pointer to `release-prepare`. Make `scripts/cleanup.sh` idempotent (`T-02`) by skipping cleanly when the `RELEASE_NOTES.md` version heading already matches the `CHANGELOG.md` head entry, and align `release-{prepare,publish}/references/script-reference.md`.
+- **`#88` — Repo-agnostic release pipeline & coherent dual-file validator:** Generalize `release-prepare/references/changelog-format.md` to preserve each target project's existing `# Changelog` header (or scaffold a generic Keep a Changelog header) without requiring `"SDD Workflow Skills"`, labeling `validate-changelog.sh`/`cleanup.sh` as optional automation scripts. Add a compact DRY **Optional Scripts & Consumer-Repo Fallbacks** matrix (Bash + PowerShell) in both `release-prepare/SKILL.md` and `release-publish/SKILL.md` (noting docs/skill/source-only repos skip archive steps). Fix `release-prepare/SKILL.md` Step 7 to use quoted three-part semver (`"1.9.0"`, per `S-04`/`S-28`). Extend `agent_personas/release-changelog-validator.md` to validate both `release-notes/RELEASE_NOTES.md` and `CHANGELOG.md`, and remove `"load the embedded rule set from your training knowledge"` in favor of dual-OS path resolution (`use_skill` → `.bob/skills/...` → `~/.bob/skills/...` / `$HOME\.bob\skills\...`) falling back strictly to explicit inline rules.
+
+### Alternatives Considered
+
+- **Move `CHANGELOG.md` prepending into Stage 4 `release-publish` (`#87`)** — Rejected. Leaves `CHANGELOG.md` stale on the `release/v<X.Y.Z>` PR and splits release-prep edits across pre- and post-tag commits.
+- **Keep `"training knowledge"` fallback in `release-changelog-validator.md` (`#88`)** — Rejected. Directly contradicts `"Never infer a rule that is not explicitly stated"` in the same persona.
+
+### Consequences
+
+- `CHANGELOG.md` has one unambiguous pre-tag owner (Stage 1), `release-publish` is safe to re-run without duplicate entries, and `scripts/cleanup.sh` is idempotent.
+- Release skills and `release-changelog-validator` work cleanly in any consumer repository across macOS/Linux and Windows PowerShell.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T40-01)
+- [ ] `modes/sdd-assistant.yaml` Stage 1 / Stage 4 release validation wording verified aligned (T40-04)
+- [ ] `agent_personas/release-changelog-validator.md` updated for dual-file validation and `"training knowledge"` removed (T40-05)
+- [ ] `skills/release-prepare/`, `skills/release-publish/`, `script-reference.md`, and idempotent `scripts/cleanup.sh` updated and dry-run verified (T40-08)
+- [ ] Issues `#87` and `#88` verified closed citing resolving commit SHAs (T40-12)
+
+---
+
+## DEC-P40-04: `#86` Canonical Gate 5/`C-02` Force-Push Docs, `#92` Installed Rules Path & Pass 5 Guard, `#94` Strict `S-25` with `Scope` Column
+
+- **Date:** 2026-12-25 (Phase 40)
+- **Status:** Accepted
+- **Scope:** Skills (`skills/task-merge/{README.md,references/merge-strategies.md,evals/evals.json}`, `skills/git-workflows/{SKILL.md,references/{branching,commits}.md}`, `skills/gh-cli-workflows/SKILL.md`), CI Linter (`scripts/ci-lint.sh` Pass 5) (`#86`, `#92`, `#94`)
+- **Related Docs:** [`phases/phase-40/plan.md`](phases/phase-40/plan.md), [`phases/phase-40/tasks.md`](phases/phase-40/tasks.md) T40-01, T40-07, T40-10, T40-12, [`spec-index.md`](spec-index.md) SPEC-231, [`risk-register.md`](risk-register.md) RSK-P40-04
+
+### Context
+
+Three residual Phase 40 issues cover force-push wording gaps, installed rules-path leaks, and branch-prefix scoping:
+
+- `#86`: `skills/task-merge/references/merge-strategies.md` retained an outdated `--force` loophole, companion docs (`task-merge/README.md`, `git-workflows/references/{commits,branching}.md`, `git-workflows/SKILL.md`) lacked uniform `C-02`/`C-19` guard parentheticals, and `task-merge/evals/evals.json` Evals 1 & 7 omitted explicit Gate 5 approval expectations.
+- `#92`: Four skill files (`git-workflows/SKILL.md:22,41`, `git-workflows/references/branching.md:51`, `gh-cli-workflows/SKILL.md:23`) still referenced source-repo `rules/sdd-rules.md` instead of installed `.bob/rules-sdd-assistant/sdd-rules.md`, and `scripts/ci-lint.sh` Pass 5 did not guard against unguarded `rules/sdd-rules.md` regressions.
+- `#94`: `skills/git-workflows/references/branching.md` mixed SDD pipeline prefixes with ad-hoc prefixes (`fix/<slug>`, etc.) without distinguishing scope, and omitted `release/v<X.Y.Z>` and `chore/phase-<NN>-closeout`.
+
+### Decision
+
+- **`#86` — Canonical Gate 5/`C-02` section & evals:** Rewrite `skills/task-merge/references/merge-strategies.md` `## Safe force updates` as the canonical Gate 5 (`C-19`) / `C-02` section (matching `task-merge/SKILL.md` and removing the `--force` loophole). Add concise uniform `C-02`/`C-19` guard parentheticals to `task-merge/README.md`, `git-workflows/references/{commits,branching}.md`, and `git-workflows/SKILL.md`. Update `task-merge/evals/evals.json` Evals 1 & 7 (`expected_output` and `expectations`) to require explicit Gate 5 (`C-19`) approval naming the personal branch before `--force-with-lease`.
+- **`#92` — Installed rules path fix & Pass 5 regression guard:** Replace all 4 `rules/sdd-rules.md` occurrences with `.bob/rules-sdd-assistant/sdd-rules.md` (with dual-OS global fallback on first mention in each `SKILL.md`). Extend `scripts/ci-lint.sh` Pass 5 to flag unguarded `rules/sdd-rules.md` references (excluding `.bob/rules-sdd-assistant/sdd-rules.md` and lines explicitly marked `"source repository"`) across all 3 scanned asset classes.
+- **`#94` — Keep `S-25` minimal; add `Scope` column in `branching.md`:** Do **not** expand `S-25` in `rules/sdd-rules.md` with ad-hoc prefixes (`fix/`, `hotfix/`, `refactor/`, `test/`). Add a `Scope` column (`SDD Pipeline (S-25)` vs. `Ad-hoc / Non-Pipeline`) to `skills/git-workflows/references/branching.md` (including `release/v<X.Y.Z>` and `chore/phase-<NN>-closeout`), align Branch Lifetime Policies, and clarify `fix/<slug>` as ad-hoc recovery alongside canonical `S-25` prefixes.
+
+### Alternatives Considered
+
+- **Expand `S-25` with ad-hoc prefixes (`#94`)** — Rejected. Dilutes the strict SDD pipeline branch taxonomy required for deterministic phase inference.
+- **Fix the 4 `rules/sdd-rules.md` paths without adding a Pass 5 guard (`#92`)** — Rejected. Leaves a CI blind spot allowing future source-path regressions.
+
+### Consequences
+
+- Force-push guidance and eval assertions are aligned uniformly behind `C-02` / Gate 5 (`C-19`) with zero `--force` loophole.
+- Installed rules paths are accurate across consumer workspaces and protected automatically by `ci-lint.sh` Pass 5.
+- `S-25` stays strict while `branching.md` cleanly documents both SDD pipeline and ad-hoc branch lifecycles.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T40-01)
+- [ ] `task-merge`, `git-workflows`, and `gh-cli-workflows` updated for `#86`, `#92`, and `#94` (T40-07)
+- [ ] `scripts/ci-lint.sh` Pass 5 extended with unguarded `rules/sdd-rules.md` guard and negative-tested (T40-10)
+- [ ] Issues `#86`, `#92`, and `#94` verified closed citing resolving commit SHAs (T40-12)
+
+---
+
+## DEC-P40-05: `specs/constitution.md` Amendment v1.24 → v1.25 (§1.2, §2.5, §6.3, §7.6 per `D-21`)
+
+- **Date:** 2026-12-25 (Phase 40)
+- **Status:** Accepted
+- **Scope:** Constitution (`specs/constitution.md` §1.2, §2.5, §6.3, §7.6, Version History `1.25`) and Living Requirements (`specs/requirements.md`)
+- **Related Docs:** [`phases/phase-40/plan.md`](phases/phase-40/plan.md), [`phases/phase-40/tasks.md`](phases/phase-40/tasks.md) T40-01, T40-02, [`DEC-P40-01`](#dec-p40-01-91-conditional-relocation-of-18-source-repo-rules-hybrid-s-15-fix--89-canonical-5-step-d-22), [`DEC-P40-02`](#dec-p40-02-90-sdd-spec-validator-allow-listed-execute-option-1--93-single-task-x-owner), [`DEC-P40-03`](#dec-p40-03-87-stage-1-single-owner-changelogmd-option-1--88-repo-agnostic-release-pipeline), [`DEC-P40-04`](#dec-p40-04-86-canonical-gate-5c-02-force-push-docs-92-installed-rules-path--pass-5-guard-94-strict-s-25-with-scope-column), [`spec-index.md`](spec-index.md) SPEC-232, [`risk-register.md`](risk-register.md) RSK-P40-01
+
+### Context
+
+Phase 40 introduces normative changes to Bash strict-mode policy (`S-15` aggregator exception + PowerShell parity), rule scoping (18 rules relocated into `## Skills-Repository Rules (Conditional)`), Pass 5 portability checks (`rules/sdd-rules.md`), canonical 5-step `<base-branch>` resolution (`D-22`), and persona contracts (`sdd-spec-validator` allow-listed `execute` approved by owner on `#90`, `release-changelog-validator` dual-file validation). Per `D-21`, updates to `specs/constitution.md` §7 require explicit maintainer approval.
+
+### Decision
+
+Amend `specs/constitution.md` from **v1.24 → v1.25** (and align `specs/requirements.md`) across four sections:
+
+- **§1.2 (Shell strictness & PowerShell parity):** Document the deliberate `set -uo pipefail` exception for multi-check/test-aggregating runners alongside PowerShell `.ps1` strict mode (`$ErrorActionPreference = 'Stop'`, `Set-StrictMode -Version Latest`).
+- **§2.5 (Rules scoping & Pass 5 guard):** Record relocation of the 18 source-repository rules (`S-14`–`S-19`, `T-01`–`T-02`, `T-11`–`T-15`, `D-01`, `D-02`, `D-05`, `D-19`, `D-20`) under `## Skills-Repository Rules (Conditional)` preserving all `95` rule IDs, and add unguarded `rules/sdd-rules.md` to the Post-Install Portability Invariant enforced by Pass 5.
+- **§6.3 (`<base-branch>` resolution):** Align with the canonical 5-step `D-22` ladder including PR `baseRefName` and halt/ask or block terminal behavior.
+- **§7.6 (Persona contracts, per `D-21` referencing owner approval on `#90`):** Update `sdd-spec-validator.md` to `[read, execute, skill]` with explicit OS-aware read-only allow-list (`line_counts` optional), and record `release-changelog-validator.md` dual-file scope without the `"training knowledge"` fallback.
+
+### Alternatives Considered
+
+- **Apply `#89`–`#91` changes only in `rules/`, `modes/`, and `agent_personas/` without amending the constitution** — Rejected. Leaves the normative policy document out of sync with runtime assets and violates `D-21`.
+
+### Consequences
+
+- `specs/constitution.md` v1.25 remains the single authoritative policy document covering all Phase 40 contracts.
+- `specs/requirements.md` records all `#86`–`#94` invariants before implementation begins.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T40-01)
+- [ ] `specs/constitution.md` amended v1.24 → v1.25 (§1.2, §2.5, §6.3, §7.6 per `D-21`, Version History row `1.25`) and `specs/requirements.md` updated (T40-02)
+
+---
+
+## DEC-P40-06: `MINOR` Release `v1.34.0` (`1.33.0` → `1.34.0`)
+
+- **Date:** 2026-12-25 (Phase 40)
+- **Status:** Accepted
+- **Scope:** Versioning, Release Notes, Inventory Counts & Release `v1.34.0`
+- **Related Docs:** [`phases/phase-40/plan.md`](phases/phase-40/plan.md), [`phases/phase-40/tasks.md`](phases/phase-40/tasks.md) T40-01, T40-11, T40-12, T40-13, T40-14, [`DEC-P39-06`](#dec-p39-06-minor-release-v1330-1320--1330), [`spec-index.md`](spec-index.md) SPEC-232, [`risk-register.md`](risk-register.md) RSK-P40-05
+
+### Context
+
+Phase 40 resolves all 9 open GitHub issues (`#86`–`#94`), relocates 18 source-repository rules under `## Skills-Repository Rules (Conditional)` (`95` rules preserved), consolidates `<base-branch>` resolution into canonical 5-step `D-22`, grants allow-listed OS-aware `execute` to `sdd-spec-validator`, establishes single ownership for `CHANGELOG.md` (Stage 1) and task `[x]` sync (Stage 3), makes the release pipeline repo-agnostic, closes residual force-push/path/branch-prefix gaps, hardens `ci-lint.sh` Pass 5 and `ci-test.sh`, and updates `specs/constitution.md` to v1.25.
+
+### Decision
+
+Publish Phase 40 as **`MINOR` release `v1.34.0` (`1.33.0` → `1.34.0`)** with canonical inventory totals remaining **23 skills**, **17 custom agent personas** (+ **2** built-in Bob agents `explore`/`general` = **19** `allowedSubagents`), **1 rule file** (`95` rules), and **1 mode** (`sdd-assistant`):
+
+- **SemVer rationale:** Follows the repository's `1.x` minor cadence (`DEC-P32-06`–`DEC-P39-06`); introduces conditional scoping of 18 source-repo rules, canonical 5-step `D-22`, allow-listed `execute` on `sdd-spec-validator`, Stage 1/3 single ownership contracts, repo-agnostic release fallbacks, idempotent `cleanup.sh`, hardened Pass 5 `rules/sdd-rules.md` guard, and CI-wired `test_clean_branches.sh` without removing any skill, custom persona, or rule ID.
+- **Release hygiene:** Sync all 23 `skills/*/SKILL.md` `metadata.version` fields to `1.34.0` via `scripts/sync-skill-versions.sh`, verify all 9 issues (`#86`–`#94`) are closed citing resolving commit SHAs with `0` lingering `in-progress` labels, validate `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`, rehearse via `./scripts/release.sh --dry-run 1.34.0`, merge the release PR, publish tag `v1.34.0` and GitHub Release, and freeze Phase 40 in place with 7-section `specs/phases/phase-40/notes.md` via `chore/phase-40-closeout`.
+
+### Alternatives Considered
+
+- **`PATCH` bump (`v1.33.1`)** — Rejected. Introduces new persona capabilities (`sdd-spec-validator` `execute`), amended `D-22`/`S-15` contracts, single-owner lifecycle changes, and new CI regression guards beyond patch-only scope.
+- **`MAJOR` bump (`v2.0.0`)** — Rejected. Backward compatible with existing global/workspace installs, all 23 skills, all 17 custom personas, and all 95 rule IDs.
+
+### Consequences
+
+- Version advances cleanly from `1.33.0` to `1.34.0` across `VERSION`, all 23 `SKILL.md` files, `README.md`, `CHANGELOG.md`, and GitHub Release `v1.34.0`.
+- Phase 40 closes via freeze-in-place (`Status: 🔒 Frozen`) with 7-section `specs/phases/phase-40/notes.md` landed via `chore/phase-40-closeout`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T40-01)
+- [ ] All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T40-11)
+- [ ] Full CI suite, `#86`–`#94` closure audit, DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T40-12)
+- [ ] Pre-tag gates `V40-01`–`V40-13` recorded `✅ PASS`, `RSK-P40-01`–`RSK-P40-05` mitigated, `VERSION` bumped to `1.34.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.34.0` passes (T40-13)
+- [ ] Release PR merged, tag `v1.34.0` & GitHub release published, `V40-14`–`V40-16` closed, Phase 40 frozen in place, and 7-section `notes.md` landed via `chore/phase-40-closeout` (T40-14)

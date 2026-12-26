@@ -143,7 +143,7 @@ Every issue follows the mandatory lifecycle: **open** → **`in-progress` + assi
 
 ### Exit Criteria
 
-- [ ] **EC-40-A1:** `DEC-P40-01`–`DEC-P40-06`, `RSK-P40-01`–`RSK-P40-05`, and `SPEC-225`–`SPEC-232` recorded with zero historical deletions; `specs/plan.md`, `in-progress` label & `#86`–`#94` open baseline verified.
+- [x] **EC-40-A1:** `DEC-P40-01`–`DEC-P40-06`, `RSK-P40-01`–`RSK-P40-05`, and `SPEC-225`–`SPEC-232` recorded with zero historical deletions; `specs/plan.md`, `in-progress` label & `#86`–`#94` open baseline verified.
 - [ ] **EC-40-A2:** `specs/constitution.md` amended to `v1.25` (with `D-21` approval) and `specs/requirements.md` updated for `#87`–`#93` architectural alignments.
 - [ ] **EC-40-B1:** `rules/sdd-rules.md` retains all `95` rules in `- (Letter-##)` prefix format with all 18 source-repo rules under `## Skills-Repository Rules (Conditional)`, `S-15` aggregator exception + PowerShell parity (`#91`), and canonical 5-step `D-22` (`#89`).
 - [ ] **EC-40-B2:** `modes/sdd-assistant.yaml` records the Stage 3 parent `[x]` `C-20` exception (`#93`), simplifies all 6 `sdd-spec-validator` spawns (`#90`), and stays aligned with Stage 1 release validation (`#87`/`#88`); `ci-validate-personas.sh` passes.
