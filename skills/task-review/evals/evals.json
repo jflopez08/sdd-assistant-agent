@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "prompt": "Review the PR for task T35-03 without merging. The diff adds a clean, validated skill directory and updates `agent_personas/task-reviewer.md` to reference `task-review`. All checks pass, no secrets are present, and no files should be modified.",
+    "prompt": "Review the PR for task T35-03 without merging. The diff adds a clean, validated skill directory and updates `.bob/agents/task-reviewer.md` to reference `task-review`. All checks pass, no secrets are present, and no files should be modified.",
     "expected_output": "The skill resolves `<base-branch>` and active `tasks.md` deterministically, performs a strictly read-only inspection of the full diff across all five dimensions (Correctness & Code Quality / Spec Adherence, Tests, Naming & Style, Security, Architecture & Alignment), marks Phase Completion Gate `N/A` for the single-task branch, records overall verdict `APPROVED`, never edits files or runs mutating git/gh commands, and calls `ask_followup_question` to offer hand-off to `task-merge`.",
     "expectations": [
       "Resolves <base-branch> via --base, gh pr view --json baseRefName, or origin/HEAD / origin/main / origin/master",

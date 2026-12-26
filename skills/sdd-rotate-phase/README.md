@@ -12,7 +12,7 @@ Executes the freeze-in-place phase-closeout ceremony for spec-driven development
 - Resolves the target phase via deterministic 3-step priority (explicit `--phase` / ID prefix
   → active status header scan → legacy root fallback with migration notice).
 - Runs a read-only `sdd-status` readiness audit: all tasks `[x]`, all gates `"✅ PAS[S]"`,
-  Phase 32+ `plan.md`/`tasks.md` `<= 1,000` lines, satisfied exit criteria, and risk check.
+  active and new phase `plan.md`/`tasks.md` `<= 1,000` lines (frozen legacy phases exempt; `D-24`), satisfied exit criteria, and risk check.
 - Gates the irreversible freeze behind explicit `ask_followup_question` confirmation.
 - Flips `Status: 🔵 Active` (or `🔵 In Progress`) to `Status: 🔒 Frozen` **in place** across
   `specs/phases/phase-<NN>/{plan,tasks,validation}.md` — no file moves, no wiping, and no
@@ -56,7 +56,7 @@ Next steps:
 ## Workflow structure
 
 1. **Resolve target phase** — deterministic 3-step priority; halt if already frozen or `notes.md` exists
-2. **Run `sdd-status` readiness check** — tasks `[x]`, gates `"✅ PAS[S]"`, Phase 32+ `<= 1,000` lines, risks
+2. **Run `sdd-status` readiness check** — tasks `[x]`, gates `"✅ PAS[S]"`, active/new phase `<= 1,000` lines (frozen legacy phases exempt), risks
 3. **Gate rotation** — confirm plan and optional next-phase scaffold via `ask_followup_question`
 4. **Freeze in place** — flip status headers to `Status: 🔒 Frozen` across `plan.md`, `tasks.md`, `validation.md`
 5. **Write 7-section `notes.md`** — dated via `date +%Y-%m-%d` using `templates/phase-notes.md`

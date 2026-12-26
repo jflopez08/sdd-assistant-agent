@@ -6,7 +6,7 @@ Core spec-driven development (SDD) skill that owns **permanent phase-scoped task
 Absorbs deliverable decomposition, leveled-BFS topological ordering, and cycle detection from
 legacy `sdd-populate-tasks` while aligning task files with the canonical
 `phase-file-examples/tasks.md` schema and enforcing the hard **≤ 1,000-line ceiling**
-(`wc -l <= 1000`) for Phase 32+.
+(`wc -l <= 1000`) for active and new phases (frozen legacy phases exempt; `D-24`).
 
 ## Directory Structure
 
@@ -38,7 +38,7 @@ skills/sdd-tasks/
 - **Permanent phase paths:** Task files live directly at `specs/phases/phase-<NN>/tasks.md`
   and transition `Status: 🔵 Active` → `Status: 🔒 Frozen` in place at phase close (no file
   moves).
-- **Hard 1,000-line ceiling:** Phase 32+ `specs/phases/phase-<NN>/tasks.md` files must satisfy
+- **Hard 1,000-line ceiling:** Active and new `specs/phases/phase-<NN>/tasks.md` files (frozen legacy phases exempt) must satisfy
   `wc -l <= 1000`. Oversized task lists halt and tighten or split into two sequential phases.
 - **Strict topological order & cycle detection:** Leveled BFS orders Tier 0 first with zero
   forward references and halts immediately on any cycle.

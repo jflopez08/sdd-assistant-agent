@@ -126,7 +126,7 @@ ls specs/phases/ 2>/dev/null || true
 
 **Remediation**
 
-- For active or Phase 32+ references, update living governance links to the permanent path
+- For active and new phase references (frozen legacy phases exempt), update living governance links to the permanent path
   (`phases/phase-<NN>/tasks.md` or `phases/phase-<NN>/validation.md`).
 - For historical ADRs in `specs/decisions.md` that recorded old root paths accurately at the time,
   leave the historical entry untouched (append-only) and treat the warning as informational.

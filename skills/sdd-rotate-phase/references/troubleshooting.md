@@ -11,7 +11,7 @@ rotation. Each entry lists symptoms, likely cause, safe remediation, and a verif
 - [2 — Multiple Active Phases or Legacy Root Layout](#2--multiple-active-phases-or-legacy-root-layout)
 - [3 — Incomplete Tasks in `tasks.md`](#3--incomplete-tasks-in-tasksmd)
 - [4 — Pending or Failing Gates in `validation.md`](#4--pending-or-failing-gates-in-validationmd)
-- [5 — Phase 32+ Spec Exceeds 1,000 Lines](#5--phase-32-spec-exceeds-1000-lines)
+- [5 — Active or New Phase Spec Exceeds 1,000 Lines](#5--active-or-new-phase-spec-exceeds-1000-lines)
 - [6 — Living Docs (`specs/plan.md`, `specs/phases/README.md`) Not Updated](#6--living-docs-specsplanmd-specsphasesreadmemd-not-updated)
 - [7 — `VERSION` or Tag Mismatch on a Release Phase](#7--version-or-tag-mismatch-on-a-release-phase)
 - [Quick Reference Table](#quick-reference-table)
@@ -130,14 +130,13 @@ grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -vc "✅ PAS[S
 
 ---
 
-## 5 — Phase 32+ Spec Exceeds 1,000 Lines
+## 5 — Active or New Phase Spec Exceeds 1,000 Lines
 
 ### Symptoms
-- `wc -l specs/phases/phase-<NN>/plan.md` or `tasks.md` reports `> 1000` for `NN >= 32`.
+- `wc -l specs/phases/phase-<NN>/plan.md` or `tasks.md` reports `> 1000` for an active or new phase (frozen legacy phases exempt).
 
 ### Likely Cause
-- Verbose prose, duplicated verification scripts, or oversized phase scope violated
-  `specs/constitution.md` §2.6.
+- Verbose prose, duplicated verification scripts, or oversized phase scope violated `D-24`.
 
 ### Safe Remediation
 1. Tighten redundant prose and move long reference material to concise links via `sdd-plan`
@@ -166,7 +165,7 @@ wc -l specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md
 1. Update **only** the Phase `<NN>` row in `specs/plan.md` to `✅ Complete` (preserve its link
    to `phases/phase-<NN>/plan.md`, all architecture sections, and all other rows).
 2. Add the Phase History row and Frozen Snapshots entry in `specs/phases/README.md`.
-3. Never trim root `specs/plan.md` during Phase 32+ rotation.
+3. Never trim root `specs/plan.md` during active/new phase freeze-in-place rotation.
 
 ### Verification Check
 ```bash
@@ -210,7 +209,7 @@ git tag -l "v$(cat VERSION)"
 | 2 | Multiple active phases / legacy root | >1 `🔵 Active` match or root `specs/tasks.md` | Use `--phase <NN>` or approve migration |
 | 3 | Incomplete tasks | `[ ]` / `[-]` in `tasks.md` | Finish via `task-implement` or record descope |
 | 4 | Pending/failing gates | Bracket grep count > 0 | Verify gates via `sdd-validation` first |
-| 5 | Phase 32+ `> 1,000` lines | `wc -l` > 1000 | Tighten or split via `sdd-plan` / `sdd-tasks` |
+| 5 | Active/new phase `> 1,000` lines | `wc -l` > 1000 | Tighten or split via `sdd-plan` / `sdd-tasks` |
 | 6 | Living docs stale | Roadmap still `🔵 In Progress` | Update `specs/plan.md` row & `specs/phases/README.md` |
 | 7 | `VERSION` / tag mismatch | `VERSION` ≠ target or tag missing | Finish `release-publish` before freezing |
 

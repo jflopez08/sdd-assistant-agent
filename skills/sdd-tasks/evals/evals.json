@@ -56,7 +56,7 @@
       "Uses deterministic 3-step phase resolution",
       "Checks VR-TASKS-* schema, checkbox parity, and Task record presence on [x] tasks",
       "Runs leveled-BFS cycle detection and checks for forward references in Task Index",
-      "Checks wc -l <= 1000 for Phase 32+ and outputs a structured PASS/WARN/FAIL report"
+      "Checks wc -l <= 1000 for active and new phases (frozen legacy phases exempt) and outputs a structured PASS/WARN/FAIL report"
     ]
   },
   {

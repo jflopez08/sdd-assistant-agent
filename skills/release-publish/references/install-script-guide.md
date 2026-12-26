@@ -38,14 +38,14 @@ under `scripts/`, `tools/`, or any other directory.
 
 ## Two Canonical Installer Patterns
 
-This repository ships two distinct installer patterns. Choose the one that matches your
+The `sdd-assistant-agent` source repository (not present in installed workspaces) documents two distinct installer patterns. Choose the one that matches your
 project type; adapt variables as described in the [adaptation table](#per-project-type-adaptation-table).
 
 ---
 
 ### Pattern 1 — Binary Installer
 
-**Reference implementation:** root `install.sh` and `install.ps1` (adapt the binary distribution configuration block).
+**Reference implementation:** `install.sh` and `install.ps1` at the `sdd-assistant-agent` source repository root (not present in installed workspaces) — adapt the binary distribution configuration block.
 
 **Use for:** projects that compile and release platform-specific binaries (Go, Rust, C, etc.).
 
@@ -86,7 +86,7 @@ Your release workflow must produce archives with exactly this naming scheme and 
 
 ### Pattern 2 — File / Skill Installer
 
-**Reference implementation:** `install.sh` and `install.ps1` at this repository root.
+**Reference implementation:** `install.sh` and `install.ps1` at the `sdd-assistant-agent` source repository root (not present in installed workspaces).
 
 **Use for:** projects that distribute files, directories, or skill packages — no platform-specific
 binary is involved.
@@ -100,7 +100,7 @@ binary is involved.
 4. **Install skill directories** — Iterates a hardcoded list of directory names (`SKILL_DIRS`).
    For each entry found in the cloned source, removes the existing destination and copies fresh
    (idempotent overwrite).
-5. **Install agent files** — Copies any files found in the `agent_personas/` directory of the source to
+5. **Install agent files** — Copies any files found in the source repository's `agent_personas/` directory (not present in installed workspaces) to
    `AGENTS_DIR`. Skips gracefully if the directory is absent or empty.
 6. **Print summary** — Lists installed skills and confirms the target paths.
 
@@ -147,10 +147,10 @@ If neither `install.sh` nor `install.ps1` is present at the repository root, the
 
 Copy the appropriate reference installer and adapt the configuration block:
 
-**Binary project:** use the root `install.sh` / `install.ps1` as a starting point and adapt
+**Binary project:** use `install.sh` / `install.ps1` from the `sdd-assistant-agent` source repository root (not present in installed workspaces) as a starting point and adapt
 `REPO`, `GHE_HOST`, `BINARY_NAME`, and `INSTALL_DIR` for a binary distribution layout.
 
-**Skill / docs repo:** copy from this repository's root `install.sh` / `install.ps1`
+**Skill / docs repo:** copy `install.sh` / `install.ps1` from the `sdd-assistant-agent` source repository root (not present in installed workspaces)
 and update `REPO`, `GH_HOST`, `SKILLS_DIR`, `AGENTS_DIR`, and `SKILL_DIRS`.
 
 Place both files at the **repository root** before creating the GitHub release so that

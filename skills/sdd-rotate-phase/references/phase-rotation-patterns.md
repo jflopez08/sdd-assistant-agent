@@ -21,7 +21,7 @@ Reference for common scenarios encountered during freeze-in-place `sdd-rotate-ph
 ## 1 — Clean Phase (All Tasks and Gates Complete)
 
 **Condition:** Every task in `specs/phases/phase-<NN>/tasks.md` is `[x]`; every gate in
-`specs/phases/phase-<NN>/validation.md` matches `"✅ PAS[S]"`; for Phase 32+, `plan.md` and
+`specs/phases/phase-<NN>/validation.md` matches `"✅ PAS[S]"`; for active and new phases (frozen legacy phases exempt; `D-24`), `plan.md` and
 `tasks.md` are both `<= 1,000` lines; exit criteria `EC-<NN>-*` are met; zero `🔴 Open` risks
 block closeout.
 
@@ -195,7 +195,7 @@ active-header scanning.
 **Stage 1 — Pre-PR on `phase/<NN>-*` (`--stage phase-branch`):**
 
 1. Run readiness checks (Step 2: all tasks `[x]`, zero pending `"✅ PAS[S]"` gates, `<= 1,000`
-   lines for Phase 32+).
+   lines for active and new phases; frozen legacy phases exempt).
 2. Flip `specs/phases/phase-<NN>/{plan,tasks,validation}.md` in place to `Status: 🔒 Frozen`.
 3. Write 7-section `specs/phases/phase-<NN>/notes.md` using `date +%Y-%m-%d`.
 4. Touch **zero** shared root files: do not edit `specs/plan.md`, `specs/phases/README.md`,

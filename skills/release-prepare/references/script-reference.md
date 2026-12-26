@@ -1,6 +1,6 @@
 # Script Reference — `release-prepare` skill
 
-Complete catalog of every script in `scripts/` as seen from the release-prepare phase:
+Complete catalog of every script in `scripts/` (located at the `sdd-assistant-agent` source repository root; not present in installed workspaces) as seen from the release-prepare phase:
 interfaces, environment variables, exit codes, and their role in the release pipeline.
 
 ---
@@ -369,7 +369,7 @@ ci-test.sh [all|validate|syntax]
 
 ## Script presence matrix by project type
 
-The `scripts/` directory is purpose-built for the `sdd-assistant-agent` **skill repository** project
+The `scripts/` directory in the `sdd-assistant-agent` source repository root (not present in installed workspaces) is purpose-built for the `sdd-assistant-agent` **skill repository** project
 type. The table below shows which scripts are relevant (✅), not applicable (—), or could be
 adapted (⚙️) for each of the five project archetypes.
 

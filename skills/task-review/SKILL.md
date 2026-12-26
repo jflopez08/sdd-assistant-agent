@@ -1,6 +1,6 @@
 ---
 name: task-review
-description: Use when the user wants a strictly read-only code or pull-request review for an SDD task or phase branch without modifying files, git state, or merging (e.g. "review the PR", "review this PR without merging", "task-review", "audit the diff for T35-03", "check phase-35 completion gates", "review phase/35-task-review-qa-shell-ci before merging"). Resolves base branch and phase deterministically, inspects diffs across five dimensions against specs/constitution.md and .bob/rules-sdd-assistant/sdd-rules.md (global fallback ~/.bob/rules-sdd-assistant/sdd-rules.md), audits phase-PR completion gates and frozen-phase immutability, returns a structured APPROVED / NEEDS CHANGES / BLOCKED verdict, and hands off to task-merge when ready.
+description: Use when the user wants a strictly read-only code or pull-request review for an SDD task or phase branch without modifying files, git state, or merging (e.g. "review the PR", "review this PR without merging", "task-review", "audit the diff for T35-03", "check phase-35 completion gates", "review phase/35-task-review-qa-shell-ci before merging"). Resolves base branch and phase deterministically, inspects diffs across five dimensions against specs/constitution.md and .bob/rules-sdd-assistant/sdd-rules.md (global fallback ~/.bob/rules-sdd-assistant/sdd-rules.md on macOS/Linux or $HOME\.bob\rules-sdd-assistant\sdd-rules.md on Windows; populated by both global and --workspace/-Workspace installs), audits phase-PR completion gates and frozen-phase immutability, returns a structured APPROVED / NEEDS CHANGES / BLOCKED verdict, and hands off to task-merge when ready.
 metadata:
   author: "Product Excellence Office"
   version: "1.32.0"
@@ -19,7 +19,7 @@ metadata:
 
 Performs a strictly read-only, five-dimension code and pull-request review for SDD single-task
 branches (`feature/<task-id>`) and phase branches (`phase/<NN>-<slug>` or `feature/phase-<NN>`).
-Audits diffs against `specs/constitution.md`, `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`), and the active
+Audits diffs against `specs/constitution.md`, `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows — both global and `--workspace`/`-Workspace` installs populate the global fallback), and the active
 `specs/phases/phase-<NN>/tasks.md`, runs phase-PR completion and frozen-phase immutability checks,
 issues a structured verdict (`APPROVED` / `NEEDS CHANGES` / `BLOCKED`), and hands off to
 **`task-merge`** when the change is ready to integrate.
@@ -112,7 +112,7 @@ issues a structured verdict (`APPROVED` / `NEEDS CHANGES` / `BLOCKED`), and hand
 
 1. Read the governing documents relevant to the scope:
    - `specs/constitution.md`
-   - `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`)
+   - `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows; populated by both global and `--workspace`/`-Workspace` installs)
    - Resolved `specs/phases/phase-<NN>/tasks.md` (or legacy `specs/tasks.md`)
    - For phase-branch PRs (or when `--phase <NN>` is provided), also read `specs/phases/phase-<NN>/validation.md` and `specs/phases/phase-<NN>/plan.md` (if present).
 
@@ -132,7 +132,7 @@ Evaluate every one of the **five dimensions** without skipping any category, eve
 
 1. **Correctness & Code Quality / Spec Adherence** — implementation satisfies stated task/phase acceptance criteria, contracts, and normal/error/boundary paths; no debug leftovers, dead code, or unrelated scope creep.
 2. **Tests** — changed behaviour is covered by tests or validation checks; existing tests are not deleted, skipped, or weakened; reported verification evidence matches the diff. (If tests need execution, suggest running `qa-go`, `qa-rust`, or `qa-python` — do not mutate repo state.)
-3. **Naming & Style** — identifiers, filenames, YAML frontmatter, rule/spec prefix formats (`- (Letter-##)`), and formatting follow `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`) and local repository conventions.
+3. **Naming & Style** — identifiers, filenames, YAML frontmatter, rule/spec prefix formats (`- (Letter-##)`), and formatting follow `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows; populated by both global and `--workspace`/`-Workspace` installs) and local repository conventions.
 4. **Security** — no hardcoded credentials, tokens, or secrets; inputs validated safely; no unsafe shell interpolation, privilege escalation, or sensitive-data exposure; no unjustified risky dependencies.
 5. **Architecture & Alignment** — respects layer, skill, and agent persona ownership boundaries, `specs/constitution.md` invariants, least-privilege scoping, and line/size limits; avoids unnecessary coupling or structural drift.
 

@@ -103,8 +103,8 @@ fails with authentication, permissions, missing `gh`, or missing asset errors.
 
 **Symptom**
 
-Root `install.sh` / `install.ps1` cannot find expected release archives or `SHA256SUMS.txt`, or
-`./scripts/cleanup.sh` fails to prepend `release-notes/RELEASE_NOTES.md` into `CHANGELOG.md`.
+Root `install.sh` / `install.ps1` (if shipped in the target repository; reference implementations live at the `sdd-assistant-agent` source repository root, not present in installed workspaces) cannot find expected release archives or `SHA256SUMS.txt`, or
+`./scripts/cleanup.sh` (from `scripts/` in the source repository or target project) fails to prepend `release-notes/RELEASE_NOTES.md` into `CHANGELOG.md`.
 
 **Diagnosis**
 
