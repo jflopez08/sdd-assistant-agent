@@ -65,7 +65,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T40-08 | Remediate `release-prepare`, `release-publish`, and `scripts/cleanup.sh` for `#87` (Stage 1 single-owner `CHANGELOG.md`, idempotent cleanup) & `#88` (repo-agnostic fallbacks, `changelog-format.md`, `S-04` semver fix) | D | `#87`, `#88` | T40-04, T40-05 | [x] |
 | T40-09 | Remediate `sdd-status/SKILL.md` (`#90`), `sdd-tasks/SKILL.md` (`#93`), and upgrade `skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh` to `set -euo pipefail` (`#91`*) | D | `#90`, `#91`*, `#93` | T40-04, T40-05, T40-06 | [x] |
 | T40-10 | Add unguarded `rules/sdd-rules.md` Pass 5 check in `scripts/ci-lint.sh` (`#92`) and wire `test_clean_branches.sh` into `scripts/ci-test.sh` (`#91`) | D | `#91`, `#92` | T40-07, T40-08, T40-09 | [x] |
-| T40-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-225`–`SPEC-232` → `Implemented`) | E | — | T40-10 | [ ] |
+| T40-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-225`–`SPEC-232` → `Implemented`) | E | — | T40-10 | [x] |
 | T40-12 | Run full CI suite, GitHub issue lifecycle audit (`#86`–`#94` all closed with SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits | E | `#86`–`#94` (audit) | T40-11 | [ ] |
 | T40-13 | Record pre-tag gates `V40-01`–`V40-13`, mitigate `RSK-P40-*`, bump `VERSION` → `1.34.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T40-12 | [ ] |
 | T40-14 | Merge release PR, publish tag `v1.34.0` & GitHub Release, close `V40-14`–`V40-16`, freeze Phase 40 in place & write 7-section `notes.md` via `chore/phase-40-closeout` | F | — | T40-13 | [ ] |
@@ -475,7 +475,7 @@ Expected: exit `0`; Pass 5 catches unguarded `rules/sdd-rules.md`; `ci-test.sh a
 
 ### T40-11 — Synchronize All Governance Files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/`, `specs/`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Synchronize all required governance, architecture, installation, and living specification documents with the exact post-Phase-40 codebase.
 
@@ -501,6 +501,8 @@ test "$(grep -cE '^\| SPEC-2(2[5-9]|3[0-2]) .*Implemented' specs/spec-index.md)"
 Expected: exit `0` on all checks.
 
 **Gate:** `V40-11` (`EC-40-E1`)
+
+**Task record:** Completed 2026-12-25 (12 files synced `+173/-136`: all 6 `AGENTS.md` files, `README.md` keeping `Current Version` `1.33.0`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md` Architecture Overview keeping Phase 40 `🔵 In Progress`, `specs/spec-index.md` `v6.9` with `SPEC-225`–`SPEC-232` `8/8 Implemented`; all validation greps passed).
 
 ---
 
