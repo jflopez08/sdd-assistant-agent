@@ -19,16 +19,20 @@ Given the required inputs below, you must:
 2. Validate `scope` is one of `unit`, `clippy`, or `all`. If invalid, return immediately
    with a descriptive `blocking_issues` entry.
 3. Call `use_skill("qa-rust")` to load the `qa-rust` skill check rules and locate
-   `run_checks.sh` relative to the working directory:
-   ```
-   qa-rust/scripts/run_checks.sh
-   ```
-   If the script is not found at that path, check `scripts/run_checks.sh`. If neither
-   exists, set `blocking_issues` to "run_checks.sh not found" and return.
+   `run_checks.sh`. Use the skill directory returned by `use_skill("qa-rust")` first;
+   otherwise search in this exact order:
+   1. `.bob/skills/qa-rust/scripts/run_checks.sh`
+   2. `~/.bob/skills/qa-rust/scripts/run_checks.sh` (Windows: `$HOME\.bob\skills\qa-rust\scripts\run_checks.sh`)
+   3. `skills/qa-rust/scripts/run_checks.sh` (source repository)
+   4. `scripts/run_checks.sh`
+
+   Report `"run_checks.sh not found"` in `blocking_issues` and return only when none of the
+   listed paths exists.
 4. Execute the script:
    ```
    bash <run_checks_path> --workspace <workspace_root> --scope <scope>
    ```
+   On Windows PowerShell, run via Git Bash or WSL (e.g., `bash <run_checks_path> --workspace <workspace_root> --scope <scope>` or `& "C:\Program Files\Git\bin\bash.exe" <run_checks_path> --workspace <workspace_root> --scope <scope>`). If `bash` is unavailable, fall back to `pwsh -File` for any `.ps1` wrapper or invoke the native Cargo toolchain directly (`cargo check`, `cargo test`, `cargo clippy`, `cargo fmt --check`) and note the fallback in `blocking_issues` if a compilation guard fails.
    Capture stdout + stderr. Do not modify any source file before, during, or after this step.
 5. Parse the output into the Output Constraints schema below and return it.
 

@@ -58,7 +58,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T39-03 | Update `rules/sdd-rules.md` (`95` rules preserved): `C-02` (`#77`), 11-type `S-26` (`#80`), single-source Skills-Repo trigger + always-on `D-08` + hardened `T-05`/`T-06` (`#81`), Windows/PowerShell equivalents | B | `#77`*, `#80`*, `#81`* | T39-02 | [x] |
 | T39-04 | Update `install.sh` (`--workspace`), `install.ps1` (`-Workspace`), and `scripts/tests/test_install_uninstall.sh` for global rules fallback & uninstall isolation (`#75`) | B | `#75`* | T39-02 | [x] |
 | T39-05 | Update `modes/sdd-assistant.yaml` DRYly: portable `#74` `description:`, `#75`/`#77`/`#81` pointers, `#79` parent line-count handoff, and canonical OS-aware equivalents | B | `#74`, `#75`*, `#77`*, `#79`*, `#81` | T39-03, T39-04 | [ ] |
-| T39-06 | Update `agent_personas/` for `#78` (5 `qa-runner-*.md` unified search order + Windows/PS execution), `#77` (`git-workflows-runner.md`), and `#79` (`sdd-spec-validator.md` caller-supplied `line_counts`) | C | `#77`*, `#78`, `#79` | T39-03 | [ ] |
+| T39-06 | Update `agent_personas/` for `#78` (5 `qa-runner-*.md` unified search order + Windows/PS execution), `#77` (`git-workflows-runner.md`), and `#79` (`sdd-spec-validator.md` caller-supplied `line_counts`) | C | `#77`*, `#78`, `#79` | T39-03 | [x] |
 | T39-07 | Add DRY Windows/PowerShell equivalents & `#75` fallback alignment across remaining 8 OS-affected `agent_personas/*.md` | C | `#75`* | T39-03, T39-04, T39-06 | [ ] |
 | T39-08 | Remediate `skills/` for `#75` (`task-review`), `#76` (all 13 `"Phase 32+"` files + `plan-snapshot.md`), `#77` (`task-merge`, `pull-requests.md`), `#80` (`test_validate_commit.sh`), and `#82` (7+ READMEs/refs) | D | `#75`, `#76`*, `#77`, `#80`*, `#82`* | T39-03, T39-04 | [ ] |
 | T39-09 | Add DRY Windows/PowerShell command & path equivalents across all 16 Unix-command `skills/*/SKILL.md` files (preserving `<= 500` lines per `S-23`) | D | — | T39-08 | [ ] |
@@ -290,7 +290,7 @@ Expected: exit `0` on all checks.
 
 ### T39-06 — Remediate QA Runners (`#78`), `git-workflows-runner` (`#77`) & `sdd-spec-validator` (`#79`)
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Fix installed `run_checks.sh` discovery + Windows/PowerShell execution across all 5 QA runners, align `git-workflows-runner` with amended `C-02`, and add caller-supplied `line_counts` support to strictly read-only `sdd-spec-validator`.
 
@@ -325,6 +325,8 @@ grep -q 'Measure-Object -Line' agent_personas/sdd-spec-validator.md
 Expected: exit `0` on all checks.
 
 **Gate:** `V39-06` (`EC-39-C1`)
+
+**Task record:** Completed 2026-12-25 (`subagent-creator` read per `D-09`; 7 `agent_personas/*.md` updated: 5 `qa-runner-{bash,go,python,rust,powershell}.md` unified search order + Windows/PS execution `#78`, `git-workflows-runner.md` `C-02` + Windows/PS `#77`, `sdd-spec-validator.md` strictly `[read, skill]` with caller-supplied `line_counts` `#79`; all checks & `./scripts/ci-validate-personas.sh` passed — `17/17` + `19` `allowedSubagents`).
 
 ---
 
