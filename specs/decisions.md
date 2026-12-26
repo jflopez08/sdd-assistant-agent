@@ -5874,7 +5874,7 @@ Two Phase 40 issues address unnecessary parent pre-computation and ambiguous tas
 
 - [x] Decision recorded in `specs/decisions.md` (T40-01)
 - [x] `specs/constitution.md` §7.6 (v1.25, per `D-21`) and `specs/requirements.md` updated for `#90` Option 1 and `#93` single ownership (T40-02)
-- [ ] `modes/sdd-assistant.yaml` updated with `sdd-tasks` Stage 3 `C-20` exception, Example 3 wording, and 6 simplified `sdd-spec-validator` spawns (T40-04)
+- [x] `modes/sdd-assistant.yaml` updated with `sdd-tasks` Stage 3 `C-20` exception, Example 3 wording, and 6 simplified `sdd-spec-validator` spawns (T40-04)
 - [ ] `agent_personas/sdd-spec-validator.md` updated with `execute` + OS-aware read-only allow-list (T40-05)
 - [ ] `agent_personas/task-implementer.md` updated clarifying Stage 1 `update_task_checkbox` unset (T40-06)
 - [ ] `skills/git-workflows/SKILL.md` Step 2 & `references/pull-requests.md` aligned to confirm `[x]` (T40-07)
@@ -5915,7 +5915,7 @@ Two Phase 40 issues expose duplicate `CHANGELOG.md` ownership and source-reposit
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T40-01)
-- [ ] `modes/sdd-assistant.yaml` Stage 1 / Stage 4 release validation wording verified aligned (T40-04)
+- [x] `modes/sdd-assistant.yaml` Stage 1 / Stage 4 release validation wording verified aligned (T40-04)
 - [ ] `agent_personas/release-changelog-validator.md` updated for dual-file validation and `"training knowledge"` removed (T40-05)
 - [ ] `skills/release-prepare/`, `skills/release-publish/`, `script-reference.md`, and idempotent `scripts/cleanup.sh` updated and dry-run verified (T40-08)
 - [ ] Issues `#87` and `#88` verified closed citing resolving commit SHAs (T40-12)
