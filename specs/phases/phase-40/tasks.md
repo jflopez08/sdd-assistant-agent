@@ -64,7 +64,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T40-07 | Remediate `git-workflows`, `gh-cli-workflows`, `task-merge`, and `task-review` for `#86`, `#89`, `#92`*, `#93`*, and `#94` | D | `#86`, `#89`, `#92`*, `#93`*, `#94` | T40-03, T40-04, T40-06 | [x] |
 | T40-08 | Remediate `release-prepare`, `release-publish`, and `scripts/cleanup.sh` for `#87` (Stage 1 single-owner `CHANGELOG.md`, idempotent cleanup) & `#88` (repo-agnostic fallbacks, `changelog-format.md`, `S-04` semver fix) | D | `#87`, `#88` | T40-04, T40-05 | [x] |
 | T40-09 | Remediate `sdd-status/SKILL.md` (`#90`), `sdd-tasks/SKILL.md` (`#93`), and upgrade `skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh` to `set -euo pipefail` (`#91`*) | D | `#90`, `#91`*, `#93` | T40-04, T40-05, T40-06 | [x] |
-| T40-10 | Add unguarded `rules/sdd-rules.md` Pass 5 check in `scripts/ci-lint.sh` (`#92`) and wire `test_clean_branches.sh` into `scripts/ci-test.sh` (`#91`) | D | `#91`, `#92` | T40-07, T40-08, T40-09 | [ ] |
+| T40-10 | Add unguarded `rules/sdd-rules.md` Pass 5 check in `scripts/ci-lint.sh` (`#92`) and wire `test_clean_branches.sh` into `scripts/ci-test.sh` (`#91`) | D | `#91`, `#92` | T40-07, T40-08, T40-09 | [x] |
 | T40-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-225`–`SPEC-232` → `Implemented`) | E | — | T40-10 | [ ] |
 | T40-12 | Run full CI suite, GitHub issue lifecycle audit (`#86`–`#94` all closed with SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits | E | `#86`–`#94` (audit) | T40-11 | [ ] |
 | T40-13 | Record pre-tag gates `V40-01`–`V40-13`, mitigate `RSK-P40-*`, bump `VERSION` → `1.34.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T40-12 | [ ] |
@@ -441,7 +441,7 @@ Expected: exit `0` on all checks; all tests pass.
 
 ### T40-10 — Harden `scripts/ci-lint.sh` Pass 5 (`#92`) & Wire `test_clean_branches.sh` in `scripts/ci-test.sh` (`#91`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Prevent `rules/sdd-rules.md` path regressions in CI Pass 5 and execute `test_clean_branches.sh` automatically inside `scripts/ci-test.sh`.
 
@@ -466,6 +466,8 @@ grep -q 'test_clean_branches.sh' scripts/ci-test.sh
 Expected: exit `0`; Pass 5 catches unguarded `rules/sdd-rules.md`; `ci-test.sh all` runs `test_clean_branches.sh` and passes.
 
 **Gate:** `V40-10` (`EC-40-D4`)
+
+**Task record:** Completed 2026-12-25 (`scripts/ci-lint.sh` `+5/-0`: Pass 5 unguarded `(?<!rules-sdd-assistant/)rules/sdd-rules\.md` guard reusing `agent_personas_guard_re` across all 3 classes / `226` files, isolated negative test `4/4` PASS (`#92`); `scripts/ci-test.sh` `+14/-0`: wired `test_clean_branches.sh` `10/10` into `run_validate()` alongside `test_validate_commit.sh` `24/24` (`#91`); `bash -n`, `ci-lint.sh`, and `ci-test.sh all` exit `0` — `23/23` skills, `13/13` gh, `24/24` commit, `10/10` branches, `74/74` install/uninstall, `17/17` personas + `19` `allowedSubagents`, `21/21` `validate_agent.py`, `21/21` `.sh` syntax).
 
 ---
 
