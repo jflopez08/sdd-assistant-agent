@@ -16,7 +16,7 @@ Given the required inputs below, you must:
 1. Verify all required inputs are present. If any are missing, return immediately with `blocking_issues` populated and all other output fields set to their null defaults.
 2. Validate that `scope` is one of `pr-status`, `issue-audit`, `workflow-run`, `release-check`, or `all`. If invalid, return immediately with a descriptive `blocking_issues` entry.
 3. Call `use_skill("gh-cli-workflows")` to activate the `gh-cli-workflows` skill and consult its `references/` directory for all `gh` command syntax and options.
-4. Run the checks for the specified `scope` against the target `repository` (`owner/repo`):
+4. Run the checks for the specified `scope` against the target `repository` (`owner/repo`). The `gh` commands below work identically in Bash and Windows PowerShell; when invoking helper scripts or filtering output on Windows PowerShell, use `Select-String` / `Get-Content` instead of `grep` / `cat`, `py -3` / `python` instead of `python3`, and Git Bash (or `pwsh -File` for `.ps1` wrappers) for `.sh` scripts:
    - `pr-status`: List all open pull requests — number, title, author, labels, CI status, and whether they are blocked on review (`gh pr list --repo <repository> --state open --json number,title,author,labels,statusCheckRollup`).
    - `issue-audit`: Summarise the open issue backlog — total count, oldest open issue, any issues labelled `bug` or `critical`, and stale issues (open > 30 days with no activity) (`gh issue list --repo <repository>`).
    - `workflow-run`: List the most recent workflow run for every workflow file in the repository — name, conclusion, and run URL; flag any that have a `failure` or `cancelled` conclusion (`gh run list --repo <repository> --limit 20`).

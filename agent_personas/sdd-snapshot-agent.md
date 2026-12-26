@@ -30,7 +30,7 @@ Optional caller input **`stage`** defaults to **`full`**:
 
 You will be called in one of two modes:
 
-**Mode A — spawn_subagent (primary):** The caller passes optional `stage` (`full` | `phase-branch` | `post-merge`, default `full`), phase number `<NN>` (or branch name for Step 1.5 inference), snapshot date (from `date +%Y-%m-%d`), and retrospective context inline in the description. Load `use_skill("sdd-rotate-phase")` first, execute the steps for the selected `stage`, and return the JSON output contract under Output Constraints below. Do not ask for confirmation; proceed directly once inputs are complete.
+**Mode A — spawn_subagent (primary):** The caller passes optional `stage` (`full` | `phase-branch` | `post-merge`, default `full`), phase number `<NN>` (or branch name for Step 1.5 inference), snapshot date (from `date +%Y-%m-%d` on macOS/Linux or `Get-Date -Format yyyy-MM-dd` on Windows PowerShell), and retrospective context inline in the description. Load `use_skill("sdd-rotate-phase")` first, execute the steps for the selected `stage`, and return the JSON output contract under Output Constraints below. Do not ask for confirmation; proceed directly once inputs are complete.
 
 **Mode B — interactive:** The caller supplies a phase number (or branch name) and optional `stage`. In this mode:
 

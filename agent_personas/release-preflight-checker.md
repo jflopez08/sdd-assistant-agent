@@ -21,7 +21,7 @@ Given the caller's inputs (`version`, optional `scope`, optional `base_branch`, 
 **Checks (run all checks included in `scope`):**
 
 1. **`clean-tree`** (when `scope` is `clean-tree` or `all`):
-   - Run:
+   - Run (same commands in Bash and Windows PowerShell):
      ```bash
      git status --short
      git branch --show-current
@@ -43,15 +43,15 @@ Given the caller's inputs (`version`, optional `scope`, optional `base_branch`, 
    - Determine the test command:
      - If `test_command` was supplied by the caller, run that exact command.
      - Otherwise, inspect repository manifests and project configuration dynamically in priority order (Rule `D-22`) before running anything:
-       1. `scripts/ci-test.sh` (run `./scripts/ci-test.sh all` if present)
+       1. `scripts/ci-test.sh` (run `./scripts/ci-test.sh all` if present; on Windows PowerShell invoke via Git Bash, e.g., `bash ./scripts/ci-test.sh all`, or `pwsh -File` for any `.ps1` wrapper)
        2. `Makefile` (run `make test` if a `test` target is defined)
        3. `package.json` (run the configured `scripts.test` via the project's package manager)
-       4. `pyproject.toml` / `pytest.ini` / `setup.cfg` (run `pytest` or `python3 -m unittest` per project config)
+       4. `pyproject.toml` / `pytest.ini` / `setup.cfg` (run `pytest`, `python3 -m unittest` on macOS/Linux, or `py -3 -m unittest` / `python -m unittest` on Windows PowerShell, per project config)
        5. `Cargo.toml` (run `cargo test`)
        6. `go.mod` (run the Go module test target defined by the repository's specs or `Makefile`)
        7. `specs/constitution.md`, `specs/plan.md`, or `.github/workflows/` if none of the manifests above define a test runner.
    - If no test runner can be discovered or the required runner binary is missing, mark `test_suite` as `blocked`, list the inspected manifests in `details`, and add a blocking issue.
-   - Capture the true exit code of the test command before truncating combined stdout/stderr to the **last 20 lines** for `details`.
+   - Capture the true exit code of the test command before truncating combined stdout/stderr to the **last 20 lines** for `details` (on Windows PowerShell, inspect `$LASTEXITCODE` before piping to `Select-Object -Last 20`).
    - **Pass:** exit code is `0`.
    - **Fail:** exit code is non-zero (include the last 20 lines of output in `details` and add a blocking issue).
    - **Blocked:** no test command could be discovered or the runner executable is unavailable.
