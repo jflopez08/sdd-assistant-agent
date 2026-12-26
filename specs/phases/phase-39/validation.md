@@ -2,7 +2,7 @@
 
 **Phase:** 39 — `sdd-assistant` Issue Remediation (`#74`–`#82`), OS-Aware Command Parity, DRY Consolidation & Extended Portability
 
-**Status:** 🔵 Active — 13 of 16 gates passed (13 pre-tag passed, 3 release pending)
+**Status:** 🔒 Frozen — 16 of 16 gates passed (13 pre-tag passed, 3 release passed)
 
 ---
 
@@ -63,9 +63,9 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
-| V39-14 | `VERSION` is `1.33.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.33.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.33.0"`) | ⬜ PENDING | T39-13, T39-14 | EC-39-F1 |
-| V39-15 | `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.33.0]`, and `./scripts/release.sh --dry-run 1.33.0` exits `0` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.33.0\]" CHANGELOG.md` (`1`); `./scripts/release.sh --dry-run 1.33.0` | ⬜ PENDING | T39-13, T39-14 | EC-39-F2 |
-| V39-16 | Release PR passes all GitHub Actions checks (incl. extended `ci-lint.sh` Pass 5); tag `v1.33.0` & GitHub Release published; Phase 39 frozen in place with 7-section `specs/phases/phase-39/notes.md` via `chore/phase-39-closeout` | `git tag -l v1.33.0`; `gh release view v1.33.0`; `test -s specs/phases/phase-39/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-39/plan.md specs/phases/phase-39/tasks.md specs/phases/phase-39/validation.md` | ⬜ PENDING | T39-14 | EC-39-F3 |
+| V39-14 | `VERSION` is `1.33.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.33.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.33.0"`) | ✅ PASS (2026-12-25) | T39-13, T39-14 | EC-39-F1 |
+| V39-15 | `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.33.0]`, and `./scripts/release.sh --dry-run 1.33.0` exits `0` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.33.0\]" CHANGELOG.md` (`1`); `./scripts/release.sh --dry-run 1.33.0` | ✅ PASS (2026-12-25) | T39-13, T39-14 | EC-39-F2 |
+| V39-16 | Release PR passes all GitHub Actions checks (incl. extended `ci-lint.sh` Pass 5); tag `v1.33.0` & GitHub Release published; Phase 39 frozen in place with 7-section `specs/phases/phase-39/notes.md` via `chore/phase-39-closeout` | `git tag -l v1.33.0`; `gh release view v1.33.0`; `test -s specs/phases/phase-39/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-39/plan.md specs/phases/phase-39/tasks.md specs/phases/phase-39/validation.md` | ✅ PASS (2026-12-25) | T39-14 | EC-39-F3 |
 
 ---
 
@@ -90,6 +90,15 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 - **V39-12 (cited — `T39-12`, `7b3a05d`):** Full CI suite exited `0`: `ci-lint.sh` (`23/23` skills, `17/17` phase specs, `95` rules, `226` portable files [`42` primary + `184` support]), `ci-validate.sh` (`23/23`), `ci-validate-personas.sh` (`17/17` + `19` `allowedSubagents`), `ci-test.sh all` (`13/13` `gh-cli-workflows`, `24/24` `test_validate_commit.sh`, `74/74` `test_install_uninstall.sh`, `21/21` `validate_agent.py`, `21/21` `.sh` syntax [`pwsh` skipped locally]); GitHub audit confirmed `0` open issues in `#74`–`#82`, `0` `in-progress` labels, and `9/9` closed citing resolving commit SHAs; OS-awareness audit found `0` gaps.
 - **V39-13 (re-run — `T39-13`):** Re-run `wc -l specs/phases/phase-39/plan.md specs/phases/phase-39/tasks.md` confirmed `173L` and `617L` (both `<= 1,000` lines); max `SKILL.md` is `420L` (`skills/subagent-creator/SKILL.md`, `<= 500` lines); `git diff --name-status da6a6af -- specs/phases/phase-01 specs/phases/phase-38` returned empty; `grep -c "^| RSK-.*🔴 Open" specs/risk-register.md` returned `0` after transitioning `RSK-P39-01`–`RSK-P39-05` to `🟢 Mitigated`.
 
+### V39-14 to V39-16 — Release Gates (✅ PASS — 2026-12-25)
+
+> **Rebase-merge note:** Pre-tag evidence entries (`V39-01`–`V39-13`) cite the original feature-branch SHAs recorded during `T39-01`–`T39-13`; PR `#84` rebase-merged onto `main` as `244f384`..`411a1ba`:
+> `T39-01` `5c43cdc` → `244f384`, `T39-02` `20c1c54` → `44a610d`, `T39-03` `43d599e` → `ea60427`, `T39-04` `08089ac` → `8eed7c2`, `T39-06` `25e9141` → `2f14464`, `T39-05` `4c51742` → `dbb80b3`, `T39-08` `c738de8` → `0bd0fdf`, `T39-07` `eef995c` → `9b8082e`, `T39-09` `e5d085f` → `ba4ed4d`, `T39-10` `1e2820c` → `b0d0d29`, `T39-11` `020110e` → `7aa2a1e`, `T39-12` `7b3a05d` → `71dc4db`, `T39-13` `8f2ecea` → `411a1ba` (tagged `v1.33.0`).
+
+- **V39-14 (re-run — `T39-14`, `411a1ba`):** `cat VERSION` returned `1.33.0` and `grep -h '^  version:' skills/*/SKILL.md | sort | uniq -c` returned `23   version: "1.33.0"` (`README.md` `Current Version` synced to `1.33.0` in `T39-13`).
+- **V39-15 (re-run & cited — `T39-13` `8f2ecea` → `411a1ba` / `T39-14`):** Re-run `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md` returned `OK: release-notes/RELEASE_NOTES.md passes all release notes validation checks.` and `grep -c "\[v1.33.0\]" CHANGELOG.md` returned `1`. Pre-tag `./scripts/release.sh --dry-run 1.33.0` exited `0` and full CI (`ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) exited `0` (cited from `T39-13`; post-tag tag `v1.33.0` already exists at `411a1ba`).
+- **V39-16 (cited & re-run — `T39-14`, 2026-12-25):** Release PR `#84` (`https://github.com/jflopez08/sdd-assistant-agent/pull/84`) passed all 3 GitHub Actions checks on first run (`Agent Persona Lint/lint`: PASS `18s`; `Skill Lint/lint`: PASS `1m23s` [incl. `pwsh` AST check on `install.ps1`]; `Skill Eval/Validate changed skill directories`: PASS `1m43s`) and rebase-merged onto `main` (`244f384`..`411a1ba`). Annotated tag `v1.33.0` (`411a1ba`, full `411a1bac9274ecd0fffcf665248bab8bf909dc6c`) and GitHub Release (`https://github.com/jflopez08/sdd-assistant-agent/releases/tag/v1.33.0`, `tagName: "v1.33.0"`) published; `9/9` issues (`#74`–`#82`) closed with `0` open and `0` lingering `in-progress` labels. Re-run `git tag -l v1.33.0` returned `v1.33.0` and `git rev-parse --short v1.33.0^{commit}` returned `411a1ba`; `specs/phases/phase-39/{plan,tasks,validation}.md` frozen in place (`Status: 🔒 Frozen`); 7-section `specs/phases/phase-39/notes.md` created and non-empty; `specs/plan.md`, `specs/phases/README.md`, and `DEC-P39-06` updated on `chore/phase-39-closeout`.
+
 ---
 
 ## Gate Coverage Summary
@@ -101,5 +110,5 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | C — Agent Personas Remediation & OS-Awareness | V39-06, V39-07 | pre-tag | 2 | 0 |
 | D — Skills Remediation, OS-Awareness & Extended CI | V39-08, V39-09, V39-10 | pre-tag | 3 | 0 |
 | E — Governance Sync & Full Validation | V39-11, V39-12, V39-13 | pre-tag | 3 | 0 |
-| F — Release `v1.33.0` & Freeze-in-Place Closeout | V39-14, V39-15, V39-16 | release | 0 | 3 |
-| **Total** | **16** | — | **13** | **3** |
+| F — Release `v1.33.0` & Freeze-in-Place Closeout | V39-14, V39-15, V39-16 | release | 3 | 0 |
+| **Total** | **16** | — | **16** | **0** |
