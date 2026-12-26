@@ -39,10 +39,14 @@ directly inside `specs/phases/phase-<NN>/` and **frozen in place** on phase rota
 (`Status: 🔵 Active` → `Status: 🔒 Frozen`) rather than moved across folders. Legacy root
 `specs/tasks.md` and `specs/validation.md` have been removed.
 
-**Mandatory line-count limit (`specs/constitution.md` §2.6):**
-- `specs/phases/phase-<NN>/plan.md` **must not exceed 1,000 lines** (`wc -l <= 1000`).
-- `specs/phases/phase-<NN>/tasks.md` **must not exceed 1,000 lines** (`wc -l <= 1000`).
-- Phase file formats follow `phase-file-examples/` (`plan.md`, `tasks.md`, `validation.md`, `notes.md`).
+**Mandatory line-count limit (`specs/constitution.md` §2.6 v1.23, `D-24`):**
+- `specs/phases/phase-<NN>/plan.md` **must not exceed 1,000 lines** (`wc -l <= 1000`) for all
+  active and new phases (enforced by `scripts/ci-lint.sh` Pass 3 for `NN >= 32` and any
+  non-`🔒 Frozen` phase; pre-existing frozen `phase-01`–`phase-31` snapshots are grandfathered).
+- `specs/phases/phase-<NN>/tasks.md` **must not exceed 1,000 lines** (`wc -l <= 1000`) under
+  the same universal active/new-phase rule.
+- Phase file formats follow the owning `sdd-*` skill's bundled `templates/` and `references/`
+  (e.g. `sdd-plan`, `sdd-tasks`, `sdd-validation`, `sdd-rotate-phase`).
 
 ## Frozen vs. Active Distinction
 
@@ -63,24 +67,33 @@ At the end of each phase (Phase 32+ freeze-in-place policy):
    (no files moved), and `specs/phases/phase-<NN>/notes.md` is written.
 3. Root `specs/plan.md` roadmap status, `specs/phases/README.md`, and `CHANGELOG.md` are
    updated, and `specs/phases/phase-<NN+1>/` may be scaffolded with `Status: 🔵 Active`.
+   Post-merge closeout (`--stage post-merge` / `--stage full`) runs on short-lived branch
+   `chore/phase-<NN>-closeout` cut from `<base-branch>` (landing via Gates 1/5/2/3; direct
+   `<base-branch>` commit only with explicit `C-01` approval).
 
 Never manually archive or edit frozen phase files — always use `sdd-rotate-phase`.
 
 ## Constitution Authority
 
-`specs/constitution.md` is the normative authority for this repository. When any rule,
-instruction, or AGENTS.md file conflicts with `constitution.md`, `constitution.md` wins.
-Agents must read `constitution.md` before making changes to managed directories.
+`specs/constitution.md` (currently **v1.23**) is the normative authority for this repository.
+When any rule, instruction, or AGENTS.md file conflicts with `constitution.md`, `constitution.md`
+wins. Agents must read `constitution.md` before making changes to managed directories.
 
 ## Key Constraints
 
 - No skill bodies in `specs/`; only SDD documents.
 - Phase snapshot files (`specs/phases/`) are frozen; never overwrite silently.
-- When a target workspace lacks both `specs/phases/` and legacy `specs/tasks.md`, `D-25` Step 4
-  stops, reports the missing paths, and offers the SDD Setup & Bootstrap workflow (except for
-  the 4 standalone/read-only workflows: Code & Configuration Review without spec audit,
-  Documentation Search against non-spec docs, ad-hoc Git/GitHub/QA, and standalone
-  `release-prepare`).
+- Missing-`specs/` 4-state precondition (`D-25` Step 4): (1) **Uninitialized** (no
+  `specs/constitution.md` and no phase dir / legacy `specs/tasks.md`) — stop, report missing
+  paths, offer **SDD Setup & Bootstrap**; (2) **Constitution-only** — allow Planning
+  (`phase-01/`) and root spec editing, halt Task Execution / Phase Rotation, offer Phase 01
+  Planning; (3) **Phase-only** — halt spec-compliance/governance audits, offer
+  `sdd-constitution` only; (4) **Both present** — proceed normally. The 4 standalone/read-only
+  exceptions are Code & Configuration Review without spec audit, Documentation Search against
+  non-spec docs, ad-hoc Git/GitHub/QA, and standalone `release-prepare`.
+- Post-install portability (`specs/constitution.md` §2.5 & §7.6 v1.23): repo-only governance
+  citations (`DEC-P*`, `specs/constitution.md §*`, etc.) stay inside `specs/` and repo docs —
+  never in installed runtime assets (`scripts/ci-lint.sh` Pass 5).
 - `constitution.md` changes require a `docs(specs):` PR and explicit maintainer approval for
   changes to §7 (Agent Rules) or §8 (Versioning).
 - Record new architectural decisions in `decisions.md`, not in `constitution.md` directly.

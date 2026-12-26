@@ -64,20 +64,20 @@ The Markdown body must include:
 | File | Purpose |
 |------|---------|
 | `gh-workflows-runner.md` | GitHub CLI operations subagent (open PRs, failing workflows, issue backlog, release readiness) |
-| `git-workflows-runner.md` | Local Git operations subagent aligned with unified `git-workflows` (commit lint, branch/phase/worktree audit, hooks, pre-merge checks) |
+| `git-workflows-runner.md` | Local Git operations subagent aligned with unified `git-workflows` (commit lint with optional `commit_message` input falling back to `git log -1`, branch/phase/worktree audit, hooks, pre-merge checks) |
 | `qa-runner-bash.md` | Bash/POSIX shell `bash -n`, `shellcheck`, `shfmt`, and `bats` QA subagent aligned with `qa-bash` |
 | `qa-runner-go.md` | Go `go test`, `go vet`, and lint subagent |
 | `qa-runner-powershell.md` | PowerShell AST syntax, `PSScriptAnalyzer`, and `Pester` v5 QA subagent aligned with `qa-powershell` |
 | `qa-runner-python.md` | Python `pytest`, `ruff`, and type-check subagent |
 | `qa-runner-rust.md` | Rust `cargo test`, `clippy`, and `rustfmt` subagent |
 | `release-changelog-validator.md` | CHANGELOG and `RELEASE_NOTES.md` format validation subagent |
-| `release-preflight-checker.md` | Consolidated, language-agnostic pre-release preflight checker (`clean-tree`, `tag-check`, dynamically discovered `test-suite` per `D-22`, optional `base_branch` defaulting to `main`) |
+| `release-preflight-checker.md` | Consolidated, language-agnostic pre-release preflight checker (`clean-tree` tolerating untracked `release-notes/RELEASE_NOTES.md`, `tag-check`, dynamically discovered `test-suite` per `D-22`, optional `base_branch` defaulting to `main`) |
 | `release-qa-reviewer.md` | Post-publish release QA review subagent |
-| `sdd-phase-planner.md` | Permanent `specs/phases/phase-NN/` artifact author strictly scoped to `create \| update` for `plan.md`, `tasks.md`, and `validation.md` (enforces ≤ 1,000-line ceiling; phase freeze/closeout belongs exclusively to `sdd-snapshot-agent.md`) |
-| `sdd-snapshot-agent.md` | Sole owner of freeze-in-place phase rotation (`full` / `phase-branch` / `post-merge`) and 7-section `notes.md` authoring |
+| `sdd-phase-planner.md` | Permanent `specs/phases/phase-NN/` artifact author strictly scoped to `create \| update` for `plan.md`, `tasks.md`, and `validation.md` (enforces universal ≤ 1,000-line ceiling per `D-24` using bundled skill templates; phase freeze/closeout belongs exclusively to `sdd-snapshot-agent.md`) |
+| `sdd-snapshot-agent.md` | Sole owner of freeze-in-place phase rotation (`full` / `phase-branch` / `post-merge` via `chore/phase-<NN>-closeout` per `S-25`/`C-01`) and 7-section `notes.md` authoring |
 | `sdd-spec-author.md` | Repo-wide living SDD specification author (`specs/*.md`) |
-| `sdd-spec-validator.md` | Strictly read-only SDD schema, cross-doc, and ≤ 1,000-line validator plus fast `scope: "status-only"` `tasks.md` progress analyst with Step 1.5 branch-name inference |
-| `task-implementer.md` | Full single-task implementation subagent aligned with `task-implement` (`groups:` `read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`, `subagent`, `subtask`, `workflow`; confirmation-gate safe — never commits, pushes, tags, or merges) |
+| `sdd-spec-validator.md` | Strictly read-only SDD schema, cross-doc, and universal ≤ 1,000-line validator (`D-24`/`D-25`) plus fast `scope: "status-only"` `tasks.md` progress analyst with Step 1.5 branch-name inference |
+| `task-implementer.md` | Full single-task implementation subagent aligned with `task-implement` (`groups:` `read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`, `subagent`, `subtask`, `workflow`; uses `.bob/rules-sdd-assistant/sdd-rules.md`, `.bob/agents/` / `agent_personas/` per `D-09`, and `qa-*` skills; confirmation-gate safe — never commits, pushes, tags, or merges) |
 | `task-reviewer.md` | Independent, strictly read-only 5-dimension PR/diff reviewer aligned with `task-review`, `specs/constitution.md`, `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`), and active `tasks.md` |
 | `task-verifier.md` | Headless, language-agnostic task verification runner aligned with `task-verify` and `D-22` (runs `**Validation:**` blocks + optional test suite, returning dated JSON evidence) |
 
@@ -118,6 +118,10 @@ Procedure:
 - Never reference skills or personas by absolute path; named workflow delegations pass
   `name: "<persona>"` with the required opener (`Act as the <agent_persona_name> agent persona.`)
   and mandatory precedence over generic inline defaults (`C-20`).
+- **Post-install portability (`ci-lint.sh` Pass 5):** Persona files must not cite repo-only
+  files or IDs (`specs/root-files-conventions.md`, `phase-file-examples/`, `DEC-P*`, `DEC-0*`,
+  `specs/constitution.md §*`, bare `§2.6`/`§7.5`/`§7.6`, `docs/INSTALL.md`, `scripts/release.sh`);
+  cite generic rule IDs (`D-08`, `D-09`, `D-24`, `D-25`) and bundled skill templates instead.
 - Adding or modifying a persona is a `MINOR` version bump (see `specs/constitution.md §8.1`).
 
 ## AGENTS.md Update Policy

@@ -381,12 +381,20 @@ independently invocable via `@agent:<name>`.
 ### Rules (`~/.bob/rules-sdd-assistant/` or `<workspace>/.bob/rules-sdd-assistant/`)
 
 The single consolidated rule file `rules/sdd-rules.md` (95 unchanged rule IDs in canonical
-`- (Letter-##)` prefix format) is copied to `~/.bob/rules-sdd-assistant/sdd-rules.md` (or
+`- (Letter-##)` prefix format, kept fully portable for consumer repos with zero repo-only
+citations) is copied to `~/.bob/rules-sdd-assistant/sdd-rules.md` (or
 `<workspace>/.bob/rules-sdd-assistant/sdd-rules.md`, mode-scoped so it does not leak into
-unrelated workspace modes). The `sdd-assistant` mode reads this file workspace-first with
-global fallback (stopping with an install instruction if neither exists) before executing any
-workflow, applying its four general SDD sections plus a conditional 5th
-**`Skills-Repository Rules`** section (active only when `SKILL.md` files exist per `D-22`).
+unrelated workspace modes). The `sdd-assistant` mode skips redundant `read_file` when
+`sdd-rules.md` is already injected as a project rule, otherwise loads workspace-first with
+global fallback (stopping with actionable `install.sh` / `install.ps1` instructions pointing to
+`https://github.com/jflopez08/sdd-assistant-agent` if absent from both context and disk),
+applying its four general SDD sections plus a conditional 5th **`Skills-Repository Rules`**
+section (active only when `SKILL.md` files exist per `D-22`). Key cross-repo defaults include
+`C-14` (`git-workflows` / `gh pr create` after Gate 2), `S-25`/`D-23` non-task branches
+(`docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`), universal active/new-phase
+`<= 1,000`-line cap (`D-24`, pre-existing `Status: 🔒 Frozen` phases exempt), and 4-state
+missing-`specs/` preconditions (`D-25` Step 4: uninitialized, constitution-only, phase-only,
+both present, plus 4 standalone/read-only exceptions).
 **Critical Rules (Highest Precedence)** overrides all other sections on conflict (`C-00`):
 
 | Precedence | Section in `sdd-rules.md` | Contents |

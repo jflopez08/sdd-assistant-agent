@@ -5491,7 +5491,7 @@ Adopt a binding **post-install portability invariant** across all 4 installed as
 - [x] Portability Correction #3 applied to `agent_personas/*.md` (T38-07)
 - [x] Portability Correction #4 applied to `skills/*/SKILL.md` (T38-08)
 - [x] `scripts/ci-lint.sh` Pass 5 implemented and green across all 4 asset classes (T38-09)
-- [ ] Governance docs and all 6 `AGENTS.md` files updated describing Pass 5 (T38-10)
+- [x] Governance docs and all 6 `AGENTS.md` files updated describing Pass 5 (T38-10)
 - [ ] Full portability audit green in CI (T38-11)
 
 ---
@@ -5527,7 +5527,7 @@ Publish Phase 38 as **`MINOR` release `v1.32.0` (`1.31.0` → `1.32.0`)** with c
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T38-01)
-- [ ] All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T38-10)
+- [x] All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T38-10)
 - [ ] Full CI suite, `#55`–`#70` closure audit, portability/DRYness audit, line-limit & frozen-history audits pass (T38-11)
 - [ ] Pre-tag gates `V38-01`–`V38-12` recorded `✅ PASS`, `RSK-P38-01`–`RSK-P38-05` mitigated, `VERSION` bumped to `1.32.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.32.0` passes (T38-12)
 - [ ] Release PR merged, tag `v1.32.0` & GitHub release published, `V38-13`–`V38-15` closed, Phase 38 frozen in place, and 7-section `notes.md` landed via `chore/phase-38-closeout` (T38-13)

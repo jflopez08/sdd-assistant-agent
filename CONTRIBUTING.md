@@ -27,31 +27,41 @@ The version is bumped to match the workspace git tag whenever a new release is c
 - Tag `v1.3.0` → metadata version `"1.3"`
 - Tag `v2.0.0` → metadata version `"2.0"`
 
-### Release Checklist
+### Branching & Release Checklist
 
-When cutting a new release:
+Canonical branch patterns (`S-25` / `D-23`):
+- Task/phase work: `feature/<task-id-lowercase>` (per-task PR) or `phase/<NN>-<slug>` /
+  `feature/phase-<NN>` (branch-per-phase PR).
+- Non-task work: `docs/<slug>` (specs, docs, bootstrap, knowledge capture),
+  `chore/phase-<NN>-closeout` (post-merge phase closeout), and `release/v<X.Y.Z>` (release
+  preparation).
 
-1. Update `VERSION` with the new version (no `v` prefix).
-2. Update the `| **Current Version** |` row in `README.md` to `v<VERSION>`.
-3. Update `metadata.version` in every `*/SKILL.md` to `"MAJOR.MINOR"` (strip patch).
-4. Write `release-notes/RELEASE_NOTES.md` in Keep a Changelog format.
-5. Commit: `chore(release): bump version to v<VERSION>`.
-6. Push and confirm CI passes.
-7. Tag: `git tag -a v<VERSION> -m "Release v<VERSION>"`.
-8. Push the tag: `git push origin v<VERSION>`.
-9. Create the GitHub release:
+When cutting a new release (Two-Phase Release Pipeline):
+
+1. Run baseline clean-tree preflight on `<base-branch>` (default: `main`).
+2. Cut `release/v<VERSION>` from `<base-branch>`, update `VERSION` (no `v` prefix), update
+   the `| **Current Version** |` row in `README.md`, sync `metadata.version` in every
+   `*/SKILL.md`, and write `release-notes/RELEASE_NOTES.md` (and `CHANGELOG.md`) in Keep a
+   Changelog format.
+3. Commit: `chore(release): bump version to v<VERSION>` and land `release/v<VERSION>` via PR
+   (Gates 1/5/2/3; direct `<base-branch>` push only with explicit `C-01` approval).
+4. Re-run final pre-tag preflight on updated `<base-branch>` and confirm Gate 4 (`C-18`) +
+   Gate 5 (`C-19`).
+5. Tag and push: `git tag -a v<VERSION> -m "Release v<VERSION>" && git push origin v<VERSION>`.
+6. Create the GitHub release:
    ```bash
    gh release create v<VERSION> \
      --title "Release v<VERSION>" \
      --notes-file release-notes/RELEASE_NOTES.md
    ```
-10. Run cleanup — prepend release notes into CHANGELOG.md:
-    ```bash
-    ./scripts/cleanup.sh
-    ```
-    (or manually prepend `release-notes/RELEASE_NOTES.md` into `CHANGELOG.md`)
+7. Run cleanup — prepend release notes into `CHANGELOG.md` if not already prepended:
+   ```bash
+   ./scripts/cleanup.sh
+   ```
 
-The `/release-prepare` and `/release-publish` skills automate steps 1–10. For the full end-to-end release pipeline, use the `sdd-assistant` mode (`modes/sdd-assistant.yaml`).
+The `/release-prepare` and `/release-publish` skills automate preparation and publishing. For
+the full repo-agnostic two-phase release pipeline, use the `sdd-assistant` mode
+(`modes/sdd-assistant.yaml`).
 
 ---
 
@@ -86,13 +96,20 @@ This repository is licensed under the **Apache License, Version 2.0** — see th
 
 ### Validation Before PR
 
-Run the CI test runner before opening a pull request targeting `<base-branch>` (default: `main`):
+Run the CI lint and test suites before opening a pull request targeting `<base-branch>` (default: `main`):
 
 ```bash
+bash scripts/ci-lint.sh
 bash scripts/ci-test.sh all
 ```
 
-This runs:
+`ci-lint.sh` runs **Passes 1–5**: `SKILL.md` YAML/metadata (Pass 1), skill structure &
+subagent-free checks (Pass 2), universal `<= 1,000`-line cap on `NN >= 32` and non-frozen
+phase specs (Pass 3), `rules/sdd-rules.md` prefix format / 95 rules / zero stray files
+(Pass 4), and **post-install portability scan** across all 42 installed runtime assets
+(Pass 5).
+
+`ci-test.sh all` runs:
 - `validate` — `ci-validate.sh` (all 23 skills), `skills/gh-cli-workflows/scripts/test_gh_scripts.sh` offline unit tests, and `scripts/tests/test_install_uninstall.sh` (4 offline scenarios, 54 assertions covering surgical `--uninstall`/`-u`).
 - `personas` — `ci-validate-personas.sh` (incl. Check 4 parity across the 17 custom personas + allow-listed IBM Bob built-ins `explore` and `general` in `modes/sdd-assistant.yaml`) and `test_validate_agent.py`.
 - `syntax` — `bash -n` on `scripts/*.sh`, `scripts/tests/test_install_uninstall.sh`, `skills/gh-cli-workflows/scripts/*.sh`, and `install.sh`, plus conditional `pwsh` AST syntax check on `install.ps1`.

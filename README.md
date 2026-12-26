@@ -65,7 +65,7 @@ See [`docs/INSTALL.md`](docs/INSTALL.md) for local clones, `--version`/`-Version
 | [`sdd-validation`](skills/sdd-validation/SKILL.md) | "create phase validation.md", "record gate evidence" | Own permanent `specs/phases/phase-<NN>/validation.md` with EC/task gate mapping, marking points, and evidence tracking |
 | [`sdd-governance`](skills/sdd-governance/SKILL.md) | "record an ADR", "add a risk", "register a spec" | Create, update, and validate `specs/decisions.md`, `specs/risk-register.md`, and `specs/spec-index.md` |
 | [`sdd-status`](skills/sdd-status/SKILL.md) | `/sdd-status`, "audit the active phase specs" | Read-only cross-document integrity auditor and progress reporter (absorbs `sdd-validate`); opt-in gated `--sync` checkpoint |
-| [`sdd-rotate-phase`](skills/sdd-rotate-phase/SKILL.md) | `/sdd-rotate-phase`, "freeze phase XX" | Freeze completed `specs/phases/phase-<NN>/` artifacts in place, write 7-section `notes.md`, optionally scaffold `phase-<NN+1>/`; supports `--stage phase-branch\|post-merge\|full` and Step 1.5 branch-name inference |
+| [`sdd-rotate-phase`](skills/sdd-rotate-phase/SKILL.md) | `/sdd-rotate-phase`, "freeze phase XX" | Freeze completed `specs/phases/phase-<NN>/` artifacts in place, write 7-section `notes.md`, optionally scaffold `phase-<NN+1>/`; supports `--stage phase-branch\|post-merge\|full` (`chore/phase-<NN>-closeout` per `S-25`/`C-01`) and Step 1.5 branch-name inference |
 
 ### Core SDD Cycle — Task Execution
 
@@ -115,7 +115,7 @@ The bundle includes a custom Bob mode (`modes/sdd-assistant.yaml`) that activate
 
 | Mode | File | Purpose |
 |------|------|---------|
-| **`sdd-assistant`** | [`modes/sdd-assistant.yaml`](modes/sdd-assistant.yaml) | Expert SDD orchestrator covering the entire lifecycle: specification setup, task execution pipelines, QA validation, phase rotation, and release automation — declaring **19 `allowedSubagents:` entries** (17 custom personas + built-in `explore` and `general` for ad-hoc/exploration delegation), using `use_skill(skill_name: "<skill>")`, enforcing mandatory per-workflow subagent delegation (`C-20`), grouping 8 spec-authoring skills, and loading all 95 prefix-formatted normative rules (4 general SDD sections + conditional 5th `Skills-Repository Rules` section) workspace-first from `.bob/rules-sdd-assistant/sdd-rules.md` (with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`, failing with an install instruction if neither exists). |
+| **`sdd-assistant`** | [`modes/sdd-assistant.yaml`](modes/sdd-assistant.yaml) | Expert SDD orchestrator covering the entire lifecycle: DRY-consolidated `SUBAGENT DELEGATION` (`C-20`) and `NORMATIVE RULES` (skipping redundant `read_file` if injected, workspace-first `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` and actionable install stop message), inline 3-tier + meta `AVAILABLE SKILLS` tags across all 23 skills, Shared Stage 0 non-task branching (`docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`), Task Execution pre-commit lint (`commit_message`) before Gate 1 → Gate 5 → conditional Gate 2 (`--no-pr`), repo-agnostic Two-Phase Release Pipeline, **19 `allowedSubagents:` entries** (17 custom personas + built-in `explore` and `general`), and `use_skill(skill_name: "<skill>")` prose-parameter contract across all 95 prefix-formatted rules (4 general SDD sections + conditional 5th `Skills-Repository Rules` section). |
 
 The installer automatically merges this mode entry into `~/.bob/settings/custom_modes.yaml`
 (macOS/Linux), `$HOME\.bob\settings\custom_modes.yaml` (Windows), or
@@ -128,17 +128,17 @@ The bundle includes **17** independently invocable custom agent personas (`agent
 | Persona | Purpose |
 |---------|---------|
 | [`gh-workflows-runner`](agent_personas/gh-workflows-runner.md) | GitHub CLI operations subagent (open PRs, failing workflows, issue backlog, release readiness) |
-| [`git-workflows-runner`](agent_personas/git-workflows-runner.md) | Unified local Git runner (commit-lint, branch/worktree audit, hooks, pre-merge checks) |
+| [`git-workflows-runner`](agent_personas/git-workflows-runner.md) | Unified local Git runner (commit-lint with optional `commit_message` input, branch/worktree audit, hooks, pre-merge checks) |
 | [`qa-runner-bash`](agent_personas/qa-runner-bash.md) | Bash/POSIX shell `bash -n`, `shellcheck`, `shfmt`, and `bats` QA subagent |
 | [`qa-runner-go`](agent_personas/qa-runner-go.md) | Go test, vet, and lint subagent |
 | [`qa-runner-powershell`](agent_personas/qa-runner-powershell.md) | PowerShell AST syntax, `PSScriptAnalyzer`, and `Pester` v5 QA subagent |
 | [`qa-runner-python`](agent_personas/qa-runner-python.md) | Python pytest, ruff, and type-check subagent |
 | [`qa-runner-rust`](agent_personas/qa-runner-rust.md) | Rust cargo test, clippy, and fmt subagent |
 | [`release-changelog-validator`](agent_personas/release-changelog-validator.md) | CHANGELOG and `RELEASE_NOTES.md` format validation subagent |
-| [`release-preflight-checker`](agent_personas/release-preflight-checker.md) | Consolidated, language-agnostic pre-release preflight checker (`clean-tree`, `tag-check`, dynamically discovered `test-suite`, optional `base_branch` defaulting to `main`) |
+| [`release-preflight-checker`](agent_personas/release-preflight-checker.md) | Consolidated, language-agnostic pre-release preflight checker (`clean-tree` tolerating untracked `RELEASE_NOTES.md`, `tag-check`, dynamically discovered `test-suite`, optional `base_branch` defaulting to `main`) |
 | [`release-qa-reviewer`](agent_personas/release-qa-reviewer.md) | Post-publish release QA review subagent |
-| [`sdd-phase-planner`](agent_personas/sdd-phase-planner.md) | Permanent `specs/phases/phase-NN/` artifact author (`create \| update` for `plan.md`, `tasks.md`, `validation.md`; enforces ≤ 1,000-line ceiling) |
-| [`sdd-snapshot-agent`](agent_personas/sdd-snapshot-agent.md) | Sole owner of freeze-in-place phase rotation (`full` / `phase-branch` / `post-merge`) and 7-section `notes.md` creation |
+| [`sdd-phase-planner`](agent_personas/sdd-phase-planner.md) | Permanent `specs/phases/phase-NN/` artifact author (`create \| update` for `plan.md`, `tasks.md`, `validation.md`; enforces universal ≤ 1,000-line ceiling per `D-24`) |
+| [`sdd-snapshot-agent`](agent_personas/sdd-snapshot-agent.md) | Sole owner of freeze-in-place phase rotation (`full` / `phase-branch` / `post-merge` via `chore/phase-<NN>-closeout`) and 7-section `notes.md` creation |
 | [`sdd-spec-author`](agent_personas/sdd-spec-author.md) | Repo-wide living SDD specification author (`specs/*.md`) |
 | [`sdd-spec-validator`](agent_personas/sdd-spec-validator.md) | Strictly read-only SDD schema, cross-doc, and ≤ 1,000-line validator + fast `status-only` progress analyst with Step 1.5 branch-name inference |
 | [`task-implementer`](agent_personas/task-implementer.md) | Single-task implementation specialist (`read`, `edit`, `execute`, `mcp`, `skill`, `todo`; confirmation-gate safe) |
@@ -169,8 +169,8 @@ The SDD Assistant agent enforces a canonical project layout. See `specs/` for fu
 │   ├── spec-index.md        # optional — capability traceability map
 │   └── phases/              # permanent phase-NN/ directories (frozen in place at close)
 │       └── phase-<NN>/
-│           ├── plan.md      # hard limit: <= 1,000 lines (Phase 32+)
-│           ├── tasks.md     # hard limit: <= 1,000 lines (Phase 32+)
+│           ├── plan.md      # hard limit: <= 1,000 lines (active/new phases; D-24)
+│           ├── tasks.md     # hard limit: <= 1,000 lines (active/new phases; D-24)
 │           ├── validation.md
 │           └── notes.md     # 7-section retrospective added at close
 ├── docs/                    # User-facing reference docs
@@ -241,7 +241,7 @@ See [`specs/`](specs/) for the normative conventions these skills follow:
 | [`specs/decisions.md`](specs/decisions.md) | Architectural decisions with rationale and alternatives |
 | [`specs/risk-register.md`](specs/risk-register.md) | Known risks, mitigating tasks, and validation gates |
 | [`specs/spec-index.md`](specs/spec-index.md) | Capability traceability index across phases |
-| [`specs/phases/`](specs/phases/) | Permanent per-phase `plan.md`, `tasks.md` (≤ 1,000 lines for Phase 32+), `validation.md`, and `notes.md` |
+| [`specs/phases/`](specs/phases/) | Permanent per-phase `plan.md`, `tasks.md` (≤ 1,000 lines for active/new phases per `D-24`), `validation.md`, and `notes.md` |
 | [`specs/plan.md`](specs/plan.md) | Multi-phase roadmap with status and phase dependencies |
 
 ## Skill Metadata
@@ -250,8 +250,10 @@ All 23 skills conform to the canonical authoring templates in `templates/skills/
 flat `skills/<name>/` directory layout) and follow the subagent-free skill contract: skills are
 self-contained procedural workflows without delegation metadata or boilerplate companion files,
 carry a `## ⚠️ Mandatory Rules` table (enforcing `ask_followup_question`), stay ≤ 500 lines, and
-include `## Contents` tables of contents in every `references/*.md` file. All of these invariants
-are validated by `scripts/validate-skill.sh` (Checks 1–10).
+include `## Contents` tables of contents in every `references/*.md` file. Installed runtime
+assets (`modes/`, `rules/`, `agent_personas/`, `skills/*/SKILL.md`) also satisfy the post-install
+portability invariant with zero repo-only dead references (`scripts/ci-lint.sh` Passes 1–5;
+`scripts/validate-skill.sh` Checks 1–10).
 
 ## Version Policy
 

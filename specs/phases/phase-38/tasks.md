@@ -60,7 +60,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T38-07 | Update `agent_personas/` (`git-workflows-runner`, `task-implementer`, `release-preflight-checker`, `sdd-snapshot-agent`, `sdd-phase-planner`, `sdd-spec-validator`) + Portability Correction #3 | D | `#59`*, `#61`, `#67`, `#68` | T38-03 | [x] |
 | T38-08 | Update `skills/` (`git-workflows`, `sdd-rotate-phase`, `sdd-*`, `task-implement`, `task-verify`, `release-prepare`, `subagent-creator`) + Portability Correction #4 | D | `#57`, `#59`, `#63`, `#64` | T38-03 | [x] |
 | T38-09 | Add Pass 5 post-install portability check & extend Pass 3 non-frozen phase line-cap check in `scripts/ci-lint.sh` | D | `#63`* | T38-04, T38-07, T38-08 | [x] |
-| T38-10 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-210`–`SPEC-216` → `Implemented`) | E | — | T38-06, T38-09 | [ ] |
+| T38-10 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-210`–`SPEC-216` → `Implemented`) | E | — | T38-06, T38-09 | [x] |
 | T38-11 | Run full CI suite, GitHub issue lifecycle audit (`#55`–`#70` all closed with SHAs), portability/DRYness audit, line-limit & frozen-history audits | E | `#55`–`#70` (audit) | T38-10 | [ ] |
 | T38-12 | Record pre-tag gates `V38-01`–`V38-12`, mitigate `RSK-P38-*`, bump `VERSION` → `1.32.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T38-11 | [ ] |
 | T38-13 | Merge release PR, publish tag `v1.32.0` & GitHub release, close `V38-13`–`V38-15`, freeze Phase 38 in place & write 7-section `notes.md` via `chore/phase-38-closeout` | F | — | T38-12 | [ ] |
@@ -453,7 +453,7 @@ Expected: exit `0`; Pass 1–5 all report `OK` / `PASS`.
 
 ### T38-10 — Synchronize All Governance Files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/`, `specs/`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Update all required governance, architecture, and living specification documents to reflect the exact post-Phase-38 codebase.
 
@@ -478,6 +478,8 @@ test "$(grep -cE '^\| SPEC-21[0-6] .*Implemented' specs/spec-index.md)" -eq 7
 Expected: exit `0` on all checks.
 
 **Gate:** `V38-10` (`EC-38-E1`)
+
+**Task record:** Completed 2026-12-25 (all 6 `AGENTS.md` files, `README.md` [kept `Current Version` at `1.31.0`], `CONTRIBUTING.md`, `docs/INSTALL.md`, `docs/ARCHITECTURE.md`, `specs/plan.md` [Architecture Overview updated; Phase 38 Roadmap row kept `🔵 In Progress`], and `specs/spec-index.md` [`SPEC-210`–`SPEC-216` promoted to `Implemented`, `v6.5` added] synchronized; stale `phase-file-examples/` removed from `specs/AGENTS.md`; `DEC-P38-05`/`DEC-P38-06` `(T38-10)` checkboxes, `EC-38-E1`, and `V38-10` marked complete; all validation greps pass).
 
 ---
 
