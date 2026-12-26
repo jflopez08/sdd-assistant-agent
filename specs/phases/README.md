@@ -88,10 +88,18 @@ At the close of each phase:
 | Phase 35 | `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment | ✅ Complete | v1.28.0 → v1.29.0 | `specs/phases/phase-35/` |
 | Phase 36 | Workspace-Scoped Installation, Apache 2.0 License Unification, `github-cli` → `gh-cli-workflows` Enhancement & `SDD Assistant` Rebrand | ✅ Complete | v1.29.0 → v1.30.0 | `specs/phases/phase-36/` |
 | Phase 37 | `sdd-assistant` Issue Remediation (`#38`–`#50`), Built-In Subagent Support & Surgical Installer Uninstall | ✅ Complete | v1.30.0 → v1.31.0 | `specs/phases/phase-37/` |
+| Phase 38 | `sdd-assistant` Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability | ✅ Complete | v1.31.0 → v1.32.0 | `specs/phases/phase-38/` |
 
 ---
 
 ## Frozen Snapshots
+
+### Phase 38 — `sdd-assistant` Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability
+
+- **Snapshot:** `specs/phases/phase-38/` (`🔒 Frozen` in place per `specs/constitution.md` §2.6)
+- **Closed:** 2026-12-25
+- **Version:** v1.32.0 (PR #72)
+- **Files:** [`plan.md`](phase-38/plan.md), [`tasks.md`](phase-38/tasks.md), [`validation.md`](phase-38/validation.md), [`notes.md`](phase-38/notes.md)
 
 ### Phase 37 — `sdd-assistant` Issue Remediation (`#38`–`#50`), Built-In Subagent Support & Surgical Installer Uninstall
 

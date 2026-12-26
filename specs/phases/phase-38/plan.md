@@ -2,7 +2,7 @@
 
 **Project:** `sdd-assistant-agent`  
 **Phase:** 38 — `sdd-assistant` Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability  
-**Status:** 🔵 Active  
+**Status:** 🔒 Frozen  
 **Target Release:** Git tag `v1.32.0` (`1.31.0` → `1.32.0`, MINOR)  
 **Planned On:** 2026-12-25  
 **Baseline:** `VERSION` `1.31.0`; planning baseline commit `6c09798` (`main`); prior frozen phase `specs/phases/phase-37/`
@@ -173,7 +173,7 @@ Every issue follows the mandatory lifecycle: **open** → **`in-progress` + assi
 - [x] **EC-38-E3:** `specs/phases/phase-38/{plan,tasks}.md` `<= 1,000` lines; frozen `specs/phases/phase-01`–`phase-37` unmodified vs `6c09798`; `RSK-P38-01`–`RSK-P38-05` mitigated (`0` open `🔴` risks).
 - [x] **EC-38-F1:** `VERSION` is `1.32.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.32.0"`.
 - [x] **EC-38-F2:** `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.32.0]`, and `./scripts/release.sh --dry-run 1.32.0` exits `0`.
-- [ ] **EC-38-F3:** Release PR passes all GitHub Actions checks, tag `v1.32.0` & GitHub release published, Phase 38 frozen in place with 7-section `specs/phases/phase-38/notes.md`, and post-merge closeout landed via `chore/phase-38-closeout`.
+- [x] **EC-38-F3:** Release PR passes all GitHub Actions checks, tag `v1.32.0` & GitHub release published, Phase 38 frozen in place with 7-section `specs/phases/phase-38/notes.md`, and post-merge closeout landed via `chore/phase-38-closeout`.
 
 ### Maintainer Decisions Resolved (Planning)
 
