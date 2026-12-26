@@ -66,7 +66,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T40-09 | Remediate `sdd-status/SKILL.md` (`#90`), `sdd-tasks/SKILL.md` (`#93`), and upgrade `skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh` to `set -euo pipefail` (`#91`*) | D | `#90`, `#91`*, `#93` | T40-04, T40-05, T40-06 | [x] |
 | T40-10 | Add unguarded `rules/sdd-rules.md` Pass 5 check in `scripts/ci-lint.sh` (`#92`) and wire `test_clean_branches.sh` into `scripts/ci-test.sh` (`#91`) | D | `#91`, `#92` | T40-07, T40-08, T40-09 | [x] |
 | T40-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-225`–`SPEC-232` → `Implemented`) | E | — | T40-10 | [x] |
-| T40-12 | Run full CI suite, GitHub issue lifecycle audit (`#86`–`#94` all closed with SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits | E | `#86`–`#94` (audit) | T40-11 | [ ] |
+| T40-12 | Run full CI suite, GitHub issue lifecycle audit (`#86`–`#94` all closed with SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits | E | `#86`–`#94` (audit) | T40-11 | [x] |
 | T40-13 | Record pre-tag gates `V40-01`–`V40-13`, mitigate `RSK-P40-*`, bump `VERSION` → `1.34.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T40-12 | [ ] |
 | T40-14 | Merge release PR, publish tag `v1.34.0` & GitHub Release, close `V40-14`–`V40-16`, freeze Phase 40 in place & write 7-section `notes.md` via `chore/phase-40-closeout` | F | — | T40-13 | [ ] |
 
@@ -508,7 +508,7 @@ Expected: exit `0` on all checks.
 
 ### T40-12 — Full CI Suite, GitHub Issue Closure (`#86`–`#94`), DRY/Portability/OS-Awareness, Line-Limit & Frozen-History Audits
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Verify end-to-end repository quality, confirm all 9 GitHub issues (`#86`–`#94`) are closed citing resolving commit SHAs with zero `in-progress` labels, confirm DRYness / post-install portability / OS-awareness parity, and verify line-limit and frozen-history invariants.
 
@@ -538,6 +538,8 @@ git diff --name-status 4060c17 -- specs/phases/phase-01 specs/phases/phase-39
 Expected: CI exits `0`; open issues in `#86`–`#94` = `0`; `in-progress` count = `0`; all `SKILL.md <= 500` lines; both phase files `<= 1000` lines; frozen diff empty.
 
 **Gate:** `V40-12`, `V40-13` (`EC-40-E2`, `EC-40-E3`)
+
+**Task record:** Completed 2026-12-25 (full CI suite exit `0` — `ci-lint.sh` Passes 1–5: `23/23` skills, `19/19` phase specs, `95` rules, `226` portable files [`42` primary + `184` support]; `ci-validate.sh` `23/23`; `ci-validate-personas.sh` `17/17` + `19` `allowedSubagents`; `ci-test.sh all`: `13/13` gh, `24/24` commit, `10/10` branches, `74/74` install/uninstall, `21/21` `validate_agent.py`, `21/21` `.sh` syntax [`pwsh` skipped locally]; GitHub audit: `0` open in `#86`–`#94`, `0` `in-progress`, `9/9` closed citing resolving SHAs; `0` unguarded `force-with-lease` recs, `0` unguarded `rules/sdd-rules.md`; max `SKILL.md` `420L` [`subagent-creator`]; `plan.md` `171L` / `tasks.md` `610L`; empty frozen diff `phase-01`..`phase-39` vs `4060c17`).
 
 ---
 
