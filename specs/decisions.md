@@ -5308,7 +5308,7 @@ Establish a single canonical definition for each cross-cutting policy, replacing
 - [x] `specs/constitution.md` §2.6 (v1.23) and `specs/requirements.md` updated with 4-state `D-25` Step 4 (T38-02)
 - [x] `rules/sdd-rules.md` `D-25` Step 4 updated to canonical 4-state model + 4 standalone/read-only exceptions (T38-03)
 - [x] `modes/sdd-assistant.yaml` consolidated to single `SUBAGENT DELEGATION` & `NORMATIVE RULES` definitions + 1-line `D-25 Step 4` pointer (T38-04)
-- [ ] DRYness audit and `#55`, `#56`, `#58`, `#65`, `#66` closure verified with full CI green (T38-11)
+- [x] DRYness audit and `#55`, `#56`, `#58`, `#65`, `#66` closure verified with full CI green (T38-11)
 
 ---
 
@@ -5354,7 +5354,7 @@ Three drift defects affected skill invocation and rule accuracy:
 - [x] `rules/sdd-rules.md` `C-14` reworded removing `create_pull_request` (T38-03)
 - [x] `modes/sdd-assistant.yaml` updated with inline 23-skill tags, count-free `D-25`, and `C-14` summary (T38-04)
 - [x] `skills/git-workflows/SKILL.md` and affected SDD/task skills updated with count-free `D-25` and `C-14` (T38-08)
-- [ ] Issues `#57`, `#64`, and `#70` verified closed citing resolving commit SHAs (T38-11)
+- [x] Issues `#57`, `#64`, and `#70` verified closed citing resolving commit SHAs (T38-11)
 
 ---
 
@@ -5405,7 +5405,7 @@ Workflow sequencing defects created friction and rule conflicts across non-task 
 - [x] `modes/sdd-assistant.yaml` Shared Stage 0, `chore/phase-<NN>-closeout`, and Two-Phase Release Pipeline added (T38-06)
 - [x] `agent_personas/` (`git-workflows-runner`, `release-preflight-checker`, `sdd-snapshot-agent`) updated (T38-07)
 - [x] `skills/sdd-rotate-phase/SKILL.md` updated for `chore/phase-<NN>-closeout` (T38-08)
-- [ ] Issues `#59`, `#60`, `#61`, `#62`, `#67`, `#69` verified closed citing resolving commit SHAs (T38-11)
+- [x] Issues `#59`, `#60`, `#61`, `#62`, `#67`, `#69` verified closed citing resolving commit SHAs (T38-11)
 
 ---
 
@@ -5445,7 +5445,7 @@ Adopt maintainer-selected **Option 1** for `#63`:
 - [x] `rules/sdd-rules.md` `D-24` updated dropping `"Phase 32+"` and `(specs/constitution.md §2.6)` (T38-03)
 - [x] Affected `skills/sdd-*/SKILL.md` and `skills/sdd-rotate-phase/SKILL.md` updated to universal `D-24` wording (T38-08)
 - [x] `scripts/ci-lint.sh` Pass 3 extended to enforce `NN >= 32` and any non-`🔒 Frozen` phase (T38-09)
-- [ ] Issue `#63` closed citing resolving commit SHAs and frozen-history diff empty (T38-11)
+- [x] Issue `#63` closed citing resolving commit SHAs and frozen-history diff empty (T38-11)
 
 ---
 
@@ -5492,7 +5492,7 @@ Adopt a binding **post-install portability invariant** across all 4 installed as
 - [x] Portability Correction #4 applied to `skills/*/SKILL.md` (T38-08)
 - [x] `scripts/ci-lint.sh` Pass 5 implemented and green across all 4 asset classes (T38-09)
 - [x] Governance docs and all 6 `AGENTS.md` files updated describing Pass 5 (T38-10)
-- [ ] Full portability audit green in CI (T38-11)
+- [x] Full portability audit green in CI (T38-11)
 
 ---
 
@@ -5528,6 +5528,6 @@ Publish Phase 38 as **`MINOR` release `v1.32.0` (`1.31.0` → `1.32.0`)** with c
 
 - [x] Decision recorded in `specs/decisions.md` (T38-01)
 - [x] All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T38-10)
-- [ ] Full CI suite, `#55`–`#70` closure audit, portability/DRYness audit, line-limit & frozen-history audits pass (T38-11)
+- [x] Full CI suite, `#55`–`#70` closure audit, portability/DRYness audit, line-limit & frozen-history audits pass (T38-11)
 - [ ] Pre-tag gates `V38-01`–`V38-12` recorded `✅ PASS`, `RSK-P38-01`–`RSK-P38-05` mitigated, `VERSION` bumped to `1.32.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.32.0` passes (T38-12)
 - [ ] Release PR merged, tag `v1.32.0` & GitHub release published, `V38-13`–`V38-15` closed, Phase 38 frozen in place, and 7-section `notes.md` landed via `chore/phase-38-closeout` (T38-13)

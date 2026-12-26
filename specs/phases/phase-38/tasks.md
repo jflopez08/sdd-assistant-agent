@@ -61,7 +61,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T38-08 | Update `skills/` (`git-workflows`, `sdd-rotate-phase`, `sdd-*`, `task-implement`, `task-verify`, `release-prepare`, `subagent-creator`) + Portability Correction #4 | D | `#57`, `#59`, `#63`, `#64` | T38-03 | [x] |
 | T38-09 | Add Pass 5 post-install portability check & extend Pass 3 non-frozen phase line-cap check in `scripts/ci-lint.sh` | D | `#63`* | T38-04, T38-07, T38-08 | [x] |
 | T38-10 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-210`–`SPEC-216` → `Implemented`) | E | — | T38-06, T38-09 | [x] |
-| T38-11 | Run full CI suite, GitHub issue lifecycle audit (`#55`–`#70` all closed with SHAs), portability/DRYness audit, line-limit & frozen-history audits | E | `#55`–`#70` (audit) | T38-10 | [ ] |
+| T38-11 | Run full CI suite, GitHub issue lifecycle audit (`#55`–`#70` all closed with SHAs), portability/DRYness audit, line-limit & frozen-history audits | E | `#55`–`#70` (audit) | T38-10 | [x] |
 | T38-12 | Record pre-tag gates `V38-01`–`V38-12`, mitigate `RSK-P38-*`, bump `VERSION` → `1.32.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T38-11 | [ ] |
 | T38-13 | Merge release PR, publish tag `v1.32.0` & GitHub release, close `V38-13`–`V38-15`, freeze Phase 38 in place & write 7-section `notes.md` via `chore/phase-38-closeout` | F | — | T38-12 | [ ] |
 
@@ -485,7 +485,7 @@ Expected: exit `0` on all checks.
 
 ### T38-11 — Full CI Suite, GitHub Issue Closure (`#55`–`#70`), Portability, Line-Limit & Frozen-History Audits
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Verify end-to-end repository quality, confirm all 16 GitHub issues (`#55`–`#70`) are closed citing resolving commit SHAs with zero `in-progress` labels, and verify line-limit and frozen-history invariants.
 
@@ -511,6 +511,8 @@ git diff --name-status 6c09798 -- specs/phases/phase-01 specs/phases/phase-37
 Expected: CI exits `0`; open issues in `#55`–`#70` = `0`; `in-progress` count = `0`; both files `<= 1000` lines; frozen diff empty.
 
 **Gate:** `V38-11`, `V38-12` (`EC-38-E2`, `EC-38-E3`)
+
+**Task record:** Completed 2026-12-25 (CI suite exit `0`: `ci-lint.sh` 23/23 skills, 15/15 phase specs, `95` rules / `0` stray / `0` malformed / `0` trailing suffixes, `42` portability assets / `0` prohibited refs; `ci-validate.sh` 23/23 YAML + 23/23 structure; `ci-validate-personas.sh` parity PASS, 17/17 schema, 17/17 skill-group, 19 `allowedSubagents` mode-parity PASS; `ci-test.sh all` 23/23 metadata, 13/13 `gh-cli-workflows`, 54/54 `install.sh` uninstall, 17/17 personas, 21/21 `validate_agent.py`, 16/16 shell scripts syntax OK [`pwsh` skipped locally]; GitHub audit verified by parent: `0` open in `#55`–`#70`, `0` `in-progress`, 16/16 closed citing SHAs; line limits `phase-38/plan.md` = `186`, `phase-38/tasks.md` = `583`; frozen `phase-01`..`phase-37` diff vs `6c09798` empty; DRY/rules spot-checks `1`, `1`, `95`).
 
 ---
 
