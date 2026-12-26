@@ -25,7 +25,7 @@ was removed).
 | `VERSION` | Single source of truth for the current version |
 | `install.sh` | End-user installer for macOS/Linux (global or `--workspace` / `-w`, `--clean` migration, surgical `--uninstall` / `-u`) |
 | `install.ps1` | End-user installer for Windows (global or `-Workspace`, `-Clean` migration, surgical `-Uninstall` / `-u`) |
-| `modes/sdd-assistant.yaml` | Custom Bob mode definition (`allowedSubagents:` 19 entries = 17 custom + `explore`/`general`, `use_skill(skill_name: ...)` contract, mandatory per-workflow subagent delegation, workspace-first rule/agent resolution) |
+| `modes/sdd-assistant.yaml` | Custom Bob mode definition (DRY consolidated `SUBAGENT DELEGATION` & `NORMATIVE RULES` with context-injection guard, inline 3-tier + meta `AVAILABLE SKILLS` across 23 skills, Shared Stage 0 + Two-Phase Release Pipeline, `allowedSubagents:` 19 entries = 17 custom + `explore`/`general`, `use_skill(skill_name: ...)` contract, workspace-first rule/agent resolution) |
 
 ## Key Directories
 
@@ -47,13 +47,16 @@ was removed).
 - **Version management:** All `SKILL.md` `metadata.version` fields must match `VERSION`
   exactly. Use `scripts/sync-skill-versions.sh` to propagate a version bump.
 - **Commit style:** Conventional Commits (`feat`, `fix`, `chore`, `docs`, `refactor`).
-  Branch naming: `feature/<task-id-lowercase>` for per-task PRs, or `phase/<NN>-<slug>` /
-  `feature/phase-<NN>` for branch-per-phase PRs (supports `--no-pr` intermediate commits,
-  configurable `--base <branch>`, `--strategy rebase|squash|merge`, and Step 1.5 branch-name
-  inference via `^(feature/)?phase[-/]?0*([0-9]+)`). On concurrent phase branches, follow the
-  conflict-avoidance guardrails (disjoint ownership, phase-scoped IDs, shared-root-file deferral,
-  periodic base sync, `merge`/`squash` for divergent phase PRs, `git worktree` isolation) and
-  use two-stage `sdd-rotate-phase --stage phase-branch|post-merge`.
+  Branch naming (`S-25` / `D-23`): `feature/<task-id-lowercase>` for per-task PRs,
+  `phase/<NN>-<slug>` / `feature/phase-<NN>` for branch-per-phase PRs (supports `--no-pr`
+  intermediate commits, configurable `--base <branch>`, `--strategy rebase|squash|merge`, and
+  Step 1.5 branch-name inference via `^(feature/)?phase[-/]?0*([0-9]+)`), and canonical
+  non-task branches: `docs/<slug>` (spec/docs/bootstrap/knowledge capture),
+  `chore/phase-<NN>-closeout` (post-merge closeout), and `release/v<X.Y.Z>` (release
+  preparation). On concurrent phase branches, follow the conflict-avoidance guardrails
+  (disjoint ownership, phase-scoped IDs, shared-root-file deferral, periodic base sync,
+  `merge`/`squash` for divergent phase PRs, `git worktree` isolation) and use two-stage
+  `sdd-rotate-phase --stage phase-branch|post-merge`.
 - **No direct pushes to `main` (or `<base-branch>`):** All changes go through a PR unless the
   user explicitly approves a direct push (SDD doc-only commits only).
 - **Spec authority:** `specs/constitution.md` is the normative policy document. When any rule
@@ -63,21 +66,30 @@ was removed).
   trailing suffix IDs) across 4 general SDD sections — **Critical Rules (Highest Precedence)**
   (`C-00`–`C-20`), Code Style, Testing, and Documentation & Process — plus a conditional 5th
   **`## Skills-Repository Rules`** section (active only when `SKILL.md` files exist per `D-22`).
-  Critical Rules override all other sections on conflict (`C-00`). `D-22` defines 3-step
-  `<base-branch>` resolution (default `main`), `D-15` requires `none (<reason>)` when no commit
-  SHA or PR URL exists, and `D-25` Step 4 defines the missing-`specs/` offer-bootstrap fallback
-  with 4 standalone/read-only exceptions.
+  Critical Rules override all other sections on conflict (`C-00`). `C-14` opens PRs via
+  `git-workflows` / `gh pr create` after Gate 2, `D-22` defines 3-step `<base-branch>`
+  resolution (default `main`), `D-15` requires `none (<reason>)` when no commit SHA or PR URL
+  exists, `D-24` enforces a universal `<= 1,000`-line ceiling on all active/new
+  `specs/phases/phase-<NN>/{plan,tasks}.md` (pre-existing `Status: 🔒 Frozen` phases exempt),
+  and `D-25` Step 4 defines the 4-state missing-`specs/` precondition (uninitialized,
+  constitution-only, phase-only, both present) with 4 standalone/read-only exceptions.
 - **Custom mode & `allowedSubagents:` delegation:** `modes/sdd-assistant.yaml` keeps only
-  critical orchestrator rules inline (loading `.bob/rules-sdd-assistant/sdd-rules.md`
-  workspace-first with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`, failing with
-  an install instruction if neither exists), resolves agents workspace-first from `.bob/agents/`
-  with global fallback `~/.bob/agents/`, declares **19 entries** in IBM Bob's native
-  `allowedSubagents:` flat multi-line YAML block-list (`17` custom personas from
-  `agent_personas/` + `2` built-in Bob agents `explore` and `general` for ad-hoc/exploration
-  delegation only; enforced by `ci-validate-personas.sh` Check 4), uses
-  `use_skill(skill_name: "<skill>")` with prose parameters, and enforces mandatory
-  per-workflow subagent delegation (`C-20`) passing `name: "<persona>"` with the required opener
-  (`Act as the <agent_persona_name> agent persona.`) and precedence over generic inline defaults.
+  critical orchestrator rules inline, DRYly consolidates `NORMATIVE RULES` (skipping redundant
+  `read_file` if already injected as a project rule, loading workspace-first
+  `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback
+  `~/.bob/rules-sdd-assistant/sdd-rules.md`, failing with actionable install commands if
+  absent from both) and `SUBAGENT DELEGATION` (`C-20`), tags all 23 `AVAILABLE SKILLS` inline
+  across 3 execution tiers + meta tier, pairs Shared Stage 0 with 1-line landing pointers,
+  orders Task Execution pre-commit lint (`commit_message` via `git-workflows-runner`) before
+  Gate 1 → Gate 5 → conditional Gate 2 (`--no-pr`), and defines a repo-agnostic Two-Phase
+  Release Pipeline. It resolves agents workspace-first from `.bob/agents/` with global fallback
+  `~/.bob/agents/`, declares **19 entries** in IBM Bob's native `allowedSubagents:` flat
+  multi-line YAML block-list (`17` custom personas from `agent_personas/` + `2` built-in Bob
+  agents `explore` and `general` for ad-hoc/exploration delegation only; enforced by
+  `ci-validate-personas.sh` Check 4), uses `use_skill(skill_name: "<skill>")` with prose
+  parameters, and enforces mandatory per-workflow subagent delegation (`C-20`) passing
+  `name: "<persona>"` with the required opener (`Act as the <agent_persona_name> agent persona.`)
+  and precedence over generic inline defaults.
 - **SKILL.md edits:** Read the file first; use `apply_diff` for targeted patches; never
   rewrite the full body without explicit user instruction.
 - **Managed skill directories:** Modifications to the 23 managed skill directories listed in
@@ -96,7 +108,7 @@ was removed).
 | `scripts/validate-skill.sh` | Validate a single skill directory (Checks 1–10) |
 | `scripts/validate_agent.py` | Validate an agent persona Markdown file (official Bob schema) |
 | `scripts/ci-validate-personas.sh` | Validate all agent personas (parity, Bob schema, `skill` group, `modes/sdd-assistant.yaml` `allowedSubagents:` parity Check 4 allow-listing built-in `explore` and `general`) |
-| `scripts/ci-lint.sh` | Lint `SKILL.md` (Passes 1–2), Phase 32+ line cap (Pass 3), and `rules/sdd-rules.md` prefix format (Pass 4) |
+| `scripts/ci-lint.sh` | Lint `SKILL.md` (Passes 1–2), Phase 32+ & non-frozen line cap (Pass 3), `rules/sdd-rules.md` prefix format (Pass 4), and post-install portability across 42 runtime assets (Pass 5) |
 | `scripts/ci-test.sh` | CI test runner (`validate` incl. `gh-cli-workflows` offline unit tests + `scripts/tests/test_install_uninstall.sh`, `personas`, `syntax` incl. `install.sh`, `test_install_uninstall.sh`, and conditional `pwsh` AST check on `install.ps1`) |
 | `scripts/ci-validate.sh` | Full CI validation suite |
 | `scripts/release.sh` | End-to-end release automation (supports `--dry-run` with `run_sync --dry-run` propagation; defaults to `GH_HOST=github.com`) |

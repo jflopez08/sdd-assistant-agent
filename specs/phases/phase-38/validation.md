@@ -2,7 +2,7 @@
 
 **Phase:** 38 — `sdd-assistant` Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability
 
-**Status:** 🔵 Active — 9 of 15 gates passed (9 of 12 pre-tag passed, 0 of 3 release passed)
+**Status:** 🔵 Active — 10 of 15 gates passed (10 of 12 pre-tag passed, 0 of 3 release passed)
 
 ---
 
@@ -54,7 +54,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V38-07 | `agent_personas/` updated (`git-workflows-runner`, `task-implementer`, `release-preflight-checker`, `sdd-snapshot-agent`, `sdd-phase-planner`, `sdd-spec-validator`) resolving `#59`, `#61`, `#67`, `#68` & Portability #3; `ci-validate-personas.sh` passes | `grep -q 'commit_message' agent_personas/git-workflows-runner.md && grep -q '\.bob/rules-sdd-assistant/sdd-rules.md' agent_personas/task-implementer.md && ! grep -rnE 'go-qa\|python-qa\|rust-qa\|phase-file-examples\|DEC-P\|specs/constitution\.md.*§\|§7\.[56]' agent_personas/*.md && ./scripts/ci-validate-personas.sh` | ✅ PASS (2026-12-25) | T38-07 | EC-38-D1 |
 | V38-08 | `skills/` updated (`git-workflows`, `sdd-rotate-phase`, `sdd-*`, `task-implement`, `task-verify`, `release-prepare`, `subagent-creator`) resolving `#57`, `#59`, `#63`, `#64` & Portability #4; all 23 skills pass validation | `! grep -rnE 'create_pull_request\|3-step\|Phase 32\+\|phase-file-examples\|specs/root-files-conventions\|DEC-P[0-9]' skills/*/SKILL.md && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-25) | T38-08 | EC-38-D2 |
 | V38-09 | `scripts/ci-lint.sh` enforces Pass 5 post-install portability across all 4 installed asset classes and Pass 3 `<= 1,000`-line check on `NN >= 32` + any non-`🔒 Frozen` phase spec | `bash -n scripts/ci-lint.sh && grep -q 'Pass 5' scripts/ci-lint.sh && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-25) | T38-09 | EC-38-D3 |
-| V38-10 | All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-210`–`SPEC-216` `Implemented`) synchronized | `! grep -q 'phase-file-examples' specs/AGENTS.md && grep -q 'Pass 5' AGENTS.md scripts/AGENTS.md docs/ARCHITECTURE.md && test "$(grep -cE '^\| SPEC-21[0-6] .*Implemented' specs/spec-index.md)" -eq 7` | ⬜ PENDING | T38-10 | EC-38-E1 |
+| V38-10 | All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-210`–`SPEC-216` `Implemented`) synchronized | `! grep -q 'phase-file-examples' specs/AGENTS.md && grep -q 'Pass 5' AGENTS.md scripts/AGENTS.md docs/ARCHITECTURE.md && test "$(grep -cE '^\| SPEC-21[0-6] .*Implemented' specs/spec-index.md)" -eq 7` | ✅ PASS (2026-12-25) | T38-10 | EC-38-E1 |
 | V38-11 | Full CI suite passes (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) and all 16 GitHub issues (`#55`–`#70`) are closed citing resolving commit SHAs (`0` open, `0` `in-progress`) | `./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh && ./scripts/ci-test.sh all`; `gh issue list --state open` shows `0` open in `#55`–`#70`; `0` `in-progress` | ⬜ PENDING | T38-11 | EC-38-E2 |
 | V38-12 | Phase 38 `plan.md` & `tasks.md` `<= 1,000` lines; frozen `phase-01`..`phase-37` unmodified vs `6c09798`; zero open `🔴` risks | `wc -l specs/phases/phase-38/plan.md specs/phases/phase-38/tasks.md` (both `<= 1000`); `git diff --name-status 6c09798 -- specs/phases/phase-01 specs/phases/phase-37` (empty); `grep -c "^\| RSK-.*🔴 Open" specs/risk-register.md` (`0`) | ⬜ PENDING | T38-11, T38-12 | EC-38-E3 |
 
@@ -85,6 +85,6 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | B — Rules Consolidation & Remediation | V38-03 | pre-tag | 1 | 0 |
 | C — Mode DRY Consolidation, Gates, Branching & Release | V38-04, V38-05, V38-06 | pre-tag | 3 | 0 |
 | D — Personas, Skills & CI Portability Enforcement | V38-07, V38-08, V38-09 | pre-tag | 3 | 0 |
-| E — Governance Sync & Full Validation | V38-10, V38-11, V38-12 | pre-tag | 0 | 3 |
+| E — Governance Sync & Full Validation | V38-10, V38-11, V38-12 | pre-tag | 1 | 2 |
 | F — Release `v1.32.0` & Freeze-in-Place Closeout | V38-13, V38-14, V38-15 | release | 0 | 3 |
-| **Total** | **15** | — | **9** | **6** |
+| **Total** | **15** | — | **10** | **5** |

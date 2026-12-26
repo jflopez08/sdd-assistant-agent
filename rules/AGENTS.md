@@ -34,7 +34,14 @@ project.
 > dropped; undefined references generalized), `C-20` added `name: "<persona>"` and precedence,
 > `D-15` added `none (<reason>)`, `D-22` added 3-step `<base-branch>` resolution (default
 > `main`), and `D-25` Step 4 added the missing-`specs/` offer-bootstrap fallback with 4
-> standalone/read-only exceptions.
+> standalone/read-only exceptions. In Phase 38, `C-14` dropped `create_pull_request` in favor
+> of `git-workflows` / `gh pr create` after Gate 2, `S-25` (referenced by `D-23`) added
+> canonical non-task branches (`docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`),
+> `D-24` became a universal active/new-phase `<= 1,000`-line ceiling (pre-existing
+> `Status: 🔒 Frozen` phases exempt), `D-25` Step 4 adopted the 4-state missing-`specs/`
+> precondition, and Portability Correction #2 removed repo-only citations (`DEC-P*`,
+> `modes/sdd-assistant.yaml`, `specs/constitution.md §2.6`), enforced by `scripts/ci-lint.sh`
+> Passes 4 & 5.
 
 ## Ordered Sections & Intra-File Precedence (`C-00`)
 
@@ -67,8 +74,11 @@ conflict exists.
    normative policy require updating the active `specs/phases/phase-<NN>/tasks.md`, and any
    structural change affecting `specs/constitution.md` §7 or §8 requires explicit maintainer
    approval (`D-21`).
-5. **Keep `rules/` consolidated:** Do not reintroduce numbered split rule files without a
-   dedicated decision in `specs/decisions.md` and an amendment to `specs/constitution.md` §2.5.
+5. **Keep `rules/` consolidated & portable:** Do not reintroduce numbered split rule files
+   without a dedicated decision in `specs/decisions.md` and an amendment to
+   `specs/constitution.md` §2.5. Do not add repo-only citations (`DEC-P*`, `DEC-0*`,
+   `specs/constitution.md §*`, `phase-file-examples/`, `docs/INSTALL.md`, `scripts/release.sh`)
+   into `rules/sdd-rules.md`; enforced by `scripts/ci-lint.sh` Passes 4 & 5.
 
 ## AGENTS.md Update Policy
 
