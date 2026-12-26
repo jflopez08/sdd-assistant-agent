@@ -3,7 +3,7 @@ name: task-review
 description: Use when the user wants a strictly read-only code or pull-request review for an SDD task or phase branch without modifying files, git state, or merging (e.g. "review the PR", "review this PR without merging", "task-review", "audit the diff for T35-03", "check phase-35 completion gates", "review phase/35-task-review-qa-shell-ci before merging"). Resolves base branch and phase deterministically, inspects diffs across five dimensions against specs/constitution.md and .bob/rules-sdd-assistant/sdd-rules.md (global fallback ~/.bob/rules-sdd-assistant/sdd-rules.md on macOS/Linux or $HOME\.bob\rules-sdd-assistant\sdd-rules.md on Windows; populated by both global and --workspace/-Workspace installs), audits phase-PR completion gates and frozen-phase immutability, returns a structured APPROVED / NEEDS CHANGES / BLOCKED verdict, and hands off to task-merge when ready.
 metadata:
   author: "Product Excellence Office"
-  version: "1.33.0"
+  version: "1.34.0"
   display_name: Task Review
   short_description: Performs a strictly read-only 5-dimension PR/diff review and phase-PR completion gate audit, then hands off to task-merge.
   iconName: checkmark
