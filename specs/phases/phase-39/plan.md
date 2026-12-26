@@ -157,9 +157,9 @@ Every issue follows the mandatory lifecycle: **open** → **`in-progress` + assi
 - [x] **EC-39-D3:** `scripts/ci-lint.sh` Pass 5 scans installed skill support files (`README.md`, `references/`, `templates/`, `evals/`) and blocks `"Phase 32+"` + unguarded source-repo leaks; `scripts/ci-test.sh` runs `skills/git-workflows/scripts/test_validate_commit.sh`.
 - [x] **EC-39-E1:** All required governance files synchronized: all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-217`–`SPEC-224` `Implemented`).
 - [x] **EC-39-E2:** All 9 GitHub issues (`#74`–`#82`) moved through `in-progress` and closed citing resolving commit SHAs (`0` open, `0` `in-progress`); full CI suite and OS-awareness/portability audit pass.
-- [ ] **EC-39-E3:** `specs/phases/phase-39/{plan,tasks}.md` `<= 1,000` lines; all 23 `skills/*/SKILL.md` `<= 500` lines; frozen `specs/phases/phase-01`–`phase-38` unmodified vs `da6a6af`; `RSK-P39-01`–`RSK-P39-05` mitigated (`0` open `🔴` risks).
-- [ ] **EC-39-F1:** `VERSION` is `1.33.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.33.0"`.
-- [ ] **EC-39-F2:** `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.33.0]`, and `./scripts/release.sh --dry-run 1.33.0` exits `0`.
+- [x] **EC-39-E3:** `specs/phases/phase-39/{plan,tasks}.md` `<= 1,000` lines; all 23 `skills/*/SKILL.md` `<= 500` lines; frozen `specs/phases/phase-01`–`phase-38` unmodified vs `da6a6af`; `RSK-P39-01`–`RSK-P39-05` mitigated (`0` open `🔴` risks).
+- [x] **EC-39-F1:** `VERSION` is `1.33.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.33.0"`.
+- [x] **EC-39-F2:** `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.33.0]`, and `./scripts/release.sh --dry-run 1.33.0` exits `0`.
 - [ ] **EC-39-F3:** Release PR passes all GitHub Actions checks, tag `v1.33.0` & GitHub Release published, Phase 39 frozen in place with 7-section `specs/phases/phase-39/notes.md`, and post-merge closeout landed via `chore/phase-39-closeout`.
 
 ### Maintainer Decisions Resolved (Planning)

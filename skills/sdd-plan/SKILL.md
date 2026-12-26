@@ -3,7 +3,7 @@ name: sdd-plan
 description: Create, update, validate, and draft next-phase plans for spec-driven development using the permanent specs/phases/phase-<NN>/ layout and living specs/plan.md roadmap. Absorbs legacy sdd-plan-next-phase workflows while enforcing the bundled plan schema (references/phase-plan-format.md) and a hard 1000-line ceiling (wc -l <= 1000) on non-frozen phase plan files. Use whenever setting up specs/plan.md, creating or updating specs/phases/phase-<NN>/plan.md, planning the next phase, drafting Phase N+1 objectives and exit criteria, validating a plan, checking phase line limits, or splitting an oversized phase.
 metadata:
   author: "Product Excellence Office"
-  version: "1.32.0"
+  version: "1.33.0"
   display_name: SDD Plan
   short_description: Owns the living specs/plan.md roadmap and permanent specs/phases/phase-<NN>/plan.md files with a hard 1,000-line ceiling.
   iconName: plan

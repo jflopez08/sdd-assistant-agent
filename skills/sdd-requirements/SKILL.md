@@ -3,7 +3,7 @@ name: sdd-requirements
 description: Create, update, and validate specs/requirements.md defining a project's problem statement, users and personas, measurable goals, non-goals, constraints, and success criteria. Use whenever a user asks to draft or initialize requirements.md, clarify project scope or non-goals, update requirements after a scope change, validate requirements against VR-REQ rules, or prepare project requirements before planning phases with sdd-plan.
 metadata:
   author: "Product Excellence Office"
-  version: "1.32.0"
+  version: "1.33.0"
   display_name: SDD Requirements
   short_description: Creates, updates, and validates specs/requirements.md with problem, users, measurable goals, non-goals, constraints, and success criteria.
   iconName: document
