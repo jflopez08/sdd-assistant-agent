@@ -1,7 +1,7 @@
 # SDD Workflow Skills — Risk Register
 
-**Version:** 2.5 (Phase 38 — v1.32.0; RSK-P38-01–RSK-P38-05 mitigated)
-**Scope:** Phases 1–38 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle, Permanent Phase Directories, Branch-per-Phase Workflow, Rules Consolidation, Unified Git Workflows, Agent Persona Consolidation, Task Personas & `allowedSubagents` Mode Configuration, `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment, Workspace-Scoped Installation, Apache 2.0 License Unification, `gh-cli-workflows` Enhancement, `SDD Assistant` Rebrand, Issue Remediation (`#38`–`#50`), Built-In Subagent Support, Surgical Installer Uninstall, Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability
+**Version:** 2.6 (Phase 39 — v1.33.0; RSK-P39-01–RSK-P39-05 open)
+**Scope:** Phases 1–39 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle, Permanent Phase Directories, Branch-per-Phase Workflow, Rules Consolidation, Unified Git Workflows, Agent Persona Consolidation, Task Personas & `allowedSubagents` Mode Configuration, `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment, Workspace-Scoped Installation, Apache 2.0 License Unification, `gh-cli-workflows` Enhancement, `SDD Assistant` Rebrand, Issue Remediation (`#38`–`#50`), Built-In Subagent Support, Surgical Installer Uninstall, Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability, Issue Remediation (`#74`–`#82`), OS-Aware Command Parity & Extended Portability
 **Review cycle:** At each phase boundary, or after any release incident.
 
 > Cross-reference: [`plan.md` — Risks & Tradeoffs](plan.md#risks--tradeoffs) contains
@@ -110,6 +110,11 @@
 | RSK-P38-03 | False positives in `scripts/ci-lint.sh` Pass 5 portability scan | M | H | 🟢 Mitigated | T38-09 (scoped Pass 5 regexes over 4 installed asset classes, testing illustrative `DEC-001` & optional `scripts/release.sh` detection), T38-11 (full CI suite) | [V-RSK-P38-03](#validation-gate-v-rsk-p38-03) (`V38-09`, `V38-11`) |
 | RSK-P38-04 | Missed multi-file references for `#57`, `#59`, `#63`, `#64` | M | H | 🟢 Mitigated | T38-03 (`rules/sdd-rules.md`), T38-04 (`modes/sdd-assistant.yaml`), T38-06 (`chore/phase-<NN>-closeout`), T38-07 (`agent_personas/`), T38-08 (`skills/`), T38-11 (repo-wide grep & CI audit) | [V-RSK-P38-04](#validation-gate-v-rsk-p38-04) (`V38-03`, `V38-04`, `V38-06`, `V38-07`, `V38-08`, `V38-11`) |
 | RSK-P38-05 | Incomplete `#55`–`#70` GitHub issue lifecycle or accidental edits to frozen historical phases | H | M | 🟢 Mitigated | T38-01–T38-09 (`in-progress` → closed citing commit SHAs), T38-11 (issue closure & `git diff` frozen-history audit vs `6c09798`) | [V-RSK-P38-05](#validation-gate-v-rsk-p38-05) (`V38-11`, `V38-12`) |
+| RSK-P39-01 | `C-02`/`D-08` Pass 4 format or `D-21` approval breakage (`rules/sdd-rules.md`, `specs/constitution.md` §7) | H | M | 🔴 Open | T39-02 (`constitution.md` v1.24 w/ `D-21` approval), T39-03 (preserve 95 rule IDs & `- (Letter-##) ` format + `ci-lint.sh`), T39-12 (full CI audit) | [V-RSK-P39-01](#validation-gate-v-rsk-p39-01) (`V39-02`, `V39-03`, `V39-12`) |
+| RSK-P39-02 | `--workspace --uninstall` / `-Workspace -Uninstall` deleting shared global fallback `sdd-rules.md` | H | M | 🔴 Open | T39-04 (`install.sh`, `install.ps1` isolation + `test_install_uninstall.sh` regression tests), T39-12 (full CI audit) | [V-RSK-P39-02](#validation-gate-v-rsk-p39-02) (`V39-04`, `V39-12`) |
+| RSK-P39-03 | OS-awareness additions bloating `skills/*/SKILL.md` beyond `S-23` 500-line cap or leaking repo-only refs | H | H | 🔴 Open | T39-09 (concise DRY inline pairs + `references/` extraction + `wc -l <= 500` & `ci-lint.sh`), T39-12 (line-limit & portability audit) | [V-RSK-P39-03](#validation-gate-v-rsk-p39-03) (`V39-09`, `V39-12`) |
+| RSK-P39-04 | Extended `scripts/ci-lint.sh` Pass 5 false positives on guarded source-repo notes or `DEC-0*` examples | M | H | 🔴 Open | T39-10 (scoped Pass 5 regexes allowing explicit `"source repository"` notes & `sdd-governance` `DEC-0*` exemption), T39-12 (full CI suite) | [V-RSK-P39-04](#validation-gate-v-rsk-p39-04) (`V39-10`, `V39-12`) |
+| RSK-P39-05 | Incomplete `#74`–`#82` GitHub issue lifecycle or accidental edits to frozen historical phases | H | M | 🔴 Open | T39-01–T39-10 (`in-progress` → closed citing commit SHAs), T39-12 (issue closure & `git diff` frozen-history audit vs `da6a6af`) | [V-RSK-P39-05](#validation-gate-v-rsk-p39-05) (`V39-12`, `V39-13`) |
 
 ---
 
@@ -1436,3 +1441,83 @@
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
 | All 16 issues (`#55`–`#70`) closed removing `in-progress` and citing resolving commit SHAs; `git diff --name-status 6c09798 -- specs/phases/phase-01 specs/phases/phase-37` is empty; Phase 38 `plan.md`/`tasks.md` `<= 1000` lines | `V38-11` and `V38-12` pass | ✅ PASS (2026-12-25) | `V38-11`/`V38-12` (`T38-11` `c1eba22`: `16/16` issues `#55`–`#70` closed citing SHAs, `0` open, `0` `in-progress`; re-run in `T38-12`: `plan.md` `186L`, `tasks.md` `587L`, empty frozen diff vs `6c09798`). |
+
+---
+
+### RSK-P39-01: `C-02`/`D-08` Pass 4 format or `D-21` approval breakage (`rules/sdd-rules.md`, `specs/constitution.md` §7)
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Amending `C-02` (`#77`), extending `S-26` to 11 types (`#80`), rewriting the `## Skills-Repository Rules` trigger, moving `D-08` next to `D-09` in always-on rules, and hardening `T-05`/`T-06` (`#81`) risks dropping or duplicating one of the `95` rule IDs, breaking `scripts/ci-lint.sh` Pass 4 prefix formatting (`^- \([CSTD]-[0-9]{2}\) `), or editing `specs/constitution.md` §7 out of sync with `D-21`.
+- **Mitigation:** `T39-02` amends `specs/constitution.md` §7 (v1.24) citing maintainer approval on `#77` per `D-21`; `T39-03` preserves all `95` unchanged rule IDs and leading-prefix bullet format, verifies exact rule count (`95`), and runs `./scripts/ci-lint.sh`; `T39-12` re-runs the full CI suite before tagging.
+- **Residual risk:** TBD (to be closed at `T39-13` once `V39-02`, `V39-03`, and `V39-12` pass).
+- **Introduced:** Phase 39
+
+#### Validation Gate V-RSK-P39-01
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `specs/constitution.md` v1.24 records `D-21` approval for §7 (`C-02`, `S-26`); `rules/sdd-rules.md` retains exactly `95` rules in `- (Letter-##) ` format with `D-08` before `D-09`, single Skills-Repo trigger, hardened `T-05`/`T-06`, and passes `scripts/ci-lint.sh` Pass 4 | `V39-02`, `V39-03`, and `V39-12` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P39-02: `--workspace --uninstall` / `-Workspace -Uninstall` deleting shared global fallback `sdd-rules.md`
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Changing `install.sh` (`--workspace` / `-w`) and `install.ps1` (`-Workspace`) to also populate `~/.bob/rules-sdd-assistant/sdd-rules.md` (`$HOME\.bob\rules-sdd-assistant\sdd-rules.md`) as global fallback (`#75` Option 1) risks having `--workspace --uninstall` / `-Workspace -Uninstall` accidentally delete the shared global copy, breaking sibling workspaces that rely on it, or breaking `RULES_DIR` overrides / `--dry-run` safety.
+- **Mitigation:** `T39-04` populates global fallback only when `RULES_DIR` is unset, respects `--dry-run` / `-DryRun`, removes only `<workspace>/.bob/rules-sdd-assistant/sdd-rules.md` during workspace uninstall, and adds regression tests in `scripts/tests/test_install_uninstall.sh` covering fallback install, idempotency, dry-run, and uninstall isolation; `T39-12` re-runs `ci-test.sh all`.
+- **Residual risk:** TBD (to be closed at `T39-13` once `V39-04` and `V39-12` pass).
+- **Introduced:** Phase 39
+
+#### Validation Gate V-RSK-P39-02
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `install.sh` and `install.ps1` populate global fallback on workspace installs (respecting `RULES_DIR` and `--dry-run`/`-DryRun`), preserve global fallback on workspace uninstall, and pass `scripts/tests/test_install_uninstall.sh` plus `scripts/ci-test.sh syntax` | `V39-04` and `V39-12` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P39-03: OS-awareness additions bloating `skills/*/SKILL.md` beyond `S-23` 500-line cap or leaking repo-only refs
+
+- **Severity:** H | **Probability:** H | **Status:** 🔴 Open
+- **Description:** Adding Windows/PowerShell equivalents alongside every Linux/macOS command and `~/.bob/` path across all 16 Unix-command `skills/*/SKILL.md` files (plus `rules/`, `modes/`, and `agent_personas/`) risks pushing near-limit `SKILL.md` files over the `500`-line ceiling (`S-23`), duplicating verbose tables in violation of DRY principles, or accidentally introducing repo-only references.
+- **Mitigation:** `T39-09` uses concise DRY inline equivalents (extracting dense script tables into `references/` where needed), enforces `SKILL.md <= 500` lines via `awk`, and runs `./scripts/validate-skill.sh` and `./scripts/ci-lint.sh`; `T39-12` runs the full OS-awareness, line-limit, and portability audit.
+- **Residual risk:** TBD (to be closed at `T39-13` once `V39-09` and `V39-12` pass).
+- **Introduced:** Phase 39
+
+#### Validation Gate V-RSK-P39-03
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| All 23 `skills/*/SKILL.md` files stay `<= 500` lines (`S-23`), all 16 Unix-command skills include Windows/PowerShell equivalents, and `validate-skill.sh` + `ci-lint.sh` exit `0` | `V39-09` and `V39-12` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P39-04: Extended `scripts/ci-lint.sh` Pass 5 false positives on guarded source-repo notes or `DEC-0*` examples
+
+- **Severity:** M | **Probability:** H | **Status:** 🔴 Open
+- **Description:** Extending `scripts/ci-lint.sh` Pass 5 to scan installed skill support files (`skills/*/README.md`, `skills/*/references/*.md`, `skills/*/templates/*.md`, `skills/*/evals/*.json`) and block `"Phase 32+"` and unguarded `agent_personas/` / `"this repository's root"` leaks (`#76`, `#82`) risks false positives on explicitly guarded `"source repository"` origin notes or illustrative `DEC-0*` examples (e.g. `sdd-governance`).
+- **Mitigation:** `T39-10` scopes Pass 5 regexes to allow explicitly guarded `"source repository"` notes per `#82` and preserve the `sdd-governance` illustrative `DEC-0*` exemption, verifying `bash -n scripts/ci-lint.sh` and `./scripts/ci-lint.sh` exit `0`; `T39-12` re-runs the full CI suite.
+- **Residual risk:** TBD (to be closed at `T39-13` once `V39-10` and `V39-12` pass).
+- **Introduced:** Phase 39
+
+#### Validation Gate V-RSK-P39-04
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `scripts/ci-lint.sh` Pass 5 scans `SKILL.md` plus `README.md`, `references/*.md`, `templates/*.md`, and `evals/*.json`, blocks `"Phase 32+"` and unguarded source-repo leaks, and exits `0` with zero false positives | `V39-10` and `V39-12` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P39-05: Incomplete `#74`–`#82` GitHub issue lifecycle or accidental edits to frozen historical phases
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Remediating 9 GitHub issues (`#74`–`#82`, with 8 spanning multiple tasks: `#74`, `#75`, `#76`, `#77`, `#79`, `#80`, `#81`, `#82`) risks leaving issues open, omitting `in-progress` label cleanup or resolving commit SHAs, or accidentally modifying frozen historical snapshots (`specs/phases/phase-01/`–`phase-38/`) in violation of `specs/constitution.md` §2.6.
+- **Mitigation:** `T39-01`–`T39-10` move every issue to `in-progress` + `@me` on its first task and close it only once its final task lands with resolving commit SHA(s) cited; `T39-12` executes explicit `gh issue list` audits for `#74`–`#82` and `in-progress`, plus `git diff --name-status da6a6af -- specs/phases/phase-01 specs/phases/phase-38`.
+- **Residual risk:** TBD (to be closed at `T39-13` once `V39-12` and `V39-13` pass).
+- **Introduced:** Phase 39
+
+#### Validation Gate V-RSK-P39-05
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| All 9 issues (`#74`–`#82`) closed removing `in-progress` and citing resolving commit SHAs; `git diff --name-status da6a6af -- specs/phases/phase-01 specs/phases/phase-38` is empty; Phase 39 `plan.md`/`tasks.md` `<= 1000` lines | `V39-12` and `V39-13` pass | ⬜ PENDING | |

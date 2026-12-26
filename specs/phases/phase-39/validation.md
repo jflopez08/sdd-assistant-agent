@@ -2,7 +2,7 @@
 
 **Phase:** 39 — `sdd-assistant` Issue Remediation (`#74`–`#82`), OS-Aware Command Parity, DRY Consolidation & Extended Portability
 
-**Status:** 🔵 Active — 0 of 16 gates passed (13 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 1 of 16 gates passed (1 pre-tag passed, 12 pre-tag pending, 3 release pending)
 
 ---
 
@@ -45,7 +45,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
-| V39-01 | `DEC-P39-01`–`DEC-P39-06`, `RSK-P39-01`–`RSK-P39-05`, and `SPEC-217`–`SPEC-224` recorded with zero historical deletions; `specs/plan.md`, `in-progress` label & `#74`–`#82` baseline verified | `grep -c "^## DEC-P39-" specs/decisions.md` (`6`); `grep -c "^\| RSK-P39-" specs/risk-register.md` (`5`); `grep -cE "^\| SPEC-2(1[7-9]\|2[0-4]) " specs/spec-index.md` (`8`); `gh label list \| grep -q "in-progress"` | ⬜ PENDING | T39-01 | EC-39-A1 |
+| V39-01 | `DEC-P39-01`–`DEC-P39-06`, `RSK-P39-01`–`RSK-P39-05`, and `SPEC-217`–`SPEC-224` recorded with zero historical deletions; `specs/plan.md`, `in-progress` label & `#74`–`#82` baseline verified | `grep -c "^## DEC-P39-" specs/decisions.md` (`6`); `grep -c "^\| RSK-P39-" specs/risk-register.md` (`5`); `grep -cE "^\| SPEC-2(1[7-9]\|2[0-4]) " specs/spec-index.md` (`8`); `gh label list \| grep -q "in-progress"` | ✅ PASS (2026-12-25) | T39-01 | EC-39-A1 |
 | V39-02 | `specs/constitution.md` amended to v1.24 (with `D-21` approval on §7) and `specs/requirements.md` updated (workspace+global fallback, `C-02`/`S-26`/`D-08`, OS-awareness invariant, extended Pass 5) | `grep -q "1.24" specs/constitution.md && grep -q "force-with-lease" specs/constitution.md specs/requirements.md && grep -qE "PowerShell\|OS-aware" specs/constitution.md specs/requirements.md` | ⬜ PENDING | T39-02 | EC-39-A2 |
 | V39-03 | `rules/sdd-rules.md` retains all `95` rules in `- (Letter-##)` prefix format with updated `C-02` (`#77`), 11-type `S-26` (`#80`), single-source Skills-Repo trigger + always-on `D-08` + hardened `T-05`/`T-06` (`#81`), and Windows/PowerShell equivalents | `test "$(grep -cE '^- \([CSTD]-[0-9]{2}\) ' rules/sdd-rules.md)" -eq 95 && grep -q 'force-with-lease' rules/sdd-rules.md && grep -q 'revert' rules/sdd-rules.md && grep -q 'Get-Date -Format yyyy-MM-dd' rules/sdd-rules.md && grep -q 'Measure-Object -Line' rules/sdd-rules.md && ./scripts/ci-lint.sh` | ⬜ PENDING | T39-03 | EC-39-B1 |
 | V39-04 | `install.sh` (`--workspace`) and `install.ps1` (`-Workspace`) install `sdd-rules.md` to global fallback while `--workspace --uninstall` leaves global fallback intact (`#75`); integration tests & syntax checks pass | `bash -n install.sh scripts/tests/test_install_uninstall.sh && bash scripts/tests/test_install_uninstall.sh && ./scripts/ci-test.sh syntax` | ⬜ PENDING | T39-04 | EC-39-B2 |
@@ -82,10 +82,10 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Workstream | Gates | Stage | ✅ PASS | ⬜ PENDING |
 |------------|-------|-------|---------|-----------|
-| A — Governance & Constitution | V39-01, V39-02 | pre-tag | 0 | 2 |
+| A — Governance & Constitution | V39-01, V39-02 | pre-tag | 1 | 1 |
 | B — Rules, Installer & Mode Remediation | V39-03, V39-04, V39-05 | pre-tag | 0 | 3 |
 | C — Agent Personas Remediation & OS-Awareness | V39-06, V39-07 | pre-tag | 0 | 2 |
 | D — Skills Remediation, OS-Awareness & Extended CI | V39-08, V39-09, V39-10 | pre-tag | 0 | 3 |
 | E — Governance Sync & Full Validation | V39-11, V39-12, V39-13 | pre-tag | 0 | 3 |
 | F — Release `v1.33.0` & Freeze-in-Place Closeout | V39-14, V39-15, V39-16 | release | 0 | 3 |
-| **Total** | **16** | — | **0** | **16** |
+| **Total** | **16** | — | **1** | **15** |
