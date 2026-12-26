@@ -5834,7 +5834,7 @@ Two Phase 40 issues address rule-scoping leakage into consumer repositories and 
 - [x] `skills/{git-workflows,task-review,task-merge}/SKILL.md` and `skills/git-workflows/references/pull-requests.md` aligned with `D-22` (T40-07)
 - [x] `skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh` upgraded to `set -euo pipefail` and unit tests pass (T40-09)
 - [x] `skills/git-workflows/scripts/test_clean_branches.sh` wired into `scripts/ci-test.sh` (T40-10)
-- [ ] Issues `#89` and `#91` verified closed citing resolving commit SHAs (T40-12)
+- [x] Issues `#89` and `#91` verified closed citing resolving commit SHAs (T40-12)
 
 ---
 
@@ -5879,7 +5879,7 @@ Two Phase 40 issues address unnecessary parent pre-computation and ambiguous tas
 - [x] `agent_personas/task-implementer.md` updated clarifying Stage 1 `update_task_checkbox` unset (T40-06)
 - [x] `skills/git-workflows/SKILL.md` Step 2 & `references/pull-requests.md` aligned to confirm `[x]` (T40-07)
 - [x] `skills/sdd-status/SKILL.md` (`#90`) and `skills/sdd-tasks/SKILL.md` (`#93`) updated (T40-09)
-- [ ] Issues `#90` and `#93` verified closed citing resolving commit SHAs (T40-12)
+- [x] Issues `#90` and `#93` verified closed citing resolving commit SHAs (T40-12)
 
 ---
 
@@ -5918,7 +5918,7 @@ Two Phase 40 issues expose duplicate `CHANGELOG.md` ownership and source-reposit
 - [x] `modes/sdd-assistant.yaml` Stage 1 / Stage 4 release validation wording verified aligned (T40-04)
 - [x] `agent_personas/release-changelog-validator.md` updated for dual-file validation and `"training knowledge"` removed (T40-05)
 - [x] `skills/release-prepare/`, `skills/release-publish/`, `script-reference.md`, and idempotent `scripts/cleanup.sh` updated and dry-run verified (T40-08)
-- [ ] Issues `#87` and `#88` verified closed citing resolving commit SHAs (T40-12)
+- [x] Issues `#87` and `#88` verified closed citing resolving commit SHAs (T40-12)
 
 ---
 
@@ -5959,7 +5959,7 @@ Three residual Phase 40 issues cover force-push wording gaps, installed rules-pa
 - [x] Decision recorded in `specs/decisions.md` (T40-01)
 - [x] `task-merge`, `git-workflows`, and `gh-cli-workflows` updated for `#86`, `#92`, and `#94` (T40-07)
 - [x] `scripts/ci-lint.sh` Pass 5 extended with unguarded `rules/sdd-rules.md` guard and negative-tested (T40-10)
-- [ ] Issues `#86`, `#92`, and `#94` verified closed citing resolving commit SHAs (T40-12)
+- [x] Issues `#86`, `#92`, and `#94` verified closed citing resolving commit SHAs (T40-12)
 
 ---
 
@@ -6031,6 +6031,6 @@ Publish Phase 40 as **`MINOR` release `v1.34.0` (`1.33.0` → `1.34.0`)** with c
 
 - [x] Decision recorded in `specs/decisions.md` (T40-01)
 - [x] All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T40-11)
-- [ ] Full CI suite, `#86`–`#94` closure audit, DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T40-12)
+- [x] Full CI suite, `#86`–`#94` closure audit, DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T40-12)
 - [ ] Pre-tag gates `V40-01`–`V40-13` recorded `✅ PASS`, `RSK-P40-01`–`RSK-P40-05` mitigated, `VERSION` bumped to `1.34.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.34.0` passes (T40-13)
 - [ ] Release PR merged, tag `v1.34.0` & GitHub release published, `V40-14`–`V40-16` closed, Phase 40 frozen in place, and 7-section `notes.md` landed via `chore/phase-40-closeout` (T40-14)
