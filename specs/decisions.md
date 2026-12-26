@@ -5531,3 +5531,262 @@ Publish Phase 38 as **`MINOR` release `v1.32.0` (`1.31.0` → `1.32.0`)** with c
 - [x] Full CI suite, `#55`–`#70` closure audit, portability/DRYness audit, line-limit & frozen-history audits pass (T38-11)
 - [x] Pre-tag gates `V38-01`–`V38-12` recorded `✅ PASS`, `RSK-P38-01`–`RSK-P38-05` mitigated, `VERSION` bumped to `1.32.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.32.0` passes (T38-12)
 - [x] Release PR merged, tag `v1.32.0` & GitHub release published, `V38-13`–`V38-15` closed, Phase 38 frozen in place, and 7-section `notes.md` landed via `chore/phase-38-closeout` (T38-13)
+
+---
+
+## DEC-P39-01: `#74` Portable Delegation Residual, `#75` Global Rules Fallback (Option 1) & `#77` `C-02` `--force-with-lease` (Option 1)
+
+- **Date:** 2026-12-25 (Phase 39)
+- **Status:** Accepted
+- **Scope:** Mode Configuration (`modes/sdd-assistant.yaml`), Installers (`install.sh`, `install.ps1`, `scripts/tests/test_install_uninstall.sh`), Consolidated Rules (`rules/sdd-rules.md` `C-02`), Constitution (`specs/constitution.md` §1.4, §7), Personas (`git-workflows-runner`, `task-implementer`, `task-reviewer`), Skills (`task-review`, `task-merge`, `git-workflows/references/pull-requests.md`) (`#74`, `#75`, `#77`)
+- **Related Docs:** [`phases/phase-39/plan.md`](phases/phase-39/plan.md), [`phases/phase-39/tasks.md`](phases/phase-39/tasks.md) T39-01, T39-02, T39-03, T39-04, T39-05, T39-06, T39-07, T39-08, T39-12, [`DEC-P38-01`](#dec-p38-01-dry-single-definition-consolidation-delegation-rule-loading-4-state-d-25-step-4--55-residual-platform-prompt-adr), [`spec-index.md`](spec-index.md) SPEC-217, SPEC-218, SPEC-219, [`risk-register.md`](risk-register.md) RSK-P39-01, RSK-P39-02
+
+### Context
+
+Three Phase 39 issues address delegation framing, workspace fallback rule availability, and safe rebase pushes:
+
+- `#74`: While `DEC-P38-01` recorded the residual conflict with IBM Bob's external `spawn_subagent` platform prompt strictly inside `specs/decisions.md`, `modes/sdd-assistant.yaml`'s top-level `description:` did not concisely state that named-persona delegation overrides generic inline defaults.
+- `#75`: Workspace-scoped installs (`install.sh --workspace` / `install.ps1 -Workspace`) wrote `sdd-rules.md` only into `<workspace>/.bob/rules-sdd-assistant/sdd-rules.md`, leaving the documented global fallback (`~/.bob/rules-sdd-assistant/sdd-rules.md` / `$HOME\.bob\rules-sdd-assistant\sdd-rules.md`) absent on machines that never ran a global install.
+- `#77`: `C-02` banned all force-push variants unconditionally, conflicting with legitimate `--force-with-lease` pushes after approved rebases on personal task or phase branches (`task-merge` and `git-workflows/references/pull-requests.md` also diverged in guidance).
+
+### Decision
+
+- **`#74` — Portable 1-sentence delegation acceptance:** Append one concise, repo-agnostic sentence to `modes/sdd-assistant.yaml` `description:` acknowledging that mandatory named-persona delegation overrides generic inline defaults for defined workflow stages. Keep the single canonical full override rule in `roleDefinition` under `SUBAGENT DELEGATION — MANDATORY (C-20)`, preserve `DEC-P38-01` strictly in `specs/decisions.md`, and introduce zero `DEC-P*` or `specs/` references inside installed runtime assets.
+- **`#75` — Owner-selected Option 1 (workspace + global rules fallback):** Update `install.sh` (`--workspace` / `-w`) and `install.ps1` (`-Workspace`) to also install `rules/sdd-rules.md` to the global fallback (`~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux; `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows) unless `RULES_DIR` overrides it, respecting `--dry-run` / `-DryRun`. Keep `--workspace --uninstall` / `-Workspace -Uninstall` strictly scoped to the workspace copy so the global fallback stays intact for sibling workspaces. Cover both behaviors in `scripts/tests/test_install_uninstall.sh` and align fallback paths across `modes/sdd-assistant.yaml`, `agent_personas/task-{implementer,reviewer}.md`, and `skills/task-review/SKILL.md`.
+- **`#77` — Owner-selected Option 1 (amended `C-02` behind Gate 5):** Amend `C-02` in `rules/sdd-rules.md` (and `specs/constitution.md` §7 per `D-21`, referencing maintainer approval on `#77`) to forbid `--force`/`-f` while permitting `--force-with-lease` on personal task or phase branches only after explicit Gate 5 (`C-19`) approval naming the branch, and never on `<base-branch>`. Align `modes/sdd-assistant.yaml`, `agent_personas/git-workflows-runner.md` (runner stays read-only and never pushes), `skills/task-merge/SKILL.md`, and `skills/git-workflows/references/pull-requests.md` (removing/guarding the gate-bypassing `gpf` alias).
+
+### Alternatives Considered
+
+- **Cite `DEC-P38-01` directly inside `modes/sdd-assistant.yaml` (`#74`)** — Rejected. Violates post-install portability (`DEC-P38-05`) because consumer repositories lack `specs/decisions.md`.
+- **Remove the global fallback requirement instead of populating it on workspace installs (`#75`)** — Rejected by owner in favor of Option 1 so both global and workspace-first lookups succeed reliably.
+- **Keep `--force-with-lease` completely banned (`#77`)** — Rejected by owner in favor of Option 1 so approved rebases on personal task/phase branches remain safely gated by Gate 5 (`C-19`).
+
+### Consequences
+
+- `modes/sdd-assistant.yaml` `description:` communicates delegation precedence portably without duplicating the full rule block or leaking repo-only ADR IDs.
+- Workspace installs reliably seed the global rules fallback while preserving uninstall isolation for sibling workspaces.
+- Rebase pushes use a consistent, Gate-5-guarded `--force-with-lease` policy across constitution, rules, mode, runner persona, and skills.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T39-01)
+- [ ] `specs/constitution.md` §1.4 & §7 (v1.24) and `specs/requirements.md` updated for `#75` and `#77` (T39-02)
+- [ ] `rules/sdd-rules.md` `C-02` amended per `#77` Option 1 (T39-03)
+- [ ] `install.sh`, `install.ps1`, and `scripts/tests/test_install_uninstall.sh` updated for `#75` global fallback & uninstall isolation (T39-04)
+- [ ] `modes/sdd-assistant.yaml` updated for `#74` `description:`, `#75` fallback paths & `#77` `C-02` alignment (T39-05)
+- [ ] `agent_personas/git-workflows-runner.md` aligned with `#77` (T39-06)
+- [ ] `agent_personas/task-{implementer,reviewer}.md` aligned with `#75` fallback paths (T39-07)
+- [ ] `skills/task-review/SKILL.md`, `skills/task-merge/SKILL.md`, and `skills/git-workflows/references/pull-requests.md` aligned for `#75` and `#77` (T39-08)
+- [ ] Issues `#74`, `#75`, and `#77` verified closed citing resolving commit SHAs (T39-12)
+
+---
+
+## DEC-P39-02: `#79` Read-Only `sdd-spec-validator` Line Counts (Option 1), `#80` 11-Type `S-26` (Option 1) & `#81` Single-Source Skills-Repo Trigger / Always-On `D-08`
+
+- **Date:** 2026-12-25 (Phase 39)
+- **Status:** Accepted
+- **Scope:** Consolidated Rules (`rules/sdd-rules.md` `C-00`, `S-26`, `D-08`, `D-09`, `T-05`, `T-06`, `## Skills-Repository Rules`), Mode (`modes/sdd-assistant.yaml`), Persona (`agent_personas/sdd-spec-validator.md`), Tests (`skills/git-workflows/scripts/test_validate_commit.sh`, `scripts/ci-test.sh`) (`#79`, `#80`, `#81`)
+- **Related Docs:** [`phases/phase-39/plan.md`](phases/phase-39/plan.md), [`phases/phase-39/tasks.md`](phases/phase-39/tasks.md) T39-01, T39-02, T39-03, T39-05, T39-06, T39-08, T39-10, T39-12, [`spec-index.md`](spec-index.md) SPEC-219, SPEC-220, [`risk-register.md`](risk-register.md) RSK-P39-01
+
+### Context
+
+Three Phase 39 issues address read-only validation boundaries, commit-type drift, and rule-trigger clarity:
+
+- `#79`: `sdd-spec-validator` is intentionally read-only (`groups: [read, skill]`), so it cannot run `wc -l` directly to enforce the `D-24` 1,000-line ceiling on `plan.md` and `tasks.md`.
+- `#80`: `S-26` listed fewer Conventional Commits types than `validate_commit.{py,sh}` and `commits.md` already accepted, and `test_validate_commit.sh` was not executed inside `scripts/ci-test.sh`.
+- `#81`: The `## Skills-Repository Rules` trigger was repeated in multiple places and did not exclude installed `.bob/` / `~/.bob/` / `$HOME\.bob\` directories, `D-08` (`skill-creator`) lived inside the conditional section instead of alongside `D-09` (`subagent-creator`), and `T-05`/`T-06` `find` commands could accidentally match `.bob/`.
+
+### Decision
+
+- **`#79` — Option 1 (parent-passed `line_counts`, strictly read-only persona):** Keep `agent_personas/sdd-spec-validator.md` strictly `[read, skill]` with `"Never execute shell commands"`. Document an optional caller-supplied `line_counts` input (`plan.md`, `tasks.md` computed by the parent mode via `wc -l` on macOS/Linux or `(Get-Content <file> | Measure-Object -Line).Lines` on Windows PowerShell) required when spawned by `modes/sdd-assistant.yaml` for `scope: "full"` / `"phase-only"`, using it authoritatively for `line_counts`/`within_limit` (`1000` pass, `1001` fail) and emitting a `warnings` note if omitted in interactive Mode B.
+- **`#80` — Option 1 (11-type `S-26` + CI-wired unit tests):** Extend `S-26` in `rules/sdd-rules.md` (and `specs/constitution.md` §7 per `D-21`) to all 11 standard Conventional Commits types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Expand `skills/git-workflows/scripts/test_validate_commit.sh` to cover extended allowed types (e.g. `test:`, `ci:`) and a rejected type (e.g. `wip:`) against both `validate_commit.sh` and `validate_commit.py`, and wire it into `scripts/ci-test.sh`.
+- **`#81` — Single canonical Skills-Repository trigger, always-on `D-08` & hardened `T-05`/`T-06`:** Define the conditional trigger **once** under `## Skills-Repository Rules` in `rules/sdd-rules.md`: applies **only** when the target repository owns `SKILL.md` files **outside** installed tool directories (`.bob/`, `~/.bob/`, `$HOME\.bob\`), e.g. `skills/*/SKILL.md`, or when `specs/constitution.md` declares a skills repository. Replace repeated trigger text in the rules header, `C-00`, and `modes/sdd-assistant.yaml` with concise pointers. Move `D-08` into always-on `## Documentation & Process Rules` immediately before `D-09` (preserving all `95` rule IDs) with portable `.bob/skills/` + global fallback + source-repo wording (retaining the `skill-creator` self-edit exception). Add `-not -path './.bob/*'` to `T-05` and `T-06` `find` commands.
+
+### Alternatives Considered
+
+- **Grant `execute` group to `sdd-spec-validator.md` (`#79`)** — Rejected. Weakens least-privilege separation between read-only validation and shell execution.
+- **Shrink `validate_commit.{py,sh}` to match old `S-26` (`#80`)** — Rejected. Breaks standard Conventional Commits workflows using `style`, `perf`, `test`, `build`, `ci`, or `revert`.
+- **Keep `D-08` inside the conditional section (`#81`)** — Rejected. Authors editing installed `.bob/skills/` or global fallback skills need `D-08` active symmetrically with `D-09`.
+
+### Consequences
+
+- `sdd-spec-validator` stays least-privilege `[read, skill]` while gaining exact, deterministic `D-24` line-count verification from the parent mode.
+- Commit validation rules, scripts, references, and CI unit tests share one 11-type contract.
+- Consumer repositories with installed `.bob/skills/` no longer trigger skills-repository-only rules falsely, while all `95` rule IDs remain intact.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T39-01)
+- [ ] `specs/constitution.md` §2.5, §7 & §7.6 (v1.24) and `specs/requirements.md` updated for `#79`, `#80`, `#81` (T39-02)
+- [ ] `rules/sdd-rules.md` updated (`95` rules preserved): 11-type `S-26`, single Skills-Repo trigger, always-on `D-08`, hardened `T-05`/`T-06` (T39-03)
+- [ ] `modes/sdd-assistant.yaml` updated with `#81` trigger pointer and `#79` parent line-count handoff (T39-05)
+- [ ] `agent_personas/sdd-spec-validator.md` updated for caller-supplied `line_counts` while staying `[read, skill]` (T39-06)
+- [ ] `skills/git-workflows/scripts/test_validate_commit.sh` expanded for allowed + rejected types (T39-08)
+- [ ] `scripts/ci-test.sh` wired to execute `test_validate_commit.sh` (T39-10)
+- [ ] Issues `#79`, `#80`, and `#81` verified closed citing resolving commit SHAs (T39-12)
+
+---
+
+## DEC-P39-03: `#76` `"Phase 32+"` Skill Cleanup, `#78` Unified QA Runner Discovery, `#82` Source-Repo Path Relabeling & Extended `ci-lint.sh` Pass 5
+
+- **Date:** 2026-12-25 (Phase 39)
+- **Status:** Accepted
+- **Scope:** QA Personas (`agent_personas/qa-runner-{bash,go,python,rust,powershell}.md`), Skills (`skills/sdd-{plan,tasks,status,rotate-phase,governance}/`, `skills/{task-review,git-workflows,gh-cli-workflows}/README.md`, `skills/release-publish/`, `skills/release-prepare/references/`), CI Linter (`scripts/ci-lint.sh` Pass 5) (`#76`, `#78`, `#82`)
+- **Related Docs:** [`phases/phase-39/plan.md`](phases/phase-39/plan.md), [`phases/phase-39/tasks.md`](phases/phase-39/tasks.md) T39-01, T39-02, T39-06, T39-08, T39-10, T39-12, [`DEC-P38-04`](#dec-p38-04-universal--1000-line-ceiling-on-active-new-phases-with-pre-existing-frozen-exemption-63-option-1), [`DEC-P38-05`](#dec-p38-05-post-install-portability-invariant-across-all-4-installed-asset-classes--ci-lintsh-pass-5), [`spec-index.md`](spec-index.md) SPEC-221, SPEC-223, [`risk-register.md`](risk-register.md) RSK-P39-04
+
+### Context
+
+Three portability defects escaped Phase 38's initial Pass 5 scan because Pass 5 only checked `SKILL.md` rather than companion support files, and QA runner script lookup differed across language personas:
+
+- `#76`: 13 skill support files (`README.md`, `evals/evals.json`, `references/*.md`, `templates/*.md`) still carried `"Phase 32+"` wording, and `skills/sdd-rotate-phase/templates/plan-snapshot.md` leaked `specs/constitution.md §2.6`.
+- `#78`: The 5 `qa-runner-*.md` personas used inconsistent search paths for locating installed `run_checks.sh` (or `.ps1`) helpers.
+- `#82`: 7+ skill READMEs and references cited `agent_personas/` or source-repository root scripts/installers without clarifying that those paths do not exist in installed consumer workspaces.
+
+### Decision
+
+- **`#76` — Complete `"Phase 32+"` & `§2.6` cleanup:** Replace `"Phase 32+"` across all 13 affected skill support files with universal active/new phase scope (frozen legacy phases exempt) per `D-24`, update corresponding eval expectations, and replace `specs/constitution.md §2.6` in `skills/sdd-rotate-phase/templates/plan-snapshot.md` with `D-24`.
+- **`#78` — Unified 5-runner search order:** Standardize all 5 `agent_personas/qa-runner-{bash,go,python,rust,powershell}.md` personas on one identical discovery order: path returned by `use_skill("qa-<lang>")` first → `.bob/skills/qa-<lang>/scripts/run_checks.sh` → `~/.bob/skills/qa-<lang>/scripts/run_checks.sh` (`$HOME\.bob\skills\qa-<lang>\scripts\run_checks.sh` on Windows) → `skills/qa-<lang>/scripts/run_checks.sh` (source repository) → `scripts/run_checks.sh` (and `.ps1` where applicable for `qa-runner-powershell`), paired with Windows/PowerShell execution instructions.
+- **`#82` — Explicit source-repo path relabeling:** Replace unguarded `agent_personas/` references with `.bob/agents/<name>.md` in `task-review`, `git-workflows`, and `gh-cli-workflows` READMEs (naming `agent_personas/` only as source-repository origin), and explicitly label root installer/script paths in `release-publish/{SKILL.md,references/{install-script-guide,troubleshooting}.md}` and `release-prepare/references/script-reference.md` as `"the sdd-assistant-agent source repository root (not present in installed workspaces)"`.
+- **Extended `scripts/ci-lint.sh` Pass 5:** Expand Pass 5 scanning beyond `SKILL.md` to also scan installed skill support files (`skills/*/README.md`, `skills/*/references/*.md`, `skills/*/templates/*.md`, `skills/*/evals/*.json`). Add `"Phase 32+"` to prohibited patterns and catch unguarded `agent_personas/` or `"this repository's root"` leaks while permitting explicitly guarded `"source repository"` notes and preserving the `sdd-governance` illustrative `DEC-0*` exemption.
+
+### Alternatives Considered
+
+- **Fix the 13 files and 7+ READMEs without expanding Pass 5** — Rejected. Leaves the exact CI blind spot that let `#76` and `#82` escape into `v1.32.0`.
+- **Exclude `evals/evals.json` and `templates/` from Pass 5** — Rejected. Those files ship inside installed skill directories and guide model behavior and generated outputs.
+
+### Consequences
+
+- All 5 QA runners discover installed `run_checks` scripts deterministically in both workspace and global installs.
+- Consumer-facing skill documentation and evals no longer leak repository-specific `"Phase 32+"`, `§2.6`, or unguarded source-repo paths.
+- Future leaks in skill support files are caught automatically in CI before merge.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T39-01)
+- [ ] `specs/constitution.md` §2.5 (v1.24) and `specs/requirements.md` codify extended Pass 5 scope (T39-02)
+- [ ] All 5 `qa-runner-*.md` personas updated with unified search order & Windows/PS execution (T39-06)
+- [ ] All 13 `#76` skill files (+ `plan-snapshot.md`) and 7+ `#82` READMEs/references remediated (T39-08)
+- [ ] `scripts/ci-lint.sh` Pass 5 extended across skill support files and passes with `0` leaks (T39-10)
+- [ ] Issues `#76`, `#78`, and `#82` verified closed citing resolving commit SHAs (T39-12)
+
+---
+
+## DEC-P39-04: DRY Cross-Platform OS-Awareness Standard (Linux/macOS + Windows/PowerShell)
+
+- **Date:** 2026-12-25 (Phase 39)
+- **Status:** Accepted
+- **Scope:** All 4 installed runtime asset classes (`rules/sdd-rules.md`, `modes/sdd-assistant.yaml`, `agent_personas/*.md`, `skills/*/SKILL.md` & companion references)
+- **Related Docs:** [`phases/phase-39/plan.md`](phases/phase-39/plan.md), [`phases/phase-39/tasks.md`](phases/phase-39/tasks.md) T39-01, T39-02, T39-03, T39-05, T39-06, T39-07, T39-09, T39-12, [`spec-index.md`](spec-index.md) SPEC-222, [`risk-register.md`](risk-register.md) RSK-P39-03
+
+### Context
+
+Installed runtime assets frequently prescribed Linux/macOS-only commands (`date +%Y-%m-%d`, `wc -l`, `grep`, `cat`, `find`, `chmod +x`, `mktemp`, `rm -rf`, `python3 -m venv`, `bash`) and POSIX home paths (`~/.bob/`), causing friction or broken invocations for Windows/PowerShell Bob users.
+
+### Decision
+
+Adopt a DRY cross-platform **OS-awareness standard** across all 4 installed runtime asset classes (`rules/`, `modes/`, `agent_personas/`, `skills/`):
+
+- **Canonical equivalents:** Pair every Unix/macOS command and `~/.bob/` path with its Windows/PowerShell equivalent:
+  - Date (`C-05`): `date +%Y-%m-%d` ↔ `Get-Date -Format yyyy-MM-dd`
+  - Line count (`D-24`): `wc -l <= 1000` ↔ `(Get-Content <path> | Measure-Object -Line).Lines -le 1000`
+  - Search / read / list: `grep` ↔ `Select-String`, `cat` ↔ `Get-Content`, `find` ↔ `Get-ChildItem`
+  - Temp files / permissions: `mktemp`/`rm -rf` ↔ `New-TemporaryFile`/`Remove-Item -Recurse -Force`; note `chmod +x` is macOS/Linux only
+  - Python venv (`S-30`): `python3 -m venv` ↔ `py -3 -m venv` / `.venv\Scripts\python.exe`
+  - Scripts / paths: `pwsh -File` or Git Bash / WSL fallback for `.sh` helpers; `~/.bob/...` ↔ `$HOME\.bob\...`
+- **DRY & line-budget constraints:** Define canonical OS-aware pairs in `rules/sdd-rules.md` and `modes/sdd-assistant.yaml` `roleDefinition`, use concise inline pairs across affected `agent_personas/*.md` and all 16 Unix-command `skills/*/SKILL.md` files (extracting dense script tables to `references/` where needed), keep every `SKILL.md <= 500` lines (`S-23`), and introduce zero repo-only leaks.
+- **Non-goal:** Do not duplicate Bash CI/helper scripts in `scripts/` into parallel PowerShell scripts; OS-awareness applies to runtime instructions.
+
+### Alternatives Considered
+
+- **Port every `scripts/*.sh` helper to PowerShell** — Rejected. Duplicates maintenance surface unnecessarily when runtime instructions can invoke `pwsh`/native PowerShell commands or Git Bash cleanly.
+- **Append large OS translation blocks to every `SKILL.md`** — Rejected. Bloats prompts and risks exceeding the `S-23` 500-line ceiling.
+
+### Consequences
+
+- macOS/Linux and Windows/PowerShell users receive accurate, actionable commands and paths across rules, mode, personas, and skills.
+- Every `SKILL.md` remains `<= 500` lines (`S-23`) and fully portable after installation.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T39-01)
+- [ ] `specs/constitution.md` §2.5 & §7.6 (v1.24) and `specs/requirements.md` codify OS-awareness invariant (T39-02)
+- [ ] `rules/sdd-rules.md` updated with Windows/PowerShell equivalents (`C-05`, `S-16`, `S-30`, `D-08`/`D-09`, `D-24`, `T-05`/`T-06`) (T39-03)
+- [ ] `modes/sdd-assistant.yaml` updated with canonical OS-aware equivalents (T39-05)
+- [ ] QA runners, `git-workflows-runner`, and `sdd-spec-validator` include Windows/PowerShell equivalents (T39-06)
+- [ ] Remaining 8 OS-affected `agent_personas/*.md` include DRY Windows/PowerShell equivalents (T39-07)
+- [ ] All 16 Unix-command `skills/*/SKILL.md` include DRY Windows/PowerShell equivalents while staying `<= 500` lines (T39-09)
+- [ ] Cross-platform OS-awareness audit passes across all 4 asset classes (T39-12)
+
+---
+
+## DEC-P39-05: `specs/constitution.md` Amendment v1.23 → v1.24 (§1.4, §2.5, §7 per `D-21`, §7.6)
+
+- **Date:** 2026-12-25 (Phase 39)
+- **Status:** Accepted
+- **Scope:** Constitution (`specs/constitution.md` §1.4, §2.5, §7, §7.6, Version History `1.24`) and Living Requirements (`specs/requirements.md`)
+- **Related Docs:** [`phases/phase-39/plan.md`](phases/phase-39/plan.md), [`phases/phase-39/tasks.md`](phases/phase-39/tasks.md) T39-01, T39-02, [`DEC-P39-01`](#dec-p39-01-74-portable-delegation-residual-75-global-rules-fallback-option-1--77-c-02---force-with-lease-option-1), [`DEC-P39-02`](#dec-p39-02-79-read-only-sdd-spec-validator-line-counts-option-1-80-11-type-s-26-option-1--81-single-source-skills-repo-trigger--always-on-d-08), [`DEC-P39-03`](#dec-p39-03-76-phase-32-skill-cleanup-78-unified-qa-runner-discovery-82-source-repo-path-relabeling--extended-ci-lintsh-pass-5), [`DEC-P39-04`](#dec-p39-04-dry-cross-platform-os-awareness-standard-linuxmacos--windowspowershell), [`spec-index.md`](spec-index.md) SPEC-218–SPEC-223, [`risk-register.md`](risk-register.md) RSK-P39-01
+
+### Context
+
+Phase 39 introduces binding changes to installer behavior (`#75`), runtime rule policy (`C-02` `#77`, `S-26` `#80`, `D-08` & Skills-Repository trigger `#81`), portability CI scope (extended Pass 5), persona contracts (`sdd-spec-validator` `line_counts` `#79`), and cross-platform OS-awareness. Under `D-21`, edits to `specs/constitution.md` §7 require explicit maintainer approval.
+
+### Decision
+
+Amend `specs/constitution.md` from **v1.23 → v1.24** (and align `specs/requirements.md`) across four sections:
+
+- **§1.4 (Installer contract):** Codify that `--workspace`/`-w`/`-Workspace` also installs `sdd-rules.md` to the global fallback (`~/.bob/rules-sdd-assistant/sdd-rules.md` / `$HOME\.bob\rules-sdd-assistant\sdd-rules.md`) unless `RULES_DIR` overrides it, while `--workspace --uninstall` removes only the workspace copy (`#75`).
+- **§2.5 (Rules, portability & OS-awareness):** Expand Pass 5 portability scope to installed skill support files (`README.md`, `references/*.md`, `templates/*.md`, `evals/*.json`); add the DRY cross-platform OS-awareness invariant; update the Skills-Repository trigger to exclude `.bob/`/`~/.bob/`/`$HOME\.bob\`; and record that `D-08` resides alongside `D-09` in always-on rules (`95` rule IDs unchanged).
+- **§7 (Critical/style rules per `D-21`, maintainer approval on `#77`):** Align `C-02` (`--force-with-lease` on personal task/phase branches only after Gate 5 `C-19`, never on `<base-branch>`) and `S-26` (all 11 standard Conventional Commits types).
+- **§7.6 (Persona contract):** Record `sdd-spec-validator` as strictly read-only `[read, skill]` with caller-supplied `line_counts` handoff (`#79`) and OS-aware persona instructions.
+
+### Alternatives Considered
+
+- **Apply `C-02`, `S-26`, and `D-08` changes only in `rules/sdd-rules.md` without amending the constitution** — Rejected. Leaves `specs/constitution.md` (the normative policy authority) out of sync with runtime rules and violates `D-21`.
+
+### Consequences
+
+- `specs/constitution.md` v1.24 remains the single authoritative policy document covering all Phase 39 contracts.
+- `specs/requirements.md` reflects every new Phase 39 functional and CI requirement before implementation begins.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T39-01)
+- [ ] `specs/constitution.md` amended v1.23 → v1.24 (§1.4, §2.5, §7 per `D-21`, §7.6, Version History row `1.24`) and `specs/requirements.md` updated (T39-02)
+
+---
+
+## DEC-P39-06: `MINOR` Release `v1.33.0` (`1.32.0` → `1.33.0`)
+
+- **Date:** 2026-12-25 (Phase 39)
+- **Status:** Accepted
+- **Scope:** Versioning, Release Notes, Inventory Counts & Release `v1.33.0`
+- **Related Docs:** [`phases/phase-39/plan.md`](phases/phase-39/plan.md), [`phases/phase-39/tasks.md`](phases/phase-39/tasks.md) T39-01, T39-11, T39-12, T39-13, T39-14, [`DEC-P38-06`](#dec-p38-06-minor-release-v1320-1310--1320), [`spec-index.md`](spec-index.md) SPEC-224, [`risk-register.md`](risk-register.md) RSK-P39-05
+
+### Context
+
+Phase 39 resolves all 9 open GitHub issues (`#74`–`#82`), delivers DRY cross-platform OS-awareness (Linux/macOS + Windows/PowerShell) across all 4 installed runtime asset classes, extends `scripts/ci-lint.sh` Pass 5 to scan installed skill support files, wires `test_validate_commit.sh` into `scripts/ci-test.sh`, and updates `specs/constitution.md` to v1.24.
+
+### Decision
+
+Publish Phase 39 as **`MINOR` release `v1.33.0` (`1.32.0` → `1.33.0`)** with canonical inventory totals remaining **23 skills**, **17 custom agent personas** (+ **2** built-in Bob agents `explore`/`general` = **19** `allowedSubagents`), **1 rule file** (`95` rules), and **1 mode** (`sdd-assistant`):
+
+- **SemVer rationale:** Follows the repository's `1.x` minor cadence (`DEC-P32-06`–`DEC-P38-06`); adds workspace+global fallback installation, Gate-5-guarded `--force-with-lease` (`C-02`), 11-type `S-26`, always-on `D-08` & source-repo Skills-Repository trigger, caller-supplied `line_counts` handoff, unified QA runner discovery, cross-platform OS-awareness parity, extended Pass 5 portability guard, and CI-wired commit-validator tests without removing any skill, custom persona, or rule ID.
+- **Release hygiene:** Sync all 23 `skills/*/SKILL.md` `metadata.version` fields to `1.33.0` via `scripts/sync-skill-versions.sh`, verify all 9 issues (`#74`–`#82`) are closed citing resolving commit SHAs with `0` lingering `in-progress` labels, validate `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`, rehearse via `./scripts/release.sh --dry-run 1.33.0`, merge the release PR, publish tag `v1.33.0` and GitHub Release, and freeze Phase 39 in place with 7-section `specs/phases/phase-39/notes.md` via `chore/phase-39-closeout`.
+
+### Alternatives Considered
+
+- **`PATCH` bump (`v1.32.1`)** — Rejected. Introduces new installer behavior (`#75`), amended `C-02`/`S-26`/`D-08` contracts, OS-awareness across all 4 asset classes, and extended Pass 5 CI enforcement beyond patch-only scope.
+- **`MAJOR` bump (`v2.0.0`)** — Rejected. Backward compatible with existing installs, all 23 skills, all 17 custom personas, and all 95 rule IDs.
+
+### Consequences
+
+- Version advances cleanly from `1.32.0` to `1.33.0` across `VERSION`, all 23 `SKILL.md` files, `README.md`, `CHANGELOG.md`, and GitHub Release `v1.33.0`.
+- Phase 39 closes via freeze-in-place (`Status: 🔒 Frozen`) with 7-section `specs/phases/phase-39/notes.md` landed via `chore/phase-39-closeout`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T39-01)
+- [ ] All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T39-11)
+- [ ] Full CI suite, `#74`–`#82` closure audit, OS-awareness & DRY/portability audit, line-limit & frozen-history audits pass (T39-12)
+- [ ] Pre-tag gates `V39-01`–`V39-13` recorded `✅ PASS`, `RSK-P39-01`–`RSK-P39-05` mitigated, `VERSION` bumped to `1.33.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.33.0` passes (T39-13)
+- [ ] Release PR merged, tag `v1.33.0` & GitHub release published, `V39-14`–`V39-16` closed, Phase 39 frozen in place, and 7-section `notes.md` landed via `chore/phase-39-closeout` (T39-14)

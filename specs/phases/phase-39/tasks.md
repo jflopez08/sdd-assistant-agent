@@ -53,7 +53,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---------|-------|------------|--------|--------------|------|
-| T39-01 | Record `DEC-P39-01`–`DEC-P39-06`, `RSK-P39-01`–`RSK-P39-05`, `SPEC-217`–`SPEC-224`, verify `specs/plan.md`, `in-progress` label & `#74`–`#82` baseline | A | `#74`* | — | [ ] |
+| T39-01 | Record `DEC-P39-01`–`DEC-P39-06`, `RSK-P39-01`–`RSK-P39-05`, `SPEC-217`–`SPEC-224`, verify `specs/plan.md`, `in-progress` label & `#74`–`#82` baseline | A | `#74`* | — | [x] |
 | T39-02 | Amend `specs/constitution.md` (v1.23 → v1.24 per `D-21`) and update `specs/requirements.md` (workspace+global fallback, `C-02`/`S-26`/`D-08`, OS-awareness invariant, extended Pass 5) | A | `#77`* | T39-01 | [ ] |
 | T39-03 | Update `rules/sdd-rules.md` (`95` rules preserved): `C-02` (`#77`), 11-type `S-26` (`#80`), single-source Skills-Repo trigger + always-on `D-08` + hardened `T-05`/`T-06` (`#81`), Windows/PowerShell equivalents | B | `#77`*, `#80`*, `#81`* | T39-02 | [ ] |
 | T39-04 | Update `install.sh` (`--workspace`), `install.ps1` (`-Workspace`), and `scripts/tests/test_install_uninstall.sh` for global rules fallback & uninstall isolation (`#75`) | B | `#75`* | T39-02 | [ ] |
@@ -90,7 +90,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 
 ### T39-01 — Record Phase 39 Decisions, Risks, Spec Index & Issue Baseline
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Lock Phase 39 architectural decisions (including refined resolutions for `#74`, `#75`, `#77`, `#79`, `#80`, `#81`, extended Pass 5, and OS-awareness), risks, and capability specs in governance registers, verify `specs/plan.md`, and confirm the GitHub `in-progress` label and `#74`–`#82` baseline.
 
@@ -125,6 +125,8 @@ gh label list | grep -q "in-progress"
 Expected: `6`, `5`, `8`, exit `0` on `plan.md` and `in-progress` label checks (zero historical deletions).
 
 **Gate:** `V39-01` (`EC-39-A1`)
+
+**Task record:** Completed 2026-12-25 (`DEC-P39-01`–`DEC-P39-06` = `6`, `RSK-P39-01`–`RSK-P39-05` = `5` + `V-RSK-P39-01..05`, `SPEC-217`–`SPEC-224` = `8`, `specs/spec-index.md` `v6.6`, `specs/risk-register.md` `v2.6`; `specs/plan.md` lists Phase 39 `🔵 In Progress`; `in-progress` label verified; `#74` moved to `in-progress` + assigned `@me`; `#74`–`#82` open baseline confirmed).
 
 ---
 
