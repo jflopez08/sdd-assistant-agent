@@ -2,7 +2,7 @@
 
 **Phase:** 39 — `sdd-assistant` Issue Remediation (`#74`–`#82`), OS-Aware Command Parity, DRY Consolidation & Extended Portability
 
-**Status:** 🔵 Active — 5 of 16 gates passed (5 pre-tag passed, 8 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 6 of 16 gates passed (6 pre-tag passed, 7 pre-tag pending, 3 release pending)
 
 ---
 
@@ -49,7 +49,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V39-02 | `specs/constitution.md` amended to v1.24 (with `D-21` approval on §7) and `specs/requirements.md` updated (workspace+global fallback, `C-02`/`S-26`/`D-08`, OS-awareness invariant, extended Pass 5) | `grep -q "1.24" specs/constitution.md && grep -q "force-with-lease" specs/constitution.md specs/requirements.md && grep -qE "PowerShell\|OS-aware" specs/constitution.md specs/requirements.md` | ✅ PASS (2026-12-25) | T39-02 | EC-39-A2 |
 | V39-03 | `rules/sdd-rules.md` retains all `95` rules in `- (Letter-##)` prefix format with updated `C-02` (`#77`), 11-type `S-26` (`#80`), single-source Skills-Repo trigger + always-on `D-08` + hardened `T-05`/`T-06` (`#81`), and Windows/PowerShell equivalents | `test "$(grep -cE '^- \([CSTD]-[0-9]{2}\) ' rules/sdd-rules.md)" -eq 95 && grep -q 'force-with-lease' rules/sdd-rules.md && grep -q 'revert' rules/sdd-rules.md && grep -q 'Get-Date -Format yyyy-MM-dd' rules/sdd-rules.md && grep -q 'Measure-Object -Line' rules/sdd-rules.md && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-25) | T39-03 | EC-39-B1 |
 | V39-04 | `install.sh` (`--workspace`) and `install.ps1` (`-Workspace`) install `sdd-rules.md` to global fallback while `--workspace --uninstall` leaves global fallback intact (`#75`); integration tests & syntax checks pass | `bash -n install.sh scripts/tests/test_install_uninstall.sh && bash scripts/tests/test_install_uninstall.sh && ./scripts/ci-test.sh syntax` | ✅ PASS (2026-12-25) | T39-04 | EC-39-B2 |
-| V39-05 | `modes/sdd-assistant.yaml` includes portable `#74` acceptance sentence in `description:`, DRY `#75`/`#77`/`#81` pointers, `#79` parent line-count handoff to `sdd-spec-validator`, and canonical OS-aware equivalents | `! grep -q 'SKILL\.md files exist per' modes/sdd-assistant.yaml && grep -q 'Get-Date -Format yyyy-MM-dd' modes/sdd-assistant.yaml && grep -q 'Measure-Object -Line' modes/sdd-assistant.yaml && test "$(grep -c 'overrides the generic' modes/sdd-assistant.yaml)" -eq 1 && ./scripts/ci-validate-personas.sh` | ⬜ PENDING | T39-05 | EC-39-B3 |
+| V39-05 | `modes/sdd-assistant.yaml` includes portable `#74` acceptance sentence in `description:`, DRY `#75`/`#77`/`#81` pointers, `#79` parent line-count handoff to `sdd-spec-validator`, and canonical OS-aware equivalents | `! grep -q 'SKILL\.md files exist per' modes/sdd-assistant.yaml && grep -q 'Get-Date -Format yyyy-MM-dd' modes/sdd-assistant.yaml && grep -q 'Measure-Object -Line' modes/sdd-assistant.yaml && test "$(grep -c 'overrides the generic' modes/sdd-assistant.yaml)" -eq 1 && ./scripts/ci-validate-personas.sh` | ✅ PASS (2026-12-25) | T39-05 | EC-39-B3 |
 | V39-06 | All 5 `qa-runner-*.md` personas use unified installed `run_checks.sh` search order + Windows/PS execution (`#78`), `git-workflows-runner.md` aligns with `C-02` (`#77`), and `sdd-spec-validator.md` accepts caller-supplied `line_counts` while remaining `[read, skill]` (`#79`) | `grep -q '\.bob/skills/qa-go/scripts/' agent_personas/qa-runner-go.md && grep -q 'force-with-lease' agent_personas/git-workflows-runner.md && grep -q 'Measure-Object -Line' agent_personas/sdd-spec-validator.md && ! grep -q '^  - execute$' agent_personas/sdd-spec-validator.md && ./scripts/ci-validate-personas.sh` | ✅ PASS (2026-12-25) | T39-06 | EC-39-C1 |
 | V39-07 | Remaining 8 OS-affected `agent_personas/*.md` include DRY Windows/PowerShell equivalents and `#75` fallback alignment; `ci-validate-personas.sh` passes (`17/17` + `19` `allowedSubagents`) | `grep -q '\$HOME\\\.bob\\rules-sdd-assistant\\sdd-rules\.md' agent_personas/task-implementer.md agent_personas/task-reviewer.md && grep -q 'Get-Date -Format yyyy-MM-dd' agent_personas/sdd-phase-planner.md agent_personas/sdd-snapshot-agent.md agent_personas/task-verifier.md && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ⬜ PENDING | T39-07 | EC-39-C2 |
 | V39-08 | Skills remediated for `#75` (`task-review`), `#76` (all 13 `"Phase 32+"` files + `plan-snapshot.md` `§2.6`), `#77` (`task-merge`, `pull-requests.md`), `#80` (`test_validate_commit.sh`), and `#82` (all 7+ READMEs/references) | `! grep -rn 'Phase 32+' skills/ --exclude='AGENTS.md' && ! grep -q 'specs/constitution\.md.*§' skills/sdd-rotate-phase/templates/plan-snapshot.md && bash skills/git-workflows/scripts/test_validate_commit.sh && ./scripts/ci-lint.sh` | ⬜ PENDING | T39-08 | EC-39-D1 |
@@ -83,9 +83,9 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | Workstream | Gates | Stage | ✅ PASS | ⬜ PENDING |
 |------------|-------|-------|---------|-----------|
 | A — Governance & Constitution | V39-01, V39-02 | pre-tag | 2 | 0 |
-| B — Rules, Installer & Mode Remediation | V39-03, V39-04, V39-05 | pre-tag | 2 | 1 |
+| B — Rules, Installer & Mode Remediation | V39-03, V39-04, V39-05 | pre-tag | 3 | 0 |
 | C — Agent Personas Remediation & OS-Awareness | V39-06, V39-07 | pre-tag | 1 | 1 |
 | D — Skills Remediation, OS-Awareness & Extended CI | V39-08, V39-09, V39-10 | pre-tag | 0 | 3 |
 | E — Governance Sync & Full Validation | V39-11, V39-12, V39-13 | pre-tag | 0 | 3 |
 | F — Release `v1.33.0` & Freeze-in-Place Closeout | V39-14, V39-15, V39-16 | release | 0 | 3 |
-| **Total** | **16** | — | **5** | **11** |
+| **Total** | **16** | — | **6** | **10** |
