@@ -62,7 +62,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T40-05 | Remediate `sdd-spec-validator.md` (`#90` allow-listed OS-aware `execute`) & `release-changelog-validator.md` (`#88` dual-file scope & remove `"training knowledge"` fallback) | C | `#88`*, `#90`* | T40-03 | [x] |
 | T40-06 | Remediate `task-implementer.md` (`#93` Stage 1 `update_task_checkbox` contract) and `task-reviewer.md` + `release-preflight-checker.md` (`#89` DRY `D-22` pointers) | C | `#89`*, `#93`* | T40-03 | [x] |
 | T40-07 | Remediate `git-workflows`, `gh-cli-workflows`, `task-merge`, and `task-review` for `#86`, `#89`, `#92`*, `#93`*, and `#94` | D | `#86`, `#89`, `#92`*, `#93`*, `#94` | T40-03, T40-04, T40-06 | [x] |
-| T40-08 | Remediate `release-prepare`, `release-publish`, and `scripts/cleanup.sh` for `#87` (Stage 1 single-owner `CHANGELOG.md`, idempotent cleanup) & `#88` (repo-agnostic fallbacks, `changelog-format.md`, `S-04` semver fix) | D | `#87`, `#88` | T40-04, T40-05 | [ ] |
+| T40-08 | Remediate `release-prepare`, `release-publish`, and `scripts/cleanup.sh` for `#87` (Stage 1 single-owner `CHANGELOG.md`, idempotent cleanup) & `#88` (repo-agnostic fallbacks, `changelog-format.md`, `S-04` semver fix) | D | `#87`, `#88` | T40-04, T40-05 | [x] |
 | T40-09 | Remediate `sdd-status/SKILL.md` (`#90`), `sdd-tasks/SKILL.md` (`#93`), and upgrade `skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh` to `set -euo pipefail` (`#91`*) | D | `#90`, `#91`*, `#93` | T40-04, T40-05, T40-06 | [ ] |
 | T40-10 | Add unguarded `rules/sdd-rules.md` Pass 5 check in `scripts/ci-lint.sh` (`#92`) and wire `test_clean_branches.sh` into `scripts/ci-test.sh` (`#91`) | D | `#91`, `#92` | T40-07, T40-08, T40-09 | [ ] |
 | T40-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-225`–`SPEC-232` → `Implemented`) | E | — | T40-10 | [ ] |
@@ -362,7 +362,7 @@ Expected: exit `0` on all checks; all edited `SKILL.md <= 500` lines.
 
 ### T40-08 — Remediate `release-prepare`, `release-publish` & `scripts/cleanup.sh` (`#87`, `#88`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Establish Stage 1 (`release-prepare`) as sole owner of `CHANGELOG.md`, make the release skills repo-agnostic with a DRY Optional Scripts & Fallbacks table (Bash + PowerShell), fix `release-prepare` Step 7 semver bug, and make `scripts/cleanup.sh` idempotent.
 
@@ -395,6 +395,8 @@ grep -q 'Remove-Item' skills/release-publish/SKILL.md
 Expected: exit `0` on all checks; `release-{prepare,publish}/SKILL.md <= 500` lines.
 
 **Gate:** `V40-08` (`EC-40-D2`)
+
+**Task record:** Completed 2026-12-25 (`skill-creator` read per `D-08`; 6 files updated: `changelog-format.md` generalized for any project, `release-prepare/SKILL.md` `371L` sole Stage 1 `CHANGELOG.md` owner + DRY Optional Scripts & Fallbacks table + `S-04` 3-part quoted semver fix, `release-publish/SKILL.md` `388L` post-publish verify & OS-aware artifact cleanup only + DRY pointer + updated `short_description`, both `script-reference.md` aligned, `scripts/cleanup.sh` idempotent `[vX.Y.Z]` skip; `bash -n`, `./scripts/cleanup.sh --dry-run`, temp-copy idempotency, `validate-skill.sh` `2/2`, and `ci-lint.sh` exit `0`).
 
 ---
 

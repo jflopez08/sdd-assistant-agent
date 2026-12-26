@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# Post-release cleanup script for sdd-assistant-agent
-# Prepends release-notes/RELEASE_NOTES.md into CHANGELOG.md
+# Stage 1 changelog helper for sdd-assistant-agent (idempotent)
+# Prepends release-notes/RELEASE_NOTES.md into CHANGELOG.md when its version
+# token (e.g. [v1.33.0]) is not already present in CHANGELOG.md.
 #
 # Usage:
 #   ./scripts/cleanup.sh [--dry-run]
 #
-# Run ONLY after the GitHub release has been published successfully.
 # release-notes/RELEASE_NOTES.md is intentionally preserved — it is
 # human-authored content tracked in git.
 #
@@ -80,12 +80,60 @@ prepend_changelog() {
     log_success "Prepended release notes into ${CHANGELOG}"
 }
 
+# Extract the bracketed version token (e.g. "[v1.33.0]") from the first
+# non-blank line of release-notes/RELEASE_NOTES.md.
+extract_notes_version() {
+    if [ ! -f "${NOTES_FILE}" ]; then
+        return 0
+    fi
+
+    local first_line=""
+    local line=""
+    while IFS= read -r line || [[ -n "${line}" ]]; do
+        line="${line%$'\r'}"
+        if [[ -n "${line}" ]]; then
+            first_line="${line}"
+            break
+        fi
+    done < "${NOTES_FILE}"
+
+    if [[ "${first_line}" =~ (\[v[0-9]+\.[0-9]+\.[0-9]+\]) ]]; then
+        printf '%s\n' "${BASH_REMATCH[1]}"
+    fi
+}
+
+# Return 0 if CHANGELOG.md exists and already contains the version token on a
+# "## [" heading line (head entry or any matching heading).
+changelog_has_version() {
+    local token="$1"
+    if [ -z "${token}" ] || [ ! -f "${CHANGELOG}" ]; then
+        return 1
+    fi
+    local escaped_token
+    escaped_token="${token//[/\\[}"
+    escaped_token="${escaped_token//]/\\]}"
+    escaped_token="${escaped_token//./\\.}"
+    grep -qE "^## ${escaped_token}( |$)" "${CHANGELOG}"
+}
+
 main() {
-    log_info "Post-release cleanup"
+    log_info "Changelog update helper (idempotent)"
     if "${DRY_RUN}"; then
         log_warn "Dry-run mode — no files will be modified"
     fi
     echo ""
+
+    # Idempotency check: skip validation and prepend when version is already in CHANGELOG.md
+    local version_token
+    version_token=$(extract_notes_version)
+    if [[ -n "${version_token}" ]] && changelog_has_version "${version_token}"; then
+        if "${DRY_RUN}"; then
+            log_dry "${version_token} is already present in ${CHANGELOG} — would skip validation and prepend"
+        else
+            log_info "${version_token} is already present in ${CHANGELOG} — skipping validation and prepend"
+        fi
+        exit 0
+    fi
 
     # Pre-flight: validate release notes format before touching CHANGELOG.md
     if ! "${SCRIPT_DIR}/validate-changelog.sh" "${NOTES_FILE}" "${CHANGELOG}"; then

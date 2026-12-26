@@ -20,11 +20,13 @@ The publish phase has two paths: the **automated path** via `release.sh`, and th
 **manual path** used when scripted automation is not appropriate.
 
 ```
+Stage 1 (release-prepare) already updated CHANGELOG.md (inline or via optional idempotent ./scripts/cleanup.sh).
+
 Is release.sh available and suitable?
 ├── YES → Automated path
 │         Run: ./scripts/release.sh <version>
 │         Sequence: preflight → version sync → validate → commit → tag → push → GitHub release
-│         Post-release: ./scripts/cleanup.sh
+│         Post-publish: verify CHANGELOG.md contains [v<VERSION>]; remove dist/ & release/ if present
 │
 └── NO  → Manual path
           When to use manual:
@@ -40,7 +42,7 @@ Is release.sh available and suitable?
             6. Tag:    git tag -a v<VERSION> -m "Release v<VERSION>"
             7. Push:   git push origin v<VERSION>
             8. Create GitHub release (gh CLI or GitHub UI) using release-notes/RELEASE_NOTES.md
-            9. Post-release: ./scripts/cleanup.sh
+            9. Post-publish: verify CHANGELOG.md contains [v<VERSION>]; remove dist/ & release/ if present
 ```
 
 ### When Each Path Applies
@@ -107,14 +109,15 @@ DRY_RUN=true ./scripts/release.sh <version>   # preview mode
 
 - Does not push commits to `main` — only the tag is pushed.
 - Does not delete `dist/`, `release/`, or any build output — the `sdd-assistant-agent` source repository has no compiled artifacts.
-- Does not modify `CHANGELOG.md` — that is handled by `cleanup.sh` as a separate post-release step.
+- Does not modify `CHANGELOG.md` — that is handled in Stage 1 (`release-prepare`, inline or via optional idempotent `cleanup.sh`).
 - Does not open pull requests.
 
 ---
 
 ### `scripts/cleanup.sh`
 
-Post-release changelog update. Run **after** the GitHub release has been published.
+Optional, idempotent Stage 1 (`release-prepare`) changelog helper. **Not** required during
+`release-publish` (which only verifies `CHANGELOG.md` and performs OS-aware artifact cleanup).
 
 **Usage**
 
@@ -133,21 +136,26 @@ Post-release changelog update. Run **after** the GitHub release has been publish
 
 | Code | Meaning |
 |------|---------|
-| 0 | Completed (or dry-run completed) without errors. |
+| 0 | Completed, already up to date (idempotent skip), or dry-run completed without errors. |
+| 1 | `validate-changelog.sh` failed before prepending. |
 
 **What it does**
 
-Prepends the contents of `release-notes/RELEASE_NOTES.md` into `CHANGELOG.md`, inserting
-before the first existing `## [` version entry. If no version entry is found, appends at the end.
-Logs a warning and skips gracefully if either file is absent.
+Extracts the `[vX.Y.Z]` token from the first non-blank line of
+`release-notes/RELEASE_NOTES.md`. If `CHANGELOG.md` already contains that version heading, it
+logs an `[INFO]` (or `[DRY-RUN]`) message and exits `0` without re-validating or prepending.
+Otherwise it runs `validate-changelog.sh` and prepends `release-notes/RELEASE_NOTES.md` before
+the first existing `## [` version entry (or appends at the end if none exists).
 
 `release-notes/RELEASE_NOTES.md` is intentionally **preserved** after the operation — it is
 human-authored content tracked in git, not a temporary build artifact.
 
 **What it does NOT do**
 
-- Does **not** remove `dist/` or `release/` directories. The `sdd-assistant-agent` source repository has no compiled build
-  output — those directories do not exist and cleanup.sh makes no attempt to create or remove them.
+- Does **not** remove `dist/` or `release/` directories. In `release-publish`, remove build
+  artifacts explicitly when present (`rm -rf dist release` on macOS/Linux;
+  `Remove-Item -Recurse -Force -ErrorAction SilentlyContinue dist, release` on Windows
+  PowerShell).
 - Does not delete or reset `release-notes/RELEASE_NOTES.md`.
 - Does not commit the changelog update — you must `git add CHANGELOG.md && git commit` manually.
 - Does not interact with git tags or GitHub releases.
@@ -255,9 +263,10 @@ note the following:
 | **Python package** | `python -m build && twine upload dist/` after tagging. | Cleanup should remove `dist/` after upload. |
 
 > **Note:** When adding binary artifact steps, update `release.sh` to call `gh release upload`
-> after `gh release create`. The `cleanup.sh` script would then be the place to remove local
-> build artifacts — add explicit `rm -rf dist/ release/` calls only if those directories
-> are created by your build.
+> after `gh release create`, and remove local build artifacts during `release-publish`
+> post-publish cleanup (`rm -rf dist release` on macOS/Linux;
+> `Remove-Item -Recurse -Force -ErrorAction SilentlyContinue dist, release` on Windows
+> PowerShell). `cleanup.sh` remains an idempotent Stage 1 `CHANGELOG.md` helper.
 
 ---
 
