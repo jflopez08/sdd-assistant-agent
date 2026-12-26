@@ -48,7 +48,7 @@ Starter template: [`templates/constitution.md.template`](templates/constitution.
 - Phase-scoped execution artifacts live permanently at `specs/phases/phase-<NN>/` (`plan.md`,
   `tasks.md`, `validation.md`, and `notes.md` added at phase close) and freeze in place via
   status metadata (`Status: 🔵 Active` → `Status: 🔒 Frozen`).
-- For dated Version History entries, run `date +%Y-%m-%d` first rather than guessing dates.
+- For dated Version History entries, run `date +%Y-%m-%d` (PowerShell: `Get-Date -Format yyyy-MM-dd`) first rather than guessing dates.
 - Existing `specs/constitution.md` files are always read in full before applying targeted edits.
 
 ---
@@ -60,7 +60,7 @@ Starter template: [`templates/constitution.md.template`](templates/constitution.
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
 | Write the constitution only at `specs/constitution.md`. | Do not create `constitution.md` at the project root, inside `docs/`, or inside `specs/phases/`. |
 | Require explicit maintainer approval via `ask_followup_question` before modifying **§7 (Agent Rules)** or **§8 (Versioning & Release)**. | Do not edit §7 or §8 silently, even when the user implies a broad update. |
-| Bump the `**Version:**` header and append a dated row (from `date +%Y-%m-%d`) to Version History on every approved amendment. | Do not alter normative rules without recording the version bump and date. |
+| Bump the `**Version:**` header and append a dated row (from `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`) to Version History on every approved amendment. | Do not alter normative rules without recording the version bump and date. |
 | Preserve permanent phase layout rules (`D-24`, `D-25`) covering permanent `specs/phases/phase-<NN>/` paths, freeze-in-place rotation, deterministic phase resolution, and the universal hard `≤ 1,000`-line cap on non-frozen `plan.md`/`tasks.md`. | Do not reintroduce legacy copy-and-wipe root `specs/tasks.md` rotation rules or waive the 1,000-line ceiling. |
 | Never overwrite an existing `specs/constitution.md` without explicit confirmation via `ask_followup_question`. | Do not silently clobber an existing constitution during the Create workflow. |
 | Treat the Validate workflow as strictly read-only. | Do not mutate `specs/constitution.md` while reporting validation findings. |
@@ -100,7 +100,7 @@ Select the workflow matching the user's request. If ambiguous, confirm the mode 
      `specs/phases/phase-<NN>/` layout, freeze-in-place rotation, deterministic phase
      resolution per `D-25`, and hard `≤ 1,000`-line limit on non-frozen `plan.md` and
      `tasks.md` per `D-24`).
-   - Run `date +%Y-%m-%d` and record the baseline `1.0` row in **§9 Version History**.
+   - Run `date +%Y-%m-%d` (PowerShell: `Get-Date -Format yyyy-MM-dd`) and record the baseline `1.0` row in **§9 Version History**.
 4. **Validate before hand-off:** Run **Workflow 3 — Validate** against the newly written file
    and fix any structural failure or leftover placeholder.
 5. **Follow-up suggestion:** Note that foundational architectural choices can be logged in
@@ -131,7 +131,7 @@ Select the workflow matching the user's request. If ambiguous, confirm the mode 
 5. **Apply minimal targeted edit:** Patch only the affected section(s) — never rewrite unrelated
    sections or renumber historical Version History entries.
 6. **Bump Version & History:**
-   - Run `date +%Y-%m-%d` (never guess dates).
+   - Run `date +%Y-%m-%d` (PowerShell: `Get-Date -Format yyyy-MM-dd`; never guess dates).
    - Increment the `**Version:**` header (minor increment for rule additions/amendments, e.g.,
      `1.2` → `1.3`).
    - Append a new row to the Version History table with the matching version, date, and concise
@@ -173,7 +173,7 @@ Every newly created or updated constitution should preserve these four permanent
 | Living root docs (`specs/`) | `constitution.md`, `requirements.md`, `plan.md`, `decisions.md`, `risk-register.md`, `spec-index.md` |
 | Permanent phase docs (`specs/phases/phase-<NN>/`) | `plan.md`, `tasks.md`, `validation.md`, `notes.md` (added at phase close) |
 | Rotation model | Freeze in place (`Status: 🔵 Active` → `Status: 🔒 Frozen`); never move or wipe frozen dirs |
-| Line cap & resolution | `wc -l <= 1000` on non-frozen `phase-<NN>/{plan,tasks}.md` (`D-24`); deterministic phase resolution (`D-25`: ID/`--phase` → branch inference → active header scan → legacy root fallback) |
+| Line cap & resolution | `wc -l <= 1000` (PowerShell: `(Get-Content <file> | Measure-Object -Line).Lines <= 1000`) on non-frozen `phase-<NN>/{plan,tasks}.md` (`D-24`); deterministic phase resolution (`D-25`: ID/`--phase` → branch inference → active header scan → legacy root fallback) |
 
 ---
 

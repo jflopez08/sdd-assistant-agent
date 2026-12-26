@@ -97,7 +97,7 @@ Ask the following questions using checkboxes and options to minimize typing:
 
 **Determine workspace location:**
 - If user has a configured workspace: Create at `<workspace-root>/<skill-name>/`
-- If no workspace configured: Create at `~/Desktop/<skill-name>/`
+- If no workspace configured: Create at `~/Desktop/<skill-name>/` (Windows: `$HOME\Desktop\<skill-name>\`)
 - Never create in `.bob` folder to avoid permission issues
 
 ### 1.6 Testing Preference
@@ -124,7 +124,7 @@ Based on user's testing preference, create appropriate TODO items:
 [ ] Draft SKILL.md with frontmatter and instructions
 [ ] Create bundled resources (scripts/references/assets) if needed
 [ ] Package skill using package_skill.py
-[ ] Offer to add skill to global config (~/.bob/skills/)
+[ ] Offer to add skill to global config (~/.bob/skills/ or $HOME\.bob\skills\ on Windows)
 ```
 
 ### For With Eval Testing:
@@ -140,7 +140,7 @@ Based on user's testing preference, create appropriate TODO items:
 [ ] Review and verify skill report with user
 [ ] Iterate on skill based on feedback (if needed)
 [ ] Package skill using package_skill.py
-[ ] Offer to add skill to global config (~/.bob/skills/)
+[ ] Offer to add skill to global config (~/.bob/skills/ or $HOME\.bob\skills\ on Windows)
 ```
 
 **Update the TODO list as you complete each step using `update_todo_list` tool.**
@@ -258,9 +258,9 @@ Otherwise, proceed directly to Step 4 (Package and Install).
 
 ## STEP 4: Package and Install
 
-1. **Package the skill** by running `python -m scripts.package_skill <skill-name>/` from the parent directory and verifying that `<skill-name>.skill` is created with a reasonable size.
-2. **Offer global installation** via `ask_followup_question`: install to `~/.bob/skills/`, keep local only, or both.
-3. **Install if selected** by creating `~/.bob/skills/`, copying `<skill-name>.skill`, verifying with `ls -lh ~/.bob/skills/<skill-name>.skill`, and confirming usage/update instructions.
+1. **Package the skill** by running `python -m scripts.package_skill <skill-name>/` (Windows: `py -3` or `python`) from the parent directory and verifying that `<skill-name>.skill` is created with a reasonable size.
+2. **Offer global installation** via `ask_followup_question`: install to `~/.bob/skills/` (Windows: `$HOME\.bob\skills\`), keep local only, or both.
+3. **Install if selected** by creating `~/.bob/skills/`, copying `<skill-name>.skill`, verifying with `ls -lh ~/.bob/skills/<skill-name>.skill` (PowerShell: `New-Item -ItemType Directory -Force "$HOME\.bob\skills"; Copy-Item <skill-name>.skill "$HOME\.bob\skills\"; Get-Item "$HOME\.bob\skills\<skill-name>.skill"`), and confirming usage/update instructions.
 4. **Update the TODO list** to mark all applicable draft or eval steps complete.
 
 See [`references/authoring-and-packaging.md`](references/authoring-and-packaging.md#packaging-and-global-installation-walkthrough) for the exact installation prompt templates, shell commands, confirmation message, and final TODO checklist.

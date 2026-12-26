@@ -71,7 +71,7 @@ copied, wiped, or trimmed out of root `specs/plan.md`. Never create root `specs/
   updates, optional scaffolding, and approved git commands) execute inline in the active
   context.
 - Never guess dates, commit SHAs, tag hashes, task counts, gate counts, or line counts; run
-  `date +%Y-%m-%d` before writing any dated record.
+  `date +%Y-%m-%d` (PowerShell: `Get-Date -Format yyyy-MM-dd`) before writing any dated record.
 
 ---
 
@@ -84,7 +84,7 @@ copied, wiped, or trimmed out of root `specs/plan.md`. Never create root `specs/
 | Run the `sdd-status` readiness check first (all tasks `[x]`, all gates `"✅ PAS[S]"`, non-frozen `plan.md`/`tasks.md` `<= 1,000` lines per `D-24`) and halt if blockers exist. | Do not rotate past unchecked tasks, failing/pending gates, or `> 1,000`-line non-frozen phase specs without explicit user resolution. |
 | Guard against re-freezing in `full` / `phase-branch`: halt immediately if `specs/phases/phase-<NN>/` is already `Status: 🔒 Frozen` or `notes.md` already exists. In `post-merge`, invert this check: halt if the phase is **not** yet `Status: 🔒 Frozen` or `notes.md` is missing/empty. | Do not overwrite an existing frozen phase or clobber `notes.md`, and do not run `post-merge` before `phase-branch` completes. |
 | In `--stage phase-branch`, touch **zero** shared root files (`specs/plan.md`, `specs/phases/README.md`, `CHANGELOG.md`, `specs/spec-index.md`, `specs/risk-register.md`, `specs/decisions.md`, `VERSION`). | Do not edit shared living docs or `CHANGELOG.md` on a pre-PR phase branch. |
-| Always use the bracket form **`"✅ PAS[S]"`** in automated gate-counting greps against `validation.md` so self-quoting gate rows never skew totals. | Do not use plain `"✅ PASS"` in automated gate-counting grep commands. |
+| Always use the bracket form **`"✅ PAS[S]"`** in automated gate-counting `grep`/`Select-String` checks against `validation.md` so self-quoting gate rows never skew totals. | Do not use plain `"✅ PASS"` in automated gate-counting grep commands. |
 | Write all SDD artifacts inside `specs/` (never at project root); only `CHANGELOG.md` and git operations occur outside `specs/`. | Do not create `phases/phase-<NN>/`, `tasks.md`, `validation.md`, or `notes.md` at the repo root. |
 
 ---
@@ -139,7 +139,7 @@ Compute the next phase number as `NN+1`, zero-padded to two digits (e.g., `32` �
      already exists, **stop immediately** and ask via `ask_followup_question` (inspect vs.
      abort vs. run `--stage post-merge`).
    - **`post-merge`:** Verify all three artifacts already read `Status: 🔒 Frozen` and
-     `specs/phases/phase-<NN>/notes.md` exists and is non-empty (`test -s`). If not, **stop
+     `specs/phases/phase-<NN>/notes.md` exists and is non-empty (`test -s`; PowerShell: `(Get-Item <file>).Length -gt 0`). If not, **stop
      immediately** and instruct the user via `ask_followup_question` to complete
      `--stage phase-branch` (or merge the phase PR) first.
 
@@ -157,15 +157,21 @@ In **`full`** and **`phase-branch`**, run the read-only `sdd-status` checks agai
    `specs/phases/phase-<NN>/tasks.md` is `[x]` (no `[ ]` or `[-]`).
    - If incomplete tasks remain, list every ID/title and follow the decision tree in
      [`references/phase-rotation-patterns.md`](references/phase-rotation-patterns.md#2--phase-with-incomplete-tasks).
-2. **Gates passing:** Count pending gates using the bracket-form regex:
+2. **Gates passing:** Count pending gates using the bracket-form regex (`grep` / PowerShell `Select-String`):
    ```bash
    grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -vc "✅ PAS[S]"
    ```
+   ```powershell
+   (Select-String -Path specs/phases/phase-<NN>/validation.md -Pattern '^\| V<NN>-' | Where-Object { $_.Line -notmatch '✅ PAS[S]' }).Count
+   ```
    Expected: `0`. List every pending/failing gate ID by name if non-zero.
 3. **Line-count cap (`D-24`):** For non-frozen phases, verify both phase specs stay within
-   1,000 lines:
+   1,000 lines (`wc -l` / PowerShell `Measure-Object -Line`):
    ```bash
    wc -l specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md
+   ```
+   ```powershell
+   'plan.md','tasks.md' | ForEach-Object { (Get-Content "specs/phases/phase-<NN>/$_" | Measure-Object -Line).Lines }
    ```
    Expected: both `<= 1000`. Pre-existing `Status: 🔒 Frozen` phases are exempt.
 4. **Exit criteria & living risks:** Verify `EC-<NN>-*` criteria in
@@ -214,7 +220,7 @@ Do **not** trim completed sections out of root `specs/plan.md`.
 
 *(Skip in `--stage post-merge`; verify existing `notes.md` is non-empty with all 7 headings.)*
 
-1. Run `date +%Y-%m-%d` to capture the exact snapshot date.
+1. Run `date +%Y-%m-%d` (PowerShell: `Get-Date -Format yyyy-MM-dd`) to capture the exact snapshot date.
 2. Author `specs/phases/phase-<NN>/notes.md` using
    [`templates/phase-notes.md`](templates/phase-notes.md) (exact 7-section format):
    - Header metadata: `Phase`, `Snapshot Date`, `Status at Snapshot`, `Governing Decisions`

@@ -5714,7 +5714,7 @@ Adopt a DRY cross-platform **OS-awareness standard** across all 4 installed runt
 - [x] `modes/sdd-assistant.yaml` updated with canonical OS-aware equivalents (T39-05)
 - [x] QA runners, `git-workflows-runner`, and `sdd-spec-validator` include Windows/PowerShell equivalents (T39-06)
 - [x] Remaining 8 OS-affected `agent_personas/*.md` include DRY Windows/PowerShell equivalents (T39-07)
-- [ ] All 16 Unix-command `skills/*/SKILL.md` include DRY Windows/PowerShell equivalents while staying `<= 500` lines (T39-09)
+- [x] All 16 Unix-command `skills/*/SKILL.md` include DRY Windows/PowerShell equivalents while staying `<= 500` lines (T39-09)
 - [ ] Cross-platform OS-awareness audit passes across all 4 asset classes (T39-12)
 
 ---

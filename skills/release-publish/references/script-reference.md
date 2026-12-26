@@ -2,7 +2,7 @@
 
 Reference for the scripts involved in the publish phase of the release workflow.
 Covers the execution path decision tree, per-script interfaces, and the
-post-release cleanup behavior specific to this repository.
+post-release cleanup behavior specific to the `sdd-assistant-agent` source repository.
 
 ---
 
@@ -106,7 +106,7 @@ DRY_RUN=true ./scripts/release.sh <version>   # preview mode
 **What it does NOT do**
 
 - Does not push commits to `main` — only the tag is pushed.
-- Does not delete `dist/`, `release/`, or any build output — this repo has no compiled artifacts.
+- Does not delete `dist/`, `release/`, or any build output — the `sdd-assistant-agent` source repository has no compiled artifacts.
 - Does not modify `CHANGELOG.md` — that is handled by `cleanup.sh` as a separate post-release step.
 - Does not open pull requests.
 
@@ -146,7 +146,7 @@ human-authored content tracked in git, not a temporary build artifact.
 
 **What it does NOT do**
 
-- Does **not** remove `dist/` or `release/` directories. This repository has no compiled build
+- Does **not** remove `dist/` or `release/` directories. The `sdd-assistant-agent` source repository has no compiled build
   output — those directories do not exist and cleanup.sh makes no attempt to create or remove them.
 - Does not delete or reset `release-notes/RELEASE_NOTES.md`.
 - Does not commit the changelog update — you must `git add CHANGELOG.md && git commit` manually.
@@ -242,13 +242,13 @@ Files where no `metadata.version` field is detected are skipped with a log messa
 
 ## Project-Type Adaptation Table
 
-The scripts in this repository are written for a **skills/documentation** project
+The scripts in the `sdd-assistant-agent` source repository are written for a **skills/documentation** project
 (no compiled artifacts). Teams adapting this pipeline for other project types should
 note the following:
 
 | Project type | Additional publish steps | Cleanup differences |
 |---|---|---|
-| **Skills / documentation** (this repo) | None — no build output | `cleanup.sh` updates `CHANGELOG.md` only. No `dist/` or `release/` to remove. |
+| **Skills / documentation** (`sdd-assistant-agent` source repo) | None — no build output | `cleanup.sh` updates `CHANGELOG.md` only. No `dist/` or `release/` to remove. |
 | **Binary / compiled** | Build artifacts before tagging. Attach binaries (`.tar.gz`, `.zip`, `SHA256SUMS.txt`) to the GitHub release via `gh release upload`. | Cleanup may delete `dist/` or `build/` after upload. |
 | **npm package** | Run `npm pack` or `npm publish` after tagging. | Cleanup may remove `*.tgz` local build artifacts. |
 | **Docker image** | `docker build && docker push` after tagging. | Cleanup may prune local image layers. |

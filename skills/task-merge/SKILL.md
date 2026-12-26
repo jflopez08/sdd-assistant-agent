@@ -103,6 +103,7 @@ Never override the default strategy without explicit user instruction.
 3. Surface PR details via `gh` (including `baseRefName` and review state):
    ```bash
    gh pr view --json url,title,state,number,baseRefName,headRefName,reviewDecision 2>/dev/null || echo "gh CLI not available"
+   # PowerShell: try { gh pr view --json url,title,state,number,baseRefName,headRefName,reviewDecision } catch { "gh CLI not available" }
    ```
    Display the PR number, title, URL, head/base branches, state, and `reviewDecision` (if present).
    Store the PR number — it is needed in Phase 4.

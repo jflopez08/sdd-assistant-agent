@@ -59,7 +59,9 @@ aligned with the bundled validation schema ([`references/gate-schema-and-evidenc
   `specs/phases/phase-<NN>/plan.md` and one or more owning `T<N>-*` tasks in
   `specs/phases/phase-<NN>/tasks.md`.
 - Shell checks used by this skill are read-only (`date +%Y-%m-%d`,
-  `git branch --show-current`, `git rev-parse --short HEAD`, `grep`, `wc -l`). Never guess
+  `git branch --show-current`, `git rev-parse --short HEAD`, `grep`, `wc -l`; PowerShell:
+  `Get-Date -Format yyyy-MM-dd`, `Select-String`,
+  `(Get-Content <file> | Measure-Object -Line).Lines`). Never guess
   dates, commit SHAs, or command outputs.
 
 ---
@@ -71,8 +73,8 @@ aligned with the bundled validation schema ([`references/gate-schema-and-evidenc
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
 | Always target permanent `specs/phases/phase-<NN>/validation.md` with `Status: 🔵 Active` (never root `specs/validation.md` for new phases). | Do not write new phase gates to root `specs/validation.md` or create `validation.md` outside `specs/`. |
 | Always keep **Pre-tag gates** strictly separate from **Release gates**; mark Release gates `✅ PASS` only after the tag and release are published and verified. | Do not sign off Release gates prior to publication or create a release tag while any Pre-tag gate is pending/failing. |
-| Always label every Evidence Section entry as **`re-run`** or **`cited`** with a real ISO date (`date +%Y-%m-%d`) and verified output; never fabricate evidence. | Do not mark a gate `✅ PASS` without executing its command or citing a verified `**Task record:**`. |
-| Always use the bracket form **`"✅ PAS[S]"`** in grep checks so a gate row quoting its own check never self-matches. | Do not use plain `"✅ PASS"` in automated gate-counting greps that inspect `validation.md`. |
+| Always label every Evidence Section entry as **`re-run`** or **`cited`** with a real ISO date (`date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`) and verified output; never fabricate evidence. | Do not mark a gate `✅ PASS` without executing its command or citing a verified `**Task record:**`. |
+| Always use the bracket form **`"✅ PAS[S]"`** in grep/`Select-String` checks so a gate row quoting its own check never self-matches. | Do not use plain `"✅ PASS"` in automated gate-counting greps that inspect `validation.md`. |
 | Always update the top `**Status:**` counter **and** the Gate Coverage Summary table in lockstep with gate table changes, and never write without explicit user approval or edit a `Status: 🔒 Frozen` phase. | Do not leave header counts or summary totals stale, overwrite files without approval, or edit frozen phase history. |
 
 ---
@@ -205,10 +207,14 @@ Read-only audit of `specs/phases/phase-<NN>/validation.md` against all `VR-VAL-*
    - Every `Owner` task ID (`T<N>-XX`) exists in `specs/phases/phase-<NN>/tasks.md`.
    - Gate IDs `V<NN>-*` are unique and sequential.
 4. **Check evidence & bracket-form counts (`VR-VAL-10`–`VR-VAL-12`):**
-   - Count passing vs. pending gates using bracket-form grep:
+   - Count passing vs. pending gates using bracket-form `grep` (or PowerShell `Select-String`):
      ```bash
      grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -c "✅ PAS[S]"
      grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -vc "✅ PAS[S]"
+     ```
+     ```powershell
+     $r = Select-String -Path specs/phases/phase-<NN>/validation.md -Pattern '^\| V<NN>-'
+     ($r | Where-Object { $_.Line -match '✅ PAS[S]' }).Count; ($r | Where-Object { $_.Line -notmatch '✅ PAS[S]' }).Count
      ```
    - Every `✅ PASS` gate has a corresponding `## Evidence Section` entry labelled `re-run` or
      `cited` with a valid ISO date.

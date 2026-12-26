@@ -38,7 +38,8 @@ For common failure modes and remediation, see [`references/troubleshooting.md`](
 
 - Commands run at the repository root inside an initialized Git repository.
 - Release notes are written to `release-notes/RELEASE_NOTES.md` in Keep a Changelog format.
-- Format validation runs inline using `./scripts/validate-changelog.sh` (or direct checklist verification if the script is absent).
+- Format validation runs inline using `./scripts/validate-changelog.sh` (Git Bash on Windows) or direct checklist verification if the script is absent.
+- On Windows PowerShell (`pwsh`), `.sh` scripts require Git Bash; use `Get-ChildItem` (`find`/`ls`), `Select-String` (`grep`), `Get-Content` (`cat`), and `Set-Content` (`echo >`) for inline checks below.
 
 ## ⚠️ Mandatory Rules
 
@@ -58,6 +59,7 @@ Run the detection algorithm from [`references/project-detection.md`](references/
 ```bash
 # 1. Skill repo — wins if any SKILL.md exists outside .git/
 find . -name 'SKILL.md' -not -path './.git/*' | grep -q . && echo "PROJECT_TYPE=skill-repo"
+# PowerShell: if (Get-ChildItem -Recurse -Filter SKILL.md | Where-Object FullName -notmatch '\\\.git\\') { "PROJECT_TYPE=skill-repo" }
 
 # 2. Go binary
 [ -f go.mod ] && echo "PROJECT_TYPE=go"
@@ -84,6 +86,7 @@ Also check for the standard release scripts and `VERSION` file:
 ls scripts/release.sh scripts/ci-release.sh scripts/cleanup.sh scripts/ci-test.sh \
    scripts/sync-skill-versions.sh 2>/dev/null
 cat VERSION 2>/dev/null || echo "VERSION file absent"
+# PowerShell: Get-ChildItem scripts/*.sh -ErrorAction SilentlyContinue; if (Test-Path VERSION) { Get-Content VERSION } else { "VERSION file absent" }
 ```
 
 Record:
@@ -99,10 +102,12 @@ interface, environment variables, and exit codes.
 
 ```bash
 git tag --sort=-version:refname | head -5
+# PowerShell: git tag --sort=-version:refname | Select-Object -First 5
 ```
 
 ```bash
 git log --oneline $(git tag --sort=-version:refname | head -1)..HEAD
+# PowerShell: $t = git tag --sort=-version:refname | Select-Object -First 1; git log --oneline "$t..HEAD"
 ```
 
 If there are no tags yet, run `git log --oneline` to get all commits.
@@ -134,6 +139,7 @@ The source of truth for the current version depends on `PROJECT_TYPE`
 
 ```bash
 cat VERSION 2>/dev/null || git describe --tags --abbrev=0
+# PowerShell: if (Test-Path VERSION) { Get-Content VERSION } else { git describe --tags --abbrev=0 }
 ```
 
 The version in `VERSION` is the **current** version (no `v` prefix, e.g. `1.8.2`).
@@ -224,7 +230,7 @@ rules, conforming/non-conforming examples, and the quick-validation checklist.
 **Before running `release-publish`, validate `release-notes/RELEASE_NOTES.md` inline:**
 
 ```bash
-./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md
+./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md   # Git Bash on Windows
 ```
 
 This script exits non-zero if the heading is malformed, a section heading is invalid, or the
@@ -266,6 +272,7 @@ Update the version before tagging. The correct target depends on `PROJECT_TYPE`:
 
 ```bash
 echo "<NEW_VERSION_WITHOUT_V>" > VERSION
+# PowerShell: Set-Content -Path VERSION -Value "<NEW_VERSION_WITHOUT_V>"
 ```
 
 For example, for release `v1.9.0`: `echo "1.9.0" > VERSION`
@@ -282,7 +289,7 @@ MAJOR.MINOR version (strip the patch segment):
 - Tag `v1.9.0` → metadata version `"1.9"`
 - Tag `v2.0.0` → metadata version `"2.0"`
 
-If `scripts/sync-skill-versions.sh` is present, run it (it reads `VERSION` automatically):
+If `scripts/sync-skill-versions.sh` is present, run it (it reads `VERSION` automatically; Git Bash on Windows):
 ```bash
 ./scripts/sync-skill-versions.sh
 ```
