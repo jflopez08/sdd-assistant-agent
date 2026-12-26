@@ -57,7 +57,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T39-02 | Amend `specs/constitution.md` (v1.23 → v1.24 per `D-21`) and update `specs/requirements.md` (workspace+global fallback, `C-02`/`S-26`/`D-08`, OS-awareness invariant, extended Pass 5) | A | `#77`* | T39-01 | [x] |
 | T39-03 | Update `rules/sdd-rules.md` (`95` rules preserved): `C-02` (`#77`), 11-type `S-26` (`#80`), single-source Skills-Repo trigger + always-on `D-08` + hardened `T-05`/`T-06` (`#81`), Windows/PowerShell equivalents | B | `#77`*, `#80`*, `#81`* | T39-02 | [x] |
 | T39-04 | Update `install.sh` (`--workspace`), `install.ps1` (`-Workspace`), and `scripts/tests/test_install_uninstall.sh` for global rules fallback & uninstall isolation (`#75`) | B | `#75`* | T39-02 | [x] |
-| T39-05 | Update `modes/sdd-assistant.yaml` DRYly: portable `#74` `description:`, `#75`/`#77`/`#81` pointers, `#79` parent line-count handoff, and canonical OS-aware equivalents | B | `#74`, `#75`*, `#77`*, `#79`*, `#81` | T39-03, T39-04 | [ ] |
+| T39-05 | Update `modes/sdd-assistant.yaml` DRYly: portable `#74` `description:`, `#75`/`#77`/`#81` pointers, `#79` parent line-count handoff, and canonical OS-aware equivalents | B | `#74`, `#75`*, `#77`*, `#79`*, `#81` | T39-03, T39-04 | [x] |
 | T39-06 | Update `agent_personas/` for `#78` (5 `qa-runner-*.md` unified search order + Windows/PS execution), `#77` (`git-workflows-runner.md`), and `#79` (`sdd-spec-validator.md` caller-supplied `line_counts`) | C | `#77`*, `#78`, `#79` | T39-03 | [x] |
 | T39-07 | Add DRY Windows/PowerShell equivalents & `#75` fallback alignment across remaining 8 OS-affected `agent_personas/*.md` | C | `#75`* | T39-03, T39-04, T39-06 | [ ] |
 | T39-08 | Remediate `skills/` for `#75` (`task-review`), `#76` (all 13 `"Phase 32+"` files + `plan-snapshot.md`), `#77` (`task-merge`, `pull-requests.md`), `#80` (`test_validate_commit.sh`), and `#82` (7+ READMEs/refs) | D | `#75`, `#76`*, `#77`, `#80`*, `#82`* | T39-03, T39-04 | [ ] |
@@ -252,7 +252,7 @@ Expected: exit `0` on all checks; new fallback install & uninstall-isolation tes
 
 ### T39-05 — Update `modes/sdd-assistant.yaml` (`#74`, `#75`*, `#77`*, `#79`*, `#81` & DRY OS-Awareness)
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Apply portable, DRY mode updates for `#74`, `#75`, `#77`, `#79`, and `#81`, and add canonical Windows/PowerShell command & path equivalents without bloating `modes/sdd-assistant.yaml`.
 
@@ -283,6 +283,8 @@ test "$(grep -c 'overrides the generic' modes/sdd-assistant.yaml)" -eq 1
 Expected: exit `0` on all checks.
 
 **Gate:** `V39-05` (`EC-39-B3`)
+
+**Task record:** Completed 2026-12-25 (`modes/sdd-assistant.yaml` `757L`: portable `#74` `description:` sentence keeping single `overrides the generic`, `#75` dual-OS global fallback + stop note, `#77` `C-02` `--force-with-lease` alignment across all 3 mentions, `#81` source-repo trigger pointers replacing both stale mentions, `#79` caller-supplied `line_counts` at all 6 `full`/`phase-only` `sdd-spec-validator` spawns, and DRY `date`/`wc -l`/`$HOME\.bob\agents\` OS-awareness; all greps, `./scripts/ci-validate-personas.sh` & `./scripts/ci-lint.sh` passed).
 
 ---
 
