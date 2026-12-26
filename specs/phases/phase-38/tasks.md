@@ -6,7 +6,7 @@
 
 **Target Release:** `v1.32.0`
 
-**Status:** 🔵 Active
+**Status:** 🔒 Frozen
 
 ---
 
@@ -63,7 +63,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T38-10 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-210`–`SPEC-216` → `Implemented`) | E | — | T38-06, T38-09 | [x] |
 | T38-11 | Run full CI suite, GitHub issue lifecycle audit (`#55`–`#70` all closed with SHAs), portability/DRYness audit, line-limit & frozen-history audits | E | `#55`–`#70` (audit) | T38-10 | [x] |
 | T38-12 | Record pre-tag gates `V38-01`–`V38-12`, mitigate `RSK-P38-*`, bump `VERSION` → `1.32.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T38-11 | [x] |
-| T38-13 | Merge release PR, publish tag `v1.32.0` & GitHub release, close `V38-13`–`V38-15`, freeze Phase 38 in place & write 7-section `notes.md` via `chore/phase-38-closeout` | F | — | T38-12 | [ ] |
+| T38-13 | Merge release PR, publish tag `v1.32.0` & GitHub release, close `V38-13`–`V38-15`, freeze Phase 38 in place & write 7-section `notes.md` via `chore/phase-38-closeout` | F | — | T38-12 | [x] |
 
 *\*Partial multi-task issue work: `#55`, `#57`, `#58`, `#59`, `#60`, `#61`, `#63`, `#64`, `#67` span multiple tasks. Move each issue to active (`in-progress` + `@me`) on its first task, and close it only once its final task is committed and pushed, citing every resolving commit SHA.*
 
@@ -558,7 +558,7 @@ Expected: `1.32.0`, `23   version: "1.32.0"`, changelog OK, `1`, `0` open `🔴`
 
 ### T38-13 — Merge Release PR, Publish `v1.32.0`, Close `V38-13`–`V38-15` & Freeze Phase 38 in Place
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Merge the release PR with all CI checks green, publish annotated tag `v1.32.0` and GitHub Release, close release gates, freeze Phase 38 in place, and land post-merge closeout via `chore/phase-38-closeout`.
 
@@ -585,3 +585,5 @@ grep -E "^\| V38-" specs/phases/phase-38/validation.md | grep -vc "✅ PAS[S]"
 Expected: `v1.32.0` (tag & release), non-empty `notes.md`, `1` frozen header per file, `0` pending gates.
 
 **Gate:** `V38-13`, `V38-14`, `V38-15` (`EC-38-F1`, `EC-38-F2`, `EC-38-F3`)
+
+**Task record:** Completed 2026-12-25 (PR `#72` passed all 3 GitHub Actions checks — `Agent Persona Lint/lint` `14s`, `Skill Lint/lint` `1m18s`, `Skill Eval/Validate changed skill directories` `1m16s` — and rebase-merged onto `main` as `d72b84d`..`9b01729`; annotated tag `v1.32.0` at `9b01729` and GitHub Release `https://github.com/jflopez08/sdd-assistant-agent/releases/tag/v1.32.0` published; `16/16` issues `#55`–`#70` closed, `0` open, `0` `in-progress`; freeze-in-place edits prepared on `chore/phase-38-closeout`: `V38-13`–`V38-15` recorded `✅ PASS` [`15/15`], `specs/phases/phase-38/{plan,tasks,validation}.md` marked `Status: 🔒 Frozen`, `EC-38-F3` & `DEC-P38-06` `(T38-13)` checked, 7-section `specs/phases/phase-38/notes.md` created, and `specs/plan.md` & `specs/phases/README.md` updated).

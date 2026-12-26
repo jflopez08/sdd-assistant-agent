@@ -2,7 +2,7 @@
 
 **Phase:** 38 — `sdd-assistant` Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability
 
-**Status:** 🔵 Active — 12 of 15 gates passed (12 of 12 pre-tag passed, 0 of 3 release passed)
+**Status:** 🔒 Frozen — 15 of 15 gates passed (12 pre-tag passed, 3 release passed)
 
 ---
 
@@ -62,9 +62,9 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
-| V38-13 | `VERSION` is `1.32.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.32.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.32.0"`) | ⬜ PENDING | T38-12, T38-13 | EC-38-F1 |
-| V38-14 | `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.32.0]`, and `./scripts/release.sh --dry-run 1.32.0` exits `0` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.32.0\]" CHANGELOG.md` (`1`); `./scripts/release.sh --dry-run 1.32.0` | ⬜ PENDING | T38-12, T38-13 | EC-38-F2 |
-| V38-15 | Release PR passes all GitHub Actions checks (incl. `ci-lint.sh` Pass 5); tag `v1.32.0` & GitHub release published; Phase 38 frozen in place with 7-section `specs/phases/phase-38/notes.md` via `chore/phase-38-closeout` | `git tag -l v1.32.0`; `gh release view v1.32.0`; `test -s specs/phases/phase-38/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-38/plan.md specs/phases/phase-38/tasks.md specs/phases/phase-38/validation.md` | ⬜ PENDING | T38-13 | EC-38-F3 |
+| V38-13 | `VERSION` is `1.32.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.32.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.32.0"`) | ✅ PASS (2026-12-25) | T38-12, T38-13 | EC-38-F1 |
+| V38-14 | `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.32.0]`, and `./scripts/release.sh --dry-run 1.32.0` exits `0` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.32.0\]" CHANGELOG.md` (`1`); `./scripts/release.sh --dry-run 1.32.0` | ✅ PASS (2026-12-25) | T38-12, T38-13 | EC-38-F2 |
+| V38-15 | Release PR passes all GitHub Actions checks (incl. `ci-lint.sh` Pass 5); tag `v1.32.0` & GitHub release published; Phase 38 frozen in place with 7-section `specs/phases/phase-38/notes.md` via `chore/phase-38-closeout` | `git tag -l v1.32.0`; `gh release view v1.32.0`; `test -s specs/phases/phase-38/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-38/plan.md specs/phases/phase-38/tasks.md specs/phases/phase-38/validation.md` | ✅ PASS (2026-12-25) | T38-13 | EC-38-F3 |
 
 ---
 
@@ -88,6 +88,15 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 - **V38-11 (cited — `T38-11`, `c1eba22`):** Full CI suite exited `0`: `ci-lint.sh` (`23/23` skills, `15/15` phase specs, `95` rules / `0` stray / `0` malformed / `0` trailing suffixes, `42` portability assets / `0` prohibited refs), `ci-validate.sh` (`23/23` YAML + `23/23` structure), `ci-validate-personas.sh` (`17/17` schema, `17/17` skill-group, `19` `allowedSubagents` mode-parity PASS), `ci-test.sh all` (`23/23` metadata, `13/13` `gh-cli-workflows`, `54/54` `install.sh` uninstall, `17/17` personas, `21/21` `validate_agent.py`, `16/16` shell scripts syntax OK [`pwsh` skipped locally]); GitHub audit confirmed `0` open issues in `#55`–`#70`, `0` `in-progress` labels, and `16/16` closed citing resolving commit SHAs.
 - **V38-12 (cited & re-run — `T38-11` `c1eba22`, `T38-12`):** Re-run confirmed `specs/phases/phase-38/plan.md` and `tasks.md` are both `<= 1,000` lines (`186L` and `587L` post-`T38-12` record); `git diff --name-status 6c09798 -- specs/phases/phase-01 specs/phases/phase-37` returned empty; `grep -c "^| RSK-.*🔴 Open" specs/risk-register.md` returned `0` after `T38-12` transitioned `RSK-P38-01`–`RSK-P38-05` to `🟢 Mitigated`.
 
+### V38-13 to V38-15 — Release Gates (✅ PASS — 2026-12-25)
+
+> **Rebase-merge note:** Pre-tag evidence entries (`V38-01`–`V38-12`) cite the original feature-branch SHAs recorded during `T38-01`–`T38-12`; PR `#72` rebase-merged onto `main` as `d72b84d`..`9b01729`:
+> `T38-01` `854cb9b` → `d72b84d`, `T38-02` `e936b8a` → `08ba0ac`, `T38-03` `6e68172` → `a434c2b`, `T38-04` `856e7c9` → `645f756`, `T38-07` `03cca35` → `e0860f4`, `T38-08` `13c6093` → `ba9d79c`, `T38-05` `d730899` → `17a17ce`, `T38-06` `5901ffd` → `39e2484`, `T38-09` `b78e72f` → `8d7b8d1`, `T38-10` `00d6747` → `4bcc0e3`, `T38-11` `c1eba22` → `493d1b8`, `T38-12` `408520b` → `9b01729` (tagged `v1.32.0`).
+
+- **V38-13 (re-run — `T38-13`, `9b01729`):** `cat VERSION` returned `1.32.0` and `grep -h '^  version:' skills/*/SKILL.md | sort | uniq -c` returned `23   version: "1.32.0"` (`README.md` `Current Version` synced to `1.32.0` in `T38-12`).
+- **V38-14 (re-run & cited — `T38-12` `408520b` → `9b01729` / `T38-13`):** Re-run `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md` returned `OK: release-notes/RELEASE_NOTES.md passes all release notes validation checks.` and `grep -c "\[v1.32.0\]" CHANGELOG.md` returned `1`. Pre-tag `./scripts/release.sh --dry-run 1.32.0` exited `0` and full CI (`ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) exited `0` (cited from `T38-12`; post-tag tag `v1.32.0` already exists at `9b01729`).
+- **V38-15 (cited & re-run — `T38-13`, 2026-12-25):** Release PR `#72` (`https://github.com/jflopez08/sdd-assistant-agent/pull/72`) passed all 3 GitHub Actions checks on first run (`Agent Persona Lint/lint`: PASS `14s`; `Skill Lint/lint`: PASS `1m18s`; `Skill Eval/Validate changed skill directories`: PASS `1m16s`) and rebase-merged onto `main` (`d72b84d`..`9b01729`). Annotated tag `v1.32.0` (`9b01729`) and GitHub Release (`https://github.com/jflopez08/sdd-assistant-agent/releases/tag/v1.32.0`) published; `16/16` issues (`#55`–`#70`) closed with `0` open and `0` lingering `in-progress` labels. Re-run `git tag -l v1.32.0` returned `v1.32.0`; `specs/phases/phase-38/{plan,tasks,validation}.md` frozen in place (`Status: 🔒 Frozen`); 7-section `specs/phases/phase-38/notes.md` created and non-empty; `specs/plan.md`, `specs/phases/README.md`, and `DEC-P38-06` updated on `chore/phase-38-closeout`.
+
 ---
 
 ## Gate Coverage Summary
@@ -99,5 +108,5 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | C — Mode DRY Consolidation, Gates, Branching & Release | V38-04, V38-05, V38-06 | pre-tag | 3 | 0 |
 | D — Personas, Skills & CI Portability Enforcement | V38-07, V38-08, V38-09 | pre-tag | 3 | 0 |
 | E — Governance Sync & Full Validation | V38-10, V38-11, V38-12 | pre-tag | 3 | 0 |
-| F — Release `v1.32.0` & Freeze-in-Place Closeout | V38-13, V38-14, V38-15 | release | 0 | 3 |
-| **Total** | **15** | — | **12** | **3** |
+| F — Release `v1.32.0` & Freeze-in-Place Closeout | V38-13, V38-14, V38-15 | release | 3 | 0 |
+| **Total** | **15** | — | **15** | **0** |
