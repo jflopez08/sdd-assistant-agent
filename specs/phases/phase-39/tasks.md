@@ -56,7 +56,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T39-01 | Record `DEC-P39-01`–`DEC-P39-06`, `RSK-P39-01`–`RSK-P39-05`, `SPEC-217`–`SPEC-224`, verify `specs/plan.md`, `in-progress` label & `#74`–`#82` baseline | A | `#74`* | — | [x] |
 | T39-02 | Amend `specs/constitution.md` (v1.23 → v1.24 per `D-21`) and update `specs/requirements.md` (workspace+global fallback, `C-02`/`S-26`/`D-08`, OS-awareness invariant, extended Pass 5) | A | `#77`* | T39-01 | [x] |
 | T39-03 | Update `rules/sdd-rules.md` (`95` rules preserved): `C-02` (`#77`), 11-type `S-26` (`#80`), single-source Skills-Repo trigger + always-on `D-08` + hardened `T-05`/`T-06` (`#81`), Windows/PowerShell equivalents | B | `#77`*, `#80`*, `#81`* | T39-02 | [x] |
-| T39-04 | Update `install.sh` (`--workspace`), `install.ps1` (`-Workspace`), and `scripts/tests/test_install_uninstall.sh` for global rules fallback & uninstall isolation (`#75`) | B | `#75`* | T39-02 | [ ] |
+| T39-04 | Update `install.sh` (`--workspace`), `install.ps1` (`-Workspace`), and `scripts/tests/test_install_uninstall.sh` for global rules fallback & uninstall isolation (`#75`) | B | `#75`* | T39-02 | [x] |
 | T39-05 | Update `modes/sdd-assistant.yaml` DRYly: portable `#74` `description:`, `#75`/`#77`/`#81` pointers, `#79` parent line-count handoff, and canonical OS-aware equivalents | B | `#74`, `#75`*, `#77`*, `#79`*, `#81` | T39-03, T39-04 | [ ] |
 | T39-06 | Update `agent_personas/` for `#78` (5 `qa-runner-*.md` unified search order + Windows/PS execution), `#77` (`git-workflows-runner.md`), and `#79` (`sdd-spec-validator.md` caller-supplied `line_counts`) | C | `#77`*, `#78`, `#79` | T39-03 | [ ] |
 | T39-07 | Add DRY Windows/PowerShell equivalents & `#75` fallback alignment across remaining 8 OS-affected `agent_personas/*.md` | C | `#75`* | T39-03, T39-04, T39-06 | [ ] |
@@ -218,7 +218,7 @@ Expected: exit `0` on all checks.
 
 ### T39-04 — Add Global Fallback Rules Install on Workspace Installs in `install.sh` & `install.ps1` (`#75`)
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Ensure `--workspace` / `-w` (`install.sh`) and `-Workspace` (`install.ps1`) also populate `~/.bob/rules-sdd-assistant/sdd-rules.md` (`$HOME\.bob\rules-sdd-assistant\sdd-rules.md`) as global fallback while `--workspace --uninstall` preserves the global copy, with automated test coverage.
 
@@ -245,6 +245,8 @@ bash scripts/tests/test_install_uninstall.sh
 Expected: exit `0` on all checks; new fallback install & uninstall-isolation tests pass.
 
 **Gate:** `V39-04` (`EC-39-B2`)
+
+**Task record:** Completed 2026-12-25 (`install.sh`, `install.ps1`, and `scripts/tests/test_install_uninstall.sh` updated for `#75` Option 1: `--workspace`/`-Workspace` installs `sdd-rules.md` to global fallback unless `RULES_DIR` overrides it, `--dry-run`/`-DryRun` safe, `--workspace --uninstall`/`-Workspace -Uninstall` preserves global copy; `bash -n`, `test_install_uninstall.sh` `74/74` passed, and `./scripts/ci-test.sh syntax` `16/16` OK; `pwsh` AST check skipped locally — enforced in CI).
 
 ---
 
