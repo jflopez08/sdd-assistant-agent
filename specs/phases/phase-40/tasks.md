@@ -57,7 +57,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 |---------|-------|------------|--------|--------------|------|
 | T40-01 | Record `DEC-P40-01`–`DEC-P40-06`, `RSK-P40-01`–`RSK-P40-05`, `SPEC-225`–`SPEC-232`, verify `specs/plan.md`, `in-progress` label & `#86`–`#94` baseline | A | — | — | [x] |
 | T40-02 | Amend `specs/constitution.md` (`v1.24` → `v1.25` per `D-21`) and update `specs/requirements.md` (18-rule conditional relocation, `S-15` exception, 5-step `D-22`, `sdd-spec-validator` `execute`, Stage 1/3 single ownership, Pass 5 guard) | A | `#89`*, `#90`*, `#91`* | T40-01 | [x] |
-| T40-03 | Update `rules/sdd-rules.md` (`95` rules preserved): move 18 source-repo rules under `## Skills-Repository Rules (Conditional)` + `S-15` aggregator/PowerShell wording (`#91`), canonical 5-step `D-22` (`#89`) | B | `#89`*, `#91`* | T40-02 | [ ] |
+| T40-03 | Update `rules/sdd-rules.md` (`95` rules preserved): move 18 source-repo rules under `## Skills-Repository Rules (Conditional)` + `S-15` aggregator/PowerShell wording (`#91`), canonical 5-step `D-22` (`#89`) | B | `#89`*, `#91`* | T40-02 | [x] |
 | T40-04 | Update `modes/sdd-assistant.yaml` DRYly: Stage 3 parent `[x]` `C-20` exception (`#93`), simplified 6 `sdd-spec-validator` spawns (`#90`), Stage 1 release validation alignment (`#87`/`#88`) | B | `#87`*, `#88`*, `#90`*, `#93`* | T40-03 | [ ] |
 | T40-05 | Remediate `sdd-spec-validator.md` (`#90` allow-listed OS-aware `execute`) & `release-changelog-validator.md` (`#88` dual-file scope & remove `"training knowledge"` fallback) | C | `#88`*, `#90`* | T40-03 | [ ] |
 | T40-06 | Remediate `task-implementer.md` (`#93` Stage 1 `update_task_checkbox` contract) and `task-reviewer.md` + `release-preflight-checker.md` (`#89` DRY `D-22` pointers) | C | `#89`*, `#93`* | T40-03 | [ ] |
@@ -172,7 +172,7 @@ Expected: exit `0` on all checks.
 
 ### T40-03 — Update `rules/sdd-rules.md` (`#89`*, `#91`*, `95` Rules Preserved)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Relocate all 18 source-repository rules under `## Skills-Repository Rules (Conditional)`, update `S-15` with the aggregator exception + PowerShell parity, and codify the single canonical 5-step `<base-branch>` resolution order in `D-22` while preserving exact `95` rule IDs.
 
@@ -199,6 +199,8 @@ grep -q 'baseRefName' rules/sdd-rules.md
 Expected: exit `0` on all checks (`95` rules; zero source-repo refs above the conditional section).
 
 **Gate:** `V40-03` (`EC-40-B1`)
+
+**Task record:** Completed 2026-12-25 (`rules/sdd-rules.md` `+19/-19`: 18 source-repo rules relocated under `## Skills-Repository Rules (Conditional)` → `55` always-on + `40` conditional = `95` exact IDs preserved, `D-08` adjacent to `D-09`, `S-25` unchanged, `S-15` aggregator `set -uo pipefail` exception + PowerShell strict mode, canonical 5-step `D-22` incl. `baseRefName` & halt/ask/block; `0` source-repo refs above conditional section via `! awk ... | grep -qE`; `./scripts/ci-lint.sh` exit `0` — `23/23` skills, `19/19` phase specs, `95` rules, `226` portable files).
 
 ---
 

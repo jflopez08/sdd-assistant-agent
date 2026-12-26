@@ -40,12 +40,6 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 
 ## Code Style Rules
 
-- (S-14) Shell scripts in `scripts/` must use `#!/usr/bin/env bash` shebang.
-- (S-15) Shell scripts must include `set -euo pipefail` at the top.
-- (S-16) Shell scripts must be executable (`chmod +x` on macOS/Linux; not required on Windows PowerShell).
-- (S-17) Shell scripts must support `--dry-run` flag for all write operations.
-- (S-18) Scripts print errors to stderr (`>&2`) and progress to stdout.
-- (S-19) Scripts exit with documented codes: 0 = success, 1 = config error, 2 = validation error.
 - (S-20) Markdown: use `##` for top-level headings and `###` for sub-sections within skill bodies; avoid deeper nesting.
 - (S-21) Code blocks in markdown must include a language identifier (e.g. ` ```bash`, ` ```yaml`).
 - (S-22) Skill body lines should be kept under 100 characters where practical.
@@ -60,27 +54,17 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 
 ## Testing Rules
 
-- (T-01) Every script in `scripts/` must have `--dry-run` mode verified to make no file changes before merging.
-- (T-02) Every script must be validated for idempotency: running twice produces no second change.
 - (T-07) When verification involves independent test suites, spawn them as parallel subagents (each with its own persona `name`) in the same turn.
 - (T-08) Always derive specific test commands from the target project's specs and manifests; never hard-code toolchain commands without first confirming the project uses that toolchain.
 - (T-09) Collect all parallel verification results before continuing; fail-fast on any non-zero exit code.
 - (T-10) Run the task's Verification block immediately after implementation; do not advance to the commit gate until it passes.
-- (T-11) GitHub Actions workflows must declare explicit `permissions:` blocks (least privilege).
-- (T-12) GitHub Actions workflows must use `actions/checkout@v4` and `actions/setup-python@v5` for Python-based steps.
-- (T-13) GitHub Actions workflows must use `ubuntu-latest` as the default runner.
-- (T-14) GitHub Actions workflows must use only `GITHUB_TOKEN` for authentication; no PATs committed or referenced as secrets.
-- (T-15) GitHub Actions workflow YAML must be valid (parseable by `yaml.safe_load`).
 
 ---
 
 ## Documentation & Process Rules
 
-- (D-01) `docs/ARCHITECTURE.md` must be kept fully synchronized with the actual skills, personas, modes, and folder layouts present in the active repository.
-- (D-02) Whenever skills are added, removed, renamed, moved, consolidated, or replaced, `docs/ARCHITECTURE.md` must be reviewed and updated.
 - (D-03) Every PR targeting the configured `<base-branch>` (default: `main`) must reference the task ID (e.g. `T2-01`) or phase ID (e.g. `Phase 33`) in the PR description; on concurrent phase branches, defer edits to shared root living files until post-merge closeout or integration.
 - (D-04) Every PR to `main` (or the configured `<base-branch>`) must include the output of the relevant validation commands as evidence.
-- (D-05) PRs must not introduce new missing metadata fields.
 - (D-06) Merge strategy: support approved `--strategy rebase|squash|merge` overrides targeting `<base-branch>` (default: `rebase` with no merge commits for single-task PRs; `merge` or `squash` recommended for divergent multi-commit phase branches). On concurrent phase branches, defer edits to shared root living files (`CHANGELOG.md`, `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`, `VERSION`) until post-merge closeout or integration.
 - (D-07) All validation gates in the active `specs/phases/phase-<NN>/validation.md` for the current phase must be `✅ PASS` before the phase is closed.
 - (D-08) When any file in `.bob/skills/` (or `~/.bob/skills/` / `$HOME\.bob\skills\` global fallback; `skills/` in a skills source repository; except when editing `skill-creator` itself) is created, modified, or enhanced, activate the `skill-creator` skill before applying changes.
@@ -94,10 +78,8 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 - (D-16) Do not answer from generic assumptions when project documentation exists; prefer repository content over external references.
 - (D-17) When a new dependency is required, document it in `specs/decisions.md` with rationale and installation instructions (macOS/Linux/Windows as applicable).
 - (D-18) No PII in skill bodies, example prompts, or scripts; example prompts must use fictional names and generic scenarios.
-- (D-19) Scripts print only: file paths, version strings, and exit codes; no full SKILL.md body to stdout.
-- (D-20) Install scripts must print a summary of installed skills and their paths on completion.
 - (D-21) Constitution updates to §7 (Agent Rules) or §8 (Versioning) require explicit maintainer approval via a `docs(specs):` PR.
-- (D-22) Discover target-project context dynamically before every task: read `specs/constitution.md`, `specs/plan.md`, `Makefile`, `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod` in priority order before writing any code or choosing toolchain commands. Resolve `<base-branch>` in 3-step priority order: (1) explicit `--base <branch>` / user instruction → (2) `specs/constitution.md` → (3) repository default branch (`git symbolic-ref refs/remotes/origin/HEAD`, falling back to `main`).
+- (D-22) Discover target-project context dynamically before every task: read `specs/constitution.md`, `specs/plan.md`, `Makefile`, `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod` in priority order before writing any code or choosing toolchain commands. Resolve `<base-branch>` in 5-step priority order: (1) explicit `--base <branch>` / caller-supplied `base_branch` / user instruction → (2) existing PR target (`gh pr view [<pr>] --json baseRefName --jq '.baseRefName'`, when PR-scoped) → (3) `specs/constitution.md` (when declared) → (4) `git symbolic-ref --short refs/remotes/origin/HEAD` (strip `origin/`), falling back to `origin/main` → `origin/master` → local `main` / `master` → (5) halt and ask via `ask_followup_question` (or return `verdict: "comment"` / `status: "blocked"` in read-only subagents) when unresolved.
 - (D-23) Create an appropriate non-base branch per `S-25` before touching any file — task/phase branches (`git checkout -b feature/<task-id-lowercase>` for per-task PRs, or `git checkout -b phase/<NN>-<slug>` / `git checkout -b feature/phase-<NN>` for branch-per-phase PRs; use `--no-pr` via `git-workflows` for intermediate commits on a phase branch and open one phase PR into `--base <branch>` when ready) or non-task branches per `S-25` (`docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`).
 - (D-24) Permanent phase layout: phase artifacts live permanently under `specs/phases/phase-<NN>/` with freeze-in-place rotation (`Status: 🔒 Frozen`, never moved or trimmed) and a hard <= 1,000-line ceiling (`wc -l <= 1000` on macOS/Linux; `(Get-Content <path> | Measure-Object -Line).Lines -le 1000` on Windows PowerShell) on all active and new `specs/phases/phase-<NN>/{plan,tasks}.md` files (phases already `Status: 🔒 Frozen` before this rule was adopted are exempt); never modify frozen phase directories.
 - (D-25) Deterministic phase resolution: resolve the target `specs/phases/phase-<NN>/tasks.md` in priority order — Step 1 (`--phase <NN>` or `T<N>-XX` task-ID prefix, zero-padded) → Step 1.5 (`git branch --show-current` matching `^(feature/)?phase[-/]?0*([0-9]+)`) → Step 2 (active status header scan for `Status: 🔵 Active` or `Status: 🔵 In Progress`, halting if multiple match) → Step 3 (legacy root `specs/tasks.md` fallback with migration hint when no active phase directory exists) → Step 4 (missing-`specs/` 4-state precondition: State 1 — Uninitialized [neither `specs/constitution.md` nor phase dir / legacy `specs/tasks.md`]: stop, report missing paths, and offer **SDD Setup & Bootstrap**; State 2 — Constitution-only [`specs/constitution.md` present, no phase dir / legacy `specs/tasks.md`]: allow Planning [`phase-01/`] and root spec editing, halt Task Execution / Phase Rotation, and offer Phase 01 Planning; State 3 — Phase-only [phase dir or legacy `specs/tasks.md` present, no `specs/constitution.md`]: halt spec-compliance/governance audits and offer `sdd-constitution` only [do not offer full Bootstrap over existing phase files]; State 4 — Both present: proceed normally via Steps 1 → 1.5 → 2 → 3; standalone/read-only workflows allowed without `specs/` are Code & Configuration Review without spec audit, Documentation Search against non-spec docs, ad-hoc Git/GitHub/QA, and standalone `release-prepare`).
@@ -125,12 +107,30 @@ This conditional section applies **only** when the target repository owns `SKILL
 - (S-11) Do not use tabs in YAML frontmatter; indent with two spaces.
 - (S-12) Do not place content on the same line as a `---` delimiter.
 - (S-13) Do not nest `example_prompts` items; flat list only.
+- (S-14) Shell scripts in `scripts/` must use `#!/usr/bin/env bash` shebang.
+- (S-15) Bash shell scripts must include `set -euo pipefail` at the top (test/check-aggregating runners that collect multiple failures and exit non-zero after reporting all results may use `set -uo pipefail`); PowerShell `.ps1` scripts must enable strict mode via `$ErrorActionPreference = 'Stop'` and `Set-StrictMode -Version Latest`.
+- (S-16) Shell scripts must be executable (`chmod +x` on macOS/Linux; not required on Windows PowerShell).
+- (S-17) Shell scripts must support `--dry-run` flag for all write operations.
+- (S-18) Scripts print errors to stderr (`>&2`) and progress to stdout.
+- (S-19) Scripts exit with documented codes: 0 = success, 1 = config error, 2 = validation error.
 - (S-28) `metadata.version` in SKILL.md must match the `VERSION` file exactly, quoted.
 - (S-29) `sync-skill-versions.sh` must never `import yaml`; use pure-regex frontmatter patching only.
 - (S-31) A single skill-metadata commit should touch only `SKILL.md` files (no scripts, no specs).
 - (S-32) A single version-sync commit should touch only the sync script and `SKILL.md` `version:` fields.
 - (S-33) Do not mix unrelated commit concerns (such as skill metadata, version sync, and feature logic) in a single commit.
+- (T-01) Every script in `scripts/` must have `--dry-run` mode verified to make no file changes before merging.
+- (T-02) Every script must be validated for idempotency: running twice produces no second change.
 - (T-03) Every script must be tested against a SKILL.md with an unquoted `version:` value as an edge case.
 - (T-04) Every `SKILL.md` change must pass `scripts/validate-skill.sh` and YAML validity checks before committing.
 - (T-05) After any skill-metadata or version-sync commit in a skills repository, `find . -name 'SKILL.md' -not -path './.git/*' -not -path './.bob/*' | xargs grep -L 'iconName'` (macOS/Linux) or `Get-ChildItem -Recurse -Filter SKILL.md | Where-Object { $_.FullName -notmatch '(\\|/)(\.git|\.bob)(\\|/)' } | Where-Object { -not (Select-String -Path $_.FullName -Pattern 'iconName' -Quiet) }` (Windows PowerShell) must produce no output.
 - (T-06) After any skill-metadata or version-sync commit in a skills repository, `find . -name 'SKILL.md' -not -path './.git/*' -not -path './.bob/*' | xargs grep -L 'example_prompts'` (macOS/Linux) or `Get-ChildItem -Recurse -Filter SKILL.md | Where-Object { $_.FullName -notmatch '(\\|/)(\.git|\.bob)(\\|/)' } | Where-Object { -not (Select-String -Path $_.FullName -Pattern 'example_prompts' -Quiet) }` (Windows PowerShell) must produce no output.
+- (T-11) GitHub Actions workflows must declare explicit `permissions:` blocks (least privilege).
+- (T-12) GitHub Actions workflows must use `actions/checkout@v4` and `actions/setup-python@v5` for Python-based steps.
+- (T-13) GitHub Actions workflows must use `ubuntu-latest` as the default runner.
+- (T-14) GitHub Actions workflows must use only `GITHUB_TOKEN` for authentication; no PATs committed or referenced as secrets.
+- (T-15) GitHub Actions workflow YAML must be valid (parseable by `yaml.safe_load`).
+- (D-01) `docs/ARCHITECTURE.md` must be kept fully synchronized with the actual skills, personas, modes, and folder layouts present in the active repository.
+- (D-02) Whenever skills are added, removed, renamed, moved, consolidated, or replaced, `docs/ARCHITECTURE.md` must be reviewed and updated.
+- (D-05) PRs must not introduce new missing metadata fields.
+- (D-19) Scripts print only: file paths, version strings, and exit codes; no full SKILL.md body to stdout.
+- (D-20) Install scripts must print a summary of installed skills and their paths on completion.

@@ -2,7 +2,7 @@
 
 **Phase:** 40 — `sdd-assistant` Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment
 
-**Status:** 🔵 Active — 2 of 16 gates passed (2 pre-tag passed, 11 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 3 of 16 gates passed (3 pre-tag passed, 10 pre-tag pending, 3 release pending)
 
 ---
 
@@ -47,7 +47,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 |------|-------------|-----------------|--------|-------|----|
 | V40-01 | `DEC-P40-01`–`DEC-P40-06`, `RSK-P40-01`–`RSK-P40-05`, and `SPEC-225`–`SPEC-232` recorded with zero historical deletions; `specs/plan.md`, `in-progress` label & `#86`–`#94` baseline verified | `grep -c "^## DEC-P40-" specs/decisions.md` (`6`); `grep -c "^\| RSK-P40-" specs/risk-register.md` (`5`); `grep -cE "^\| SPEC-2(2[5-9]\|3[0-2]) " specs/spec-index.md` (`8`); `gh label list \| grep -q "in-progress"` | ✅ PASS (2026-12-25) | T40-01 | EC-40-A1 |
 | V40-02 | `specs/constitution.md` amended to `v1.25` (with `D-21` approval) and `specs/requirements.md` updated for `#87`–`#93` architectural alignments | `grep -q "1.25" specs/constitution.md && grep -q "set -uo pipefail" specs/constitution.md && grep -q "baseRefName" specs/constitution.md specs/requirements.md && grep -q "allow-list" specs/constitution.md` | ✅ PASS (2026-12-25) | T40-02 | EC-40-A2 |
-| V40-03 | `rules/sdd-rules.md` retains all `95` rules in `- (Letter-##)` prefix format with all 18 source-repo rules under `## Skills-Repository Rules (Conditional)`, `S-15` aggregator exception + PowerShell parity (`#91`), and canonical 5-step `D-22` (`#89`) | `test "$(grep -cE '^- \([CSTD]-[0-9]{2}\) ' rules/sdd-rules.md)" -eq 95 && awk '/^## Skills-Repository Rules/{exit} {print}' rules/sdd-rules.md \| ! grep -qE 'docs/ARCHITECTURE\.md\|\.github/workflows/\|scripts/' && grep -q 'set -uo pipefail' rules/sdd-rules.md && grep -q 'baseRefName' rules/sdd-rules.md && ./scripts/ci-lint.sh` | ⬜ PENDING | T40-03 | EC-40-B1 |
+| V40-03 | `rules/sdd-rules.md` retains all `95` rules in `- (Letter-##)` prefix format with all 18 source-repo rules under `## Skills-Repository Rules (Conditional)`, `S-15` aggregator exception + PowerShell parity (`#91`), and canonical 5-step `D-22` (`#89`) | `test "$(grep -cE '^- \([CSTD]-[0-9]{2}\) ' rules/sdd-rules.md)" -eq 95 && awk '/^## Skills-Repository Rules/{exit} {print}' rules/sdd-rules.md \| ! grep -qE 'docs/ARCHITECTURE\.md\|\.github/workflows/\|scripts/' && grep -q 'set -uo pipefail' rules/sdd-rules.md && grep -q 'baseRefName' rules/sdd-rules.md && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-25) | T40-03 | EC-40-B1 |
 | V40-04 | `modes/sdd-assistant.yaml` records Stage 3 parent `[x]` `C-20` exception (`#93`), simplifies all 6 `sdd-spec-validator` spawns (`#90`), and aligns Stage 1 release validation (`#87`/`#88`); `ci-validate-personas.sh` passes | `grep -q 'parent inline exception for Stage 3' modes/sdd-assistant.yaml && ! grep -q 'line_counts: {"plan.md"' modes/sdd-assistant.yaml && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ⬜ PENDING | T40-04 | EC-40-B2 |
 | V40-05 | `sdd-spec-validator.md` includes `execute` with OS-aware read-only allow-list (`#90`), and `release-changelog-validator.md` validates both `RELEASE_NOTES.md` and `CHANGELOG.md` without `"training knowledge"` fallback (`#88`) | `grep -q '^  - execute$' agent_personas/sdd-spec-validator.md && grep -q 'Select-String' agent_personas/sdd-spec-validator.md && ! grep -qi 'training knowledge' agent_personas/release-changelog-validator.md && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ⬜ PENDING | T40-05 | EC-40-C1 |
 | V40-06 | `task-implementer.md` documents Stage 1 `update_task_checkbox` unset (`#93`), and `task-reviewer.md` + `release-preflight-checker.md` point DRYly to `D-22` (`#89`); `ci-validate-personas.sh` passes (`17/17` + `19` `allowedSubagents`) | `grep -q 'Stage 3' agent_personas/task-implementer.md && grep -q 'D-22' agent_personas/task-reviewer.md agent_personas/release-preflight-checker.md && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ⬜ PENDING | T40-06 | EC-40-C2 |
@@ -83,9 +83,9 @@ _Pending execution of Phase 40 tasks (`T40-01`–`T40-14`)._
 | Workstream | Gates | Stage | ✅ PASS | ⬜ PENDING |
 |------------|-------|-------|---------|-----------|
 | A — Governance & Constitution | V40-01, V40-02 | pre-tag | 2 | 0 |
-| B — Rules & Mode Remediation | V40-03, V40-04 | pre-tag | 0 | 2 |
+| B — Rules & Mode Remediation | V40-03, V40-04 | pre-tag | 1 | 1 |
 | C — Agent Personas Remediation | V40-05, V40-06 | pre-tag | 0 | 2 |
 | D — Skills, Bundled Scripts & CI Guards | V40-07, V40-08, V40-09, V40-10 | pre-tag | 0 | 4 |
 | E — Governance Sync & Full Validation | V40-11, V40-12, V40-13 | pre-tag | 0 | 3 |
 | F — Release `v1.34.0` & Freeze-in-Place Closeout | V40-14, V40-15, V40-16 | release | 0 | 3 |
-| **Total** | **16** | — | **2** | **14** |
+| **Total** | **16** | — | **3** | **13** |
