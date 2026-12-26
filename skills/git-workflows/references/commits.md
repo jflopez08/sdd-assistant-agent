@@ -320,9 +320,10 @@ git commit --amend -m "fix(auth): correct token expiry calculation"
 git commit --amend --no-edit --reset-author
 ```
 
-> **Warning:** `--amend` on a commit already on a shared remote branch requires
-> `git push --force-with-lease`. Prefer `--force-with-lease` over `--force` — it aborts if the
-> remote has commits you haven't fetched. See [`references/pull-requests.md`](./pull-requests.md) for details.
+> **Warning (`C-02` / `C-19`):** `--amend` on a commit already pushed to a remote requires
+> `git push --force-with-lease` — permitted **only** on a personal task or phase branch after
+> explicit Gate 5 (`C-19`) approval naming the branch (never `--force` / `-f` and never on
+> `<base-branch>`). See [`references/pull-requests.md`](./pull-requests.md) for details.
 
 ---
 

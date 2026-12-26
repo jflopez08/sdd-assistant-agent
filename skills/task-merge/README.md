@@ -21,7 +21,9 @@ branches (`phase/<NN>-<slug>` / `feature/phase-<NN>`). Resolves `<base-branch>` 
   `specs/phases/phase-<NN>/validation.md` are `✅ PASS`.
 
 Enforces Confirmation Gates (`C-17` / `C-19`) via `ask_followup_question` before mutating git or
-GitHub state, syncs locally (`rebase` or `merge`), pushes (`--force-with-lease` or normal), merges
+GitHub state, syncs locally (`rebase` or `merge`), pushes (`--force-with-lease` on personal
+task/phase branches only after explicit Gate 5 (`C-19`) approval naming the branch; never
+`--force`/`-f` or `<base-branch>`; or normal push), merges
 with `gh pr merge --<strategy> --delete-branch` (default `rebase` for single-task PRs; recommends
 `merge` or `squash` for multi-commit divergent phase PRs), fast-forwards `<base-branch>`, cleans up
 the local branch, verifies parity, and emits [`templates/final-report.md`](templates/final-report.md).
@@ -82,7 +84,7 @@ Normal response:
 
 **Phase 4 — Sync locally, then merge via GitHub API**
 - Verifies clean working tree
-- `rebase`: `git fetch origin <base-branch> && git rebase origin/<base-branch>` then `git push origin <branch> --force-with-lease`
+- `rebase`: `git fetch origin <base-branch> && git rebase origin/<base-branch>` then `git push origin <branch> --force-with-lease` (personal task/phase branch only, after explicit Gate 5 (`C-19`) approval naming `<branch>`; never `--force`/`-f` or `<base-branch>`)
 - `merge` / `squash`: `git fetch origin <base-branch> && git merge origin/<base-branch>` (if needed) then `git push origin <branch>`
 - `gh pr merge <pr-number> --<strategy> --delete-branch`
 - `git checkout <base-branch> && git merge --ff-only origin/<base-branch>`

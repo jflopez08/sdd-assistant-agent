@@ -19,7 +19,7 @@ metadata:
 
 Execute local Git operations, tracked task/phase commits and PRs, direct ad-hoc pushes,
 branching, syncing, worktrees, and conflict recovery with safe, reversible defaults under
-`rules/sdd-rules.md`.
+`.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows).
 
 > **Remote GitHub API / CI / Release operations:** For PR review threads, labels, Actions status,
 > or GitHub Releases beyond PR creation, use `gh-cli-workflows`. For merging PRs, hand off to `task-merge`.
@@ -38,7 +38,7 @@ branching, syncing, worktrees, and conflict recovery with safe, reversible defau
 - All Git operations, commit validation, and PR creation run inline in the active context.
 - For Workflow 1, `task-verify` (or all phase validation gates for a phase PR) has already passed, and task metadata is resolved from `specs/phases/phase-<NN>/tasks.md`.
 - For Workflow 2, changes are miscellaneous/out-of-band and unrelated to any active `tasks.md` task.
-- All confirmation gates follow `rules/sdd-rules.md` (`C-01`, `C-02`, `C-14`, `C-15`, `C-16`, `C-19`).
+- All confirmation gates follow `.bob/rules-sdd-assistant/sdd-rules.md` (`C-01`, `C-02`, `C-14`, `C-15`, `C-16`, `C-19`).
 
 ## ⚠️ Mandatory Rules
 
@@ -46,7 +46,7 @@ branching, syncing, worktrees, and conflict recovery with safe, reversible defau
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
 | Never commit or push directly to `main`, `master`, `develop`, or the configured `<base-branch>` without explicit user approval via `ask_followup_question` (`C-01`). In Workflow 2 (Direct Commit & Push), always surface the protected-branch advisory warning first. | Do not commit or push directly to a protected/base branch without explicit confirmation. |
-| Never force-push (`C-02`). On non-fast-forward rejection, stop, inspect divergence, and report to the user. Prefer `--force-with-lease` only after explicit approval on a personal branch. | Do not retry a rejected push with `--force` or rewrite shared history without confirmation. |
+| Never force-push (`--force`, `-f`) or target `<base-branch>` (`C-02`). On non-fast-forward rejection, stop, inspect divergence, and report to the user. `--force-with-lease` is permitted only on a personal task/phase branch after explicit Gate 5 (`C-19`) approval naming the branch. | Do not retry a rejected push with `--force`/`-f`, force-push `<base-branch>`, or run `--force-with-lease` without Gate 5 (`C-19`) approval naming the branch. |
 | Confirm proposed commit message and staged file list before committing (`C-15`), confirm target remote and branch before pushing (`C-19`), and present PR title, target `<base-branch>`, and full body before opening a PR (`C-16`). | Do not commit unreviewed staged files, push without branch confirmation, or open a PR silently. |
 | Stop immediately on detached HEAD in Workflow 2 (`git branch --show-current` empty) and review `git status` / `git diff --staged` before staging so no secrets, credentials, or artifacts are committed (`C-10`). | Do not commit/push from detached HEAD or run `git add .` blindly when flagged files appear. |
 | Confirm before any destructive action (`git reset --hard`, `git branch -D`, `git worktree remove --force`, history rewrite) (`C-03`). Always output or run `gh pr create` only after Gate 2 approval (`C-14`, `C-16`). | Do not execute destructive Git commands unconfirmed or skip PR creation without offering `gh pr create`. |
@@ -95,7 +95,7 @@ git branch --show-current
    - **Step 1.5 (Branch-name phase inference):** Otherwise, match the current branch against `^(feature/)?phase[-/]?0*([0-9]+)` (e.g. `phase/33-consolidation` → `phase-33`, `feature/phase-7` → `phase-07`) and target `specs/phases/phase-<NN>/tasks.md`.
    - **Step 2 (Active status header scan):** Otherwise, scan `specs/phases/phase-*/tasks.md` for `Status: 🔵 Active` or `Status: 🔵 In Progress` (if > 1 match, halt and ask via `ask_followup_question`).
    - **Step 3 (Legacy fallback):** If no active phase directory exists, fall back to root `specs/tasks.md` with a migration hint.
-3. Mark the verified task `[x]` in `<TASKS_FILE>` before staging (`C-12`, `D-14`). On concurrent phase branches, defer edits to shared root living files (`CHANGELOG.md`, `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`, `VERSION`) until post-merge closeout.
+3. Confirm `<TASK-ID>` is already marked `[x]` with its dated `**Task record:**` line in `<TASKS_FILE>` (only marking it `[x]` with a dated `**Task record:**` when invoked standalone after verification passes, `C-12` / `D-14`). On concurrent phase branches, defer edits to shared root living files (`CHANGELOG.md`, `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`, `VERSION`) until post-merge closeout.
 
 ### Step 3 — Review Diff & Stage Files
 
@@ -140,11 +140,7 @@ On non-fast-forward rejection, stop immediately and never force-push (`C-02`). S
 ### Step 6 — Open Pull Request (Skip When `--no-pr`)
 
 - **If `--no-pr` is set:** Stop here and report commit SHA, branch pushed, files committed, and next task ID from `<TASKS_FILE>`.
-- **Otherwise:** Resolve `<base-branch>` in precedence order (details in [`references/pull-requests.md`](references/pull-requests.md#configurable-base-branch-detection---base)):
-  1. Explicit `--base <branch>` flag.
-  2. Existing PR `baseRefName` (`gh pr view --json baseRefName --jq '.baseRefName'`).
-  3. Remote default: `git branch -r | grep -E 'origin/(main|master)$'` (PowerShell: `git branch -r | Select-String 'origin/(main|master)$'`; prefer `main`).
-  4. Missing/ambiguous → halt and ask via `ask_followup_question`.
+- **Otherwise:** Resolve `<base-branch>` using the canonical 5-step `D-22` precedence order in `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows) — details and paired Bash/PowerShell commands in [`references/pull-requests.md`](references/pull-requests.md#configurable-base-branch-detection---base).
 - Populate [`templates/pr-body.md`](templates/pr-body.md) with Task/Phase ID, base branch, goal, summary of changes, and verification status.
 - Present title, target `<base-branch>`, and full body via `ask_followup_question` (`C-16`).
 - Open via `gh pr create` (or output the exact `gh pr create` command if `gh` is unavailable or unauthenticated) only after Gate 2 approval (`C-14`, `C-16`).
@@ -311,6 +307,6 @@ git rebase --abort      # or: git merge --abort / git cherry-pick --abort
 | Workflow | Produces | Next step / skill |
 |----------|----------|-------------------|
 | Workflow 1 (PR opened) | Pushed branch + PR URL (or `gh pr create` command) | `task-merge` |
-| Workflow 1 (`--no-pr`) | Task marked `[x]`, committed & pushed on phase branch | Next task in `tasks.md`, or final phase PR |
+| Workflow 1 (`--no-pr`) | Verified `[x]` status (with dated `**Task record:**`) confirmed, committed & pushed on phase branch | Next task in `tasks.md`, or final phase PR |
 | Workflow 2 (Direct Commit & Push) | Validated commit pushed directly (no PR) | Done |
 | Workflow 3 (Branch/Sync/Worktree) | Updated/recovered branch or worktree state | Resume task/phase work |

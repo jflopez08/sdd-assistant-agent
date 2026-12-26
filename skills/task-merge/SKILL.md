@@ -108,13 +108,7 @@ Never override the default strategy without explicit user instruction.
    Display the PR number, title, URL, head/base branches, state, and `reviewDecision` (if present).
    Store the PR number — it is needed in Phase 4.
 
-4. Resolve `<base-branch>` using this precedence order:
-   1. Explicit `--base <branch>` argument.
-   2. PR target branch from `gh pr view --json baseRefName --jq '.baseRefName'`.
-   3. Detected default remote branch: `git symbolic-ref --short refs/remotes/origin/HEAD`
-      (stripping `origin/`), or whichever of `origin/main` or `origin/master` exists.
-   If `<base-branch>` still cannot be determined unambiguously, halt and call
-   `ask_followup_question`.
+4. Resolve `<base-branch>` using the canonical 5-step `D-22` precedence order in `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows): explicit `--base` / caller → existing PR `baseRefName` → `specs/constitution.md` → `origin/HEAD` / `origin/main` / `origin/master` / local `main` or `master` → halt and call `ask_followup_question`.
 
 5. Fetch `<base-branch>` and display commit and diff summaries (no full diff review):
    ```bash

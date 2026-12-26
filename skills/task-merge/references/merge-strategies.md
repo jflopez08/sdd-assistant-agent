@@ -43,11 +43,19 @@ Rebasing a multi-commit divergent phase branch forces conflicts to be resolved *
 
 ## Safe force updates
 
-Prefer `git push --force-with-lease` when a rewritten feature branch must be published after a rebase or amended commits. It checks that the remote branch still points to the commit your local repository expects, preventing an accidental overwrite of someone else's newly pushed work.
+Under `C-02` and Gate 5 (`C-19`):
 
-Avoid `git push --force` in normal pull-request work. It replaces the remote branch regardless of intervening changes and can discard collaborators' commits. Use `--force` only when an authorized owner has confirmed that overwriting the remote branch is intentional and no safer option is available.
+- **Never use `git push --force` or `-f`.** Force-pushing overwrites the remote ref regardless of intervening commits and can permanently discard collaborators' work. There is no exception loophole.
+- **`--force-with-lease` is permitted only on a personal task or phase branch after explicit Gate 5 (`C-19`) approval naming the branch** (via `ask_followup_question`).
+- **Never run `--force-with-lease` on `<base-branch>`** (such as `main`, `master`, or `develop`) or on any shared integration branch.
 
-Before force-updating, fetch the remote state, confirm the branch is yours to rewrite, and tell affected collaborators. Never force-push a protected base branch such as `main`, `master`, or `develop`.
+Before running `git push origin <branch> --force-with-lease`:
+
+1. Fetch the latest remote state (`git fetch origin`).
+2. Confirm `<branch>` is a personal task or phase branch you own to rewrite (not `<base-branch>` or a shared branch).
+3. Obtain explicit Gate 5 (`C-19`) approval naming `<branch>` via `ask_followup_question`.
+
+If `--force-with-lease` is rejected (stale info / non-fast-forward), stop and report the divergence to the user — never retry with `--force` or `-f`.
 
 ## GitHub Enterprise merge semantics
 
