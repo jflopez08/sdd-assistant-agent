@@ -5575,7 +5575,7 @@ Three Phase 39 issues address delegation framing, workspace fallback rule availa
 - [x] `install.sh`, `install.ps1`, and `scripts/tests/test_install_uninstall.sh` updated for `#75` global fallback & uninstall isolation (T39-04)
 - [x] `modes/sdd-assistant.yaml` updated for `#74` `description:`, `#75` fallback paths & `#77` `C-02` alignment (T39-05)
 - [x] `agent_personas/git-workflows-runner.md` aligned with `#77` (T39-06)
-- [ ] `agent_personas/task-{implementer,reviewer}.md` aligned with `#75` fallback paths (T39-07)
+- [x] `agent_personas/task-{implementer,reviewer}.md` aligned with `#75` fallback paths (T39-07)
 - [x] `skills/task-review/SKILL.md`, `skills/task-merge/SKILL.md`, and `skills/git-workflows/references/pull-requests.md` aligned for `#75` and `#77` (T39-08)
 - [ ] Issues `#74`, `#75`, and `#77` verified closed citing resolving commit SHAs (T39-12)
 
@@ -5713,7 +5713,7 @@ Adopt a DRY cross-platform **OS-awareness standard** across all 4 installed runt
 - [x] `rules/sdd-rules.md` updated with Windows/PowerShell equivalents (`C-05`, `S-16`, `S-30`, `D-08`/`D-09`, `D-24`, `T-05`/`T-06`) (T39-03)
 - [x] `modes/sdd-assistant.yaml` updated with canonical OS-aware equivalents (T39-05)
 - [x] QA runners, `git-workflows-runner`, and `sdd-spec-validator` include Windows/PowerShell equivalents (T39-06)
-- [ ] Remaining 8 OS-affected `agent_personas/*.md` include DRY Windows/PowerShell equivalents (T39-07)
+- [x] Remaining 8 OS-affected `agent_personas/*.md` include DRY Windows/PowerShell equivalents (T39-07)
 - [ ] All 16 Unix-command `skills/*/SKILL.md` include DRY Windows/PowerShell equivalents while staying `<= 500` lines (T39-09)
 - [ ] Cross-platform OS-awareness audit passes across all 4 asset classes (T39-12)
 

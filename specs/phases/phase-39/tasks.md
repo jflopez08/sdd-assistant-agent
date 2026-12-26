@@ -59,7 +59,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T39-04 | Update `install.sh` (`--workspace`), `install.ps1` (`-Workspace`), and `scripts/tests/test_install_uninstall.sh` for global rules fallback & uninstall isolation (`#75`) | B | `#75`* | T39-02 | [x] |
 | T39-05 | Update `modes/sdd-assistant.yaml` DRYly: portable `#74` `description:`, `#75`/`#77`/`#81` pointers, `#79` parent line-count handoff, and canonical OS-aware equivalents | B | `#74`, `#75`*, `#77`*, `#79`*, `#81` | T39-03, T39-04 | [x] |
 | T39-06 | Update `agent_personas/` for `#78` (5 `qa-runner-*.md` unified search order + Windows/PS execution), `#77` (`git-workflows-runner.md`), and `#79` (`sdd-spec-validator.md` caller-supplied `line_counts`) | C | `#77`*, `#78`, `#79` | T39-03 | [x] |
-| T39-07 | Add DRY Windows/PowerShell equivalents & `#75` fallback alignment across remaining 8 OS-affected `agent_personas/*.md` | C | `#75`* | T39-03, T39-04, T39-06 | [ ] |
+| T39-07 | Add DRY Windows/PowerShell equivalents & `#75` fallback alignment across remaining 8 OS-affected `agent_personas/*.md` | C | `#75`* | T39-03, T39-04, T39-06 | [x] |
 | T39-08 | Remediate `skills/` for `#75` (`task-review`), `#76` (all 13 `"Phase 32+"` files + `plan-snapshot.md`), `#77` (`task-merge`, `pull-requests.md`), `#80` (`test_validate_commit.sh`), and `#82` (7+ READMEs/refs) | D | `#75`, `#76`*, `#77`, `#80`*, `#82`* | T39-03, T39-04 | [x] |
 | T39-09 | Add DRY Windows/PowerShell command & path equivalents across all 16 Unix-command `skills/*/SKILL.md` files (preserving `<= 500` lines per `S-23`) | D | — | T39-08 | [ ] |
 | T39-10 | Extend `scripts/ci-lint.sh` Pass 5 to scan installed skill support files + block `"Phase 32+"` & unguarded source-repo leaks; wire `test_validate_commit.sh` into `scripts/ci-test.sh` | D | `#76`, `#80`, `#82` | T39-05, T39-07, T39-09 | [ ] |
@@ -334,7 +334,7 @@ Expected: exit `0` on all checks.
 
 ### T39-07 — Add DRY Windows/PowerShell Equivalents & `#75` Alignment Across Remaining Personas
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Add concise Windows/PowerShell command and path equivalents (plus `#75` fallback path parity) across all remaining OS-affected custom agent personas while maintaining post-install portability.
 
@@ -362,6 +362,8 @@ grep -q 'Select-String' agent_personas/release-qa-reviewer.md
 Expected: exit `0` on all checks.
 
 **Gate:** `V39-07` (`EC-39-C2`)
+
+**Task record:** Completed 2026-12-25 (`subagent-creator` read per `D-09`; 8 remaining OS-affected `agent_personas/*.md` updated with Windows/PowerShell equivalents + `#75` dual-OS fallback paths in `task-implementer.md` & `task-reviewer.md`; 17-persona read-only OS-awareness audit found zero remaining gaps; all greps, `./scripts/ci-validate-personas.sh` & `./scripts/ci-lint.sh` passed).
 
 ---
 
