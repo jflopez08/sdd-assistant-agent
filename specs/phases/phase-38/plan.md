@@ -170,9 +170,9 @@ Every issue follows the mandatory lifecycle: **open** → **`in-progress` + assi
 - [x] **EC-38-D3:** `scripts/ci-lint.sh` enforces Pass 5 post-install portability across all 4 installed asset classes (0 leaks) and Pass 3 `<= 1,000`-line check on `NN >= 32` + any non-`🔒 Frozen` phase spec.
 - [x] **EC-38-E1:** All required governance files synchronized: all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-210`–`SPEC-216` `Implemented`).
 - [x] **EC-38-E2:** All 16 GitHub issues (`#55`–`#70`) moved through `in-progress` and closed citing resolving commit SHAs (`0` open, `0` `in-progress`); full CI suite passes (`ci-test.sh all`, `ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`).
-- [ ] **EC-38-E3:** `specs/phases/phase-38/{plan,tasks}.md` `<= 1,000` lines; frozen `specs/phases/phase-01`–`phase-37` unmodified vs `6c09798`; `RSK-P38-01`–`RSK-P38-05` mitigated (`0` open `🔴` risks).
-- [ ] **EC-38-F1:** `VERSION` is `1.32.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.32.0"`.
-- [ ] **EC-38-F2:** `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.32.0]`, and `./scripts/release.sh --dry-run 1.32.0` exits `0`.
+- [x] **EC-38-E3:** `specs/phases/phase-38/{plan,tasks}.md` `<= 1,000` lines; frozen `specs/phases/phase-01`–`phase-37` unmodified vs `6c09798`; `RSK-P38-01`–`RSK-P38-05` mitigated (`0` open `🔴` risks).
+- [x] **EC-38-F1:** `VERSION` is `1.32.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.32.0"`.
+- [x] **EC-38-F2:** `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.32.0]`, and `./scripts/release.sh --dry-run 1.32.0` exits `0`.
 - [ ] **EC-38-F3:** Release PR passes all GitHub Actions checks, tag `v1.32.0` & GitHub release published, Phase 38 frozen in place with 7-section `specs/phases/phase-38/notes.md`, and post-merge closeout landed via `chore/phase-38-closeout`.
 
 ### Maintainer Decisions Resolved (Planning)

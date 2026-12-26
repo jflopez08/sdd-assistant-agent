@@ -3,7 +3,7 @@ name: qa-rust
 description: Comprehensive Rust quality assurance guidance covering testing (cargo test), linting (clippy), type checking (rustc), formatting (rustfmt), and code quality. Use when the user asks for test creation, clippy setup, code quality improvements, or CI/CD quality checks for Rust projects. Also trigger for phrases like "write a Rust test", "run clippy", "add property tests", "configure rustfmt", "add criterion benchmarks", "check unsafe code", or "Rust coverage".
 metadata:
   author: "Product Excellence Office"
-  version: "1.31.0"
+  version: "1.32.0"
   display_name: Rust QA
   short_description: Comprehensive Rust QA — cargo test, clippy, rustfmt, criterion benchmarks, property tests, and CI/CD integration.
   iconName: checkmark
