@@ -5788,5 +5788,5 @@ Publish Phase 39 as **`MINOR` release `v1.33.0` (`1.32.0` → `1.33.0`)** with c
 - [x] Decision recorded in `specs/decisions.md` (T39-01)
 - [x] All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T39-11)
 - [x] Full CI suite, `#74`–`#82` closure audit, OS-awareness & DRY/portability audit, line-limit & frozen-history audits pass (T39-12)
-- [ ] Pre-tag gates `V39-01`–`V39-13` recorded `✅ PASS`, `RSK-P39-01`–`RSK-P39-05` mitigated, `VERSION` bumped to `1.33.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.33.0` passes (T39-13)
+- [x] Pre-tag gates `V39-01`–`V39-13` recorded `✅ PASS`, `RSK-P39-01`–`RSK-P39-05` mitigated, `VERSION` bumped to `1.33.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.33.0` passes (T39-13)
 - [ ] Release PR merged, tag `v1.33.0` & GitHub release published, `V39-14`–`V39-16` closed, Phase 39 frozen in place, and 7-section `notes.md` landed via `chore/phase-39-closeout` (T39-14)

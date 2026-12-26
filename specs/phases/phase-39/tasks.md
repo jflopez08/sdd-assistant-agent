@@ -65,7 +65,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T39-10 | Extend `scripts/ci-lint.sh` Pass 5 to scan installed skill support files + block `"Phase 32+"` & unguarded source-repo leaks; wire `test_validate_commit.sh` into `scripts/ci-test.sh` | D | `#76`, `#80`, `#82` | T39-05, T39-07, T39-09 | [x] |
 | T39-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-217`–`SPEC-224` → `Implemented`) | E | — | T39-10 | [x] |
 | T39-12 | Run full CI suite, GitHub issue lifecycle audit (`#74`–`#82` all closed with SHAs), OS-awareness & DRY/portability audit, line-limit & frozen-history audits | E | `#74`–`#82` (audit) | T39-11 | [x] |
-| T39-13 | Record pre-tag gates `V39-01`–`V39-13`, mitigate `RSK-P39-*`, bump `VERSION` → `1.33.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T39-12 | [ ] |
+| T39-13 | Record pre-tag gates `V39-01`–`V39-13`, mitigate `RSK-P39-*`, bump `VERSION` → `1.33.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T39-12 | [x] |
 | T39-14 | Merge release PR, publish tag `v1.33.0` & GitHub Release, close `V39-14`–`V39-16`, freeze Phase 39 in place & write 7-section `notes.md` via `chore/phase-39-closeout` | F | — | T39-13 | [ ] |
 
 *\*Partial multi-task issue work: `#74`, `#75`, `#76`, `#77`, `#79`, `#80`, `#81`, `#82` span multiple tasks. Move each issue to active (`in-progress` + `@me`) on its first task, and close it only once its final task is committed and pushed, citing every resolving commit SHA.*
@@ -552,7 +552,7 @@ Expected: CI exits `0`; open issues in `#74`–`#82` = `0`; `in-progress` count 
 
 ### T39-13 — Record Pre-Tag Gates, Mitigate Risks, Bump `VERSION` → `1.33.0`, Sync Skills & Dry-Run Release
 
-- [ ] **Pending**
+- [x] **Complete**
 
 **Objective:** Close all pre-tag gates (`V39-01`–`V39-13`), mitigate all Phase 39 risks, bump version to `1.33.0` across `VERSION`, 23 skills, `README.md`, `CHANGELOG.md`, and `release-notes/RELEASE_NOTES.md`, and rehearse release dry-run.
 
@@ -583,6 +583,8 @@ grep -c "^| RSK-.*🔴 Open" specs/risk-register.md
 Expected: `1.33.0`, `23   version: "1.33.0"`, changelog OK, `1`, `0` open `🔴` risks, dry-run exits `0`.
 
 **Gate:** `V39-13`, `V39-14`, `V39-15` (`EC-39-E3`, `EC-39-F1`, `EC-39-F2`)
+
+**Task record:** Completed 2026-12-25 (`V39-01`–`V39-13` `✅ PASS` in `validation.md` [`13/16`]; `RSK-P39-01`–`RSK-P39-05` `🟢 Mitigated` + `V-RSK-P39-01..05` `✅ PASS` [`0` open `🔴` risks]; `VERSION` & `README.md` `Current Version` → `1.33.0`; `23/23` `SKILL.md` synced to `"1.33.0"`; `CHANGELOG.md` `[v1.33.0]` = `1`; `validate-changelog.sh` OK; full CI suite exit `0`; `./scripts/release.sh --dry-run 1.33.0` run post-commit exit `0`).
 
 ---
 

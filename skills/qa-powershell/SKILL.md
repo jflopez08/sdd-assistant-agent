@@ -3,7 +3,7 @@ name: qa-powershell
 description: Comprehensive PowerShell quality assurance guidance covering AST syntax checking, PSScriptAnalyzer linting and formatting, Pester v5 unit testing and mocking, strict mode, and cross-platform pwsh and Windows PowerShell 5.1 compatibility. Use when the user asks for PowerShell test creation, Pester setup, PSScriptAnalyzer rules, script syntax validation, strict-mode hardening, or CI/CD quality checks for .ps1, .psm1, and .psd1 files. Also trigger for phrases like "write a Pester test", "run PSScriptAnalyzer", "check PowerShell syntax", "mock cmdlets in Pester", "configure PSScriptAnalyzerSettings.psd1", or "cross-platform pwsh QA".
 metadata:
   author: "Product Excellence Office"
-  version: "1.32.0"
+  version: "1.33.0"
   display_name: PowerShell QA
   short_description: Comprehensive PowerShell QA — AST syntax parsing, PSScriptAnalyzer, Pester v5, strict mode, and cross-platform compatibility.
   iconName: checkmark
