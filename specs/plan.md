@@ -42,6 +42,7 @@
 | Phase 36 | Workspace-Scoped Installation, Apache 2.0 License Unification, `github-cli` → `gh-cli-workflows` Enhancement & `SDD Assistant` Rebrand ([phase-36/plan.md](phases/phase-36/plan.md), PR #32) | ✅ Complete | v1.29.0 → v1.30.0 |
 | Phase 37 | `sdd-assistant` Issue Remediation (`#38`–`#50`), Built-In Subagent Support & Surgical Installer Uninstall ([phase-37/plan.md](phases/phase-37/plan.md), PR #52) | ✅ Complete | v1.30.0 → v1.31.0 |
 | Phase 38 | `sdd-assistant` Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability ([phase-38/plan.md](phases/phase-38/plan.md), PR #72) | ✅ Complete | v1.31.0 → v1.32.0 |
+| Phase 39 | `sdd-assistant` Issue Remediation (`#74`–`#82`), OS-Aware Command Parity, DRY Consolidation & Extended Portability ([phase-39/plan.md](phases/phase-39/plan.md)) | 🔵 In Progress | v1.32.0 → v1.33.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -227,6 +228,22 @@
   converge in WS-E (`T38-10` all 6 `AGENTS.md`, docs & living specs sync; `T38-11` full CI,
   `#55`–`#70` closure, line-limit & frozen-history audits) and WS-F (`T38-12`–`T38-13` `v1.32.0`
   release and freeze-in-place closeout via `chore/phase-38-closeout`).
+- Phase 39 depends on Phase 38 (`v1.32.0` released; baseline `da6a6af`). Detailed Phase 39
+  plan, tasks, and validation live permanently at [`specs/phases/phase-39/`](phases/phase-39/)
+  per `specs/constitution.md` §2.6 (`plan.md` and `tasks.md` capped at ≤ 1,000 lines). WS-A
+  (`T39-01` governance baseline → `T39-02` constitution v1.24 & requirements) unlocks parallel
+  WS-B `T39-03` (`rules/sdd-rules.md` `C-02`, 11-type `S-26`, source-repo Skills-Repo trigger,
+  always-on `D-08`, OS-awareness) and `T39-04` (`install.sh`/`install.ps1` workspace+global
+  rules fallback & uninstall isolation + tests). `T39-03` + `T39-04` unlock parallel `T39-05`
+  (`modes/sdd-assistant.yaml` `#74`/`#75`/`#77`/`#79`/`#81` & DRY OS-awareness), WS-C
+  (`T39-06` → `T39-07` `agent_personas/` `#77`/`#78`/`#79` & OS-awareness), and WS-D
+  (`T39-08` → `T39-09` `skills/` `#75`/`#76`/`#77`/`#80`/`#82` & DRY OS-awareness `<= 500`
+  lines); `T39-05`, `T39-07`, and `T39-09` unlock `T39-10` (extended `scripts/ci-lint.sh`
+  Pass 5 across skill support files + `test_validate_commit.sh` in `scripts/ci-test.sh`),
+  which converges in WS-E (`T39-11` all 6 `AGENTS.md`, docs & living specs sync; `T39-12` full
+  CI, `#74`–`#82` closure, OS-awareness, line-limit & frozen-history audits) and WS-F
+  (`T39-13`–`T39-14` `v1.33.0` release and freeze-in-place closeout via
+  `chore/phase-39-closeout`).
 
 ---
 
