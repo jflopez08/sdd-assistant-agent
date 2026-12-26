@@ -5828,7 +5828,7 @@ Two Phase 40 issues address rule-scoping leakage into consumer repositories and 
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T40-01)
-- [ ] `specs/constitution.md` §1.2, §2.5 & §6.3 (v1.25) and `specs/requirements.md` updated for `#89` and `#91` (T40-02)
+- [x] `specs/constitution.md` §1.2, §2.5 & §6.3 (v1.25) and `specs/requirements.md` updated for `#89` and `#91` (T40-02)
 - [ ] `rules/sdd-rules.md` updated (`95` rules preserved): 18 rules relocated under `## Skills-Repository Rules (Conditional)`, `S-15` aggregator exception + PowerShell parity, canonical 5-step `D-22` (T40-03)
 - [ ] `agent_personas/task-reviewer.md` and `agent_personas/release-preflight-checker.md` updated with DRY `D-22` pointers (T40-06)
 - [ ] `skills/{git-workflows,task-review,task-merge}/SKILL.md` and `skills/git-workflows/references/pull-requests.md` aligned with `D-22` (T40-07)
@@ -5873,7 +5873,7 @@ Two Phase 40 issues address unnecessary parent pre-computation and ambiguous tas
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T40-01)
-- [ ] `specs/constitution.md` §7.6 (v1.25, per `D-21`) and `specs/requirements.md` updated for `#90` Option 1 and `#93` single ownership (T40-02)
+- [x] `specs/constitution.md` §7.6 (v1.25, per `D-21`) and `specs/requirements.md` updated for `#90` Option 1 and `#93` single ownership (T40-02)
 - [ ] `modes/sdd-assistant.yaml` updated with `sdd-tasks` Stage 3 `C-20` exception, Example 3 wording, and 6 simplified `sdd-spec-validator` spawns (T40-04)
 - [ ] `agent_personas/sdd-spec-validator.md` updated with `execute` + OS-aware read-only allow-list (T40-05)
 - [ ] `agent_personas/task-implementer.md` updated clarifying Stage 1 `update_task_checkbox` unset (T40-06)
@@ -5995,7 +5995,7 @@ Amend `specs/constitution.md` from **v1.24 → v1.25** (and align `specs/require
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T40-01)
-- [ ] `specs/constitution.md` amended v1.24 → v1.25 (§1.2, §2.5, §6.3, §7.6 per `D-21`, Version History row `1.25`) and `specs/requirements.md` updated (T40-02)
+- [x] `specs/constitution.md` amended v1.24 → v1.25 (§1.2, §2.5, §6.3, §7.6 per `D-21`, Version History row `1.25`) and `specs/requirements.md` updated (T40-02)
 
 ---
 
