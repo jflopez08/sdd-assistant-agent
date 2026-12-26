@@ -63,7 +63,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T40-06 | Remediate `task-implementer.md` (`#93` Stage 1 `update_task_checkbox` contract) and `task-reviewer.md` + `release-preflight-checker.md` (`#89` DRY `D-22` pointers) | C | `#89`*, `#93`* | T40-03 | [x] |
 | T40-07 | Remediate `git-workflows`, `gh-cli-workflows`, `task-merge`, and `task-review` for `#86`, `#89`, `#92`*, `#93`*, and `#94` | D | `#86`, `#89`, `#92`*, `#93`*, `#94` | T40-03, T40-04, T40-06 | [x] |
 | T40-08 | Remediate `release-prepare`, `release-publish`, and `scripts/cleanup.sh` for `#87` (Stage 1 single-owner `CHANGELOG.md`, idempotent cleanup) & `#88` (repo-agnostic fallbacks, `changelog-format.md`, `S-04` semver fix) | D | `#87`, `#88` | T40-04, T40-05 | [x] |
-| T40-09 | Remediate `sdd-status/SKILL.md` (`#90`), `sdd-tasks/SKILL.md` (`#93`), and upgrade `skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh` to `set -euo pipefail` (`#91`*) | D | `#90`, `#91`*, `#93` | T40-04, T40-05, T40-06 | [ ] |
+| T40-09 | Remediate `sdd-status/SKILL.md` (`#90`), `sdd-tasks/SKILL.md` (`#93`), and upgrade `skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh` to `set -euo pipefail` (`#91`*) | D | `#90`, `#91`*, `#93` | T40-04, T40-05, T40-06 | [x] |
 | T40-10 | Add unguarded `rules/sdd-rules.md` Pass 5 check in `scripts/ci-lint.sh` (`#92`) and wire `test_clean_branches.sh` into `scripts/ci-test.sh` (`#91`) | D | `#91`, `#92` | T40-07, T40-08, T40-09 | [ ] |
 | T40-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-225`–`SPEC-232` → `Implemented`) | E | — | T40-10 | [ ] |
 | T40-12 | Run full CI suite, GitHub issue lifecycle audit (`#86`–`#94` all closed with SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits | E | `#86`–`#94` (audit) | T40-11 | [ ] |
@@ -402,7 +402,7 @@ Expected: exit `0` on all checks; `release-{prepare,publish}/SKILL.md <= 500` li
 
 ### T40-09 — Remediate `sdd-status` (`#90`), `sdd-tasks` (`#93`) & Bundled `git-workflows` Scripts (`#91`*)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Align `sdd-status/SKILL.md` with `sdd-spec-validator`'s allow-listed `execute` (`#90`), document Stage 3 parent `[x]` sync in `sdd-tasks/SKILL.md` (`#93`), and upgrade the 3 single-operation `git-workflows` scripts from `set -u` to `set -euo pipefail` (`#91`).
 
@@ -434,6 +434,8 @@ grep -q 'Stage 3' skills/sdd-tasks/SKILL.md
 Expected: exit `0` on all checks; all tests pass.
 
 **Gate:** `V40-09` (`EC-40-D3`)
+
+**Task record:** Completed 2026-12-25 (`skill-creator` read per `D-08`; `skills/sdd-status/SKILL.md` `299L` allow-list/no-`--sync` note (`#90`); `skills/sdd-tasks/SKILL.md` `259L` Workflow 2 Stage 3 `C-20` exception note (`#93`); `skills/git-workflows/scripts/{clean_branches,setup_hooks,validate_commit}.sh` upgraded to `set -euo pipefail` with guarded probes + fixed `bad substitution` bug in `clean_branches.sh` (`#91`); `bash -n`, `test_clean_branches.sh` `10/10`, `test_validate_commit.sh` `24/24`, `setup_hooks.sh` 6 edge cases, `validate-skill.sh` `2/2`, and `ci-lint.sh` exit `0`).
 
 ---
 

@@ -11,7 +11,7 @@
 #   1  Not inside a Git repository at <repo-dir>
 #   2  Write to hooks directory failed (permissions)
 
-set -u
+set -euo pipefail
 
 MANAGED_MARKER="Managed-by: git-workflows/scripts/setup_hooks.sh"
 
@@ -49,7 +49,7 @@ while (($#)); do
 done
 
 # Resolve the git directory for repo_dir
-git_dir=$(git -C "$repo_dir" rev-parse --git-dir 2>/dev/null)
+git_dir=$(git -C "$repo_dir" rev-parse --git-dir 2>/dev/null || true)
 if [[ -z "$git_dir" ]]; then
   printf 'ERROR: No Git repository found at %s\n' "$(cd "$repo_dir" 2>/dev/null && pwd || printf '%s' "$repo_dir")" >&2
   exit 1
@@ -61,10 +61,10 @@ if [[ "$git_dir" != /* ]]; then
 fi
 
 # Honour core.hooksPath if configured
-hooks_path=$(git -C "$repo_dir" config core.hooksPath 2>/dev/null)
+hooks_path=$(git -C "$repo_dir" config core.hooksPath 2>/dev/null || true)
 if [[ -n "$hooks_path" ]]; then
   # Resolve relative hooksPath against the working tree root
-  worktree_root=$(git -C "$repo_dir" rev-parse --show-toplevel 2>/dev/null)
+  worktree_root=$(git -C "$repo_dir" rev-parse --show-toplevel 2>/dev/null || true)
   if [[ "$hooks_path" != /* ]]; then
     hooks_dir="${worktree_root}/${hooks_path}"
   else
