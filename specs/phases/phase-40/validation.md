@@ -2,7 +2,7 @@
 
 **Phase:** 40 — `sdd-assistant` Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment
 
-**Status:** 🔵 Active — 13 of 16 gates passed (13 pre-tag passed, 3 release pending)
+**Status:** 🔒 Frozen — 16 of 16 gates passed (13 pre-tag passed, 3 release passed)
 
 ---
 
@@ -63,9 +63,9 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
-| V40-14 | `VERSION` is `1.34.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.34.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.34.0"`) | ⬜ PENDING | T40-13, T40-14 | EC-40-F1 |
-| V40-15 | `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.34.0]`, and `./scripts/release.sh --dry-run 1.34.0` exits `0` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.34.0\]" CHANGELOG.md` (`1`); `./scripts/release.sh --dry-run 1.34.0` | ⬜ PENDING | T40-13, T40-14 | EC-40-F2 |
-| V40-16 | Release PR passes all GitHub Actions checks (incl. hardened `ci-lint.sh` Pass 5); tag `v1.34.0` & GitHub Release published; Phase 40 frozen in place with 7-section `specs/phases/phase-40/notes.md` via `chore/phase-40-closeout` | `git tag -l v1.34.0`; `gh release view v1.34.0`; `test -s specs/phases/phase-40/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-40/plan.md specs/phases/phase-40/tasks.md specs/phases/phase-40/validation.md` | ⬜ PENDING | T40-14 | EC-40-F3 |
+| V40-14 | `VERSION` is `1.34.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.34.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.34.0"`) | ✅ PASS (2026-12-25) | T40-13, T40-14 | EC-40-F1 |
+| V40-15 | `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.34.0]`, and `./scripts/release.sh --dry-run 1.34.0` exits `0` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md`; `grep -c "\[v1.34.0\]" CHANGELOG.md` (`1`); `./scripts/release.sh --dry-run 1.34.0` | ✅ PASS (2026-12-25) | T40-13, T40-14 | EC-40-F2 |
+| V40-16 | Release PR passes all GitHub Actions checks (incl. hardened `ci-lint.sh` Pass 5); tag `v1.34.0` & GitHub Release published; Phase 40 frozen in place with 7-section `specs/phases/phase-40/notes.md` via `chore/phase-40-closeout` | `git tag -l v1.34.0`; `gh release view v1.34.0`; `test -s specs/phases/phase-40/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-40/plan.md specs/phases/phase-40/tasks.md specs/phases/phase-40/validation.md` | ✅ PASS (2026-12-25) | T40-14 | EC-40-F3 |
 
 ---
 
@@ -90,6 +90,15 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 - **V40-12 (cited — `T40-12`, `35f4254`):** Full CI suite exited `0`: `ci-lint.sh` Passes 1–5 (`23/23` skills, `19/19` phase specs, `95` rules, `226` portable files [`42` primary + `184` support]), `ci-validate.sh` (`23/23`), `ci-validate-personas.sh` (`17/17` + `19` `allowedSubagents`), `ci-test.sh all` (`13/13` gh, `24/24` commit, `10/10` branches, `74/74` install/uninstall, `21/21` `validate_agent.py`, `21/21` `.sh` syntax [`pwsh` skipped locally]); GitHub audit confirmed `0` open issues in `#86`–`#94`, `0` `in-progress` labels, and `9/9` closed citing resolving commit SHAs; `0` unguarded `force-with-lease` recommendations and `0` unguarded `rules/sdd-rules.md` paths.
 - **V40-13 (re-run — `T40-13`):** Re-run `wc -l specs/phases/phase-40/plan.md specs/phases/phase-40/tasks.md` confirmed `171L` and `612L` (both `<= 1,000` lines); max `SKILL.md` is `420L` (`skills/subagent-creator/SKILL.md`, `<= 500` lines); `git diff --name-status 4060c17 -- specs/phases/phase-01 specs/phases/phase-39` returned empty; `grep -c "^| RSK-.*🔴 Open" specs/risk-register.md` returned `0` after transitioning `RSK-P40-01`–`RSK-P40-05` to `🟢 Mitigated`.
 
+### V40-14 to V40-16 — Release Gates (✅ PASS — 2026-12-25)
+
+> **Rebase-merge note:** Pre-tag evidence entries (`V40-01`–`V40-13`) cite the original branch SHAs recorded during `T40-01`–`T40-13` on `phase/40-issue-remediation-alignment`; PR `#96` rebase-merged onto `main` as `876d7fd`..`3be1031`:
+> `T40-01` `ad4f40b` → `876d7fd`, `T40-02` `e2040a9` → `41e1aa7`, `T40-03` `e33e2b2` → `17db747`, `T40-04` `f3edfac` → `7ad3260`, `T40-05` `41d6772` → `5dd44e4`, `T40-06` `2ed55f5` → `31eb9e1`, `T40-07` `e8e8f3e` → `2b21ba8`, `T40-08` `46acf21` → `e3e07f7`, `T40-09` `af1f5b0` → `d2927ae`, `T40-10` `2e9f9d7` → `5d883fb`, `T40-11` `79530bc` → `a8cc97c`, `T40-12` `35f4254` → `257ece0`, `T40-13` `ec1efe4` → `3be1031` (tagged `v1.34.0`).
+
+- **V40-14 (re-run — `T40-14`, `3be1031`):** `cat VERSION` returned `1.34.0` and `grep -h '^  version:' skills/*/SKILL.md | sort | uniq -c` returned `23   version: "1.34.0"` (`README.md` `Current Version` synced to `1.34.0` in `T40-13`).
+- **V40-15 (re-run & cited — `T40-13` `ec1efe4` → `3be1031` / `T40-14`):** Re-run `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md` returned `OK: release-notes/RELEASE_NOTES.md passes all release notes validation checks.` and `grep -c "\[v1.34.0\]" CHANGELOG.md` returned `1`. Pre-tag `./scripts/release.sh --dry-run 1.34.0` exited `0` and full CI (`ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) exited `0` (cited from `T40-13`; post-tag tag `v1.34.0` already exists at `3be1031`).
+- **V40-16 (cited & re-run — `T40-14`, 2026-12-25):** Release PR `#96` (`https://github.com/jflopez08/sdd-assistant-agent/pull/96`) passed all 3 GitHub Actions checks on first run (`Agent Persona Lint/lint`: PASS `16s`; `Skill Eval/Validate changed skill directories`: PASS `1m16s`; `Skill Lint/lint`: PASS `1m30s` [incl. `pwsh` AST check on `install.ps1` and hardened Pass 5]) and rebase-merged onto `main` (`876d7fd`..`3be1031`). Annotated tag `v1.34.0` (`3be1031`) and GitHub Release (`https://github.com/jflopez08/sdd-assistant-agent/releases/tag/v1.34.0`, `tagName: "v1.34.0"`) published (cited); `9/9` issues (`#86`–`#94`) closed citing resolving commit SHAs with `0` open and `0` lingering `in-progress` labels (cited). Re-run `git tag -l v1.34.0` returned `v1.34.0` and `git rev-parse --short v1.34.0^{commit}` returned `3be1031`; `specs/phases/phase-40/{plan,tasks,validation}.md` frozen in place (`Status: 🔒 Frozen`); 7-section `specs/phases/phase-40/notes.md` created and non-empty; `specs/plan.md`, `specs/phases/README.md`, and `DEC-P40-06` updated via `chore/phase-40-closeout`.
+
 ---
 
 ## Gate Coverage Summary
@@ -101,5 +110,5 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | C — Agent Personas Remediation | V40-05, V40-06 | pre-tag | 2 | 0 |
 | D — Skills, Bundled Scripts & CI Guards | V40-07, V40-08, V40-09, V40-10 | pre-tag | 4 | 0 |
 | E — Governance Sync & Full Validation | V40-11, V40-12, V40-13 | pre-tag | 3 | 0 |
-| F — Release `v1.34.0` & Freeze-in-Place Closeout | V40-14, V40-15, V40-16 | release | 0 | 3 |
-| **Total** | **16** | — | **13** | **3** |
+| F — Release `v1.34.0` & Freeze-in-Place Closeout | V40-14, V40-15, V40-16 | release | 3 | 0 |
+| **Total** | **16** | — | **16** | **0** |

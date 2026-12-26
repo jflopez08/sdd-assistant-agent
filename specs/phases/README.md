@@ -90,10 +90,18 @@ At the close of each phase:
 | Phase 37 | `sdd-assistant` Issue Remediation (`#38`–`#50`), Built-In Subagent Support & Surgical Installer Uninstall | ✅ Complete | v1.30.0 → v1.31.0 | `specs/phases/phase-37/` |
 | Phase 38 | `sdd-assistant` Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability | ✅ Complete | v1.31.0 → v1.32.0 | `specs/phases/phase-38/` |
 | Phase 39 | `sdd-assistant` Issue Remediation (`#74`–`#82`), OS-Aware Command Parity, DRY Consolidation & Extended Portability | ✅ Complete | v1.32.0 → v1.33.0 | `specs/phases/phase-39/` |
+| Phase 40 | `sdd-assistant` Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment | ✅ Complete | v1.33.0 → v1.34.0 | `specs/phases/phase-40/` |
 
 ---
 
 ## Frozen Snapshots
+
+### Phase 40 — `sdd-assistant` Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment
+
+- **Snapshot:** `specs/phases/phase-40/` (`🔒 Frozen` in place per `specs/constitution.md` §2.6)
+- **Closed:** 2026-12-25
+- **Version:** v1.34.0 (PR #96)
+- **Files:** [`plan.md`](phase-40/plan.md), [`tasks.md`](phase-40/tasks.md), [`validation.md`](phase-40/validation.md), [`notes.md`](phase-40/notes.md)
 
 ### Phase 39 — `sdd-assistant` Issue Remediation (`#74`–`#82`), OS-Aware Command Parity, DRY Consolidation & Extended Portability
 

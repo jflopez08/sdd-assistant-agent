@@ -6,7 +6,7 @@
 
 **Target Release:** `v1.34.0`
 
-**Status:** 🔵 Active
+**Status:** 🔒 Frozen
 
 ---
 
@@ -68,7 +68,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T40-11 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-225`–`SPEC-232` → `Implemented`) | E | — | T40-10 | [x] |
 | T40-12 | Run full CI suite, GitHub issue lifecycle audit (`#86`–`#94` all closed with SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits | E | `#86`–`#94` (audit) | T40-11 | [x] |
 | T40-13 | Record pre-tag gates `V40-01`–`V40-13`, mitigate `RSK-P40-*`, bump `VERSION` → `1.34.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T40-12 | [x] |
-| T40-14 | Merge release PR, publish tag `v1.34.0` & GitHub Release, close `V40-14`–`V40-16`, freeze Phase 40 in place & write 7-section `notes.md` via `chore/phase-40-closeout` | F | — | T40-13 | [ ] |
+| T40-14 | Merge release PR, publish tag `v1.34.0` & GitHub Release, close `V40-14`–`V40-16`, freeze Phase 40 in place & write 7-section `notes.md` via `chore/phase-40-closeout` | F | — | T40-13 | [x] |
 
 *\*Partial multi-task issue work: `#87`, `#88`, `#89`, `#90`, `#91`, `#92`, `#93` span multiple tasks. Move each issue to active (`in-progress` + `@me`) on its first task, and close it only once its final task is committed and pushed, citing every resolving commit SHA.*
 
@@ -585,7 +585,7 @@ Expected: `1.34.0`, `23   version: "1.34.0"`, changelog OK, `1`, `0` open `🔴`
 
 ### T40-14 — Merge Release PR, Publish `v1.34.0`, Close `V40-14`–`V40-16` & Freeze Phase 40 in Place
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Merge the release PR with all CI checks green, publish annotated tag `v1.34.0` and GitHub Release, close release gates, freeze Phase 40 in place, and land post-merge closeout via `chore/phase-40-closeout`.
 
@@ -612,3 +612,5 @@ grep -E "^\| V40-" specs/phases/phase-40/validation.md | grep -vc "✅ PAS[S]"
 Expected: `v1.34.0` (tag & release), non-empty `notes.md`, `1` frozen header per file, `0` pending gates.
 
 **Gate:** `V40-14`, `V40-15`, `V40-16` (`EC-40-F1`, `EC-40-F2`, `EC-40-F3`)
+
+**Task record:** Completed 2026-12-25 (PR `#96` passed all 3 GitHub Actions checks on first run [`Agent Persona Lint/lint` `16s`, `Skill Eval/Validate changed skill directories` `1m16s`, `Skill Lint/lint` `1m30s` incl. `pwsh` AST check on `install.ps1` & hardened Pass 5] and rebase-merged onto `main` as `876d7fd`..`3be1031`; annotated tag `v1.34.0` → `3be1031` & GitHub Release published; `9/9` issues [`#86`–`#94`] closed citing resolving commit SHAs [`0` open, `0` `in-progress`]; `V40-14`–`V40-16` marked `✅ PASS` [`16/16`]; Phase 40 frozen in place [`Status: 🔒 Frozen`], 7-section `specs/phases/phase-40/notes.md` created, and `specs/plan.md`, `specs/phases/README.md`, and `DEC-P40-06` updated via `chore/phase-40-closeout`).
