@@ -44,6 +44,7 @@
 | Phase 38 | `sdd-assistant` Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability ([phase-38/plan.md](phases/phase-38/plan.md), PR #72) | ✅ Complete | v1.31.0 → v1.32.0 |
 | Phase 39 | `sdd-assistant` Issue Remediation (`#74`–`#82`), OS-Aware Command Parity, DRY Consolidation & Extended Portability ([phase-39/plan.md](phases/phase-39/plan.md), PR #84) | ✅ Complete | v1.32.0 → v1.33.0 |
 | Phase 40 | `sdd-assistant` Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment ([phase-40/plan.md](phases/phase-40/plan.md), PR #96) | ✅ Complete | v1.33.0 → v1.34.0 |
+| Phase 41 | `sdd-assistant` Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment ([phase-41/plan.md](phases/phase-41/plan.md)) | 🔵 In Progress | v1.34.0 → v1.35.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -263,6 +264,22 @@
   `#86`–`#94` closure, DRY/portability/OS-awareness, line-limit & frozen-history audits), and
   WS-F (`T40-13`–`T40-14` `v1.34.0` release and freeze-in-place closeout via
   `chore/phase-40-closeout`).
+- Phase 41 depends on Phase 40 (`v1.34.0` released; baseline `d20fb5b`). Detailed Phase 41
+  plan, tasks, and validation live permanently at [`specs/phases/phase-41/`](phases/phase-41/)
+  per `specs/constitution.md` §2.6 (`plan.md` and `tasks.md` capped at ≤ 1,000 lines). WS-A
+  (`T41-01` governance baseline → `T41-02` constitution `v1.26` & requirements) unlocks
+  `T41-03` (`rules/sdd-rules.md` `S-20`–`S-24` conditional relocation `50/45=95`, `T-10`
+  `Validation` block, `D-03` `D-22`), which unlocks parallel `T41-04` (`modes/sdd-assistant.yaml`
+  `#98`–`#108` + **GitHub Issue-to-Plan** workflow), `T41-05` (`sdd-spec-author`,
+  `sdd-snapshot-agent`, `gh-workflows-runner`), and `T41-06` (`task-reviewer`, `task-verifier`,
+  `git-workflows-runner`). Those unlock parallel WS-D `T41-07` (`gh-cli-workflows` single/multi-issue
+  reading, ambiguity triage & `templates/issue-remediation-plan.md`), `T41-08`
+  (`task-review`/`task-merge`/`git-workflows`), `T41-09` (`release-prepare`/`release-publish`),
+  `T41-10` (`sdd-rotate-phase`/`sdd-status`/6 SDD authoring skills), and `T41-11`
+  (`task-verify`/`task-implement`), converging in WS-E (`T41-12` all 6 `AGENTS.md`, docs & living
+  specs sync; `T41-13` full CI, `#98`–`#110` 13/13 closure, DRY/portability/OS-awareness,
+  line-limit & frozen-history audits) and WS-F (`T41-14`–`T41-15` `v1.35.0` release and
+  freeze-in-place closeout via `chore/phase-41-closeout`).
 
 ---
 
