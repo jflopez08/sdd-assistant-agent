@@ -91,10 +91,18 @@ At the close of each phase:
 | Phase 38 | `sdd-assistant` Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability | ✅ Complete | v1.31.0 → v1.32.0 | `specs/phases/phase-38/` |
 | Phase 39 | `sdd-assistant` Issue Remediation (`#74`–`#82`), OS-Aware Command Parity, DRY Consolidation & Extended Portability | ✅ Complete | v1.32.0 → v1.33.0 | `specs/phases/phase-39/` |
 | Phase 40 | `sdd-assistant` Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment | ✅ Complete | v1.33.0 → v1.34.0 | `specs/phases/phase-40/` |
+| Phase 41 | `sdd-assistant` Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment | ✅ Complete | v1.34.0 → v1.35.0 | `specs/phases/phase-41/` |
 
 ---
 
 ## Frozen Snapshots
+
+### Phase 41 — `sdd-assistant` Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment
+
+- **Snapshot:** `specs/phases/phase-41/` (`🔒 Frozen` in place per `specs/constitution.md` §2.6)
+- **Closed:** 2026-12-29
+- **Version:** v1.35.0 (PR #112)
+- **Files:** [`plan.md`](phase-41/plan.md), [`tasks.md`](phase-41/tasks.md), [`validation.md`](phase-41/validation.md), [`notes.md`](phase-41/notes.md)
 
 ### Phase 40 — `sdd-assistant` Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment
 

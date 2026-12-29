@@ -6,7 +6,7 @@
 
 **Target Release:** `v1.35.0`
 
-**Status:** 🔵 Active
+**Status:** 🔒 Frozen
 
 ---
 
@@ -67,7 +67,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T41-12 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-233`–`SPEC-242` → `Implemented`) | E | — | T41-07, T41-08, T41-09, T41-10, T41-11 | [x] |
 | T41-13 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `227` portable files), `#98`–`#110` issue lifecycle audit (`13/13` closed with SHAs), DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#98`–`#110` (audit) | T41-12 | [x] |
 | T41-14 | Record pre-tag gates `V41-01`–`V41-14`, mitigate `RSK-P41-*`, bump `VERSION` → `1.35.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T41-13 | [x] |
-| T41-15 | Merge release PR, publish tag `v1.35.0` & GitHub Release, close `V41-15`–`V41-17`, freeze Phase 41 in place & write 7-section `notes.md` via `chore/phase-41-closeout` | F | — | T41-14 | [ ] |
+| T41-15 | Merge release PR, publish tag `v1.35.0` & GitHub Release, close `V41-15`–`V41-17`, freeze Phase 41 in place & write 7-section `notes.md` via `chore/phase-41-closeout` | F | — | T41-14 | [x] |
 
 *\*Multi-task issue work: `#98`–`#103`, `#105`–`#109` span multiple tasks (`#104` closes after `T41-04`; `#110` closes after `T41-08`). Move each issue to active (`in-progress` + `@me`) on its first task, and close it only once its final task is committed and pushed, citing every resolving commit SHA.*
 
@@ -663,7 +663,7 @@ Expected: `1.35.0`, `23`, `1`, validation OK, dry-run exit `0`, `0` open `🔴` 
 
 ### T41-15 — Merge Release PR, Publish `v1.35.0` & Freeze Phase 41 in Place
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Land the Phase 41 PR onto `main` after all GitHub Actions checks pass, publish annotated tag `v1.35.0` and GitHub Release, close release gates `V41-15`–`V41-17`, and freeze Phase 41 in place with 7-section `notes.md` via `chore/phase-41-closeout`.
 
@@ -690,3 +690,5 @@ grep -E "^\| V41-" specs/phases/phase-41/validation.md | grep -vc "✅ PAS[S]"
 Expected: `v1.35.0`, `v1.35.0`, non-empty `notes.md`, `1` frozen header per file, `0` pending gates.
 
 **Gate:** `V41-15`, `V41-16`, `V41-17` (`EC-41-F1`, `EC-41-F2`, `EC-41-F3`)
+
+**Task record:** Completed 2026-12-29 (Release PR `#112` passed all 3 CI checks on first run [`Agent Persona Lint/lint` `14s`, `Skill Lint/lint` `1m21s`, `Skill Eval/Validate changed skill directories` `1m48s`] and rebase-merged onto `main` [`aeff40f`..`17d9386`]; annotated tag `v1.35.0` [tag object `529a5eb`, commit `17d9386`] & GitHub Release published; `13/13` issues [`#98`–`#110`] closed citing resolving SHAs [`0` open, `0` `in-progress`]; closed `V41-15`–`V41-17` [`17/17`], froze `specs/phases/phase-41/{plan,tasks,validation}.md` in place [`Status: 🔒 Frozen`], created 7-section `specs/phases/phase-41/notes.md`, and updated `specs/plan.md`, `specs/phases/README.md`, and `DEC-P41-07` via `chore/phase-41-closeout`).

@@ -2,7 +2,7 @@
 
 **Project:** `sdd-assistant-agent`  
 **Phase:** 41 — `sdd-assistant` Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment  
-**Status:** 🔵 Active  
+**Status:** 🔒 Frozen  
 **Target Release:** Git tag `v1.35.0` (`1.34.0` → `1.35.0`, MINOR)  
 **Planned On:** 2026-12-27  
 **Baseline:** `VERSION` `1.34.0`; planning baseline commit `d20fb5b` (`main`); prior frozen phase `specs/phases/phase-40/`
@@ -149,7 +149,7 @@ Every issue follows the mandatory lifecycle: **open** → **`in-progress` + assi
 - [x] **EC-41-E3:** `specs/phases/phase-41/{plan,tasks}.md` `<= 1,000` lines; all 23 `skills/*/SKILL.md` `<= 500` lines; frozen `specs/phases/phase-01`–`phase-40` unmodified vs `d20fb5b`; `RSK-P41-01`–`RSK-P41-06` mitigated (`0` open `🔴` risks).
 - [x] **EC-41-F1:** `VERSION` is `1.35.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.35.0"`.
 - [x] **EC-41-F2:** `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.35.0]`, and `./scripts/release.sh --dry-run 1.35.0` exits `0`.
-- [ ] **EC-41-F3:** Release PR passes all GitHub Actions checks, tag `v1.35.0` & GitHub Release published, Phase 41 frozen in place with 7-section `specs/phases/phase-41/notes.md`, and post-merge closeout landed via `chore/phase-41-closeout`.
+- [x] **EC-41-F3:** Release PR passes all GitHub Actions checks, tag `v1.35.0` & GitHub Release published, Phase 41 frozen in place with 7-section `specs/phases/phase-41/notes.md`, and post-merge closeout landed via `chore/phase-41-closeout`.
 
 ### Maintainer Decisions Resolved (Planning)
 
