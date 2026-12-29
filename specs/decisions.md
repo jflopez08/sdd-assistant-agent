@@ -6074,7 +6074,7 @@ Three Phase 41 issues eliminate date-fabrication risks on least-privilege author
 
 - [x] Decision recorded in `specs/decisions.md` (T41-01)
 - [x] `modes/sdd-assistant.yaml` updated for caller-supplied `date`, Example 5 `CHANGELOG.md` removal, and Stage 4 wording (T41-04)
-- [ ] `agent_personas/{sdd-spec-author,sdd-snapshot-agent}.md` updated keeping `execute` omitted and enforcing `date` halt + `CHANGELOG.md` removal (T41-05)
+- [x] `agent_personas/{sdd-spec-author,sdd-snapshot-agent}.md` updated keeping `execute` omitted and enforcing `date` halt + `CHANGELOG.md` removal (T41-05)
 - [ ] `skills/release-{prepare,publish}/SKILL.md` updated for `#100` (T41-09)
 - [ ] `skills/sdd-rotate-phase/`, `skills/sdd-status/`, and `skills/sdd-governance/SKILL.md` updated for `#98` and `#99` (T41-10)
 - [ ] Issues `#98`, `#99`, and `#100` verified closed citing resolving commit SHAs (T41-13)
@@ -6119,7 +6119,7 @@ Four Phase 41 issues eliminate double-prompting at confirmation gates, ambiguous
 
 - [x] Decision recorded in `specs/decisions.md` (T41-01)
 - [x] `modes/sdd-assistant.yaml` updated for `#101`, `#104`, `#107`, and `#108` (T41-04)
-- [ ] `agent_personas/sdd-spec-author.md` updated with `defer_root_edits` guard (T41-05)
+- [x] `agent_personas/sdd-spec-author.md` updated with `defer_root_edits` guard (T41-05)
 - [ ] All 10 delegated skills and parent-run gate skills updated with uniform pre-approval / Check-8-safe headless notes (T41-08, T41-09, T41-10, T41-11)
 - [ ] Issues `#101`, `#104`, `#107`, and `#108` verified closed citing resolving commit SHAs (T41-04, T41-05, T41-13)
 
@@ -6240,7 +6240,7 @@ Users frequently start SDD planning or ad-hoc remediation from one or more GitHu
 
 - [x] Decision recorded in `specs/decisions.md` (T41-01)
 - [x] `modes/sdd-assistant.yaml` updated with **GitHub Issue-to-Plan** workflow/option & triggers (T41-04)
-- [ ] `agent_personas/gh-workflows-runner.md` updated with optional `issue_numbers` & full issue detail retrieval (T41-05)
+- [x] `agent_personas/gh-workflows-runner.md` updated with optional `issue_numbers` & full issue detail retrieval (T41-05)
 - [ ] `skills/gh-cli-workflows/` enhanced (`SKILL.md <= 500L`, `templates/issue-remediation-plan.md`, `references/issues.md`, `README.md`, `evals/evals.json`) and validated (T41-07)
 - [ ] Full CI Pass 5 (`227` files) and governance docs synced (T41-12, T41-13)
 

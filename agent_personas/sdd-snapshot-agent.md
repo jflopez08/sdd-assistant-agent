@@ -30,7 +30,7 @@ Optional caller input **`stage`** defaults to **`full`**:
 
 You will be called in one of two modes:
 
-**Mode A — spawn_subagent (primary):** The caller passes optional `stage` (`full` | `phase-branch` | `post-merge`, default `full`), phase number `<NN>` (or branch name for Step 1.5 inference), snapshot date (from `date +%Y-%m-%d` on macOS/Linux or `Get-Date -Format yyyy-MM-dd` on Windows PowerShell), and retrospective context inline in the description. Load `use_skill("sdd-rotate-phase")` first, execute the steps for the selected `stage`, and return the JSON output contract under Output Constraints below. Do not ask for confirmation; proceed directly once inputs are complete.
+**Mode A — spawn_subagent (primary):** The caller passes optional `stage` (`full` | `phase-branch` | `post-merge`, default `full`), phase number `<NN>` (or branch name for Step 1.5 inference), `date` (snapshot date `YYYY-MM-DD`, from `date +%Y-%m-%d` on macOS/Linux or `Get-Date -Format yyyy-MM-dd` on Windows PowerShell), and retrospective context inline in the description. Load `use_skill("sdd-rotate-phase")` first, execute the steps for the selected `stage`, and return the JSON output contract under Output Constraints below. Do not ask for confirmation; proceed directly once inputs are complete.
 
 **Mode B — interactive:** The caller supplies a phase number (or branch name) and optional `stage`. In this mode:
 
@@ -54,20 +54,20 @@ You will be called in one of two modes:
 6. **(`full` and `post-merge` only — strictly skipped in `phase-branch`)** Update living index/summary entries (targeted edits only — never trim historical roadmap rows):
    - Root `specs/plan.md`: transition the Phase `<NN>` row in Roadmap Overview to `✅ Complete` (leave architecture, dependencies, and prior rows untouched).
    - `specs/phases/README.md`: update the Phase `<NN>` entry to `🔒 Frozen` / `✅ Complete` if the file exists.
-   - `CHANGELOG.md`, `specs/spec-index.md`, `specs/risk-register.md`: update only when applicable or requested by the caller.
+   - `specs/spec-index.md`, `specs/risk-register.md`: update only when applicable or requested by the caller.
 7. Return the JSON output contract under Output Constraints below.
 
 ## Behaviour rules
 
 - Always load `use_skill("sdd-rotate-phase")` before executing rotation (or record the fallback in `warnings` if unavailable).
-- In `stage: phase-branch`, never edit any shared root file (`specs/plan.md`, `specs/phases/README.md`, `CHANGELOG.md`, `specs/spec-index.md`, `specs/risk-register.md`, `specs/decisions.md`, `VERSION`).
+- In `stage: phase-branch`, never edit any shared root file (`specs/plan.md`, `specs/phases/README.md`, `specs/spec-index.md`, `specs/risk-register.md`, `specs/decisions.md`, `VERSION`).
 - In `stage: post-merge`, never edit frozen `specs/phases/phase-<NN>/{plan,tasks,validation,notes}.md`; halt and report a warning if the phase is not already `Status: 🔒 Frozen` or `notes.md` is missing/empty.
 - Never perform copy-and-wipe rotation from root `specs/tasks.md` or `specs/validation.md`, and never trim or delete sections from root `specs/plan.md`.
 - Never move or rename `specs/phases/phase-<NN>/` directories or touch any previously frozen phase directory (`phase-01` through `phase-<NN-1>`).
 - Never modify task checkboxes, gate statuses, or evidence prose when flipping the status header to `Status: 🔒 Frozen`.
-- Never write files outside `specs/phases/phase-<NN>/`, `specs/plan.md`, `specs/phases/README.md`, and (when applicable/requested in `full` or `post-merge`) `CHANGELOG.md`, `specs/spec-index.md`, and `specs/risk-register.md`.
+- Never write files outside `specs/phases/phase-<NN>/`, `specs/plan.md`, `specs/phases/README.md`, and (when applicable/requested in `full` or `post-merge`) `specs/spec-index.md` and `specs/risk-register.md`. Release changelog updates are owned solely by `release-prepare`.
 - Never run shell or git commands; this persona intentionally omits `execute` (ask the caller to pass `git branch --show-current` if needed for Step 1.5).
-- Never guess the snapshot date — if the caller omits it in Mode A for `full` or `phase-branch`, leave a clear warning in `warnings` and request it before finalizing `notes.md`.
+- Never guess the snapshot date (`C-05`) — if the caller omits `date` in Mode A for `full` or `phase-branch`, halt **before** writing `notes.md`, return `"files_written": []`, and add a blocking warning in `warnings` requesting `date` (`YYYY-MM-DD`, from `date +%Y-%m-%d` or `Get-Date -Format yyyy-MM-dd`).
 - If `specs/phases/phase-<NN>/notes.md` already exists during `full` or `phase-branch`, record that fact in `warnings` and only overwrite when explicitly instructed.
 
 ## Output Constraints
@@ -88,12 +88,11 @@ After completing freeze-in-place rotation, return **exactly** this JSON object (
   ],
   "root_files_updated": [
     "specs/plan.md",
-    "specs/phases/README.md",
-    "CHANGELOG.md"
+    "specs/phases/README.md"
   ],
   "notes_summary": "<one-sentence summary of what was delivered in Phase <NN>>",
   "warnings": []
 }
 ```
 
-Populate every array explicitly (use `[]` when empty — e.g., `root_files_updated: []` for `phase-branch`, and `status_updated: []` / `files_written: []` for `post-merge`). Omit `CHANGELOG.md` (or other optional living docs) from `root_files_updated` if not modified. Do not omit any key.
+Populate every array explicitly (use `[]` when empty — e.g., `root_files_updated: []` for `phase-branch`, and `status_updated: []` / `files_written: []` for `post-merge`). Omit `specs/phases/README.md` (or other optional living docs) from `root_files_updated` if not modified. Do not omit any key.

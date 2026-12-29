@@ -57,7 +57,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T41-02 | Amend `specs/constitution.md` (`v1.25` → `v1.26` per `D-21`) and update `specs/requirements.md` (`50/45` conditional `S-20`–`S-24`, persona contracts, `gh-cli-workflows` issue-to-plan) | A | `#109`* | T41-01 | [x] |
 | T41-03 | Update `rules/sdd-rules.md` (`95` exact IDs preserved): relocate `S-20`–`S-24` conditional (`50/45`), align `T-10` to `Validation` block (`#109`*), and align `D-03` to `D-22` (`#105`*) | B | `#105`*, `#109`* | T41-02 | [x] |
 | T41-04 | Update `modes/sdd-assistant.yaml` DRYly for `#98`*–`#105`*, `#104`, `#107`*–`#108`* and add the **GitHub Issue-to-Plan** workflow/option & triggers | B | `#98`*–`#103`*, `#104`, `#105`*, `#107`*, `#108`* | T41-03 | [x] |
-| T41-05 | Remediate `sdd-spec-author.md` (`#98`*, `#107`), `sdd-snapshot-agent.md` (`#98`*, `#99`*), and `gh-workflows-runner.md` (issue reading / `issue_numbers` for issue-to-plan) | C | `#98`*, `#99`*, `#107` | T41-03 | [ ] |
+| T41-05 | Remediate `sdd-spec-author.md` (`#98`*, `#107`), `sdd-snapshot-agent.md` (`#98`*, `#99`*), and `gh-workflows-runner.md` (issue reading / `issue_numbers` for issue-to-plan) | C | `#98`*, `#99`*, `#107` | T41-03 | [x] |
 | T41-06 | Remediate `task-reviewer.md` (`#102`*, `#103`*), `task-verifier.md` (`#109`*), and `git-workflows-runner.md` (`#106`*) | C | `#102`*, `#103`*, `#106`*, `#109`* | T41-03 | [ ] |
 | T41-07 | Enhance `skills/gh-cli-workflows/` (`SKILL.md`, `references/issues.md`, `templates/issue-remediation-plan.md`, `README.md`, `evals/evals.json`) with single/multi-issue reading, ambiguity triage, remediation plan generation & lifecycle | D | — | T41-04, T41-05 | [ ] |
 | T41-08 | Remediate `skills/{task-review,task-merge,git-workflows}/` for `#101`*, `#102`, `#103`, `#105`, `#106`, `#108`*, and `#110` | D | `#101`*, `#102`, `#103`, `#105`, `#106`, `#108`*, `#110` | T41-03, T41-04, T41-06 | [ ] |
@@ -252,7 +252,7 @@ Expected: all checks exit `0` (`19` `allowedSubagents`, Pass 5 clean).
 
 ### T41-05 — Remediate `sdd-spec-author.md`, `sdd-snapshot-agent.md` & `gh-workflows-runner.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Enforce caller-supplied `date` halts (`#98`), add `defer_root_edits` defense-in-depth (`#107`), remove `CHANGELOG.md` from `sdd-snapshot-agent` (`#99`), and extend `gh-workflows-runner` for single/multi-issue reading to feed issue-to-plan workflows.
 
@@ -290,6 +290,8 @@ grep -q 'issue_numbers' agent_personas/gh-workflows-runner.md
 Expected: all checks exit `0`.
 
 **Gate:** `V41-05` (`EC-41-C1`)
+
+**Task record:** Completed 2026-12-29 (`agent_personas/sdd-spec-author.md` `65L` — caller-supplied `date` halt `#98`, `defer_root_edits` guard `#107`, no `execute`; `agent_personas/sdd-snapshot-agent.md` `98L` — pre-write `date` halt `#98`, zero `CHANGELOG.md` refs `#99`, no `execute`; `agent_personas/gh-workflows-runner.md` `68L` — optional `issue_numbers` & full issue JSON with body/comments; `validate_agent.py` `3/3`, `ci-validate-personas.sh` `17/17`, `ci-lint.sh` exit `0`).
 
 ---
 
