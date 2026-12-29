@@ -53,7 +53,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---------|-------|------------|--------|--------------|------|
-| T41-01 | Record `DEC-P41-01`–`DEC-P41-07`, `RSK-P41-01`–`RSK-P41-06`, `SPEC-233`–`SPEC-242`, verify `specs/plan.md`, `in-progress` label & `#98`–`#110` baseline | A | — | — | [ ] |
+| T41-01 | Record `DEC-P41-01`–`DEC-P41-07`, `RSK-P41-01`–`RSK-P41-06`, `SPEC-233`–`SPEC-242`, verify `specs/plan.md`, `in-progress` label & `#98`–`#110` baseline | A | — | — | [x] |
 | T41-02 | Amend `specs/constitution.md` (`v1.25` → `v1.26` per `D-21`) and update `specs/requirements.md` (`50/45` conditional `S-20`–`S-24`, persona contracts, `gh-cli-workflows` issue-to-plan) | A | `#109`* | T41-01 | [ ] |
 | T41-03 | Update `rules/sdd-rules.md` (`95` exact IDs preserved): relocate `S-20`–`S-24` conditional (`50/45`), align `T-10` to `Validation` block (`#109`*), and align `D-03` to `D-22` (`#105`*) | B | `#105`*, `#109`* | T41-02 | [ ] |
 | T41-04 | Update `modes/sdd-assistant.yaml` DRYly for `#98`*–`#105`*, `#104`, `#107`*–`#108`* and add the **GitHub Issue-to-Plan** workflow/option & triggers | B | `#98`*–`#103`*, `#104`, `#105`*, `#107`*, `#108`* | T41-03 | [ ] |
@@ -91,7 +91,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 
 ### T41-01 — Record Phase 41 Decisions, Risks, Spec Index & Issue Baseline
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Lock Phase 41 architectural decisions (`#98`–`#110` refined resolutions + `gh-cli-workflows` issue-to-plan capability), risks, and capability specs in governance registers, verify `specs/plan.md`, and confirm the `in-progress` label and `#98`–`#110` open baseline.
 
@@ -126,6 +126,8 @@ gh label list | grep -q "in-progress"
 Expected: `7`, `6`, `10`, exit `0` on `plan.md` and `in-progress` label checks (zero historical deletions).
 
 **Gate:** `V41-01` (`EC-41-A1`)
+
+**Task record:** Completed 2026-12-29 (`DEC-P41-01`–`DEC-P41-07` = `7`, `RSK-P41-01`–`RSK-P41-06` = `6` + `V-RSK-P41-01..06`, `SPEC-233`–`SPEC-242` = `10`, `specs/spec-index.md` `v6.10`, `specs/risk-register.md` `v2.8`; `specs/plan.md` lists Phase 41 `🔵 In Progress`; `in-progress` label verified; `#98`–`#110` open baseline confirmed; zero historical deletions).
 
 ---
 
