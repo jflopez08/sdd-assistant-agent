@@ -40,11 +40,6 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 
 ## Code Style Rules
 
-- (S-20) Markdown: use `##` for top-level headings and `###` for sub-sections within skill bodies; avoid deeper nesting.
-- (S-21) Code blocks in markdown must include a language identifier (e.g. ` ```bash`, ` ```yaml`).
-- (S-22) Skill body lines should be kept under 100 characters where practical.
-- (S-23) SKILL.md files must not exceed 500 lines total; move excess prose to `references/` and link from the body.
-- (S-24) No skill body may reference absolute file paths; use relative paths and `~` conventions only.
 - (S-25) Branch naming: `feature/<task-id-lowercase>` for per-task PRs (e.g. T01-01 → `feature/t01-01`), `phase/<NN>-<slug>` / `feature/phase-<NN>` for branch-per-phase PRs (e.g. `phase/33-consolidation`, `feature/phase-33`), and non-task branches: `docs/<slug>` (spec/docs/bootstrap/knowledge capture), `chore/phase-<NN>-closeout` (post-merge closeout), and `release/v<X.Y.Z>` (release preparation).
 - (S-26) Commit messages must follow Conventional Commits (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`).
 - (S-27) `VERSION` file: plain semver, no `v` prefix (e.g. `1.1.0`).
@@ -57,13 +52,13 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 - (T-07) When verification involves independent test suites, spawn them as parallel subagents (each with its own persona `name`) in the same turn.
 - (T-08) Always derive specific test commands from the target project's specs and manifests; never hard-code toolchain commands without first confirming the project uses that toolchain.
 - (T-09) Collect all parallel verification results before continuing; fail-fast on any non-zero exit code.
-- (T-10) Run the task's Verification block immediately after implementation; do not advance to the commit gate until it passes.
+- (T-10) Run the task's Validation block immediately after implementation; do not advance to the commit gate until it passes.
 
 ---
 
 ## Documentation & Process Rules
 
-- (D-03) Every PR targeting the configured `<base-branch>` (default: `main`) must reference the task ID (e.g. `T2-01`) or phase ID (e.g. `Phase 33`) in the PR description; on concurrent phase branches, defer edits to shared root living files until post-merge closeout or integration.
+- (D-03) Every PR targeting the configured `<base-branch>` (resolved per D-22) must reference the task ID (e.g. `T2-01`) or phase ID (e.g. `Phase 33`) in the PR description; on concurrent phase branches, defer edits to shared root living files until post-merge closeout or integration.
 - (D-04) Every PR to `main` (or the configured `<base-branch>`) must include the output of the relevant validation commands as evidence.
 - (D-06) Merge strategy: support approved `--strategy rebase|squash|merge` overrides targeting `<base-branch>` (default: `rebase` with no merge commits for single-task PRs; `merge` or `squash` recommended for divergent multi-commit phase branches). On concurrent phase branches, defer edits to shared root living files (`CHANGELOG.md`, `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`, `VERSION`) until post-merge closeout or integration.
 - (D-07) All validation gates in the active `specs/phases/phase-<NN>/validation.md` for the current phase must be `✅ PASS` before the phase is closed.
@@ -113,6 +108,11 @@ This conditional section applies **only** when the target repository owns `SKILL
 - (S-17) Shell scripts must support `--dry-run` flag for all write operations.
 - (S-18) Scripts print errors to stderr (`>&2`) and progress to stdout.
 - (S-19) Scripts exit with documented codes: 0 = success, 1 = config error, 2 = validation error.
+- (S-20) Markdown: use `##` for top-level headings and `###` for sub-sections within skill bodies; avoid deeper nesting.
+- (S-21) Code blocks in markdown must include a language identifier (e.g. ` ```bash`, ` ```yaml`).
+- (S-22) Skill body lines should be kept under 100 characters where practical.
+- (S-23) SKILL.md files must not exceed 500 lines total; move excess prose to `references/` and link from the body.
+- (S-24) No skill body may reference absolute file paths; use relative paths and `~` conventions only.
 - (S-28) `metadata.version` in SKILL.md must match the `VERSION` file exactly, quoted.
 - (S-29) `sync-skill-versions.sh` must never `import yaml`; use pure-regex frontmatter patching only.
 - (S-31) A single skill-metadata commit should touch only `SKILL.md` files (no scripts, no specs).
