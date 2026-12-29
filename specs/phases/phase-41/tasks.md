@@ -66,7 +66,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T41-11 | Remediate `skills/{task-verify,task-implement}/` for `#108` (headless notes) and `#109` (`Validation` block, DRY `D-25` Step 1.5, standalone qualifier) | D | `#108`, `#109` | T41-03, T41-04, T41-06 | [x] |
 | T41-12 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-233`–`SPEC-242` → `Implemented`) | E | — | T41-07, T41-08, T41-09, T41-10, T41-11 | [x] |
 | T41-13 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `227` portable files), `#98`–`#110` issue lifecycle audit (`13/13` closed with SHAs), DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#98`–`#110` (audit) | T41-12 | [x] |
-| T41-14 | Record pre-tag gates `V41-01`–`V41-14`, mitigate `RSK-P41-*`, bump `VERSION` → `1.35.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T41-13 | [ ] |
+| T41-14 | Record pre-tag gates `V41-01`–`V41-14`, mitigate `RSK-P41-*`, bump `VERSION` → `1.35.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T41-13 | [x] |
 | T41-15 | Merge release PR, publish tag `v1.35.0` & GitHub Release, close `V41-15`–`V41-17`, freeze Phase 41 in place & write 7-section `notes.md` via `chore/phase-41-closeout` | F | — | T41-14 | [ ] |
 
 *\*Multi-task issue work: `#98`–`#103`, `#105`–`#109` span multiple tasks (`#104` closes after `T41-04`; `#110` closes after `T41-08`). Move each issue to active (`in-progress` + `@me`) on its first task, and close it only once its final task is committed and pushed, citing every resolving commit SHA.*
@@ -627,7 +627,7 @@ Expected: full CI exit `0`, both phase files `<= 1000`, frozen diff empty, `0` o
 
 ### T41-14 — Record Pre-Tag Gates, Mitigate Risks, Bump `VERSION` → `1.35.0` & Dry-Run Release
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Close pre-tag gates `V41-01`–`V41-14`, transition `RSK-P41-01`–`RSK-P41-06` to `🟢 Mitigated`, bump `VERSION` and `README.md` to `1.35.0`, sync all 23 `SKILL.md` files, update `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`, and dry-run the release script.
 
@@ -656,6 +656,8 @@ test "$(grep -c '^| RSK-.*🔴 Open' specs/risk-register.md)" -eq 0
 Expected: `1.35.0`, `23`, `1`, validation OK, dry-run exit `0`, `0` open `🔴` risks.
 
 **Gate:** `V41-14`, `V41-15`, `V41-16` (`EC-41-E3`, `EC-41-F1`, `EC-41-F2`)
+
+**Task record:** Completed 2026-12-29 (recorded `V41-01`–`V41-14` `✅ PASS` in `validation.md` [`14/17`], mitigated `RSK-P41-01`–`RSK-P41-06` & `V-RSK-P41-01..06` [`0` open `🔴` risks], bumped `VERSION` & `README.md` → `1.35.0`, synced `23/23` `skills/*/SKILL.md` → `"1.35.0"`, drafted `release-notes/RELEASE_NOTES.md` & prepended `[v1.35.0]` into `CHANGELOG.md` [`validate-changelog.sh` OK, `cleanup.sh` idempotent]; full CI and clean-tree `./scripts/release.sh --dry-run 1.35.0` exit `0`).
 
 ---
 

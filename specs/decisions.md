@@ -6313,5 +6313,5 @@ Publish Phase 41 as **`MINOR` release `v1.35.0` (`1.34.0` → `1.35.0`)** with c
 - [x] Decision recorded in `specs/decisions.md` (T41-01)
 - [x] All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T41-12)
 - [x] Full CI suite (Pass 5 across `227` files), `#98`–`#110` closure audit, DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T41-13)
-- [ ] Pre-tag gates `V41-01`–`V41-14` recorded `✅ PASS`, `RSK-P41-01`–`RSK-P41-06` mitigated, `VERSION` bumped to `1.35.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.35.0` passes (T41-14)
+- [x] Pre-tag gates `V41-01`–`V41-14` recorded `✅ PASS`, `RSK-P41-01`–`RSK-P41-06` mitigated, `VERSION` bumped to `1.35.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.35.0` passes (T41-14)
 - [ ] Release PR merged, tag `v1.35.0` & GitHub release published, `V41-15`–`V41-17` closed, Phase 41 frozen in place, and 7-section `notes.md` landed via `chore/phase-41-closeout` (T41-15)
