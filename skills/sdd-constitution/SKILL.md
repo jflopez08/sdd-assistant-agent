@@ -50,6 +50,8 @@ Starter template: [`templates/constitution.md.template`](templates/constitution.
   status metadata (`Status: 🔵 Active` → `Status: 🔒 Frozen`).
 - For dated Version History entries, run `date +%Y-%m-%d` (PowerShell: `Get-Date -Format yyyy-MM-dd`) first rather than guessing dates.
 - Existing `specs/constitution.md` files are always read in full before applying targeted edits.
+- **When delegated to `sdd-spec-author` (headless):** Use caller-supplied `date` (`date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`) and pre-approved `D-21`/scope/overwrite flags; skip shell commands and `ask_followup_question` prompts.
+  If required inputs, `date`, or approvals are missing, return them as blocking JSON warnings with `fail` status instead of guessing or writing files.
 
 ---
 

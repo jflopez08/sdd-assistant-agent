@@ -61,6 +61,8 @@ and absorbs `sdd-plan-next-phase` into four inline workflows: **Create**, **Plan
   `Select-String`). Never guess dates or commit SHAs.
 - Legacy root `specs/tasks.md` and `specs/validation.md` are retired; read them only during
   Step 3 legacy fallback when inspecting older repositories.
+- **When delegated to `sdd-phase-planner` (headless):** Use caller-supplied phase target, scope, and pre-approved flags; skip `ask_followup_question` prompts and any mutating git commands.
+  Return unresolved ambiguities, dependency cycles, or `> 1,000`-line breaches as structured warnings instead of guessing or writing invalid files.
 
 ---
 

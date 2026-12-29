@@ -62,7 +62,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T41-07 | Enhance `skills/gh-cli-workflows/` (`SKILL.md`, `references/issues.md`, `templates/issue-remediation-plan.md`, `README.md`, `evals/evals.json`) with single/multi-issue reading, ambiguity triage, remediation plan generation & lifecycle | D | — | T41-04, T41-05 | [x] |
 | T41-08 | Remediate `skills/{task-review,task-merge,git-workflows}/` for `#101`*, `#102`, `#103`, `#105`, `#106`, `#108`*, and `#110` | D | `#101`*, `#102`, `#103`, `#105`, `#106`, `#108`*, `#110` | T41-03, T41-04, T41-06 | [x] |
 | T41-09 | Remediate `skills/release-{prepare,publish}/SKILL.md` for `#100` (remove publish-time commit/`--amend`, OS-aware verify, mode QA delegation) and `#101`* (Gates 4 & 5 pre-approval handoff) | D | `#100`, `#101`* | T41-04 | [x] |
-| T41-10 | Remediate `skills/sdd-rotate-phase/`, `skills/sdd-status/`, and the 6 SDD authoring skills for `#98`, `#99`, `#101`, and `#108`* | D | `#98`, `#99`, `#101`, `#108`* | T41-04, T41-05 | [ ] |
+| T41-10 | Remediate `skills/sdd-rotate-phase/`, `skills/sdd-status/`, and the 6 SDD authoring skills for `#98`, `#99`, `#101`, and `#108`* | D | `#98`, `#99`, `#101`, `#108`* | T41-04, T41-05 | [x] |
 | T41-11 | Remediate `skills/{task-verify,task-implement}/` for `#108` (headless notes) and `#109` (`Validation` block, DRY `D-25` Step 1.5, standalone qualifier) | D | `#108`, `#109` | T41-03, T41-04, T41-06 | [ ] |
 | T41-12 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-233`–`SPEC-242` → `Implemented`) | E | — | T41-07, T41-08, T41-09, T41-10, T41-11 | [ ] |
 | T41-13 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `227` portable files), `#98`–`#110` issue lifecycle audit (`13/13` closed with SHAs), DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#98`–`#110` (audit) | T41-12 | [ ] |
@@ -471,7 +471,7 @@ Expected: all checks exit `0`.
 
 ### T41-10 — Remediate `sdd-rotate-phase`, `sdd-status` & 6 SDD Authoring Skills (`#98`, `#99`, `#101`, `#108`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Remove `CHANGELOG.md` writes from `sdd-rotate-phase` and `sdd-status --sync` (`#99`), document caller-supplied `date` (`#98`), add `sdd-status --sync` pre-approval handoff (`#101`), and add compact Check-8-safe headless delegation notes across all 8 SDD lifecycle skills (`#108`).
 
@@ -508,6 +508,8 @@ grep -q 'parent-only' skills/sdd-rotate-phase/SKILL.md
 Expected: all checks exit `0`.
 
 **Gate:** `V41-10` (`EC-41-D4`)
+
+**Task record:** Completed 2026-12-29 (`skills/sdd-rotate-phase/` `SKILL.md` `328L` + 2 refs — removed `CHANGELOG.md` writes `#99`, caller-supplied `date` `#98`, headless `sdd-snapshot-agent` bullet & Step 7.2 `parent-only` `#108`; `skills/sdd-status/` `SKILL.md` `302L` + ref/README — removed `CHANGELOG.md` writes `#99`, Gate 1/5 handoff `#101`; 6 SDD authoring `SKILL.md` `196L`–`266L` — Check-8-safe headless bullets `#98`/`#108`; `validate-skill.sh` `8/8`, `ci-lint.sh` `227/227` exit `0`).
 
 ---
 

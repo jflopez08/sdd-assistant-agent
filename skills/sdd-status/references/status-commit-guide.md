@@ -25,7 +25,7 @@ running `git add`, scan `git status --short` and categorize each changed file:
 
 | Category | Action |
 |----------|--------|
-| SDD documents (`specs/phases/phase-<NN>/tasks.md`, `specs/plan.md`, `CHANGELOG.md`) | ✅ Stage (after approval) |
+| SDD documents (`specs/phases/phase-<NN>/tasks.md`, `specs/plan.md`) | ✅ Stage (after approval) |
 | Legacy root `specs/tasks.md` (only during fallback repos) | ✅ Stage (only if user approved editing) |
 | Skill files modified as part of the task (`skills/<skill>/...`) | ✅ Stage |
 | New reference or template files created by the task | ✅ Stage |
@@ -151,25 +151,9 @@ Status checkpoint commits always go to the active feature branch — never push 
 
 ## 5. CHANGELOG.md Update Rules
 
-Update `CHANGELOG.md` during `--sync` mode (after `ask_followup_question` approval) when:
-- A confirmed task is **fully complete** — add a `### Added` / `### Changed` / `### Fixed`
-  entry under `## [Unreleased]`.
-- Meaningful in-progress work has accumulated since the last log entry — add or update a
-  one-line bullet under `### In Progress`.
-
-Skip `CHANGELOG.md` updates for trivial checkpoints (e.g., fixing a typo in a draft file).
-
-Format for an in-progress note:
-```markdown
-### In Progress
-- T32-09: add `sdd-status/references/cross-doc-validation.md`
-```
-
-Format for a completed task entry:
-```markdown
-### Changed
-- `sdd-status` — consolidated cross-doc validation into read-only default audit (T32-09)
-```
+Do **not** edit `CHANGELOG.md` during `--sync`. `CHANGELOG.md` is owned solely by
+`release-prepare`; record mid-phase checkpoints in confirmed `tasks.md` markers and the gated
+commit message only.
 
 ---
 
@@ -179,8 +163,8 @@ A `--sync` checkpoint commit does **not** trigger a release. A release is trigge
 1. All phase tasks and gates pass **and** the release workflow runs, **or**
 2. The user explicitly invokes `release-prepare`.
 
-Checkpoints accumulate in `CHANGELOG.md` under `[Unreleased]` until `release-prepare`
-promotes them into a versioned release section.
+Checkpoints are recorded in `tasks.md` and commit messages only; `release-prepare` owns all
+`CHANGELOG.md` release entries.
 
 ---
 
