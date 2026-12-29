@@ -20,7 +20,7 @@ and concrete resolution steps.
 ## 1. Missing Expected File
 
 **Symptom:**
-A file listed under the task's Verification block (or `Expected changes` section) does not exist
+A file listed under the task's Validation block (or `Expected changes` section) does not exist
 when `task-verify` checks for it. The verify step reports something like:
 
 ```
@@ -184,7 +184,7 @@ Coverage can decrease when:
    pytest --cov=src --cov-report=term-missing
    ```
 2. **Decide whether coverage must be restored:**
-   - If the task spec requires maintaining coverage (check the Verification block), add tests for
+   - If the task spec requires maintaining coverage (check the Validation block), add tests for
      the uncovered code paths before marking the task complete.
    - If the task spec does not mention coverage, report the delta in the verification report and
      ask the user whether to proceed or add tests.

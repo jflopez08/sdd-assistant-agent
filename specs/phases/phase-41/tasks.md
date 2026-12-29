@@ -63,7 +63,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T41-08 | Remediate `skills/{task-review,task-merge,git-workflows}/` for `#101`*, `#102`, `#103`, `#105`, `#106`, `#108`*, and `#110` | D | `#101`*, `#102`, `#103`, `#105`, `#106`, `#108`*, `#110` | T41-03, T41-04, T41-06 | [x] |
 | T41-09 | Remediate `skills/release-{prepare,publish}/SKILL.md` for `#100` (remove publish-time commit/`--amend`, OS-aware verify, mode QA delegation) and `#101`* (Gates 4 & 5 pre-approval handoff) | D | `#100`, `#101`* | T41-04 | [x] |
 | T41-10 | Remediate `skills/sdd-rotate-phase/`, `skills/sdd-status/`, and the 6 SDD authoring skills for `#98`, `#99`, `#101`, and `#108`* | D | `#98`, `#99`, `#101`, `#108`* | T41-04, T41-05 | [x] |
-| T41-11 | Remediate `skills/{task-verify,task-implement}/` for `#108` (headless notes) and `#109` (`Validation` block, DRY `D-25` Step 1.5, standalone qualifier) | D | `#108`, `#109` | T41-03, T41-04, T41-06 | [ ] |
+| T41-11 | Remediate `skills/{task-verify,task-implement}/` for `#108` (headless notes) and `#109` (`Validation` block, DRY `D-25` Step 1.5, standalone qualifier) | D | `#108`, `#109` | T41-03, T41-04, T41-06 | [x] |
 | T41-12 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-233`–`SPEC-242` → `Implemented`) | E | — | T41-07, T41-08, T41-09, T41-10, T41-11 | [ ] |
 | T41-13 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `227` portable files), `#98`–`#110` issue lifecycle audit (`13/13` closed with SHAs), DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#98`–`#110` (audit) | T41-12 | [ ] |
 | T41-14 | Record pre-tag gates `V41-01`–`V41-14`, mitigate `RSK-P41-*`, bump `VERSION` → `1.35.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T41-13 | [ ] |
@@ -515,7 +515,7 @@ Expected: all checks exit `0`.
 
 ### T41-11 — Remediate `task-verify` & `task-implement` (`#108`, `#109`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Standardize `Validation` block terminology (retaining legacy parse tolerance), add DRY `D-25` Step 1.5 branch-name inference, qualify `task-implement:117` as standalone, and add compact headless delegation notes for `task-verifier` and `task-implementer`.
 
@@ -548,6 +548,8 @@ python3 -m json.tool skills/task-implement/evals/evals.json >/dev/null
 Expected: all checks exit `0`.
 
 **Gate:** `V41-11` (`EC-41-D5`)
+
+**Task record:** Completed 2026-12-29 (`skills/task-verify/` `SKILL.md` `133L` + README/troubleshooting/template; `skills/task-implement/` `SKILL.md` `132L` + README/evals — `Verification block` → `Validation block` keeping legacy parse tolerance only, DRY `D-25` Step 1.5, `task-implement` standalone qualifier `#109`, Check-8-safe headless bullets `#108`; zero `Verification block` across `skills/`, `agent_personas/`, `rules/`, `modes/`; `validate-skill.sh` `2/2`, `json.tool`, `ci-lint.sh` `227/227` exit `0`).
 
 ---
 

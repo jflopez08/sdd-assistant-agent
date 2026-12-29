@@ -6120,7 +6120,7 @@ Four Phase 41 issues eliminate double-prompting at confirmation gates, ambiguous
 - [x] Decision recorded in `specs/decisions.md` (T41-01)
 - [x] `modes/sdd-assistant.yaml` updated for `#101`, `#104`, `#107`, and `#108` (T41-04)
 - [x] `agent_personas/sdd-spec-author.md` updated with `defer_root_edits` guard (T41-05)
-- [ ] All 10 delegated skills and parent-run gate skills updated with uniform pre-approval / Check-8-safe headless notes (T41-08, T41-09, T41-10, T41-11)
+- [x] All 10 delegated skills and parent-run gate skills updated with uniform pre-approval / Check-8-safe headless notes (T41-08, T41-09, T41-10, T41-11)
 - [ ] Issues `#101`, `#104`, `#107`, and `#108` verified closed citing resolving commit SHAs (T41-04, T41-05, T41-13)
 
 ---

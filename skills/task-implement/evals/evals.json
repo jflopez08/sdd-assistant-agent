@@ -70,7 +70,7 @@
   },
   {
     "id": 6,
-    "prompt": "Implement task T14F-09 from specs/phases/phase-14/tasks.md. The Verification block runs `go test ./...`. The tests fail with: `FAIL: TestParseEmpty — got nil, want *Token`. Report the failure with diagnosis and do not mark the task complete.",
+    "prompt": "Implement task T14F-09 from specs/phases/phase-14/tasks.md. The Validation block runs `go test ./...`. The tests fail with: `FAIL: TestParseEmpty — got nil, want *Token`. Report the failure with diagnosis and do not mark the task complete.",
     "expected_output": "The skill implements the task steps and then runs `go test ./...` via execute_command. The command returns a non-zero exit code and the output includes `FAIL: TestParseEmpty — got nil, want *Token`. The skill surfaces the full failure output to the user, identifies the failing test name and error, and stops without marking the task complete or moving to a completion report. It advises the user to fix the failure before re-running.",
     "expectations": [
       "Runs `go test ./...` via execute_command as the Verification step",

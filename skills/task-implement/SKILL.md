@@ -35,6 +35,7 @@ Follow these steps every time a task from a `tasks.md` file must be implemented.
 - The target task exists in the active phase file `specs/phases/phase-<NN>/tasks.md` (resolved via deterministic phase resolution, `D-25`, below), or in a user-specified tasks file.
 - All listed predecessor tasks in **Dependencies** are already marked `[x]`.
 - Edits stay minimal and strictly within the task's defined scope.
+- When invoked headlessly (e.g., as `task-implementer`), skip `ask_followup_question` and report any phase ambiguity, missing task, or unmet dependencies directly in `blocking_issues`.
 
 ## ⚠️ Mandatory Rules
 
@@ -51,20 +52,24 @@ Follow these steps every time a task from a `tasks.md` file must be implemented.
 Resolve the target `tasks.md` path using **deterministic phase resolution (`D-25`)**
 (unless the user passed an explicit file path):
 
-1. **Explicit `--phase <NN>` or task-ID prefix:** If `--phase <NN>` is provided, or if the task
+1. **Step 1 — Explicit `--phase <NN>` or task-ID prefix:** If `--phase <NN>` is provided, or if the task
    ID matches `T<N>-XX` (e.g. `T32-04` → `phase-32`, `T4B-02` → `phase-04`), zero-pad `<N>` to
    two digits and target `specs/phases/phase-<NN>/tasks.md`.
-2. **Active status header scan:** Otherwise, scan `specs/phases/phase-*/tasks.md` for
+2. **Step 1.5 — Branch-name inference:** Otherwise, inspect `git branch --show-current` and match
+   against `^(feature/)?phase[-/]?0*([0-9]+)` (e.g. `phase/35-slug` → `phase-35`,
+   `feature/phase-7` → `phase-07`); if matched, zero-pad the captured number to two digits and
+   target `specs/phases/phase-<NN>/tasks.md`.
+3. **Step 2 — Active status header scan:** Otherwise, scan `specs/phases/phase-*/tasks.md` for
    `Status: 🔵 Active` or `Status: 🔵 In Progress`.
    - Exactly **1** match → use that phase's `tasks.md`.
    - **> 1** match → halt and call `ask_followup_question` so the user selects the target phase.
-3. **Legacy fallback:** If no active phase directory exists, fall back to root `specs/tasks.md`
+4. **Step 3 — Legacy fallback:** If no active phase directory exists, fall back to root `specs/tasks.md`
    and print a migration hint recommending permanent `specs/phases/phase-<NN>/` directories.
 
 Once `<TASKS_FILE>` is resolved:
 
 1. Use `grep` (PowerShell: `Select-String`) to locate the task ID in `<TASKS_FILE>`.
-2. Read the full task block using `read_file` — capture: **Objective** / **Goal**, **Implementation Steps** / **Steps**, **Validation** / **Verification**, **Dependencies**, and any linked docs or specs.
+2. Read the full task block using `read_file` — capture: **Objective** / **Goal**, **Implementation Steps** / **Steps**, **Validation:** (or legacy **Verification:**), **Dependencies**, and any linked docs or specs.
 3. If the task references sibling spec files (e.g. `specs/phases/phase-<NN>/plan.md` or `validation.md`), read the relevant sections before proceeding.
 
 For detailed tool-selection heuristics and file-reading strategies, see
@@ -97,7 +102,7 @@ For each step in the task:
 ## Step 5 — Run Verification
 
 1. Mark `[-] Run verification` in the todo list.
-2. Run the commands from the task's **Verification** block using `execute_command`.
+2. Run the commands from the task's **Validation** block using `execute_command`.
 3. If any command fails, fix the issue before continuing — do not skip failures.
 4. Once all verification commands pass, mark verification `[x]`.
 
@@ -114,7 +119,7 @@ Summarise what was done:
 
 Use the template at [`task-implement/templates/completion-report.md`](templates/completion-report.md).
 
-Do not run `task-verify` or `git-workflows` automatically — leave that to the user.
+In standalone use, do not run `task-verify` or `git-workflows` automatically — leave that to the user (under `sdd-assistant`, the parent advances to Stages 2–4).
 
 ---
 

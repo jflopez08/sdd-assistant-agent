@@ -9,7 +9,7 @@ verification run. Fill in each section before marking a task verified.
 
 ## Per-Command Results
 
-One row per Verification command listed in the task block. Record the exact command run and
+One row per Validation command listed in the task block. Record the exact command run and
 the observed output; do not paraphrase.
 
 | # | Status | Command | Observed output |
@@ -19,7 +19,7 @@ the observed output; do not paraphrase.
 | N | ✅ | `<command>` | `<output summary>` |
 
 Use ✅ for a passing command and ❌ for a failing one. All commands from the task's
-**Verification** section must appear here. If a command was fixed and re-run, show only the
+**Validation** section must appear here. If a command was fixed and re-run, show only the
 final passing state and note the fix in the **Failure details** section.
 
 ---
@@ -109,7 +109,7 @@ specific verification commands or suite result that determined the outcome.
 
 | Field | Rule |
 |---|---|
-| **Per-Command Results** | One row per command from the task's Verification block. Use ✅ / ❌ emoji in the Status column. Show the exact command string and a one-line output summary. |
+| **Per-Command Results** | One row per command from the task's Validation block. Use ✅ / ❌ emoji in the Status column. Show the exact command string and a one-line output summary. |
 | **Full Suite Result** | Identifies the suite runner, pass/fail, total tests, and duration. Write `N/A` if no suite exists. |
 | **Lint / Vet Result** | Identifies the lint tool and pass/fail. Write `N/A` if not applicable. |
 | **Coverage Delta** | Before/after/delta. Write `N/A` if the runner does not emit coverage. |
@@ -124,7 +124,7 @@ specific verification commands or suite result that determined the outcome.
   at runtime is produced by the agent, not by copying this file verbatim.
 - A report with any ❌ in Per-Command Results or `FAIL` in the Full Suite Result must set the
   Readiness Conclusion to `FAIL`.
-- A report may only conclude `PASS` when every Verification command is ✅ and the full test
+- A report may only conclude `PASS` when every Validation command is ✅ and the full test
   suite passes.
 - The report must be emitted even when the task-verify run was aborted early due to a blocking
   failure. In that case, complete all sections up to the point of failure and leave subsequent
