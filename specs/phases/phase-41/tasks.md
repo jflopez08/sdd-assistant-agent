@@ -65,7 +65,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T41-10 | Remediate `skills/sdd-rotate-phase/`, `skills/sdd-status/`, and the 6 SDD authoring skills for `#98`, `#99`, `#101`, and `#108`* | D | `#98`, `#99`, `#101`, `#108`* | T41-04, T41-05 | [x] |
 | T41-11 | Remediate `skills/{task-verify,task-implement}/` for `#108` (headless notes) and `#109` (`Validation` block, DRY `D-25` Step 1.5, standalone qualifier) | D | `#108`, `#109` | T41-03, T41-04, T41-06 | [x] |
 | T41-12 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-233`–`SPEC-242` → `Implemented`) | E | — | T41-07, T41-08, T41-09, T41-10, T41-11 | [x] |
-| T41-13 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `227` portable files), `#98`–`#110` issue lifecycle audit (`13/13` closed with SHAs), DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#98`–`#110` (audit) | T41-12 | [ ] |
+| T41-13 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `227` portable files), `#98`–`#110` issue lifecycle audit (`13/13` closed with SHAs), DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#98`–`#110` (audit) | T41-12 | [x] |
 | T41-14 | Record pre-tag gates `V41-01`–`V41-14`, mitigate `RSK-P41-*`, bump `VERSION` → `1.35.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T41-13 | [ ] |
 | T41-15 | Merge release PR, publish tag `v1.35.0` & GitHub Release, close `V41-15`–`V41-17`, freeze Phase 41 in place & write 7-section `notes.md` via `chore/phase-41-closeout` | F | — | T41-14 | [ ] |
 
@@ -591,7 +591,7 @@ Expected: all checks exit `0`.
 
 ### T41-13 — Full CI Suite, GitHub Issue Lifecycle, DRY/Portability/OS-Awareness & Line-Limit Audits
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Verify the entire CI suite passes with zero errors, confirm all 13 GitHub issues (`#98`–`#110`) are closed citing resolving commit SHAs with zero lingering `in-progress` labels, and pass DRY, post-install portability, OS-awareness, line-limit, and frozen-history audits.
 
@@ -618,6 +618,8 @@ gh issue list --label in-progress --state all --json number --jq 'length'
 Expected: full CI exit `0`, both phase files `<= 1000`, frozen diff empty, `0` open in `#98`–`#110`, `0` `in-progress`.
 
 **Gate:** `V41-13`, `V41-14` (`EC-41-E2`, `EC-41-E3`)
+
+**Task record:** Completed 2026-12-29 (full CI suite exited `0` — `ci-lint.sh` Passes 1–5 [`23/23` skills, `21/21` phase specs, `95` rules `50/45`, `227` portable files = `42` primary + `185` support], `ci-validate.sh` `23/23`, `ci-validate-personas.sh` `17/17` + `19` `allowedSubagents`, `ci-test.sh all` [`13/13` gh, `24/24` commit, `10/10` branches, `74/74` install/uninstall, `21/21` `validate_agent.py`, `21/21` `.sh` syntax, `pwsh` skipped locally]; GitHub audit: `0` open in `#98`–`#110`, `0` `in-progress`, `13/13` closed citing SHAs; DRY/portability/OS-awareness checks PASS; `phase-41/plan.md` `162L`, `phase-41/tasks.md` `688L`, max `SKILL.md` `420L`; empty frozen diff vs `d20fb5b`).
 
 ---
 
