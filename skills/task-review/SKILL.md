@@ -32,9 +32,11 @@ issues a structured verdict (`APPROVED` / `NEEDS CHANGES` / `BLOCKED`), and hand
 
 | Flag | Purpose |
 |------|---------|
-| `--base <branch>` | Explicit target base branch (overrides `gh pr view --json baseRefName` and default `origin/main` / `origin/master` detection) |
+| `--base <branch>` | Explicit target base branch (overrides `D-22` Steps 2–4 detection) |
 | `--phase <NN>` | Explicit phase number for phase-PR completion gate verification and `tasks.md` resolution |
 | `--pr <number>` | Explicit pull request number to inspect via `gh pr view` and `gh pr diff` |
+| `--paths <path...>` | Explicit repo-relative file or directory path(s) to review via diff limited to `-- <paths>`, falling back to full-file inspection when no diff exists |
+| `--diff <range>` | Explicit Git diff or commit range (e.g., `HEAD~1..HEAD`, `origin/main...HEAD`) to inspect via `git diff <range>` |
 
 ---
 
@@ -51,9 +53,9 @@ issues a structured verdict (`APPROVED` / `NEEDS CHANGES` / `BLOCKED`), and hand
 
 - Commands run inside an initialized Git repository with remote `origin` configured (or an accessible local base branch ref).
 - The `gh` CLI is optional: when installed and authenticated it supplies PR metadata (`baseRefName`, `headRefName`, `state`, `url`) and `gh pr diff`; when unavailable, the skill falls back to read-only local `git diff` and discloses the fallback.
-- Target `<base-branch>` resolves via `--base <branch>` → `gh pr view --json baseRefName` → detected remote default (`origin/HEAD` → `origin/main` or `origin/master`).
-- Active phase files resolve via deterministic phase resolution including Step 1.5 branch-name inference (`^(feature/)?phase[-/]?0*([0-9]+)`), with legacy root `specs/tasks.md` fallback.
-- When invoked by the `task-reviewer` agent persona, translate the structured verdict into the persona's JSON `## Output Constraints` contract (`APPROVED` → `"approve"`, `BLOCKED` → `"request-changes"`, advisory or incomplete input → `"comment"`).
+- Target `<base-branch>` resolves per the canonical 5-step `D-22` order in `.bob/rules-sdd-assistant/sdd-rules.md` (see Phase 1, Step 4).
+- Active phase files resolve via deterministic phase resolution including Step 1.5 branch-name inference (`^(feature/)?phase[-/]?0*([0-9]+)`), with legacy root `specs/tasks.md` fallback; when `specs/` is absent, apply standalone no-`specs/` mode per `D-25` Step 4.
+- When invoked headlessly by the `task-reviewer` agent persona, skip `ask_followup_question`, return any missing/ambiguous inputs (or unresolved `<base-branch>` / unreadable diff) in `blocking_findings`, and map verdicts using [`references/review-checklist.md`](references/review-checklist.md#verdict-mapping-markdown-and-persona-json).
 
 ## ⚠️ Mandatory Rules
 
@@ -73,13 +75,15 @@ issues a structured verdict (`APPROVED` / `NEEDS CHANGES` / `BLOCKED`), and hand
    git branch --show-current
    git status --short
    ```
-   - If `--pr <number>` is supplied, inspect the PR directly in Step 3 even when checked out on another branch.
-   - If no `--pr <number>` is supplied and HEAD is detached or on a protected/base branch (`main`, `master`, `develop`, or the explicit `--base` branch), call `ask_followup_question` to ask which branch, PR number, or task/phase scope to review. Do not guess.
+   - If `--pr <number>`, `--paths <path...>`, or `--diff <range>` is supplied, inspect that scope directly in Steps 3 and 6 even when checked out on another branch.
+   - If no `--pr <number>`, `--paths <path...>`, or `--diff <range>` is supplied and HEAD is detached or on a protected/base branch (`<resolved-base-branch> (D-22) ∪ {main, master, develop}`), call `ask_followup_question` to ask which branch, PR number, diff range, path(s), or task/phase scope to review. Do not guess.
 
-2. Classify the branch under review:
+2. Classify the scope under review:
    - **Single-task branch:** `feature/<task-id>` (e.g., `feature/t35-03`)
    - **Phase branch:** `phase/<NN>-<slug>` or `feature/phase-<NN>` matching `^(feature/)?phase[-/]?0*([0-9]+)` (e.g., `phase/35-task-review-qa-shell-ci`, `feature/phase-35`)
-   - If the branch matches neither pattern and no `--pr` / `--phase` was given, confirm the intended scope via `ask_followup_question` before continuing.
+   - **File/path scope (`--paths <path...>`):** inspect `git diff <base-ref>...HEAD -- <paths>` (or `git diff -- <paths>` for uncommitted working-tree changes), falling back to full-file read inspection when no diff exists (disclose the fallback in the review summary).
+   - **Diff/commit-range scope (`--diff <range>`):** inspect `git diff <range>` (and `git log <range> --oneline` when applicable for a commit range).
+   - If the branch matches neither pattern and no `--pr` / `--phase` / `--paths` / `--diff` was given, confirm the intended scope via `ask_followup_question` before continuing.
 
 3. Surface PR metadata via `gh` when available (read-only):
    ```bash
@@ -96,21 +100,23 @@ issues a structured verdict (`APPROVED` / `NEEDS CHANGES` / `BLOCKED`), and hand
    3. **Step 2:** Active status header scan across `specs/phases/phase-*/tasks.md` for `Status: 🔵 Active` or `Status: 🔵 In Progress` (halt and call `ask_followup_question` if more than one match exists).
    4. **Step 3:** Legacy fallback to root `specs/tasks.md` (note the migration hint pointing to `specs/phases/phase-<NN>/`).
 
-6. Inspect commit history and diff statistics (read-only; do **not** run `git fetch` if doing so is disallowed in strict read-only environments — use `origin/<base-branch>` if present, otherwise `<base-branch>`):
+6. Inspect commit history, diff statistics, or target files (read-only; do **not** run `git fetch` if doing so is disallowed in strict read-only environments — use `origin/<base-branch>` if present, otherwise `<base-branch>`):
    ```bash
    git log <base-ref>..HEAD --oneline
    git diff <base-ref>...HEAD --stat
    ```
-   When `--pr <number>` is supplied and `gh` is available, inspect PR files/diff with `gh pr diff <pr-number>`. Note clearly if falling back from `gh pr diff` to local `git diff <base-ref>...HEAD`.
+   - When `--pr <number>` is supplied and `gh` is available, inspect PR files/diff with `gh pr diff <pr-number>`. Note clearly if falling back from `gh pr diff` to local `git diff <base-ref>...HEAD`.
+   - When `--diff <range>` is supplied, inspect `git diff <range>` (and `git log <range> --oneline` when applicable).
+   - When `--paths <path...>` is supplied, inspect `git diff <base-ref>...HEAD -- <paths>` (or `git diff -- <paths>` for working-tree edits). If no diff exists for those paths (e.g., clean/untracked/full-file review), perform full-file read inspection and disclose the fallback in the review summary.
 
 ---
 
 ## Phase 2 — Load Governing Standards & Run Phase-PR Gate
 
 1. Read the governing documents relevant to the scope:
-   - `specs/constitution.md`
    - `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows; populated by both global and `--workspace`/`-Workspace` installs)
-   - Resolved `specs/phases/phase-<NN>/tasks.md` (or legacy `specs/tasks.md`)
+   - **Standalone no-`specs/` mode (`D-25` Step 4):** If `specs/` is absent, skip missing spec/phase reads, review strictly against `.bob/rules-sdd-assistant/sdd-rules.md` (if present) and local repository conventions, report `N/A (no specs/ present)` for spec/phase gates, and do not fail or fabricate spec findings.
+   - Otherwise, read `specs/constitution.md` and resolved `specs/phases/phase-<NN>/tasks.md` (or legacy `specs/tasks.md`).
    - For phase-branch PRs (or when `--phase <NN>` is provided), also read `specs/phases/phase-<NN>/validation.md` and `specs/phases/phase-<NN>/plan.md` (if present).
 
 2. **Phase-PR Completion Gate** (mandatory whenever the head branch matches `^(feature/)?phase[-/]?0*([0-9]+)` or `--phase <NN>` targets a phase-branch PR):
@@ -123,15 +129,15 @@ issues a structured verdict (`APPROVED` / `NEEDS CHANGES` / `BLOCKED`), and hand
 
 ## Phase 3 — Strictly Read-Only 5-Dimension Diff Review
 
-Inspect the full diff (`gh pr diff <pr-number>` or `git diff <base-ref>...HEAD`). If the diff is empty or unreadable, stop and return `BLOCKED` / incomplete (`"comment"` in persona JSON) explaining why no diff could be evaluated.
+Inspect the full diff (`gh pr diff <pr-number>`, `git diff <range>`, or `git diff <base-ref>...HEAD [-- <paths>]`), or the full file contents when `--paths` has no diff. If no diff or target file can be read, stop and return `INCOMPLETE / NOT REVIEWED` (halt; `"comment"` in persona JSON with `blocking_findings` populated) explaining why the scope could not be evaluated.
 
 Evaluate every one of the **five dimensions** without skipping any category, even when it passes cleanly. Full scoring rules, checklists, phase-gate checks, and example findings live in [`references/review-checklist.md`](references/review-checklist.md).
 
-1. **Correctness & Code Quality / Spec Adherence** — implementation satisfies stated task/phase acceptance criteria, contracts, and normal/error/boundary paths; no debug leftovers, dead code, or unrelated scope creep.
-2. **Tests** — changed behaviour is covered by tests or validation checks; existing tests are not deleted, skipped, or weakened; reported verification evidence matches the diff. (If tests need execution, suggest running `qa-go`, `qa-rust`, or `qa-python` — do not mutate repo state.)
-3. **Naming & Style** — identifiers, filenames, YAML frontmatter, rule/spec prefix formats (`- (Letter-##)`), and formatting follow `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows; populated by both global and `--workspace`/`-Workspace` installs) and local repository conventions.
-4. **Security** — no hardcoded credentials, tokens, or secrets; inputs validated safely; no unsafe shell interpolation, privilege escalation, or sensitive-data exposure; no unjustified risky dependencies.
-5. **Architecture & Alignment** — respects layer, skill, and agent persona ownership boundaries, `specs/constitution.md` invariants, least-privilege scoping, and line/size limits; avoids unnecessary coupling or structural drift.
+1. **Correctness & Spec Adherence** — implementation satisfies stated task/phase acceptance criteria, contracts, and normal/error/boundary paths; no debug leftovers, dead code, or unrelated scope creep.
+2. **Tests & Verification** — changed behaviour is covered by tests or validation checks; existing tests are not deleted, skipped, or weakened; reported verification evidence matches the diff. (If tests need execution, suggest running `qa-go`, `qa-rust`, or `qa-python` — do not mutate repo state.)
+3. **Naming & Code Style** — identifiers, filenames, YAML frontmatter, rule/spec prefix formats (`- (Letter-##)`), and formatting follow `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows; populated by both global and `--workspace`/`-Workspace` installs) and local repository conventions.
+4. **Security & Secrets** — no hardcoded credentials, tokens, or secrets; inputs validated safely; no unsafe shell interpolation, privilege escalation, or sensitive-data exposure; no unjustified risky dependencies.
+5. **Architecture & Maintainability** — respects layer, skill, and agent persona ownership boundaries, `specs/constitution.md` invariants, least-privilege scoping, and line/size limits; avoids unnecessary coupling or structural drift.
 
 For every issue found, record:
 - Severity: `⚠️` (non-blocking warning) or `❌` (blocking finding)
@@ -156,29 +162,30 @@ Render the review using [`templates/review-report.md`](templates/review-report.m
 ### ✅ / ❌  Phase Completion Gate (phase-branch PRs only — phase-<NN>)
 <all tasks [x], validation.md pre-tag gates ✅ PASS, zero frozen-phase mutations — or exact blockers>
 
-### ✅ / ⚠️ / ❌  Correctness & Code Quality / Spec Adherence
+### ✅ / ⚠️ / ❌  Correctness & Spec Adherence
 <evidence-backed findings or "Clean — no issues found">
 
-### ✅ / ⚠️ / ❌  Tests
+### ✅ / ⚠️ / ❌  Tests & Verification
 <evidence-backed findings>
 
-### ✅ / ⚠️ / ❌  Naming & Style
+### ✅ / ⚠️ / ❌  Naming & Code Style
 <evidence-backed findings>
 
-### ✅ / ⚠️ / ❌  Security
+### ✅ / ⚠️ / ❌  Security & Secrets
 <evidence-backed findings>
 
-### ✅ / ⚠️ / ❌  Architecture & Alignment
+### ✅ / ⚠️ / ❌  Architecture & Maintainability
 <evidence-backed findings>
 
 ---
-Overall: APPROVED / NEEDS CHANGES / BLOCKED
+Overall: APPROVED / NEEDS CHANGES / BLOCKED / INCOMPLETE / NOT REVIEWED
 ```
 
-**Verdict rules:**
+**Verdict rules:** (see canonical 4-row mapping in [`references/review-checklist.md`](references/review-checklist.md#verdict-mapping-markdown-and-persona-json)):
 - **BLOCKED:** Any `❌` finding in any dimension, any unchecked in-scope phase task, any pending/failing pre-tag validation gate, or any unintended frozen-phase mutation. Do **not** recommend merging; list every required fix.
 - **NEEDS CHANGES:** Zero `❌` findings, one or more `⚠️` warnings. Summarize follow-ups and ask via `ask_followup_question` whether to fix first or explicitly proceed to `task-merge` with documented warnings.
-- **APPROVED:** All five dimensions `✅` and Phase Completion Gate `✅ PASS` (or `N/A` for single-task PRs). Note that the review is clean and offer hand-off to `task-merge` via `ask_followup_question`.
+- **APPROVED:** All five dimensions `✅` and Phase Completion Gate `✅ PASS` (or `N/A` / `N/A (no specs/ present)`). Note that the review is clean and offer hand-off to `task-merge` via `ask_followup_question`.
+- **INCOMPLETE / NOT REVIEWED (halt):** Missing/ambiguous input, unreadable diff, or unresolved `<base-branch>`. Do **not** recommend merging; list missing inputs to supply before re-running.
 
 **Next-step prompt:** Call `ask_followup_question` with choices matching the verdict:
 - On `APPROVED`: Hand off to `task-merge` / Stay read-only (done for now).

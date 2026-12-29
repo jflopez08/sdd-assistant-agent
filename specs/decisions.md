@@ -6166,7 +6166,7 @@ Five Phase 41 issues fix semantic drift in review verdicts, narrow review input 
 - [x] `rules/sdd-rules.md` (`D-03`) updated to reference `D-22` (T41-03)
 - [x] `modes/sdd-assistant.yaml` updated for `#102`, `#103`, and `#105` (T41-04)
 - [x] `agent_personas/{task-reviewer,git-workflows-runner}.md` updated for `#102`, `#103`, and `#106` (T41-06)
-- [ ] `skills/{task-review,task-merge,git-workflows}/` updated for `#102`, `#103`, `#105`, `#106`, and `#110` (T41-08)
+- [x] `skills/{task-review,task-merge,git-workflows}/` updated for `#102`, `#103`, `#105`, `#106`, and `#110` (T41-08)
 - [ ] Issues `#102`, `#103`, `#105`, `#106`, and `#110` verified closed citing resolving commit SHAs (T41-08, T41-13)
 
 ---

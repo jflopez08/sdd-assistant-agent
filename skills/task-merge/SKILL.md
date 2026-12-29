@@ -36,7 +36,7 @@ Never override the default strategy without explicit user instruction.
 
 | Flag | Purpose |
 |------|---------|
-| `--base <branch>` | Explicit target base branch (overrides `gh pr view --json baseRefName` and default `origin/main` / `origin/master` detection) |
+| `--base <branch>` | Explicit target base branch (overrides `D-22` Steps 2–4 detection) |
 | `--strategy rebase\|squash\|merge` | Merge strategy override (default: `rebase` for single-task PRs; recommend `merge` or `squash` for multi-commit divergent phase PRs) |
 | `--phase <NN>` | Explicit phase number for phase-PR completion gate checks and `tasks.md` resolution |
 
@@ -68,9 +68,10 @@ Never override the default strategy without explicit user instruction.
 
 - Commands run inside an initialized Git repository with remote `origin` configured.
 - The `gh` CLI is available on `PATH` and authenticated (or the manual fallback in [`references/merge-strategies.md`](references/merge-strategies.md) is used).
-- Target `<base-branch>` resolves via `--base <branch>` → `gh pr view --json baseRefName` → detected remote default (`origin/HEAD` → `origin/main` or `origin/master`).
+- Target `<base-branch>` resolves per the canonical 5-step `D-22` order in `.bob/rules-sdd-assistant/sdd-rules.md` (see pre-merge resolution step below).
 - Active phase files resolve via deterministic phase resolution including Step 1.5 branch-name inference (`^(feature/)?phase[-/]?0*([0-9]+)`), with legacy root `specs/tasks.md` fallback.
 - Single-task PRs default to local rebase + `--force-with-lease` (on personal task/phase branches only, after explicit Gate 5 (`C-19`) approval naming the branch; never `--force`/`-f` and never on `<base-branch>`) + `gh pr merge --rebase`; phase-branch PRs support `--strategy merge` or `--strategy squash` to resolve conflicts once rather than per-commit.
+- **Pre-approval handoff:** When invoked by `sdd-assistant` after parent Gate 3/5 approval with an exact matching payload (branch, base branch, strategy, and merge command), do not re-prompt; re-prompt via `ask_followup_question` if the payload changes or in standalone use.
 
 ## ⚠️ Mandatory Rules
 
@@ -89,15 +90,18 @@ Never override the default strategy without explicit user instruction.
    ```bash
    git branch --show-current
    ```
-   If detached or on a protected/base branch (`main`, `master`, `develop`, or the explicit `--base`
-   branch), call `ask_followup_question` to ask which task or phase branch to merge. Otherwise use
+   If detached or on a protected/base branch (`<resolved-base-branch> (D-22) ∪ {main, master, develop}`), call `ask_followup_question` to ask which branch to merge. Otherwise use
    the current branch (`<branch>`).
 
 2. Classify `<branch>`:
-   - **Single-task branch:** `feature/<task-id>` (e.g., `feature/t35-04`)
-   - **Phase branch:** `phase/<NN>-<slug>` or `feature/phase-<NN>` matching
-     `^(feature/)?phase[-/]?0*([0-9]+)` (e.g., `phase/35-task-review-qa-shell-ci`, `feature/phase-35`)
-   If `<branch>` matches neither pattern, confirm with the user via `ask_followup_question` before
+
+   | Branch type | Pattern | Guardrails & default strategy |
+   |---|---|---|
+   | **Single-task branch** | `feature/<task-id>` (e.g., `feature/t35-04`) | Skip Phase 2.2 phase gate; keep Phase 2.1 review guardrail & Phase 3 confirmation; default strategy `rebase` |
+   | **Phase branch** | `phase/<NN>-<slug>` or `feature/phase-<NN>` matching `^(feature/)?phase[-/]?0*([0-9]+)` (e.g., `phase/35-task-review-qa-shell-ci`, `feature/phase-35`) | Run Phase 2.2 phase gate, Phase 2.1 review guardrail & Phase 3 confirmation; recommend `merge` or `squash` if multi-commit/divergent |
+   | **Non-task `S-25` branch** | `docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>` | Skip Phase 2.2 phase gate; keep Phase 2.1 review guardrail & Phase 3 confirmation; default strategy `rebase` unless `--strategy` or multi-commit divergence |
+
+   If `<branch>` matches none of these patterns, confirm with the user via `ask_followup_question` before
    continuing.
 
 3. Surface PR details via `gh` (including `baseRefName` and review state):
@@ -120,6 +124,7 @@ Never override the default strategy without explicit user instruction.
 6. Select `<strategy>`:
    - If the user passed `--strategy rebase|squash|merge`, use that value.
    - For a **single-task branch**, default to `rebase`.
+   - For a **non-task `S-25` branch** (`docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`), default to `rebase` unless multi-commit divergence warrants recommending `merge` or `squash` via `ask_followup_question`.
    - For a **phase branch**, inspect commit count (`git rev-list --count origin/<base-branch>..<branch>`).
      If it has multiple commits or has diverged from `origin/<base-branch>`, recommend `merge` or
      `squash` via `ask_followup_question` so conflicts are resolved once rather than per-commit.
@@ -133,12 +138,17 @@ Perform these lightweight checks **without** duplicating `task-review`'s 5-dimen
 ### 1. Review Status Guardrail
 
 Inspect whether the PR/branch has a recorded review verdict (from a `task-review` run in the current
-session, user-provided verdict, or `gh pr view --json reviewDecision,reviews`):
+session, a `task-reviewer` JSON result mapped via `task-review/references/review-checklist.md`,
+a user-provided verdict, or `gh pr view --json reviewDecision,reviews`). **Persona JSON `"comment"`
+is NEVER treated as approval.**
 
-- **`BLOCKED` (or GitHub `CHANGES_REQUESTED` with blocking findings):**
+- **`BLOCKED` (GitHub `CHANGES_REQUESTED`, or persona JSON `"request-changes"` / any `"block"` or blocking diff/gate finding):**
   **Halt immediately.** Do not offer to merge. Report the blocking findings and direct the user to
   fix them and re-run **`task-review`**.
-- **`NEEDS CHANGES`:**
+- **`INCOMPLETE / NOT REVIEWED` (persona JSON `"comment"` with non-empty `blocking_findings` — incomplete, missing input, or unresolved base):**
+  **Halt immediately.** Do not offer to merge. Report the missing inputs / unresolved base and
+  re-run **`task-review`** once resolved.
+- **`NEEDS CHANGES` (or persona JSON `"comment"` with `0` `"block"`, `>= 1` `"warn"`, `blocking_findings: []`):**
   **Halt before merging.** Summarize the reported warnings and call `ask_followup_question` with
   options: fix warnings first and re-run `task-review` / explicitly accept the warnings and proceed
   to the Phase 3 confirmation gate / cancel.
@@ -149,7 +159,7 @@ session, user-provided verdict, or `gh pr view --json reviewDecision,reviews`):
   - Proceed to merge without `task-review` (explicit user override)
   - Cancel
   If the user chooses to run `task-review`, stop here and hand off to **`task-review`**.
-- **`APPROVED` (clean `task-review` verdict or approved PR review):**
+- **`APPROVED` (clean `task-review` verdict, persona JSON `"approve"` with all 5 dimensions `"pass"` and `blocking_findings: []`, or approved PR review):**
   Record `✅ REVIEW APPROVED` and proceed.
 
 ### 2. Phase-Branch Completion Gate (phase-branch PRs only)
@@ -171,13 +181,15 @@ Run whenever `<branch>` matches `^(feature/)?phase[-/]?0*([0-9]+)` or `--phase <
 
 ## Phase 3 — Confirmation Gate (`C-17` / `C-19`)
 
+> If invoked by `sdd-assistant` with matching parent Gate 3/5 pre-approval (see Operating Assumptions), skip re-prompting; otherwise wait for explicit approval below.
+
 Present a concise pre-merge summary and wait for explicit approval via `ask_followup_question`:
 
 ```markdown
 ## Pre-Merge Check: <branch> → <base-branch> (strategy: <strategy>)
 
 - **PR:** <#number> — <title> (<url>)
-- **Review status:** ✅ APPROVED / ⚠️ NEEDS CHANGES (accepted) / ⚠️ Unreviewed (override requested) / ❌ BLOCKED
+- **Review status:** ✅ APPROVED / ⚠️ NEEDS CHANGES (accepted) / ⚠️ Unreviewed (override requested) / ❌ BLOCKED / ❌ INCOMPLETE / NOT REVIEWED
 - **Phase gate (`phase-<NN>`):** ✅ PASS / ❌ BLOCKED / N/A
 - **Commits:** <count> commit(s) (see `git log --oneline` above)
 - **Merge command:** `gh pr merge <pr-number> --<strategy> --delete-branch`
@@ -186,7 +198,7 @@ Proceed to sync and merge <branch> into <base-branch> with --strategy <strategy>
 ```
 
 **Rules:**
-- If **Review status** or **Phase gate** is **`❌ BLOCKED`**, **stop here** — never offer merge.
+- If **Review status** is **`❌ BLOCKED`** or **`❌ INCOMPLETE / NOT REVIEWED`**, or **Phase gate** is **`❌ BLOCKED`**, **stop here** — never offer merge.
 - If **Review status** is **`NEEDS CHANGES`** or **Unreviewed**, require explicit user override
   confirmation via `ask_followup_question` before proceeding.
 - Otherwise call `ask_followup_question` with: Confirm sync & merge (`--strategy <strategy>`) /

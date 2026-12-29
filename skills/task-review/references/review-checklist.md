@@ -23,7 +23,7 @@ Gate for phase-branch PRs) and cite concrete evidence from the inspected diff or
 
 ## Review dimensions
 
-### 1. Correctness & Code Quality / Spec Adherence
+### 1. Correctness & Spec Adherence
 
 Check that the implementation satisfies the stated task/phase acceptance criteria, contracts, and
 governing requirements in `specs/constitution.md` and active `tasks.md`. Trace normal, error, and
@@ -32,7 +32,7 @@ unrelated scope creep.
 
 **Example finding:** ❌ Block — the handler returns HTTP 200 when the requested resource does not exist, violating the API contract.
 
-### 2. Tests
+### 2. Tests & Verification
 
 Check that tests or validation checks cover changed behavior, important boundaries, regressions,
 and failure paths. Confirm that existing tests are not deleted, skipped, or weakened to hide
@@ -40,7 +40,7 @@ failures, and that reported validation evidence matches the actual files changed
 
 **Example finding:** ⚠️ Warn — the happy path is covered, but a malformed-input case is not tested and should be added in a follow-up.
 
-### 3. Naming & Style
+### 3. Naming & Code Style
 
 Check that identifiers, filenames, YAML frontmatter, rule prefix bullets (`- (Letter-##)`), and
 formatting follow `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`) and local repository conventions. Look for unnecessary
@@ -48,7 +48,7 @@ complexity, duplicated logic, stale comments, and inconsistent terminology.
 
 **Example finding:** ⚠️ Warn — a public function uses the vague name `process`, making its responsibility unclear; rename it or document the scope before the next change.
 
-### 4. Security
+### 4. Security & Secrets
 
 Check authentication and authorization boundaries, input validation, output encoding, secret
 handling, shell quoting/interpolation, dependency changes, logging, and exposure of sensitive
@@ -57,7 +57,7 @@ blocking.
 
 **Example finding:** ❌ Block — user-controlled input is interpolated into a shell command without validation or safe argument handling.
 
-### 5. Architecture & Alignment
+### 5. Architecture & Maintainability
 
 Check that the change respects layer, skill, and agent persona ownership boundaries,
 `specs/constitution.md` invariants, least-privilege scoping (e.g., read-only skills/personas
@@ -81,9 +81,9 @@ or `feature/phase-<NN>`) or `--phase <NN>` explicitly selects a phase-branch PR:
 A review is **BLOCKED** when any of the following is true:
 
 - **Correctness & Spec Adherence:** required behavior is missing, incorrect, regressed, or fails an acceptance criterion.
-- **Tests:** a required verification command fails, a high-risk behavior has no credible coverage, or tests are disabled/weakened to hide a failure.
-- **Security:** the change introduces a vulnerability, weakens an access control, exposes hardcoded secrets/tokens or sensitive data, or adds an unsafe dependency/configuration.
-- **Architecture & Alignment:** the change violates a non-negotiable `specs/constitution.md` constraint, breaks a supported contract, exceeds a hard line limit, or materially exceeds approved scope.
+- **Tests & Verification:** a required verification command fails, a high-risk behavior has no credible coverage, or tests are disabled/weakened to hide a failure.
+- **Security & Secrets:** the change introduces a vulnerability, weakens an access control, exposes hardcoded secrets/tokens or sensitive data, or adds an unsafe dependency/configuration.
+- **Architecture & Maintainability:** the change violates a non-negotiable `specs/constitution.md` constraint, breaks a supported contract, exceeds a hard line limit, or materially exceeds approved scope.
 - **Phase Completion Gate:** any in-scope task in `tasks.md` is unchecked (`- [ ]`), any pre-tag/pre-merge gate in `validation.md` is pending or failing, or any `Status: 🔒 Frozen` phase directory contains unintended modifications.
 - **Any dimension:** an unresolved `❌ Block` finding exists.
 
@@ -95,12 +95,12 @@ never fabricate findings or assume checks passed without reading the evidence.
 
 When `task-review` is run directly in Markdown mode versus invoked by the `task-reviewer` persona:
 
-| Markdown verdict | Persona JSON `verdict` | Dimension status mapping | Meaning |
+| Persona JSON `verdict` | Condition | Markdown verdict | Meaning / Action |
 | --- | --- | --- | --- |
-| `APPROVED` | `"approve"` | All `"pass"` (no `"block"`, no blocking findings) | Safe to hand off to `task-merge` |
-| `NEEDS CHANGES` | `"approve"` or `"comment"` (never `"approve"` if blocking) | One or more `"warn"`, zero `"block"` | Non-blocking warnings require user decision or follow-up |
-| `BLOCKED` | `"request-changes"` | One or more `"block"` or non-empty `blocking_findings` | Must be fixed before merging |
-| Incomplete / missing inputs | `"comment"` | Notes explaining missing diff/inputs | Review could not be completed reliably |
+| `"approve"` | All 5 dimensions `"pass"`, `blocking_findings: []` | `APPROVED` | Safe to hand off to `task-merge` |
+| `"comment"` | `0` `"block"`, `>= 1` `"warn"`, `blocking_findings: []` | `NEEDS CHANGES` | Non-blocking warnings require user decision or follow-up (never treated as approval) |
+| `"request-changes"` | Any `"block"` or blocking diff/gate finding in `blocking_findings` | `BLOCKED` | Must be fixed and re-reviewed before merging |
+| `"comment"` | `blocking_findings` non-empty (incomplete / missing input / unresolved base) | `INCOMPLETE / NOT REVIEWED` (halt) | Review could not be completed reliably; halt until missing inputs are resolved |
 
 ## Review record
 

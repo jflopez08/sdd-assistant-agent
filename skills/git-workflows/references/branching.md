@@ -73,7 +73,7 @@ Capture group 2 is zero-padded to two digits (`NN`).
 
 ### Branch-per-Phase Workflow Overview
 
-1. Cut the phase branch from the configured `<base-branch>` (default: `main`):
+1. Cut the phase branch from the configured `<base-branch>` (resolved per D-22):
    ```bash
    git checkout -b phase/<NN>-<slug> <base-branch>
    ```
@@ -104,10 +104,12 @@ six guardrails when running concurrent phases (`DEC-P33-03`):
 ## Advisory-Warning (Protected) Branches
 
 Direct ad-hoc commits/pushes (Workflow 2) apply an **advisory warning** (not a hard block) when
-`git branch --show-current` matches one of these exact branch names (`DEC-021`):
+`git branch --show-current` matches `<resolved-base-branch> (D-22) ∪ {main, master, develop}`
+(exact match, `DEC-021`):
 
 | Pattern | Rationale |
 |---------|-----------|
+| `<resolved-base-branch>` (`D-22`) | Resolved repository integration branch for the current project/PR |
 | `main` | Default integration branch; direct pushes bypass PR review at most remotes |
 | `master` | Legacy default integration branch; same risk profile as `main` |
 | `develop` | Common integration branch in GitFlow; typically protected in larger teams |
@@ -122,7 +124,7 @@ authoritative gate. If protections are enabled on the remote, the push will be r
 
 ### Branches Safe for Direct Push
 
-Any branch whose full name is not `main`, `master`, or `develop` (e.g. `feature/*`, `fix/*`,
+Any branch whose full name is not in `<resolved-base-branch> (D-22) ∪ {main, master, develop}` (e.g. `feature/*`, `fix/*`,
 `hotfix/*`, `release/*`, `chore/*`, `docs/*`, `refactor/*`, `phase/*`) proceeds without the
 advisory warning.
 

@@ -28,7 +28,7 @@ branching, syncing, worktrees, and conflict recovery with safe, reversible defau
 
 | Request type | Workflow |
 |--------------|----------|
-| Verified task from `tasks.md` or phase PR (supports `--no-pr`, `--base <branch>`) | **Workflow 1 — Tracked Task / Phase Commit & PR** |
+| Verified task from `tasks.md`, phase PR, or non-task `S-25` branch (`docs/`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`); supports `--no-pr`, `--base <branch>` | **Workflow 1 — Tracked SDD Commit & PR (`S-25` Branches)** |
 | Ad-hoc or out-of-band change (no `tasks.md` task, no PR) | **Workflow 2 — Direct Commit & Push (Ad-hoc / Out-of-Band)** |
 | Branch creation/cleanup, base-branch sync, `git worktree`, rebase/merge conflicts, recovery | **Workflow 3 — Branching, Syncing, Worktrees & Conflict Resolution** |
 
@@ -36,16 +36,17 @@ branching, syncing, worktrees, and conflict recovery with safe, reversible defau
 
 - Commands run inside an initialized Git repository with `git` installed and remote auth configured when pushing or fetching. On Windows PowerShell, run `.sh` scripts via Git Bash (or use the `python3` → `py -3`/`python`, `grep` → `Select-String`, and direct `git` equivalents below).
 - All Git operations, commit validation, and PR creation run inline in the active context.
-- For Workflow 1, `task-verify` (or all phase validation gates for a phase PR) has already passed, and task metadata is resolved from `specs/phases/phase-<NN>/tasks.md`.
+- For Workflow 1 on task or phase branches, `task-verify` (or all phase validation gates for a phase PR) has already passed, and task metadata is resolved from `specs/phases/phase-<NN>/tasks.md`; non-task `S-25` branches (`docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`) skip the `tasks.md` check.
 - For Workflow 2, changes are miscellaneous/out-of-band and unrelated to any active `tasks.md` task.
 - All confirmation gates follow `.bob/rules-sdd-assistant/sdd-rules.md` (`C-01`, `C-02`, `C-14`, `C-15`, `C-16`, `C-19`).
+- **Pre-approval handoff:** When invoked by `sdd-assistant` after parent Gates 1/5/2 approval with an exact matching payload (staged files, commit message, remote/branch, and PR title/base/body), do not re-prompt; re-prompt via `ask_followup_question` if the payload changes or in standalone use.
 
 ## ⚠️ Mandatory Rules
 
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| Never commit or push directly to `main`, `master`, `develop`, or the configured `<base-branch>` without explicit user approval via `ask_followup_question` (`C-01`). In Workflow 2 (Direct Commit & Push), always surface the protected-branch advisory warning first. | Do not commit or push directly to a protected/base branch without explicit confirmation. |
+| Never commit or push directly to `<resolved-base-branch> (D-22) ∪ {main, master, develop}` without explicit user approval via `ask_followup_question` (`C-01`). In Workflow 2 (Direct Commit & Push), always surface the protected-branch advisory warning first. | Do not commit or push directly to a protected/base branch without explicit confirmation. |
 | Never force-push (`--force`, `-f`) or target `<base-branch>` (`C-02`). On non-fast-forward rejection, stop, inspect divergence, and report to the user. `--force-with-lease` is permitted only on a personal task/phase branch after explicit Gate 5 (`C-19`) approval naming the branch. | Do not retry a rejected push with `--force`/`-f`, force-push `<base-branch>`, or run `--force-with-lease` without Gate 5 (`C-19`) approval naming the branch. |
 | Confirm proposed commit message and staged file list before committing (`C-15`), confirm target remote and branch before pushing (`C-19`), and present PR title, target `<base-branch>`, and full body before opening a PR (`C-16`). | Do not commit unreviewed staged files, push without branch confirmation, or open a PR silently. |
 | Stop immediately on detached HEAD in Workflow 2 (`git branch --show-current` empty) and review `git status` / `git diff --staged` before staging so no secrets, credentials, or artifacts are committed (`C-10`). | Do not commit/push from detached HEAD or run `git add .` blindly when flagged files appear. |
@@ -66,10 +67,12 @@ Templates live in [`templates/`](templates/) (`commit-message.md`, `commit-messa
 
 ---
 
-## Workflow 1 — Tracked Task / Phase Commit & PR
+## Workflow 1 — Tracked SDD Commit & PR (`S-25` Branches)
 
 Use after `task-verify` passes for a tracked task (per-task PR default, or `--no-pr` commit-only
-mode on a phase branch) or when opening a phase PR after all phase tasks pass.
+mode on a phase branch), when opening a phase PR after all phase tasks pass, or when committing
+and opening a PR for a non-task `S-25` branch (`docs/<slug>`, `chore/phase-<NN>-closeout`,
+`release/v<X.Y.Z>`).
 
 ### Flags
 
@@ -83,11 +86,17 @@ mode on a phase branch) or when opening a phase PR after all phase tasks pass.
 git branch --show-current
 ```
 
-- On `feature/<task-id-lowercase>` → per-task PR branch.
-- On `phase/<NN>-<slug>` or `feature/phase-<NN>` → branch-per-phase branch (use `--no-pr` for intermediate task commits; omit `--no-pr` for the final phase PR).
-- On `main` / `master` / `develop` → halt and create a task or phase branch (`git checkout -b feature/<task-id-lowercase>` or `git checkout -b phase/<NN>-<slug> <base-branch>`). Ask via `ask_followup_question` if already on an unexpected branch.
+| Branch type | Pattern | Step 2 & PR behavior |
+|---|---|---|
+| **Per-task PR branch** | `feature/<task-id-lowercase>` | Run Step 2 (`tasks.md` check) and Steps 3–6 (commit, push, PR) |
+| **Phase branch** | `phase/<NN>-<slug>` or `feature/phase-<NN>` | Run Step 2 (`tasks.md` / phase gate check) and Steps 3–6 (use `--no-pr` for intermediate task commits; omit `--no-pr` for the final phase PR) |
+| **Non-task `S-25` branch** | `docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>` | Skip Step 2 `tasks.md` check; run Steps 3–6 (commit, push, PR) |
+
+- On `<resolved-base-branch> (D-22) ∪ {main, master, develop}` → halt and create an `S-25` branch (e.g., `git checkout -b feature/<task-id-lowercase>`, `git checkout -b phase/<NN>-<slug> <base-branch>`, or `docs/<slug>` / `chore/phase-<NN>-closeout` / `release/v<X.Y.Z>`). Ask via `ask_followup_question` if already on an unexpected branch.
 
 ### Step 2 — Confirm Verification & Mark Task `[x]`
+
+> Non-task `S-25` branches (`docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`) skip this step and proceed directly to Step 3.
 
 1. Confirm `task-verify` passed for the task (or all phase gates passed for a phase PR). If not, stop and run `task-verify` first (`C-13`).
 2. Resolve `<TASKS_FILE>` using **deterministic phase resolution (`D-25`)**:
@@ -108,6 +117,8 @@ Flag unrelated edits, secrets, or generated artifacts (see [`references/troubles
 
 ### Step 4 — Draft, Validate & Confirm Commit Message (`C-15`)
 
+> If invoked by `sdd-assistant` with matching parent Gate 1 pre-approval (see Operating Assumptions), skip re-prompting.
+
 Follow [`references/commits.md`](references/commits.md) and [`templates/commit-message.md`](templates/commit-message.md):
 - Subject: `<type>(<scope>): <imperative summary>` — ≤ 50 chars ideal (72 hard cap), no trailing period.
 - Body (optional): explain *why*, wrap at 72 chars.
@@ -126,6 +137,8 @@ approval, commit using separate `-m` flags for subject, body, and footer.
 
 ### Step 5 — Push Branch (`C-19`)
 
+> If invoked by `sdd-assistant` with matching parent Gate 5 pre-approval (see Operating Assumptions), skip re-prompting.
+
 Confirm target remote and branch via `ask_followup_question` (`C-19`), then push:
 
 ```bash
@@ -138,6 +151,8 @@ On non-fast-forward rejection, stop immediately and never force-push (`C-02`). S
 [`references/troubleshooting.md`](references/troubleshooting.md#non-fast-forward-push-rejection).
 
 ### Step 6 — Open Pull Request (Skip When `--no-pr`)
+
+> If invoked by `sdd-assistant` with matching parent Gate 2 pre-approval (see Operating Assumptions), skip re-prompting.
 
 - **If `--no-pr` is set:** Stop here and report commit SHA, branch pushed, files committed, and next task ID from `<TASKS_FILE>`.
 - **Otherwise:** Resolve `<base-branch>` using the canonical 5-step `D-22` precedence order in `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows) — details and paired Bash/PowerShell commands in [`references/pull-requests.md`](references/pull-requests.md#configurable-base-branch-detection---base).
@@ -174,7 +189,7 @@ git branch --show-current
 ```
 
 - **Detached HEAD (empty output):** Stop immediately. Tell the user HEAD is detached and use `ask_followup_question` to choose a branch (create new branch or switch to existing) before continuing.
-- **Protected branch (`main`, `master`, or `develop` — exact match):** Surface the advisory warning below and require explicit confirmation via `ask_followup_question` before continuing (`C-01`):
+- **Protected branch (`<resolved-base-branch> (D-22) ∪ {main, master, develop}` — exact match):** Surface the advisory warning below and require explicit confirmation via `ask_followup_question` before continuing (`C-01`):
 
 ```text
 ⚠️  ADVISORY WARNING ─────────────────────────────────────────────────────────

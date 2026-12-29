@@ -60,7 +60,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T41-05 | Remediate `sdd-spec-author.md` (`#98`*, `#107`), `sdd-snapshot-agent.md` (`#98`*, `#99`*), and `gh-workflows-runner.md` (issue reading / `issue_numbers` for issue-to-plan) | C | `#98`*, `#99`*, `#107` | T41-03 | [x] |
 | T41-06 | Remediate `task-reviewer.md` (`#102`*, `#103`*), `task-verifier.md` (`#109`*), and `git-workflows-runner.md` (`#106`*) | C | `#102`*, `#103`*, `#106`*, `#109`* | T41-03 | [x] |
 | T41-07 | Enhance `skills/gh-cli-workflows/` (`SKILL.md`, `references/issues.md`, `templates/issue-remediation-plan.md`, `README.md`, `evals/evals.json`) with single/multi-issue reading, ambiguity triage, remediation plan generation & lifecycle | D | — | T41-04, T41-05 | [x] |
-| T41-08 | Remediate `skills/{task-review,task-merge,git-workflows}/` for `#101`*, `#102`, `#103`, `#105`, `#106`, `#108`*, and `#110` | D | `#101`*, `#102`, `#103`, `#105`, `#106`, `#108`*, `#110` | T41-03, T41-04, T41-06 | [ ] |
+| T41-08 | Remediate `skills/{task-review,task-merge,git-workflows}/` for `#101`*, `#102`, `#103`, `#105`, `#106`, `#108`*, and `#110` | D | `#101`*, `#102`, `#103`, `#105`, `#106`, `#108`*, `#110` | T41-03, T41-04, T41-06 | [x] |
 | T41-09 | Remediate `skills/release-{prepare,publish}/SKILL.md` for `#100` (remove publish-time commit/`--amend`, OS-aware verify, mode QA delegation) and `#101`* (Gates 4 & 5 pre-approval handoff) | D | `#100`, `#101`* | T41-04 | [ ] |
 | T41-10 | Remediate `skills/sdd-rotate-phase/`, `skills/sdd-status/`, and the 6 SDD authoring skills for `#98`, `#99`, `#101`, and `#108`* | D | `#98`, `#99`, `#101`, `#108`* | T41-04, T41-05 | [ ] |
 | T41-11 | Remediate `skills/{task-verify,task-implement}/` for `#108` (headless notes) and `#109` (`Validation` block, DRY `D-25` Step 1.5, standalone qualifier) | D | `#108`, `#109` | T41-03, T41-04, T41-06 | [ ] |
@@ -387,7 +387,7 @@ Expected: all checks exit `0`.
 
 ### T41-08 — Remediate `task-review`, `task-merge` & `git-workflows` (`#101`, `#102`, `#103`, `#105`, `#106`, `#108`, `#110`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Align `task-review`, `task-merge`, and `git-workflows` on exact-payload pre-approval handoff (`#101`), lossless verdict/5-dimension alignment (`#102`), `--paths`/`--diff` (`#103`), dynamic `D-22` protected branches & all 5 `S-25` branches in Workflow 1/`task-merge` (`#105`, `#106`), headless `task-review` note (`#108`), and DRY 1-line `D-22` pointers (`#110`).
 
@@ -428,6 +428,8 @@ grep -q 'release/v<X.Y.Z>' skills/task-merge/SKILL.md skills/git-workflows/SKILL
 Expected: all checks exit `0`.
 
 **Gate:** `V41-08` (`EC-41-D2`)
+
+**Task record:** Completed 2026-12-29 (`skills/task-review/SKILL.md` `213L`, `review-checklist.md` `111L`, `review-report.md` `66L`; `skills/task-merge/SKILL.md` `337L`; `skills/git-workflows/SKILL.md` `327L`, `branching.md` `503L` — pre-approval handoff `#101`, unified 5 dimensions & lossless 4-row verdict mapping `#102`, `--paths`/`--diff` + no-`specs/` `#103`, `(resolved per D-22)` `#105`, all-5 `S-25` Workflow 1/`task-merge` & dynamic protected branches `#106`, headless `task-reviewer` note `#108`, DRY `D-22` pointers `#110`; `#110` moved to `in-progress`; `validate-skill.sh` `3/3`, `ci-lint.sh` `227/227` exit `0`).
 
 ---
 
