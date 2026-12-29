@@ -16,10 +16,9 @@ self-contained skill:
   ↔ `requirements.md` traceability under `constitution.md` (`EC-<NN>-*` ↔ `V<NN>-*` ↔
   `T<N>-*`), enforces `wc -l <= 1000` on active and new phase `plan.md` and `tasks.md` (exempting frozen legacy phases), and counts task & gate progress using the bracket-form
   `"✅ PAS[S]"` grep convention.
-- **Opt-in `--sync` mode (gated):** Preserves mid-phase checkpointing (`CHANGELOG.md`,
-  confirmed task markers, and optional commit/push) only when explicitly requested and
-  approved via `ask_followup_question`. Avoid running `--sync` concurrently on parallel phase
-  branches to prevent merge conflicts in `CHANGELOG.md`.
+- **Opt-in `--sync` mode (gated):** Preserves mid-phase checkpointing (confirmed task markers
+  and optional commit/push) only when explicitly requested and approved via
+  `ask_followup_question`. `CHANGELOG.md` is owned solely by `release-prepare`.
 
 ## How to invoke
 
@@ -61,8 +60,8 @@ Normal response:
    (frozen legacy phases exempt).
 6. **Progress snapshot** — task checkboxes and gate counts via `"✅ PAS[S]"`.
 7. **Report** — rendered from `templates/status-validation-report.md`.
-8. **Opt-in `--sync` (only when explicitly requested)** — gated edits to `tasks.md` /
-   `CHANGELOG.md` and optional Conventional Commit + push.
+8. **Opt-in `--sync` (only when explicitly requested)** — gated edits to `tasks.md` and
+   optional Conventional Commit + push (`CHANGELOG.md` is owned solely by `release-prepare`).
 
 ## Files in this skill
 
@@ -71,7 +70,7 @@ Normal response:
 | [`SKILL.md`](SKILL.md) | Full LLM-facing instructions |
 | [`references/cross-doc-validation.md`](references/cross-doc-validation.md) | 3-step resolution, `VR-*` rules, traceability, `<= 1,000`-line check, counting rules |
 | [`references/commit-patterns.md`](references/commit-patterns.md) | Conventional Commit patterns (`--sync` mode) |
-| [`references/status-commit-guide.md`](references/status-commit-guide.md) | Staging, commit, push, and `CHANGELOG.md` rules (`--sync` mode) |
+| [`references/status-commit-guide.md`](references/status-commit-guide.md) | Staging, commit, push, and upstream rules (`--sync` mode) |
 | [`references/troubleshooting.md`](references/troubleshooting.md) | Diagnostics for audit and `--sync` failures |
 | [`templates/status-validation-report.md`](templates/status-validation-report.md) | Read-only audit & progress report template |
 | [`templates/status-report.md`](templates/status-report.md) | Checkpoint report template (`--sync` mode) |

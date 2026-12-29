@@ -1,6 +1,6 @@
 ---
 name: sdd-status
-description: Audit SDD project health, validate cross-document integrity against specs/constitution.md, enforce the 1000-line phase spec limit, and report task and gate progress read-only by default. Use for "/sdd-status", checking phase progress, validating specs/ compliance and EC/V/T traceability, auditing line limits, or falling back to legacy specs/tasks.md. Also supports an opt-in gated --sync checkpoint mode to update CHANGELOG.md, confirmed task markers, and commit progress.
+description: Audit SDD project health, validate cross-document integrity against specs/constitution.md, enforce the 1000-line phase spec limit, and report task and gate progress read-only by default. Use for "/sdd-status", checking phase progress, validating specs/ compliance and EC/V/T traceability, auditing line limits, or falling back to legacy specs/tasks.md. Also supports an opt-in gated --sync checkpoint mode to update confirmed task markers and commit progress.
 metadata:
   author: "Product Excellence Office"
   version: "1.34.0"
@@ -25,8 +25,8 @@ spec-driven development (`specs/`). Verifies presence, placement, structural com
 cross-document traceability, the mandatory **<= 1,000-line** phase-spec ceiling, and task/gate
 progress across the five core SDD specs and optional governance docs.
 
-Mid-phase syncing (`CHANGELOG.md`, confirmed task markers, and optional commit/push) is
-preserved strictly as an **opt-in gated `--sync` mode**.
+Mid-phase syncing (confirmed task markers and optional commit/push) is preserved strictly as
+an **opt-in gated `--sync` mode** (`CHANGELOG.md` is owned solely by `release-prepare`).
 
 **Supporting files:**
 
@@ -36,7 +36,7 @@ preserved strictly as an **opt-in gated `--sync` mode**.
 - [`references/commit-patterns.md`](references/commit-patterns.md) — Conventional Commits
   format and scope examples (opt-in `--sync` mode only).
 - [`references/status-commit-guide.md`](references/status-commit-guide.md) — staging, commit,
-  push, upstream, and `CHANGELOG.md` rules (opt-in `--sync` mode only).
+  push, and upstream rules (opt-in `--sync` mode only).
 - [`references/troubleshooting.md`](references/troubleshooting.md) — diagnostics for audit and
   `--sync` failure modes.
 - [`templates/status-validation-report.md`](templates/status-validation-report.md) — canonical
@@ -76,6 +76,8 @@ preserved strictly as an **opt-in gated `--sync` mode**.
   files, stages, commits, or pushes.
 - When delegated to `sdd-spec-validator`, the validator runs the explicit OS-aware read-only
   allow-list directly (macOS/Linux + Windows PowerShell) and never runs `--sync`.
+- `CHANGELOG.md` is owned solely by `release-prepare`; neither default audits nor `--sync`
+  checkpoints modify it.
 - Never guess dates, commit SHAs, line counts, task totals, or gate statuses.
 
 ---
@@ -85,12 +87,12 @@ preserved strictly as an **opt-in gated `--sync` mode**.
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| Default to **strictly read-only** execution; enter write/commit actions **only** on explicit `--sync` (or explicit user request) after approval via `ask_followup_question`. | Do not edit files, update `CHANGELOG.md`, run `git add`, commit, or push during a default `/sdd-status` run. |
+| Default to **strictly read-only** execution; enter write/commit actions **only** on explicit `--sync` (or explicit user request) after approval via `ask_followup_question`. | Do not edit files, run `git add`, commit, or push during a default `/sdd-status` run. |
 | Halt immediately with `❌ FATAL` if `specs/constitution.md` is missing or if multiple phases report `Status: 🔵 Active` (ask via `ask_followup_question`). | Do not skip past a missing constitution or guess which active phase to audit. |
 | Enforce `wc -l <= 1000` (PowerShell: `(Get-Content <file> | Measure-Object -Line).Lines <= 1000`) on non-frozen `specs/phases/phase-<NN>/{plan,tasks}.md` (`D-24`); exempt pre-existing `Status: 🔒 Frozen` phases. | Do not waive, omit, or silently pass a non-frozen plan or tasks file exceeding 1,000 lines. |
 | Always use the bracket form **`"✅ PAS[S]"`** in automated gate-counting `grep`/`Select-String` checks against `validation.md` so self-quoting gate rows never skew totals. | Do not use plain `"✅ PASS"` in automated gate-counting grep commands. |
 | Never mark a task `[x]` complete in `--sync` mode without explicit user confirmation and verified evidence, and never modify a `Status: 🔒 Frozen` phase. | Do not infer task completion from git log/prose alone or mutate frozen phase history. |
-| **Parallel phase branches:** Warn before running `--sync` concurrently on parallel phase branches because shared `CHANGELOG.md` edits cause merge conflicts; defer shared-root updates until post-merge integration. | Do not run `--sync` concurrently across parallel phase branches to mutate `CHANGELOG.md` without explicit user acknowledgment. |
+| **`CHANGELOG.md` ownership:** Never edit `CHANGELOG.md` in `sdd-status` or `--sync`; `CHANGELOG.md` is owned solely by `release-prepare`. | Do not add `[Unreleased]` or in-progress notes to `CHANGELOG.md` during checkpoints. |
 
 ---
 
@@ -242,24 +244,21 @@ Conclude with the exact verdict line and make **zero** file or git mutations.
 
 ## Opt-In Mode: Mid-Phase Checkpoint (`--sync`)
 
-Run **only** when the user invokes `/sdd-status --sync` (or explicitly requests syncing,
-updating `CHANGELOG.md`, or committing/pushing progress). Execute Steps 1–7 above first, then:
+Run **only** when the user invokes `/sdd-status --sync` (or explicitly requests syncing or
+committing/pushing progress). Execute Steps 1–7 above first, then:
 
-> **Advisory warning (parallel phase branches):** Avoid running `--sync` concurrently on
-> parallel phase branches (`phase/<NN>-*` / `feature/phase-<NN>`). Because `--sync` writes to
-> shared `CHANGELOG.md`, concurrent runs risk merge conflicts — prefer keeping checkpoints
-> phase-local and deferring `CHANGELOG.md` and shared root living-file updates until post-merge
-> integration (`sdd-rotate-phase --stage post-merge`).
+> **`CHANGELOG.md` ownership:** `CHANGELOG.md` is owned solely by `release-prepare` —
+> `--sync` checkpoints confirmed `tasks.md` markers and a gated commit message only. On
+> parallel phase branches, keep checkpoints phase-local.
 
 1. **Inspect working tree:** Run `git status --short`. If the working tree is clean, report
    that nothing has changed since the last commit and stop — do not run `git add`, `git commit`,
    or `git push`.
-2. **Propose documentation edits & gate approval:** Draft updates for:
-   - Resolved `specs/phases/phase-<NN>/tasks.md` (mark `[-]` for active work; mark `[x]`
-     **only** for tasks the user explicitly confirmed with verified evidence; never touch a
-     `Status: 🔒 Frozen` phase or legacy root file without migration confirmation).
-   - `CHANGELOG.md` (`### In Progress` one-liner or completed-task entry under `[Unreleased]`,
-     skipping trivial typo checkpoints).
+2. **Propose documentation edits & gate approval:** Draft updates for resolved
+   `specs/phases/phase-<NN>/tasks.md` (mark `[-]` for active work; mark `[x]` **only** for
+   tasks the user explicitly confirmed with verified evidence; never touch a
+   `Status: 🔒 Frozen` phase or legacy root file without migration confirmation). Do **not**
+   edit `CHANGELOG.md` (owned solely by `release-prepare`).
    Present the exact diff summary and call `ask_followup_question` for explicit approval before
    writing any file.
 3. **Apply approved doc updates** and run consistency checks on changed files.
@@ -269,6 +268,10 @@ updating `CHANGELOG.md`, or committing/pushing progress). Execute Steps 1–7 ab
    [`references/status-commit-guide.md`](references/status-commit-guide.md), subject `<= 72`
    chars, `Refs <TASK-ID>` trailer), and push/defer option. Ask via `ask_followup_question`
    before committing or pushing.
+   - **Pre-approved handoff (`sdd-assistant`):** When invoked with Gate 1 (`C-15`) / Gate 5
+     (`C-19`) already approved by the parent for the exact staged file list, commit message,
+     remote, and branch, do not ask again; record the matching approval and execute. Keep the
+     `ask_followup_question` gates for standalone use or whenever any detail differs.
    - If `git push` fails due to missing upstream, retry with
      `git push --set-upstream origin <branch>`. Never force-push.
 5. **Emit checkpoint summary** using [`templates/status-report.md`](templates/status-report.md)
@@ -292,7 +295,7 @@ updating `CHANGELOG.md`, or committing/pushing progress). Execute Steps 1–7 ab
 |----------|----------|
 | [`references/cross-doc-validation.md`](references/cross-doc-validation.md) | deterministic phase resolution (`D-25`), `VR-*` rules, governance checks, traceability matrix, `<= 1,000`-line rule (`D-24`), `"✅ PAS[S]"` counting |
 | [`references/commit-patterns.md`](references/commit-patterns.md) | Conventional Commit format, scopes, and examples (`--sync` mode) |
-| [`references/status-commit-guide.md`](references/status-commit-guide.md) | Staging, commit message, push/defer, upstream, and `CHANGELOG.md` rules (`--sync` mode) |
+| [`references/status-commit-guide.md`](references/status-commit-guide.md) | Staging, commit message, push/defer, and upstream rules (`--sync` mode) |
 | [`references/troubleshooting.md`](references/troubleshooting.md) | Diagnostics and remediation for audit and `--sync` failure modes |
 | [`templates/status-validation-report.md`](templates/status-validation-report.md) | Canonical read-only audit and progress report template |
 | [`templates/status-report.md`](templates/status-report.md) | Checkpoint report template (`--sync` mode) |

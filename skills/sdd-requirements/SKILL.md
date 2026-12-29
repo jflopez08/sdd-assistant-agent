@@ -50,6 +50,8 @@ For common failure modes and fixes, see
 - Never modify frozen historical snapshots under `specs/phases/phase-*/`.
 - When updating an existing file, apply targeted edits rather than rewriting unrelated sections.
 - Use fictional names and generic scenarios in examples; never introduce secrets or PII.
+- **When delegated to `sdd-spec-author` (headless):** Use caller-supplied `date` (`date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`) and pre-approved `D-21`/scope/overwrite flags; skip shell commands and `ask_followup_question` prompts.
+  If required inputs, `date`, or approvals are missing, return them as blocking JSON warnings with `fail` status instead of guessing or writing files.
 
 ---
 

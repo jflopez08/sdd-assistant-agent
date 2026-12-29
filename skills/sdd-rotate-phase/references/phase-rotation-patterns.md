@@ -33,8 +33,8 @@ block closeout.
    `specs/phases/phase-<NN>/{plan,tasks,validation}.md`. Do **not** move or wipe any file.
 3. Run `date +%Y-%m-%d` and write 7-section `specs/phases/phase-<NN>/notes.md` using
    [`../templates/phase-notes.md`](../templates/phase-notes.md).
-4. Update living docs: `specs/plan.md` roadmap row (`✅ Complete`), `specs/phases/README.md`,
-   and `CHANGELOG.md` (if not already updated by a release entry).
+4. Update living docs: `specs/plan.md` roadmap row (`✅ Complete`) and `specs/phases/README.md`
+   (`CHANGELOG.md` is owned solely by `release-prepare`).
 5. Optionally scaffold `specs/phases/phase-<NN+1>/` and commit inline after explicit user
    approval.
 
@@ -199,8 +199,8 @@ active-header scanning.
 2. Flip `specs/phases/phase-<NN>/{plan,tasks,validation}.md` in place to `Status: 🔒 Frozen`.
 3. Write 7-section `specs/phases/phase-<NN>/notes.md` using `date +%Y-%m-%d`.
 4. Touch **zero** shared root files: do not edit `specs/plan.md`, `specs/phases/README.md`,
-   `CHANGELOG.md`, `specs/spec-index.md`, `specs/risk-register.md`, `specs/decisions.md`, or
-   `VERSION`.
+   `specs/spec-index.md`, `specs/risk-register.md`, `specs/decisions.md`, or `VERSION`
+   (`CHANGELOG.md` is owned solely by `release-prepare`).
 5. Commit only `specs/phases/phase-<NN>/` and open/merge the phase PR via `task-merge` /
    `git-workflows`.
 
@@ -210,8 +210,8 @@ active-header scanning.
    `specs/phases/phase-<NN>/{plan,tasks,validation}.md` already read `Status: 🔒 Frozen` with a
    non-empty 7-section `specs/phases/phase-<NN>/notes.md`. Halt if any check fails.
 2. Update shared living documents (`specs/plan.md` roadmap row, `specs/phases/README.md`,
-   `CHANGELOG.md`, and applicable `specs/spec-index.md` / `specs/risk-register.md`) without
-   modifying the already-frozen phase artifacts.
+   and applicable `specs/spec-index.md` / `specs/risk-register.md`) without modifying the
+   already-frozen phase artifacts (`CHANGELOG.md` is owned solely by `release-prepare`).
 3. Optionally pass `--scaffold-next` to create `specs/phases/phase-<NN+1>/` headers only.
 4. Commit only the updated living docs (and optional scaffold) as
    `chore(sdd): post-merge closeout for phase-<NN>`.

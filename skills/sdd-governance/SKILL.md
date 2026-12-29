@@ -57,6 +57,8 @@ and remediation, see [`references/troubleshooting.md`](references/troubleshootin
   `RSK-P<NN>-<XX>`) to avoid cross-branch ID collisions and defer edits to shared root living
   files until post-merge integration on the base branch.
 - All three governance documents are optional — create only the document(s) the user requests.
+- **When delegated to `sdd-spec-author` (headless):** Use caller-supplied `date` (`date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`) and pre-approved `D-21`/scope/overwrite flags; skip shell commands and `ask_followup_question` prompts.
+  If required inputs, `date`, or approvals are missing, return them as blocking JSON warnings with `fail` status instead of guessing or writing files.
 
 ---
 

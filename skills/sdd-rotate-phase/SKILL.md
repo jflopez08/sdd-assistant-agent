@@ -1,6 +1,6 @@
 ---
 name: sdd-rotate-phase
-description: Freeze a completed SDD phase in place under specs/phases/phase-XX/, generate its 7-section retrospective notes.md, update living roadmap and changelog records, and optionally scaffold the next phase directory. Use this skill whenever an SDD phase is finishing and you need to close it, mark specs/phases/phase-XX/ artifacts frozen without moving files or trimming root plan.md, write notes.md, or prepare phase NN+1. Also trigger for "/sdd-rotate-phase", "complete the current phase", "freeze phase XX", "rotate phase", or "close phase and prepare phase N+1".
+description: Freeze a completed SDD phase in place under specs/phases/phase-XX/, generate its 7-section retrospective notes.md, update living roadmap and history records, and optionally scaffold the next phase directory. Use this skill whenever an SDD phase is finishing and you need to close it, mark specs/phases/phase-XX/ artifacts frozen without moving files or trimming root plan.md, write notes.md, or prepare phase NN+1. Also trigger for "/sdd-rotate-phase", "complete the current phase", "freeze phase XX", "rotate phase", or "close phase and prepare phase N+1".
 metadata:
   author: "Product Excellence Office"
   version: "1.34.0"
@@ -23,8 +23,8 @@ metadata:
 Close a completed spec-driven development (SDD) phase by **freezing its permanent
 `specs/phases/phase-<NN>/` artifacts in place** via status metadata (`Status: 🔵 Active` →
 `Status: 🔒 Frozen`), generating a 7-section retrospective `specs/phases/phase-<NN>/notes.md`,
-updating living roadmap/history/changelog records, and optionally scaffolding
-`specs/phases/phase-<NN+1>/`.
+updating living roadmap/history records (`CHANGELOG.md` is owned solely by `release-prepare`),
+and optionally scaffolding `specs/phases/phase-<NN+1>/`.
 
 **Permanent-path invariant (permanent phase layout, `D-24`):** Phase artifacts are never moved,
 copied, wiped, or trimmed out of root `specs/plan.md`. Never create root `specs/tasks.md` or
@@ -67,9 +67,13 @@ copied, wiped, or trimmed out of root `specs/plan.md`. Never create root `specs/
   rotated; only targeted status/row updates are made.
 - Pre-existing `Status: 🔒 Frozen` phases are immutable and grandfathered from the
   `<= 1,000`-line ceiling (`D-24`).
-- All rotation steps (readiness checks, status flips, `notes.md` authoring, living-doc
-  updates, optional scaffolding, and approved git commands) execute inline in the active
-  context.
+- In standalone mode, all rotation steps execute inline in the active context; under
+  `sdd-assistant`, `sdd-snapshot-agent` performs file edits only and the parent owns git
+  operations.
+- **When delegated to `sdd-snapshot-agent` (headless):** Use caller-supplied `stage`, `date`
+  (from `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`), `scaffold_next`, and rotation
+  approval; skip Step 3 `ask_followup_question` prompt and all shell/git commands (Step 7.2
+  is **parent-only**). Return missing inputs or readiness blockers as blocking warnings.
 - Never guess dates, commit SHAs, tag hashes, task counts, gate counts, or line counts; run
   `date +%Y-%m-%d` (PowerShell: `Get-Date -Format yyyy-MM-dd`) before writing any dated record.
 
@@ -83,9 +87,9 @@ copied, wiped, or trimmed out of root `specs/plan.md`. Never create root `specs/
 | Freeze artifacts **in place** by flipping `Status: 🔵 Active` (or `🔵 In Progress`) to `Status: 🔒 Frozen` inside `specs/phases/phase-<NN>/{plan,tasks,validation}.md`. | Do not move or copy phase files, clear or wipe `specs/tasks.md` / `specs/validation.md`, or trim completed sections out of root `specs/plan.md`. |
 | Run the `sdd-status` readiness check first (all tasks `[x]`, all gates `"✅ PAS[S]"`, non-frozen `plan.md`/`tasks.md` `<= 1,000` lines per `D-24`) and halt if blockers exist. | Do not rotate past unchecked tasks, failing/pending gates, or `> 1,000`-line non-frozen phase specs without explicit user resolution. |
 | Guard against re-freezing in `full` / `phase-branch`: halt immediately if `specs/phases/phase-<NN>/` is already `Status: 🔒 Frozen` or `notes.md` already exists. In `post-merge`, invert this check: halt if the phase is **not** yet `Status: 🔒 Frozen` or `notes.md` is missing/empty. | Do not overwrite an existing frozen phase or clobber `notes.md`, and do not run `post-merge` before `phase-branch` completes. |
-| In `--stage phase-branch`, touch **zero** shared root files (`specs/plan.md`, `specs/phases/README.md`, `CHANGELOG.md`, `specs/spec-index.md`, `specs/risk-register.md`, `specs/decisions.md`, `VERSION`). | Do not edit shared living docs or `CHANGELOG.md` on a pre-PR phase branch. |
+| In `--stage phase-branch`, touch **zero** shared root files (`specs/plan.md`, `specs/phases/README.md`, `specs/spec-index.md`, `specs/risk-register.md`, `specs/decisions.md`, `VERSION`). | Do not edit shared living docs on a pre-PR phase branch. |
 | Always use the bracket form **`"✅ PAS[S]"`** in automated gate-counting `grep`/`Select-String` checks against `validation.md` so self-quoting gate rows never skew totals. | Do not use plain `"✅ PASS"` in automated gate-counting grep commands. |
-| Write all SDD artifacts inside `specs/` (never at project root); only `CHANGELOG.md` and git operations occur outside `specs/`. | Do not create `phases/phase-<NN>/`, `tasks.md`, `validation.md`, or `notes.md` at the repo root. |
+| Write all SDD artifacts inside `specs/` (never at project root); only git operations occur outside `specs/`. `CHANGELOG.md` is owned solely by `release-prepare`. | Do not create `phases/phase-<NN>/`, `tasks.md`, `validation.md`, or `notes.md` at the repo root, and do not write `CHANGELOG.md`. |
 
 ---
 
@@ -93,10 +97,10 @@ copied, wiped, or trimmed out of root `specs/plan.md`. Never create root `specs/
 
 Default: **`--stage full`**. Pass `--stage` explicitly for conflict-free branch-per-phase closeout:
 
-| Stage | Where to run | Phase-local artifacts (`plan`, `tasks`, `validation`, `notes.md`) | Shared root files (`specs/plan.md`, `specs/phases/README.md`, `CHANGELOG.md`, `specs/spec-index.md`, `specs/risk-register.md`, `specs/decisions.md`, `VERSION`) | Optional `phase-<NN+1>/` scaffold |
-|-------|--------------|-------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------|
+| Stage | Where to run | Phase-local artifacts (`plan`, `tasks`, `validation`, `notes.md`) | Shared root files (`specs/plan.md`, `specs/phases/README.md`, `specs/spec-index.md`, `specs/risk-register.md`, `specs/decisions.md`, `VERSION`) | Optional `phase-<NN+1>/` scaffold |
+|-------|--------------|-------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------|
 | `phase-branch` | On `phase/<NN>-*` before opening the phase PR | Runs readiness checks, flips `Status: 🔒 Frozen`, writes 7-section `notes.md` | **Untouched (strictly zero edits)** | Not run |
-| `post-merge` | On `chore/phase-<NN>-closeout` cut from `<base-branch>` per `S-25` / `C-01` (or `<base-branch>` only with explicit `C-01` approval) after the phase PR lands | Read-only precondition: must already be `Status: 🔒 Frozen` with non-empty `notes.md` | Updates roadmap row, `phases/README.md`, `CHANGELOG.md`, and applicable `spec-index.md` / `risk-register.md` | Allowed (`--scaffold-next`) |
+| `post-merge` | On `chore/phase-<NN>-closeout` cut from `<base-branch>` per `S-25` / `C-01` (or `<base-branch>` only with explicit `C-01` approval) after the phase PR lands | Read-only precondition: must already be `Status: 🔒 Frozen` with non-empty `notes.md` | Updates roadmap row, `phases/README.md`, and applicable `spec-index.md` / `risk-register.md` | Allowed (`--scaffold-next`) |
 | `full` *(default)* | Linear single-branch workflow | Runs readiness checks, flips `Status: 🔒 Frozen`, writes 7-section `notes.md` | Updates living docs in the same pass | Allowed (`--scaffold-next`) |
 
 ---
@@ -220,7 +224,9 @@ Do **not** trim completed sections out of root `specs/plan.md`.
 
 *(Skip in `--stage post-merge`; verify existing `notes.md` is non-empty with all 7 headings.)*
 
-1. Run `date +%Y-%m-%d` (PowerShell: `Get-Date -Format yyyy-MM-dd`) to capture the exact snapshot date.
+1. Run `date +%Y-%m-%d` (PowerShell: `Get-Date -Format yyyy-MM-dd`) — or use the
+   caller-supplied `date` when delegated to `sdd-snapshot-agent` — to capture the exact
+   snapshot date.
 2. Author `specs/phases/phase-<NN>/notes.md` using
    [`templates/phase-notes.md`](templates/phase-notes.md) (exact 7-section format):
    - Header metadata: `Phase`, `Snapshot Date`, `Status at Snapshot`, `Governing Decisions`
@@ -236,7 +242,7 @@ Do **not** trim completed sections out of root `specs/plan.md`.
 
 ### Step 6 — Update Living Documents (`full` & `post-merge` only)
 
-*(**Skip completely in `--stage phase-branch`** — touch zero shared root files: `specs/plan.md`, `specs/phases/README.md`, `CHANGELOG.md`, `specs/spec-index.md`, `specs/risk-register.md`, `specs/decisions.md`, `VERSION`.)*
+*(**Skip completely in `--stage phase-branch`** — touch zero shared root files: `specs/plan.md`, `specs/phases/README.md`, `specs/spec-index.md`, `specs/risk-register.md`, `specs/decisions.md`, `VERSION`.)*
 
 1. **`specs/plan.md`** — update only the Phase `<NN>` row in the Roadmap Overview table from
    `🔵 In Progress` / `🔵 Active` to `✅ Complete` (with its link to
@@ -245,10 +251,8 @@ Do **not** trim completed sections out of root `specs/plan.md`.
 2. **`specs/phases/README.md`** (create if absent) — add Phase `<NN>` to the Phase History
    table and add a Frozen Snapshots entry citing `specs/phases/phase-<NN>/`, close date,
    version (if any), and files (`plan.md`, `tasks.md`, `validation.md`, `notes.md`).
-3. **`CHANGELOG.md`** — if not already covered by a release entry for this phase, prepend
-   `## [Phase <NN> Complete] - YYYY-MM-DD` (after the header, before the first existing
-   `## [` entry) summarizing deliverables. Use `release-prepare` when drafting full release
-   notes.
+3. **`CHANGELOG.md` (not modified here):** `CHANGELOG.md` is owned solely by
+   `release-prepare`; do not write phase-completion entries during rotation.
 4. **Optional governance updates (only when applicable):**
    - `specs/spec-index.md` — promote capabilities delivered in Phase `<NN>` to `Implemented`.
    - `specs/risk-register.md` — ensure mitigated `RSK-P<NN>-*` rows read `🟢 Mitigated` and
@@ -264,13 +268,16 @@ Do **not** trim completed sections out of root `specs/plan.md`.
    - Do **not** create root `specs/tasks.md` or `specs/validation.md`.
    - Recommend running `sdd-plan`, then `sdd-tasks`, then `sdd-validation` to populate them
      within the `<= 1,000`-line limit.
-2. **Git operations (only after explicit `ask_followup_question` approval):**
-   - Run all git commands inline using
+2. **Git operations (standalone/parent-only — only after explicit `ask_followup_question` approval):**
+   - Under `sdd-assistant`, Step 7.2 is **parent-only**: the parent commits, pushes, and opens
+     the PR via `git-workflows` behind Gates 1/5/2/3 (`sdd-snapshot-agent` skips all git
+     commands).
+   - In standalone mode, run git commands inline using
      [`templates/rotation-commit-message.md`](templates/rotation-commit-message.md).
    - Stage only the explicit changed paths for the active `--stage`:
      - `phase-branch`: `specs/phases/phase-<NN>/` only (zero shared root files).
      - `post-merge`: updated living docs (`specs/plan.md`, `specs/phases/README.md`,
-       `CHANGELOG.md`, applicable `specs/spec-index.md` / `specs/risk-register.md`, and
+       applicable `specs/spec-index.md` / `specs/risk-register.md`, and
        `specs/phases/phase-<NN+1>/` if scaffolded).
      - `full`: both sets of paths above.
    - Commit with `chore(sdd): freeze phase-<NN> in place and write notes` (or
@@ -304,7 +311,7 @@ Next steps:
 
 | Aspect | Description |
 |--------|-------------|
-| Produces | `phase-branch`: in-place frozen `specs/phases/phase-<NN>/{plan,tasks,validation}.md` + 7-section `notes.md` (zero root edits). `post-merge`: updated living docs (`specs/plan.md`, `specs/phases/README.md`, `CHANGELOG.md`, optional `spec-index.md`/`risk-register.md`) + optional `phase-<NN+1>/` scaffold. `full`: both in one pass. |
+| Produces | `phase-branch`: in-place frozen `specs/phases/phase-<NN>/{plan,tasks,validation}.md` + 7-section `notes.md` (zero root edits). `post-merge`: updated living docs (`specs/plan.md`, `specs/phases/README.md`, optional `spec-index.md`/`risk-register.md`) + optional `phase-<NN+1>/` scaffold (`CHANGELOG.md` is owned solely by `release-prepare`). `full`: both in one pass. |
 | Next skill | After `phase-branch`: `task-merge` / `git-workflows` PR merge, then `sdd-rotate-phase --stage post-merge`. After `post-merge` / `full`: `sdd-plan` → `sdd-tasks` → `sdd-validation` (and `sdd-status` to verify); `release-publish` / `gh-cli-workflows` when a release tag is involved |
 | Hand-off condition | Selected `--stage` outputs match the Closeout Modes table, 7-section `notes.md` is complete with verified date, and zero stale root stubs were created |
 

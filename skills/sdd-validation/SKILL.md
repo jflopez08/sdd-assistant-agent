@@ -63,6 +63,8 @@ aligned with the bundled validation schema ([`references/gate-schema-and-evidenc
   `Get-Date -Format yyyy-MM-dd`, `Select-String`,
   `(Get-Content <file> | Measure-Object -Line).Lines`). Never guess
   dates, commit SHAs, or command outputs.
+- **When delegated to `sdd-phase-planner` (headless):** Use caller-supplied phase target, scope, and pre-approved flags; skip `ask_followup_question` prompts and any mutating git commands.
+  Return unresolved ambiguities, dependency cycles, or `> 1,000`-line breaches as structured warnings instead of guessing or writing invalid files.
 
 ---
 

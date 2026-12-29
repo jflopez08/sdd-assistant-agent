@@ -6076,7 +6076,7 @@ Three Phase 41 issues eliminate date-fabrication risks on least-privilege author
 - [x] `modes/sdd-assistant.yaml` updated for caller-supplied `date`, Example 5 `CHANGELOG.md` removal, and Stage 4 wording (T41-04)
 - [x] `agent_personas/{sdd-spec-author,sdd-snapshot-agent}.md` updated keeping `execute` omitted and enforcing `date` halt + `CHANGELOG.md` removal (T41-05)
 - [x] `skills/release-{prepare,publish}/SKILL.md` updated for `#100` (T41-09)
-- [ ] `skills/sdd-rotate-phase/`, `skills/sdd-status/`, and `skills/sdd-governance/SKILL.md` updated for `#98` and `#99` (T41-10)
+- [x] `skills/sdd-rotate-phase/`, `skills/sdd-status/`, and `skills/sdd-governance/SKILL.md` updated for `#98` and `#99` (T41-10)
 - [ ] Issues `#98`, `#99`, and `#100` verified closed citing resolving commit SHAs (T41-13)
 
 ---

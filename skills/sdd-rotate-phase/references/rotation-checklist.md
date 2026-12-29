@@ -114,8 +114,7 @@ trim root `specs/plan.md`:
   (architecture, dependencies, and all other rows untouched)
 - [ ] `specs/phases/README.md` — Phase `<NN>` added to Phase History table and Frozen
   Snapshots section
-- [ ] `CHANGELOG.md` — phase-completion entry prepended (unless already covered by a release
-  entry for this phase)
+- [ ] `CHANGELOG.md` left untouched (`CHANGELOG.md` is owned solely by `release-prepare`)
 - [ ] (When applicable) `specs/spec-index.md` — delivered capabilities promoted to `Implemented`
 - [ ] (When applicable) `specs/risk-register.md` — mitigated `RSK-P<NN>-*` entries marked
   `🟢 Mitigated`
