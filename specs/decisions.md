@@ -6241,7 +6241,7 @@ Users frequently start SDD planning or ad-hoc remediation from one or more GitHu
 - [x] Decision recorded in `specs/decisions.md` (T41-01)
 - [x] `modes/sdd-assistant.yaml` updated with **GitHub Issue-to-Plan** workflow/option & triggers (T41-04)
 - [x] `agent_personas/gh-workflows-runner.md` updated with optional `issue_numbers` & full issue detail retrieval (T41-05)
-- [ ] `skills/gh-cli-workflows/` enhanced (`SKILL.md <= 500L`, `templates/issue-remediation-plan.md`, `references/issues.md`, `README.md`, `evals/evals.json`) and validated (T41-07)
+- [x] `skills/gh-cli-workflows/` enhanced (`SKILL.md <= 500L`, `templates/issue-remediation-plan.md`, `references/issues.md`, `README.md`, `evals/evals.json`) and validated (T41-07)
 - [ ] Full CI Pass 5 (`227` files) and governance docs synced (T41-12, T41-13)
 
 ---

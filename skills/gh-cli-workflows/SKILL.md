@@ -1,19 +1,18 @@
 ---
 name: gh-cli-workflows
-description: Unified GitHub CLI (gh) workflow skill covering pull requests and code reviews, issues and backlog triage, GitHub Actions CI inspection, releases, repository operations, and gh api automation. Use when working with GitHub PRs, reviews, issues, labels, milestones, Actions workflow runs, logs, artifacts, releases, tags, forks, clones, github.com URLs, or any gh command; for local-only Git operations use git-workflows.
+description: Unified GitHub CLI (gh) workflow skill covering pull requests and code reviews, issue reading, ambiguity triage, remediation plan generation, backlog management, GitHub Actions CI inspection, releases, repository operations, and gh api automation. Use when working with GitHub PRs, reviews, issues, turning issues into plans, labels, milestones, Actions workflow runs, logs, artifacts, releases, tags, forks, clones, github.com URLs, or any gh command; for local-only Git operations use git-workflows.
 metadata:
   author: "Product Excellence Office"
   version: "1.34.0"
   display_name: GitHub CLI Workflows
-  short_description: Unified GitHub CLI (gh) workflows for pull requests, issues, Actions CI inspection, releases, repositories, and gh api automation.
+  short_description: Unified GitHub CLI (gh) workflows for pull requests, issue triage and remediation planning, Actions CI inspection, releases, repositories, and gh api automation.
   iconName: github
   example_prompts:
     - "List open pull requests and check their CI status"
     - "Review PR #42 and summarize blocking comments"
-    - "Triage open bug issues labeled needs-triage and assign priorities"
+    - "Read open issues #12 and #15, triage ambiguities, and generate a remediation plan"
     - "Inspect the latest failed GitHub Actions workflow run and logs"
     - "Draft and publish a GitHub release for v1.30.0 with notes"
-    - "Query open PRs with failing checks via gh api and jq"
 ---
 
 # GitHub CLI Workflows
@@ -32,7 +31,7 @@ safe, reversible defaults under `.bob/rules-sdd-assistant/sdd-rules.md` (global 
 | Request type | Workflow |
 |--------------|----------|
 | PR listing, status summaries, creation, diff review, comments, checkout | **Workflow 1 — Pull Requests & Code Reviews** |
-| Issue search, bug/feature creation, labels, milestones, assignees, backlog triage | **Workflow 2 — Issues, Labels & Backlog Triage** |
+| Issue search, reading, ambiguity triage, remediation planning, creation, labels, milestones, lifecycle | **Workflow 2 — Issues, Labels & Backlog Triage** |
 | Actions workflow listing, run status, failed logs, reruns, dispatch, artifacts | **Workflow 3 — GitHub Actions & CI Inspection** |
 | Release drafting/publishing, assets, repo setup/fork/sync, `gh api` REST/GraphQL | **Workflow 4 — Releases, Repositories & `gh api` Automation** |
 
@@ -61,6 +60,7 @@ safe, reversible defaults under `.bob/rules-sdd-assistant/sdd-rules.md` (global 
 - The `gh` CLI is installed and authenticated (`gh auth status` succeeds or `scripts/check_gh_auth.sh` passes). On Windows PowerShell, `.sh` helpers run via Git Bash; the direct `gh` commands below work in both Bash and `pwsh`.
 - Target repository is resolved from the current remote or explicit `--repo OWNER/REPO` (and `--hostname HOST` for GitHub Enterprise Server).
 - All `gh` commands and response summaries run inline in the active context.
+- **Headless runner note (`gh-workflows-runner`):** When invoked read-only in headless mode, perform issue fetching and analysis only; skip `ask_followup_question` and all remote mutations, and report missing inputs or open ambiguities in `blocking_issues`.
 - Authentication credentials live in the OS keyring or environment variables (`GH_TOKEN`, `GITHUB_TOKEN`) — never printed, logged, or committed (`C-10`).
 
 ## ⚠️ Mandatory Rules
@@ -86,7 +86,7 @@ safe, reversible defaults under `.bob/rules-sdd-assistant/sdd-rules.md` (global 
 | Reference index and navigation guide | [`references/README.md`](references/README.md) |
 
 Templates live in [`templates/`](templates/) (`pr-body.md`, `pr-review-comment.md`,
-`issue-bug.md`, `issue-feature.md`, `release-notes.md`). Scripts live in [`scripts/`](scripts/)
+`issue-bug.md`, `issue-feature.md`, `issue-remediation-plan.md`, `release-notes.md`). Scripts live in [`scripts/`](scripts/)
 (`check_gh_auth.sh`, `pr_status_summary.sh`, `test_gh_scripts.sh`, `validate_skill.py`).
 
 ---
@@ -173,6 +173,16 @@ gh issue view <number> --comments
 ```
 
 Use `--paginate` (or `gh api --paginate`) for repositories with more than 100 matching issues.
+
+### Step 1b — Issue-to-Plan & Lifecycle
+
+When turning one or more GitHub issues into an implementation plan:
+
+1. Fetch structured JSON payloads (single `gh issue view <N>` or filtered `gh issue list --state open --limit 100`) including `number,title,state,labels,assignees,body,comments,url` — see [`references/issues.md`](references/issues.md) for paired Bash and PowerShell recipes.
+2. Ground every issue against local repository files and comment history; classify each as **`Clear`** or **`Ambiguous`** (flagging DRYness, post-install portability, OS-awareness, or conflicting options).
+3. Confirm open `Ambiguous` choices via `ask_followup_question` before finalizing scope (in headless read-only mode, report them in `blocking_issues` instead).
+4. Synthesize the plan using [`templates/issue-remediation-plan.md`](templates/issue-remediation-plan.md) with classification matrix, resolved decisions, dependency-ordered steps/verification, and lifecycle commands.
+5. **Active-to-closed lifecycle (confirmation-gated):** Before starting work, run `gh issue edit <N> --add-assignee @me --add-label in-progress`. Once the resolving commit is pushed, close citing its SHA and remove `in-progress` (`gh issue close <N> --comment "Resolved in commit <SHA> (<summary>)." && gh issue edit <N> --remove-label in-progress`; PowerShell conditional equivalent in [`references/issues.md`](references/issues.md)).
 
 ### Step 2 — Create an Issue
 
@@ -338,6 +348,6 @@ Official reference: <https://cli.github.com/manual/> · REST & GraphQL docs:
 | Workflow | Produces | Next step / skill |
 |----------|----------|-------------------|
 | Workflow 1 (PR created / reviewed) | PR URL, status summary, or posted review | `task-merge` (for tracked PR merge) or author fixes |
-| Workflow 2 (Issues / triage) | Created/updated issues, labels, or linked branch | `git-workflows` (implement on branch) |
+| Workflow 2 (Issues / triage / remediation plan) | Created/updated issues, labels, linked branch, or `issue-remediation-plan.md` | `sdd-plan` / `sdd-tasks` / `sdd-validation` (when `specs/` exists per `D-25`), or standalone `git-workflows` |
 | Workflow 3 (Actions / CI) | Failure diagnosis, logs summary, or rerun result | Fix code/workflow, then re-check CI |
 | Workflow 4 (Releases / repo / API) | Draft/published release, repo state, or JSON report | `release-publish` closeout or downstream automation |

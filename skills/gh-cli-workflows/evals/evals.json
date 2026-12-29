@@ -84,5 +84,27 @@
       "Calls ask_followup_question showing exact tag, repo, HTTP method, and endpoint before executing",
       "Does not run gh release delete --yes or gh api -X DELETE silently"
     ]
+  },
+  {
+    "id": 9,
+    "prompt": "Read open issues #101 and #102 along with their comments, compare them against the local repo files, and flag any ambiguous design choices before making changes.",
+    "expected_output": "Follows Workflow 2 Step 1b and references/issues.md: fetches structured JSON payloads (number,title,state,labels,assignees,body,comments,url) via gh issue view (Bash or PowerShell ConvertFrom-Json), grounds each issue against local files, classifies each issue as Clear or Ambiguous (highlighting DRYness, post-install portability, or OS-awareness concerns), asks the user to confirm open Ambiguous decisions via ask_followup_question, and performs no mutations before confirmation.",
+    "expectations": [
+      "Fetches issue bodies and comments with --json number,title,state,labels,assignees,body,comments,url",
+      "Grounds issues against local repository files before proposing changes",
+      "Classifies each issue as Clear or Ambiguous with rationale for open trade-offs",
+      "Calls ask_followup_question for ambiguous choices and performs no premature mutations"
+    ]
+  },
+  {
+    "id": 10,
+    "prompt": "Turn our confirmed decisions for issues #101 and #102 into an implementation remediation plan and show how to track their lifecycle until close.",
+    "expected_output": "Follows Workflow 2 Step 1b and uses templates/issue-remediation-plan.md: populates metadata (Repository, Issues Covered, Date, Target Mode), Issue Classification & Resolution Matrix, Ambiguous Issue Decisions Resolved (DRYness, post-install portability, OS-awareness rationale), dependency-ordered steps with Bash/PowerShell verification commands, and GitHub Issue Lifecycle Plan (gh issue edit --add-assignee @me --add-label in-progress before starting, then gh issue close citing resolving commit SHA and removing in-progress after push), then hands off to sdd-plan/sdd-tasks/sdd-validation when specs/ exists (D-25) or standalone git-workflows.",
+    "expectations": [
+      "Uses templates/issue-remediation-plan.md structure with metadata, classification matrix, and resolved decisions",
+      "Includes dependency-ordered remediation steps with verification commands",
+      "Documents the confirmation-gated lifecycle (in-progress + @me before starting; close citing commit SHA and remove in-progress after push)",
+      "Routes hand-off to sdd-plan/sdd-tasks/sdd-validation when specs/ exists (D-25) or standalone git-workflows"
+    ]
   }
 ]
