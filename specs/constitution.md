@@ -1,6 +1,6 @@
 # sdd-assistant Agent for Bob — Project Constitution
 
-**Version:** 1.25 (Phase 40 — v1.34.0)
+**Version:** 1.26 (Phase 41 — v1.35.0)
 **Applies to:** All contributors, agents, and automated tooling working in this repository (`sdd-assistant-agent`).
 
 ---
@@ -206,15 +206,18 @@ fifth section, with all existing ID prefixes preserved (`DEC-P34-06`, `DEC-P37-0
    *(conditional section, active only when the target repository owns `SKILL.md` files outside
    installed tool directories `.bob/`, `~/.bob/`, `$HOME\.bob\` — e.g. `skills/*/SKILL.md` — or
    when `specs/constitution.md` declares a skills repository; `DEC-P37-03`, `DEC-P39-02`, `#81`,
-   `DEC-P40-01`, `#91`)* — groups **40 conditional rules** without adding, removing, or
-   renumbering any of the **95** rule IDs (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`,
+   `DEC-P40-01`, `#91`, `DEC-P41-04`, `#109`)* — groups **45 conditional rules** without adding,
+   removing, or renumbering any of the **95** rule IDs (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`,
    `D-01`–`D-26`). In Phase 40 (`#91`), **18 source-repository rules** (`S-14`–`S-19`,
    `T-01`–`T-02`, `T-11`–`T-15`, `D-01`, `D-02`, `D-05`, `D-19`, `D-20`) were relocated out of
-   the always-on sections into `## Skills-Repository Rules (Conditional)`, leaving **55
-   always-on rules** and **40 conditional rules** (`95` total). `D-08` resides alongside `D-09`
-   in always-on **Documentation & Process Rules** so edits to installed `.bob/skills/` or global
-   fallback skills retain `skill-creator` guidance. Consumer repositories without owned
-   `SKILL.md` files skip this section while retaining all 55 general rules.
+   the always-on sections into `## Skills-Repository Rules (Conditional)`; in Phase 41 (`#109`),
+   **5 skill-authoring rules** (`S-20`–`S-24`, keeping `S-22` advisory `"where practical"`) were
+   likewise relocated into `## Skills-Repository Rules (Conditional)`, leaving **50 always-on
+   rules** and **45 conditional rules** (`95` total; zero renumbering). `S-25`, `S-26`, `S-27`,
+   `S-30`, and `D-08` (alongside `D-09`) remain in always-on sections so general branch/commit,
+   verification, and installed-skill `skill-creator` guidance continue to apply. Consumer
+   repositories without owned `SKILL.md` files skip the conditional section while retaining all
+   50 general rules.
 
 #### Canonical Rule Bullet Format & Mode-Rule Separation
 
@@ -271,7 +274,8 @@ assets **must not** cite:
 
 Reference generic rule IDs (`D-08`, `D-09`, `D-24`, `D-25`) and bundled skill `templates/` or
 `references/` instead. `scripts/ci-lint.sh` Pass 5 enforces this invariant across all four
-asset classes and installed skill support files in CI.
+asset classes and installed skill support files in CI (**227 scanned files**: `42` primary
+runtime + `185` skill support, incl. `skills/gh-cli-workflows/templates/issue-remediation-plan.md`).
 
 #### DRY Cross-Platform OS-Awareness Invariant (`DEC-P39-04`)
 
@@ -730,6 +734,28 @@ task-reviewer.md                task-verifier.md
     version), resolving `changelog-format.md` via `use_skill` → `.bob/skills/...` →
     `~/.bob/skills/...` / `$HOME\.bob\skills\...` and falling back strictly to explicit inline
     rules — with no `"training knowledge"` fallback.
+- **Phase 41 persona contracts (`DEC-P41-01`–`DEC-P41-06`, per `D-21`):**
+  - `task-reviewer.md` (`#102`, `#103`) expands required-at-least-one inputs to a **5-input
+    scope** (`task_id`, `phase`, `pr_number`, `paths`, `diff_range`; `scope.review_type`:
+    `"task | phase | pr | diff | files"`, full-file `read_file` fallback when no diff exists,
+    and standalone no-`specs/` fallback per `D-25` Step 4) and enforces a **lossless verdict
+    contract**: `"approve"` strictly requires all 5 dimensions `"pass"` and
+    `blocking_findings: []`; `"comment"` covers warnings-only (`blocking_findings: []` →
+    `NEEDS CHANGES`) or incomplete/unresolved inputs (non-empty `blocking_findings` → halt);
+    `"request-changes"` covers any `"block"` finding (`BLOCKED`).
+  - `sdd-spec-author.md` (`#98`, `#107`) retains least-privilege `[read, edit, skill]` (no
+    `execute`), requires caller-supplied `date` (`YYYY-MM-DD`, halting without writing dated
+    entries when `date` is omitted), and accepts optional `defer_root_edits: true | false`
+    as a defense-in-depth `D-06` guard leaving shared root files untouched during concurrent
+    phases.
+  - `sdd-snapshot-agent.md` (`#98`, `#99`) retains least-privilege `[read, edit, skill]` (no
+    `execute`), removes `CHANGELOG.md` edits (`release-prepare` is the sole `CHANGELOG.md`
+    writer), and strictly halts **before** writing `notes.md` (`files_written: []`) when
+    `date` is omitted in Mode A (`full` or `phase-branch`).
+  - `gh-workflows-runner.md` (`DEC-P41-05`) accepts optional `issue_numbers` under
+    `scope: "issue-audit"`, fetching full issue JSON including body and comments (`gh issue
+    view` / `gh issue list --json`) to feed codebase-grounded ambiguity triage and remediation
+    planning.
 
 **Mode `allowedSubagents` & Per-Workflow Delegation (`DEC-P34-05`, `DEC-P37-01`):**
 
@@ -919,3 +945,4 @@ This rule applies to all contributors, agents, and automated tooling.
 | 1.23 | 2026-12-25 (Phase 38 — v1.32.0) | Phase 38 amendments (`DEC-P38-01`–`DEC-P38-05`, T38-02): amended §2.5 to codify the post-install portability invariant across all four installed asset classes (`modes/`, `rules/`, `agent_personas/`, `skills/`), prohibiting repo-only file citations (`specs/root-files-conventions.md`, `phase-file-examples/`, `docs/INSTALL.md`, `scripts/release.sh`), `DEC-P*`/`DEC-0*` IDs, and `specs/constitution.md §*` section numbers (enforced by `scripts/ci-lint.sh` Pass 5); amended §2.6 to remove stale `phase-file-examples/` normative reference, generalize the mandatory `<= 1,000`-line ceiling to all active and new phases with pre-existing `Status: 🔒 Frozen` phases (`phase-01`–`phase-31`) grandfathered/exempt (`DEC-P38-04`, `#63` Option 1; enforced by `scripts/ci-lint.sh` Pass 3 on `NN >= 32` and non-`🔒 Frozen` phases), expand Step 4 missing-`specs/` fallback to the canonical 4-state model + 4 standalone/read-only exceptions (`DEC-P38-01`), and move `--stage post-merge` (and single-stage closeout) onto short-lived branch `chore/phase-<NN>-closeout` cut from `<base-branch>` (landing via Gates 1/5/2/3, or direct `<base-branch>` commit only with explicit `C-01` approval; `DEC-P38-03`); amended §7.6 to require post-install portability for custom agent personas in `agent_personas/` |
 | 1.24 | 2026-12-25 (Phase 39 — v1.33.0) | Phase 39 amendments (`DEC-P39-01`–`DEC-P39-06`, T39-02): amended §1.4 to codify that `--workspace`/`-w`/`-Workspace` also installs `sdd-rules.md` to global fallback (`~/.bob/rules-sdd-assistant/sdd-rules.md` / `$HOME\.bob\rules-sdd-assistant\sdd-rules.md`) unless `RULES_DIR` overrides it while `--workspace --uninstall`/`-Workspace -Uninstall` removes only the workspace copy (`#75` Option 1); amended §2.5 to expand Pass 5 portability scanning to installed skill support files (`README.md`, `references/*.md`, `templates/*.md`, `evals/*.json`) and block `"Phase 32+"` and unguarded source-repo path leaks (`#76`, `#82`), add the DRY cross-platform OS-awareness invariant pairing Unix/macOS commands and `~/.bob/` paths with Windows/PowerShell equivalents (`DEC-P39-04`), restrict the Skills-Repository trigger to `SKILL.md` files owned outside `.bob/`/`~/.bob/`/`$HOME\.bob\` (or declared in `specs/constitution.md`), and place `D-08` alongside `D-09` in always-on rules preserving all 95 rule IDs (`#81`); added §7.7 per `D-21` (maintainer approval on `#77`) aligning `C-02` (`--force-with-lease` on personal task/phase branches only after Gate 5 `C-19` naming the branch; never `--force`/`-f` or `<base-branch>`) and `S-26` (all 11 standard Conventional Commits types, `#80`); amended §7.6 to keep `sdd-spec-validator` strictly read-only `[read, skill]` with caller-supplied `line_counts` handoff (`wc -l` / Windows PowerShell `(Get-Content <file> | Measure-Object -Line).Lines`, `#79`) and OS-aware persona instructions |
 | 1.25 | 2026-12-25 (Phase 40 — v1.34.0) | Phase 40 amendments (`DEC-P40-01`–`DEC-P40-06`, T40-02): amended §1.2 to document the `set -uo pipefail` aggregator exception (`qa-{go,python,rust}/scripts/run_checks.sh`, `test_clean_branches.sh`, `test_validate_commit.sh`) alongside PowerShell `.ps1` strict mode (`$ErrorActionPreference = 'Stop'`, `Set-StrictMode -Version Latest`) (`#91`); amended §2.5 to record relocation of 18 source-repository rules (`S-14`–`S-19`, `T-01`–`T-02`, `T-11`–`T-15`, `D-01`, `D-02`, `D-05`, `D-19`, `D-20`) under `## Skills-Repository Rules (Conditional)` (55 always-on + 40 conditional = `95` rule IDs preserved; `#91`) and add unguarded `rules/sdd-rules.md` to the Post-Install Portability Invariant enforced by Pass 5 (`#92`); amended §6.3 to align `<base-branch>` resolution with canonical 5-step `D-22` incl. PR `baseRefName` and halt/ask or block terminal behavior (`#89`); amended §7.6 per `D-21` (owner approval on `#90`) updating `sdd-spec-validator.md` to `[read, execute, skill]` with explicit OS-aware read-only allow-list (`line_counts` optional cross-check) and recording `release-changelog-validator.md` dual-file validation scope (`RELEASE_NOTES.md` + `CHANGELOG.md`) without `"training knowledge"` fallback (`#88`) |
+| 1.26 | 2026-12-29 (Phase 41 — v1.35.0) | Phase 41 amendments (`DEC-P41-01`–`DEC-P41-07`, T41-02): amended §2.5 to record relocation of `S-20`–`S-24` (keeping `S-22` advisory `"where practical"`) into `## Skills-Repository Rules (Conditional)` (**50 always-on** + **45 conditional** = **95 unchanged rule IDs**; zero renumbering; `S-25`, `S-26`, `S-27`, `S-30`, and `D-08` remain always-on; `#109`) and update Pass 5 portability scan coverage to `227` files (`42` primary runtime + `185` skill support, incl. `skills/gh-cli-workflows/templates/issue-remediation-plan.md`); amended §7.6 per `D-21` to document Phase 41 persona contracts: `task-reviewer.md` 5-input scope (`task_id`, `phase`, `pr_number`, `paths`, `diff_range`; `scope.review_type`: `"task | phase | pr | diff | files"`, full-file & no-`specs/` fallback per `D-25` Step 4) & lossless verdict contract (`approve`/`comment`/`request-changes`; `#102`, `#103`), `sdd-spec-author.md` least-privilege `[read, edit, skill]`, caller-supplied `date` halt & optional `defer_root_edits` guard (`#98`, `#107`), `sdd-snapshot-agent.md` least-privilege `[read, edit, skill]`, `CHANGELOG.md` removal & strict date halt before writing `notes.md` (`#98`, `#99`), and `gh-workflows-runner.md` optional `issue_numbers` issue-audit full JSON body/comments retrieval (`DEC-P41-05`) |

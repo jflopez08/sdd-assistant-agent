@@ -6202,7 +6202,7 @@ Issue `#109` collected five residual terminology, scoping, and template-alignmen
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T41-01)
-- [ ] `specs/constitution.md` §2.5 (v1.26) and `specs/requirements.md` updated for `50/45 = 95` conditional `S-20`–`S-24` (T41-02)
+- [x] `specs/constitution.md` §2.5 (v1.26) and `specs/requirements.md` updated for `50/45 = 95` conditional `S-20`–`S-24` (T41-02)
 - [ ] `rules/sdd-rules.md` updated (`S-20`–`S-24` conditional, `T-10` `Validation` block, `95` IDs preserved) (T41-03)
 - [ ] `agent_personas/task-verifier.md` `suggested_task_record` aligned (T41-06)
 - [ ] `skills/{task-verify,task-implement}/` updated and issue `#109` closed citing resolving commit SHAs (T41-11, T41-13)
@@ -6276,7 +6276,7 @@ Amend `specs/constitution.md` from **v1.25 → v1.26** (and align `specs/require
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T41-01)
-- [ ] `specs/constitution.md` amended v1.25 → v1.26 (§2.5, §7.6 per `D-21`, Version History row `1.26`) and `specs/requirements.md` updated (T41-02)
+- [x] `specs/constitution.md` amended v1.25 → v1.26 (§2.5, §7.6 per `D-21`, Version History row `1.26`) and `specs/requirements.md` updated (T41-02)
 
 ---
 
