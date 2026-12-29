@@ -43,14 +43,15 @@ If either is missing, stop and tell the user to run `/release-prepare` first.
 
 - Commands run at the repository root with Git remote access (and `gh` for GitHub Releases). On Windows PowerShell (`pwsh`), `.sh` scripts require Git Bash (or use the manual `Get-ChildItem`/`Get-Content`/`Select-String`/`py -3` equivalents noted below).
 - `release-notes/RELEASE_NOTES.md` already exists and passed validation.
-- Manual preflight checks and post-publish QA verification run inline in the active context.
+- **Preflight & post-publish QA delegation:** Under `sdd-assistant`, preflight checks delegate to `release-preflight-checker` and post-publish QA delegates to `release-qa-reviewer`; run those checks inline only when invoked standalone.
+- **Gate pre-approval handoff:** When invoked by `sdd-assistant` after parent Gates 4 & 5 approval with an exact matching version, release notes, scripts/commands, and target remote tag payload, execute without re-prompting; re-prompt via `ask_followup_question` if any part of the payload changes or when invoked standalone.
 
 ## ⚠️ Mandatory Rules
 
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| Never tag, push, or publish a release without explicit user confirmation at the confirmation gate. | Do not skip Step A2 or Step B3 confirmation prompts. |
+| Never tag, push, or publish a release without explicit user confirmation at the confirmation gate (or matching Gates 4 & 5 exact-payload pre-approval from `sdd-assistant`). | Do not skip Step A2 or Step B3 confirmation prompts in standalone use or when the payload changes. |
 | Never force-push or overwrite an existing release tag. | Do not run `git push --force` or `git tag -f` on a release tag. |
 
 ---
@@ -82,7 +83,7 @@ binary/archive build steps and have no `dist/` or `release/` artifacts to clean 
 | `scripts/release.sh` | Package archives or run skill-repo release | Manual archive + `SHA256SUMS.txt` + `gh release create`; skip archives for docs/skill/source-only repos |
 | `scripts/ci-test.sh` | Pre-flight test suite | Project test command (e.g. `go test ./...`, `pytest`, `npm test`) |
 | `scripts/cleanup.sh` | Optional idempotent Stage 1 helper | Do **not** prepend `CHANGELOG.md` here; verify `CHANGELOG.md` and run OS-aware artifact cleanup only |
-| `scripts/sync-skill-versions.sh` | Sync `metadata.version` (skill-repo) | Replace quoted 3-part semver across `*/SKILL.md` |
+| `scripts/sync-skill-versions.sh` | Stage 1 only (`release-prepare`) — never run here | Verify `VERSION` matches target; if out of sync, stop and return to Stage 1 |
 
 ---
 
@@ -104,6 +105,8 @@ Otherwise ask with `ask_followup_question`.
 Validate the format matches `^v[0-9]+\.[0-9]+\.[0-9]+$`.
 
 ### Step A2 — Confirmation Gate
+
+> If pre-approved at `sdd-assistant` Gates 4 & 5 with an exact matching version, notes, scripts/commands, and tag payload, skip re-prompting; otherwise confirm via `ask_followup_question` below.
 
 Present a summary before running:
 
@@ -151,7 +154,7 @@ The `release-notes/RELEASE_NOTES.md` file is preserved.
 
 ### Step A5 — Post-Publish QA Check
 
-After cleanup completes, run all four post-publish verification checks inline:
+Under `sdd-assistant`, delegate post-publish QA to `release-qa-reviewer` (do not duplicate these checks inline). When invoked standalone, run all four post-publish verification checks inline after cleanup completes:
 
 1. Git tag `<VERSION>` is reachable on `origin`:
    ```bash
@@ -195,7 +198,7 @@ Same as Step A1.
 
 ### Step B2 — Preflight Checks
 
-Run all three preflight checks inline (read-only) before asking for confirmation:
+Under `sdd-assistant`, delegate preflight checks to `release-preflight-checker` (do not duplicate these checks inline). When invoked standalone, run all three preflight checks inline (read-only) before asking for confirmation:
 
 1. **Clean working tree** — expect empty output:
    ```bash
@@ -214,6 +217,8 @@ Run all three preflight checks inline (read-only) before asking for confirmation
 If any check fails, stop and report the exact output and reason before proceeding.
 
 ### Step B3 — Confirmation Gate
+
+> If pre-approved at `sdd-assistant` Gates 4 & 5 with an exact matching version, notes, scripts/commands, and tag payload, skip re-prompting; otherwise present the summary and confirm via `ask_followup_question`.
 
 Present a summary. Use `ask_followup_question`. Do not continue without confirmation.
 
@@ -275,7 +280,8 @@ The `release-notes/RELEASE_NOTES.md` file is preserved.
 
 ### Step B9 — Post-Publish QA Check
 
-Same as Step A5 — run the four post-publish verification checks inline to confirm git tag
+Same as Step A5 — under `sdd-assistant`, delegate post-publish QA to `release-qa-reviewer`;
+when invoked standalone, run the four post-publish verification checks inline to confirm git tag
 reachability on `origin`, GitHub release visibility via `gh`, `CHANGELOG.md` head entry, and
 install script version references. If any check fails, surface the failures and remediation
 steps before closing the release. Otherwise, report completion.
@@ -290,39 +296,30 @@ for the canonical entry format, preamble rules, and validation checklist.
 
 ---
 
-## VERSION File Update
+## VERSION & Clean-Tree Verification
 
-Before tagging, ensure `VERSION` is updated to match the release:
+Stage 1 (`release-prepare`) owns bumping `VERSION`, syncing skill metadata, updating
+`CHANGELOG.md`, optional `README.md`, and committing everything on the release branch before
+Stage 2 lands it. Never edit files, run `sync-skill-versions.sh`, or create/amend commits in
+`release-publish`.
 
-```bash
-echo "<VERSION_WITHOUT_V>" > VERSION
-# PowerShell: Set-Content -Path VERSION -Value "<VERSION_WITHOUT_V>"   # e.g. "1.9.0"
-```
-
-Then update `README.md`'s `| **Current Version** |` row to `v<VERSION>`.
-
-Commit both before tagging:
-```bash
-git add VERSION README.md
-git commit -m "chore(release): bump version to v<VERSION>"
-```
-
-### Step — Sync skill versions
-
-Run the sync script to update `metadata.version` in all SKILL.md files:
+Before tagging, run a **read-only** check confirming `VERSION` matches `<VERSION_WITHOUT_V>`
+and the working tree is clean:
 
 ```bash
-./scripts/sync-skill-versions.sh
+# macOS/Linux
+cat VERSION              # expect <VERSION_WITHOUT_V> (e.g. 1.9.0)
+git status --short       # expect empty output
+# Windows PowerShell
+Get-Content VERSION      # expect <VERSION_WITHOUT_V> (e.g. 1.9.0)
+git status --short       # expect empty output
 ```
 
-Then stage and include in the release commit:
+If `VERSION` is missing, does not match `<VERSION_WITHOUT_V>`, or `git status --short` is
+non-empty, **stop** and return to Stage 1 (`release-prepare`) to fix and land the release
+preparation changes before retrying `release-publish`.
 
-```bash
-git add '*/SKILL.md'
-git commit --amend --no-edit
-```
-
-`build-release.sh` validates `VERSION` matches the requested version and warns (with a
+`build-release.sh` also validates `VERSION` matches the requested version and warns (with a
 confirmation prompt) if they differ.
 
 ---
