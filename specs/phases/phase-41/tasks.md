@@ -55,7 +55,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 |---------|-------|------------|--------|--------------|------|
 | T41-01 | Record `DEC-P41-01`–`DEC-P41-07`, `RSK-P41-01`–`RSK-P41-06`, `SPEC-233`–`SPEC-242`, verify `specs/plan.md`, `in-progress` label & `#98`–`#110` baseline | A | — | — | [x] |
 | T41-02 | Amend `specs/constitution.md` (`v1.25` → `v1.26` per `D-21`) and update `specs/requirements.md` (`50/45` conditional `S-20`–`S-24`, persona contracts, `gh-cli-workflows` issue-to-plan) | A | `#109`* | T41-01 | [x] |
-| T41-03 | Update `rules/sdd-rules.md` (`95` exact IDs preserved): relocate `S-20`–`S-24` conditional (`50/45`), align `T-10` to `Validation` block (`#109`*), and align `D-03` to `D-22` (`#105`*) | B | `#105`*, `#109`* | T41-02 | [ ] |
+| T41-03 | Update `rules/sdd-rules.md` (`95` exact IDs preserved): relocate `S-20`–`S-24` conditional (`50/45`), align `T-10` to `Validation` block (`#109`*), and align `D-03` to `D-22` (`#105`*) | B | `#105`*, `#109`* | T41-02 | [x] |
 | T41-04 | Update `modes/sdd-assistant.yaml` DRYly for `#98`*–`#105`*, `#104`, `#107`*–`#108`* and add the **GitHub Issue-to-Plan** workflow/option & triggers | B | `#98`*–`#103`*, `#104`, `#105`*, `#107`*, `#108`* | T41-03 | [ ] |
 | T41-05 | Remediate `sdd-spec-author.md` (`#98`*, `#107`), `sdd-snapshot-agent.md` (`#98`*, `#99`*), and `gh-workflows-runner.md` (issue reading / `issue_numbers` for issue-to-plan) | C | `#98`*, `#99`*, `#107` | T41-03 | [ ] |
 | T41-06 | Remediate `task-reviewer.md` (`#102`*, `#103`*), `task-verifier.md` (`#109`*), and `git-workflows-runner.md` (`#106`*) | C | `#102`*, `#103`*, `#106`*, `#109`* | T41-03 | [ ] |
@@ -170,7 +170,7 @@ Expected: exit `0` on all checks.
 
 ### T41-03 — Update `rules/sdd-rules.md` (`95` Rules Preserved: `S-20`–`S-24` Conditional, `T-10`, `D-03`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Relocate `S-20`–`S-24` into `## Skills-Repository Rules (Conditional)` (`50` always-on + `45` conditional = `95` exact IDs preserved), align `T-10` to `Validation` block (`#109`), and replace `(default: main)` in `D-03` with `(resolved per D-22)` (`#105`).
 
@@ -198,6 +198,8 @@ grep -q "Validation block" rules/sdd-rules.md
 Expected: all checks exit `0` (`95` rules, `0` skill-style rules in always-on sections, `ci-lint.sh` PASS).
 
 **Gate:** `V41-03` (`EC-41-B1`)
+
+**Task record:** Completed 2026-12-29 (`rules/sdd-rules.md`, `136L`, `+7/-7` — relocated `S-20`–`S-24` into `## Skills-Repository Rules (Conditional)` between `S-19` and `S-28` keeping `S-22` advisory and `S-25`/`S-26`/`S-27`/`S-30` always-on [`50` always-on + `45` conditional = `95` unchanged IDs], aligned `T-10` to `Validation block` and `D-03` to `(resolved per D-22)`; `#105` moved to `in-progress`; `./scripts/ci-lint.sh` exited `0` [`23/23` skills, `21/21` phase specs, `95` rules, `226` portable files]).
 
 ---
 
