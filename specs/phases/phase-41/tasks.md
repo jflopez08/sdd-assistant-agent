@@ -56,7 +56,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T41-01 | Record `DEC-P41-01`–`DEC-P41-07`, `RSK-P41-01`–`RSK-P41-06`, `SPEC-233`–`SPEC-242`, verify `specs/plan.md`, `in-progress` label & `#98`–`#110` baseline | A | — | — | [x] |
 | T41-02 | Amend `specs/constitution.md` (`v1.25` → `v1.26` per `D-21`) and update `specs/requirements.md` (`50/45` conditional `S-20`–`S-24`, persona contracts, `gh-cli-workflows` issue-to-plan) | A | `#109`* | T41-01 | [x] |
 | T41-03 | Update `rules/sdd-rules.md` (`95` exact IDs preserved): relocate `S-20`–`S-24` conditional (`50/45`), align `T-10` to `Validation` block (`#109`*), and align `D-03` to `D-22` (`#105`*) | B | `#105`*, `#109`* | T41-02 | [x] |
-| T41-04 | Update `modes/sdd-assistant.yaml` DRYly for `#98`*–`#105`*, `#104`, `#107`*–`#108`* and add the **GitHub Issue-to-Plan** workflow/option & triggers | B | `#98`*–`#103`*, `#104`, `#105`*, `#107`*, `#108`* | T41-03 | [ ] |
+| T41-04 | Update `modes/sdd-assistant.yaml` DRYly for `#98`*–`#105`*, `#104`, `#107`*–`#108`* and add the **GitHub Issue-to-Plan** workflow/option & triggers | B | `#98`*–`#103`*, `#104`, `#105`*, `#107`*, `#108`* | T41-03 | [x] |
 | T41-05 | Remediate `sdd-spec-author.md` (`#98`*, `#107`), `sdd-snapshot-agent.md` (`#98`*, `#99`*), and `gh-workflows-runner.md` (issue reading / `issue_numbers` for issue-to-plan) | C | `#98`*, `#99`*, `#107` | T41-03 | [ ] |
 | T41-06 | Remediate `task-reviewer.md` (`#102`*, `#103`*), `task-verifier.md` (`#109`*), and `git-workflows-runner.md` (`#106`*) | C | `#102`*, `#103`*, `#106`*, `#109`* | T41-03 | [ ] |
 | T41-07 | Enhance `skills/gh-cli-workflows/` (`SKILL.md`, `references/issues.md`, `templates/issue-remediation-plan.md`, `README.md`, `evals/evals.json`) with single/multi-issue reading, ambiguity triage, remediation plan generation & lifecycle | D | — | T41-04, T41-05 | [ ] |
@@ -205,7 +205,7 @@ Expected: all checks exit `0` (`95` rules, `0` skill-style rules in always-on se
 
 ### T41-04 — Update `modes/sdd-assistant.yaml` (`#98`–`#108` + GitHub Issue-to-Plan Workflow)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Remediate all mode-level findings across `#98`–`#108` DRYly and add the **GitHub Issue-to-Plan** workflow/option and triggers integrated with `gh-cli-workflows` and `gh-workflows-runner`.
 
@@ -243,6 +243,8 @@ grep -q 'Issue-to-Plan' modes/sdd-assistant.yaml
 Expected: all checks exit `0` (`19` `allowedSubagents`, Pass 5 clean).
 
 **Gate:** `V41-04` (`EC-41-B2`)
+
+**Task record:** Completed 2026-12-29 (`modes/sdd-assistant.yaml`, `837L` — caller-supplied `date` across `9/9` `sdd-spec-author`/`sdd-snapshot-agent` spawns `#98`, Example 5 `CHANGELOG.md` removed `#99`, Stage 4 wording clarified `#100`, DRY Gate Pre-Approval Handoff `#101`, 5-input `task-reviewer` alignment & verdict note `#102`/`#103`, DRY Runner Input Derivation + valid scopes + `run_full_suite: true` + JSON failure fields `#104`, zero `default: main` `#105`, OS-aware `D-06` concurrency pre-check `#107`, Headless Delegated Execution `#108`, `Validation block` `#109`, and **GitHub Issue-to-Plan** workflow/triggers; `19` `allowedSubagents`; `ci-validate-personas.sh` & `ci-lint.sh` exit `0`).
 
 ---
 
