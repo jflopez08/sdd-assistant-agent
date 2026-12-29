@@ -16,7 +16,7 @@ project.
 
 | File | Purpose |
 |------|---------|
-| `sdd-rules.md` | Single consolidated rule file containing all 95 unchanged rule IDs (**55 always-on** across 4 general SDD sections incl. `D-08` + **40 conditional** in the 5th `Skills-Repository Rules (Conditional)` section whose single canonical trigger excludes `.bob/`, `~/.bob/`, `$HOME\.bob\`) in canonical prefix format |
+| `sdd-rules.md` | Single consolidated rule file containing all 95 unchanged rule IDs (**50 always-on** across 4 general SDD sections incl. `S-25`–`S-27`/`S-30` & `D-08` + **45 conditional** in the 5th `Skills-Repository Rules (Conditional)` section incl. `S-20`–`S-24` with advisory `S-22`, whose single canonical trigger excludes `.bob/`, `~/.bob/`, `$HOME\.bob\`) in canonical prefix format |
 | `AGENTS.md` | This directory guide |
 
 > **Consolidation History:** The four former numbered rule files (`01-critical.md`,
@@ -58,21 +58,25 @@ project.
 > `Set-StrictMode -Version Latest`), and `D-22` defined the single canonical **5-step
 > `<base-branch>` resolution ladder** (explicit → PR `baseRefName` → `specs/constitution.md` →
 > `symbolic-ref`/`origin/main`/`origin/master`/local `main`/`master` → halt & ask or
-> `comment`/`blocked` in read-only subagents).
+> `comment`/`blocked` in read-only subagents). In Phase 41 (`#105`, `#109`, `#110`), 5 rules
+> (`S-20`–`S-24`, keeping `S-22` advisory) were relocated under
+> `## Skills-Repository Rules (Conditional)` (**50 always-on + 45 conditional = 95 unchanged
+> rule IDs**; `S-25`–`S-27`/`S-30` and `D-08` remain always-on), `T-10` standardized on
+> `Validation block`, and `D-03` updated to reference `(resolved per D-22)`.
 
 ## Ordered Sections & Intra-File Precedence (`C-00`)
 
 `rules/sdd-rules.md` is organized into five ordered Markdown sections (four always-on general
-SDD sections totaling **55 rules** plus one conditional section totaling **40 rules** for
+SDD sections totaling **50 rules** plus one conditional section totaling **45 rules** for
 skills repositories):
 
 | Order | Section Heading | Rule IDs | Count |
 |-------|----------------|----------|-------|
 | 1st (highest precedence) | `## Critical Rules (Highest Precedence)` | `C-00`–`C-20` | 21 rules |
-| 2nd | `## Code Style Rules` | `S-20`–`S-27`, `S-30` | 9 rules |
+| 2nd | `## Code Style Rules` | `S-25`–`S-27`, `S-30` | 4 rules |
 | 3rd | `## Testing Rules` | `T-07`–`T-10` | 4 rules |
 | 4th | `## Documentation & Process Rules` | `D-03`, `D-04`, `D-06`–`D-18`, `D-21`–`D-26` | 21 rules |
-| 5th (conditional — excludes `.bob/`, `~/.bob/`, `$HOME\.bob\`) | `## Skills-Repository Rules (Conditional)` | `S-01`–`S-19`, `S-28`, `S-29`, `S-31`–`S-33`, `T-01`–`T-06`, `T-11`–`T-15`, `D-01`, `D-02`, `D-05`, `D-19`, `D-20` | 40 rules |
+| 5th (conditional — excludes `.bob/`, `~/.bob/`, `$HOME\.bob\`) | `## Skills-Repository Rules (Conditional)` | `S-01`–`S-24`, `S-28`, `S-29`, `S-31`–`S-33`, `T-01`–`T-06`, `T-11`–`T-15`, `D-01`, `D-02`, `D-05`, `D-19`, `D-20` | 45 rules |
 
 **Intra-file section precedence (`C-00`):** Rules in `## Critical Rules (Highest Precedence)`
 override all rules in `## Code Style Rules`, `## Testing Rules`,

@@ -347,28 +347,28 @@ Each of the **23 skills** corresponds to a subdirectory under `skills/` in the r
 
 | Skill                  | Description                                                              |
 |------------------------|--------------------------------------------------------------------------|
-| `gh-cli-workflows`     | GitHub CLI (`gh`) workflows for PRs & reviews, issues & triage, Actions/CI, and releases/`gh api` automation (with `templates/`, `scripts/`, `evals/`, `eval-viewer/`, and `references/releases.md`) |
-| `git-workflows`        | Unified Git operations: tracked task/phase commits & PRs (`--no-pr`, `--base`), `/quick-commit` ad-hoc pushes, branching, base sync, `git worktree`, and conflict resolution |
+| `gh-cli-workflows`     | GitHub CLI (`gh`) workflows for PRs & reviews, single/multi-issue reading, ambiguity triage & `templates/issue-remediation-plan.md`, Actions/CI, and releases/`gh api` automation (with `templates/`, `scripts/`, `evals/`, `eval-viewer/`, and `references/releases.md`) |
+| `git-workflows`        | Unified Git operations: all-5 `S-25` Workflow 1 tracked/non-task commits & PRs (`--no-pr`, `--base`), dynamic protected branches, Gate 1/5/2 handoff, `/quick-commit` ad-hoc pushes, branching, base sync, `git worktree`, and conflict resolution |
 | `qa-bash`              | Bash/POSIX shell QA: `bash -n`, `shellcheck`, `shfmt`, `bats-core`, strict mode, and portability |
 | `qa-go`                | Go code quality: `go test`, `go vet`, `golangci-lint`, and `gofmt`      |
 | `qa-powershell`        | PowerShell QA: AST syntax parsing, `PSScriptAnalyzer`, `Pester` v5, strict mode, and `pwsh`/5.1 compatibility |
 | `qa-python`            | Python code quality: `pytest`, `ruff`, `mypy`/`pyright`, and fixtures    |
 | `qa-rust`              | Rust code quality: `cargo test`, `clippy`, `rustfmt`, and `cargo audit`  |
-| `release-prepare`      | Analyze git log, propose version bump, own Stage 1 `CHANGELOG.md` + `release-notes/RELEASE_NOTES.md` |
-| `release-publish`      | Tag the repo, run build/release scripts, verify release & OS-aware artifact cleanup |
+| `release-prepare`      | Analyze git log, propose version bump, sole `CHANGELOG.md` writer + `release-notes/RELEASE_NOTES.md`, optional `README.md` `Current Version` row when present |
+| `release-publish`      | Verify-only OS-aware `VERSION & Clean-Tree Verification` (zero `git commit`/`--amend`), Gate 4/5 handoff, tag/build/publish, mode-delegated post-publish QA & OS-aware artifact cleanup |
 | `sdd-constitution`     | Create, update, and validate `specs/constitution.md`                     |
 | `sdd-governance`       | Create, update, and validate `decisions.md`, `risk-register.md`, and `spec-index.md` |
 | `sdd-plan`             | Own living `specs/plan.md` roadmap and permanent `specs/phases/phase-<NN>/plan.md` |
 | `sdd-requirements`     | Create, update, and validate `specs/requirements.md`                     |
-| `sdd-rotate-phase`     | Freeze completed `specs/phases/phase-<NN>/` in place, write 7-section `notes.md`; supports `--stage phase-branch\|post-merge\|full` |
-| `sdd-status`           | Read-only cross-document integrity audit, progress report, and gated `--sync` |
+| `sdd-rotate-phase`     | Freeze completed `specs/phases/phase-<NN>/` in place, write 7-section `notes.md` (zero `CHANGELOG.md` writes); supports `--stage phase-branch\|post-merge\|full` |
+| `sdd-status`           | Read-only cross-document integrity audit, progress report, and gated `--sync` (zero `CHANGELOG.md` writes; Gate 1/5 handoff) |
 | `sdd-tasks`            | Own permanent `specs/phases/phase-<NN>/tasks.md` with topological ordering |
 | `sdd-validation`       | Own permanent `specs/phases/phase-<NN>/validation.md` gate tracking        |
 | `skill-creator`        | Create, modify, evaluate, and optimize Bob skills                        |
 | `subagent-creator`     | Guided workflow for designing and deploying Bob agent personas           |
 | `task-implement`       | Implement a task from the active phase `tasks.md` step by step           |
-| `task-merge`           | Merge-only integration for an open task or phase PR with lightweight pre-merge guardrails (`--base`, `--strategy rebase\|squash\|merge`) |
-| `task-review`          | Strictly read-only 5-dimension PR/diff review and phase-PR completion gate audit; hands off to `task-merge` |
+| `task-merge`           | Merge-only integration for an open task or phase PR with non-task `S-25` classification, accepted mapped verdicts, dynamic protected branches, and Gate 3/5 handoff (`--base`, `--strategy rebase\|squash\|merge`) |
+| `task-review`          | Strictly read-only unified 5-dimension PR/diff/files review (`--paths`/`--diff`), lossless 4-row verdict table, dynamic protected branches, and phase-PR gate audit; hands off to `task-merge` |
 | `task-verify`          | Verify and test that a completed task is working correctly                |
 
 ### Agents (`~/.bob/agents/` or `<workspace>/.bob/agents/`)
@@ -391,14 +391,16 @@ unrelated workspace modes). The `sdd-assistant` mode skips redundant `read_file`
 `sdd-rules.md` is already injected as a project rule, otherwise loads workspace-first with
 global fallback (stopping with actionable `install.sh` / `install.ps1` instructions pointing to
 `https://github.com/jflopez08/sdd-assistant-agent` if absent from both context and disk),
-applying its four always-on SDD sections (**55 rules**, including `D-08`) plus a conditional
-5th **`Skills-Repository Rules (Conditional)`** section (**40 rules**; single canonical
-trigger excluding `.bob/`, `~/.bob/`, and `$HOME\.bob\`). Key cross-repo defaults include
+applying its four always-on SDD sections (**50 rules**, including `S-25`–`S-27`/`S-30` and
+`D-08`) plus a conditional 5th **`Skills-Repository Rules (Conditional)`** section
+(**45 rules**, including `S-20`–`S-24` with advisory `S-22`; single canonical trigger
+excluding `.bob/`, `~/.bob/`, and `$HOME\.bob\`). Key cross-repo defaults include
 `C-02` (`--force`/`-f` forbidden; `--force-with-lease` on personal task/phase branches only
 after explicit Gate 5 `C-19` approval naming the branch, never on `<base-branch>`), `C-14`
 (`git-workflows` / `gh pr create` after Gate 2), `S-26` (all 11 standard Conventional Commits
 types), `S-25`/`D-23` non-task branches (`docs/<slug>`, `chore/phase-<NN>-closeout`,
-`release/v<X.Y.Z>`), canonical **5-step `D-22` `<base-branch>` resolution ladder**, `S-15`
+`release/v<X.Y.Z>`), canonical **5-step `D-22` `<base-branch>` resolution ladder**
+(referenced by `D-03` `(resolved per D-22)`), `T-10` `Validation block`, `S-15`
 (`set -euo pipefail` with `set -uo pipefail` aggregator exception + PowerShell strict mode),
 universal active/new-phase `<= 1,000`-line cap (`D-24`, pre-existing `Status: 🔒 Frozen`
 phases exempt), and 4-state missing-`specs/` preconditions (`D-25` Step 4: uninitialized,
@@ -408,10 +410,10 @@ constitution-only, phase-only, both present, plus 4 standalone/read-only excepti
 | Precedence | Section in `sdd-rules.md` | Contents |
 |------------|---------------------------|----------|
 | 1 (highest) | Critical Rules (Highest Precedence) | Mandatory constraints (`C-00`–`C-20`, 21 rules) |
-| 2 | Code Style Rules | Coding conventions (`S-20`–`S-27`, `S-30`, 9 rules) |
+| 2 | Code Style Rules | Coding conventions (`S-25`–`S-27`, `S-30`, 4 rules) |
 | 3 | Testing Rules | Testing standards (`T-07`–`T-10`, 4 rules) |
 | 4 | Documentation & Process Rules | Documentation and process standards (`D-03`, `D-04`, `D-06`–`D-18`, `D-21`–`D-26`, 21 rules) |
-| 5 (conditional — excludes `.bob/`, `~/.bob/`, `$HOME\.bob\`) | Skills-Repository Rules (Conditional) | Skill metadata, script safety, sync, and authoring rules (`S-01`–`S-19`, `S-28`, `S-29`, `S-31`–`S-33`, `T-01`–`T-06`, `T-11`–`T-15`, `D-01`, `D-02`, `D-05`, `D-19`, `D-20`, 40 rules) |
+| 5 (conditional — excludes `.bob/`, `~/.bob/`, `$HOME\.bob\`) | Skills-Repository Rules (Conditional) | Skill metadata, script safety, sync, and authoring rules (`S-01`–`S-24`, `S-28`, `S-29`, `S-31`–`S-33`, `T-01`–`T-06`, `T-11`–`T-15`, `D-01`, `D-02`, `D-05`, `D-19`, `D-20`, 45 rules) |
 
 ---
 

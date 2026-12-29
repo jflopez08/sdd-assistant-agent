@@ -38,11 +38,11 @@ Canonical branch patterns (`S-25` / `D-23`):
 
 When cutting a new release (Two-Phase Release Pipeline):
 
-1. Run baseline clean-tree preflight on `<base-branch>` (default: `main`).
+1. Run baseline clean-tree preflight on `<base-branch>` (resolved per `D-22`).
 2. Cut `release/v<VERSION>` from `<base-branch>`, update `VERSION` (no `v` prefix), update
-   the `| **Current Version** |` row in `README.md`, sync `metadata.version` in every
-   `*/SKILL.md`, and write `release-notes/RELEASE_NOTES.md` (and `CHANGELOG.md`) in Keep a
-   Changelog format.
+   the `| **Current Version** |` row in `README.md` (when present), sync `metadata.version` in
+   every `*/SKILL.md`, and write `release-notes/RELEASE_NOTES.md` and `CHANGELOG.md` (sole
+   writer: `release-prepare`) in Keep a Changelog format.
 3. Commit: `chore(release): bump version to v<VERSION>` and land `release/v<VERSION>` via PR
    (Gates 1/5/2/3; direct `<base-branch>` push only with explicit `C-01` approval).
 4. Re-run final pre-tag preflight on updated `<base-branch>` and confirm Gate 4 (`C-18`) +
@@ -97,7 +97,7 @@ This repository is licensed under the **Apache License, Version 2.0** — see th
 
 ### Validation Before PR
 
-Run the CI lint and test suites before opening a pull request targeting `<base-branch>` (default: `main`):
+Run the CI lint and test suites before opening a pull request targeting `<base-branch>` (resolved per `D-22`):
 
 ```bash
 bash scripts/ci-lint.sh
@@ -107,9 +107,10 @@ bash scripts/ci-test.sh all
 `ci-lint.sh` runs **Passes 1–5**: `SKILL.md` YAML/metadata (Pass 1), skill structure &
 subagent-free checks (Pass 2), universal `<= 1,000`-line cap on `NN >= 32` and non-frozen
 phase specs (Pass 3), `rules/sdd-rules.md` prefix format / 95 rules / zero stray files
-(Pass 4), and **3-class post-install portability scan** across **226 files** (Pass 5:
-`42` primary runtime assets + `184` skill support files: `README.md`, `references/*.md`,
-`templates/*.md`, `evals/*.json`, blocking `"Phase 32+"`, `specs/root-files-conventions.md`,
+(Pass 4), and **3-class post-install portability scan** across **227 files** (Pass 5:
+`42` primary runtime assets + `185` skill support files: `README.md`, `references/*.md`,
+`templates/*.md` incl. `skills/gh-cli-workflows/templates/issue-remediation-plan.md`,
+`evals/*.json`, blocking `"Phase 32+"`, `specs/root-files-conventions.md`,
 unguarded `agent_personas/`, unguarded `rules/sdd-rules.md`, and unguarded
 `"this repository('s)? root"`).
 
