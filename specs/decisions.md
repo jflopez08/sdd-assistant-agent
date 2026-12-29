@@ -6077,7 +6077,7 @@ Three Phase 41 issues eliminate date-fabrication risks on least-privilege author
 - [x] `agent_personas/{sdd-spec-author,sdd-snapshot-agent}.md` updated keeping `execute` omitted and enforcing `date` halt + `CHANGELOG.md` removal (T41-05)
 - [x] `skills/release-{prepare,publish}/SKILL.md` updated for `#100` (T41-09)
 - [x] `skills/sdd-rotate-phase/`, `skills/sdd-status/`, and `skills/sdd-governance/SKILL.md` updated for `#98` and `#99` (T41-10)
-- [ ] Issues `#98`, `#99`, and `#100` verified closed citing resolving commit SHAs (T41-13)
+- [x] Issues `#98`, `#99`, and `#100` verified closed citing resolving commit SHAs (T41-13)
 
 ---
 
@@ -6121,7 +6121,7 @@ Four Phase 41 issues eliminate double-prompting at confirmation gates, ambiguous
 - [x] `modes/sdd-assistant.yaml` updated for `#101`, `#104`, `#107`, and `#108` (T41-04)
 - [x] `agent_personas/sdd-spec-author.md` updated with `defer_root_edits` guard (T41-05)
 - [x] All 10 delegated skills and parent-run gate skills updated with uniform pre-approval / Check-8-safe headless notes (T41-08, T41-09, T41-10, T41-11)
-- [ ] Issues `#101`, `#104`, `#107`, and `#108` verified closed citing resolving commit SHAs (T41-04, T41-05, T41-13)
+- [x] Issues `#101`, `#104`, `#107`, and `#108` verified closed citing resolving commit SHAs (T41-04, T41-05, T41-13)
 
 ---
 
@@ -6167,7 +6167,7 @@ Five Phase 41 issues fix semantic drift in review verdicts, narrow review input 
 - [x] `modes/sdd-assistant.yaml` updated for `#102`, `#103`, and `#105` (T41-04)
 - [x] `agent_personas/{task-reviewer,git-workflows-runner}.md` updated for `#102`, `#103`, and `#106` (T41-06)
 - [x] `skills/{task-review,task-merge,git-workflows}/` updated for `#102`, `#103`, `#105`, `#106`, and `#110` (T41-08)
-- [ ] Issues `#102`, `#103`, `#105`, `#106`, and `#110` verified closed citing resolving commit SHAs (T41-08, T41-13)
+- [x] Issues `#102`, `#103`, `#105`, `#106`, and `#110` verified closed citing resolving commit SHAs (T41-08, T41-13)
 
 ---
 
@@ -6205,7 +6205,7 @@ Issue `#109` collected five residual terminology, scoping, and template-alignmen
 - [x] `specs/constitution.md` §2.5 (v1.26) and `specs/requirements.md` updated for `50/45 = 95` conditional `S-20`–`S-24` (T41-02)
 - [x] `rules/sdd-rules.md` updated (`S-20`–`S-24` conditional, `T-10` `Validation` block, `95` IDs preserved) (T41-03)
 - [x] `agent_personas/task-verifier.md` `suggested_task_record` aligned (T41-06)
-- [ ] `skills/{task-verify,task-implement}/` updated and issue `#109` closed citing resolving commit SHAs (T41-11, T41-13)
+- [x] `skills/{task-verify,task-implement}/` updated and issue `#109` closed citing resolving commit SHAs (T41-11, T41-13)
 
 ---
 
@@ -6242,7 +6242,7 @@ Users frequently start SDD planning or ad-hoc remediation from one or more GitHu
 - [x] `modes/sdd-assistant.yaml` updated with **GitHub Issue-to-Plan** workflow/option & triggers (T41-04)
 - [x] `agent_personas/gh-workflows-runner.md` updated with optional `issue_numbers` & full issue detail retrieval (T41-05)
 - [x] `skills/gh-cli-workflows/` enhanced (`SKILL.md <= 500L`, `templates/issue-remediation-plan.md`, `references/issues.md`, `README.md`, `evals/evals.json`) and validated (T41-07)
-- [ ] Full CI Pass 5 (`227` files) and governance docs synced (T41-12, T41-13)
+- [x] Full CI Pass 5 (`227` files) and governance docs synced (T41-12, T41-13)
 
 ---
 
@@ -6312,6 +6312,6 @@ Publish Phase 41 as **`MINOR` release `v1.35.0` (`1.34.0` → `1.35.0`)** with c
 
 - [x] Decision recorded in `specs/decisions.md` (T41-01)
 - [x] All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T41-12)
-- [ ] Full CI suite (Pass 5 across `227` files), `#98`–`#110` closure audit, DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T41-13)
+- [x] Full CI suite (Pass 5 across `227` files), `#98`–`#110` closure audit, DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T41-13)
 - [ ] Pre-tag gates `V41-01`–`V41-14` recorded `✅ PASS`, `RSK-P41-01`–`RSK-P41-06` mitigated, `VERSION` bumped to `1.35.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.35.0` passes (T41-14)
 - [ ] Release PR merged, tag `v1.35.0` & GitHub release published, `V41-15`–`V41-17` closed, Phase 41 frozen in place, and 7-section `notes.md` landed via `chore/phase-41-closeout` (T41-15)
