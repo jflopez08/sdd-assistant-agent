@@ -5,11 +5,11 @@ Implement a task from `tasks.md` by reading its definition, checking dependencie
 ## What it does
 
 Provides a disciplined, step-by-step implementation workflow for individual tasks defined in a
-`tasks.md` file (resolved via the 3-step phase resolution rule: `--phase <NN>` / `T<N>-XX` prefix
-→ `specs/phases/phase-<NN>/tasks.md`, active header scan, or legacy root `specs/tasks.md` fallback). Reads the full task block, checks predecessor
+`tasks.md` file (resolved via deterministic phase resolution: `--phase <NN>` / `T<N>-XX` prefix
+→ Step 1.5 branch-name inference → active header scan → legacy root `specs/tasks.md` fallback). Reads the full task block, checks predecessor
 dependencies, builds a `update_todo_list` checklist mirroring the task Steps, implements each step
-using the minimal change required, runs the task's Verification commands, and reports completion.
-Does not run `task-verify` or `git-workflows` automatically — those are the user's next steps.
+using the minimal change required, runs the task's Validation commands, and reports completion.
+In standalone use, does not run `task-verify` or `git-workflows` automatically — those are the user's next steps (under `sdd-assistant`, the parent advances to Stages 2–4).
 
 ## How to invoke
 
@@ -46,11 +46,11 @@ Normal response:
 
 ## Workflow structure
 
-1. **Locate and read the task** — resolves `specs/phases/phase-<NN>/tasks.md` (with active scan and legacy fallback); `grep` + `read_file` on task block and linked spec files
+1. **Locate and read the task** — resolves `specs/phases/phase-<NN>/tasks.md` (with Step 1.5 branch-name inference, active scan, and legacy fallback); `grep` + `read_file` on task block and linked spec files
 2. **Check dependencies** — stops if any predecessor task is incomplete; reads files before editing
 3. **Build a todo list** — `update_todo_list` mirrors task Steps exactly; adds `[ ] Run verification`
 4. **Implement step by step** — mark `[-]` → apply change → mark `[x]` for each step
-5. **Run verification** — executes the task's Verification block; fixes failures before continuing
+5. **Run verification** — executes the task's Validation block; fixes failures before continuing
 6. **Report completion** — files created/modified, verification output, any deviations, next step
 
 ## Implementation principles

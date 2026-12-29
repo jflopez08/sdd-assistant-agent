@@ -1,11 +1,11 @@
 ---
 name: task-verify
-description: Use when the user wants to verify, test, or validate that a completed task from tasks.md is working correctly (e.g. "verify T3A-01", "run tests for this task", "validate the task", "check my implementation"). Runs the task's Verification block, then runs the broader test suite to ensure nothing regressed.
+description: Use when the user wants to verify, test, or validate that a completed task from tasks.md is working correctly (e.g. "verify T3A-01", "run tests for this task", "validate the task", "check my implementation"). Runs the task's Validation block, then runs the broader test suite to ensure nothing regressed.
 metadata:
   author: "Product Excellence Office"
   version: "1.34.0"
   display_name: Task Verify
-  short_description: Validates a completed task by running its Verification block and the broader test suite to catch regressions.
+  short_description: Validates a completed task by running its Validation block and the broader test suite to catch regressions.
   iconName: checkmark
   example_prompts:
     - "Verify task T3A-01"
@@ -33,13 +33,14 @@ Follow these steps to validate a completed task from a `tasks.md` file.
 | Stage | Task Verification — runs task checks and broader regression suites |
 | Runs after | task-implement |
 | Runs before | git-workflows (Workflow 1) |
-| Inputs expected | Task ID, **Validation** / **Verification** block, and **Expected changes** from the resolved `tasks.md` |
+| Inputs expected | Task ID, **Validation** block, and **Expected changes** from the resolved `tasks.md` |
 
 ## Operating Assumptions
 
 - The target task exists in the active phase file `specs/phases/phase-<NN>/tasks.md` (resolved via deterministic phase resolution, `D-25`, below), or in a user-specified tasks file, and implementation changes are present locally.
 - Project language toolchains are installed for detected manifests (`go.mod`, `Cargo.toml`, `pyproject.toml`).
 - Step 4 QA suites run inline in the active context using the detected toolchain commands.
+- When invoked headlessly (e.g., as `task-verifier`), skip `ask_followup_question` and report any phase ambiguity, missing expected file, or blocking precondition directly in `blocking_issues`.
 
 ## ⚠️ Mandatory Rules
 
@@ -51,25 +52,29 @@ Follow these steps to validate a completed task from a `tasks.md` file.
 
 ---
 
-## Step 1 — Locate the Task's Verification Block
+## Step 1 — Locate the Task's Validation Block
 
 Resolve the target `tasks.md` path using **deterministic phase resolution (`D-25`)**
 (unless the user passed an explicit file path):
 
-1. **Explicit `--phase <NN>` or task-ID prefix:** If `--phase <NN>` is provided, or if the task
+1. **Step 1 — Explicit `--phase <NN>` or task-ID prefix:** If `--phase <NN>` is provided, or if the task
    ID matches `T<N>-XX` (e.g. `T32-04` → `phase-32`, `T3A-01` → `phase-03`), zero-pad `<N>` to
    two digits and target `specs/phases/phase-<NN>/tasks.md`.
-2. **Active status header scan:** Otherwise, scan `specs/phases/phase-*/tasks.md` for
+2. **Step 1.5 — Branch-name inference:** Otherwise, inspect `git branch --show-current` and match
+   against `^(feature/)?phase[-/]?0*([0-9]+)` (e.g. `phase/35-slug` → `phase-35`,
+   `feature/phase-7` → `phase-07`); if matched, zero-pad the captured number to two digits and
+   target `specs/phases/phase-<NN>/tasks.md`.
+3. **Step 2 — Active status header scan:** Otherwise, scan `specs/phases/phase-*/tasks.md` for
    `Status: 🔵 Active` or `Status: 🔵 In Progress`.
    - Exactly **1** match → use that phase's `tasks.md`.
    - **> 1** match → halt and call `ask_followup_question` so the user selects the target phase.
-3. **Legacy fallback:** If no active phase directory exists, fall back to root `specs/tasks.md`
+4. **Step 3 — Legacy fallback:** If no active phase directory exists, fall back to root `specs/tasks.md`
    and print a migration hint recommending permanent `specs/phases/phase-<NN>/` directories.
 
 Once `<TASKS_FILE>` is resolved:
 
 1. Use `grep` (PowerShell: `Select-String`) to locate the task ID in `<TASKS_FILE>`.
-2. Read the full task block with `read_file` — extract the **Validation** / **Verification** commands verbatim.
+2. Read the full task block with `read_file` — extract the **Validation:** (or legacy **Verification:**) commands verbatim.
 3. Also note any **Expected changes** listed — use these to confirm the right files were touched.
 
 ## Step 2 — Confirm Expected Files Exist
@@ -80,7 +85,7 @@ For each file or path listed under **Expected changes** (or inferred from the ta
 
 ## Step 3 — Run Task-Specific Verification
 
-Run each command from the task's **Verification** block using `execute_command`, one at a time:
+Run each command from the task's **Validation** block using `execute_command`, one at a time:
 
 1. Print the command before running it.
 2. On failure: show the error output, diagnose the likely cause, and stop. Do not continue to the
