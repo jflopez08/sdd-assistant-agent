@@ -309,8 +309,13 @@ echo "<NEW_VERSION_WITHOUT_V>" > VERSION
 
 For example, for release `v1.9.0`: `echo "1.9.0" > VERSION`
 
-Also update any version references in `README.md` (the `| **Current Version** |` table row)
-to match `v<VERSION>` so `VERSION` and tag consistency are verified across release docs.
+**Optional (when present):** if `README.md` contains a `| **Current Version** |` table row,
+update it to match `v<VERSION>` so `VERSION` and tag consistency are verified across release
+docs (skip if absent for consumer-repo portability).
+
+Stage 1 commits `VERSION`, `CHANGELOG.md`, `release-notes/RELEASE_NOTES.md`, optional
+`README.md`, and synced `*/SKILL.md` together before Stage 2 PR landing (run Step 7 first if
+`PROJECT_TYPE=skill-repo`).
 
 ## Step 7 — Sync Skill Metadata Versions (skill-repo only)
 
@@ -332,7 +337,8 @@ search:  version: "1.8.0"
 replace: version: "1.9.0"
 ```
 
-Commit the version bump before tagging.
+After syncing, commit `VERSION`, `CHANGELOG.md`, `release-notes/RELEASE_NOTES.md`, optional
+`README.md`, and synced `*/SKILL.md` together in Stage 1 before Stage 2 PR landing.
 
 ## Step 8 — Hand Off to release-publish
 

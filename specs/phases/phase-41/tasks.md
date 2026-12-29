@@ -61,7 +61,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T41-06 | Remediate `task-reviewer.md` (`#102`*, `#103`*), `task-verifier.md` (`#109`*), and `git-workflows-runner.md` (`#106`*) | C | `#102`*, `#103`*, `#106`*, `#109`* | T41-03 | [x] |
 | T41-07 | Enhance `skills/gh-cli-workflows/` (`SKILL.md`, `references/issues.md`, `templates/issue-remediation-plan.md`, `README.md`, `evals/evals.json`) with single/multi-issue reading, ambiguity triage, remediation plan generation & lifecycle | D | — | T41-04, T41-05 | [x] |
 | T41-08 | Remediate `skills/{task-review,task-merge,git-workflows}/` for `#101`*, `#102`, `#103`, `#105`, `#106`, `#108`*, and `#110` | D | `#101`*, `#102`, `#103`, `#105`, `#106`, `#108`*, `#110` | T41-03, T41-04, T41-06 | [x] |
-| T41-09 | Remediate `skills/release-{prepare,publish}/SKILL.md` for `#100` (remove publish-time commit/`--amend`, OS-aware verify, mode QA delegation) and `#101`* (Gates 4 & 5 pre-approval handoff) | D | `#100`, `#101`* | T41-04 | [ ] |
+| T41-09 | Remediate `skills/release-{prepare,publish}/SKILL.md` for `#100` (remove publish-time commit/`--amend`, OS-aware verify, mode QA delegation) and `#101`* (Gates 4 & 5 pre-approval handoff) | D | `#100`, `#101`* | T41-04 | [x] |
 | T41-10 | Remediate `skills/sdd-rotate-phase/`, `skills/sdd-status/`, and the 6 SDD authoring skills for `#98`, `#99`, `#101`, and `#108`* | D | `#98`, `#99`, `#101`, `#108`* | T41-04, T41-05 | [ ] |
 | T41-11 | Remediate `skills/{task-verify,task-implement}/` for `#108` (headless notes) and `#109` (`Validation` block, DRY `D-25` Step 1.5, standalone qualifier) | D | `#108`, `#109` | T41-03, T41-04, T41-06 | [ ] |
 | T41-12 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-233`–`SPEC-242` → `Implemented`) | E | — | T41-07, T41-08, T41-09, T41-10, T41-11 | [ ] |
@@ -435,7 +435,7 @@ Expected: all checks exit `0`.
 
 ### T41-09 — Remediate `release-prepare` & `release-publish` (`#100`, `#101`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Remove publish-time `VERSION`/`README.md` commits and `git commit --amend` from `release-publish`, delegate post-publish QA under `sdd-assistant` (inline standalone only), mark `README.md` version row optional in `release-prepare`, and add the uniform Gate 4 & 5 pre-approval handoff (`#100`, `#101`).
 
@@ -464,6 +464,8 @@ grep -q 'Get-Content VERSION' skills/release-publish/SKILL.md
 Expected: all checks exit `0`.
 
 **Gate:** `V41-09` (`EC-41-D3`)
+
+**Task record:** Completed 2026-12-29 (`skills/release-publish/SKILL.md` `385L` — replaced `VERSION File Update` with read-only OS-aware `VERSION & Clean-Tree Verification` [`cat`/`Get-Content`], zero `git commit`/`--amend`/`sync-skill-versions.sh`, mode delegation to `release-preflight-checker` & `release-qa-reviewer` `#100`, DRY Gate 4/5 pre-approval handoff `#101`; `skills/release-prepare/SKILL.md` `377L` — optional `README.md` row when present & Stage 1 combined commit note `#100`; `validate-skill.sh` `2/2`, `ci-lint.sh` `227/227` exit `0`).
 
 ---
 
