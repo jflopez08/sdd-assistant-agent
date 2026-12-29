@@ -2,7 +2,7 @@
 
 **Phase:** 41 — `sdd-assistant` Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment
 
-**Status:** 🔵 Active — 1 of 17 gates passed (1 pre-tag passed, 0 release passed)
+**Status:** 🔵 Active — 2 of 17 gates passed (2 pre-tag passed, 0 release passed)
 
 ---
 
@@ -46,7 +46,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
 | V41-01 | `DEC-P41-01`–`DEC-P41-07`, `RSK-P41-01`–`RSK-P41-06`, and `SPEC-233`–`SPEC-242` recorded with zero historical deletions; `specs/plan.md`, `in-progress` label & `#98`–`#110` open baseline verified | `grep -c "^## DEC-P41-" specs/decisions.md` (`7`); `grep -c "^\| RSK-P41-" specs/risk-register.md` (`6`); `grep -cE "^\| SPEC-2(3[3-9]\|4[0-2]) " specs/spec-index.md` (`10`); `gh label list \| grep -q "in-progress"` | ✅ PASS (2026-12-29) | T41-01 | EC-41-A1 |
-| V41-02 | `specs/constitution.md` amended to `v1.26` (with `D-21` approval) and `specs/requirements.md` updated for `#98`–`#110` and `gh-cli-workflows` issue-to-plan | `grep -q "1.26" specs/constitution.md && grep -q "50 always-on" specs/constitution.md && grep -q "diff_range" specs/constitution.md specs/requirements.md && grep -q "issue-remediation-plan" specs/requirements.md` | ⬜ PENDING | T41-02 | EC-41-A2 |
+| V41-02 | `specs/constitution.md` amended to `v1.26` (with `D-21` approval) and `specs/requirements.md` updated for `#98`–`#110` and `gh-cli-workflows` issue-to-plan | `grep -q "1.26" specs/constitution.md && grep -q "50 always-on" specs/constitution.md && grep -q "diff_range" specs/constitution.md specs/requirements.md && grep -q "issue-remediation-plan" specs/requirements.md` | ✅ PASS (2026-12-29) | T41-02 | EC-41-A2 |
 | V41-03 | `rules/sdd-rules.md` retains all `95` exact rule IDs (`50` always-on + `45` conditional with `S-20`–`S-24` relocated), `T-10` uses `Validation` block, and `D-03` references `D-22` | `test "$(grep -cE '^- \([CSTD]-[0-9]{2}\) ' rules/sdd-rules.md)" -eq 95 && awk '/^## Skills-Repository Rules/{exit} {print}' rules/sdd-rules.md \| ! grep -qE '^- \(S-2[0-4]\) ' && grep -q "Validation block" rules/sdd-rules.md && ! grep -q '(default: \`main\`)' rules/sdd-rules.md && ./scripts/ci-lint.sh` | ⬜ PENDING | T41-03 | EC-41-B1 |
 | V41-04 | `modes/sdd-assistant.yaml` remediates `#98`–`#105`, `#107`–`#108` DRYly and adds the **GitHub Issue-to-Plan** workflow/option & triggers; `ci-validate-personas.sh` and `ci-lint.sh` pass | `! grep -nE 'default: (\`)?main(\`)?' modes/sdd-assistant.yaml && grep -q 'run_full_suite: true' modes/sdd-assistant.yaml && grep -q 'Gate Pre-Approval Handoff' modes/sdd-assistant.yaml && grep -q 'Headless Delegated Execution' modes/sdd-assistant.yaml && grep -q 'Issue-to-Plan' modes/sdd-assistant.yaml && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ⬜ PENDING | T41-04 | EC-41-B2 |
 | V41-05 | `sdd-spec-author.md`, `sdd-snapshot-agent.md`, and `gh-workflows-runner.md` updated for `#98`, `#99`, `#107`, and issue-reading planning support | `grep -q 'defer_root_edits' agent_personas/sdd-spec-author.md && ! grep -q 'CHANGELOG.md' agent_personas/sdd-snapshot-agent.md && grep -q 'issue_numbers' agent_personas/gh-workflows-runner.md && ! grep -q '^  - execute$' agent_personas/sdd-spec-author.md agent_personas/sdd-snapshot-agent.md && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ⬜ PENDING | T41-05 | EC-41-C1 |
@@ -83,10 +83,10 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Workstream | Gates | Stage | ✅ PASS | ⬜ PENDING |
 |------------|-------|-------|---------|-----------|
-| A — Governance & Constitution | V41-01, V41-02 | pre-tag | 1 | 1 |
+| A — Governance & Constitution | V41-01, V41-02 | pre-tag | 2 | 0 |
 | B — Rules & Mode + Issue-to-Plan | V41-03, V41-04 | pre-tag | 0 | 2 |
 | C — Agent Personas Remediation | V41-05, V41-06 | pre-tag | 0 | 2 |
 | D — Skills & `gh-cli-workflows` Enhancement | V41-07, V41-08, V41-09, V41-10, V41-11 | pre-tag | 0 | 5 |
 | E — Governance Sync & Full Validation | V41-12, V41-13, V41-14 | pre-tag | 0 | 3 |
 | F — Release `v1.35.0` & Freeze-in-Place Closeout | V41-15, V41-16, V41-17 | release | 0 | 3 |
-| **Total** | **17** | — | **1** | **16** |
+| **Total** | **17** | — | **2** | **15** |

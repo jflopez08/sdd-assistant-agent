@@ -54,7 +54,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---------|-------|------------|--------|--------------|------|
 | T41-01 | Record `DEC-P41-01`–`DEC-P41-07`, `RSK-P41-01`–`RSK-P41-06`, `SPEC-233`–`SPEC-242`, verify `specs/plan.md`, `in-progress` label & `#98`–`#110` baseline | A | — | — | [x] |
-| T41-02 | Amend `specs/constitution.md` (`v1.25` → `v1.26` per `D-21`) and update `specs/requirements.md` (`50/45` conditional `S-20`–`S-24`, persona contracts, `gh-cli-workflows` issue-to-plan) | A | `#109`* | T41-01 | [ ] |
+| T41-02 | Amend `specs/constitution.md` (`v1.25` → `v1.26` per `D-21`) and update `specs/requirements.md` (`50/45` conditional `S-20`–`S-24`, persona contracts, `gh-cli-workflows` issue-to-plan) | A | `#109`* | T41-01 | [x] |
 | T41-03 | Update `rules/sdd-rules.md` (`95` exact IDs preserved): relocate `S-20`–`S-24` conditional (`50/45`), align `T-10` to `Validation` block (`#109`*), and align `D-03` to `D-22` (`#105`*) | B | `#105`*, `#109`* | T41-02 | [ ] |
 | T41-04 | Update `modes/sdd-assistant.yaml` DRYly for `#98`*–`#105`*, `#104`, `#107`*–`#108`* and add the **GitHub Issue-to-Plan** workflow/option & triggers | B | `#98`*–`#103`*, `#104`, `#105`*, `#107`*, `#108`* | T41-03 | [ ] |
 | T41-05 | Remediate `sdd-spec-author.md` (`#98`*, `#107`), `sdd-snapshot-agent.md` (`#98`*, `#99`*), and `gh-workflows-runner.md` (issue reading / `issue_numbers` for issue-to-plan) | C | `#98`*, `#99`*, `#107` | T41-03 | [ ] |
@@ -133,7 +133,7 @@ Expected: `7`, `6`, `10`, exit `0` on `plan.md` and `in-progress` label checks (
 
 ### T41-02 — Amend `specs/constitution.md` (`v1.25` → `v1.26`) & Update `specs/requirements.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Codify the `S-20`–`S-24` conditional relocation (`50/45=95`), updated persona contracts (`task-reviewer`, `sdd-spec-author`, `sdd-snapshot-agent`, `gh-workflows-runner`), and the new `gh-cli-workflows` issue-to-plan capability in the constitution and requirements.
 
@@ -161,6 +161,8 @@ grep -q "issue-remediation-plan" specs/requirements.md
 Expected: exit `0` on all checks.
 
 **Gate:** `V41-02` (`EC-41-A2`)
+
+**Task record:** Completed 2026-12-29 (`specs/constitution.md` v1.25 → v1.26, `948L` — §2.5 `S-20`–`S-24` conditional relocation `50 always-on + 45 conditional = 95` & `227` Pass-5 files, §7.6 per `D-21` updated persona contracts for `task-reviewer`, `sdd-spec-author`, `sdd-snapshot-agent`, and `gh-workflows-runner`, §9.2 row `1.26`; `specs/requirements.md`, `450L` — `#98`–`#110` alignments & `gh-cli-workflows` issue-to-plan requirement; `#109` moved to `in-progress`; validation greps `1.26`, `50 always-on`, `diff_range`, `issue-remediation-plan` all exited `0`).
 
 ---
 
