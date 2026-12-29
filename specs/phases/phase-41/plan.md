@@ -133,7 +133,7 @@ Every issue follows the mandatory lifecycle: **open** → **`in-progress` + assi
 
 ### Exit Criteria
 
-- [ ] **EC-41-A1:** `DEC-P41-01`–`DEC-P41-07`, `RSK-P41-01`–`RSK-P41-06`, and `SPEC-233`–`SPEC-242` recorded with zero historical deletions; `specs/plan.md`, `in-progress` label & `#98`–`#110` open baseline verified.
+- [x] **EC-41-A1:** `DEC-P41-01`–`DEC-P41-07`, `RSK-P41-01`–`RSK-P41-06`, and `SPEC-233`–`SPEC-242` recorded with zero historical deletions; `specs/plan.md`, `in-progress` label & `#98`–`#110` open baseline verified.
 - [ ] **EC-41-A2:** `specs/constitution.md` amended to `v1.26` (with `D-21` approval) and `specs/requirements.md` updated for `#98`–`#110` and `gh-cli-workflows` issue-to-plan.
 - [ ] **EC-41-B1:** `rules/sdd-rules.md` retains all `95` exact rule IDs (`50` always-on + `45` conditional with `S-20`–`S-24` relocated), `T-10` uses `Validation` block, and `D-03` references `D-22`.
 - [ ] **EC-41-B2:** `modes/sdd-assistant.yaml` resolves `#98`–`#105`, `#107`–`#108` DRYly and adds the **GitHub Issue-to-Plan** workflow/option & triggers; `ci-validate-personas.sh` and `ci-lint.sh` pass.

@@ -6034,3 +6034,284 @@ Publish Phase 40 as **`MINOR` release `v1.34.0` (`1.33.0` → `1.34.0`)** with c
 - [x] Full CI suite, `#86`–`#94` closure audit, DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T40-12)
 - [x] Pre-tag gates `V40-01`–`V40-13` recorded `✅ PASS`, `RSK-P40-01`–`RSK-P40-05` mitigated, `VERSION` bumped to `1.34.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.34.0` passes (T40-13)
 - [x] Release PR merged, tag `v1.34.0` & GitHub release published, `V40-14`–`V40-16` closed, Phase 40 frozen in place, and 7-section `notes.md` landed via `chore/phase-40-closeout` (T40-14)
+
+---
+
+## DEC-P41-01: `#98` Caller-Supplied `date`, `#99` Strict Single `CHANGELOG.md` Writer & `#100` Publish-Only `release-publish`
+
+- **Date:** 2026-12-29 (Phase 41)
+- **Status:** Accepted
+- **Scope:** Mode (`modes/sdd-assistant.yaml`), Personas (`agent_personas/sdd-spec-author.md`, `agent_personas/sdd-snapshot-agent.md`), Skills (`skills/sdd-governance/SKILL.md`, `skills/sdd-rotate-phase/`, `skills/sdd-status/`, `skills/release-prepare/SKILL.md`, `skills/release-publish/SKILL.md`) (`#98`, `#99`, `#100`)
+- **Related Docs:** [`phases/phase-41/plan.md`](phases/phase-41/plan.md), [`phases/phase-41/tasks.md`](phases/phase-41/tasks.md) T41-01, T41-04, T41-05, T41-09, T41-10, T41-13, [`spec-index.md`](spec-index.md) SPEC-233, SPEC-234, [`risk-register.md`](risk-register.md) RSK-P41-06
+
+### Context
+
+Three Phase 41 issues eliminate date-fabrication risks on least-privilege authoring personas, duplicate `CHANGELOG.md` write paths across lifecycle skills, and publish-time mutation/amend logic:
+
+- `#98`: Write-capable `sdd-spec-author` and `sdd-snapshot-agent` intentionally omit `execute` (`groups: [read, edit, skill]`), so they cannot run `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd` directly and require an explicit caller-supplied `date` parameter to satisfy `C-05` without fabricating timestamps.
+- `#99`: Residual `CHANGELOG.md` edit instructions remained in `sdd-rotate-phase`, `sdd-snapshot-agent`, `sdd-status --sync`, and `modes/sdd-assistant.yaml` Example 5 despite `DEC-P40-03` establishing `release-prepare` as the single pre-tag `CHANGELOG.md` writer.
+- `#100`: `skills/release-publish/SKILL.md` still contained a duplicate `VERSION`/`README.md` commit and `git commit --amend` section, treated `README.md`'s `Current Version` row as mandatory in `release-prepare`, and described inline post-publish QA even when invoked under `sdd-assistant`.
+
+### Decision
+
+- **`#98` — Option 1 (caller-supplied `date`; keep `execute` omitted):** Keep `execute` omitted from `agent_personas/sdd-spec-author.md` and `agent_personas/sdd-snapshot-agent.md` (preserving least-privilege `[read, edit, skill]`). The parent orchestrator in `modes/sdd-assistant.yaml` computes the date once via `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd` and passes `date: "<YYYY-MM-DD>"` in every dated spawn; both personas halt with a blocking error/warning (writing no dated entries or `notes.md`) if dated content is requested without `date`.
+- **`#99` — Option 1 (strict single `CHANGELOG.md` writer):** Keep `release-prepare` as the sole `CHANGELOG.md` writer. Remove all `CHANGELOG.md` write instructions from `sdd-rotate-phase`, `sdd-snapshot-agent`, `sdd-status --sync`, and `modes/sdd-assistant.yaml` Example 5, leaving a concise 1-line pointer to `release-prepare`.
+- **`#100` — Clean publish-only `release-publish`:** Delete the duplicate `VERSION`/`README.md` commit and `git commit --amend` section in `skills/release-publish/SKILL.md`, replacing it with a read-only OS-aware `VERSION`/clean-tree verification (`cat VERSION` / `Get-Content VERSION`, `git status --short`). Mark `README.md`'s `Current Version` row optional (when present) in `release-prepare/SKILL.md` for consumer-repo portability. Under `sdd-assistant`, delegate post-publish QA to `release-qa-reviewer` (running inline only when standalone), and clarify mode Stage 4 wording.
+
+### Alternatives Considered
+
+- **Grant `execute` to `sdd-spec-author` / `sdd-snapshot-agent` (`#98`)** — Rejected. Unnecessarily expands write-capable authoring personas beyond least-privilege `[read, edit, skill]`.
+- **Keep `[Unreleased]` / `[Phase NN Complete]` writes in `sdd-rotate-phase` or `sdd-status --sync` (`#99`)** — Rejected. Violates single-writer `CHANGELOG.md` ownership (`DEC-P40-03`).
+- **Keep `git commit --amend` recovery in `release-publish` (`#100`)** — Rejected. Mutates release commits post-PR and conflicts with Stage 1 release-prep ownership.
+
+### Consequences
+
+- Authoring personas stay least-privilege while strictly preventing fabricated dates (`C-05`).
+- `CHANGELOG.md` has exactly one writer (`release-prepare`) across all modes, skills, and personas.
+- `release-publish` is strictly publish-only, OS-aware, and safe to re-run without mutating release commits or duplicating QA.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T41-01)
+- [ ] `modes/sdd-assistant.yaml` updated for caller-supplied `date`, Example 5 `CHANGELOG.md` removal, and Stage 4 wording (T41-04)
+- [ ] `agent_personas/{sdd-spec-author,sdd-snapshot-agent}.md` updated keeping `execute` omitted and enforcing `date` halt + `CHANGELOG.md` removal (T41-05)
+- [ ] `skills/release-{prepare,publish}/SKILL.md` updated for `#100` (T41-09)
+- [ ] `skills/sdd-rotate-phase/`, `skills/sdd-status/`, and `skills/sdd-governance/SKILL.md` updated for `#98` and `#99` (T41-10)
+- [ ] Issues `#98`, `#99`, and `#100` verified closed citing resolving commit SHAs (T41-13)
+
+---
+
+## DEC-P41-02: `#101` Gate Pre-Approval Handoff, `#104` Runner Input Derivation, `#107` `D-06` Concurrency Pre-Check & `#108` Headless Delegated Execution
+
+- **Date:** 2026-12-29 (Phase 41)
+- **Status:** Accepted
+- **Scope:** Mode (`modes/sdd-assistant.yaml`), Persona (`agent_personas/sdd-spec-author.md`), Skills (`skills/{git-workflows,task-merge,release-publish,sdd-status,sdd-rotate-phase,sdd-governance,sdd-constitution,sdd-requirements,sdd-plan,sdd-tasks,sdd-validation,task-implement,task-verify,task-review}/SKILL.md`) (`#101`, `#104`, `#107`, `#108`)
+- **Related Docs:** [`phases/phase-41/plan.md`](phases/phase-41/plan.md), [`phases/phase-41/tasks.md`](phases/phase-41/tasks.md) T41-01, T41-04, T41-05, T41-08, T41-09, T41-10, T41-11, T41-13, [`spec-index.md`](spec-index.md) SPEC-235, SPEC-236, [`risk-register.md`](risk-register.md) RSK-P41-05
+
+### Context
+
+Four Phase 41 issues eliminate double-prompting at confirmation gates, ambiguous subagent runner invocations, concurrent-phase root-file conflicts during Task Planning, and inconsistent headless behavior across delegated skills:
+
+- `#101`: Skills invoked under `sdd-assistant` repeated confirmation prompts already approved at parent Gates 1–5 without an explicit exact-payload handoff and change-invalidation contract.
+- `#104`: Mode runner spawns omitted required named inputs (`repository`, `repository_path`, `*_root`, valid `scope`, `run_full_suite: true`) and referenced `"non-zero exit"` instead of actual runner JSON failure fields.
+- `#107`: Task Planning did not check for concurrent unmerged phase branches before spawning Stage 1 `sdd-spec-author` root updates (`D-06`), and `sdd-spec-author.md` lacked a defense-in-depth `defer_root_edits` guard.
+- `#108`: Delegated skills lacked a single canonical headless-execution rule separating parent-owned approvals/git mutations from delegated persona execution, risking `ask_followup_question` stalls inside subagents.
+
+### Decision
+
+- **`#101` — Option 1 (parent-owned Gates 1–5 with exact-payload pre-approval handoff):** Keep Gates 1–5 owned exclusively by the parent orchestrator with one DRY **Gate Pre-Approval Handoff** block in `modes/sdd-assistant.yaml` (specifying exact approved payload per gate and invalidating approval on payload change). Add one uniform exact-payload pre-approval rule in `git-workflows`, `task-merge`, `release-publish`, and `sdd-status` (`--sync`) while retaining standalone prompts.
+- **`#104` — DRY Runner Input Derivation & JSON failure fields:** Add one DRY **Runner Input Derivation** note in `modes/sdd-assistant.yaml` and pass all required named inputs explicitly across runner spawns (`repository`, `repository_path`, `module_root`/`workspace_root`/`project_root`, `scope: "pre-merge"` for `git-workflows-runner`, `scope: "all"` for `gh-workflows-runner` & `qa-runner-*`, `run_full_suite: true` for `task-verifier`). Replace `"non-zero exit"` checks with actual runner JSON failure fields (`overall_status != "pass"`, non-null `blocking_issues`, failing `test_results`/lint findings).
+- **`#107` — OS-aware `D-06` concurrency pre-check & `defer_root_edits` guard:** Add an OS-aware unmerged-phase-branch concurrency check (`git branch -a --no-merged <base-branch>` + optional `gh pr list`) in Task Planning Stage 0/1; skip Stage 1 `sdd-spec-author` root updates when another phase branch is open (recording deferred updates in phase `plan.md`/`tasks.md`), make completion criteria conditional per `D-06`, and add defense-in-depth `defer_root_edits: true|false` to `agent_personas/sdd-spec-author.md`.
+- **`#108` — Single canonical Headless Delegated Execution rule:** Add one canonical **Headless Delegated Execution** block under `SUBAGENT DELEGATION — MANDATORY` in `modes/sdd-assistant.yaml` (parent owns pre-spawn approvals incl. `D-21`/scope/overwrite/`stage`/`date` and post-delegation git/PR/merge; delegated personas return unresolved questions as structured blockers). Add compact Check-8-safe headless notes across all 10 delegated skills (`sdd-rotate-phase` [Step 7.2 standalone/parent-only], `sdd-governance`, `sdd-constitution`, `sdd-requirements`, `sdd-plan`, `sdd-tasks`, `sdd-validation`, `task-implement`, `task-verify`, `task-review`).
+
+### Alternatives Considered
+
+- **Duplicate full gate tables or headless paragraphs in every skill (`#101`, `#108`)** — Rejected. Violates DRYness and risks pushing `SKILL.md` files toward the `500`-line limit (`S-23`).
+- **Rely solely on orchestrator discipline without `defer_root_edits` in `sdd-spec-author.md` (`#107`)** — Rejected. Defense-in-depth prevents accidental shared-root-file conflicts on concurrent phase branches.
+
+### Consequences
+
+- Interactive users approve Gates 1–5 once with exact payload integrity; standalone skill invocations retain their native prompts.
+- Every runner spawn carries valid explicit inputs and deterministic JSON failure handling.
+- Concurrent phase branches respect `D-06` root deferral automatically, and all 10 delegated skills run cleanly headless without stalling on prompts or breaking Checks 8–9.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T41-01)
+- [ ] `modes/sdd-assistant.yaml` updated for `#101`, `#104`, `#107`, and `#108` (T41-04)
+- [ ] `agent_personas/sdd-spec-author.md` updated with `defer_root_edits` guard (T41-05)
+- [ ] All 10 delegated skills and parent-run gate skills updated with uniform pre-approval / Check-8-safe headless notes (T41-08, T41-09, T41-10, T41-11)
+- [ ] Issues `#101`, `#104`, `#107`, and `#108` verified closed citing resolving commit SHAs (T41-04, T41-05, T41-13)
+
+---
+
+## DEC-P41-03: `#102` Lossless Review Verdict Mapping, `#103` 5-Input Review Scope, `#105`/`#110` DRY `D-22` Alignment & `#106` All-5 `S-25` Branches
+
+- **Date:** 2026-12-29 (Phase 41)
+- **Status:** Accepted
+- **Scope:** Rules (`rules/sdd-rules.md` `D-03`), Mode (`modes/sdd-assistant.yaml`), Personas (`agent_personas/task-reviewer.md`, `agent_personas/git-workflows-runner.md`), Skills (`skills/task-review/`, `skills/task-merge/SKILL.md`, `skills/git-workflows/`) (`#102`, `#103`, `#105`, `#106`, `#110`)
+- **Related Docs:** [`phases/phase-41/plan.md`](phases/phase-41/plan.md), [`phases/phase-41/tasks.md`](phases/phase-41/tasks.md) T41-01, T41-03, T41-04, T41-06, T41-08, T41-13, [`spec-index.md`](spec-index.md) SPEC-237, SPEC-238, [`risk-register.md`](risk-register.md) RSK-P41-03, RSK-P41-04
+
+### Context
+
+Five Phase 41 issues fix semantic drift in review verdicts, narrow review input scope, hardcoded `main` defaults, stale `D-22` summaries, and incomplete `S-25` / protected-branch coverage:
+
+- `#102`: `task-review` and `task-reviewer` used divergent dimension labels and ambiguous verdict mappings where `"comment"` risked being treated as soft approval.
+- `#103`: `task-reviewer.md` and `task-review/SKILL.md` accepted only 3 inputs (`task_id`, `phase`, `pr_number`), lagging behind `modes/sdd-assistant.yaml` Code & Configuration Review needs for file/diff reviews and standalone no-`specs/` repos.
+- `#105` & `#110`: Hardcoded `(default: main)` remained in Release Pipeline / Example 4 (`modes/sdd-assistant.yaml`), `rules/sdd-rules.md` (`D-03`), and `branching.md:74`, while `task-review/SKILL.md:54` and `task-merge/SKILL.md:71` carried stale one-line `<base-branch>` summaries.
+- `#106`: `git-workflows` Workflow 1 and `task-merge` did not cover all 5 `S-25` branch families cleanly (missing non-task `docs/`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>` classification), and protected-branch lists were hardcoded instead of protecting `<base-branch> ∪ {main, master, develop}`.
+
+### Decision
+
+- **`#102` — Unified 5 dimension titles & lossless verdict mapping:** Unify all 5 dimension titles across `task-review` and `task-reviewer` on the persona's JSON-aligned labels (`Correctness & Spec Adherence`, `Tests & Verification`, `Naming & Code Style`, `Security & Secrets`, `Architecture & Maintainability`). Enforce lossless verdict mapping: `"approve"` strictly requires all 5 `"pass"` + `blocking_findings: []`; `"comment"` maps to `NEEDS CHANGES` (warnings-only, `blocking_findings: []`) or incomplete/unresolved halt (non-empty `blocking_findings`); `"request-changes"` maps to `BLOCKED`. Keep ONE canonical mapping table in `skills/task-review/references/review-checklist.md` with DRY 1-line pointers across `task-review`, `task-reviewer`, `task-merge`, and `modes/sdd-assistant.yaml`.
+- **`#103` — Option 1 (5-input `task-reviewer` & `task-review`):** Extend `agent_personas/task-reviewer.md` and `skills/task-review/SKILL.md` with optional `paths` and `diff_range` (`--paths`, `--diff`; `scope.review_type`: `"task | phase | pr | diff | files"`), full-file `read_file` fallback when no diff exists, and standalone no-`specs/` support per `D-25` Step 4, aligned 1:1 with Code & Configuration Review in `modes/sdd-assistant.yaml`.
+- **`#105` & `#110` — DRY `D-22` alignment:** Remove hardcoded `(default: main)` from `modes/sdd-assistant.yaml` Release Pipeline & Example 4, `rules/sdd-rules.md` (`D-03`), and `skills/git-workflows/references/branching.md:74`, resolving `<base-branch>` once per `D-22` and passing `base_branch` to `release-preflight-checker`. Replace stale summaries at `task-review/SKILL.md:54` and `task-merge/SKILL.md:71` with concise 1-line `D-22` pointers.
+- **`#106` — All-5 `S-25` branch families & dynamic protected branches:** Generalize `git-workflows` Workflow 1 to all 5 `S-25` branches (non-task `docs/`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>` skip Step 2 `tasks.md` check while keeping Steps 3–6 commit/push/PR; Workflow 2 remains strictly ad-hoc no-PR). Add non-task `S-25` classification + strategy default to `task-merge`. Protect `<resolved-base-branch> (D-22) ∪ {main, master, develop}` dynamically across `git-workflows`, `branching.md`, `task-merge`, `task-review`, and `git-workflows-runner.md`.
+
+### Alternatives Considered
+
+- **Treat `"comment"` as conditional approval (`#102`)** — Rejected. Masks warnings and incomplete reviews behind a green merge gate.
+- **Create a separate ad-hoc review persona for file/diff reviews (`#103`)** — Rejected. Duplicates `task-reviewer` logic and grows `allowedSubagents` unnecessarily.
+- **Keep fixed `main`/`master`/`develop` protected-branch lists (`#106`)** — Rejected. Misses repositories whose resolved `D-22` `<base-branch>` is custom (e.g., `trunk`, `release`).
+
+### Consequences
+
+- Review verdicts and all 5 dimension titles stay lossless and consistent across persona, checklist, skills, and mode.
+- `task-reviewer` covers task, phase, PR, diff, and file reviews including standalone repos without `specs/`.
+- Zero hardcoded `default: main` or stale `D-22` summaries remain, and all 5 `S-25` branch families and custom `<base-branch>` protections work cleanly end to end.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T41-01)
+- [ ] `rules/sdd-rules.md` (`D-03`) updated to reference `D-22` (T41-03)
+- [ ] `modes/sdd-assistant.yaml` updated for `#102`, `#103`, and `#105` (T41-04)
+- [ ] `agent_personas/{task-reviewer,git-workflows-runner}.md` updated for `#102`, `#103`, and `#106` (T41-06)
+- [ ] `skills/{task-review,task-merge,git-workflows}/` updated for `#102`, `#103`, `#105`, `#106`, and `#110` (T41-08)
+- [ ] Issues `#102`, `#103`, `#105`, `#106`, and `#110` verified closed citing resolving commit SHAs (T41-08, T41-13)
+
+---
+
+## DEC-P41-04: `#109` Standardized `Validation` Block, `task-verifier` Task Record, `D-25` Step 1.5 & Conditional `S-20`–`S-24` (`50/45 = 95`)
+
+- **Date:** 2026-12-29 (Phase 41)
+- **Status:** Accepted
+- **Scope:** Constitution (`specs/constitution.md` §2.5), Rules (`rules/sdd-rules.md` `S-20`–`S-24`, `T-10`), Persona (`agent_personas/task-verifier.md`), Skills (`skills/task-verify/`, `skills/task-implement/`) (`#109`)
+- **Related Docs:** [`phases/phase-41/plan.md`](phases/phase-41/plan.md), [`phases/phase-41/tasks.md`](phases/phase-41/tasks.md) T41-01, T41-02, T41-03, T41-06, T41-11, T41-13, [`spec-index.md`](spec-index.md) SPEC-239, [`risk-register.md`](risk-register.md) RSK-P41-01
+
+### Context
+
+Issue `#109` collected five residual terminology, scoping, and template-alignment mismatches across rules, personas, and task-execution skills: `"Verification block"` conflicted with `"Validation block"` (`**Validation:**`), `task-verifier.md`'s `suggested_task_record` prefixed `"Verified "` unlike `sdd-tasks`, `task-verify` and `task-implement` lacked concise `D-25` Step 1.5 branch-name inference, `S-20`–`S-24` (skill-authoring rules) remained in always-on `## Code Style Rules`, and `task-implement:117` did not qualify its instruction as standalone use.
+
+### Decision
+
+- **Standardized `Validation` block:** Replace `"Verification block"` with `"Validation block"` (`**Validation:**`) across `T-10`, `task-verify`, `task-implement`, and related templates/docs, keeping `(or legacy **Verification:**)` tolerance strictly at parse sites.
+- **Aligned `suggested_task_record`:** Drop `"Verified "` from `agent_personas/task-verifier.md` `suggested_task_record` so it matches `sdd-tasks` verbatim: `**Task record:** YYYY-MM-DD — <commands run, key outputs/counts, exit codes> (<gate> PASS).`.
+- **DRY `D-25` Step 1.5 & standalone qualifier:** Add concise Step 1.5 (`git branch --show-current` matching `^(feature/)?phase[-/]?0*([0-9]+)`) to `task-verify` and `task-implement`, and qualify `task-implement:117` as standalone use (under `sdd-assistant`, the parent advances to Stages 2–4).
+- **Relocate `S-20`–`S-24` conditional (`50` always-on + `45` conditional = `95` unchanged IDs):** Move `S-20`–`S-24` from always-on `## Code Style Rules` into `## Skills-Repository Rules (Conditional)` in `rules/sdd-rules.md` (between `S-19` and `S-28`, keeping `S-22` advisory `"where practical"`). Leave `S-25`, `S-26`, `S-27`, and `S-30` always-on; zero rule IDs added, deleted, or renumbered.
+
+### Alternatives Considered
+
+- **Delete or renumber `S-20`–`S-24`** — Rejected. Breaks rule-ID stability and loses skill-authoring guardrails inside this repository.
+- **Remove legacy `**Verification:**` tolerance immediately** — Rejected. Risks breaking pre-existing phase task files in consumer repos during upgrades.
+
+### Consequences
+
+- Consumer repositories no longer evaluate skill-authoring rules `S-20`–`S-24` while all `95` rule IDs remain intact.
+- Task verification and `sdd-tasks` record formats align verbatim with zero `"Verified "` drift.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T41-01)
+- [ ] `specs/constitution.md` §2.5 (v1.26) and `specs/requirements.md` updated for `50/45 = 95` conditional `S-20`–`S-24` (T41-02)
+- [ ] `rules/sdd-rules.md` updated (`S-20`–`S-24` conditional, `T-10` `Validation` block, `95` IDs preserved) (T41-03)
+- [ ] `agent_personas/task-verifier.md` `suggested_task_record` aligned (T41-06)
+- [ ] `skills/{task-verify,task-implement}/` updated and issue `#109` closed citing resolving commit SHAs (T41-11, T41-13)
+
+---
+
+## DEC-P41-05: `gh-cli-workflows` Issue-to-Plan Workflow, `gh-workflows-runner` `issue_numbers` & Mode Integration
+
+- **Date:** 2026-12-29 (Phase 41)
+- **Status:** Accepted
+- **Scope:** Skill (`skills/gh-cli-workflows/`), Persona (`agent_personas/gh-workflows-runner.md`), Mode (`modes/sdd-assistant.yaml`)
+- **Related Docs:** [`phases/phase-41/plan.md`](phases/phase-41/plan.md), [`phases/phase-41/tasks.md`](phases/phase-41/tasks.md) T41-01, T41-04, T41-05, T41-07, T41-12, [`spec-index.md`](spec-index.md) SPEC-240, [`risk-register.md`](risk-register.md) RSK-P41-02
+
+### Context
+
+Users frequently start SDD planning or ad-hoc remediation from one or more GitHub issues that contain both clear bugs and ambiguous design proposals. Previously, `gh-cli-workflows` and `gh-workflows-runner` lacked a structured workflow for fetching full issue bodies/comments, classifying ambiguity grounded in the codebase, generating a portable remediation plan ready for phase planning, and enforcing the `in-progress` → close-with-SHA lifecycle.
+
+### Decision
+
+- **`skills/gh-cli-workflows/` enhancement:** Add OS-aware (paired Bash + PowerShell) single/multi-issue reading (`gh issue view` / `gh issue list --json` + comments), codebase-grounded ambiguity classification (Clear vs. Ambiguous + repo-grounded recommendations), structured remediation plan generation via a new portable `templates/issue-remediation-plan.md`, updated `references/issues.md`, `README.md`, and `evals/evals.json`, and explicit `in-progress` → close-with-SHA lifecycle recipes — while keeping `SKILL.md <= 500` lines (`S-23`), Check-8 compliant, and Pass-5 portable (`227` scanned files).
+- **`agent_personas/gh-workflows-runner.md` `issue_numbers` support:** Add optional `issue_numbers` input and full issue body/comment retrieval under `scope: "issue-audit"` (preserving all 6 existing output fields) so read-only issue ingestion delegates cleanly under `C-20`.
+- **`modes/sdd-assistant.yaml` GitHub Issue-to-Plan integration:** Update `whenToUse`, `AVAILABLE SKILLS`, and `customInstructions` with an explicit **GitHub Issue-to-Plan** workflow/option linking `gh-workflows-runner` / `gh-cli-workflows` into Task Planning (`sdd-phase-planner` + `sdd-spec-author` + `sdd-spec-validator`) when `specs/` exists or standalone remediation otherwise.
+
+### Alternatives Considered
+
+- **Create a brand-new `gh-issue-planner` skill** — Rejected. Fragments GitHub CLI workflows and increases skill inventory beyond the canonical **23 skills**.
+- **Embed full issue-reading recipes directly in `modes/sdd-assistant.yaml`** — Rejected. Bloats the mode file and violates DRYness with `skills/gh-cli-workflows/`.
+
+### Consequences
+
+- Single/multi-issue intake flows seamlessly from GitHub into structured SDD phase plans or standalone execution without adding new skills or custom personas.
+- Pass 5 portability scan expands from `226` to `227` files to cover `skills/gh-cli-workflows/templates/issue-remediation-plan.md`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T41-01)
+- [ ] `modes/sdd-assistant.yaml` updated with **GitHub Issue-to-Plan** workflow/option & triggers (T41-04)
+- [ ] `agent_personas/gh-workflows-runner.md` updated with optional `issue_numbers` & full issue detail retrieval (T41-05)
+- [ ] `skills/gh-cli-workflows/` enhanced (`SKILL.md <= 500L`, `templates/issue-remediation-plan.md`, `references/issues.md`, `README.md`, `evals/evals.json`) and validated (T41-07)
+- [ ] Full CI Pass 5 (`227` files) and governance docs synced (T41-12, T41-13)
+
+---
+
+## DEC-P41-06: `specs/constitution.md` Amendment v1.25 → v1.26 (§2.5, §7.6 per `D-21`)
+
+- **Date:** 2026-12-29 (Phase 41)
+- **Status:** Accepted
+- **Scope:** Constitution (`specs/constitution.md` §2.5, §7.6, Version History `1.26`) and Living Requirements (`specs/requirements.md`)
+- **Related Docs:** [`phases/phase-41/plan.md`](phases/phase-41/plan.md), [`phases/phase-41/tasks.md`](phases/phase-41/tasks.md) T41-01, T41-02, [`DEC-P41-01`](#dec-p41-01-98-caller-supplied-date-99-strict-single-changelogmd-writer--100-publish-only-release-publish), [`DEC-P41-02`](#dec-p41-02-101-gate-pre-approval-handoff-104-runner-input-derivation-107-d-06-concurrency-pre-check--108-headless-delegated-execution), [`DEC-P41-03`](#dec-p41-03-102-lossless-review-verdict-mapping-103-5-input-review-scope-105110-dry-d-22-alignment--106-all-5-s-25-branches), [`DEC-P41-04`](#dec-p41-04-109-standardized-validation-block-task-verifier-task-record-d-25-step-15--conditional-s-20s-24-5045--95), [`DEC-P41-05`](#dec-p41-05-gh-cli-workflows-issue-to-plan-workflow-gh-workflows-runner-issue_numbers--mode-integration), [`spec-index.md`](spec-index.md) SPEC-241
+
+### Context
+
+Phase 41 modifies normative rule scoping (`S-20`–`S-24` relocated to conditional giving `50` always-on + `45` conditional = `95` rules) and persona contracts (`task-reviewer`, `sdd-spec-author`, `sdd-snapshot-agent`, `gh-workflows-runner`). Per `D-21`, updates to `specs/constitution.md` §7 require explicit maintainer approval.
+
+### Decision
+
+Amend `specs/constitution.md` from **v1.25 → v1.26** (and align `specs/requirements.md`) across two sections:
+
+- **§2.5 (Rules scoping):** Record relocation of `S-20`–`S-24` into `## Skills-Repository Rules (Conditional)` (**50 always-on** + **45 conditional** = **95 unchanged rule IDs**; zero renumbering).
+- **§7.6 (Persona contracts, per `D-21`):** Record `task-reviewer.md` 5-input scope (`task_id`, `phase`, `pr_number`, `paths`, `diff_range`) & lossless verdict contract (`approve`/`comment`/`request-changes`), `sdd-spec-author.md` caller-supplied `date` & `defer_root_edits` guard, `sdd-snapshot-agent.md` `CHANGELOG.md` removal & date halt, and `gh-workflows-runner.md` optional `issue_numbers` issue-audit support.
+
+### Alternatives Considered
+
+- **Apply Phase 41 rule and persona updates without amending `specs/constitution.md`** — Rejected. Leaves the authoritative policy document out of sync with runtime assets and violates `D-21`.
+
+### Consequences
+
+- `specs/constitution.md` v1.26 stays authoritative for all Phase 41 rule-scoping and persona contracts.
+- `specs/requirements.md` captures `#98`–`#110` invariants and the `gh-cli-workflows` issue-to-plan workflow before implementation.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T41-01)
+- [ ] `specs/constitution.md` amended v1.25 → v1.26 (§2.5, §7.6 per `D-21`, Version History row `1.26`) and `specs/requirements.md` updated (T41-02)
+
+---
+
+## DEC-P41-07: `MINOR` Release `v1.35.0` (`1.34.0` → `1.35.0`)
+
+- **Date:** 2026-12-29 (Phase 41)
+- **Status:** Accepted
+- **Scope:** Versioning, Release Notes, Inventory Counts & Release `v1.35.0`
+- **Related Docs:** [`phases/phase-41/plan.md`](phases/phase-41/plan.md), [`phases/phase-41/tasks.md`](phases/phase-41/tasks.md) T41-01, T41-12, T41-13, T41-14, T41-15, [`DEC-P40-06`](#dec-p40-06-minor-release-v1340-1330--1340), [`spec-index.md`](spec-index.md) SPEC-242, [`risk-register.md`](risk-register.md) RSK-P41-06
+
+### Context
+
+Phase 41 resolves all 13 open GitHub issues (`#98`–`#110`), relocates `S-20`–`S-24` conditional (`50/45 = 95`), aligns review verdicts/5-input scope/all-5 `S-25` branches/dynamic protected branches/Gate Pre-Approval Handoff/Headless Delegated Execution/single `CHANGELOG.md` ownership/publish-only `release-publish`, adds the OS-aware **GitHub Issue-to-Plan** workflow across `gh-cli-workflows`, `gh-workflows-runner`, and `modes/sdd-assistant.yaml`, and amends `specs/constitution.md` to v1.26.
+
+### Decision
+
+Publish Phase 41 as **`MINOR` release `v1.35.0` (`1.34.0` → `1.35.0`)** with canonical inventory totals remaining **23 skills**, **17 custom agent personas** (+ **2** built-in Bob agents `explore`/`general` = **19** `allowedSubagents`), **1 rule file** (`95` rules: `50` always-on + `45` conditional), and **1 mode** (`sdd-assistant`):
+
+- **SemVer rationale:** Follows the repository's `1.x` minor cadence (`DEC-P32-06`–`DEC-P40-06`); adds the new `gh-cli-workflows` issue-to-plan workflow (`templates/issue-remediation-plan.md`), `gh-workflows-runner` `issue_numbers`, 5-input `task-reviewer`, and `sdd-assistant` GitHub Issue-to-Plan mode option alongside runtime contract fixes without breaking existing installs or removing any skill, custom persona, or rule ID.
+- **Release hygiene:** Sync all 23 `skills/*/SKILL.md` `metadata.version` fields to `1.35.0` via `scripts/sync-skill-versions.sh`, verify all 13 issues (`#98`–`#110`) are closed citing resolving commit SHAs with `0` lingering `in-progress` labels, validate `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`, rehearse via `./scripts/release.sh --dry-run 1.35.0`, merge the release PR, publish tag `v1.35.0` and GitHub Release, and freeze Phase 41 in place with 7-section `specs/phases/phase-41/notes.md` via `chore/phase-41-closeout`.
+
+### Alternatives Considered
+
+- **`PATCH` bump (`v1.34.1`)** — Rejected. Introduces new user-facing capability (GitHub Issue-to-Plan workflow and `templates/issue-remediation-plan.md`), 5-input `task-reviewer`, and updated conditional rule scoping beyond patch-only scope.
+- **`MAJOR` bump (`v2.0.0`)** — Rejected. Backward compatible with existing global/workspace installs, all 23 skills, all 17 custom personas, and all 95 rule IDs.
+
+### Consequences
+
+- Version advances cleanly from `1.34.0` to `1.35.0` across `VERSION`, all 23 `SKILL.md` files, `README.md`, `CHANGELOG.md`, and GitHub Release `v1.35.0`.
+- Phase 41 closes via freeze-in-place (`Status: 🔒 Frozen`) with 7-section `specs/phases/phase-41/notes.md` landed via `chore/phase-41-closeout`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T41-01)
+- [ ] All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T41-12)
+- [ ] Full CI suite (Pass 5 across `227` files), `#98`–`#110` closure audit, DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T41-13)
+- [ ] Pre-tag gates `V41-01`–`V41-14` recorded `✅ PASS`, `RSK-P41-01`–`RSK-P41-06` mitigated, `VERSION` bumped to `1.35.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.35.0` passes (T41-14)
+- [ ] Release PR merged, tag `v1.35.0` & GitHub release published, `V41-15`–`V41-17` closed, Phase 41 frozen in place, and 7-section `notes.md` landed via `chore/phase-41-closeout` (T41-15)
