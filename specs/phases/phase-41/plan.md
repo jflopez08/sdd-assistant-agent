@@ -144,7 +144,7 @@ Every issue follows the mandatory lifecycle: **open** → **`in-progress` + assi
 - [x] **EC-41-D3:** `skills/release-{prepare,publish}/SKILL.md` remediated for `#100` (zero `git commit`/`--amend` in `release-publish`, OS-aware `VERSION`/clean-tree check, mode QA delegation) and `#101`.
 - [x] **EC-41-D4:** `skills/sdd-rotate-phase`, `sdd-status`, and the 6 SDD authoring skills remediated for `#98`, `#99`, `#101`, and `#108` (zero `CHANGELOG.md` writes outside `release-prepare`; Check-8-safe headless notes).
 - [x] **EC-41-D5:** `skills/{task-verify,task-implement}/` remediated for `#108` and `#109` (`Validation` block, DRY `D-25` Step 1.5, standalone qualifier).
-- [ ] **EC-41-E1:** All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-233`–`SPEC-242` `Implemented`) synchronized.
+- [x] **EC-41-E1:** All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-233`–`SPEC-242` `Implemented`) synchronized.
 - [ ] **EC-41-E2:** Full CI suite passes (`ci-lint.sh` Passes 1–5 across `227` files, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), all 13 GitHub issues (`#98`–`#110`) closed citing resolving commit SHAs (`0` open, `0` `in-progress`), and DRY/portability/OS-awareness audit passes.
 - [ ] **EC-41-E3:** `specs/phases/phase-41/{plan,tasks}.md` `<= 1,000` lines; all 23 `skills/*/SKILL.md` `<= 500` lines; frozen `specs/phases/phase-01`–`phase-40` unmodified vs `d20fb5b`; `RSK-P41-01`–`RSK-P41-06` mitigated (`0` open `🔴` risks).
 - [ ] **EC-41-F1:** `VERSION` is `1.35.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.35.0"`.

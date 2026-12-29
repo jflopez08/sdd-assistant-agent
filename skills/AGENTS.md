@@ -16,29 +16,29 @@ on one another at runtime.
 
 | Directory | Skill Name | Category |
 |-----------|-----------|----------|
-| `gh-cli-workflows/` | gh-cli-workflows | Version Control (references `.bob/rules-sdd-assistant/sdd-rules.md`) |
-| `git-workflows/` | git-workflows | Version Control (count-free `D-25`, `C-14` via `git-workflows` / `gh pr create` after Gate 2, `.bob/rules-sdd-assistant/sdd-rules.md`, Step 2 `[x]` confirmation, `branching.md` `Scope` column + `release/v<X.Y.Z>`/`chore/phase-<NN>-closeout`, 11-type `S-26`, `set -euo pipefail` scripts + `test_validate_commit.sh` & `test_clean_branches.sh`) |
+| `gh-cli-workflows/` | gh-cli-workflows | Version Control (single/multi-issue reading, ambiguity triage, portable `templates/issue-remediation-plan.md`, `in-progress` → close-with-SHA lifecycle, `5` `example_prompts`, headless `gh-workflows-runner` note; references `.bob/rules-sdd-assistant/sdd-rules.md`) |
+| `git-workflows/` | git-workflows | Version Control (all-5 `S-25` Workflow 1 classification, dynamic protected branches, Gate 1/5/2 handoff, count-free `D-25`, `C-14` via `git-workflows` / `gh pr create` after Gate 2, `.bob/rules-sdd-assistant/sdd-rules.md`, Step 2 `[x]` confirmation, `branching.md` `Scope` column + `(resolved per D-22)` + `release/v<X.Y.Z>`/`chore/phase-<NN>-closeout`, 11-type `S-26`, `set -euo pipefail` scripts + `test_validate_commit.sh` & `test_clean_branches.sh`) |
 | `qa-bash/` | qa-bash | Language QA |
 | `qa-go/` | qa-go | Language QA |
 | `qa-powershell/` | qa-powershell | Language QA |
 | `qa-python/` | qa-python | Language QA |
 | `qa-rust/` | qa-rust | Language QA |
-| `release-prepare/` | release-prepare | Release (owns Stage 1 `CHANGELOG.md` + `release-notes/RELEASE_NOTES.md`, DRY Optional Scripts & Fallbacks table, `S-04` 3-part quoted semver) |
-| `release-publish/` | release-publish | Release (post-publish verification & OS-aware artifact cleanup via `rm -rf` / `Remove-Item`) |
-| `sdd-constitution/` | sdd-constitution | SDD Lifecycle |
-| `sdd-governance/` | sdd-governance | SDD Lifecycle |
-| `sdd-plan/` | sdd-plan | SDD Lifecycle |
-| `sdd-requirements/` | sdd-requirements | SDD Lifecycle |
-| `sdd-rotate-phase/` | sdd-rotate-phase | SDD Lifecycle (`chore/phase-<NN>-closeout` post-merge, universal `D-24` line cap) |
-| `sdd-status/` | sdd-status | SDD Lifecycle (aligned with `sdd-spec-validator` allow-listed OS-aware checks) |
-| `sdd-tasks/` | sdd-tasks | SDD Lifecycle (aligned with Stage 3 parent `[x]` ownership) |
-| `sdd-validation/` | sdd-validation | SDD Lifecycle |
+| `release-prepare/` | release-prepare | Release (sole `CHANGELOG.md` writer + `release-notes/RELEASE_NOTES.md`, optional `README.md` `Current Version` row when present, DRY Optional Scripts & Fallbacks table, `S-04` 3-part quoted semver) |
+| `release-publish/` | release-publish | Release (verify-only OS-aware `VERSION & Clean-Tree Verification`, zero `git commit`/`--amend`, mode delegation to `release-preflight-checker`/`release-qa-reviewer`, Gate 4/5 handoff & OS-aware artifact cleanup via `rm -rf` / `Remove-Item`) |
+| `sdd-constitution/` | sdd-constitution | SDD Lifecycle (Check-8-safe headless note, `D-25` Step 1.5) |
+| `sdd-governance/` | sdd-governance | SDD Lifecycle (Check-8-safe headless note, `D-25` Step 1.5) |
+| `sdd-plan/` | sdd-plan | SDD Lifecycle (Check-8-safe headless note, `D-25` Step 1.5) |
+| `sdd-requirements/` | sdd-requirements | SDD Lifecycle (Check-8-safe headless note, `D-25` Step 1.5) |
+| `sdd-rotate-phase/` | sdd-rotate-phase | SDD Lifecycle (`chore/phase-<NN>-closeout` post-merge, zero `CHANGELOG.md` writes, Step 7.2 `parent-only`, universal `D-24` line cap, Check-8-safe headless note) |
+| `sdd-status/` | sdd-status | SDD Lifecycle (aligned with `sdd-spec-validator` allow-listed OS-aware checks, zero `CHANGELOG.md` writes, `--sync` Gate 1/5 handoff, Check-8-safe headless note) |
+| `sdd-tasks/` | sdd-tasks | SDD Lifecycle (aligned with Stage 3 parent `[x]` ownership, `Validation block`, Check-8-safe headless note, `D-25` Step 1.5) |
+| `sdd-validation/` | sdd-validation | SDD Lifecycle (Check-8-safe headless note, `D-25` Step 1.5) |
 | `skill-creator/` | skill-creator | Authoring |
 | `subagent-creator/` | subagent-creator | Authoring |
-| `task-implement/` | task-implement | Task Execution |
-| `task-merge/` | task-merge | Task Execution (merge-only with lightweight pre-merge guardrails; canonical `C-02`/Gate 5 `C-19` policy in `references/merge-strategies.md` + uniform guards & Evals 1 & 7) |
-| `task-review/` | task-review | Task Execution (read-only 5-dimension PR/diff review & phase-PR gate against `.bob/rules-sdd-assistant/sdd-rules.md` / `~/.bob/rules-sdd-assistant/sdd-rules.md`; DRY 5-step `D-22`) |
-| `task-verify/` | task-verify | Task Execution |
+| `task-implement/` | task-implement | Task Execution (standalone qualifier, Check-8-safe headless note, `D-25` Step 1.5) |
+| `task-merge/` | task-merge | Task Execution (merge-only with non-task `S-25` classification, accepted mapped verdicts, dynamic protected branches, Gate 3/5 handoff, DRY `D-22` pointer; canonical `C-02`/Gate 5 `C-19` policy in `references/merge-strategies.md` + uniform guards & Evals 1 & 7) |
+| `task-review/` | task-review | Task Execution (read-only unified 5-dimension PR/diff review, lossless 4-row verdict table, `--paths`/`--diff`, dynamic protected branches, DRY `D-22` pointer, Check-8-safe headless note; against `.bob/rules-sdd-assistant/sdd-rules.md` / `~/.bob/rules-sdd-assistant/sdd-rules.md`) |
+| `task-verify/` | task-verify | Task Execution (`Validation block`, Check-8-safe headless note, `D-25` Step 1.5) |
 
 ## Authoring Templates (`templates/skills/`)
 
@@ -100,7 +100,7 @@ in non-stub `references/*.md` files.
 Repo-wide CI scripts:
 
 - `scripts/ci-validate.sh` — validates all skills across the repository.
-- `scripts/ci-lint.sh` — lints `SKILL.md` metadata/structure (Passes 1–2), enforces the universal ≤ 1,000-line cap on `NN >= 32` and non-frozen `specs/phases/phase-<NN>/{plan,tasks}.md` (Pass 3), checks `rules/sdd-rules.md` prefix format with zero stray numbered rule files (Pass 4), and enforces 3-class post-install portability across **226 files** (Pass 5: `42` primary runtime assets + `184` skill support files `README.md`, `references/*.md`, `templates/*.md`, `evals/*.json`).
+- `scripts/ci-lint.sh` — lints `SKILL.md` metadata/structure (Passes 1–2), enforces the universal ≤ 1,000-line cap on `NN >= 32` and non-frozen `specs/phases/phase-<NN>/{plan,tasks}.md` (Pass 3), checks `rules/sdd-rules.md` prefix format with zero stray numbered rule files (Pass 4), and enforces 3-class post-install portability across **227 files** (Pass 5: `42` primary runtime assets + `185` skill support files `README.md`, `references/*.md`, `templates/*.md`, `evals/*.json`, incl. `skills/gh-cli-workflows/templates/issue-remediation-plan.md`).
 
 ## Managed Skill Directories
 
@@ -143,8 +143,9 @@ task-merge/        task-review/       task-verify/
   `skills/subagent-creator/LICENSE.txt` was removed. Do not add duplicate per-skill license
   files without a governance decision.
 - **`gh-cli-workflows` companion layout:** Mirrors `skills/git-workflows/` with `SKILL.md`,
-  `README.md`, TOC-compliant `references/` (incl. `references/releases.md`), `templates/`,
-  `scripts/` (plus offline unit tests run by `scripts/ci-test.sh`), `evals/`, and `eval-viewer/`.
+  `README.md`, TOC-compliant `references/` (incl. `references/releases.md`), `templates/`
+  (incl. portable `templates/issue-remediation-plan.md`), `scripts/` (plus offline unit tests
+  run by `scripts/ci-test.sh`), `evals/`, and `eval-viewer/`.
 
 ## AGENTS.md Update Policy
 

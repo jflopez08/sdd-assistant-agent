@@ -64,7 +64,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T41-09 | Remediate `skills/release-{prepare,publish}/SKILL.md` for `#100` (remove publish-time commit/`--amend`, OS-aware verify, mode QA delegation) and `#101`* (Gates 4 & 5 pre-approval handoff) | D | `#100`, `#101`* | T41-04 | [x] |
 | T41-10 | Remediate `skills/sdd-rotate-phase/`, `skills/sdd-status/`, and the 6 SDD authoring skills for `#98`, `#99`, `#101`, and `#108`* | D | `#98`, `#99`, `#101`, `#108`* | T41-04, T41-05 | [x] |
 | T41-11 | Remediate `skills/{task-verify,task-implement}/` for `#108` (headless notes) and `#109` (`Validation` block, DRY `D-25` Step 1.5, standalone qualifier) | D | `#108`, `#109` | T41-03, T41-04, T41-06 | [x] |
-| T41-12 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-233`–`SPEC-242` → `Implemented`) | E | — | T41-07, T41-08, T41-09, T41-10, T41-11 | [ ] |
+| T41-12 | Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-233`–`SPEC-242` → `Implemented`) | E | — | T41-07, T41-08, T41-09, T41-10, T41-11 | [x] |
 | T41-13 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `227` portable files), `#98`–`#110` issue lifecycle audit (`13/13` closed with SHAs), DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#98`–`#110` (audit) | T41-12 | [ ] |
 | T41-14 | Record pre-tag gates `V41-01`–`V41-14`, mitigate `RSK-P41-*`, bump `VERSION` → `1.35.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T41-13 | [ ] |
 | T41-15 | Merge release PR, publish tag `v1.35.0` & GitHub Release, close `V41-15`–`V41-17`, freeze Phase 41 in place & write 7-section `notes.md` via `chore/phase-41-closeout` | F | — | T41-14 | [ ] |
@@ -557,7 +557,7 @@ Expected: all checks exit `0`.
 
 ### T41-12 — Synchronize All Governance Files, Docs & Living Specs
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Synchronize all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md` (`Architecture Overview`), and `specs/spec-index.md` (`SPEC-233`–`SPEC-242` → `Implemented`) with the post-Phase-41 codebase state.
 
@@ -584,6 +584,8 @@ test "$(grep -cE '^\| SPEC-2(3[3-9]|4[0-2]) .*Implemented' specs/spec-index.md)"
 Expected: all checks exit `0`.
 
 **Gate:** `V41-12` (`EC-41-E1`)
+
+**Task record:** Completed 2026-12-29 (`12` governance/docs files synced — all 6 `AGENTS.md`, `README.md` [keeping `Current Version` at `1.34.0`], `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md` [`Architecture Overview` only; Phase 41 `🔵 In Progress`], `specs/spec-index.md` [`v6.11`, `SPEC-233`–`SPEC-242` `10/10 Implemented`]; validation greps `issue-remediation-plan`, `50 always-on`, and `10` `Implemented` specs all exit `0`).
 
 ---
 
