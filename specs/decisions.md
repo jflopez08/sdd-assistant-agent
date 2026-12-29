@@ -6165,7 +6165,7 @@ Five Phase 41 issues fix semantic drift in review verdicts, narrow review input 
 - [x] Decision recorded in `specs/decisions.md` (T41-01)
 - [x] `rules/sdd-rules.md` (`D-03`) updated to reference `D-22` (T41-03)
 - [x] `modes/sdd-assistant.yaml` updated for `#102`, `#103`, and `#105` (T41-04)
-- [ ] `agent_personas/{task-reviewer,git-workflows-runner}.md` updated for `#102`, `#103`, and `#106` (T41-06)
+- [x] `agent_personas/{task-reviewer,git-workflows-runner}.md` updated for `#102`, `#103`, and `#106` (T41-06)
 - [ ] `skills/{task-review,task-merge,git-workflows}/` updated for `#102`, `#103`, `#105`, `#106`, and `#110` (T41-08)
 - [ ] Issues `#102`, `#103`, `#105`, `#106`, and `#110` verified closed citing resolving commit SHAs (T41-08, T41-13)
 
@@ -6204,7 +6204,7 @@ Issue `#109` collected five residual terminology, scoping, and template-alignmen
 - [x] Decision recorded in `specs/decisions.md` (T41-01)
 - [x] `specs/constitution.md` §2.5 (v1.26) and `specs/requirements.md` updated for `50/45 = 95` conditional `S-20`–`S-24` (T41-02)
 - [x] `rules/sdd-rules.md` updated (`S-20`–`S-24` conditional, `T-10` `Validation` block, `95` IDs preserved) (T41-03)
-- [ ] `agent_personas/task-verifier.md` `suggested_task_record` aligned (T41-06)
+- [x] `agent_personas/task-verifier.md` `suggested_task_record` aligned (T41-06)
 - [ ] `skills/{task-verify,task-implement}/` updated and issue `#109` closed citing resolving commit SHAs (T41-11, T41-13)
 
 ---

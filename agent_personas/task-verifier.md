@@ -30,7 +30,7 @@ Given the inputs below, you must:
 8. If `run_full_suite` is `true` and all task-specific `**Validation:**` commands exited `0`:
    - Execute the project test suite discovered in Step 5 and append each command's exact `command`, `exit_code`, and concise `output_excerpt` to `commands_run`.
    - If no test toolchain can be unambiguously discovered from project specs or manifests, do not guess a command — record the ambiguity in `blocking_issues` and set `overall_status: "blocked"`.
-9. Determine `overall_status` (`"pass"`, `"fail"`, or `"blocked"`) and construct a ready-to-paste `suggested_task_record` line for `tasks.md` and `validation.md` using the real `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd` output and actual command outcomes. Do not modify any files or flip checkboxes.
+9. Determine `overall_status` (`"pass"`, `"fail"`, or `"blocked"`) and construct a ready-to-paste `suggested_task_record` line matching `sdd-tasks` verbatim (`**Task record:** YYYY-MM-DD — <commands run, key outputs/counts, exit codes> (<gate> PASS).`) for `tasks.md` and `validation.md` using the real `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd` output and actual command outcomes. Do not modify any files or flip checkboxes.
 10. Return the structured JSON object under Output Constraints below.
 
 ## Inputs
@@ -67,7 +67,7 @@ Every invocation MUST return all seven fields as a single JSON code block (no ex
       "output_excerpt": "<concise stdout/stderr excerpt, max ~20 lines>"
     }
   ],
-  "suggested_task_record": "**Task record:** Verified YYYY-MM-DD — <concise command/result summary> (<gate> PASS).",
+  "suggested_task_record": "**Task record:** YYYY-MM-DD — <commands run, key outputs/counts, exit codes> (<gate> PASS).",
   "blocking_issues": []
 }
 ```
@@ -81,5 +81,5 @@ Return the JSON object as a fenced `json` code block as the final output.
 - **date**: Exact `YYYY-MM-DD` string returned by `date +%Y-%m-%d` (macOS/Linux) or `Get-Date -Format yyyy-MM-dd` (Windows PowerShell).
 - **overall_status**: `"pass"` only when expected files match and every executed command exits `0` with no blocking issues; `"fail"` when one or more validation/suite commands exit non-zero or expected file checks fail; `"blocked"` when missing inputs, ambiguous phases, missing task blocks, missing binaries, or inconclusive toolchains prevented verification from completing.
 - **commands_run**: Ordered array of every verification command actually executed (excluding `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd` and `git branch --show-current`). Use `[]` when no verification commands could run. Every element must include exact `command`, integer `exit_code`, and concise `output_excerpt`.
-- **suggested_task_record**: Ready-to-paste `**Task record:** Verified <YYYY-MM-DD> — ...` line summarizing verified outcomes and gate status for `tasks.md` and `validation.md`. Set to `null` when `overall_status` is not `"pass"`.
+- **suggested_task_record**: Ready-to-paste `**Task record:** YYYY-MM-DD — <commands run, key outputs/counts, exit codes> (<gate> PASS).` line matching `sdd-tasks` verbatim for `tasks.md` and `validation.md`. Set to `null` when `overall_status` is not `"pass"`.
 - **blocking_issues**: Array of concise descriptions of any blocking condition or failed prerequisite (missing input, ambiguous active phases, missing expected file, command not found, inconclusive toolchain). Use `[]` when no blocking issues occurred.

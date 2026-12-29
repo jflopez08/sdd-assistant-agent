@@ -58,7 +58,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T41-03 | Update `rules/sdd-rules.md` (`95` exact IDs preserved): relocate `S-20`–`S-24` conditional (`50/45`), align `T-10` to `Validation` block (`#109`*), and align `D-03` to `D-22` (`#105`*) | B | `#105`*, `#109`* | T41-02 | [x] |
 | T41-04 | Update `modes/sdd-assistant.yaml` DRYly for `#98`*–`#105`*, `#104`, `#107`*–`#108`* and add the **GitHub Issue-to-Plan** workflow/option & triggers | B | `#98`*–`#103`*, `#104`, `#105`*, `#107`*, `#108`* | T41-03 | [x] |
 | T41-05 | Remediate `sdd-spec-author.md` (`#98`*, `#107`), `sdd-snapshot-agent.md` (`#98`*, `#99`*), and `gh-workflows-runner.md` (issue reading / `issue_numbers` for issue-to-plan) | C | `#98`*, `#99`*, `#107` | T41-03 | [x] |
-| T41-06 | Remediate `task-reviewer.md` (`#102`*, `#103`*), `task-verifier.md` (`#109`*), and `git-workflows-runner.md` (`#106`*) | C | `#102`*, `#103`*, `#106`*, `#109`* | T41-03 | [ ] |
+| T41-06 | Remediate `task-reviewer.md` (`#102`*, `#103`*), `task-verifier.md` (`#109`*), and `git-workflows-runner.md` (`#106`*) | C | `#102`*, `#103`*, `#106`*, `#109`* | T41-03 | [x] |
 | T41-07 | Enhance `skills/gh-cli-workflows/` (`SKILL.md`, `references/issues.md`, `templates/issue-remediation-plan.md`, `README.md`, `evals/evals.json`) with single/multi-issue reading, ambiguity triage, remediation plan generation & lifecycle | D | — | T41-04, T41-05 | [ ] |
 | T41-08 | Remediate `skills/{task-review,task-merge,git-workflows}/` for `#101`*, `#102`, `#103`, `#105`, `#106`, `#108`*, and `#110` | D | `#101`*, `#102`, `#103`, `#105`, `#106`, `#108`*, `#110` | T41-03, T41-04, T41-06 | [ ] |
 | T41-09 | Remediate `skills/release-{prepare,publish}/SKILL.md` for `#100` (remove publish-time commit/`--amend`, OS-aware verify, mode QA delegation) and `#101`* (Gates 4 & 5 pre-approval handoff) | D | `#100`, `#101`* | T41-04 | [ ] |
@@ -297,7 +297,7 @@ Expected: all checks exit `0`.
 
 ### T41-06 — Remediate `task-reviewer.md`, `task-verifier.md` & `git-workflows-runner.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Implement lossless verdict rules (`#102`) and 5-input `paths`/`diff_range` scope (`#103`) in `task-reviewer.md`, align `task-verifier.md`'s `suggested_task_record` to `sdd-tasks` (`#109`), and make `git-workflows-runner.md`'s protected-branch check dynamic (`#106`).
 
@@ -328,6 +328,8 @@ grep -q 'D-22' agent_personas/git-workflows-runner.md
 Expected: all checks exit `0`.
 
 **Gate:** `V41-06` (`EC-41-C2`)
+
+**Task record:** Completed 2026-12-29 (`agent_personas/task-reviewer.md` `135L` — lossless verdict mapping citing `review-checklist.md` `#102`, 5-input `paths`/`diff_range` + full-file & standalone no-`specs/` fallback `#103`; `agent_personas/task-verifier.md` `85L` — dropped `"Verified "` from `suggested_task_record` `#109`; `agent_personas/git-workflows-runner.md` `73L` — dynamic `<base-branch>` `D-22` protected-branch check `#106`; `#106` moved to `in-progress`; `validate_agent.py` `3/3`, `ci-validate-personas.sh` `17/17` + `19` `allowedSubagents`, `ci-lint.sh` exit `0`).
 
 ---
 
