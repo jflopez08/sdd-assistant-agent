@@ -5,6 +5,10 @@ Complete reference for GitHub CLI issue commands.
 ## Contents
 - Create issues
 - List and view issues
+- Read issues for planning (single & filtered)
+- Ambiguity triage & grounding workflow
+- Remediation plan synthesis & hand-off
+- Active-to-closed issue lifecycle
 - Comment on issues
 - Edit issues
 - Close and reopen issues
@@ -97,6 +101,168 @@ gh issue view 123 --comments
 gh issue view 123 --json title,body,state
 gh issue view 123 --json number,title,labels,assignees,createdAt
 ```
+
+## Read Issues for Planning (Single & Filtered)
+
+Fetch structured issue payloads (including comments and URLs) before analyzing scope or drafting a
+remediation plan. These commands are read-only and safe to run directly.
+
+### Single Issue
+
+**Bash (Linux/macOS / Git Bash):**
+```bash
+gh issue view <N> \
+  --json number,title,state,labels,assignees,body,comments,url
+```
+
+**PowerShell (Windows):**
+```powershell
+$issue = gh issue view <N> `
+  --json number,title,state,labels,assignees,body,comments,url |
+  ConvertFrom-Json
+$issue | Format-List number, title, state, url
+$issue.body
+$issue.comments | Select-Object author, createdAt, body
+```
+
+### Multiple or Filtered Issues
+
+Use `--limit 100` for routine triage batches. For repositories with more than 100 matching issues,
+use `gh api --paginate repos/<owner>/<repo>/issues?state=open&per_page=100` (filter out items with
+`pull_request` present).
+
+**Bash (Linux/macOS / Git Bash):**
+```bash
+# Filter by state (add --label "<label>", --assignee "<user>", or --search "<query>" as needed)
+gh issue list --state open --limit 100 \
+  --json number,title,state,labels,assignees,body,comments,url \
+  --jq '.[] | {number, title, state, labels: [.labels[].name], assignees: [.assignees[].login], commentCount: (.comments | length), url}'
+
+# Fetch full bodies & comments for an explicit list of issue numbers
+for n in 101 102 103; do
+  gh issue view "$n" \
+    --json number,title,state,labels,assignees,body,comments,url
+done
+```
+
+**PowerShell (Windows):**
+```powershell
+# Filter by state (add --label "<label>", --assignee "<user>", or --search "<query>" as needed)
+$issues = gh issue list --state open --limit 100 `
+  --json number,title,state,labels,assignees,body,comments,url |
+  ConvertFrom-Json
+
+$issues | ForEach-Object {
+  [PSCustomObject]@{
+    Number       = $_.number
+    Title        = $_.title
+    State        = $_.state
+    Labels       = ($_.labels.name -join ', ')
+    Assignees    = ($_.assignees.login -join ', ')
+    CommentCount = $_.comments.Count
+    Url          = $_.url
+  }
+} | Format-Table -AutoSize
+
+# Fetch full bodies & comments for an explicit list of issue numbers
+$batch = foreach ($n in 101, 102, 103) {
+  gh issue view $n `
+    --json number,title,state,labels,assignees,body,comments,url |
+    ConvertFrom-Json
+}
+```
+
+## Ambiguity Triage & Grounding Workflow
+
+Never implement directly from unverified issue prose. Ground every issue against the local
+workspace before writing a plan:
+
+1. **Inspect referenced files & patterns:** Read the local files, scripts, tests, and docs named in
+   each issue (or search for matching symbols) to verify current behavior and detect overlap across
+   issues.
+2. **Check comment threads & duplicates:** Incorporate decisions, clarifications, or scope changes
+   captured in `comments` and flag issues that touch the same file or share a root cause.
+3. **Classify each issue:**
+   - **`Clear`:** Unambiguous defect, typo, or tightly specified change with a single obvious fix
+     aligned with existing repository conventions and zero conflicting proposals.
+   - **`Ambiguous`:** Multiple valid designs, missing acceptance criteria, conflicting comments,
+     potential DRYness trade-offs, post-install portability risks (e.g., repo-only paths), or
+     OS-awareness gaps (Bash vs. PowerShell parity).
+4. **Resolve open choices via `ask_followup_question`:** Present a compact summary table of
+   `Ambiguous` issues with concrete options, noting DRYness, post-install portability, and
+   OS-awareness trade-offs. Do not finalize tasks or mutate files until the user confirms.
+   - *Headless note:* When invoked from a read-only runner without user interaction, skip
+     `ask_followup_question` and remote mutations; return the classification and open questions in
+     `blocking_issues`.
+
+## Remediation Plan Synthesis & Hand-off
+
+Once classifications and ambiguous choices are confirmed:
+
+1. **Populate the plan template:** Copy and fill
+   [`templates/issue-remediation-plan.md`](../templates/issue-remediation-plan.md) with:
+   - Header metadata (`Repository`, `Issues Covered`, `Date` via `date +%Y-%m-%d` or
+     `Get-Date -Format yyyy-MM-dd`, `Target Mode`, `Base Branch`).
+   - Issue Classification & Resolution Matrix (`Issue | Classification | Affected Files | Chosen Resolution | Target Task`).
+   - Ambiguous Issue Decisions Resolved (DRYness, post-install portability, and OS-awareness
+     rationale).
+   - Dependency-ordered remediation steps with paired Bash/PowerShell verification commands.
+   - GitHub Issue Lifecycle Plan (start and close commands).
+2. **Choose the hand-off target (`D-25`):**
+   - **SDD workspace (`specs/` present):** Hand off the synthesized plan to `sdd-plan` (phase/plan
+     architecture), `sdd-tasks` (task breakdown and tracking), and `sdd-validation` (requirements
+     and traceability checks).
+   - **Standalone repository (no `specs/`):** Execute the ordered steps directly on a task or
+     feature branch via `git-workflows`, then open a PR after Gate/approval (`C-16`).
+
+## Active-to-Closed Issue Lifecycle
+
+Confirm remote mutations via `ask_followup_question` before modifying assignees, labels, or issue
+state. Never close issues silently or before the resolving commit is pushed.
+
+### 1. Mark Active Before Starting Work
+
+Ensure the `in-progress` label exists (create once if missing):
+
+```bash
+gh label list --search "in-progress"
+# If missing (confirm first):
+gh label create "in-progress" --color "FBCA04" --description "Work actively underway"
+```
+
+Assign `@me` and apply `in-progress`:
+
+**Bash (Linux/macOS / Git Bash):**
+```bash
+gh issue edit <N> --add-assignee @me --add-label in-progress
+```
+
+**PowerShell (Windows):**
+```powershell
+gh issue edit <N> --add-assignee @me --add-label in-progress
+```
+
+### 2. Close After Resolving Commit Is Pushed
+
+Verify the resolving commit SHA exists on the remote branch, then close citing that SHA and remove
+`in-progress` (only if the close succeeded).
+
+**Bash (Linux/macOS / Git Bash):**
+```bash
+gh issue close <N> --comment "Resolved in commit <SHA> (<summary>)." && \
+  gh issue edit <N> --remove-label in-progress
+```
+
+**PowerShell (Windows):**
+```powershell
+gh issue close <N> --comment "Resolved in commit <SHA> (<summary>)."
+if ($LASTEXITCODE -eq 0) {
+  gh issue edit <N> --remove-label in-progress
+}
+```
+
+Confirm both commands succeeded with `gh issue view <N> --json state,labels,assignees,closedAt`
+before reporting completion.
 
 ## Comment on Issue
 
@@ -395,3 +561,4 @@ gh issue list --search "created:2024-01-01..2024-12-31"
 
 # Find issues updated recently
 gh issue list --search "updated:>2024-01-01"
+```

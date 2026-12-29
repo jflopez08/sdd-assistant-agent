@@ -59,7 +59,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T41-04 | Update `modes/sdd-assistant.yaml` DRYly for `#98`*–`#105`*, `#104`, `#107`*–`#108`* and add the **GitHub Issue-to-Plan** workflow/option & triggers | B | `#98`*–`#103`*, `#104`, `#105`*, `#107`*, `#108`* | T41-03 | [x] |
 | T41-05 | Remediate `sdd-spec-author.md` (`#98`*, `#107`), `sdd-snapshot-agent.md` (`#98`*, `#99`*), and `gh-workflows-runner.md` (issue reading / `issue_numbers` for issue-to-plan) | C | `#98`*, `#99`*, `#107` | T41-03 | [x] |
 | T41-06 | Remediate `task-reviewer.md` (`#102`*, `#103`*), `task-verifier.md` (`#109`*), and `git-workflows-runner.md` (`#106`*) | C | `#102`*, `#103`*, `#106`*, `#109`* | T41-03 | [x] |
-| T41-07 | Enhance `skills/gh-cli-workflows/` (`SKILL.md`, `references/issues.md`, `templates/issue-remediation-plan.md`, `README.md`, `evals/evals.json`) with single/multi-issue reading, ambiguity triage, remediation plan generation & lifecycle | D | — | T41-04, T41-05 | [ ] |
+| T41-07 | Enhance `skills/gh-cli-workflows/` (`SKILL.md`, `references/issues.md`, `templates/issue-remediation-plan.md`, `README.md`, `evals/evals.json`) with single/multi-issue reading, ambiguity triage, remediation plan generation & lifecycle | D | — | T41-04, T41-05 | [x] |
 | T41-08 | Remediate `skills/{task-review,task-merge,git-workflows}/` for `#101`*, `#102`, `#103`, `#105`, `#106`, `#108`*, and `#110` | D | `#101`*, `#102`, `#103`, `#105`, `#106`, `#108`*, `#110` | T41-03, T41-04, T41-06 | [ ] |
 | T41-09 | Remediate `skills/release-{prepare,publish}/SKILL.md` for `#100` (remove publish-time commit/`--amend`, OS-aware verify, mode QA delegation) and `#101`* (Gates 4 & 5 pre-approval handoff) | D | `#100`, `#101`* | T41-04 | [ ] |
 | T41-10 | Remediate `skills/sdd-rotate-phase/`, `skills/sdd-status/`, and the 6 SDD authoring skills for `#98`, `#99`, `#101`, and `#108`* | D | `#98`, `#99`, `#101`, `#108`* | T41-04, T41-05 | [ ] |
@@ -337,7 +337,7 @@ Expected: all checks exit `0`.
 
 ### T41-07 — Enhance `skills/gh-cli-workflows/` with Issue Reading, Ambiguity Triage & Remediation Plan Generation
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Add OS-aware single/multi-issue GitHub issue reading, codebase-grounded ambiguity classification, structured remediation plan generation (`templates/issue-remediation-plan.md`), and `in-progress` → close-with-SHA lifecycle workflows to `skills/gh-cli-workflows/` while keeping `SKILL.md <= 500` lines and passing `validate-skill.sh`, `test_gh_scripts.sh`, and `ci-lint.sh` Pass 5.
 
@@ -380,6 +380,8 @@ bash skills/gh-cli-workflows/scripts/test_gh_scripts.sh
 Expected: all checks exit `0`.
 
 **Gate:** `V41-07` (`EC-41-D1`)
+
+**Task record:** Completed 2026-12-29 (`skills/gh-cli-workflows/SKILL.md` `353L`, created portable `templates/issue-remediation-plan.md` `82L`, updated `references/issues.md` `563L` with paired Bash/PowerShell issue-reading, ambiguity triage, remediation planning & `in-progress` → close-with-SHA lifecycle, updated `README.md` `132L` & `evals/evals.json` `110L` [+2 evals]; `validate-skill.sh` PASS, `validate_skill.py` PASS, `test_gh_scripts.sh` `13/13`, `ci-lint.sh` `227/227` exit `0`).
 
 ---
 

@@ -39,9 +39,12 @@ For GitHub Enterprise Server, pass `--hostname <host>` during `gh auth login` an
      creation using `templates/pr-body.md` (`C-16`), diff inspection, structured reviews using
      `templates/pr-review-comment.md`, and confirmation-gated close/merge actions.
 2. **Workflow 2 — Issues, Labels & Backlog Triage**
-   - Search and filter issues (`--json`/`--jq`/`--paginate`), create bug/feature issues from
-     `templates/`, batch-confirm label/milestone/assignee triage, link branches with
-     `gh issue develop`, and confirm before closing or transferring.
+   - Search, filter, and fetch full issue payloads (`--json`/`--jq`/`ConvertFrom-Json`/`--paginate`),
+     ground against local files to classify Clear vs. Ambiguous proposals, synthesize remediation
+     plans from `templates/issue-remediation-plan.md`, create bug/feature issues from `templates/`,
+     batch-confirm label/milestone/assignee triage, link branches with `gh issue develop`, and run
+     the confirmation-gated active-to-closed lifecycle (`in-progress` + `@me` → close citing
+     commit SHA + remove `in-progress`).
 3. **Workflow 3 — GitHub Actions & CI Inspection**
    - List workflows and runs, inspect failing jobs and `--log-failed` output, watch active runs,
      download artifacts safely, and confirmation-gate reruns, `workflow_dispatch`, and cancellations.
@@ -53,7 +56,7 @@ For GitHub Enterprise Server, pass `--hostname <host>` during `gh auth login` an
 ## Usage Notes & Common Examples
 
 - **Pull requests:** "List open pull requests and check their CI status", "Review PR #42 and summarize blocking comments"
-- **Issues & triage:** "Triage open bug issues labeled needs-triage and assign priorities", "Create a bug issue using the template"
+- **Issues & triage:** "Read open issues #12 and #15, triage ambiguities, and generate a remediation plan", "Triage open bug issues labeled needs-triage and assign priorities", "Create a bug issue using the template"
 - **CI / Actions:** "Inspect the latest failed GitHub Actions workflow run and logs", "Rerun failed jobs on run 123456789"
 - **Releases & API:** "Draft a GitHub release for v1.30.0 with notes", "Query open PRs with failing checks via gh api and jq"
 
@@ -69,7 +72,7 @@ calls) always require explicit confirmation via `ask_followup_question`.
 | File | Contents |
 |------|----------|
 | [`references/pull-requests.md`](references/pull-requests.md) | PR lifecycle, reviews, checks, drafts, auto-merge, checkout, and merge flags |
-| [`references/issues.md`](references/issues.md) | Issue search, creation, labels, milestones, assignees, linked branches, and templates |
+| [`references/issues.md`](references/issues.md) | Issue search, structured reading (Bash/PowerShell), ambiguity triage, remediation planning, active-to-closed lifecycle, labels, milestones, assignees, and linked branches |
 | [`references/repositories.md`](references/repositories.md) | Repository create, clone, fork, sync, default repo, secrets, and variables |
 | [`references/workflows.md`](references/workflows.md) | GitHub Actions workflow listing, run inspection, logs, reruns, dispatch, and artifacts |
 | [`references/releases.md`](references/releases.md) | Release drafting/publishing, tags, asset uploads, checksums, and `gh api` patterns |
@@ -84,6 +87,7 @@ calls) always require explicit confirmation via `ask_followup_question`.
 | [`templates/pr-review-comment.md`](templates/pr-review-comment.md) | Code review summary template (blocking vs. non-blocking) |
 | [`templates/issue-bug.md`](templates/issue-bug.md) | Bug report template with reproduction steps and environment |
 | [`templates/issue-feature.md`](templates/issue-feature.md) | Feature request / enhancement proposal template |
+| [`templates/issue-remediation-plan.md`](templates/issue-remediation-plan.md) | Issue-to-plan template with classification matrix, resolved ambiguity decisions, ordered steps, and lifecycle plan |
 | [`templates/release-notes.md`](templates/release-notes.md) | Structured release notes template for drafts and published releases |
 
 ### Scripts (`scripts/`)
@@ -110,6 +114,7 @@ calls) always require explicit confirmation via `ask_followup_question`.
 |-------|----------------|
 | `git-workflows` | Local Git operations, tracked task/phase commits, ad-hoc pushes, branching, worktrees, conflict resolution |
 | `task-merge` | Verify, merge (with `--base` / `--strategy`), and clean up after a tracked PR is opened |
+| `sdd-plan` / `sdd-tasks` / `sdd-validation` | Hand off synthesized `issue-remediation-plan.md` outputs when `specs/` exists (`D-25`) |
 | `release-prepare` | Version bump commit and release-notes preparation |
 | `release-publish` | Tag creation, GitHub Release publishing, and asset uploads |
 
