@@ -2,7 +2,7 @@
 
 **Phase:** 41 — `sdd-assistant` Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment
 
-**Status:** 🔵 Active — 13 of 17 gates passed (13 pre-tag passed, 0 release passed)
+**Status:** 🔵 Active — 14 of 17 gates passed (14 pre-tag passed, 0 release passed)
 
 ---
 
@@ -58,7 +58,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V41-11 | `skills/{task-verify,task-implement}/` remediated for `#108` and `#109` (`Validation` block, DRY `D-25` Step 1.5, standalone qualifier) | `! grep -rn 'Verification block' skills/ agent_personas/ rules/ modes/ && grep -q 'Step 1.5' skills/task-verify/SKILL.md skills/task-implement/SKILL.md && grep -q 'standalone use' skills/task-implement/SKILL.md && ./scripts/validate-skill.sh skills/task-verify && ./scripts/validate-skill.sh skills/task-implement && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T41-11 | EC-41-D5 |
 | V41-12 | All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-233`–`SPEC-242` `Implemented`) synchronized | `grep -q 'issue-remediation-plan' skills/AGENTS.md docs/ARCHITECTURE.md && grep -q '50 always-on' AGENTS.md rules/AGENTS.md docs/ARCHITECTURE.md && test "$(grep -cE '^\| SPEC-2(3[3-9]\|4[0-2]) .*Implemented' specs/spec-index.md)" -eq 10` | ✅ PASS (2026-12-29) | T41-12 | EC-41-E1 |
 | V41-13 | Full CI suite passes (`ci-lint.sh` Passes 1–5 across `227` files, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), all 13 GitHub issues (`#98`–`#110`) closed citing SHAs (`0` open, `0` `in-progress`), DRY/portability/OS-awareness audit passes | `./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh && ./scripts/ci-test.sh all`; `gh issue list --state open` shows `0` in `#98`–`#110`; `0` `in-progress` | ✅ PASS (2026-12-29) | T41-13 | EC-41-E2 |
-| V41-14 | Phase 41 `plan.md` & `tasks.md` `<= 1,000` lines; all 23 `SKILL.md <= 500` lines; frozen `phase-01`..`phase-40` unmodified vs `d20fb5b`; zero open `🔴` risks | `wc -l specs/phases/phase-41/plan.md specs/phases/phase-41/tasks.md` (both `<= 1000`); `git diff --name-status d20fb5b -- specs/phases/phase-01 specs/phases/phase-40` (empty); `grep -c "^\| RSK-.*🔴 Open" specs/risk-register.md` (`0`) | ⬜ PENDING | T41-13, T41-14 | EC-41-E3 |
+| V41-14 | Phase 41 `plan.md` & `tasks.md` `<= 1,000` lines; all 23 `SKILL.md <= 500` lines; frozen `phase-01`..`phase-40` unmodified vs `d20fb5b`; zero open `🔴` risks | `wc -l specs/phases/phase-41/plan.md specs/phases/phase-41/tasks.md` (both `<= 1000`); `git diff --name-status d20fb5b -- specs/phases/phase-01 specs/phases/phase-40` (empty); `grep -c "^\| RSK-.*🔴 Open" specs/risk-register.md` (`0`) | ✅ PASS (2026-12-29) | T41-13, T41-14 | EC-41-E3 |
 
 ### Release Gates (V41-15 to V41-17)
 
@@ -75,7 +75,22 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 <!-- Populated by T41-14 (pre-tag gates V41-01..V41-14) and T41-15 (release gates V41-15..V41-17).
      Label every entry as either "re-run" or "cited". -->
 
-*Pending execution of Phase 41 (`T41-01`–`T41-15`).*
+### V41-01 to V41-14 — Pre-tag Gates (✅ PASS — 2026-12-29)
+
+- **V41-01 (cited — `T41-01`, `0e30f04`):** Recorded `DEC-P41-01`–`DEC-P41-07` (`7`), `RSK-P41-01`–`RSK-P41-06` (`6` + `V-RSK-P41-01..06`), and `SPEC-233`–`SPEC-242` (`10`) with zero historical deletions (`specs/risk-register.md` `v2.8`, `specs/spec-index.md` `v6.10`); verified `in-progress` label exists and `#98`–`#110` open baseline confirmed.
+- **V41-02 (cited — `T41-02`, `2db067f`):** Amended `specs/constitution.md` `v1.25` → `v1.26` (`948L`, with `D-21` approval on `§7.6`) and updated `specs/requirements.md` (`450L`) for `#98`–`#110` (`50 always-on` conditional relocation, `diff_range`, `issue-remediation-plan`); `#109` moved to `in-progress`.
+- **V41-03 (cited — `T41-03`, `aafb39c`):** Updated `rules/sdd-rules.md` (`136L`): preserved all `95` exact rule IDs in `- (Letter-##)` prefix format (`50 always-on + 45 conditional = 95`, `S-20`–`S-24` relocated under `## Skills-Repository Rules (Conditional)`), standardized `T-10` to `Validation block`, and aligned `D-03` to `D-22` (removing hardcoded `default: main`); `#105` moved to `in-progress`; `./scripts/ci-lint.sh` exited `0`.
+- **V41-04 (cited — `T41-04`, `6c10c0f`):** Updated `modes/sdd-assistant.yaml` (`837L`): remediated `#98`–`#105`, `#107`–`#109` DRYly (caller-supplied `date`, single `CHANGELOG.md` writer, Gate Pre-Approval Handoff, Runner Input Derivation w/ `run_full_suite: true`, zero hardcoded `default: main`, `D-06` OS-aware concurrency pre-check, Headless Delegated Execution) and added the **GitHub Issue-to-Plan** workflow/option & triggers; `ci-validate-personas.sh` and `ci-lint.sh` exited `0`.
+- **V41-05 (cited — `T41-05`, `4521ebb`):** Updated `agent_personas/sdd-spec-author.md` (`65L`: `defer_root_edits`, caller-supplied `date`, `execute` omitted), `agent_personas/sdd-snapshot-agent.md` (`98L`: no `CHANGELOG.md` edits, caller-supplied `date`, `execute` omitted), and `agent_personas/gh-workflows-runner.md` (`68L`: `issue_numbers` issue-reading planning support); `ci-validate-personas.sh` and `ci-lint.sh` exited `0`.
+- **V41-06 (cited — `T41-06`, `11d9adb`):** Updated `agent_personas/task-reviewer.md` (`135L`: `diff_range`, 5-input `scope.review_type`, lossless verdict rules), `agent_personas/task-verifier.md` (`85L`: `suggested_task_record` aligned without `"Verified "`), and `agent_personas/git-workflows-runner.md` (`73L`: `D-22` dynamic protected branches); `ci-validate-personas.sh` (`17/17` + `19` `allowedSubagents`) and `ci-lint.sh` exited `0`.
+- **V41-07 (cited — `T41-07`, `7985b28`):** Enhanced `skills/gh-cli-workflows/` (`SKILL.md` `353L`, `templates/issue-remediation-plan.md` `82L`, `references/issues.md` `563L`, `README.md`, `evals/evals.json` [+2 evals]) with OS-aware single/multi-issue reading, ambiguity classification, remediation plan generation, and `in-progress` → close-with-SHA lifecycle; `test_gh_scripts.sh` `13/13`, `validate-skill.sh`, and `ci-lint.sh` exited `0`.
+- **V41-08 (cited — `T41-08`, `9d3e9ac`):** Remediated `skills/task-review/SKILL.md` (`213L`), `skills/task-merge/SKILL.md` (`337L`), and `skills/git-workflows/SKILL.md` (`327L`) (+ refs/template) for `#101`, `#102`, `#103`, `#105`, `#106`, `#108`, and `#110`; `validate-skill.sh` `3/3` and `ci-lint.sh` exited `0`.
+- **V41-09 (cited — `T41-09`, `6daccb7`):** Remediated `skills/release-publish/SKILL.md` (`385L`: zero `git commit`/`--amend`, OS-aware `Get-Content VERSION` verification, `release-qa-reviewer` mode QA delegation) and `skills/release-prepare/SKILL.md` (`377L`: optional `README.md` row) for `#100` and `#101`; `validate-skill.sh` `2/2` and `ci-lint.sh` exited `0`.
+- **V41-10 (cited — `T41-10`, `ecc348a`):** Remediated `skills/sdd-rotate-phase/SKILL.md` (`328L` + refs), `skills/sdd-status/SKILL.md` (`302L` + ref/README), and the 6 SDD authoring skills (`196L`–`266L`) for `#98`, `#99`, `#101`, and `#108`; `validate-skill.sh` `8/8` and `ci-lint.sh` exited `0`.
+- **V41-11 (cited — `T41-11`, `8eb19e3`):** Remediated `skills/task-verify/SKILL.md` (`133L` + refs/README/template) and `skills/task-implement/SKILL.md` (`132L` + README/evals) for `#108` and `#109` (`Validation` block, DRY `D-25` Step 1.5, standalone qualifier); `validate-skill.sh` `2/2` and `ci-lint.sh` exited `0`.
+- **V41-12 (cited — `T41-12`, `7b2e75f`):** Synchronized `12` governance/docs files (all 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` `v6.11` with `SPEC-233`–`SPEC-242` `10/10 Implemented`); all validation greps passed.
+- **V41-13 (cited — `T41-13`, `f088b37`):** Full CI suite exited `0` (`ci-lint.sh` Passes 1–5 across `227` Pass-5 files = `42` primary + `185` support, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`); `13/13` GitHub issues (`#98`–`#110`) closed citing resolving commit SHAs (`0` open, `0` `in-progress`); empty frozen diff vs `d20fb5b`.
+- **V41-14 (re-run — `T41-14`):** Re-run `wc -l specs/phases/phase-41/plan.md specs/phases/phase-41/tasks.md` confirmed `162L` and `690L` (both `<= 1,000` lines); max `SKILL.md` is `420L` (`skills/subagent-creator/SKILL.md`, `<= 500` lines); `git diff --name-status d20fb5b -- specs/phases/phase-01 specs/phases/phase-40` returned empty; `grep -c "^| RSK-.*🔴 Open" specs/risk-register.md` returned `0` after transitioning `RSK-P41-01`–`RSK-P41-06` to `🟢 Mitigated`.
 
 ---
 
@@ -87,6 +102,6 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | B — Rules & Mode + Issue-to-Plan | V41-03, V41-04 | pre-tag | 2 | 0 |
 | C — Agent Personas Remediation | V41-05, V41-06 | pre-tag | 2 | 0 |
 | D — Skills & `gh-cli-workflows` Enhancement | V41-07, V41-08, V41-09, V41-10, V41-11 | pre-tag | 5 | 0 |
-| E — Governance Sync & Full Validation | V41-12, V41-13, V41-14 | pre-tag | 2 | 1 |
+| E — Governance Sync & Full Validation | V41-12, V41-13, V41-14 | pre-tag | 3 | 0 |
 | F — Release `v1.35.0` & Freeze-in-Place Closeout | V41-15, V41-16, V41-17 | release | 0 | 3 |
-| **Total** | **17** | — | **13** | **4** |
+| **Total** | **17** | — | **14** | **3** |

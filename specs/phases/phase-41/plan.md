@@ -146,9 +146,9 @@ Every issue follows the mandatory lifecycle: **open** → **`in-progress` + assi
 - [x] **EC-41-D5:** `skills/{task-verify,task-implement}/` remediated for `#108` and `#109` (`Validation` block, DRY `D-25` Step 1.5, standalone qualifier).
 - [x] **EC-41-E1:** All 6 `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` (`SPEC-233`–`SPEC-242` `Implemented`) synchronized.
 - [x] **EC-41-E2:** Full CI suite passes (`ci-lint.sh` Passes 1–5 across `227` files, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), all 13 GitHub issues (`#98`–`#110`) closed citing resolving commit SHAs (`0` open, `0` `in-progress`), and DRY/portability/OS-awareness audit passes.
-- [ ] **EC-41-E3:** `specs/phases/phase-41/{plan,tasks}.md` `<= 1,000` lines; all 23 `skills/*/SKILL.md` `<= 500` lines; frozen `specs/phases/phase-01`–`phase-40` unmodified vs `d20fb5b`; `RSK-P41-01`–`RSK-P41-06` mitigated (`0` open `🔴` risks).
-- [ ] **EC-41-F1:** `VERSION` is `1.35.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.35.0"`.
-- [ ] **EC-41-F2:** `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.35.0]`, and `./scripts/release.sh --dry-run 1.35.0` exits `0`.
+- [x] **EC-41-E3:** `specs/phases/phase-41/{plan,tasks}.md` `<= 1,000` lines; all 23 `skills/*/SKILL.md` `<= 500` lines; frozen `specs/phases/phase-01`–`phase-40` unmodified vs `d20fb5b`; `RSK-P41-01`–`RSK-P41-06` mitigated (`0` open `🔴` risks).
+- [x] **EC-41-F1:** `VERSION` is `1.35.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.35.0"`.
+- [x] **EC-41-F2:** `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.35.0]`, and `./scripts/release.sh --dry-run 1.35.0` exits `0`.
 - [ ] **EC-41-F3:** Release PR passes all GitHub Actions checks, tag `v1.35.0` & GitHub Release published, Phase 41 frozen in place with 7-section `specs/phases/phase-41/notes.md`, and post-merge closeout landed via `chore/phase-41-closeout`.
 
 ### Maintainer Decisions Resolved (Planning)
