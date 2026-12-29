@@ -23,11 +23,11 @@
 
 | # | Dimension | Verdict | Findings |
 |---|-----------|---------|----------|
-| 1 | Correctness & Code Quality / Spec Adherence | ✅ / ⚠️ / ❌ | <!-- Acceptance criteria, error/boundary paths, dead code, scope --> |
-| 2 | Tests | ✅ / ⚠️ / ❌ | <!-- Coverage observed, regressions, validation evidence --> |
-| 3 | Naming & Style | ✅ / ⚠️ / ❌ | <!-- Naming clarity, formatting, frontmatter, rule prefixes --> |
-| 4 | Security | ✅ / ⚠️ / ❌ | <!-- Secrets, input validation, shell safety, dependencies --> |
-| 5 | Architecture & Alignment | ✅ / ⚠️ / ❌ | <!-- Boundaries, constitution invariants, line limits --> |
+| 1 | Correctness & Spec Adherence | ✅ / ⚠️ / ❌ | <!-- Acceptance criteria, error/boundary paths, dead code, scope --> |
+| 2 | Tests & Verification | ✅ / ⚠️ / ❌ | <!-- Coverage observed, regressions, validation evidence --> |
+| 3 | Naming & Code Style | ✅ / ⚠️ / ❌ | <!-- Naming clarity, formatting, frontmatter, rule prefixes --> |
+| 4 | Security & Secrets | ✅ / ⚠️ / ❌ | <!-- Secrets, input validation, shell safety, dependencies --> |
+| 5 | Architecture & Maintainability | ✅ / ⚠️ / ❌ | <!-- Boundaries, constitution invariants, line limits --> |
 
 ---
 
@@ -49,11 +49,12 @@
 
 ## Overall verdict
 
-**APPROVED** / **NEEDS CHANGES** / **BLOCKED**
+**APPROVED** / **NEEDS CHANGES** / **BLOCKED** / **INCOMPLETE / NOT REVIEWED**
 
 > - **APPROVED** — all five dimensions pass and Phase Completion Gate is `PASS` (or `N/A`). Ready to hand off to `task-merge`.
 > - **NEEDS CHANGES** — zero blocking findings, one or more `⚠️` warnings. Confirm whether to fix first or explicitly accept warnings before `task-merge`.
 > - **BLOCKED** — one or more `❌` blocking findings or failed phase gates exist. Do not merge until resolved and re-reviewed.
+> - **INCOMPLETE / NOT REVIEWED** — missing/ambiguous input, unreadable diff, or unresolved base branch. Halt and supply the missing input before re-running.
 
 ---
 
