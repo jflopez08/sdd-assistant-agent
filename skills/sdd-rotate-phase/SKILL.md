@@ -185,6 +185,12 @@ In **`full`** and **`phase-branch`**, run the read-only `sdd-status` checks agai
 5. **Version / tag alignment (if releasing):** If `specs/plan.md` assigns a release version to
    Phase `<NN>`, verify `VERSION` and the published git tag/release match (or confirm whether
    this phase has no tag).
+6. **Issue & milestone closeout audit (optional, when GitHub issues are linked):** Run the
+   read-only `CLOSED` / lingering-label audit and confirmation-gated milestone closeout
+   checklist in
+   [`references/rotation-checklist.md#1b--issue-closure--milestone-closeout-audit`](references/rotation-checklist.md#1b--issue-closure--milestone-closeout-audit)
+   — executed strictly by the **parent or `gh-workflows-runner`** (never `sdd-snapshot-agent`,
+   preserving its no-`execute` contract); record `N/A — offline` if `gh` is unavailable.
 
 If **any** readiness blocker fails (`incomplete tasks`, `pending gates > 0`, `> 1,000` lines,
 or unresolved `🔴 Open` risks), **halt before writing any file**, list each blocker clearly,
@@ -232,12 +238,12 @@ Do **not** trim completed sections out of root `specs/plan.md`.
    [`templates/phase-notes.md`](templates/phase-notes.md) (exact 7-section format):
    - Header metadata: `Phase`, `Snapshot Date`, `Status at Snapshot`, `Governing Decisions`
    - `## 1. Executive Summary`
-   - `## 2. Workstream Deliverables Summary`
+   - `## 2. Workstream Deliverables Summary` (plus optional `**Resolved Issues:**` line when GitHub issues are tracked)
    - `## 3. Key Technical Achievements`
    - `## 4. Lessons Learned`
    - `## 5. Deviations from Initial Plan`
    - `## 6. Risks`
-   - `## 7. Carryover and Next Steps`
+   - `## 7. Carryover and Next Steps` (optional: promote deferred items to GitHub issues via confirmation-gated `gh-cli-workflows` *Reverse SDD-to-GitHub Promotion*)
 3. Replace **all** template placeholders and remove HTML comments. Write `None.` explicitly
    where a section has no entries rather than omitting any of the 7 headings.
 

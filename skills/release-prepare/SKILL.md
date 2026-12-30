@@ -131,13 +131,66 @@ Record: the most recent tag (e.g. `v1.8.2`) and the list of commits since that t
 
 ## Step 2 — Read the Project Docs
 
-Read `specs/tasks.md` and `specs/plan.md` (first 80 lines each is usually sufficient):
+Resolve the target phase directory `specs/phases/phase-<NN>/` deterministically per **`D-25`**:
+
+1. **Step 1 (explicit target):** Use `--phase <NN>` (or a task/gate ID prefix) if supplied.
+1.5. **Step 1.5 (branch inference):** Inspect `git branch --show-current`; if it matches
+   `^(feature/)?phase[-/]?0*([0-9]+)`, zero-pad the number to `specs/phases/phase-<NN>/`.
+2. **Step 2 (active header scan):** Scan `specs/phases/phase-*/{tasks,plan}.md` for
+   `Status: 🔵 Active` or `Status: 🔵 In Progress` (prompt via `ask_followup_question` if `> 1`).
+3. **Step 3 (legacy fallback):** Only when no phase directory matches, fall back to root
+   `specs/tasks.md` and `specs/plan.md` (or `docs/tasks.md` and `docs/plan.md`). If no `specs/`
+   docs exist at all, derive scope from the git log only.
+
+```bash
+# D-25 Step 1.5 + Step 2 helper (Bash)
+BRANCH=$(git branch --show-current 2>/dev/null || true)
+if [[ "$BRANCH" =~ ^(feature/)?phase[-/]?0*([0-9]+) ]]; then
+  printf 'specs/phases/phase-%02d/\n' "$((10#${BASH_REMATCH[2]}))"
+else
+  grep -lE '^\*\*Status:\*\*.*(🔵 Active|🔵 In Progress)' \
+    specs/phases/phase-*/tasks.md specs/phases/phase-*/plan.md 2>/dev/null | cut -d/ -f1-3 | sort -u
+fi
+```
+
+```powershell
+# D-25 Step 1.5 + Step 2 helper (PowerShell)
+$Branch = (git branch --show-current 2>$null)
+if ($Branch -match '^(feature/)?phase[-/]?0*([0-9]+)') {
+  "specs/phases/phase-{0:D2}/" -f [int]$Matches[2]
+} else {
+  Get-ChildItem specs/phases/phase-*/tasks.md, specs/phases/phase-*/plan.md -ErrorAction SilentlyContinue |
+    Where-Object { Select-String -Path $_.FullName -Pattern '^\*\*Status:\*\*.*(Active|In Progress)' -Quiet } |
+    ForEach-Object { $_.Directory.FullName } | Sort-Object -Unique
+}
+```
+
+Read the resolved `specs/phases/phase-<NN>/{plan,tasks}.md` (plus root `specs/plan.md` roadmap
+if present; first 80 lines each is usually sufficient):
 - Which workstreams / task groups are marked ✅ Complete since the last tag
 - The current phase and the version range listed in the roadmap
 - Any maintenance or security fixes in the commit log
 
-If neither file exists at `specs/`, try `docs/tasks.md` and `docs/plan.md` (legacy layout).
-If no SDD docs exist at all, derive the scope from the git log only.
+**Optional closed-issue / milestone enrichment (non-fatal):** When `gh` is available,
+authenticated, and the release maps to a GitHub milestone, cross-check closed issues to enrich
+Step 5 bullets (skip gracefully with `N/A — skipped (offline or no milestone)` if `gh` is absent,
+unauthenticated, or no milestone is set; never fabricate issue numbers):
+
+```bash
+if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+  gh issue list --state closed --milestone "<milestone>" --limit 200 --json number,title,labels,url
+else
+  echo "Closed-issue enrichment: N/A — skipped (offline or no milestone)"
+fi
+```
+
+```powershell
+if ((Get-Command gh -ErrorAction SilentlyContinue) -and (gh auth status 2>$null)) {
+  gh issue list --state closed --milestone "<milestone>" --limit 200 --json number,title,labels,url
+} else {
+  Write-Output "Closed-issue enrichment: N/A — skipped (offline or no milestone)"
+}
+```
 
 ## Step 3 — Read the Current Version
 
@@ -220,7 +273,8 @@ Rules:
 - Source file/package references in backtick parentheses: `(`scripts/build.sh`)`
 
 **Write `release-notes/RELEASE_NOTES.md` with the same structure** — a single entry for the
-new version. Use today's date. Populate bullets from git log commits and `specs/tasks.md` deliverables.
+new version. Use today's date. Populate bullets from git log commits, resolved phase `tasks.md`
+(or legacy `specs/tasks.md`) deliverables, and optional closed milestone issues.
 
 ### RELEASE_NOTES.md Format Requirements
 

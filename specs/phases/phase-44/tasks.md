@@ -61,7 +61,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T44-05 | Harmonize `skills/git-workflows/{SKILL.md,references/pull-requests.md,templates/{pr-body,pr-description}.md}` closing keywords & `--body-file` parity (`#141`) | C | `#141` | T44-04 | [x] |
 | T44-06 | Add PR closing-keyword audit to `skills/task-review/` (`#152`, `#149`*) & post-merge issue reconciliation to `skills/task-merge/` (`#148`) | C | `#148`, `#149`*, `#152` | T44-02, T44-04 | [x] |
 | T44-07 | Update `sdd-plan`, `sdd-tasks` (`Insert-Task`), `sdd-validation` (`V<NN>-<max+1>` + 6-col `VR-VAL-05`) & `sdd-governance` (`DEC-P<NN>-<XX>`) (`#138`*, `#139`, `#142`*, `#143`*) | D | `#138`*, `#139`, `#142`*, `#143`* | T44-02, T44-04 | [x] |
-| T44-08 | Update `sdd-status` (`--with-issues`), `sdd-rotate-phase` (closeout audit + carryover pointer) & `release-prepare` (`D-25` Step 2) (`#149`*, `#150`*, `#151`*) | D | `#149`*, `#150`*, `#151`* | T44-02, T44-04 | [ ] |
+| T44-08 | Update `sdd-status` (`--with-issues`), `sdd-rotate-phase` (closeout audit + carryover pointer) & `release-prepare` (`D-25` Step 2) (`#149`*, `#150`*, `#151`*) | D | `#149`*, `#150`*, `#151`* | T44-02, T44-04 | [x] |
 | T44-09 | Update `modes/sdd-assistant.yaml` orchestration (`#138`, `#140` + `whenToUse` issue triggers, `#142`, `#143`, `#149`, `#150`, `#151`) | E | `#138`, `#140`, `#142`, `#143`, `#149`, `#150`, `#151` | T44-04, T44-06, T44-07, T44-08 | [ ] |
 | T44-10 | Add eval scenarios across 5 `evals/evals.json` suites & automated `skills/*/evals/*.json` validation in `scripts/ci-test.sh` (`#146`) | E | `#146` | T44-05, T44-06, T44-07, T44-08 | [ ] |
 | T44-11 | Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-254`–`SPEC-260` → `Implemented`) | E | — | T44-09, T44-10 | [ ] |
@@ -373,7 +373,7 @@ grep -q 'max+1' skills/sdd-validation/references/gate-schema-and-evidence.md
 
 ### T44-08 — Update `sdd-status`, `sdd-rotate-phase` & `release-prepare` (`#149`*, `#150`*, `#151`*)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Add opt-in `--with-issues` 3-class drift reconciliation to `sdd-status` (keeping default local/offline), add offline-safe parent-side issue/milestone closeout auditing and carryover promotion pointer to `sdd-rotate-phase`, and align `release-prepare` Step 2 with `D-25` phase paths and optional closed-issue enrichment.
 
@@ -405,6 +405,8 @@ grep -q 'Resolved Issues' skills/sdd-rotate-phase/templates/phase-notes.md
 ```
 
 **Gate:** `V44-08`
+
+**Task record:** 2026-12-29 — Activated `skill-creator` (`D-08`); updated `sdd-status` (`SKILL.md` `319L`, `cross-doc-validation.md` `341L`, `status-validation-report.md` `143L`: `--with-issues` 3-class drift audit), `sdd-rotate-phase` (`SKILL.md` `335L`, `rotation-checklist.md` `253L`, `phase-notes.md` `73L`: closeout audit, `Resolved Issues`, `#149`* pointer), and `release-prepare` (`SKILL.md` `431L`: `D-25` Step 2 + closed-issue enrichment); `validate-skill.sh` `3/3`, `3/3` greps, and `ci-lint.sh` (`227/227`) exited `0`.
 
 ---
 
