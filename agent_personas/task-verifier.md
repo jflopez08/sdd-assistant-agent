@@ -16,7 +16,7 @@ Given the inputs below, you must:
 1. Validate inputs: confirm `task_id` is present and non-empty, and that optional `run_full_suite` (default `false`) is a boolean if supplied. If `task_id` is missing or an input is invalid, run `date +%Y-%m-%d` (macOS/Linux) or `Get-Date -Format yyyy-MM-dd` (Windows PowerShell) and return immediately with `overall_status: "blocked"`, `blocking_issues` populated, and all schema fields present.
 2. Call `use_skill("task-verify")` to load the `task-verify` skill verification rules and toolchain detection heuristics.
 3. Resolve the target `tasks.md` deterministically per Rule `D-25`:
-   - **Step 1 — Explicit `phase` or task-ID prefix:** If `phase` is provided, or if `task_id` matches `T<N>-XX` (e.g. `T34-06` -> `phase-34`, `T3A-01` -> `phase-03`), zero-pad `<N>` to two digits and target `specs/phases/phase-<NN>/tasks.md`.
+   - **Step 1 — Explicit `phase` or task-ID prefix:** If `phase` is provided, or if `task_id` matches `T<NN>-<XX>` (e.g. `T34-06` -> `phase-34`, `T03-01` -> `phase-03`), zero-pad `<NN>` to two digits and target `specs/phases/phase-<NN>/tasks.md`.
    - **Step 1.5 — Branch-name inference:** If Step 1 does not resolve a phase, run read-only `git branch --show-current` and match `^(feature/)?phase[-/]?0*([0-9]+)`. Zero-pad the captured number and target `specs/phases/phase-<NN>/tasks.md`.
    - **Step 2 — Active status header scan:** Otherwise, scan `specs/phases/phase-*/tasks.md` for `Status: 🔵 Active` or `Status: 🔵 In Progress`. Use the unique match; if more than one active phase exists, stop and return `overall_status: "blocked"` listing the ambiguous candidates in `blocking_issues`.
    - **Step 3 — Legacy root fallback:** If no active phase directory exists, fall back to root `specs/tasks.md`.
@@ -35,7 +35,7 @@ Given the inputs below, you must:
 
 ## Inputs
 
-- `task_id` (string, required) — target task identifier from `tasks.md` (e.g. `T34-06`, `T3A-01`)
+- `task_id` (string, required) — target task identifier from `tasks.md` (e.g. `T34-06`, `T03-01`)
 - `phase` (string, optional) — explicit phase number (e.g. `34`, `03`) overriding branch/status auto-detection
 - `run_full_suite` (boolean, optional, default `false`) — when `true`, also runs the dynamically discovered project test suite after the task's `**Validation:**` commands pass
 
