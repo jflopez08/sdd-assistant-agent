@@ -55,7 +55,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---|---|---|---|---|---|
 | T44-01 | Record `DEC-P44-01`–`DEC-P44-06`, `RSK-P44-01`–`RSK-P44-05`, `SPEC-254`–`SPEC-260`, verify `specs/plan.md`, label baseline & 13-issue open baseline | A | — | — | [x] |
-| T44-02 | Update `agent_personas/{gh-workflows-runner,sdd-phase-planner,task-reviewer}.md` preserving read-only/JSON contracts (`#138`*, `#140`*, `#142`*, `#150`*, `#152`*) | A | `#138`*, `#140`*, `#142`*, `#150`*, `#152`* | T44-01 | [ ] |
+| T44-02 | Update `agent_personas/{gh-workflows-runner,sdd-phase-planner,task-reviewer}.md` preserving read-only/JSON contracts (`#138`*, `#140`*, `#142`*, `#150`*, `#152`*) | A | `#138`*, `#140`*, `#142`*, `#150`*, `#152`* | T44-01 | [x] |
 | T44-03 | Implement stdlib-only `skills/gh-cli-workflows/scripts/issue_triage_summary.py`, offline fixture tests in `test_gh_scripts.sh` & `ci-test.sh` syntax (`#147`*) | B | `#147`* | T44-01 | [ ] |
 | T44-04 | Unify `skills/gh-cli-workflows/{SKILL.md,references/issues.md,templates/{issue-remediation-plan,pr-body}.md}` (`#138`*–`#143`*, `#147`, `#148`*, `#149`*) | B | `#138`*–`#143`*, `#147`, `#148`*, `#149`* | T44-02, T44-03 | [ ] |
 | T44-05 | Harmonize `skills/git-workflows/{SKILL.md,references/pull-requests.md,templates/{pr-body,pr-description}.md}` closing keywords & `--body-file` parity (`#141`) | C | `#141` | T44-04 | [ ] |
@@ -133,7 +133,7 @@ gh label list | grep -q "in-progress"
 
 ### T44-02 — Update Agent Personas (`gh-workflows-runner`, `sdd-phase-planner`, `task-reviewer`) (`#138`*, `#140`*, `#142`*, `#150`*, `#152`*)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Extend `gh-workflows-runner.md`, `sdd-phase-planner.md`, and `task-reviewer.md` for milestone/label/drift inputs, incremental active-phase intake, and read-only PR closing-keyword auditing while preserving every existing JSON schema and headless safety boundary.
 
@@ -163,6 +163,8 @@ grep -q 'closing keyword' agent_personas/task-reviewer.md
 ```
 
 **Gate:** `V44-02`
+
+**Task record:** 2026-12-29 — Activated `subagent-creator` (`D-09`); updated `gh-workflows-runner.md` (`69L`, `+5/-4`: `milestone`, `updatedAt`, precedence, `status:*`/`type:*` + legacy labels), `sdd-phase-planner.md` (`84L`, `+14/-2`: incremental `Insert-Task`, `D-24`/`D-06`), and `task-reviewer.md` (`135L`, `+2/-2`: `,body` + Dimension 1 closing-keyword audit); `5/5` greps, `ci-validate-personas.sh` (`17/17` + `19` `allowedSubagents`), and `ci-lint.sh` (`227/227` portable files) exited `0`.
 
 ---
 

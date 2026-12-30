@@ -6784,7 +6784,7 @@ Multi-issue phase planning currently lacks first-class milestone filtering, expl
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T44-01)
-- [ ] `gh-workflows-runner.md` updated for `milestone`, `updatedAt`, precedence & label summarization passing `ci-validate-personas.sh` (T44-02)
+- [x] `gh-workflows-runner.md` updated for `milestone`, `updatedAt`, precedence & label summarization passing `ci-validate-personas.sh` (T44-02)
 - [ ] `skills/gh-cli-workflows/scripts/issue_triage_summary.py`, `test_gh_scripts.sh` fixtures & `ci-test.sh` `py_compile` pass (T44-03)
 - [ ] `skills/gh-cli-workflows/` unified recipes/templates/SKILL.md updated and `validate-skill.sh` passes (T44-04)
 - [ ] `sdd-plan` canonical pre-creation `D-24` formula recorded and `validate-skill.sh` passes (T44-07)
@@ -6826,7 +6826,7 @@ Structured GitHub Issue Forms and lifecycle labels need consistent, safe handlin
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T44-01)
-- [ ] `gh-workflows-runner.md` summarizes both `status:*`/`type:*` and legacy flat labels read-only (T44-02)
+- [x] `gh-workflows-runner.md` summarizes both `status:*`/`type:*` and legacy flat labels read-only (T44-02)
 - [ ] `skills/gh-cli-workflows/references/issues.md` & `templates/issue-remediation-plan.md` document canonical extraction, sanitization & taxonomy (T44-04)
 - [ ] `sdd-plan`, `sdd-tasks` & `sdd-validation` preserve 6-column `VR-VAL-05` with Pass-5-portable `#<N>` refs (T44-07)
 - [ ] `modes/sdd-assistant.yaml` enforces parent-only label transitions (T44-09)
@@ -6868,7 +6868,7 @@ End-to-end PR ↔ issue traceability breaks down at three points today:
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T44-01)
-- [ ] `task-reviewer.md` updated with Dimension 1 read-only closing-keyword note preserving JSON schema (T44-02)
+- [x] `task-reviewer.md` updated with Dimension 1 read-only closing-keyword note preserving JSON schema (T44-02)
 - [ ] `gh-cli-workflows/templates/pr-body.md` updated with `## Related Issues` (T44-04)
 - [ ] `git-workflows/` PR templates, `references/pull-requests.md`, and `SKILL.md` harmonized with `--body-file` parity (T44-05)
 - [ ] `task-review/` audit (`#152`) and `task-merge/` post-merge reconciliation (`#148`) pass `validate-skill.sh` (T44-06)
@@ -6908,7 +6908,7 @@ Mid-phase intake of new GitHub issues must integrate cleanly with active-phase d
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T44-01)
-- [ ] `sdd-phase-planner.md` updated for `Insert-Task` active-phase intake passing `ci-validate-personas.sh` (T44-02)
+- [x] `sdd-phase-planner.md` updated for `Insert-Task` active-phase intake passing `ci-validate-personas.sh` (T44-02)
 - [ ] `gh-cli-workflows/references/issues.md` & `templates/issue-remediation-plan.md` include `Insert-Task`, `**Requirements Impact:**`, and `**Governance Decision ID:**` (`DEC-P<NN>-<XX>`) (T44-04)
 - [ ] `sdd-tasks`, `sdd-validation`, `sdd-governance`, and `sdd-plan` updated and pass `validate-skill.sh` (T44-07)
 - [ ] `modes/sdd-assistant.yaml` wires active-phase `Insert-Task` and `sdd-spec-author` `C-05`/`D-06` hand-offs (T44-09)
