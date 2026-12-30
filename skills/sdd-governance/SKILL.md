@@ -146,6 +146,13 @@ edits. Preserve existing formatting, ID style, and ordering conventions.
    - On the prior ADR, update **only** the `- **Status:**` line to
      `Superseded (by [DEC-XXX](#anchor))` (preserving the original text verbatim).
 4. Verify prior headings and body text remain intact (zero deleted ADRs).
+5. **Seeding from confirmed issue decisions:** When persisting ambiguous decisions resolved
+   during issue triage or remediation planning, append a new `DEC-P<NN>-<XX>` (or `DEC-<NNN>`
+   when single-branch) entry strictly append-only with the caller-supplied ISO `date`
+   (`C-05`). When concurrent phase branches are active (`D-06`), defer editing shared
+   `specs/decisions.md` and record the decision in the active
+   `specs/phases/phase-<NN>/plan.md` `Maintainer Decisions Resolved (Planning)` table for
+   post-merge seeding.
 
 #### Updating `specs/risk-register.md`
 

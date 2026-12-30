@@ -19,8 +19,8 @@ metadata:
 
 Owns **permanent phase-scoped task files** (`specs/phases/phase-<NN>/tasks.md`) aligned with
 the bundled tasks schema ([`references/schema-and-validation.md`](references/schema-and-validation.md)). Absorbs legacy `sdd-populate-tasks` decomposition,
-leveled-BFS topological ordering, and cycle detection into three inline workflows:
-**Create / Populate**, **Update**, and **Validate**.
+leveled-BFS topological ordering, and cycle detection into inline workflows:
+**Create / Populate**, **Update**, **Insert-Task** (2b), and **Validate**.
 
 **Supporting files:**
 
@@ -141,6 +141,10 @@ directly into `specs/phases/phase-<NN>/tasks.md` with `Status: 🔵 Active`.
      roughly 30–90 minutes of focused work per task.
    - Map each `EC-<NN>-*` criterion to its governing task's `**Validation:**` block as a
      concrete `bash`/`pwsh` command (use `# Manual: <criterion>` only for subjective sign-offs).
+   - When sourcing tasks from an `issue-remediation-plan.md`, map its `Verification:` /
+     `Source Criteria:` items into canonical `**Validation:**` blocks using `# Manual:` for
+     prose or unsafe snippets (see
+     [`references/schema-and-validation.md`](references/schema-and-validation.md#source-criteria-to-validation-mapping)).
    - For carried-forward tasks, preserve the original ID (or link to it) and add a
      `> **Deferred from Phase <N-1>**` note.
    - **Shared-root-file deferral (concurrent phases):** When parallel phase branches exist,
@@ -210,6 +214,26 @@ Use when recording task completion after verification or applying scoped edits t
 5. **Line-count & approval check:** Verify the updated file remains `<= 1,000` lines. Present
    the exact diff via `ask_followup_question`, apply only after approval, and re-check
    `wc -l` after writing.
+
+---
+
+### Workflow 2b — Insert-Task (Mid-Phase Task Addition)
+
+Inserts one or more new tasks into an active `specs/phases/phase-<NN>/tasks.md` without
+disturbing completed history. Full invariants live in
+[`references/schema-and-validation.md`](references/schema-and-validation.md#insert-task-workflow-rules).
+
+1. **Active-phase guard:** Resolve the phase via `D-25`; accept `Status: 🔵 Active` only and
+   **reject** `Status: 🔒 Frozen`.
+2. **Preserve `[x]` prefix immutability:** Never reorder, edit, renumber, or trim completed
+   `[x]` tasks or their `**Task record:**` lines. Reject any dependency where a `[x]` task
+   depends on a newly inserted task.
+3. **Append-only numbering & ordering:** Assign `T<NN>-<max+1>` (zero-padded, monotonic across
+   workstreams). Re-run leveled-BFS topological ordering over the **pending subgraph only**
+   (halt immediately on any cycle).
+4. **Line-cap, approval & label boundary:** Confirm the updated file stays `<= 1,000` lines
+   (`D-24`) **without trimming `[x]` tasks**. Present the diff for explicit approval via
+   `ask_followup_question`. Any GitHub issue label transitions remain parent-orchestrator-only.
 
 ---
 

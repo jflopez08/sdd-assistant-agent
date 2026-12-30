@@ -127,7 +127,8 @@ Objective, verifiable Markdown checkboxes using the `EC-<NN>-*` scheme (see belo
 ### 8. Maintainer Decisions Resolved (Planning) (`### Maintainer Decisions Resolved (Planning)`)
 
 Table locking planning-time choices (`D1`, `D2`, ...) resolved with the user prior to task
-decomposition:
+decomposition (may include optional inline `[DEC-P<NN>-<XX>](../../decisions.md)` or
+`[requirements.md](../../requirements.md)` links):
 
 | ID | Topic | Resolved Decision |
 |----|-------|-------------------|
@@ -150,6 +151,9 @@ trace every criterion cleanly to tasks (`T<N>-*`) and validation gates (`V<NN>-*
 - `<idx>` — ascending integer within the workstream (`1`, `2`, `3`, ...).
 - Every criterion must be objectively pass/fail verifiable (command exit 0, file exists,
   line count `<= 1000`, tag published). Avoid vague wording like "looks clean".
+- Optionally append a `(#<N>)` issue annotation on `EC-<NN>-*` lines (e.g.
+  `- [ ] **EC-<NN>-B1:** <Criterion> (#<N>).`) and include inline traceability links such as
+  `[DEC-P<NN>-<XX>](../../decisions.md)` or `[requirements.md](../../requirements.md)`.
 - Do not renumber existing `EC-<NN>-*` IDs once tasks or validation gates reference them.
 
 ---

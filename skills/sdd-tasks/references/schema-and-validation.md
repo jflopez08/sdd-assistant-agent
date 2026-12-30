@@ -10,6 +10,8 @@ Deterministic phase resolution (`D-25`), canonical `tasks.md` schema,
 - [Deterministic Phase Resolution](#deterministic-phase-resolution)
 - [Shared-Root-File Deferral (Concurrent Phases)](#shared-root-file-deferral-concurrent-phases)
 - [Canonical `tasks.md` Schema](#canonical-tasksmd-schema)
+- [Source Criteria to `**Validation:**` Mapping](#source-criteria-to-validation-mapping)
+- [Insert-Task Workflow Rules](#insert-task-workflow-rules)
 - [Validation Rules](#validation-rules)
 - [Line-Count Ceiling Enforcement](#line-count-ceiling-enforcement)
 - [Split-Phase Guidance](#split-phase-guidance)
@@ -113,6 +115,36 @@ Every non-frozen `specs/phases/phase-<NN>/tasks.md` follows this top-to-bottom l
      6. `**Validation:**` (fenced `bash` block with `# Expected:` comments, or `# Manual:` for subjective gates)
      7. `**Gate:**` (single binary sentence referencing `EC-<NN>-*` if applicable)
      8. `**Task record:**` (required once marked `[x]`; dated `YYYY-MM-DD — <evidence>`)
+
+---
+
+## Source Criteria to `**Validation:**` Mapping
+
+When deriving task blocks from an `issue-remediation-plan.md`, translate each `Verification:`
+or `Source Criteria:` item into the task's canonical `**Validation:**` block:
+
+| Source Item Type | Target `**Validation:**` Entry |
+|------------------|--------------------------------|
+| Safe, read-only shell/test command | Runnable command inside a fenced `bash` (or `pwsh`) block with an `# Expected:` comment. |
+| Prose / subjective acceptance criterion | `# Manual: <criterion>` noting who signs off or what artifact proves completion. |
+| Unsafe, mutating, destructive, or untrusted snippet | **Do not** copy verbatim; convert to `# Manual: <summary> (unsafe/mutating snippet omitted)`. |
+
+Never leave raw `Verification:` / `Source Criteria:` headings inside a task block; every check
+belongs inside the canonical `**Validation:**` field (order position 6 above).
+
+---
+
+## Insert-Task Workflow Rules
+
+Mid-phase task insertion (`Workflow 2b — Insert-Task`) enforces all seven invariants below:
+
+1. **Active phases only:** Accept `Status: 🔵 Active` phases only; **reject** `Status: 🔒 Frozen` phases.
+2. **`[x]` prefix immutability:** Never reorder, edit, renumber, or trim completed `[x]` tasks or their `**Task record:**` lines.
+3. **Reject `[x]`-depends-on-new:** Refuse any dependency edge making an already-completed `[x]` task depend on a newly inserted task.
+4. **Pending-subgraph leveled-BFS + cycle halt:** Run leveled-BFS topological ordering over the **pending (`[ ]`) subgraph only**, placing inserted tasks after the immutable `[x]` prefix and after all prerequisites (alphabetical ID tie-break). **Halt** immediately if a cycle is detected; never write a partial/cyclic ordering.
+5. **Append-only `T<NN>-<max+1>` numbering:** Assign monotonic IDs starting at `<max+1>` across all workstreams (zero-padded to at least 2 digits); never reuse or fill numbering gaps.
+6. **`D-24 <= 1,000`-line guard without trimming `[x]`:** Verify the updated `tasks.md` remains `<= 1,000` lines without trimming or condensing `[x]` tasks. If exceeded, tighten only pending task prose or halt and propose a follow-up phase.
+7. **Parent-only GitHub label transitions:** Leave GitHub issue label transitions strictly to the parent orchestrator; `sdd-tasks` and planning subagents never mutate issue labels.
 
 ---
 

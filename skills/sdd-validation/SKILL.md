@@ -133,8 +133,11 @@ Derives a complete gate matrix directly from an approved `plan.md` and `tasks.md
    - Assign zero-padded sequential IDs `V<NN>-01`, `V<NN>-02`, … in workstream order so every
      `EC-<NN>-*` criterion maps to a gate row (see
      [`references/gate-schema-and-evidence.md`](references/gate-schema-and-evidence.md#gate-mapping-rules)).
-   - Populate `Gate | Description | Evidence command | Status | Owner | EC` with
-     `⬜ PENDING` as the initial status and exact owning `T<N>-XX` task IDs in `Owner`.
+   - Populate `Gate | Description | Evidence command | Status | Owner | EC` (exact 6-column
+     `VR-VAL-05` schema) with `⬜ PENDING` as the initial status and exact owning `T<N>-XX`
+     task IDs in `Owner`. For issue traceability, include `#<N>` or a dynamically derived issue
+     link inside `Description` (see
+     [`references/gate-schema-and-evidence.md`](references/gate-schema-and-evidence.md#gate-mapping-rules)).
    - Classify each gate as **Pre-tag** (verifiable before creating the release tag) or
      **Release** (requires published version sync, changelog/release notes final check, tag,
      GitHub release, or closeout freeze).
@@ -190,6 +193,9 @@ synchronized.
 5. **Confirm & apply:** Present the exact proposed diff via `ask_followup_question`, apply
    only after approval, then run the read-only bracket-form grep check to confirm updated
    pass/pending counts match the header and summary table.
+   *(To add a new mid-phase Pre-tag gate without renumbering Release gates, use append-only
+   `V<NN>-<max+1>` numbering and keep `VR-VAL-07`/`VR-VAL-13` in lockstep; see
+   [`references/gate-schema-and-evidence.md`](references/gate-schema-and-evidence.md#append-only-pre-tag-gate-insertion).)*
 
 ---
 

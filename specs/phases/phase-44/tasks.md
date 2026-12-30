@@ -60,7 +60,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T44-04 | Unify `skills/gh-cli-workflows/{SKILL.md,references/issues.md,templates/{issue-remediation-plan,pr-body}.md}` (`#138`*–`#143`*, `#147`, `#148`*, `#149`*) | B | `#138`*–`#143`*, `#147`, `#148`*, `#149`* | T44-02, T44-03 | [x] |
 | T44-05 | Harmonize `skills/git-workflows/{SKILL.md,references/pull-requests.md,templates/{pr-body,pr-description}.md}` closing keywords & `--body-file` parity (`#141`) | C | `#141` | T44-04 | [x] |
 | T44-06 | Add PR closing-keyword audit to `skills/task-review/` (`#152`, `#149`*) & post-merge issue reconciliation to `skills/task-merge/` (`#148`) | C | `#148`, `#149`*, `#152` | T44-02, T44-04 | [x] |
-| T44-07 | Update `sdd-plan`, `sdd-tasks` (`Insert-Task`), `sdd-validation` (`V<NN>-<max+1>` + 6-col `VR-VAL-05`) & `sdd-governance` (`DEC-P<NN>-<XX>`) (`#138`*, `#139`, `#142`*, `#143`*) | D | `#138`*, `#139`, `#142`*, `#143`* | T44-02, T44-04 | [ ] |
+| T44-07 | Update `sdd-plan`, `sdd-tasks` (`Insert-Task`), `sdd-validation` (`V<NN>-<max+1>` + 6-col `VR-VAL-05`) & `sdd-governance` (`DEC-P<NN>-<XX>`) (`#138`*, `#139`, `#142`*, `#143`*) | D | `#138`*, `#139`, `#142`*, `#143`* | T44-02, T44-04 | [x] |
 | T44-08 | Update `sdd-status` (`--with-issues`), `sdd-rotate-phase` (closeout audit + carryover pointer) & `release-prepare` (`D-25` Step 2) (`#149`*, `#150`*, `#151`*) | D | `#149`*, `#150`*, `#151`* | T44-02, T44-04 | [ ] |
 | T44-09 | Update `modes/sdd-assistant.yaml` orchestration (`#138`, `#140` + `whenToUse` issue triggers, `#142`, `#143`, `#149`, `#150`, `#151`) | E | `#138`, `#140`, `#142`, `#143`, `#149`, `#150`, `#151` | T44-04, T44-06, T44-07, T44-08 | [ ] |
 | T44-10 | Add eval scenarios across 5 `evals/evals.json` suites & automated `skills/*/evals/*.json` validation in `scripts/ci-test.sh` (`#146`) | E | `#146` | T44-05, T44-06, T44-07, T44-08 | [ ] |
@@ -332,7 +332,7 @@ for d in task-review task-merge; do ./scripts/validate-skill.sh "skills/${d}"; d
 
 ### T44-07 — Update `sdd-plan`, `sdd-tasks`, `sdd-validation` & `sdd-governance` (`#138`*, `#139`, `#142`*, `#143`*)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Add pre-creation `D-24` line-budget estimation (`sdd-plan`), safe Issue Form → `**Validation:**` / 6-column `VR-VAL-05` traceability (`sdd-plan`/`sdd-tasks`/`sdd-validation`), `[x]`-preserving incremental `Insert-Task` (`sdd-tasks` + `sdd-validation` `V<NN>-<max+1>`), and `DEC-P<NN>-<XX>` issue-triage ADR seeding (`sdd-governance` + `sdd-plan`).
 
@@ -366,6 +366,8 @@ grep -q 'max+1' skills/sdd-validation/references/gate-schema-and-evidence.md
 ```
 
 **Gate:** `V44-07`
+
+**Task record:** 2026-12-29 — Activated `skill-creator` (`D-08`); updated `sdd-plan` (`SKILL.md` `267L`, line-budget formula, `(#<N>)` & `DEC-P<NN>-<XX>` links), `sdd-tasks` (`SKILL.md` `285L`, Workflow 2b `Insert-Task`, `# Manual:` mapping), `sdd-validation` (`SKILL.md` `261L`, 6-col `VR-VAL-05` `#<N>` & `V<NN>-<max+1>`), and `sdd-governance` (`SKILL.md` `254L`, `DEC-P<NN>-<XX>` seeding); `validate-skill.sh` `4/4`, `3/3` greps, and `ci-lint.sh` (`227/227`) exited `0`.
 
 ---
 

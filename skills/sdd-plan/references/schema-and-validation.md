@@ -148,6 +148,20 @@ if ($lines -le 1000) { "PASS (<= 1000)" } else { "FAIL (> 1000)" }
 | `851–1000` | ⚠️ WARN | Valid but tight. Tighten prose/tables before drafting `tasks.md`. |
 | `> 1000` | ❌ FAIL | **Hard stop.** Do not write or approve. Tighten or split the phase. |
 
+### Pre-Creation Line-Budget Formula
+
+Estimate expected file size **before** authoring `plan.md` or `tasks.md` so oversized phases
+are split early rather than after drafting:
+
+- **`tasks.md` estimate:** `90 + 30 * N_tasks` (where `N_tasks` is the planned task count)
+- **`plan.md` estimate:** `110 + 6 * N_deliverables` (where `N_deliverables` is the Deliverables row count)
+
+| Estimated Lines | Decision | Action |
+|-----------------|----------|--------|
+| `<= 850` | ✅ PASS | Healthy budget; proceed to draft. |
+| `851–1,000` | ⚠️ WARN | Tighten prose/tables before authoring. |
+| `> 1,000` | ❌ SPLIT | Halt and propose a sequential two-phase split before authoring. |
+
 ---
 
 ## Split-Phase Guidance

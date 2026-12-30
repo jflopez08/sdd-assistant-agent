@@ -2,7 +2,7 @@
 
 **Phase:** 44 — End-to-End GitHub Issue Lifecycle, Portable Triage Helper & SDD Traceability (`#138`–`#143`, `#146`–`#152`)
 
-**Status:** 🔵 Active — 6 of 15 gates passed (6 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 7 of 15 gates passed (5 pre-tag pending, 3 release pending)
 
 ---
 
@@ -53,7 +53,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V44-04 | `skills/gh-cli-workflows/` unified DRYly (`#138`*–`#143`*, `#147`, `#148`*, `#149`*) with Bash/PowerShell parity, `SKILL.md <= 500L` & `validate-skill.sh` PASS | `test "$(wc -l < skills/gh-cli-workflows/SKILL.md)" -le 500 && grep -q 'issue_triage_summary.py' skills/gh-cli-workflows/SKILL.md && grep -q 'status:in-review' skills/gh-cli-workflows/references/issues.md && grep -q '## Related Issues' skills/gh-cli-workflows/templates/pr-body.md && ./scripts/validate-skill.sh skills/gh-cli-workflows && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T44-04 | EC-44-B2 |
 | V44-05 | `skills/git-workflows/` PR templates, closing-keyword/multi-task/`--base` rules & `--body-file` parity harmonized (`#141`) with `validate-skill.sh` PASS | `test "$(wc -l < skills/git-workflows/SKILL.md)" -le 500 && grep -q '## Related Issues' skills/git-workflows/templates/pr-body.md && grep -q '## Related Issues' skills/git-workflows/templates/pr-description.md && grep -q 'Refs #<N>' skills/git-workflows/references/pull-requests.md && ./scripts/validate-skill.sh skills/git-workflows && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T44-05 | EC-44-C1 |
 | V44-06 | `skills/task-review/` closing-keyword/multi-task audit (`#152`, `#149`*) and `skills/task-merge/` post-merge reconciliation (`#148`) pass `validate-skill.sh` | `grep -q ',body' skills/task-review/SKILL.md && grep -q 'Refs #<N>' skills/task-review/references/review-checklist.md && grep -q 'Linked Issues Reconciled' skills/task-merge/templates/final-report.md && for d in task-review task-merge; do ./scripts/validate-skill.sh "skills/${d}"; done && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T44-06 | EC-44-C2 |
-| V44-07 | `sdd-plan`, `sdd-tasks` (`Insert-Task`), `sdd-validation` (`V<NN>-<max+1>` + 6-col `VR-VAL-05`) & `sdd-governance` (`DEC-P<NN>-<XX>`) updated (`#138`*, `#139`, `#142`*, `#143`*) and pass `validate-skill.sh` | `for d in sdd-plan sdd-tasks sdd-validation sdd-governance; do ./scripts/validate-skill.sh "skills/${d}"; done && grep -q 'Insert-Task' skills/sdd-tasks/SKILL.md && grep -q 'max+1' skills/sdd-validation/references/gate-schema-and-evidence.md && ./scripts/ci-lint.sh` | ⬜ PENDING | T44-07 | EC-44-D1 |
+| V44-07 | `sdd-plan`, `sdd-tasks` (`Insert-Task`), `sdd-validation` (`V<NN>-<max+1>` + 6-col `VR-VAL-05`) & `sdd-governance` (`DEC-P<NN>-<XX>`) updated (`#138`*, `#139`, `#142`*, `#143`*) and pass `validate-skill.sh` | `for d in sdd-plan sdd-tasks sdd-validation sdd-governance; do ./scripts/validate-skill.sh "skills/${d}"; done && grep -q 'Insert-Task' skills/sdd-tasks/SKILL.md && grep -q 'max+1' skills/sdd-validation/references/gate-schema-and-evidence.md && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T44-07 | EC-44-D1 |
 | V44-08 | `sdd-status` (`--with-issues`), `sdd-rotate-phase` (closeout audit + carryover pointer) & `release-prepare` (`D-25` Step 2) updated (`#149`*, `#150`*, `#151`*) and pass `validate-skill.sh` | `for d in sdd-status sdd-rotate-phase release-prepare; do ./scripts/validate-skill.sh "skills/${d}"; done && grep -q '\--with-issues' skills/sdd-status/SKILL.md && grep -q 'D-25' skills/release-prepare/SKILL.md && grep -q 'Resolved Issues' skills/sdd-rotate-phase/templates/phase-notes.md && ./scripts/ci-lint.sh` | ⬜ PENDING | T44-08 | EC-44-D2 |
 | V44-09 | `modes/sdd-assistant.yaml` updated for `#138`, `#140` (+ `whenToUse` issue-create/label/assign triggers), `#142`, `#143`, `#149`, `#150`, `#151` and passes `ci-validate-personas.sh` & `ci-lint.sh` Pass 5 | `grep -q 'create a GitHub issue' modes/sdd-assistant.yaml && grep -q 'label and assign issue' modes/sdd-assistant.yaml && grep -q 'DEC-P<NN>-<XX>' modes/sdd-assistant.yaml && grep -q '\--with-issues' modes/sdd-assistant.yaml && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ⬜ PENDING | T44-09 | EC-44-E1 |
 | V44-10 | All 5 `evals/evals.json` files updated (`#146`) and `scripts/ci-test.sh` validates all `skills/*/evals/*.json` files cleanly | `for f in skills/{gh-cli-workflows,git-workflows,sdd-plan,sdd-tasks,sdd-governance}/evals/evals.json; do python3 -m json.tool "$f" >/dev/null; done && ./scripts/ci-test.sh all && ./scripts/ci-lint.sh` | ⬜ PENDING | T44-10 | EC-44-E2 |
@@ -92,7 +92,7 @@ _Pending execution._
 | A — Governance Baseline & Agent Personas | V44-01, V44-02 | pre-tag | 2 | 0 |
 | B — `gh-cli-workflows` Core, Templates & Helper | V44-03, V44-04 | pre-tag | 2 | 0 |
 | C — Git PR Traceability, Review & Merge | V44-05, V44-06 | pre-tag | 2 | 0 |
-| D — SDD Lifecycle Skills | V44-07, V44-08 | pre-tag | 0 | 2 |
+| D — SDD Lifecycle Skills | V44-07, V44-08 | pre-tag | 1 | 1 |
 | E — Mode Orchestration, Evals/CI & Full Validation | V44-09, V44-10, V44-11, V44-12 | pre-tag | 0 | 4 |
 | F — Release `v1.38.0` & Freeze-in-Place Closeout | V44-13, V44-14, V44-15 | release | 0 | 3 |
-| **Total** | **15** | — | **6** | **9** |
+| **Total** | **15** | — | **7** | **8** |
