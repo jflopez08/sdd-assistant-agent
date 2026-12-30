@@ -6500,3 +6500,249 @@ Publish Phase 42 as **`MINOR` release `v1.36.0` (`1.35.0` → `1.36.0`)** with c
 - [x] Full CI suite (Pass 5 across `227` files), `#114`–`#120` closure audit (`7/7` closed citing SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T42-07)
 - [x] Pre-tag gates `V42-01`–`V42-08` recorded `✅ PASS`, `RSK-P42-01`–`RSK-P42-04` mitigated, `VERSION` bumped to `1.36.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.36.0` passes (T42-08)
 - [x] Release PR merged, tag `v1.36.0` & GitHub release published, `V42-09`–`V42-11` closed, Phase 42 frozen in place, and 7-section `notes.md` landed via `chore/phase-42-closeout` (T42-09)
+
+---
+
+## DEC-P43-01: `rules/sdd-rules.md` Updates — Bounded `C-20` Exception (`#124`), `D-25` Step 1.5 Note (`#125`), Numeric `T<NN>-<XX>` Grammar (`#126`) & Lookup Table/Structure (`#136`)
+
+- **Date:** 2026-12-29 (Phase 43)
+- **Status:** Accepted
+- **Scope:** Normative Rules (`rules/sdd-rules.md`) (`#124`, `#125`, `#126`, `#136`)
+- **Related Docs:** [`phases/phase-43/plan.md`](phases/phase-43/plan.md), [`phases/phase-43/tasks.md`](phases/phase-43/tasks.md) T43-01, T43-02, T43-03, T43-09, [`spec-index.md`](spec-index.md) SPEC-248, [`risk-register.md`](risk-register.md) RSK-P43-01
+
+### Context
+
+Four Phase 43 issues affect `rules/sdd-rules.md` directly while requiring strict preservation of all **95 rule IDs** (`50` always-on + `45` conditional), Pass 4 bullet format (`- (Letter-##) ` with zero trailing ` (X-NN)` suffixes and zero extra `- ` bullets), and Pass 5 post-install portability:
+
+- `#124`: `C-20` requires subagent delegation without explicitly documenting the bounded parent-orchestrator small-edit exception (Task Execution Stage 3 `[x]` + dated `**Task record:**` sync) already active on `sdd-tasks`.
+- `#125`: `D-25` Step 1.5 infers phase from `^(feature/)?phase[-/]?0*([0-9]+)` branch names, which does not cover non-phase branches (`chore/`, `docs/`). Guidance is needed to pass explicit `--phase <NN>` without widening the regex.
+- `#126`: `D-03` and task-ID grammar references still include letter-suffix variants rather than strictly zero-padded numeric `T<NN>-<XX>` (with `D-03` using `T02-01`).
+- `#136`: Navigating 95 rules across always-on vs. conditional sections is harder without a compact Pass-4-safe Markdown lookup table, an explicit `D-08`/`D-09` vs. `D-01`/`D-02` boundary statement, and `###` sub-headings inside `## Skills-Repository Rules (Conditional)`.
+
+### Decision
+
+Update `rules/sdd-rules.md` while keeping **exactly 95 rules** (`50` always-on + `45` conditional), zero extra `- ` bullets outside rule lines, zero trailing ` (X-NN)` suffixes, and Pass 5 portability:
+
+- **`#124` — Bounded `C-20` small-edit exception:** Clarify inside `C-20` that the parent orchestrator may perform the bounded Stage 3 `[x]` checkbox and dated `**Task record:**` update inline (aligned with `modes/sdd-assistant.yaml` and `sdd-tasks`).
+- **`#125` — `D-25` Step 1.5 explicit `--phase <NN>` note:** Add concise guidance instructing callers on `chore/` or `docs/` branches to pass explicit `--phase <NN>`, leaving the `^(feature/)?phase[-/]?0*([0-9]+)` regex unchanged.
+- **`#126` — Purely numeric zero-padded `T<NN>-<XX>` grammar & `D-03` `T02-01`:** Standardize task-ID grammar to purely numeric zero-padded `T<NN>-<XX>` and update `D-03`'s example ID to `T02-01`.
+- **`#136` — Pass-4-safe lookup table, boundary & `###` sub-headings:** Add a compact header Markdown lookup table (no `- ` list items), document the `D-08`/`D-09` (always-on rule triggers) vs. `D-01`/`D-02` (conditional source-repo governance) boundary, and group the 45 conditional rules under `###` sub-headings.
+
+### Alternatives Considered
+
+- **Widen `D-25` Step 1.5 regex to match `chore/`/`docs/` branches (`#125`)** — Rejected. Risks matching unrelated closeout or doc branches and breaking `task-review`/`task-merge` phase-PR completion gates.
+- **Use bulleted TOC instead of a Markdown table (`#136`)** — Rejected. Violates `scripts/ci-lint.sh` Pass 4, which forbids `- ` bullets outside the 95 rule lines.
+
+### Consequences
+
+- `rules/sdd-rules.md` stays at **95 unchanged rule IDs** (`50` always-on + `45` conditional) and passes `scripts/ci-lint.sh` Passes 4–5.
+- `C-20`, `D-25` Step 1.5, `D-03`, and the conditional rule layout are clear, unambiguous, and aligned with runtime orchestration.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T43-01)
+- [ ] `rules/sdd-rules.md` updated for `#124`, `#125`, `#126`, `#136` retaining `95` rules (`50/45`) and passing `ci-lint.sh` Passes 4–5 (T43-02)
+- [ ] `modes/sdd-assistant.yaml` `C-20` and `T<NN>-<XX>` parity verified against `rules/sdd-rules.md` (T43-03)
+- [ ] Full CI suite and `#124`–`#126`/`#136` issue lifecycle closure audit verified (T43-09)
+
+---
+
+## DEC-P43-02: `modes/sdd-assistant.yaml` Task Execution Pipeline Contracts (`#124`, `#127`, `#132`, `#133`)
+
+- **Date:** 2026-12-29 (Phase 43)
+- **Status:** Accepted
+- **Scope:** Mode (`modes/sdd-assistant.yaml` — Task Execution Pipeline) (`#124`, `#127`, `#132`, `#133`)
+- **Related Docs:** [`phases/phase-43/plan.md`](phases/phase-43/plan.md), [`phases/phase-43/tasks.md`](phases/phase-43/tasks.md) T43-01, T43-03, T43-09, [`spec-index.md`](spec-index.md) SPEC-249, [`risk-register.md`](risk-register.md) RSK-P43-04
+
+### Context
+
+Four Task Execution pipeline contract gaps exist in `modes/sdd-assistant.yaml`:
+
+- `#124`: Mode `C-20` prose must mirror the bounded Stage 3 small-edit exception (`[x]` + dated `**Task record:**`) added to `rules/sdd-rules.md`.
+- `#127`: Task Execution lacks explicit `--no-pr` and `--base` Inputs declarations and Stage 5 `diff_range` / deferred-merge behavior when `--no-pr` skips PR creation.
+- `#132`: Stage 3 pre-commit lint delegates to `git-workflows-runner` without explicitly naming `scope: "commit-lint"` or specifying that `blocking_issues` / `FAIL` halts before Gate 1.
+- `#133`: Stage 2 invokes `task-verifier` and `qa-runner-*` with `run_full_suite: true` uniformly rather than pairing `task-verifier` `run_full_suite: false` with `qa-runner-*` `scope: "all"` and a `run_full_suite: true` fallback when no matching `qa-runner-*` runs — avoiding redundant double suite execution without modifying any `qa-runner-*.md` schema.
+
+### Decision
+
+Update `modes/sdd-assistant.yaml` Task Execution pipeline with zero `qa-runner-*` persona schema churn:
+
+- **`#124` — `C-20` parity:** Align `SUBAGENT DELEGATION` / Stage 3 `C-20` wording with the bounded Stage 3 `[x]` + dated `**Task record:**` exception in `rules/sdd-rules.md`.
+- **`#127` — `--no-pr`/`--base` Inputs & Stage 5 deferred merge:** Declare `--no-pr` and `--base` in Task Execution Inputs and document Stage 5 `diff_range` review and deferred merge handling when `--no-pr` is active.
+- **`#132` — Stage 3 `scope: "commit-lint"` Gate 1 block:** Explicitly pass `scope: "commit-lint"` to `git-workflows-runner` before Gate 1 and halt Gate 1 progression whenever `blocking_issues` is non-empty or status is `FAIL`.
+- **`#133` — Stage 2 `run_full_suite: false` + fallback:** Pass `run_full_suite: false` to `task-verifier` when a matching `qa-runner-*` executes with `scope: "all"`, falling back to `run_full_suite: true` when no language `qa-runner-*` applies. Keep all 5 `agent_personas/qa-runner-*.md` files untouched.
+
+### Alternatives Considered
+
+- **Add mode-specific suite flags inside all 5 `qa-runner-*.md` personas (`#133`)** — Rejected. Unnecessary persona churn; `modes/sdd-assistant.yaml` already controls both `task-verifier` and `qa-runner-*` inputs.
+- **Skip Stage 5 review entirely on `--no-pr` runs (`#127`)** — Rejected. Loses pre-merge code quality checks; `diff_range` review keeps local commits verified even when PR creation is deferred.
+
+### Consequences
+
+- Task Execution eliminates double test-suite runs when a language `qa-runner-*` is present while preserving full coverage via fallback.
+- `--no-pr`, `--base`, `scope: "commit-lint"`, and bounded `C-20` behavior are explicit, unambiguous, and Pass-5-clean.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T43-01)
+- [ ] `modes/sdd-assistant.yaml` Task Execution updated for `#124`, `#127`, `#132`, `#133` (and `#126` numeric `T<NN>-<XX>` refs) and passes `ci-validate-personas.sh` + `ci-lint.sh` Pass 5 (T43-03)
+- [ ] Full CI suite and `#124`, `#127`, `#132`, `#133` issue lifecycle closure audit verified (T43-09)
+
+---
+
+## DEC-P43-03: `modes/sdd-assistant.yaml` Release Pipeline & Purpose Alignment (`#130`, `#131`, `#135`)
+
+- **Date:** 2026-12-29 (Phase 43)
+- **Status:** Accepted
+- **Scope:** Mode (`modes/sdd-assistant.yaml` — Purpose & Release Pipeline) (`#130`, `#131`, `#135`)
+- **Related Docs:** [`phases/phase-43/plan.md`](phases/phase-43/plan.md), [`phases/phase-43/tasks.md`](phases/phase-43/tasks.md) T43-01, T43-05, T43-09, [`spec-index.md`](spec-index.md) SPEC-250, [`risk-register.md`](risk-register.md) RSK-P43-04
+
+### Context
+
+Three orchestration consistency gaps affect the Release Pipeline and top-level Purpose text in `modes/sdd-assistant.yaml`:
+
+- `#130`: Release Pipeline Stage 2 does not explicitly pair conditional Gate 5 (`C-19`, naming the personal branch for `--force-with-lease`) with Gate 3 (`C-17`) when `--strategy rebase` rewrites history — diverging from Task Execution Stage 5 (`DEC-P42-01`).
+- `#131`: Release Pipeline lacks an optional `phase` input, explicit active/frozen/no-`specs/` prerequisites, and conflict-free release-vs.-rotation ordering rules.
+- `#135`: Top-level Purpose text still omits accurate Bootstrap and five-stage/two-phase Release Pipeline wording.
+
+### Decision
+
+Align `modes/sdd-assistant.yaml` Purpose and Release Pipeline:
+
+- **`#130` — Stage 2 conditional Gate 5 (`C-19`):** Pair Gate 5 (`C-19`, naming the branch for `--force-with-lease`) with Gate 3 (`C-17`) in Release Pipeline Stage 2 specifically when `--strategy rebase` pushes rewritten history (not required for `merge`/`squash`).
+- **`#131` — Optional `phase` input, prerequisites & ordering:** Add optional `phase` input, document active/frozen/no-`specs/` prerequisite handling, and record conflict-free release/rotation orderings (preventing overlapping `release/v<X.Y.Z>` and `chore/phase-<NN>-closeout` mutations).
+- **`#135` — Purpose wording alignment:** Update top-level Purpose wording to accurately describe the Bootstrap workflow and the five-stage / two-phase Release Pipeline.
+
+### Alternatives Considered
+
+- **Mandate Gate 5 (`C-19`) on all release merges (`#130`)** — Rejected. Adds unnecessary friction to `merge`/`squash` release PRs that do not rewrite history or force-push.
+- **Keep release and phase-rotation ordering implicit (`#131`)** — Rejected. Leads to avoidable PR conflicts between `release/v<X.Y.Z>` and `chore/phase-<NN>-closeout`.
+
+### Consequences
+
+- Release Pipeline Gate 5 (`C-19`) safety matches Task Execution Stage 5 symmetrically.
+- Operators have clear `phase` scoping, prerequisite states, and conflict-free release/rotation ordering in `modes/sdd-assistant.yaml`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T43-01)
+- [ ] `modes/sdd-assistant.yaml` Purpose and Release Pipeline updated for `#130`, `#131`, `#135` and pass `ci-validate-personas.sh` + `ci-lint.sh` Pass 5 (T43-05)
+- [ ] Full CI suite and `#130`, `#131`, `#135` issue lifecycle closure audit verified (T43-09)
+
+---
+
+## DEC-P43-04: `modes/sdd-assistant.yaml` Standalone Operations, Knowledge Capture & Examples Alignment (`#128`, `#129`, `#134`)
+
+- **Date:** 2026-12-29 (Phase 43)
+- **Status:** Accepted
+- **Scope:** Mode (`modes/sdd-assistant.yaml` — Standalone Operations, Knowledge Capture & Examples) (`#128`, `#129`, `#134`)
+- **Related Docs:** [`phases/phase-43/plan.md`](phases/phase-43/plan.md), [`phases/phase-43/tasks.md`](phases/phase-43/tasks.md) T43-01, T43-05, T43-09, [`spec-index.md`](spec-index.md) SPEC-250, [`risk-register.md`](risk-register.md) RSK-P43-04
+
+### Context
+
+Three usability and accuracy gaps affect `modes/sdd-assistant.yaml` outside the core Task and Release pipelines:
+
+- `#128`: Standalone Operations lacks a compact dispatch table mapping common one-off operations directly to the right skill/persona and approval rule.
+- `#129`: Knowledge Capture does not list explicit owners for skills (`D-08`), personas (`D-09`), constitution (`sdd-spec-author` + `D-21`), and OS-aware portable `sdd-rules.md` sync (avoiding unguarded source-repo paths per Pass 5).
+- `#134`: Examples 1, 2, and 4 drifted from current pipeline contracts (missing authoritative banner note, Stage 0 pointer, `D-06` concurrency pre-check, OS-aware `date` command, and prerequisite states).
+
+### Decision
+
+Update `modes/sdd-assistant.yaml` Standalone Operations, Knowledge Capture, and Examples (keeping all lines Pass-5-clean — never putting `specs/constitution.md` and `§7`/`§8` on the same line, and guarding any `rules/sdd-rules.md` source-repo mention with `source repository`/`source tree` or using `.bob/rules-sdd-assistant/sdd-rules.md`):
+
+- **`#128` — Compact 5-row Standalone Operations dispatch table:** Add a concise 5-row table mapping standalone requests to skill/persona, scope, and confirmation/gate requirements.
+- **`#129` — Explicit Knowledge Capture owners:** Name owners explicitly for skills (`D-08`), personas (`D-09`), constitution (`sdd-spec-author` + `D-21`), and OS-aware portable `sdd-rules.md` synchronization.
+- **`#134` — Examples 1, 2, 4 alignment:** Add the authoritative contract banner and fix Stage 0 pointers, `D-06` concurrency pre-check, OS-aware `date` commands, and prerequisite notes in Examples 1, 2, and 4.
+
+### Alternatives Considered
+
+- **Expand Standalone Operations into full prose subsections (`#128`)** — Rejected. Bloats `modes/sdd-assistant.yaml` and duplicates skill definitions; a 5-row dispatch table stays DRY and scannable.
+- **Delete worked examples (`#134`)** — Rejected. Examples materially aid operator orientation when kept synchronized with the authoritative pipeline sections.
+
+### Consequences
+
+- Operators can dispatch standalone tasks and knowledge-capture updates to the exact right owner and rule trigger without guessing.
+- Examples 1, 2, and 4 accurately reflect current Stage 0, `D-06`, OS-aware `date`, and prerequisite contracts while staying Pass-5-portable.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T43-01)
+- [ ] `modes/sdd-assistant.yaml` Standalone Operations, Knowledge Capture, and Examples 1, 2, 4 updated for `#128`, `#129`, `#134` and pass `ci-validate-personas.sh` + `ci-lint.sh` Pass 5 (T43-05)
+- [ ] Full CI suite and `#128`, `#129`, `#134` issue lifecycle closure audit verified (T43-09)
+
+---
+
+## DEC-P43-05: Cross-Persona & Cross-Skill Alignment — `D-25` Step 1 Explicit `--phase <NN>` (`#125`) & 21-File `T<NN>-<XX>` Cleanup (`#126`)
+
+- **Date:** 2026-12-29 (Phase 43)
+- **Status:** Accepted
+- **Scope:** Personas & Skills (`agent_personas/*.md`, `skills/**`) (`#125`, `#126`)
+- **Related Docs:** [`phases/phase-43/plan.md`](phases/phase-43/plan.md), [`phases/phase-43/tasks.md`](phases/phase-43/tasks.md) T43-01, T43-04, T43-06, T43-07, T43-09, [`spec-index.md`](spec-index.md) SPEC-251, SPEC-252, [`risk-register.md`](risk-register.md) RSK-P43-02, RSK-P43-03
+
+### Context
+
+Two cross-cutting changes span both `agent_personas/` and `skills/` in Phase 43:
+
+- `#125`: In addition to `rules/sdd-rules.md`, 4 runtime files need minimal `D-25` Step 1 cross-references clarifying explicit `--phase <NN>` on `chore/`/`docs/` branches — strictly preserving the `^(feature/)?phase[-/]?0*([0-9]+)` regex used by `task-review`/`task-merge` phase-PR completion gates.
+- `#126`: Legacy letter-suffix task IDs (`T<N><Letter>-XX`) and matching lowercase branch examples survive across 21 files total (1 rule file, 1 mode, 1 persona `task-verifier.md`, and 18 files across 6 remaining skills, including `evals/*.json`), conflicting with the canonical purely numeric zero-padded `T<NN>-<XX>` grammar.
+
+### Decision
+
+- **`#125` — Minimal 4-file `D-25` Step 1 cross-references:** Add concise explicit `--phase <NN>` notes across the 4 targeted persona/skill files (`T43-04`, `T43-06`) without altering or widening the `task-review`/`task-merge` phase-PR gate regex.
+- **`#126` — Full 21-file `T<NN>-<XX>` cleanup:** Replace remaining non-canonical `T<N><Letter>-XX` IDs and corresponding branch examples with zero-padded numeric `T<NN>-<XX>` across `agent_personas/task-verifier.md` (`T43-04`) and the 6 remaining skills (`T43-07`, `19` files alongside `rules/sdd-rules.md` in `T43-02` and `modes/sdd-assistant.yaml` in `T43-03` = `21` total). Validate every touched `evals/*.json` with `python3 -m json.tool` and every touched skill with `scripts/validate-skill.sh`.
+
+### Alternatives Considered
+
+- **Widen `task-review`/`task-merge` regex to accept `chore/`/`docs/` (`#125`)** — Rejected. Risks false-positive phase-PR gate triggers on non-phase branches.
+- **Leave legacy `T<N><Letter>-XX` examples in `evals/` or `references/` (`#126`)** — Rejected. Re-introduces inconsistent task-ID formatting into automated grading and author guidance.
+
+### Consequences
+
+- Explicit `--phase <NN>` guidance is consistent across rules, personas, and skills while phase-PR completion gates stay strict and regression-free.
+- All 21 targeted files use canonical zero-padded numeric `T<NN>-<XX>` IDs with valid JSON evals and passing skill/persona validation.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T43-01)
+- [ ] Persona updates for `#125` and `#126` (`task-verifier.md`) applied and pass `ci-validate-personas.sh` (T43-04)
+- [ ] Skill `D-25` Step 1 `#125` cross-references applied preserving `task-review`/`task-merge` regex and pass `validate-skill.sh` (T43-06)
+- [ ] 6-skill `T<NN>-<XX>` cleanup (`#126`) applied with valid `evals/*.json` and passing `validate-skill.sh` (T43-07)
+- [ ] Full CI suite, grep audit, and `#125`/`#126` issue lifecycle closure audit verified (T43-09)
+
+---
+
+## DEC-P43-06: `MINOR` Release `v1.37.0` (`1.36.0` → `1.37.0`)
+
+- **Date:** 2026-12-29 (Phase 43)
+- **Status:** Accepted
+- **Scope:** Versioning, Release Notes, Inventory Counts & Release `v1.37.0`
+- **Related Docs:** [`phases/phase-43/plan.md`](phases/phase-43/plan.md), [`phases/phase-43/tasks.md`](phases/phase-43/tasks.md) T43-01, T43-08, T43-09, T43-10, T43-11, [`DEC-P42-05`](#dec-p42-05-minor-release-v1360-1350--1360), [`spec-index.md`](spec-index.md) SPEC-253, [`risk-register.md`](risk-register.md) RSK-P43-05
+
+### Context
+
+Phase 43 resolves all 13 open GitHub issues (`#124`–`#136`), tightening `rules/sdd-rules.md` (`C-20` bounded exception, `D-25` Step 1.5 explicit `--phase <NN>`, numeric `T<NN>-<XX>` / `D-03` `T02-01`, Pass-4-safe lookup table, `D-08`/`D-09` vs. `D-01`/`D-02` boundary, and `###` conditional sub-headings), `modes/sdd-assistant.yaml` (Task Execution `--no-pr`/`--base`/`commit-lint`/`run_full_suite: false` fallback, Release Pipeline conditional Gate 5 `C-19` & optional `phase` / ordering, Purpose wording, Standalone Operations 5-row dispatch table, Knowledge Capture owners, Examples 1/2/4 alignment), and cross-persona/cross-skill `#125` + 21-file `#126` alignment.
+
+### Decision
+
+Publish Phase 43 as **`MINOR` release `v1.37.0` (`1.36.0` → `1.37.0`)** with canonical inventory totals remaining **23 skills**, **17 custom agent personas** (+ **2** built-in Bob agents `explore`/`general` = **19** `allowedSubagents`), **1 rule file** (`95` rules: `50` always-on + `45` conditional), and **1 mode** (`sdd-assistant`):
+
+- **SemVer rationale:** Follows the repository's `1.x` minor cadence (`DEC-P32-06`–`DEC-P42-05`); introduces new orchestration contracts (`--no-pr`/`--base` Inputs with Stage 5 `diff_range`, `scope: "commit-lint"`, Stage 2 `run_full_suite: false` fallback, Release Stage 2 conditional Gate 5 `C-19` + optional `phase`, compact 5-row Standalone Operations dispatch table, and `rules/sdd-rules.md` lookup table/`###` structure) while remaining backward compatible with existing installs and preserving all skill, persona, and rule counts.
+- **Release hygiene:** Sync all 23 `skills/*/SKILL.md` `metadata.version` fields to `1.37.0` via `scripts/sync-skill-versions.sh`, verify all 13 issues (`#124`–`#136`) are closed citing resolving commit SHAs with `0` lingering `in-progress` labels, validate `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`, rehearse via `./scripts/release.sh --dry-run 1.37.0`, merge the release PR, publish tag `v1.37.0` and GitHub Release, and freeze Phase 43 in place with 7-section `specs/phases/phase-43/notes.md` via `chore/phase-43-closeout`.
+
+### Alternatives Considered
+
+- **`PATCH` bump (`v1.36.1`)** — Rejected. Adds new orchestration contracts (`--no-pr`/`--base`, `scope: "commit-lint"`, Release Stage 2 conditional Gate 5 `C-19`, optional `phase`, Standalone Operations dispatch table) beyond pure typo/doc patches.
+- **`MAJOR` bump (`v2.0.0`)** — Rejected. Backward compatible with existing global/workspace installs, all 23 skills, all 17 custom personas, and all 95 rule IDs.
+
+### Consequences
+
+- Version advances cleanly from `1.36.0` to `1.37.0` across `VERSION`, all 23 `SKILL.md` files, `README.md`, `CHANGELOG.md`, and GitHub Release `v1.37.0`.
+- Phase 43 closes via freeze-in-place (`Status: 🔒 Frozen`) with 7-section `specs/phases/phase-43/notes.md` landed via `chore/phase-43-closeout`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T43-01)
+- [ ] Relevant `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T43-08)
+- [ ] Full CI suite (`95` rules, Pass 5 across `227` portable files), `#124`–`#136` closure audit (`13/13` closed citing SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T43-09)
+- [ ] Pre-tag gates verified, `RSK-P43-01`–`RSK-P43-05` mitigated, `VERSION` bumped to `1.37.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.37.0` passes (T43-10)
+- [ ] Release PR merged, tag `v1.37.0` & GitHub release published, Phase 43 frozen in place, and 7-section `notes.md` landed via `chore/phase-43-closeout` (T43-11)

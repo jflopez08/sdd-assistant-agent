@@ -52,7 +52,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---------|-------|------------|--------|--------------|------|
-| T43-01 | Record `DEC-P43-01`–`DEC-P43-06`, `RSK-P43-01`–`RSK-P43-05`, `SPEC-248`–`SPEC-253`, verify `specs/plan.md`, `in-progress` label & `#124`–`#136` baseline | A | — | — | [ ] |
+| T43-01 | Record `DEC-P43-01`–`DEC-P43-06`, `RSK-P43-01`–`RSK-P43-05`, `SPEC-248`–`SPEC-253`, verify `specs/plan.md`, `in-progress` label & `#124`–`#136` baseline | A | — | — | [x] |
 | T43-02 | Remediate `rules/sdd-rules.md` for `#124`* (`C-20`), `#125`* (`D-25` Step 1.5), `#126`* (`T<NN>-<XX>` / `D-03`), and `#136` (Pass-4-safe lookup table, boundary & `###` sub-headings) | A | `#124`*, `#125`*, `#126`*, `#136` | T43-01 | [ ] |
 | T43-03 | Remediate `modes/sdd-assistant.yaml` Task Execution pipeline & `C-20` delegation (`#124`, `#126`*, `#127`, `#132`, `#133`) | B | `#124`, `#126`*, `#127`, `#132`, `#133` | T43-02 | [ ] |
 | T43-04 | Remediate `agent_personas/{sdd-snapshot-agent,sdd-spec-validator,task-verifier}.md` (`#125`*, `#126`*) | C | `#125`*, `#126`* | T43-02 | [ ] |
@@ -86,7 +86,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 
 ### T43-01 — Record Phase 43 Decisions, Risks, Spec Index & Issue Baseline
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Lock Phase 43 architectural decisions (`#124`–`#136` refined DRY/portable/OS-aware resolutions), risks, and capability specs in governance registers, verify `specs/plan.md`, and confirm the `in-progress` label and `#124`–`#136` open baseline.
 
@@ -118,6 +118,8 @@ gh label list | grep -q "in-progress"
 ```
 
 **Gate:** `V43-01`
+
+**Task record:** 2026-12-29 — `grep -c "^## DEC-P43-" specs/decisions.md` (`6`), `grep -c "^| RSK-P43-" specs/risk-register.md` (`5`), `grep -cE '^\| SPEC-2(4[8-9]|5[0-3]) ' specs/spec-index.md` (`6`); `specs/plan.md` Phase 43 `🔵 In Progress`; `gh label list` contains `in-progress`; `13` issues (`#124`–`#136`) confirmed open (`V43-01` PASS).
 
 ---
 
