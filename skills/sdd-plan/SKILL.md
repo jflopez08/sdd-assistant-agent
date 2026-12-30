@@ -90,6 +90,7 @@ explicit file path, resolve `specs/phases/phase-<NN>/` in this strict priority o
    If it matches `^(feature/)?phase[-/]?0*([0-9]+)` (e.g., `phase/33-multi-branch`,
    `feature/phase-33`, or `phase-09-core`), zero-pad the captured number and resolve
    `specs/phases/phase-<NN>/` automatically before falling back to Step 2.
+   Per `D-25` Step 1, non-phase `S-25` branches (`docs/phase-<NN>-plan`) do not match Step 1.5 and therefore require explicit `--phase <NN>`.
 2. **Active status header scan:** Scan `specs/phases/phase-*/plan.md` (and `tasks.md` if
    present) for `Status: 🔵 Active` or `Status: 🔵 In Progress`.
    - Exactly **1** match → use that phase directory.

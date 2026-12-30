@@ -6705,7 +6705,7 @@ Two cross-cutting changes span both `agent_personas/` and `skills/` in Phase 43:
 
 - [x] Decision recorded in `specs/decisions.md` (T43-01)
 - [x] Persona updates for `#125` and `#126` (`task-verifier.md`) applied and pass `ci-validate-personas.sh` (T43-04)
-- [ ] Skill `D-25` Step 1 `#125` cross-references applied preserving `task-review`/`task-merge` regex and pass `validate-skill.sh` (T43-06)
+- [x] Skill `D-25` Step 1 `#125` cross-references applied preserving `task-review`/`task-merge` regex and pass `validate-skill.sh` (T43-06)
 - [ ] 6-skill `T<NN>-<XX>` cleanup (`#126`) applied with valid `evals/*.json` and passing `validate-skill.sh` (T43-07)
 - [ ] Full CI suite, grep audit, and `#125`/`#126` issue lifecycle closure audit verified (T43-09)
 
