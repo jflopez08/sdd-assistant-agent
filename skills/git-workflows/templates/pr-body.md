@@ -7,7 +7,7 @@ All fields are required when opening a PR for a completed task or phase.
 -->
 
 **Task / Phase ID:** `<TASK-ID or Phase NN>`
-**Base Branch:** `<base-branch>` *(default: `main`)*
+**Base Branch:** `<base-branch>` *(resolved per `D-22`)*
 **Goal:** `<One-sentence objective/goal from specs/phases/phase-<NN>/tasks.md or plan.md>`
 
 ## Summary of Changes

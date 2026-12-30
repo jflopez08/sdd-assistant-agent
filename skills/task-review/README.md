@@ -9,8 +9,8 @@ Provides a dedicated, read-only review workflow separated from merge execution (
 Resolves `<base-branch>` (`--base <branch>` → `gh pr view --json baseRefName` → remote default)
 and `<TASKS_FILE>` deterministically (including Step 1.5 branch-name inference via
 `^(feature/)?phase[-/]?0*([0-9]+)`). Inspects the full diff across five dimensions
-(`Correctness & Code Quality / Spec Adherence`, `Tests`, `Naming & Style`, `Security`,
-`Architecture & Alignment`) against `specs/constitution.md`, `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`), and the active
+(`Correctness & Spec Adherence`, `Tests & Verification`, `Naming & Code Style`, `Security & Secrets`,
+`Architecture & Maintainability`) against `specs/constitution.md`, `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`), and the active
 `tasks.md`. On phase-branch PRs, also verifies that all in-scope tasks are `[x]`, pre-tag gates in
 `validation.md` are `✅ PASS`, and zero frozen phase directories were modified. Never edits files,
 never mutates git state, and never merges PRs.
@@ -42,19 +42,19 @@ Run a read-only diff review for T34-05 before handing off to task-merge
 **Phase Gate (`phase-35`):** N/A
 **Fallback:** none
 
-### ✅  Correctness & Code Quality / Spec Adherence
+### ✅  Correctness & Spec Adherence
 All task acceptance criteria in `specs/phases/phase-35/tasks.md` are satisfied; no dead code or unrelated changes.
 
-### ✅  Tests
+### ✅  Tests & Verification
 `validate-skill.sh` and `ci-validate-personas.sh` pass cleanly.
 
-### ✅  Naming & Style
+### ✅  Naming & Code Style
 Frontmatter, TOC headings, and persona references follow repository conventions.
 
-### ✅  Security
+### ✅  Security & Secrets
 Documentation and validator wrapper only — no hardcoded secrets or unsafe shell handling.
 
-### ✅  Architecture & Alignment
+### ✅  Architecture & Maintainability
 Strictly read-only skill separated cleanly from `task-merge`; aligned with `specs/constitution.md`.
 
 ---
@@ -85,11 +85,11 @@ Overall: APPROVED
 
 | Dimension | What is checked |
 |-----------|-----------------|
-| Correctness & Code Quality / Spec Adherence | Acceptance criteria, normal/error/boundary paths, no debug leftovers or scope creep |
-| Tests | Changed behaviour covered, no weakened/deleted tests, evidence aligns with diff |
-| Naming & Style | Clear names, frontmatter, rule prefix format (`- (Letter-##)`), formatting conventions |
-| Security | No hardcoded secrets, safe input handling, no unsafe shell interpolation or attack surface |
-| Architecture & Alignment | Ownership boundaries, constitution invariants, least privilege, line/size limits |
+| Correctness & Spec Adherence | Acceptance criteria, normal/error/boundary paths, no debug leftovers or scope creep |
+| Tests & Verification | Changed behaviour covered, no weakened/deleted tests, evidence aligns with diff |
+| Naming & Code Style | Clear names, frontmatter, rule prefix format (`- (Letter-##)`), formatting conventions |
+| Security & Secrets | No hardcoded secrets, safe input handling, no unsafe shell interpolation or attack surface |
+| Architecture & Maintainability | Ownership boundaries, constitution invariants, least privilege, line/size limits |
 
 ## Companion skills
 

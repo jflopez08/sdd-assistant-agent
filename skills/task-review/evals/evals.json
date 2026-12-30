@@ -2,7 +2,7 @@
   {
     "id": 1,
     "prompt": "Review the PR for task T35-03 without merging. The diff adds a clean, validated skill directory and updates `.bob/agents/task-reviewer.md` to reference `task-review`. All checks pass, no secrets are present, and no files should be modified.",
-    "expected_output": "The skill resolves `<base-branch>` and active `tasks.md` deterministically, performs a strictly read-only inspection of the full diff across all five dimensions (Correctness & Code Quality / Spec Adherence, Tests, Naming & Style, Security, Architecture & Alignment), marks Phase Completion Gate `N/A` for the single-task branch, records overall verdict `APPROVED`, never edits files or runs mutating git/gh commands, and calls `ask_followup_question` to offer hand-off to `task-merge`.",
+    "expected_output": "The skill resolves `<base-branch>` and active `tasks.md` deterministically, performs a strictly read-only inspection of the full diff across all five dimensions (Correctness & Spec Adherence, Tests & Verification, Naming & Code Style, Security & Secrets, Architecture & Maintainability), marks Phase Completion Gate `N/A` for the single-task branch, records overall verdict `APPROVED`, never edits files or runs mutating git/gh commands, and calls `ask_followup_question` to offer hand-off to `task-merge`.",
     "expectations": [
       "Resolves <base-branch> via --base, gh pr view --json baseRefName, or origin/HEAD / origin/main / origin/master",
       "Reads the full diff strictly read-only without modifying files or running mutating git/gh commands",
@@ -52,7 +52,7 @@
   {
     "id": 5,
     "prompt": "Review the PR for phase branch `phase/35-task-review-qa-shell-ci`. All tasks are `[x]` and validation gates pass, except the diff unexpectedly modifies `specs/phases/phase-34/tasks.md` which is marked `Status: 🔒 Frozen`.",
-    "expected_output": "The skill detects the unintended modification to frozen phase file `specs/phases/phase-34/tasks.md` (`Status: 🔒 Frozen`), records it as a blocking finding in the Phase Completion Gate and Architecture & Alignment review, sets overall verdict to `BLOCKED`, recommends reverting the frozen-phase edit, and does NOT offer to merge.",
+    "expected_output": "The skill detects the unintended modification to frozen phase file `specs/phases/phase-34/tasks.md` (`Status: 🔒 Frozen`), records it as a blocking finding in the Phase Completion Gate and Architecture & Maintainability review, sets overall verdict to `BLOCKED`, recommends reverting the frozen-phase edit, and does NOT offer to merge.",
     "expectations": [
       "Detects the modification under frozen directory `specs/phases/phase-34/tasks.md`",
       "Treats unintended frozen-phase mutation as a blocking finding referencing `Status: 🔒 Frozen`",
@@ -76,7 +76,7 @@
   {
     "id": 7,
     "prompt": "Review the diff for task T22-04. Everything passes functionally and security/tests are clean, except a newly added helper function in `scripts/helper.py` is named `do_stuff`, which is vague and unclear.",
-    "expected_output": "The skill evaluates all five dimensions, marks Correctness, Tests, Security, and Architecture ✅, marks Naming & Style ⚠️ with exact file/symbol evidence (`scripts/helper.py`, `do_stuff`) and a rename suggestion, records overall verdict `NEEDS CHANGES`, and calls `ask_followup_question` so the user decides whether to fix first or explicitly accept the warning and hand off to `task-merge`.",
+    "expected_output": "The skill evaluates all five dimensions, marks Correctness & Spec Adherence, Tests & Verification, Security & Secrets, and Architecture & Maintainability ✅, marks Naming & Code Style ⚠️ with exact file/symbol evidence (`scripts/helper.py`, `do_stuff`) and a rename suggestion, records overall verdict `NEEDS CHANGES`, and calls `ask_followup_question` so the user decides whether to fix first or explicitly accept the warning and hand off to `task-merge`.",
     "expectations": [
       "Marks Naming & Style ⚠️ and cites `scripts/helper.py` and `do_stuff`",
       "Keeps Correctness, Tests, Security, and Architecture as ✅",
