@@ -2,7 +2,7 @@
 
 **Phase:** 44 — End-to-End GitHub Issue Lifecycle, Portable Triage Helper & SDD Traceability (`#138`–`#143`, `#146`–`#152`)
 
-**Status:** 🔵 Active — 10 of 15 gates passed (2 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 11 of 15 gates passed (1 pre-tag pending, 3 release pending)
 
 ---
 
@@ -57,7 +57,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V44-08 | `sdd-status` (`--with-issues`), `sdd-rotate-phase` (closeout audit + carryover pointer) & `release-prepare` (`D-25` Step 2) updated (`#149`*, `#150`*, `#151`*) and pass `validate-skill.sh` | `for d in sdd-status sdd-rotate-phase release-prepare; do ./scripts/validate-skill.sh "skills/${d}"; done && grep -q '\--with-issues' skills/sdd-status/SKILL.md && grep -q 'D-25' skills/release-prepare/SKILL.md && grep -q 'Resolved Issues' skills/sdd-rotate-phase/templates/phase-notes.md && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T44-08 | EC-44-D2 |
 | V44-09 | `modes/sdd-assistant.yaml` updated for `#138`, `#140` (+ `whenToUse` issue-create/label/assign triggers), `#142`, `#143`, `#149`, `#150`, `#151` and passes `ci-validate-personas.sh` & `ci-lint.sh` Pass 5 | `grep -q 'create a GitHub issue' modes/sdd-assistant.yaml && grep -q 'label and assign issue' modes/sdd-assistant.yaml && grep -q 'DEC-P<NN>-<XX>' modes/sdd-assistant.yaml && grep -q '\--with-issues' modes/sdd-assistant.yaml && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T44-09 | EC-44-E1 |
 | V44-10 | All 5 `evals/evals.json` files updated (`#146`) and `scripts/ci-test.sh` validates all `skills/*/evals/*.json` files cleanly | `for f in skills/{gh-cli-workflows,git-workflows,sdd-plan,sdd-tasks,sdd-governance}/evals/evals.json; do python3 -m json.tool "$f" >/dev/null; done && ./scripts/ci-test.sh all && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T44-10 | EC-44-E2 |
-| V44-11 | All required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md`) synchronized; `SPEC-254`–`SPEC-260` `7/7 Implemented` | `test "$(grep -cE '^\| SPEC-2(5[4-9]\|60) .*Implemented' specs/spec-index.md)" -eq 7 && ./scripts/ci-lint.sh` | ⬜ PENDING | T44-11 | EC-44-E3 |
+| V44-11 | All required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md`) synchronized; `SPEC-254`–`SPEC-260` `7/7 Implemented` | `test "$(grep -cE '^\| SPEC-2(5[4-9]\|60) .*Implemented' specs/spec-index.md)" -eq 7 && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T44-11 | EC-44-E3 |
 | V44-12 | Full CI (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) green; `13/13` issues (`#138`–`#143`, `#146`–`#152`) closed citing SHAs (`0` active status/`in-progress`); `phase-44/{plan,tasks}.md <= 1,000L`, `23/23` `SKILL.md <= 500L`, frozen `phase-01`–`phase-43` unmodified vs `164a32e`, `0` open `🔴` risks | `./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh && ./scripts/ci-test.sh all`; `wc -l specs/phases/phase-44/plan.md specs/phases/phase-44/tasks.md` (`<= 1000`); `git diff --name-status 164a32e -- specs/phases/ ':!specs/phases/phase-44' ':!specs/phases/README.md'` (empty); `grep -c "^\| RSK-.*🔴 Open" specs/risk-register.md` (`0`) | ⬜ PENDING | T44-12, T44-13 | EC-44-E4 |
 
 ### Release Gates (V44-13 to V44-15)
@@ -93,6 +93,6 @@ _Pending execution._
 | B — `gh-cli-workflows` Core, Templates & Helper | V44-03, V44-04 | pre-tag | 2 | 0 |
 | C — Git PR Traceability, Review & Merge | V44-05, V44-06 | pre-tag | 2 | 0 |
 | D — SDD Lifecycle Skills | V44-07, V44-08 | pre-tag | 2 | 0 |
-| E — Mode Orchestration, Evals/CI & Full Validation | V44-09, V44-10, V44-11, V44-12 | pre-tag | 2 | 2 |
+| E — Mode Orchestration, Evals/CI & Full Validation | V44-09, V44-10, V44-11, V44-12 | pre-tag | 3 | 1 |
 | F — Release `v1.38.0` & Freeze-in-Place Closeout | V44-13, V44-14, V44-15 | release | 0 | 3 |
-| **Total** | **15** | — | **10** | **5** |
+| **Total** | **15** | — | **11** | **4** |
