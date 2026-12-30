@@ -55,7 +55,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T43-01 | Record `DEC-P43-01`–`DEC-P43-06`, `RSK-P43-01`–`RSK-P43-05`, `SPEC-248`–`SPEC-253`, verify `specs/plan.md`, `in-progress` label & `#124`–`#136` baseline | A | — | — | [x] |
 | T43-02 | Remediate `rules/sdd-rules.md` for `#124`* (`C-20`), `#125`* (`D-25` Step 1.5), `#126`* (`T<NN>-<XX>` / `D-03`), and `#136` (Pass-4-safe lookup table, boundary & `###` sub-headings) | A | `#124`*, `#125`*, `#126`*, `#136` | T43-01 | [x] |
 | T43-03 | Remediate `modes/sdd-assistant.yaml` Task Execution pipeline & `C-20` delegation (`#124`, `#126`*, `#127`, `#132`, `#133`) | B | `#124`, `#126`*, `#127`, `#132`, `#133` | T43-02 | [x] |
-| T43-04 | Remediate `agent_personas/{sdd-snapshot-agent,sdd-spec-validator,task-verifier}.md` (`#125`*, `#126`*) | C | `#125`*, `#126`* | T43-02 | [ ] |
+| T43-04 | Remediate `agent_personas/{sdd-snapshot-agent,sdd-spec-validator,task-verifier}.md` (`#125`*, `#126`*) | C | `#125`*, `#126`* | T43-02 | [x] |
 | T43-05 | Remediate `modes/sdd-assistant.yaml` Release Pipeline, Purpose wording, Standalone Operations table, Knowledge Capture ownership & Complete Flow Examples (`#128`–`#131`, `#134`, `#135`) | B | `#128`, `#129`, `#130`, `#131`, `#134`, `#135` | T43-03 | [ ] |
 | T43-06 | Add `D-25` Step 1 explicit `--phase <NN>` cross-reference in `skills/{sdd-rotate-phase,sdd-plan}/SKILL.md` (`#125`) | D | `#125` | T43-02, T43-04 | [ ] |
 | T43-07 | Unify canonical numeric `T<NN>-<XX>` task-ID grammar across all 6 remaining skills (`19` files) for `#126` | D | `#126` | T43-02, T43-03, T43-04 | [ ] |
@@ -203,7 +203,7 @@ grep -q 'run_full_suite: false' modes/sdd-assistant.yaml
 
 ### T43-04 — Remediate `sdd-snapshot-agent.md`, `sdd-spec-validator.md`, and `task-verifier.md` (`#125`*, `#126`*)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Add the concise `D-25` Step 1 explicit `--phase <NN>` cross-reference for non-phase branches in `sdd-snapshot-agent.md` and `sdd-spec-validator.md` (`#125`*), and replace `T3A-01` examples with numeric `T03-01` in `task-verifier.md` (`#126`*).
 
@@ -230,6 +230,8 @@ grep -q 'docs/phase-<NN>-plan' agent_personas/sdd-spec-validator.md
 ```
 
 **Gate:** `V43-05`
+
+**Task record:** 2026-12-29 — Activated `subagent-creator` (`D-09`); updated `agent_personas/sdd-snapshot-agent.md` (`101L`, `+1`: `#125`* `chore/phase-<NN>-closeout` & `post-merge` note), `agent_personas/sdd-spec-validator.md` (`115L`, `+1`: `#125`* `chore/phase-<NN>-closeout` / `docs/phase-<NN>-plan` note), and `agent_personas/task-verifier.md` (`85L`, `+2/-2`: `#126`* `T3A-01` → `T03-01` / `T<NN>-<XX>`); all 3 grep assertions, `ci-validate-personas.sh` (`17/17` + `19` `allowedSubagents`), and `ci-lint.sh` (`227/227`) exit `0` (`V43-05` PASS).
 
 ---
 
