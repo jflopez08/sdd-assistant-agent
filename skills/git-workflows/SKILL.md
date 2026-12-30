@@ -157,6 +157,7 @@ On non-fast-forward rejection, stop immediately and never force-push (`C-02`). S
 - **If `--no-pr` is set:** Stop here and report commit SHA, branch pushed, files committed, and next task ID from `<TASKS_FILE>`.
 - **Otherwise:** Resolve `<base-branch>` using the canonical 5-step `D-22` precedence order in `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows) — details and paired Bash/PowerShell commands in [`references/pull-requests.md`](references/pull-requests.md#configurable-base-branch-detection---base).
 - Populate [`templates/pr-body.md`](templates/pr-body.md) with Task/Phase ID, base branch, goal, summary of changes, and verification status.
+- Follow [`references/pull-requests.md`](references/pull-requests.md#related-issues) for `## Related Issues` closing-keyword policy (`Fixes`/`Closes`/`Refs`, `C-04` lookup ladder, non-default `--base` caveat) and paired Bash/PowerShell `--body-file` PR creation commands.
 - Present title, target `<base-branch>`, and full body via `ask_followup_question` (`C-16`).
 - Open via `gh pr create` (or output the exact `gh pr create` command if `gh` is unavailable or unauthenticated) only after Gate 2 approval (`C-14`, `C-16`).
 

@@ -22,6 +22,20 @@
 
 ---
 
+## Related Issues
+
+<!--
+  One keyword per line. Fixes/Closes auto-close only on the default branch (use manual close + label
+  cleanup on non-default --base or --no-pr). Refs #<N> is mandatory for partial multi-task PRs
+  (never close a multi-task issue prematurely). Remove unused lines or write "None".
+-->
+
+Fixes #<N>
+Closes #<N>
+Refs #<N>
+
+---
+
 ## Motivation & Context
 
 <!--
@@ -31,7 +45,7 @@
   • If this is part of a larger effort, mention the parent task/epic.
 -->
 
-**Issue / Task:** <!-- e.g. Closes #42, Refs T13-06 -->
+**Issue / Task:** <!-- e.g. Refs T13-06 (use ## Related Issues above for GitHub closing keywords) -->
 
 <why this change is necessary>
 
