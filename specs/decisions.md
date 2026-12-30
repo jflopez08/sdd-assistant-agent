@@ -6789,7 +6789,7 @@ Multi-issue phase planning currently lacks first-class milestone filtering, expl
 - [x] `skills/gh-cli-workflows/` unified recipes/templates/SKILL.md updated and `validate-skill.sh` passes (T44-04)
 - [x] `sdd-plan` canonical pre-creation `D-24` formula recorded and `validate-skill.sh` passes (T44-07)
 - [x] `modes/sdd-assistant.yaml` milestone ingestion wiring passes `ci-validate-personas.sh` & `ci-lint.sh` Pass 5 (T44-09)
-- [ ] Full CI suite and `#138`/`#147` issue lifecycle closure audit verified (T44-12)
+- [x] Full CI suite and `#138`/`#147` issue lifecycle closure audit verified (T44-12)
 
 ---
 
@@ -6830,7 +6830,7 @@ Structured GitHub Issue Forms and lifecycle labels need consistent, safe handlin
 - [x] `skills/gh-cli-workflows/references/issues.md` & `templates/issue-remediation-plan.md` document canonical extraction, sanitization & taxonomy (T44-04)
 - [x] `sdd-plan`, `sdd-tasks` & `sdd-validation` preserve 6-column `VR-VAL-05` with Pass-5-portable `#<N>` refs (T44-07)
 - [x] `modes/sdd-assistant.yaml` enforces parent-only label transitions (T44-09)
-- [ ] Full CI suite (incl. Pass 5) and `#139`/`#140` issue lifecycle closure audit verified (T44-12)
+- [x] Full CI suite (incl. Pass 5) and `#139`/`#140` issue lifecycle closure audit verified (T44-12)
 
 ---
 
@@ -6872,7 +6872,7 @@ End-to-end PR ↔ issue traceability breaks down at three points today:
 - [x] `gh-cli-workflows/templates/pr-body.md` updated with `## Related Issues` (T44-04)
 - [x] `git-workflows/` PR templates, `references/pull-requests.md`, and `SKILL.md` harmonized with `--body-file` parity (T44-05)
 - [x] `task-review/` audit (`#152`) and `task-merge/` post-merge reconciliation (`#148`) pass `validate-skill.sh` (T44-06)
-- [ ] Full CI suite and `#141`/`#148`/`#152` issue lifecycle closure audit verified (T44-12)
+- [x] Full CI suite and `#141`/`#148`/`#152` issue lifecycle closure audit verified (T44-12)
 
 ---
 
@@ -6912,7 +6912,7 @@ Mid-phase intake of new GitHub issues must integrate cleanly with active-phase d
 - [x] `gh-cli-workflows/references/issues.md` & `templates/issue-remediation-plan.md` include `Insert-Task`, `**Requirements Impact:**`, and `**Governance Decision ID:**` (`DEC-P<NN>-<XX>`) (T44-04)
 - [x] `sdd-tasks`, `sdd-validation`, `sdd-governance`, and `sdd-plan` updated and pass `validate-skill.sh` (T44-07)
 - [x] `modes/sdd-assistant.yaml` wires active-phase `Insert-Task` and `sdd-spec-author` `C-05`/`D-06` hand-offs (T44-09)
-- [ ] Full CI suite (incl. Pass 5) and `#142`/`#143` issue lifecycle closure audit verified (T44-12)
+- [x] Full CI suite (incl. Pass 5) and `#142`/`#143` issue lifecycle closure audit verified (T44-12)
 
 ---
 
@@ -6958,7 +6958,7 @@ Four final workflow gaps remain across observability, closeout, mode discoverabi
 - [x] `sdd-status` (`--with-issues`), `sdd-rotate-phase` (closeout audit + carryover), and `release-prepare` (`D-25` Step 2) pass `validate-skill.sh` (T44-08)
 - [x] `modes/sdd-assistant.yaml` wires `#149`–`#151` and `whenToUse` issue triggers passing `ci-validate-personas.sh` & `ci-lint.sh` Pass 5 (T44-09)
 - [x] All 5 `evals/evals.json` suites updated and `scripts/ci-test.sh` validates `skills/*/evals/*.json` (`#146`) (T44-10)
-- [ ] Full CI suite and `#146`/`#149`–`#151` issue lifecycle closure audit verified (T44-12)
+- [x] Full CI suite and `#146`/`#149`–`#151` issue lifecycle closure audit verified (T44-12)
 
 ---
 
@@ -6994,6 +6994,6 @@ Publish Phase 44 as **`MINOR` release `v1.38.0` (`1.37.0` → `1.38.0`)** with c
 
 - [x] Decision recorded in `specs/decisions.md` (T44-01)
 - [x] All required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md`) synchronized (T44-11)
-- [ ] Full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `13/13` issue closure audit (`#138`–`#143`, `#146`–`#152`), DRY/portability/OS-awareness, line-limit & frozen-history audits pass (T44-12)
+- [x] Full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `13/13` issue closure audit (`#138`–`#143`, `#146`–`#152`), DRY/portability/OS-awareness, line-limit & frozen-history audits pass (T44-12)
 - [ ] Pre-tag gates `V44-01`–`V44-12` recorded `✅ PASS`, `RSK-P44-01`–`RSK-P44-05` mitigated, `VERSION` bumped to `1.38.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.38.0` passes (T44-13)
 - [ ] Release PR merged, tag `v1.38.0` & GitHub release published, `V44-13`–`V44-15` closed, Phase 44 frozen in place, and 7-section `notes.md` landed via `chore/phase-44-closeout` (T44-14)

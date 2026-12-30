@@ -65,7 +65,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T44-09 | Update `modes/sdd-assistant.yaml` orchestration (`#138`, `#140` + `whenToUse` issue triggers, `#142`, `#143`, `#149`, `#150`, `#151`) | E | `#138`, `#140`, `#142`, `#143`, `#149`, `#150`, `#151` | T44-04, T44-06, T44-07, T44-08 | [x] |
 | T44-10 | Add eval scenarios across 5 `evals/evals.json` suites & automated `skills/*/evals/*.json` validation in `scripts/ci-test.sh` (`#146`) | E | `#146` | T44-05, T44-06, T44-07, T44-08 | [x] |
 | T44-11 | Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-254`–`SPEC-260` → `Implemented`) | E | — | T44-09, T44-10 | [x] |
-| T44-12 | Run full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `13/13` issue lifecycle audit, DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#138`–`#143`, `#146`–`#152` (audit) | T44-11 | [ ] |
+| T44-12 | Run full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `13/13` issue lifecycle audit, DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#138`–`#143`, `#146`–`#152` (audit) | T44-11 | [x] |
 | T44-13 | Record pre-tag gates `V44-01`–`V44-12`, mitigate `RSK-P44-01`–`RSK-P44-05`, bump `VERSION` → `1.38.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T44-12 | [ ] |
 | T44-14 | Merge release PR, publish tag `v1.38.0` & GitHub Release, close `V44-13`–`V44-15`, freeze Phase 44 in place & write 7-section `notes.md` via `chore/phase-44-closeout` | F | — | T44-13 | [ ] |
 
@@ -525,7 +525,7 @@ test "$(grep -cE '^\| SPEC-2(5[4-9]|60) .*Implemented' specs/spec-index.md)" -eq
 
 ### T44-12 — Full CI Suite, 13-Issue Lifecycle, DRY/Portability/OS-Awareness & History Audits
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Verify the entire repository passes CI, all 13 GitHub issues (`#138`–`#143`, `#146`–`#152`) are closed citing resolving commit SHAs with zero lingering active status labels, line limits hold, and frozen phases `phase-01`–`phase-43` remain unmodified.
 
@@ -548,6 +548,8 @@ git diff --name-status 164a32e -- specs/phases/ ':!specs/phases/phase-44' ':!spe
 ```
 
 **Gate:** `V44-12`
+
+**Task record:** 2026-12-29 — Full CI exited `0` (`ci-lint.sh`: `23/23` skills, `27/27` phase specs, `95` rules, `227/227` portable files = `42` + `185`; `ci-validate.sh`: `23/23`; `ci-validate-personas.sh`: `17/17` + `19` `allowedSubagents`; `ci-test.sh all`: `37/37` evals, `21/21` gh, `24/24` commit, `14/14` branches, `74/74` install/uninstall, `21/21` `validate_agent.py`, `21` `.sh` + `issue_triage_summary.py` `py_compile`; `pwsh` skipped locally); GitHub audit verified `13/13` issues (`#138`–`#143`, `#146`–`#152`) `CLOSED` citing resolving SHAs with `0` active status/`in-progress` labels; `plan.md` `160L`, `tasks.md` `616L`, `validation.md` `98L`, `modes/sdd-assistant.yaml` `898L`, `rules/sdd-rules.md` `155L`, max `SKILL.md` `431L`; empty frozen diff vs `164a32e`; `0` real local user paths. (`V44-12` / `EC-44-E4` closed with risk mitigation in `T44-13`.)
 
 ---
 
