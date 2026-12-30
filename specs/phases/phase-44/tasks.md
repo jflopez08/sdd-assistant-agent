@@ -62,7 +62,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T44-06 | Add PR closing-keyword audit to `skills/task-review/` (`#152`, `#149`*) & post-merge issue reconciliation to `skills/task-merge/` (`#148`) | C | `#148`, `#149`*, `#152` | T44-02, T44-04 | [x] |
 | T44-07 | Update `sdd-plan`, `sdd-tasks` (`Insert-Task`), `sdd-validation` (`V<NN>-<max+1>` + 6-col `VR-VAL-05`) & `sdd-governance` (`DEC-P<NN>-<XX>`) (`#138`*, `#139`, `#142`*, `#143`*) | D | `#138`*, `#139`, `#142`*, `#143`* | T44-02, T44-04 | [x] |
 | T44-08 | Update `sdd-status` (`--with-issues`), `sdd-rotate-phase` (closeout audit + carryover pointer) & `release-prepare` (`D-25` Step 2) (`#149`*, `#150`*, `#151`*) | D | `#149`*, `#150`*, `#151`* | T44-02, T44-04 | [x] |
-| T44-09 | Update `modes/sdd-assistant.yaml` orchestration (`#138`, `#140` + `whenToUse` issue triggers, `#142`, `#143`, `#149`, `#150`, `#151`) | E | `#138`, `#140`, `#142`, `#143`, `#149`, `#150`, `#151` | T44-04, T44-06, T44-07, T44-08 | [ ] |
+| T44-09 | Update `modes/sdd-assistant.yaml` orchestration (`#138`, `#140` + `whenToUse` issue triggers, `#142`, `#143`, `#149`, `#150`, `#151`) | E | `#138`, `#140`, `#142`, `#143`, `#149`, `#150`, `#151` | T44-04, T44-06, T44-07, T44-08 | [x] |
 | T44-10 | Add eval scenarios across 5 `evals/evals.json` suites & automated `skills/*/evals/*.json` validation in `scripts/ci-test.sh` (`#146`) | E | `#146` | T44-05, T44-06, T44-07, T44-08 | [ ] |
 | T44-11 | Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-254`–`SPEC-260` → `Implemented`) | E | — | T44-09, T44-10 | [ ] |
 | T44-12 | Run full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `13/13` issue lifecycle audit, DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#138`–`#143`, `#146`–`#152` (audit) | T44-11 | [ ] |
@@ -414,7 +414,7 @@ grep -q 'Resolved Issues' skills/sdd-rotate-phase/templates/phase-notes.md
 
 ### T44-09 — Update `modes/sdd-assistant.yaml` Orchestration & `whenToUse` Triggers (`#138`, `#140`, `#142`, `#143`, `#149`, `#150`, `#151`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Wire all Phase 44 multi-skill GitHub ↔ SDD orchestration flows and explicit issue-creation/labeling/assignment `whenToUse` triggers into `modes/sdd-assistant.yaml` DRYly and Pass-5-cleanly.
 
@@ -447,6 +447,8 @@ grep -q '\--with-issues' modes/sdd-assistant.yaml
 ```
 
 **Gate:** `V44-09`
+
+**Task record:** 2026-12-29 — Updated `modes/sdd-assistant.yaml` (`874L` → `898L`, `+34/-10`): `whenToUse` (`create a GitHub issue`, `label and assign issue`), GitHub Issue-to-Plan Step 1 (`milestone`), Step 3b (`requirements.md` Mode 2 + `DEC-P<NN>-<XX>` via `sdd-spec-author` with `C-05`/`D-06`), Step 5b (`Insert-Task` via `sdd-phase-planner` → `sdd-spec-validator`), Step 6 (`status:*`/legacy fallback), Workflow 5 Stage 1 (`--with-issues`), Stage 2 (`gh-workflows-runner` closeout audit), Completion (`#149` promotion), and Standalone Ops note; `5/5` greps, `ci-validate-personas.sh` (`17/17` + `19`), and `ci-lint.sh` (`227/227`) exited `0`.
 
 ---
 
