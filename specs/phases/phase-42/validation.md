@@ -2,7 +2,7 @@
 
 **Phase:** 42 — `sdd-assistant` Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment
 
-**Status:** 🔵 Active — 8 of 11 gates passed (0 pre-tag pending, 3 release pending)
+**Status:** 🔒 Frozen — 11 of 11 gates passed (8 pre-tag passed, 3 release passed)
 
 ---
 
@@ -58,9 +58,9 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
-| V42-09 | `VERSION` is `1.36.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.36.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.36.0"`) | ⬜ PENDING | T42-08, T42-09 | EC-42-E1 |
-| V42-10 | `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.36.0]`, and `./scripts/release.sh --dry-run 1.36.0` exits `0` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md`; `grep -c "\[v1.36.0\]" CHANGELOG.md` (`1`); `./scripts/release.sh --dry-run 1.36.0` | ⬜ PENDING | T42-08, T42-09 | EC-42-E2 |
-| V42-11 | Release PR passes all GitHub Actions checks; tag `v1.36.0` & GitHub Release published; Phase 42 frozen in place with 7-section `specs/phases/phase-42/notes.md` via `chore/phase-42-closeout` | `git tag -l v1.36.0`; `gh release view v1.36.0`; `test -s specs/phases/phase-42/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-42/plan.md specs/phases/phase-42/tasks.md specs/phases/phase-42/validation.md` | ⬜ PENDING | T42-09 | EC-42-E3 |
+| V42-09 | `VERSION` is `1.36.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.36.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.36.0"`) | ✅ PASS (2026-12-29) | T42-08, T42-09 | EC-42-E1 |
+| V42-10 | `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.36.0]`, and `./scripts/release.sh --dry-run 1.36.0` exits `0` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md`; `grep -c "\[v1.36.0\]" CHANGELOG.md` (`1`); `./scripts/release.sh --dry-run 1.36.0` | ✅ PASS (2026-12-29) | T42-08, T42-09 | EC-42-E2 |
+| V42-11 | Release PR passes all GitHub Actions checks; tag `v1.36.0` & GitHub Release published; Phase 42 frozen in place with 7-section `specs/phases/phase-42/notes.md` via `chore/phase-42-closeout` | `git tag -l v1.36.0`; `gh release view v1.36.0`; `test -s specs/phases/phase-42/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-42/plan.md specs/phases/phase-42/tasks.md specs/phases/phase-42/validation.md` | ✅ PASS (2026-12-29) | T42-09 | EC-42-E3 |
 
 ---
 
@@ -80,6 +80,15 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 - **V42-07 (cited — `T42-07`, `2bfeeb2`):** Full CI suite exited `0` (`ci-lint.sh` Passes 1–5 across `23/23` skills, `23/23` phase specs, `95` rules, and `227/227` portable files = `42` primary + `185` support; `ci-validate.sh` `23/23`; `ci-validate-personas.sh` `17/17` + `19` `allowedSubagents`; `ci-test.sh all`: `13/13` gh, `24/24` commit, `14/14` branches, `74/74` install/uninstall, `21/21` `validate_agent.py`, `21/21` `.sh` syntax; `pwsh` skipped locally); GitHub audit verified `7/7` issues (`#114`–`#120`) `CLOSED` citing resolving commit SHAs with `0` `in-progress`; zero `"Architecture & Alignment"` hits and zero `default: main` hits in `skills/`; empty frozen diff vs `f150234`.
 - **V42-08 (re-run — `T42-08`):** Re-run `wc -l specs/phases/phase-42/plan.md specs/phases/phase-42/tasks.md` confirmed `120L` and `387L` (both `<= 1,000` lines); max `SKILL.md` is `420L` (`skills/subagent-creator/SKILL.md`, `<= 500` lines); `git diff --name-status f150234 -- specs/phases/phase-01 specs/phases/phase-41` returned empty; `grep -c "^| RSK-.*🔴 Open" specs/risk-register.md` returned `0` after transitioning `RSK-P42-01`–`RSK-P42-04` to `🟢 Mitigated` and `V-RSK-P42-01`–`V-RSK-P42-04` to `✅ PASS (2026-12-29)`.
 
+### V42-09 to V42-11 — Release Gates (✅ PASS — 2026-12-29)
+
+> **Rebase-merge note:** Pre-tag evidence entries (`V42-01`–`V42-08`) cite the original branch SHAs recorded during `T42-01`–`T42-08` on `phase/42-issue-remediation`; PR `#122` rebase-merged onto `main` as `a0b55db`..`cbf9a21`:
+> `T42-01` `b0be49f` → `a0b55db`, `T42-02` `7f2f08d` → `1cae654`, `T42-03` `e0f538d` → `51de2a7`, `T42-05` `54a7428` → `c0d576a`, `T42-04` `e37fccb` → `c258e92`, `T42-06` `adc7b4c` → `f6423b9`, `T42-07` `2bfeeb2` → `f49e0a4`, `T42-08` `84c04bf` → `cbf9a21` (tagged `v1.36.0`, annotated tag object `e6cfe35` / `e6cfe350fc486696d6f13f8d50fc8fabbf61d034`).
+
+- **V42-09 (re-run — `T42-09`, `cbf9a21`):** `cat VERSION` returned `1.36.0` and `grep -h '^  version:' skills/*/SKILL.md | sort | uniq -c` returned `23   version: "1.36.0"` (`README.md` `Current Version` synced to `1.36.0` in `T42-08`).
+- **V42-10 (re-run & cited — `T42-08` `84c04bf` → `cbf9a21` / `T42-09`):** Re-run `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md` returned `OK: release-notes/RELEASE_NOTES.md passes all release notes validation checks.` (exit `0`) and `grep -c "\[v1.36.0\]" CHANGELOG.md` returned `1` (head entry `## [v1.36.0] - 2026-12-29`). Pre-tag `./scripts/release.sh --dry-run 1.36.0` exited `0` and full CI (`ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) exited `0` (cited from `T42-08`; post-tag tag `v1.36.0` already exists at `cbf9a21`).
+- **V42-11 (cited & re-run — `T42-09`, 2026-12-29):** Release PR `#122` (`https://github.com/jflopez08/sdd-assistant-agent/pull/122`) passed all 3 GitHub Actions checks on first run (`Agent Persona Lint/lint`: PASS `12s`; `Skill Eval/Validate changed skill directories`: PASS `1m14s`; `Skill Lint/lint`: PASS `1m24s`) and rebase-merged onto `main` (`a0b55db`..`cbf9a21`). Annotated tag `v1.36.0` (tag object `e6cfe35` / `e6cfe350fc486696d6f13f8d50fc8fabbf61d034`, commit `cbf9a21`) verified reachable on `origin` and GitHub Release (`https://github.com/jflopez08/sdd-assistant-agent/releases/tag/v1.36.0`, `tagName: "v1.36.0"`, `publishedAt: "2026-12-30T01:40:10Z"`) published (cited). Post-publish QA checks passed: remote tag reachable `[PASS]`, GitHub Release visible `[PASS]`, `CHANGELOG.md` head entry `## [v1.36.0] - 2026-12-29` `[PASS]` (cited); re-run `grep -c "v1.36.0" install.sh install.ps1` returned `0` for both (`install.sh:0`, `install.ps1:0` — neither embeds a hardcoded version string); `7/7` issues (`#114`–`#120`) `CLOSED` citing resolving commit SHAs with `0` lingering `in-progress` labels (cited). Re-run `git tag -l v1.36.0` returned `v1.36.0`, `git rev-parse --short v1.36.0` returned `e6cfe35`, and `git rev-parse --short v1.36.0^{commit}` returned `cbf9a21`; `specs/phases/phase-42/{plan,tasks,validation}.md` frozen in place (`Status: 🔒 Frozen`); 7-section `specs/phases/phase-42/notes.md` created and non-empty; `specs/plan.md`, `specs/phases/README.md`, and `DEC-P42-05` updated via `chore/phase-42-closeout`.
+
 ---
 
 ## Gate Coverage Summary
@@ -90,5 +99,5 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | B — Agent Personas Remediation | V42-03 | pre-tag | 1 | 0 |
 | C — Skills Remediation | V42-04, V42-05 | pre-tag | 2 | 0 |
 | D — Governance Sync & Full Validation | V42-06, V42-07, V42-08 | pre-tag | 3 | 0 |
-| E — Release `v1.36.0` & Freeze-in-Place Closeout | V42-09, V42-10, V42-11 | release | 0 | 3 |
-| **Total** | **11** | — | **8** | **3** |
+| E — Release `v1.36.0` & Freeze-in-Place Closeout | V42-09, V42-10, V42-11 | release | 3 | 0 |
+| **Total** | **11** | — | **11** | **0** |
