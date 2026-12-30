@@ -1,8 +1,8 @@
 # sdd-rotate-phase
 
 Freeze a completed SDD phase **in place** under `specs/phases/phase-<NN>/`, write its
-7-section retrospective `notes.md`, update living roadmap/history/changelog records, and
-optionally scaffold `specs/phases/phase-<NN+1>/`.
+7-section retrospective `notes.md`, update living roadmap/history records (`CHANGELOG.md` is
+owned solely by `release-prepare`), and optionally scaffold `specs/phases/phase-<NN+1>/`.
 
 ## What it does
 
@@ -20,7 +20,8 @@ Executes the freeze-in-place phase-closeout ceremony for spec-driven development
 - Runs `date +%Y-%m-%d` and writes the 7-section `specs/phases/phase-<NN>/notes.md` matching
   `phase-file-examples/notes.md`.
 - Updates living records (`specs/plan.md` roadmap row, `specs/phases/README.md`,
-  `CHANGELOG.md`, and optional `specs/spec-index.md` / `specs/risk-register.md`).
+  and optional `specs/spec-index.md` / `specs/risk-register.md`; `CHANGELOG.md` is
+  owned solely by `release-prepare` and left untouched).
 - Optionally scaffolds `specs/phases/phase-<NN+1>/` and hands off to `sdd-plan`, `sdd-tasks`,
   and `sdd-validation`.
 
@@ -43,7 +44,7 @@ Check if phase 32 is ready to rotate
 Phase directory:   specs/phases/phase-32/ (no files moved)
 Status flipped:    plan.md, tasks.md, validation.md → Status: 🔒 Frozen
 Notes written:     specs/phases/phase-32/notes.md (7 sections, 2026-12-24)
-Living docs:       specs/plan.md (roadmap row ✅ Complete), specs/phases/README.md, CHANGELOG.md
+Living docs:       specs/plan.md (roadmap row ✅ Complete), specs/phases/README.md (CHANGELOG.md untouched)
 Next phase:        specs/phases/phase-33/ (not scaffolded)
 
 Next steps:
@@ -60,7 +61,7 @@ Next steps:
 3. **Gate rotation** — confirm plan and optional next-phase scaffold via `ask_followup_question`
 4. **Freeze in place** — flip status headers to `Status: 🔒 Frozen` across `plan.md`, `tasks.md`, `validation.md`
 5. **Write 7-section `notes.md`** — dated via `date +%Y-%m-%d` using `templates/phase-notes.md`
-6. **Update living docs** — `specs/plan.md` roadmap row, `specs/phases/README.md`, `CHANGELOG.md`
+6. **Update living docs** — `specs/plan.md` roadmap row, `specs/phases/README.md` (`CHANGELOG.md` is owned solely by `release-prepare`)
 7. **Optional next-phase scaffold & gated git commit** — optionally create `specs/phases/phase-<NN+1>/` and commit inline after approval
 
 ## File placement rule

@@ -2,7 +2,7 @@
 
 **Phase:** 42 — `sdd-assistant` Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment
 
-**Status:** 🔵 Active — 3 of 11 gates passed (5 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 4 of 11 gates passed (4 pre-tag pending, 3 release pending)
 
 ---
 
@@ -49,7 +49,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V42-02 | `modes/sdd-assistant.yaml` splits `task-verifier` vs. `qa-runner-*` fail-fast/completion (`#116`) and pairs conditional Gate 5 (`C-19`) with Gate 3 (`C-17`) for `--strategy rebase` (`#119`) | `grep -q 'blocking_issues.*null' modes/sdd-assistant.yaml && grep -q 'Gate 5' modes/sdd-assistant.yaml && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T42-02 | EC-42-A2 |
 | V42-03 | `sdd-snapshot-agent.md` (`#118`), `release-qa-reviewer.md` (`#120`), and `git-workflows-runner.md` (`#117`*) updated; `ci-validate-personas.sh` passes (`17/17` + `19` `allowedSubagents`) | `grep -q 'scaffold_next' agent_personas/sdd-snapshot-agent.md && grep -q 'optional' agent_personas/release-qa-reviewer.md && grep -q 'D-22' agent_personas/git-workflows-runner.md && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T42-03 | EC-42-B1 |
 | V42-04 | Zero `"Architecture & Alignment"` hits (`#115`), zero `default: \`main\`` hits in `skills/` (`#117`), `clean_branches.sh` `D-22` fallback & `test_clean_branches.sh` pass | `! grep -rn 'Architecture & Alignment' skills/ modes/ agent_personas/ rules/ && ! grep -rn 'default: \`main\`' skills/ && bash skills/git-workflows/scripts/test_clean_branches.sh && for d in task-review git-workflows gh-cli-workflows; do ./scripts/validate-skill.sh "skills/${d}"; done && ./scripts/ci-lint.sh` | ⬜ PENDING | T42-04 | EC-42-C1 |
-| V42-05 | Zero stale `CHANGELOG.md` write refs across `skills/sdd-rotate-phase/` and `skills/sdd-status/` incl. `evals/train.json` (`#114`); `rotation-checklist.md:181` guard retained | `python3 -m json.tool skills/sdd-rotate-phase/evals/evals.json >/dev/null && python3 -m json.tool skills/sdd-status/evals/evals.json >/dev/null && python3 -m json.tool skills/sdd-status/evals/train.json >/dev/null && for d in sdd-rotate-phase sdd-status; do ./scripts/validate-skill.sh "skills/${d}"; done && ./scripts/ci-lint.sh` | ⬜ PENDING | T42-05 | EC-42-C2 |
+| V42-05 | Zero stale `CHANGELOG.md` write refs across `skills/sdd-rotate-phase/` and `skills/sdd-status/` incl. `evals/train.json` (`#114`); `rotation-checklist.md:181` guard retained | `python3 -m json.tool skills/sdd-rotate-phase/evals/evals.json >/dev/null && python3 -m json.tool skills/sdd-status/evals/evals.json >/dev/null && python3 -m json.tool skills/sdd-status/evals/train.json >/dev/null && for d in sdd-rotate-phase sdd-status; do ./scripts/validate-skill.sh "skills/${d}"; done && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T42-05 | EC-42-C2 |
 | V42-06 | Required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md`) synchronized; `SPEC-243`–`SPEC-247` `5/5 Implemented` | `test "$(grep -cE '^\| SPEC-24[3-7] .*Implemented' specs/spec-index.md)" -eq 5 && ./scripts/ci-lint.sh` | ⬜ PENDING | T42-06 | EC-42-D1 |
 | V42-07 | Full CI suite passes (`ci-lint.sh` Passes 1–5 across `227` files, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), all 7 GitHub issues (`#114`–`#120`) closed citing SHAs (`0` open, `0` `in-progress`), DRY/portability/OS-awareness audit passes | `./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh && ./scripts/ci-test.sh all`; `gh issue list --state open` shows `0` in `#114`–`#120`; `0` `in-progress` | ⬜ PENDING | T42-07 | EC-42-D2 |
 | V42-08 | Phase 42 `plan.md` & `tasks.md <= 1,000` lines; all 23 `SKILL.md <= 500` lines; frozen `phase-01`..`phase-41` unmodified vs `f150234`; zero open `🔴` risks | `wc -l specs/phases/phase-42/plan.md specs/phases/phase-42/tasks.md` (both `<= 1000`); `git diff --name-status f150234 -- specs/phases/phase-01 specs/phases/phase-41` (empty); `grep -c "^\| RSK-.*🔴 Open" specs/risk-register.md` (`0`) | ⬜ PENDING | T42-07, T42-08 | EC-42-D3 |
@@ -79,7 +79,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 |------------|-------|-------|---------|-----------|
 | A — Governance & Mode Remediation | V42-01, V42-02 | pre-tag | 2 | 0 |
 | B — Agent Personas Remediation | V42-03 | pre-tag | 1 | 0 |
-| C — Skills Remediation | V42-04, V42-05 | pre-tag | 0 | 2 |
+| C — Skills Remediation | V42-04, V42-05 | pre-tag | 1 | 1 |
 | D — Governance Sync & Full Validation | V42-06, V42-07, V42-08 | pre-tag | 0 | 3 |
 | E — Release `v1.36.0` & Freeze-in-Place Closeout | V42-09, V42-10, V42-11 | release | 0 | 3 |
-| **Total** | **11** | — | **3** | **8** |
+| **Total** | **11** | — | **4** | **7** |

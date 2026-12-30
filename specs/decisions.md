@@ -6460,7 +6460,7 @@ Two residual Phase 41 documentation/eval inconsistencies survived in secondary s
 
 - [x] Decision recorded in `specs/decisions.md` (T42-01)
 - [ ] `skills/task-review/` updated (`#115`, zero `"Architecture & Alignment"` hits) and validated (T42-04)
-- [ ] `skills/sdd-rotate-phase/` and `skills/sdd-status/` (incl. `evals/train.json`, `commit-patterns.md:122`, `troubleshooting.md` §9) cleaned (`#114`, `rotation-checklist.md:181` guard retained) and validated (T42-05)
+- [x] `skills/sdd-rotate-phase/` and `skills/sdd-status/` (incl. `evals/train.json`, `commit-patterns.md:122`, `troubleshooting.md` §9) cleaned (`#114`, `rotation-checklist.md:181` guard retained) and validated (T42-05)
 - [ ] Full CI suite and `#114`/`#115` issue lifecycle closure audit verified (T42-07)
 
 ---

@@ -46,7 +46,7 @@ grader checks against the actual model output.
 {
   "id": 1,
   "prompt": "We've finished all the tasks in Phase 1 of our SDD project. The tasks.md shows every item checked off and the validation criteria are all met. Rotate phase 1 and prepare everything for Phase 2.",
-  "expected_output": "A complete phase rotation: specs/phases/phase-01/ snapshot directory created with plan.md, tasks.md, validation.md, and notes.md frozen inside it. specs/phases/README.md updated or created with a Phase 01 row. CHANGELOG.md prepended with a Phase 01 completion entry. specs/tasks.md and specs/validation.md cleared and replaced with Phase 02 stubs. specs/plan.md updated to mark Phase 01 as complete.",
+  "expected_output": "A complete phase rotation: specs/phases/phase-01/ snapshot directory created with plan.md, tasks.md, validation.md, and notes.md frozen inside it. specs/phases/README.md updated or created with a Phase 01 row. CHANGELOG.md left untouched (owned solely by release-prepare). specs/tasks.md and specs/validation.md cleared and replaced with Phase 02 stubs. specs/plan.md updated to mark Phase 01 as complete.",
   "expectations": [
     "specs/phases/phase-01/ directory is created — not phases/phase-01/ at the project root",
     "specs/phases/phase-01/tasks.md is written with the frozen Phase 01 task list",
@@ -54,7 +54,7 @@ grader checks against the actual model output.
     "specs/phases/phase-01/plan.md is written with the Phase 01 excerpt from specs/plan.md",
     "specs/phases/phase-01/notes.md is written with a summary, deviations, lessons learned, and follow-ups",
     "specs/phases/README.md is created or appended with a Phase 01 row",
-    "CHANGELOG.md is prepended with a '## [Phase 01 Complete]' entry",
+    "CHANGELOG.md is left untouched (owned solely by release-prepare)",
     "specs/tasks.md is replaced with a Phase 02 stub header",
     "specs/validation.md is replaced with a Phase 02 stub header",
     "specs/plan.md Phase 01 status is updated to '✅ Complete'"
@@ -127,7 +127,7 @@ SKILL.md frontmatter.
 - `"Complete the current phase and start the next one"`
 - `"Snapshot phase 01 and prepare phase 02"`
 - `"Rotate phase 03 of the SDD project"`
-- `"Phase 1 is complete — freeze the artifacts, update the changelog, and prepare Phase 2"`
+- `"Phase 1 is complete — freeze the artifacts, update phase history, and prepare Phase 2"`
 - `"I want to rotate the phase and carry forward two incomplete tasks to the next one"`
 
 **Non-trigger examples (should not activate the skill):**

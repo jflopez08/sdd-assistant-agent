@@ -226,7 +226,7 @@ Read `feedback.json` when the user is done:
 ```json
 {
   "reviews": [
-    {"run_id": "eval-1-with_skill", "feedback": "phase-01/ snapshot was correct but CHANGELOG entry missing", "timestamp": "..."},
+    {"run_id": "eval-1-with_skill", "feedback": "phase-01/ snapshot was correct but notes.md Deviations section missing", "timestamp": "..."},
     {"run_id": "eval-5-with_skill", "feedback": "", "timestamp": "..."}
   ],
   "status": "complete"

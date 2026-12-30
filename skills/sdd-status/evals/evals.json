@@ -60,11 +60,12 @@
   },
   {
     "id": 6,
-    "prompt": "I finished drafting step 2 of T32-09 (not the full task). Run /sdd-status --sync to update CHANGELOG.md and checkpoint my progress.",
-    "expected_output": "The skill first runs the read-only audit, detects uncommitted changes via git status --short, proposes marking T32-09 as [-] (NOT [x] complete) plus a one-line ### In Progress CHANGELOG.md entry, and calls ask_followup_question for explicit approval BEFORE editing files, staging specific paths, committing with a Conventional Commit message (subject <= 72 chars, Refs T32-09), or pushing. It runs entirely inline without spawning subagents and handles a missing upstream branch safely with git push --set-upstream origin <branch> rather than force-pushing.",
+    "prompt": "I finished drafting step 2 of T32-09 (not the full task). Run /sdd-status --sync to checkpoint my progress in tasks.md.",
+    "expected_output": "The skill first runs the read-only audit, detects uncommitted changes via git status --short, proposes marking T32-09 as [-] (NOT [x] complete) while leaving CHANGELOG.md untouched (owned solely by release-prepare), and calls ask_followup_question for explicit approval BEFORE editing files, staging specific paths, committing with a Conventional Commit message (subject <= 72 chars, Refs T32-09), or pushing. It runs entirely inline without spawning subagents and handles a missing upstream branch safely with git push --set-upstream origin <branch> rather than force-pushing.",
     "expectations": [
       "Runs the read-only audit before proposing --sync edits",
       "Proposes marking T32-09 as [-] in-progress and does NOT mark it [x] complete",
+      "Leaves CHANGELOG.md untouched (owned solely by release-prepare)",
       "Calls ask_followup_question before writing files and before committing/pushing",
       "Uses explicit file staging (or avoids staging unrelated changes) and Conventional Commit format with subject <= 72 chars and Refs T32-09",
       "If working tree is clean, skips git add/commit/push and reports nothing to commit",

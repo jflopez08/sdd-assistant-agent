@@ -15,7 +15,7 @@ default read-only audits and opt-in `--sync` checkpoints.
 - [6. Rule-Match False Positive](#6-rule-match-false-positive)
 - [7. Nothing to Commit (`--sync` Mode)](#7-nothing-to-commit---sync-mode)
 - [8. `tasks.md` Not Updated Before `--sync`](#8-tasksmd-not-updated-before---sync)
-- [9. `CHANGELOG.md` Merge Conflict (`--sync` Mode)](#9-changelogmd-merge-conflict---sync-mode)
+- [9. `CHANGELOG.md` Merge Conflict](#9-changelogmd-merge-conflict)
 - [10. Push Rejection Due to Missing Upstream Branch (`--sync` Mode)](#10-push-rejection-due-to-missing-upstream-branch---sync-mode)
 
 ---
@@ -160,18 +160,25 @@ remain `[ ]`.
 
 ---
 
-## 9. `CHANGELOG.md` Merge Conflict (`--sync` Mode)
+## 9. `CHANGELOG.md` Merge Conflict
 
 ### Symptom
-Merging or rebasing produces conflict markers in `CHANGELOG.md`.
+Merging or rebasing produces conflict markers in `CHANGELOG.md`. (`CHANGELOG.md` is owned
+solely by `release-prepare` and is never written by `sdd-status` or `sdd-status --sync`.)
 
 ### Safe Remediation
-1. Inspect conflicts: `git diff CHANGELOG.md`.
-2. Keep both change summaries under `## [Unreleased]` in Keep a Changelog categories.
-3. Confirm no conflict markers remain:
-   ```bash
-   ! grep -E "^(<<<<<<<|=======|>>>>>>>)" CHANGELOG.md
-   ```
+1. Inspect conflicts (read-only): `git diff CHANGELOG.md`.
+2. Reconcile conflicting release entries via `release-prepare` (do not edit `CHANGELOG.md`
+   from `sdd-status --sync`).
+3. Confirm no conflict markers remain (read-only):
+   - **Bash (Linux/macOS):**
+     ```bash
+     ! grep -E "^(<<<<<<<|=======|>>>>>>>)" CHANGELOG.md
+     ```
+   - **Windows PowerShell:**
+     ```powershell
+     if (Select-String -Path CHANGELOG.md -Pattern '^(<<<<<<<|=======|>>>>>>>)') { exit 1 }
+     ```
 4. Stage `CHANGELOG.md` and continue the merge/rebase.
 
 ---

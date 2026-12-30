@@ -86,7 +86,7 @@ Every issue follows the mandatory lifecycle: **open** → **`in-progress` + assi
 | `EC-42-A2` | `modes/sdd-assistant.yaml` splits `task-verifier` vs. `qa-runner-*` fail-fast/completion (`#116`) and pairs Gate 5 (`C-19`) with Gate 3 (`C-17`) for `--strategy rebase` (`#119`) | `V42-02` | [x] |
 | `EC-42-B1` | `sdd-snapshot-agent.md` (`#118`), `release-qa-reviewer.md` (`#120`), and `git-workflows-runner.md` (`#117`*) updated and pass `ci-validate-personas.sh` (`17/17` + `19` `allowedSubagents`) | `V42-03` | [x] |
 | `EC-42-C1` | Zero `"Architecture & Alignment"` hits (`#115`), zero `default: \`main\`` hits in `skills/` (`#117`), `clean_branches.sh` `D-22` fallback + `test_clean_branches.sh` green | `V42-04` | [ ] |
-| `EC-42-C2` | Zero stale `CHANGELOG.md` write refs across `sdd-rotate-phase` and `sdd-status` incl. `evals/train.json` (`#114`); `rotation-checklist.md:181` guard retained | `V42-05` | [ ] |
+| `EC-42-C2` | Zero stale `CHANGELOG.md` write refs across `sdd-rotate-phase` and `sdd-status` incl. `evals/train.json` (`#114`); `rotation-checklist.md:181` guard retained | `V42-05` | [x] |
 | `EC-42-D1` | All required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/`, `specs/`) synchronized; `SPEC-243`–`SPEC-247` `5/5 Implemented` | `V42-06` | [ ] |
 | `EC-42-D2` | Full CI (`ci-lint.sh` Passes 1–5 across `227` files, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) green; `7/7` issues (`#114`–`#120`) closed citing SHAs (`0` `in-progress`) | `V42-07` | [ ] |
 | `EC-42-D3` | Phase 42 `plan.md` & `tasks.md <= 1,000L`, all `23` `SKILL.md <= 500L`, frozen `phase-01`–`phase-41` unmodified vs `f150234`, zero open `🔴` risks | `V42-08` | [ ] |
