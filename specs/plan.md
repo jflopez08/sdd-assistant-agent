@@ -46,6 +46,7 @@
 | Phase 40 | `sdd-assistant` Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment ([phase-40/plan.md](phases/phase-40/plan.md), PR #96) | ✅ Complete | v1.33.0 → v1.34.0 |
 | Phase 41 | `sdd-assistant` Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment ([phase-41/plan.md](phases/phase-41/plan.md), PR #112) | ✅ Complete | v1.34.0 → v1.35.0 |
 | Phase 42 | `sdd-assistant` Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment ([phase-42/plan.md](phases/phase-42/plan.md), PR #122) | ✅ Complete | v1.35.0 → v1.36.0 |
+| Phase 43 | `sdd-assistant` Issue Remediation (`#124`–`#136`) & Post-Phase-42 Contract Alignment ([phase-43/plan.md](phases/phase-43/plan.md)) | 🔵 In Progress | v1.36.0 → v1.37.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -292,6 +293,20 @@
   `#114`–`#120` 7/7 closure, DRY/portability/OS-awareness, line-limit & frozen-history audits)
   and WS-E (`T42-08`–`T42-09` `v1.36.0` release and freeze-in-place closeout via
   `chore/phase-42-closeout`).
+- Phase 43 depends on Phase 42 (`v1.36.0` released; baseline `0c5428c`). Detailed Phase 43
+  plan, tasks, and validation live permanently at [`specs/phases/phase-43/`](phases/phase-43/)
+  per `specs/constitution.md` §2.6 (`plan.md` and `tasks.md` capped at ≤ 1,000 lines). WS-A
+  (`T43-01` governance baseline → `T43-02` `rules/sdd-rules.md` `#124`*/`#125`*/`#126`*/`#136`)
+  unlocks parallel WS-B `T43-03` (`modes/sdd-assistant.yaml` Task Execution & `C-20`
+  `#124`/`#126`*/`#127`/`#132`/`#133`) and WS-C `T43-04` (`sdd-snapshot-agent`,
+  `sdd-spec-validator`, `task-verifier` `#125`*/`#126`*), which unlock parallel WS-B `T43-05`
+  (`modes/sdd-assistant.yaml` Release Pipeline, Purpose wording, Standalone Operations table,
+  Knowledge Capture & Examples `#128`–`#131`/`#134`/`#135`), WS-D `T43-06`
+  (`sdd-rotate-phase`/`sdd-plan` `#125`), and WS-D `T43-07` (6 skills canonical `T<NN>-<XX>`
+  `#126`). All converge in WS-E (`T43-08` required governance files sync; `T43-09` full CI,
+  `#124`–`#136` 13/13 closure, DRY/portability/OS-awareness, line-limit & frozen-history audits)
+  and WS-F (`T43-10`–`T43-11` `v1.37.0` release and freeze-in-place closeout via
+  `chore/phase-43-closeout`).
 
 ---
 
