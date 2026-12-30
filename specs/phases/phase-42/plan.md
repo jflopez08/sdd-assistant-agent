@@ -83,7 +83,7 @@ Every issue follows the mandatory lifecycle: **open** → **`in-progress` + assi
 | ID | Criterion | Gate | Done |
 |----|-----------|------|------|
 | `EC-42-A1` | `DEC-P42-01`–`DEC-P42-05`, `RSK-P42-01`–`RSK-P42-04`, and `SPEC-243`–`SPEC-247` recorded; `in-progress` label and `#114`–`#120` open baseline verified | `V42-01` | [x] |
-| `EC-42-A2` | `modes/sdd-assistant.yaml` splits `task-verifier` vs. `qa-runner-*` fail-fast/completion (`#116`) and pairs Gate 5 (`C-19`) with Gate 3 (`C-17`) for `--strategy rebase` (`#119`) | `V42-02` | [ ] |
+| `EC-42-A2` | `modes/sdd-assistant.yaml` splits `task-verifier` vs. `qa-runner-*` fail-fast/completion (`#116`) and pairs Gate 5 (`C-19`) with Gate 3 (`C-17`) for `--strategy rebase` (`#119`) | `V42-02` | [x] |
 | `EC-42-B1` | `sdd-snapshot-agent.md` (`#118`), `release-qa-reviewer.md` (`#120`), and `git-workflows-runner.md` (`#117`*) updated and pass `ci-validate-personas.sh` (`17/17` + `19` `allowedSubagents`) | `V42-03` | [ ] |
 | `EC-42-C1` | Zero `"Architecture & Alignment"` hits (`#115`), zero `default: \`main\`` hits in `skills/` (`#117`), `clean_branches.sh` `D-22` fallback + `test_clean_branches.sh` green | `V42-04` | [ ] |
 | `EC-42-C2` | Zero stale `CHANGELOG.md` write refs across `sdd-rotate-phase` and `sdd-status` incl. `evals/train.json` (`#114`); `rotation-checklist.md:181` guard retained | `V42-05` | [ ] |

@@ -6350,7 +6350,7 @@ Two post-Phase-41 orchestration contract mismatches remain in `modes/sdd-assista
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T42-01)
-- [ ] `modes/sdd-assistant.yaml` updated for `#116` (Stage 2 & Completion Criteria split) and `#119` (Stage 5 & Example 3 conditional Gate 5 `C-19`) (T42-02)
+- [x] `modes/sdd-assistant.yaml` updated for `#116` (Stage 2 & Completion Criteria split) and `#119` (Stage 5 & Example 3 conditional Gate 5 `C-19`) (T42-02)
 - [ ] Full CI suite and `#116`/`#119` issue lifecycle closure audit verified (T42-07)
 
 ---

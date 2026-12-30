@@ -51,7 +51,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---------|-------|------------|--------|--------------|------|
 | T42-01 | Record `DEC-P42-01`–`DEC-P42-05`, `RSK-P42-01`–`RSK-P42-04`, `SPEC-243`–`SPEC-247`, verify `specs/plan.md`, `in-progress` label & `#114`–`#120` baseline | A | — | — | [x] |
-| T42-02 | Remediate `modes/sdd-assistant.yaml` for `#116` (`qa-runner-*` fail-fast & completion criteria split) and `#119` (conditional Gate 5 `C-19` with Gate 3 `C-17` for `--strategy rebase`) | A | `#116`, `#119` | T42-01 | [ ] |
+| T42-02 | Remediate `modes/sdd-assistant.yaml` for `#116` (`qa-runner-*` fail-fast & completion criteria split) and `#119` (conditional Gate 5 `C-19` with Gate 3 `C-17` for `--strategy rebase`) | A | `#116`, `#119` | T42-01 | [x] |
 | T42-03 | Remediate `sdd-snapshot-agent.md` (`#118`), `release-qa-reviewer.md` (`#120`), and `git-workflows-runner.md` (`#117`*) | B | `#117`*, `#118`, `#120` | T42-01 | [ ] |
 | T42-04 | Remediate `skills/task-review/` (`#115`), `skills/git-workflows/` (`pr-body.md`, `clean_branches.sh`, `test_clean_branches.sh`, `#117`), and `skills/gh-cli-workflows/templates/pr-body.md` (`#117`*) | C | `#115`, `#117` | T42-01, T42-03 | [ ] |
 | T42-05 | Clean stale `CHANGELOG.md` write references across `skills/sdd-rotate-phase/` and `skills/sdd-status/` (incl. `evals/train.json`, `commit-patterns.md`, `troubleshooting.md` §9) for `#114` | C | `#114` | T42-01 | [ ] |
@@ -120,7 +120,7 @@ gh label list | grep -q "in-progress"
 
 ### T42-02 — Remediate `modes/sdd-assistant.yaml` (`#116`, `#119`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Fix `qa-runner-*` fail-fast/completion wording (`#116`) and pair conditional Gate 5 (`C-19`) with Gate 3 (`C-17`) before `task-merge --strategy rebase` (`#119`) in `modes/sdd-assistant.yaml`.
 
@@ -143,6 +143,8 @@ grep -q 'Gate 5' modes/sdd-assistant.yaml
 ```
 
 **Gate:** `V42-02`
+
+**Task record:** Completed 2026-12-29 (`modes/sdd-assistant.yaml`, `838L` `+5/-4` — split Stage 2 L561 and Completion Criteria L585 for `task-verifier` `overall_status` vs. `qa-runner-*` `blocking_issues` non-`null` / failing findings `#116`; paired conditional Gate 5 `C-19` naming personal branch for `--force-with-lease` alongside Gate 3 `C-17` in Stage 5 L576 and Example 3 L740 for `--strategy rebase` `#119`; `ci-validate-personas.sh` `17/17` + `19` `allowedSubagents` and `ci-lint.sh` `227/227` exited `0`).
 
 ---
 
