@@ -58,7 +58,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T43-04 | Remediate `agent_personas/{sdd-snapshot-agent,sdd-spec-validator,task-verifier}.md` (`#125`*, `#126`*) | C | `#125`*, `#126`* | T43-02 | [ ] |
 | T43-05 | Remediate `modes/sdd-assistant.yaml` Release Pipeline, Purpose wording, Standalone Operations table, Knowledge Capture ownership & Complete Flow Examples (`#128`–`#131`, `#134`, `#135`) | B | `#128`, `#129`, `#130`, `#131`, `#134`, `#135` | T43-03 | [ ] |
 | T43-06 | Add `D-25` Step 1 explicit `--phase <NN>` cross-reference in `skills/{sdd-rotate-phase,sdd-plan}/SKILL.md` (`#125`) | D | `#125` | T43-02, T43-04 | [ ] |
-| T43-07 | Unify canonical numeric `T<NN>-<XX>` task-ID grammar across all 6 remaining skills (`18` files) for `#126` | D | `#126` | T43-02, T43-03, T43-04 | [ ] |
+| T43-07 | Unify canonical numeric `T<NN>-<XX>` task-ID grammar across all 6 remaining skills (`19` files) for `#126` | D | `#126` | T43-02, T43-03, T43-04 | [ ] |
 | T43-08 | Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-248`–`SPEC-253` → `Implemented`) | E | — | T43-05, T43-06, T43-07 | [ ] |
 | T43-09 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `95` rules & `227` portable files), `#124`–`#136` (`13/13`) lifecycle audit, DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#124`–`#136` (audit) | T43-08 | [ ] |
 | T43-10 | Record pre-tag gates `V43-01`–`V43-10`, mitigate `RSK-P43-01`–`RSK-P43-05`, bump `VERSION` → `1.37.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T43-09 | [ ] |
@@ -113,7 +113,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 ```bash
 grep -c "^## DEC-P43-" specs/decisions.md
 grep -c "^| RSK-P43-" specs/risk-register.md
-grep -cE "^| SPEC-2(4[8-9]|5[0-3]) " specs/spec-index.md
+grep -cE '^\| SPEC-2(4[8-9]|5[0-3]) ' specs/spec-index.md
 gh label list | grep -q "in-progress"
 ```
 
@@ -146,7 +146,7 @@ gh label list | grep -q "in-progress"
 **Validation:**
 ```bash
 grep -q 'single-file orchestration bookkeeping' rules/sdd-rules.md
-grep -q 'chore/phase-<NN>-closeout' rules/sdd-rules.md
+grep -q 'docs/phase-<NN>-plan' rules/sdd-rules.md
 grep -q 'T02-01' rules/sdd-rules.md
 ! grep -q 'T2-01' rules/sdd-rules.md
 grep -q '### Skills-Repository Documentation' rules/sdd-rules.md
@@ -243,10 +243,10 @@ grep -q 'docs/phase-<NN>-plan' agent_personas/sdd-spec-validator.md
 **Implementation Steps:**
 1. Move `#128`, `#129`, `#130`, `#131`, `#134`, and `#135` to active (`in-progress` + `@me`).
 2. **`#128`:** Add the compact 5-row `⚡ **STANDALONE OPERATIONS (Quick Dispatch)**` Markdown table right after the 5 Structured SDD Workflows covering: (1) ad-hoc / phase-branch commits (`--no-pr`), (2) standalone PR review/merge, (3) authoring tests / QA tooling (`qa-*`), (4) governance / ADR edits (`sdd-governance`), and (5) standalone release prep / version checks (`release-prepare`) — each with exact Owner, Stage 0 branch policy, Confirmation Gates, and `D-15` report.
-3. **`#129`:** Update Knowledge Capture STEP 1 & STEP 2 so every artifact has an explicit owner: skills (`D-08`) & personas (`D-09`) → `task-implementer` (or ad-hoc parent inline per `AVAILABLE SKILLS`); `specs/constitution.md` → `sdd-spec-author` (with caller-supplied OS-aware `date` and parent pre-spawn `D-21` approval for §7/§8); `sdd-rules.md` → `task-implementer` (or ad-hoc parent inline per `C-20`) with OS-aware portable sync (in the `sdd-assistant-agent` source repo, edit canonical `rules/sdd-rules.md` and re-run `./install.sh` / `./install.ps1`; in a consumer workspace, edit `.bob/rules-sdd-assistant/sdd-rules.md` and sync global `~/.bob/rules-sdd-assistant/sdd-rules.md` / `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` only on explicit user confirmation). Pass caller-supplied `date` for `sdd-spec-author` and `sdd-snapshot-agent`.
+3. **`#129`:** Update Knowledge Capture STEP 1 & STEP 2 so every artifact has an explicit owner: skills (`D-08`) & personas (`D-09`) → `task-implementer` (or ad-hoc parent inline per `AVAILABLE SKILLS`); `specs/constitution.md` → `sdd-spec-author` (with caller-supplied OS-aware `date` and parent pre-spawn `D-21` approval for §7/§8); `sdd-rules.md` → `task-implementer` (or ad-hoc parent inline per `C-20`) with OS-aware portable sync (in the `sdd-assistant-agent` source repository, edit canonical `rules/sdd-rules.md` and re-run `./install.sh` / `./install.ps1`; in a consumer workspace, edit `.bob/rules-sdd-assistant/sdd-rules.md` and sync global `~/.bob/rules-sdd-assistant/sdd-rules.md` / `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` only on explicit user confirmation). Pass caller-supplied `date` for `sdd-spec-author` and `sdd-snapshot-agent`.
 4. **`#130`:** Update Release Pipeline Stage 2, Example 4, and Stage 2 Error Recovery to pair Gate 5 (`C-19`, naming `release/v<X.Y.Z>` for `--force-with-lease`) alongside Gate 3 (`C-17`) when `--strategy rebase` (default) rewrites history (not required for `merge`/`squash`), passing both payloads verbatim per **Gate Pre-Approval Handoff**.
 5. **`#131`:** Add optional `phase` (`--phase <NN>` or phase list) to Release Pipeline **Inputs**; rewrite **Prerequisites** to cover active phases (pre-release tasks `[x]`, pre-tag gates `✅ PASS`), already-frozen phases (all gates `✅ PASS`), and no-`specs/` repos (skip SDD gates per `D-25` Step 4), replacing the stretched `D-07` citation; document that both release-before-rotation (default when post-publish gates exist) and rotate-before-release (multi-phase/decoupled) are conflict-free.
-6. **`#134`:** Add 1-line authoritative banner under `💡 **GENERIC COMPLETE FLOW EXAMPLES**`; add compact Stage 0, separate Stages 1–2 with OS-aware `date`, and Landing in Example 1; add Stage 0 (`D-06` concurrency pre-check), per-stage spawns (`plan.md`, `tasks.md`, `validation.md`) with conditional `sdd-spec-author` + `date`, and Landing in Example 2; add pre-Stage-0 prerequisite check in Example 4.
+6. **`#134`:** Add 1-line authoritative banner under `💡 **GENERIC COMPLETE FLOW EXAMPLES**` (`"Abbreviated walkthroughs of key spawns and gates; always follow the corresponding Structured SDD Workflow's full stage list (including Shared Stage 0 and Landing) as authoritative."`); add compact Stage 0, separate Stages 1–2 with OS-aware `date`, and Landing in Example 1; add Stage 0 (`D-06` concurrency pre-check), per-stage spawns (`plan.md`, `tasks.md`, `validation.md`) with conditional `sdd-spec-author` + `date`, and Landing in Example 2; add pre-Stage-0 prerequisite check in Example 4.
 7. **`#135`:** Update Bootstrap Purpose to `"Initialize the SDD document lifecycle (`sdd-constitution`, `sdd-requirements`, `sdd-plan`, `sdd-tasks`, `sdd-validation`, and optional `sdd-governance`), audited by `sdd-spec-validator`, across living root `specs/` documents and the initial permanent phase directory."` and Release Pipeline Purpose to `"Prepare, preflight-audit, land, tag, package, publish, and post-publish QA a project release using a repo-agnostic five-stage pipeline (Stages 0–2: baseline preflight, prepare, and land on `<base-branch>`; Stages 3–4: final preflight, tag, publish, and post-publish QA)."`
 8. Validate `./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh`, commit & push, then close `#128`, `#129`, `#130`, `#131`, `#134`, and `#135` citing the commit SHA and removing `in-progress`.
 
@@ -288,7 +288,9 @@ grep -q 'Abbreviated walkthroughs' modes/sdd-assistant.yaml
 ```bash
 grep -q 'chore/phase-<NN>-closeout' skills/sdd-rotate-phase/SKILL.md
 grep -q 'docs/phase-<NN>-plan' skills/sdd-plan/SKILL.md
-! grep -rn 'chore/|docs/' skills/task-review/ skills/task-merge/
+grep -q '\^(feature/)?phase\[-/\]?0\*(\[0-9\]+)' skills/task-review/SKILL.md
+grep -q '\^(feature/)?phase\[-/\]?0\*(\[0-9\]+)' skills/task-merge/SKILL.md
+! grep -rn 'phase\[-/\]' skills/task-review/ skills/task-merge/ | grep -qE 'chore|docs'
 for d in sdd-rotate-phase sdd-plan; do ./scripts/validate-skill.sh "skills/${d}"; done
 ./scripts/ci-lint.sh
 ```
@@ -301,7 +303,7 @@ for d in sdd-rotate-phase sdd-plan; do ./scripts/validate-skill.sh "skills/${d}"
 
 - [ ] **Complete**
 
-**Objective:** Replace all remaining workstream-suffixed task IDs (`T<N><Letter>-XX`, e.g. `T3A-01`, `T4B-02`, `T5B-02`, `T7C-04`) with purely numeric zero-padded `T<NN>-<XX>` across all 6 skills (`18` files) so the entire repository uses one canonical grammar.
+**Objective:** Replace all remaining workstream-suffixed task IDs (`T<N><Letter>-XX`, e.g. `T3A-01`, `T4B-02`, `T5B-02`, `T7C-04`, plus lowercase branch names like `feature/t8a-06`) with purely numeric zero-padded `T<NN>-<XX>` across all 6 skills (`19` files) so the entire repository uses one canonical grammar.
 
 **Expected changes:**
 - `skills/git-workflows/{SKILL.md,evals/train.json}` (modified)
@@ -315,13 +317,13 @@ for d in sdd-rotate-phase sdd-plan; do ./scripts/validate-skill.sh "skills/${d}"
 
 **Implementation Steps:**
 1. Activate `skill-creator` (`D-08`) before editing skill files (`#126` already active from `T43-02`).
-2. Replace every `T<N><Letter>-XX` occurrence across the 18 files above with zero-padded numeric `T<NN>-<XX>` (and matching lowercase branch names, e.g. `T8A-06` / `feature/t8a-06` → `T08-06` / `feature/t08-06`, `T3A-01` → `T03-01`, `T4B-02` → `T04-02`), preserving every `SKILL.md <= 500` lines (`S-23`) and valid JSON in every `evals/*.json`.
-3. Verify zero `T[0-9]+[A-Z]-[0-9]+` hits remain anywhere across `rules/`, `modes/`, `agent_personas/`, and `skills/`.
+2. Replace every `T<N><Letter>-XX` occurrence across the 19 files above with zero-padded numeric `T<NN>-<XX>` (and matching lowercase branch names, e.g. `T8A-06` / `feature/t8a-06` → `T08-06` / `feature/t08-06`, `T3A-01` → `T03-01`, `T4B-02` → `T04-02`), preserving every `SKILL.md <= 500` lines (`S-23`) and valid JSON in every `evals/*.json`.
+3. Verify zero `t[0-9]+[a-z]-[0-9]+` (case-insensitive) hits remain anywhere across `rules/`, `modes/`, `agent_personas/`, and `skills/`.
 4. Validate all JSON files, run `validate-skill.sh` on all 6 skills, and run `./scripts/ci-lint.sh`; commit & push; close `#126` citing `T43-02`, `T43-03`, `T43-04`, and `T43-07` SHAs and removing `in-progress`.
 
 **Validation:**
 ```bash
-! grep -rnE 'T[0-9]+[A-Z]-[0-9]+' rules/ modes/ agent_personas/ skills/
+! grep -rniE 't[0-9]+[a-z]-[0-9]+' rules/ modes/ agent_personas/ skills/
 for f in skills/{git-workflows,sdd-status,task-implement,task-merge,task-review,task-verify}/evals/*.json; do python3 -m json.tool "$f" >/dev/null; done
 for d in git-workflows sdd-status task-implement task-merge task-review task-verify; do ./scripts/validate-skill.sh "skills/${d}"; done
 ./scripts/ci-lint.sh
@@ -377,14 +379,14 @@ test "$(grep -cE '^\| SPEC-2(4[8-9]|5[0-3]) .*Implemented' specs/spec-index.md)"
 **Implementation Steps:**
 1. Run full CI: `./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh && ./scripts/ci-test.sh all`.
 2. Verify via `gh issue view <N> --json state,labels,comments` for `#124`–`#136` that `13/13` are `CLOSED`, `0` carry `in-progress`, and each closing comment cites every resolving commit SHA.
-3. Verify DRYness, Pass 4 (`95` rules, `0` malformed bullets/trailing suffixes), Pass 5 portability (`227` files), OS-awareness (Bash + PowerShell parity), zero `T[0-9]+[A-Z]-[0-9]+` hits, `SKILL.md <= 500L`, `phase-43/{plan,tasks}.md <= 1,000L`, and `git diff --name-status 0c5428c -- specs/phases/phase-01 specs/phases/phase-42` is empty.
+3. Verify DRYness, Pass 4 (`95` rules, `0` malformed bullets/trailing suffixes), Pass 5 portability (`227` files), OS-awareness (Bash + PowerShell parity), zero `t[0-9]+[a-z]-[0-9]+` (case-insensitive) hits, `SKILL.md <= 500L`, `phase-43/{plan,tasks}.md <= 1,000L`, and `git diff --name-status 0c5428c -- specs/phases/ ':!specs/phases/phase-43' ':!specs/phases/README.md'` is empty.
 4. Record results in `**Task record:**`, commit & push.
 
 **Validation:**
 ```bash
 ./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh && ./scripts/ci-test.sh all
-! grep -rnE 'T[0-9]+[A-Z]-[0-9]+' rules/ modes/ agent_personas/ skills/
-git diff --name-status 0c5428c -- specs/phases/phase-01 specs/phases/phase-42
+! grep -rniE 't[0-9]+[a-z]-[0-9]+' rules/ modes/ agent_personas/ skills/
+git diff --name-status 0c5428c -- specs/phases/ ':!specs/phases/phase-43' ':!specs/phases/README.md'
 ```
 
 **Gate:** `V43-09`, `V43-10`
