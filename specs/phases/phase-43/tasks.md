@@ -57,7 +57,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T43-03 | Remediate `modes/sdd-assistant.yaml` Task Execution pipeline & `C-20` delegation (`#124`, `#126`*, `#127`, `#132`, `#133`) | B | `#124`, `#126`*, `#127`, `#132`, `#133` | T43-02 | [x] |
 | T43-04 | Remediate `agent_personas/{sdd-snapshot-agent,sdd-spec-validator,task-verifier}.md` (`#125`*, `#126`*) | C | `#125`*, `#126`* | T43-02 | [x] |
 | T43-05 | Remediate `modes/sdd-assistant.yaml` Release Pipeline, Purpose wording, Standalone Operations table, Knowledge Capture ownership & Complete Flow Examples (`#128`–`#131`, `#134`, `#135`) | B | `#128`, `#129`, `#130`, `#131`, `#134`, `#135` | T43-03 | [x] |
-| T43-06 | Add `D-25` Step 1 explicit `--phase <NN>` cross-reference in `skills/{sdd-rotate-phase,sdd-plan}/SKILL.md` (`#125`) | D | `#125` | T43-02, T43-04 | [ ] |
+| T43-06 | Add `D-25` Step 1 explicit `--phase <NN>` cross-reference in `skills/{sdd-rotate-phase,sdd-plan}/SKILL.md` (`#125`) | D | `#125` | T43-02, T43-04 | [x] |
 | T43-07 | Unify canonical numeric `T<NN>-<XX>` task-ID grammar across all 6 remaining skills (`19` files) for `#126` | D | `#126` | T43-02, T43-03, T43-04 | [ ] |
 | T43-08 | Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-248`–`SPEC-253` → `Implemented`) | E | — | T43-05, T43-06, T43-07 | [ ] |
 | T43-09 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `95` rules & `227` portable files), `#124`–`#136` (`13/13`) lifecycle audit, DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#124`–`#136` (audit) | T43-08 | [ ] |
@@ -278,7 +278,7 @@ grep -q 'Abbreviated walkthroughs' modes/sdd-assistant.yaml
 
 ### T43-06 — Align `sdd-rotate-phase` & `sdd-plan` with `D-25` Step 1 (`#125`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Add a concise 1-line `D-25` Step 1 explicit `--phase <NN>` cross-reference for `chore/phase-<NN>-closeout` and `docs/phase-<NN>-plan` in `skills/sdd-rotate-phase/SKILL.md` and `skills/sdd-plan/SKILL.md` without widening `^(feature/)?phase[-/]?0*([0-9]+)`.
 
@@ -306,6 +306,8 @@ for d in sdd-rotate-phase sdd-plan; do ./scripts/validate-skill.sh "skills/${d}"
 ```
 
 **Gate:** `V43-06`
+
+**Task record:** 2026-12-29 — Activated `skill-creator` (`D-08`); added 1-line `D-25` Step 1 explicit `--phase <NN>` cross-reference under Step 1.5 in `skills/sdd-rotate-phase/SKILL.md` (`329L`, `+1`: `chore/phase-<NN>-closeout` & `post-merge`) and `skills/sdd-plan/SKILL.md` (`267L`, `+1`: `docs/phase-<NN>-plan`) without widening `^(feature/)?phase[-/]?0*([0-9]+)`; all 5 grep assertions (incl. `task-review`/`task-merge` regex checks), `validate-skill.sh` `2/2`, and `ci-lint.sh` (`227/227`) exit `0` (`V43-06` PASS).
 
 ---
 
