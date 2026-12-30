@@ -48,7 +48,7 @@
     "trigger": true
   },
   {
-    "query": "Update CHANGELOG.md and phase history after completing phase 02",
+    "query": "Update phase history and notes after completing phase 02",
     "trigger": true
   },
   {

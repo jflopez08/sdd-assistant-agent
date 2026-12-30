@@ -32,7 +32,7 @@
 - [ ] All HTML placeholder comments removed from `notes.md`
 - [ ] `specs/plan.md` Roadmap Overview row marked `✅ Complete` (no sections trimmed)
 - [ ] `specs/phases/README.md` updated (Phase History row + Frozen Snapshots entry)
-- [ ] `CHANGELOG.md` updated (if not already updated by a release entry)
+- [ ] `CHANGELOG.md` left untouched (`CHANGELOG.md` is owned solely by `release-prepare`)
 - [ ] No root `specs/tasks.md` or `specs/validation.md` stubs created
 - [ ] Optional: `specs/phases/phase-<NN+1>/` scaffolded for `sdd-plan` / `sdd-tasks` / `sdd-validation`
 - [ ] Commit message follows [`rotation-commit-message.md`](rotation-commit-message.md)

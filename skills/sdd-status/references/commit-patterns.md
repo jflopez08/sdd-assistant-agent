@@ -118,6 +118,4 @@ If the changes are large enough to warrant separate commits, split them — run
 Default `/sdd-status` performs no writes. Use `/sdd-status --sync` for incremental
 checkpoints, and switch to `git-workflows` once a task passes all verification gates.
 
-> **Advisory (parallel phase branches):** Avoid running `/sdd-status --sync` concurrently on
-> parallel phase branches because shared `CHANGELOG.md` updates risk merge conflicts. Defer
-> shared-root living-file edits until post-merge integration (`sdd-rotate-phase --stage post-merge`).
+> **Note:** `CHANGELOG.md` is owned solely by `release-prepare`; defer shared-root edits to `sdd-rotate-phase --stage post-merge`.

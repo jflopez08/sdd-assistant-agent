@@ -21,7 +21,6 @@ Frozen in place under specs/phases/phase-<NN>/:
 Updated living records:
   - specs/plan.md          (Phase <NN> roadmap row marked ✅ Complete)
   - specs/phases/README.md (Phase History row & Frozen Snapshots entry)
-  - CHANGELOG.md           (Phase <NN> completion entry)
 # Include next line only if optional scaffold was approved:
 # Scaffolded next phase:
 #   - specs/phases/phase-<NN+1>/{plan,tasks,validation}.md (Status: 🔲 Planned)
@@ -48,7 +47,6 @@ Frozen in place under specs/phases/phase-32/:
 Updated living records:
   - specs/plan.md          (Phase 32 roadmap row marked ✅ Complete)
   - specs/phases/README.md (Phase History row & Frozen Snapshots entry)
-  - CHANGELOG.md           (Phase 32 completion entry)
 
 Refs T32-18
 Phase 32

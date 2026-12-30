@@ -20,11 +20,11 @@
     "trigger": true
   },
   {
-    "query": "Checkpoint the current work and sync CHANGELOG.md",
+    "query": "Checkpoint the current work and sync tasks.md",
     "trigger": true
   },
   {
-    "query": "Mark T4-02 as in-progress, update CHANGELOG, and commit",
+    "query": "Mark T4-02 as in-progress in tasks.md and commit",
     "trigger": true
   },
   {

@@ -19,7 +19,7 @@
 [optional body]
 # ^ Recommended when multiple files changed or reason is non-obvious. Separate with ONE blank line.
 # Wrap lines at 72 characters.
-# Describe what SDD state was updated (tasks completed, specs adjusted, changelog entries added).
+# Describe what SDD state was updated (tasks completed, specs adjusted).
 #
 # Example:
 #   Add annotated conventional commit template for SDD status updates,
@@ -70,8 +70,8 @@ Phase 23
 ```text
 feat(scripts): modernize status validation script
 
-Add automated checks for SDD file consistency, task completion
-states, and changelog updates before committing status.
+Add automated checks for SDD file consistency and task completion
+states before committing status.
 
 Refs T23-13
 Phase 23

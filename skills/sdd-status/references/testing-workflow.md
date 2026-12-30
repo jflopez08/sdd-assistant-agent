@@ -52,7 +52,7 @@ The 6 prompts in `evals/evals.json` cover the main usage patterns for the `sdd-s
 
 | ID | What it tests |
 |----|---------------|
-| 1  | Partial task commit — marks T3-04 as in-progress (`[-]`), appends CHANGELOG entry, commits and pushes |
+| 1  | Partial task commit — marks T3-04 as in-progress (`[-]`), leaves `CHANGELOG.md` untouched (`release-prepare` owner), commits and pushes |
 | 2  | Bare invocation — `/sdd-status` with no arguments; skill infers everything from git and tasks.md |
 | 3  | User-supplied commit message — skill uses the provided string verbatim without overriding it |
 | 4  | Multi-file status commit — enumerates all changed files, runs consistency check, commits scoped to T3-07 |
@@ -168,9 +168,9 @@ The grader applies case-insensitive substring matching for every string listed i
 
 | Eval | Key checks |
 |------|-----------|
-| 1 | `git status --short` called first, task marked `[-]` not `[x]`, CHANGELOG In Progress entry, conventional commit format, `git push` executed, final report includes branch + SHA + files + phase counts |
+| 1 | `git status --short` called first, task marked `[-]` not `[x]`, `CHANGELOG.md` left untouched (`release-prepare` owner), conventional commit format, `git push` executed, final report includes branch + SHA + files + phase counts |
 | 2 | Bare invocation handled without extra prompts, `specs/tasks.md` read for active phase, commit message derived from task goal (not placeholder), `git add .` then `git commit` then `git push`, report uses exact Branch/Commit/Modified/Phase format |
-| 3 | Commit subject is exactly the user-supplied string, skill does not override the message, tasks.md and CHANGELOG still updated before committing |
+| 3 | Commit subject is exactly the user-supplied string, skill does not override the message, `tasks.md` updated and `CHANGELOG.md` left untouched before committing |
 | 4 | `git status --short` enumerates all files, all five files individually listed in Modified, scope reflects T3-07, consistency check runs and any discrepancy is reported without blocking commit |
 | 5 | Feature branch detected (not main), `gh pr create` invoked or equivalent command output after push, PR title matches commit subject, PR body references active task ID, base branch is main |
 | 6 | `git status --short` detects clean tree, `git add` not called, `git commit` not called, `git push` not called, user informed nothing has changed, no error thrown |
@@ -241,7 +241,7 @@ Empty feedback = that eval looked fine. Focus improvements on runs with specific
 |---------|-------------|-----|
 | Commit message is generic or a placeholder | Task-goal extraction step unclear | Strengthen the commit message derivation rule — require reading the active task's Goal field |
 | `tasks.md` markers not updated before committing | Documentation step order ambiguous | Make the docs-update steps (Step 2) explicitly precede the git add step |
-| CHANGELOG entry missing or in wrong section | Phase heading detection unclear | Add a concrete CHANGELOG entry template with the expected heading format |
+| `CHANGELOG.md` modified during `--sync` | Ownership boundary missed | Clarify that `CHANGELOG.md` is owned solely by `release-prepare` and must stay untouched during `--sync` |
 | Clean-tree guard fires a commit anyway | Empty-tree check absent or buried | Add an explicit early-exit guard at the top of the skill steps |
 | User-supplied message overridden | Message passthrough logic not explicit | Add a prominent note: if a message is provided, use it verbatim with no substitution |
 | PR not opened on feature branch | Feature-branch detection conditional not explicit | Add a branch-name check step and a dedicated PR-open block |

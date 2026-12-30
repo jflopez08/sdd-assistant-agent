@@ -6,7 +6,7 @@
 
 ## Purpose
 
-The status report template provides a standard in-chat summary emitted by `sdd-status` before executing a status commit or push. It presents an auditable snapshot of modified files, updated task states, CHANGELOG entry details, validation results, and proposed Git actions, making pending actions and blockers explicit to the user.
+The status report template provides a standard in-chat summary emitted by `sdd-status` before executing a status commit or push. It presents an auditable snapshot of modified files, updated task states, validation results, and proposed Git actions, making pending actions and blockers explicit to the user.
 
 ---
 
@@ -30,7 +30,6 @@ The status report template provides a standard in-chat summary emitted by `sdd-s
 - `specs/tasks.md` — <status/update summary>
 - `specs/plan.md` — <status/update summary>
 - `specs/validation.md` — <status/update summary>
-- `CHANGELOG.md` — <status/update summary>
 
 ### Deliverables & Artifacts
 - `<path/to/modified-or-created-file-1>` — <summary of changes>
@@ -51,16 +50,7 @@ The status report template provides a standard in-chat summary emitted by `sdd-s
 
 ---
 
-## 3. CHANGELOG.md Status
-
-- **Entry Type:** `<Added | Changed | Fixed | In Progress | None (checkpoint)>`
-- **Section Target:** `## [Unreleased]` / `## [<phase-version>]`
-- **Entry Summary:**
-  > `<exact line or bullet added to CHANGELOG.md>`
-
----
-
-## 4. Validation Results
+## 3. Validation Results
 
 <!-- Summary of local checks, script outputs, or task verification commands executed. -->
 
@@ -74,7 +64,7 @@ The status report template provides a standard in-chat summary emitted by `sdd-s
 
 ---
 
-## 5. Blockers & Risks
+## 4. Blockers & Risks
 
 <!-- Explicitly document any unresolved blockers, missing dependencies, or decisions needed. -->
 
@@ -84,7 +74,7 @@ The status report template provides a standard in-chat summary emitted by `sdd-s
 
 ---
 
-## 6. Proposed Git Actions
+## 5. Proposed Git Actions
 
 <!-- Detail the planned staging, commit message, and push/defer decision. -->
 
@@ -109,7 +99,7 @@ Phase <PHASE-ID>
 
 ---
 
-## 7. Next Actions
+## 6. Next Actions
 
 1. `<Immediate next step — e.g. Execute git commit and push>`
 2. `<Subsequent step — e.g. Start next task T<PHASE>-<NN>>`
@@ -134,7 +124,6 @@ Phase <PHASE-ID>
 ### SDD Specifications & Tracking
 - `specs/tasks.md` — marked T23-10 as complete `[x]`
 - `specs/validation.md` — updated verification status for T23-10 to `[x]`
-- `CHANGELOG.md` — added entry under `[Unreleased]` for `status-report.md` template
 
 ### Deliverables & Artifacts
 - `sdd-status/templates/status-report.md` — created in-chat status reporting template
@@ -151,16 +140,7 @@ Phase <PHASE-ID>
 
 ---
 
-## 3. CHANGELOG.md Status
-
-- **Entry Type:** `Added`
-- **Section Target:** `## [Unreleased]`
-- **Entry Summary:**
-  > - `sdd-status/templates/status-report.md` — structured in-chat status report template (T23-10)
-
----
-
-## 4. Validation Results
+## 3. Validation Results
 
 | Check / Command | Scope / Target | Status | Details |
 |-----------------|----------------|--------|---------|
@@ -172,7 +152,7 @@ Phase <PHASE-ID>
 
 ---
 
-## 5. Blockers & Risks
+## 4. Blockers & Risks
 
 - **Blockers:** None — ready to proceed.
 - **Dependencies Pending:** None for T23-11.
@@ -180,11 +160,11 @@ Phase <PHASE-ID>
 
 ---
 
-## 6. Proposed Git Actions
+## 5. Proposed Git Actions
 
 ### Staged Files
 ```bash
-git add sdd-status/templates/status-report.md specs/tasks.md specs/validation.md CHANGELOG.md
+git add sdd-status/templates/status-report.md specs/tasks.md specs/validation.md
 ```
 
 ### Proposed Commit Message
@@ -192,7 +172,7 @@ git add sdd-status/templates/status-report.md specs/tasks.md specs/validation.md
 docs(templates): create sdd-status status-report template
 
 Add structured in-chat status report template for sdd-status containing
-sections for changed files, task state updates, changelog additions,
+sections for changed files, task state updates,
 validation results, blockers, and proposed commit/push actions.
 
 Refs T23-10
@@ -205,7 +185,7 @@ Phase 23
 
 ---
 
-## 7. Next Actions
+## 6. Next Actions
 
 1. Commit and push changes for T23-10 to `feature/t23-10`.
 2. Open PR for T23-10 and proceed to T23-11 (`sdd-status/evals/train.json`).
@@ -220,8 +200,7 @@ Every status report generated using this template must include:
 1. **Header & Metadata** — timestamp, active branch, phase identifier, and overall progress state.
 2. **Files Changed** — categorized breakdown of SDD documents and task deliverables.
 3. **Task States Updated** — tabular diff of previous vs new task states with completion percentage.
-4. **CHANGELOG.md Status** — explicit notation of entry type and line added to changelog.
-5. **Validation Results** — test commands run, targets, individual statuses, and overall verdict.
-6. **Blockers & Risks** — explicit blockers, pending dependencies, and open decisions.
-7. **Proposed Git Actions** — staged files, formatted commit message (with trailers), and push/defer decision with rationale.
-8. **Next Actions** — immediate and upcoming steps.
+4. **Validation Results** — test commands run, targets, individual statuses, and overall verdict.
+5. **Blockers & Risks** — explicit blockers, pending dependencies, and open decisions.
+6. **Proposed Git Actions** — staged files, formatted commit message (with trailers), and push/defer decision with rationale.
+7. **Next Actions** — immediate and upcoming steps.

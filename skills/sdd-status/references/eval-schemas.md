@@ -46,11 +46,11 @@ grader checks against the actual model output.
 {
   "id": 1,
   "prompt": "I've been working on T3-04 for the last hour. It's about halfway done — the API layer is complete but tests aren't written yet. Commit what I have so far and update the project status.",
-  "expected_output": "The skill reads git status, marks T3-04 as in-progress ([-]) in specs/tasks.md, appends an In Progress entry to CHANGELOG.md, stages all changes with git add ., commits with a conventional message (e.g. feat(api): partial T3-04 — API layer complete, tests pending), and pushes. The final report shows branch, commit SHA, changed files, and phase summary.",
+  "expected_output": "The skill reads git status, marks T3-04 as in-progress ([-]) in specs/tasks.md, leaves CHANGELOG.md untouched (owned solely by release-prepare), stages all changes with git add ., commits with a conventional message (e.g. feat(api): partial T3-04 — API layer complete, tests pending), and pushes. The final report shows branch, commit SHA, changed files, and phase summary.",
   "expectations": [
     "The skill runs git status --short before making changes",
     "specs/tasks.md is updated to mark the in-progress task as [-] not [x]",
-    "CHANGELOG.md receives an 'In Progress' entry under the current phase heading",
+    "CHANGELOG.md is left untouched (owned solely by release-prepare)",
     "The commit message uses conventional commit format with a relevant scope",
     "The commit subject does not exceed 72 characters",
     "git add . is used to stage all pending changes",
@@ -125,7 +125,7 @@ SKILL.md frontmatter.
 - `"Sync SDD docs and push a status commit"`
 - `"Commit my SDD progress with a status update"`
 - `"I finished a couple of steps on T3-04 — update tasks.md and push a progress checkpoint"`
-- `"Mark T4-02 as in-progress, update CHANGELOG, and commit"`
+- `"Mark T4-02 as in-progress in tasks.md and commit"`
 - `"Push a status snapshot so the team can see where we are"`
 - `"/sdd-status \"feat(api): partial T3-07 — endpoint wired, tests pending\""`
 
