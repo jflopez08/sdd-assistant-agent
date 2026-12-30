@@ -6,7 +6,7 @@
 
 **Target Release:** `v1.37.0`
 
-**Status:** 🔵 Active
+**Status:** 🔒 Frozen
 
 ---
 
@@ -62,7 +62,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T43-08 | Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-248`–`SPEC-253` → `Implemented`) | E | — | T43-05, T43-06, T43-07 | [x] |
 | T43-09 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `95` rules & `227` portable files), `#124`–`#136` (`13/13`) lifecycle audit, DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#124`–`#136` (audit) | T43-08 | [x] |
 | T43-10 | Record pre-tag gates `V43-01`–`V43-10`, mitigate `RSK-P43-01`–`RSK-P43-05`, bump `VERSION` → `1.37.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T43-09 | [x] |
-| T43-11 | Merge release PR, publish tag `v1.37.0` & GitHub Release, close `V43-11`–`V43-13`, freeze Phase 43 in place & write 7-section `notes.md` via `chore/phase-43-closeout` | F | — | T43-10 | [ ] |
+| T43-11 | Merge release PR, publish tag `v1.37.0` & GitHub Release, close `V43-11`–`V43-13`, freeze Phase 43 in place & write 7-section `notes.md` via `chore/phase-43-closeout` | F | — | T43-10 | [x] |
 
 *\*Multi-task issue work: `#124` spans `T43-02` → `T43-03`; `#125` spans `T43-02` → `T43-04` → `T43-06`; `#126` spans `T43-02` → `T43-03` + `T43-04` → `T43-07`. Move each issue to active (`in-progress` + `@me`) on its first task, and close it only once its final task is verified, committed, and pushed, citing every resolving commit SHA.*
 
@@ -449,7 +449,7 @@ grep -h '^  version:' skills/*/SKILL.md | sort | uniq -c
 
 ### T43-11 — Merge Release PR, Publish `v1.37.0` & Freeze Phase 43 in Place
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Land the Phase 43 PR with all GitHub Actions green, publish annotated tag `v1.37.0` and GitHub Release, close `V43-11`–`V43-13`, and freeze Phase 43 in place with 7-section `notes.md` via `chore/phase-43-closeout`.
 
@@ -474,3 +474,5 @@ grep -c "Status:.*🔒 Frozen" specs/phases/phase-43/plan.md specs/phases/phase-
 ```
 
 **Gate:** `V43-13`
+
+**Task record:** 2026-12-29 — Release PR `#144` passed all 3 GitHub Actions checks on first run (`Agent Persona Lint/lint` `13s`, `Skill Lint/lint` `1m1s`, `Skill Eval/Validate changed skill directories` `1m27s`) and rebase-merged onto `main` (`2139126`..`6ebd5f3`); published annotated tag `v1.37.0` (`23eba09` → `6ebd5f3`, reachable at `refs/tags/v1.37.0`) and GitHub Release (`publishedAt: "2026-12-30T04:35:26Z"`); post-publish QA passed (`install.sh:0`, `install.ps1:0`, `CHANGELOG.md` head `## [v1.37.0] - 2026-12-29`, `13/13` issues `#124`–`#136` `CLOSED` citing SHAs with `0` `in-progress`); froze `specs/phases/phase-43/{plan,tasks,validation}.md` in place (`Status: 🔒 Frozen`), closed `V43-11`–`V43-13` (`13/13`), authored 7-section `specs/phases/phase-43/notes.md`, and updated `specs/plan.md`, `specs/phases/README.md`, and `DEC-P43-06` via `chore/phase-43-closeout` (`V43-11`, `V43-12`, `V43-13` PASS).

@@ -93,10 +93,18 @@ At the close of each phase:
 | Phase 40 | `sdd-assistant` Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment | ✅ Complete | v1.33.0 → v1.34.0 | `specs/phases/phase-40/` |
 | Phase 41 | `sdd-assistant` Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment | ✅ Complete | v1.34.0 → v1.35.0 | `specs/phases/phase-41/` |
 | Phase 42 | `sdd-assistant` Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment | ✅ Complete | v1.35.0 → v1.36.0 | `specs/phases/phase-42/` |
+| Phase 43 | `sdd-assistant` Issue Remediation (`#124`–`#136`) & Post-Phase-42 Contract Alignment | ✅ Complete | v1.36.0 → v1.37.0 | `specs/phases/phase-43/` |
 
 ---
 
 ## Frozen Snapshots
+
+### Phase 43 — `sdd-assistant` Issue Remediation (`#124`–`#136`) & Post-Phase-42 Contract Alignment
+
+- **Snapshot:** `specs/phases/phase-43/` (`🔒 Frozen` in place per `specs/constitution.md` §2.6)
+- **Closed:** 2026-12-29
+- **Version:** v1.37.0 (PR #144)
+- **Files:** [`plan.md`](phase-43/plan.md), [`tasks.md`](phase-43/tasks.md), [`validation.md`](phase-43/validation.md), [`notes.md`](phase-43/notes.md)
 
 ### Phase 42 — `sdd-assistant` Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment
 
