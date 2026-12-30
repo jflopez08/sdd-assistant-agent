@@ -6,9 +6,20 @@ Review title, target --base branch, draft flag, and body via ask_followup_questi
 before creating or updating a PR.
 -->
 
-**Related Issue / Task:** `<#123 | TXX-YY | N/A>`
+**Task ID:** `<TXX-YY | N/A>`
 **Base Branch:** `<base-branch>` *(resolved per `D-22`)*
 **PR Type:** `feat` | `fix` | `docs` | `refactor` | `chore` | `test`
+
+## Related Issues
+
+<!--
+One keyword per line. Fixes/Closes auto-close only on the default branch (use manual close + label
+cleanup on non-default --base). Refs links without closing. Remove unused lines or write "None".
+-->
+
+Fixes #<N>
+Closes #<N>
+Refs #<N>
 
 ## Summary
 
@@ -34,4 +45,3 @@ before creating or updating a PR.
 
 - [ ] Diff scoped to stated objective with no stray files or secrets (`C-10`)
 - [ ] Documentation / changelog / tests updated as applicable
-- [ ] Closes `<#issue>` *(remove if not applicable)*
