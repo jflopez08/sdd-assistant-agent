@@ -60,7 +60,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T43-06 | Add `D-25` Step 1 explicit `--phase <NN>` cross-reference in `skills/{sdd-rotate-phase,sdd-plan}/SKILL.md` (`#125`) | D | `#125` | T43-02, T43-04 | [x] |
 | T43-07 | Unify canonical numeric `T<NN>-<XX>` task-ID grammar across all 6 remaining skills (`19` files) for `#126` | D | `#126` | T43-02, T43-03, T43-04 | [x] |
 | T43-08 | Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-248`–`SPEC-253` → `Implemented`) | E | — | T43-05, T43-06, T43-07 | [x] |
-| T43-09 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `95` rules & `227` portable files), `#124`–`#136` (`13/13`) lifecycle audit, DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#124`–`#136` (audit) | T43-08 | [ ] |
+| T43-09 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `95` rules & `227` portable files), `#124`–`#136` (`13/13`) lifecycle audit, DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#124`–`#136` (audit) | T43-08 | [x] |
 | T43-10 | Record pre-tag gates `V43-01`–`V43-10`, mitigate `RSK-P43-01`–`RSK-P43-05`, bump `VERSION` → `1.37.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T43-09 | [ ] |
 | T43-11 | Merge release PR, publish tag `v1.37.0` & GitHub Release, close `V43-11`–`V43-13`, freeze Phase 43 in place & write 7-section `notes.md` via `chore/phase-43-closeout` | F | — | T43-10 | [ ] |
 
@@ -384,7 +384,7 @@ test "$(grep -cE '^\| SPEC-2(4[8-9]|5[0-3]) .*Implemented' specs/spec-index.md)"
 
 ### T43-09 — Full CI Suite, Issue Lifecycle, DRY/Portability/OS-Awareness & History Audits
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Verify the entire repository passes CI, all 13 GitHub issues (`#124`–`#136`) are closed citing resolving commit SHAs with zero lingering `in-progress` labels, line limits hold, and frozen phases `phase-01`–`phase-42` remain unmodified.
 
@@ -406,6 +406,8 @@ git diff --name-status 0c5428c -- specs/phases/ ':!specs/phases/phase-43' ':!spe
 ```
 
 **Gate:** `V43-09`, `V43-10`
+
+**Task record:** 2026-12-29 — Full CI exit `0`: `ci-lint.sh` Passes 1–5 (`23/23` skills, `25/25` phase specs, `95` rules, `227/227` portable files = `42` primary + `185` support), `ci-validate.sh` (`23/23`), `ci-validate-personas.sh` (`17/17` + `19` `allowedSubagents`), `ci-test.sh all` (`13/13` gh, `24/24` commit, `14/14` branches, `74/74` install/uninstall, `21/21` `validate_agent.py`, `.sh` syntax pass; `pwsh` skipped locally); GitHub audit `13/13` issues (`#124`–`#136`) `CLOSED` citing resolving SHAs with `0` `in-progress`; `0` `t[0-9]+[a-z]-[0-9]+` hits; `phase-43/plan.md` `130L`, `tasks.md` `472L`, `validation.md` `86L`, max `SKILL.md` `420L` (`subagent-creator`); `rules/sdd-rules.md` `155L`, `modes/sdd-assistant.yaml` `874L`; empty frozen diff vs `0c5428c` (`V43-09` PASS; `V43-10` closes in `T43-10` after risk mitigation).
 
 ---
 

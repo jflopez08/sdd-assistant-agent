@@ -6543,7 +6543,7 @@ Update `rules/sdd-rules.md` while keeping **exactly 95 rules** (`50` always-on +
 - [x] Decision recorded in `specs/decisions.md` (T43-01)
 - [x] `rules/sdd-rules.md` updated for `#124`, `#125`, `#126`, `#136` retaining `95` rules (`50/45`) and passing `ci-lint.sh` Passes 4–5 (T43-02)
 - [x] `modes/sdd-assistant.yaml` `C-20` and `T<NN>-<XX>` parity verified against `rules/sdd-rules.md` (T43-03)
-- [ ] Full CI suite and `#124`–`#126`/`#136` issue lifecycle closure audit verified (T43-09)
+- [x] Full CI suite and `#124`–`#126`/`#136` issue lifecycle closure audit verified (T43-09)
 
 ---
 
@@ -6586,7 +6586,7 @@ Update `modes/sdd-assistant.yaml` Task Execution pipeline with zero `qa-runner-*
 
 - [x] Decision recorded in `specs/decisions.md` (T43-01)
 - [x] `modes/sdd-assistant.yaml` Task Execution updated for `#124`, `#127`, `#132`, `#133` (and `#126` numeric `T<NN>-<XX>` refs) and passes `ci-validate-personas.sh` + `ci-lint.sh` Pass 5 (T43-03)
-- [ ] Full CI suite and `#124`, `#127`, `#132`, `#133` issue lifecycle closure audit verified (T43-09)
+- [x] Full CI suite and `#124`, `#127`, `#132`, `#133` issue lifecycle closure audit verified (T43-09)
 
 ---
 
@@ -6627,7 +6627,7 @@ Align `modes/sdd-assistant.yaml` Purpose and Release Pipeline:
 
 - [x] Decision recorded in `specs/decisions.md` (T43-01)
 - [x] `modes/sdd-assistant.yaml` Purpose and Release Pipeline updated for `#130`, `#131`, `#135` and pass `ci-validate-personas.sh` + `ci-lint.sh` Pass 5 (T43-05)
-- [ ] Full CI suite and `#130`, `#131`, `#135` issue lifecycle closure audit verified (T43-09)
+- [x] Full CI suite and `#130`, `#131`, `#135` issue lifecycle closure audit verified (T43-09)
 
 ---
 
@@ -6668,7 +6668,7 @@ Update `modes/sdd-assistant.yaml` Standalone Operations, Knowledge Capture, and 
 
 - [x] Decision recorded in `specs/decisions.md` (T43-01)
 - [x] `modes/sdd-assistant.yaml` Standalone Operations, Knowledge Capture, and Examples 1, 2, 4 updated for `#128`, `#129`, `#134` and pass `ci-validate-personas.sh` + `ci-lint.sh` Pass 5 (T43-05)
-- [ ] Full CI suite and `#128`, `#129`, `#134` issue lifecycle closure audit verified (T43-09)
+- [x] Full CI suite and `#128`, `#129`, `#134` issue lifecycle closure audit verified (T43-09)
 
 ---
 
@@ -6707,7 +6707,7 @@ Two cross-cutting changes span both `agent_personas/` and `skills/` in Phase 43:
 - [x] Persona updates for `#125` and `#126` (`task-verifier.md`) applied and pass `ci-validate-personas.sh` (T43-04)
 - [x] Skill `D-25` Step 1 `#125` cross-references applied preserving `task-review`/`task-merge` regex and pass `validate-skill.sh` (T43-06)
 - [x] 6-skill `T<NN>-<XX>` cleanup (`#126`) applied with valid `evals/*.json` and passing `validate-skill.sh` (T43-07)
-- [ ] Full CI suite, grep audit, and `#125`/`#126` issue lifecycle closure audit verified (T43-09)
+- [x] Full CI suite, grep audit, and `#125`/`#126` issue lifecycle closure audit verified (T43-09)
 
 ---
 
@@ -6743,6 +6743,6 @@ Publish Phase 43 as **`MINOR` release `v1.37.0` (`1.36.0` → `1.37.0`)** with c
 
 - [x] Decision recorded in `specs/decisions.md` (T43-01)
 - [x] Relevant `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T43-08)
-- [ ] Full CI suite (`95` rules, Pass 5 across `227` portable files), `#124`–`#136` closure audit (`13/13` closed citing SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T43-09)
+- [x] Full CI suite (`95` rules, Pass 5 across `227` portable files), `#124`–`#136` closure audit (`13/13` closed citing SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T43-09)
 - [ ] Pre-tag gates verified, `RSK-P43-01`–`RSK-P43-05` mitigated, `VERSION` bumped to `1.37.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.37.0` passes (T43-10)
 - [ ] Release PR merged, tag `v1.37.0` & GitHub release published, Phase 43 frozen in place, and 7-section `notes.md` landed via `chore/phase-43-closeout` (T43-11)
