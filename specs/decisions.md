@@ -6423,7 +6423,7 @@ Residual hardcoded `main` defaults remained in both `pr-body.md` templates and `
 
 - [x] Decision recorded in `specs/decisions.md` (T42-01)
 - [x] `agent_personas/git-workflows-runner.md` aligned and passes `ci-validate-personas.sh` (T42-03)
-- [ ] Both `pr-body.md` templates, `clean_branches.sh`, and `test_clean_branches.sh` updated and pass validation (T42-04)
+- [x] Both `pr-body.md` templates, `clean_branches.sh`, and `test_clean_branches.sh` updated and pass validation (T42-04)
 - [ ] Full CI suite and `#117` issue lifecycle closure audit verified (T42-07)
 
 ---
@@ -6459,7 +6459,7 @@ Two residual Phase 41 documentation/eval inconsistencies survived in secondary s
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T42-01)
-- [ ] `skills/task-review/` updated (`#115`, zero `"Architecture & Alignment"` hits) and validated (T42-04)
+- [x] `skills/task-review/` updated (`#115`, zero `"Architecture & Alignment"` hits) and validated (T42-04)
 - [x] `skills/sdd-rotate-phase/` and `skills/sdd-status/` (incl. `evals/train.json`, `commit-patterns.md:122`, `troubleshooting.md` §9) cleaned (`#114`, `rotation-checklist.md:181` guard retained) and validated (T42-05)
 - [ ] Full CI suite and `#114`/`#115` issue lifecycle closure audit verified (T42-07)
 

@@ -139,7 +139,7 @@ Frozen phase directories are immutable historical records (`specs/constitution.m
 
 **Resolution**
 1. Record every affected frozen-phase path as a `❌ Block` finding in the Phase Completion Gate
-   and Architecture & Alignment sections.
+   and Architecture & Maintainability sections.
 2. Recommend reverting the unintended edits on the task/phase branch (or opening an explicit
    governance-approved correction) before re-running `task-review`.
 

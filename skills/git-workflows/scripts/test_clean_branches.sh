@@ -158,5 +158,71 @@ fi
 rm -rf "$repo"
 
 # ---------------------------------------------------------------------------
+# 11. origin/HEAD pointing to origin/trunk with local trunk resolves trunk
+# ---------------------------------------------------------------------------
+repo=$(make_repo trunk)
+git -C "$repo" update-ref refs/remotes/origin/trunk refs/heads/trunk
+git -C "$repo" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/trunk
+git -C "$repo" checkout -q -b feature/via-origin-head
+git -C "$repo" checkout -q trunk
+output=$(cd "$repo" && bash "$CLEANER" --dry-run 2>&1)
+exit_code=$?
+if [[ $exit_code -eq 0 && "$output" == *"[DRY RUN] Would delete merged branch: feature/via-origin-head"* && "$output" != *"trunk"* ]]; then
+  pass "origin/HEAD pointing to origin/trunk with local trunk resolves trunk without --base"
+else
+  fail "origin/HEAD pointing to origin/trunk with local trunk resolves trunk without --base (exit=$exit_code, output='$output')"
+fi
+rm -rf "$repo"
+
+# ---------------------------------------------------------------------------
+# 12. remote-only origin/trunk resolves via origin/HEAD and lists merged branches
+# ---------------------------------------------------------------------------
+repo=$(make_repo trunk)
+git -C "$repo" update-ref refs/remotes/origin/trunk refs/heads/trunk
+git -C "$repo" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/trunk
+git -C "$repo" checkout -q -b feature/remote-merged
+git -C "$repo" checkout -q -b feature/current
+git -C "$repo" branch -q -D trunk
+output=$(cd "$repo" && bash "$CLEANER" --dry-run 2>&1)
+exit_code=$?
+if [[ $exit_code -eq 0 && "$output" == *"[DRY RUN] Would delete merged branch: feature/remote-merged"* ]]; then
+  pass "remote-only origin/trunk resolves origin/trunk and lists merged branches without --base"
+else
+  fail "remote-only origin/trunk resolves origin/trunk and lists merged branches without --base (exit=$exit_code, output='$output')"
+fi
+rm -rf "$repo"
+
+# ---------------------------------------------------------------------------
+# 13. repo with only develop and no origin/HEAD/main/master exits 1 with --base hint
+# ---------------------------------------------------------------------------
+repo=$(make_repo develop)
+output=$(cd "$repo" && bash "$CLEANER" --dry-run 2>&1)
+exit_code=$?
+if [[ $exit_code -eq 1 && "$output" == *"--base"* ]]; then
+  pass "repo with only develop exits 1 with --base hint"
+else
+  fail "repo with only develop exits 1 with --base hint (exit=$exit_code, output='$output')"
+fi
+rm -rf "$repo"
+
+# ---------------------------------------------------------------------------
+# 14. --dry-run with origin/HEAD fallback makes no branch deletions
+# ---------------------------------------------------------------------------
+repo=$(make_repo trunk)
+git -C "$repo" update-ref refs/remotes/origin/trunk refs/heads/trunk
+git -C "$repo" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/trunk
+git -C "$repo" checkout -q -b feature/keep-me
+git -C "$repo" checkout -q trunk
+output=$(cd "$repo" && bash "$CLEANER" --dry-run --delete 2>&1)
+exit_code=$?
+if [[ $exit_code -eq 0 && "$output" == *"[DRY RUN] Would delete merged branch: feature/keep-me"* ]] && \
+   git -C "$repo" rev-parse --verify feature/keep-me &>/dev/null; then
+  pass "--dry-run with origin/HEAD fallback makes no branch deletions"
+else
+  fail "--dry-run with origin/HEAD fallback makes no branch deletions (exit=$exit_code, output='$output')"
+fi
+rm -rf "$repo"
+
+# ---------------------------------------------------------------------------
 printf 'Results: %d passed, %d failed\n' "${PASS}" "${FAIL}"
 [[ "${FAIL}" -eq 0 ]]

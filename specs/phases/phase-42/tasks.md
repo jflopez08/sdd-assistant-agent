@@ -53,7 +53,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T42-01 | Record `DEC-P42-01`–`DEC-P42-05`, `RSK-P42-01`–`RSK-P42-04`, `SPEC-243`–`SPEC-247`, verify `specs/plan.md`, `in-progress` label & `#114`–`#120` baseline | A | — | — | [x] |
 | T42-02 | Remediate `modes/sdd-assistant.yaml` for `#116` (`qa-runner-*` fail-fast & completion criteria split) and `#119` (conditional Gate 5 `C-19` with Gate 3 `C-17` for `--strategy rebase`) | A | `#116`, `#119` | T42-01 | [x] |
 | T42-03 | Remediate `sdd-snapshot-agent.md` (`#118`), `release-qa-reviewer.md` (`#120`), and `git-workflows-runner.md` (`#117`*) | B | `#117`*, `#118`, `#120` | T42-01 | [x] |
-| T42-04 | Remediate `skills/task-review/` (`#115`), `skills/git-workflows/` (`pr-body.md`, `clean_branches.sh`, `test_clean_branches.sh`, `#117`), and `skills/gh-cli-workflows/templates/pr-body.md` (`#117`*) | C | `#115`, `#117` | T42-01, T42-03 | [ ] |
+| T42-04 | Remediate `skills/task-review/` (`#115`), `skills/git-workflows/` (`pr-body.md`, `clean_branches.sh`, `test_clean_branches.sh`, `#117`), and `skills/gh-cli-workflows/templates/pr-body.md` (`#117`*) | C | `#115`, `#117` | T42-01, T42-03 | [x] |
 | T42-05 | Clean stale `CHANGELOG.md` write references across `skills/sdd-rotate-phase/` and `skills/sdd-status/` (incl. `evals/train.json`, `commit-patterns.md`, `troubleshooting.md` §9) for `#114` | C | `#114` | T42-01 | [x] |
 | T42-06 | Synchronize required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-243`–`SPEC-247` → `Implemented`) | D | — | T42-02, T42-03, T42-04, T42-05 | [ ] |
 | T42-07 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `227` portable files), `#114`–`#120` issue lifecycle audit (`7/7` closed with SHAs), DRY/portability/OS-awareness, line-limit & frozen-history audits | D | `#114`–`#120` (audit) | T42-06 | [ ] |
@@ -189,7 +189,7 @@ grep -q 'D-22' agent_personas/git-workflows-runner.md
 
 ### T42-04 — Remediate `task-review`, `git-workflows`, and `gh-cli-workflows` (`#115`, `#117`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Unify dimension 5 name to `"Architecture & Maintainability"` (`#115`) and eliminate hardcoded `default: main` in `pr-body.md` templates and `clean_branches.sh` (`#117`).
 
@@ -220,6 +220,8 @@ for d in task-review git-workflows gh-cli-workflows; do ./scripts/validate-skill
 ```
 
 **Gate:** `V42-04`
+
+**Task record:** Completed 2026-12-29 (`skills/task-review/{README.md,references/troubleshooting.md,evals/evals.json}` unified all 5 canonical dimension names incl. `Architecture & Maintainability` `#115`; both `pr-body.md` templates updated to `*(resolved per \`D-22\`)*` `#117`; `skills/git-workflows/scripts/clean_branches.sh` `+45/-10` script-level `D-22` fallback supporting remote-only refs w/ `exit 1` `--base` hint `#117`; `skills/git-workflows/scripts/test_clean_branches.sh` `14/14` passed; `validate-skill.sh` `3/3` and `ci-lint.sh` `227/227` exited `0`).
 
 ---
 

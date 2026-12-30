@@ -7,7 +7,7 @@ before creating or updating a PR.
 -->
 
 **Related Issue / Task:** `<#123 | TXX-YY | N/A>`
-**Base Branch:** `<base-branch>` *(default: `main`)*
+**Base Branch:** `<base-branch>` *(resolved per `D-22`)*
 **PR Type:** `feat` | `fix` | `docs` | `refactor` | `chore` | `test`
 
 ## Summary
