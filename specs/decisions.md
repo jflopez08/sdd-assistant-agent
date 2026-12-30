@@ -6785,7 +6785,7 @@ Multi-issue phase planning currently lacks first-class milestone filtering, expl
 
 - [x] Decision recorded in `specs/decisions.md` (T44-01)
 - [x] `gh-workflows-runner.md` updated for `milestone`, `updatedAt`, precedence & label summarization passing `ci-validate-personas.sh` (T44-02)
-- [ ] `skills/gh-cli-workflows/scripts/issue_triage_summary.py`, `test_gh_scripts.sh` fixtures & `ci-test.sh` `py_compile` pass (T44-03)
+- [x] `skills/gh-cli-workflows/scripts/issue_triage_summary.py`, `test_gh_scripts.sh` fixtures & `ci-test.sh` `py_compile` pass (T44-03)
 - [ ] `skills/gh-cli-workflows/` unified recipes/templates/SKILL.md updated and `validate-skill.sh` passes (T44-04)
 - [ ] `sdd-plan` canonical pre-creation `D-24` formula recorded and `validate-skill.sh` passes (T44-07)
 - [ ] `modes/sdd-assistant.yaml` milestone ingestion wiring passes `ci-validate-personas.sh` & `ci-lint.sh` Pass 5 (T44-09)

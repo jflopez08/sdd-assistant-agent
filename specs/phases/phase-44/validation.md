@@ -2,7 +2,7 @@
 
 **Phase:** 44 — End-to-End GitHub Issue Lifecycle, Portable Triage Helper & SDD Traceability (`#138`–`#143`, `#146`–`#152`)
 
-**Status:** 🔵 Active — 2 of 15 gates passed (10 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 3 of 15 gates passed (9 pre-tag pending, 3 release pending)
 
 ---
 
@@ -49,7 +49,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 |---|---|---|---|---|---|
 | V44-01 | `DEC-P44-01`–`DEC-P44-06`, `RSK-P44-01`–`RSK-P44-05`, and `SPEC-254`–`SPEC-260` recorded with zero historical deletions; `specs/plan.md`, label baseline & 13 open issues (`#138`–`#143`, `#146`–`#152`) verified | `grep -c "^## DEC-P44-" specs/decisions.md` (`6`); `grep -c "^\| RSK-P44-" specs/risk-register.md` (`5`); `grep -cE '^\| SPEC-2(5[4-9]\|60) ' specs/spec-index.md` (`7`); `gh label list \| grep -q "in-progress"` | ✅ PASS (2026-12-29) | T44-01 | EC-44-A1 |
 | V44-02 | `gh-workflows-runner.md`, `sdd-phase-planner.md`, and `task-reviewer.md` updated (`#138`*, `#140`*, `#142`*, `#150`*, `#152`*) preserving read-only/JSON contracts; `ci-validate-personas.sh` passes (`17/17` + `19` `allowedSubagents`) | `grep -q 'milestone' agent_personas/gh-workflows-runner.md && grep -q 'updatedAt' agent_personas/gh-workflows-runner.md && grep -q 'Insert-Task' agent_personas/sdd-phase-planner.md && grep -q 'closing keyword' agent_personas/task-reviewer.md && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T44-02 | EC-44-A2 |
-| V44-03 | Stdlib-only `skills/gh-cli-workflows/scripts/issue_triage_summary.py` implemented (`#147`*) and passes offline fixture tests in `test_gh_scripts.sh` + `ci-test.sh` syntax | `python3 -m py_compile skills/gh-cli-workflows/scripts/issue_triage_summary.py && bash skills/gh-cli-workflows/scripts/test_gh_scripts.sh && ./scripts/ci-test.sh syntax && ./scripts/ci-lint.sh` | ⬜ PENDING | T44-03 | EC-44-B1 |
+| V44-03 | Stdlib-only `skills/gh-cli-workflows/scripts/issue_triage_summary.py` implemented (`#147`*) and passes offline fixture tests in `test_gh_scripts.sh` + `ci-test.sh` syntax | `python3 -m py_compile skills/gh-cli-workflows/scripts/issue_triage_summary.py && bash skills/gh-cli-workflows/scripts/test_gh_scripts.sh && ./scripts/ci-test.sh syntax && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T44-03 | EC-44-B1 |
 | V44-04 | `skills/gh-cli-workflows/` unified DRYly (`#138`*–`#143`*, `#147`, `#148`*, `#149`*) with Bash/PowerShell parity, `SKILL.md <= 500L` & `validate-skill.sh` PASS | `test "$(wc -l < skills/gh-cli-workflows/SKILL.md)" -le 500 && grep -q 'issue_triage_summary.py' skills/gh-cli-workflows/SKILL.md && grep -q 'status:in-review' skills/gh-cli-workflows/references/issues.md && grep -q '## Related Issues' skills/gh-cli-workflows/templates/pr-body.md && ./scripts/validate-skill.sh skills/gh-cli-workflows && ./scripts/ci-lint.sh` | ⬜ PENDING | T44-04 | EC-44-B2 |
 | V44-05 | `skills/git-workflows/` PR templates, closing-keyword/multi-task/`--base` rules & `--body-file` parity harmonized (`#141`) with `validate-skill.sh` PASS | `test "$(wc -l < skills/git-workflows/SKILL.md)" -le 500 && grep -q '## Related Issues' skills/git-workflows/templates/pr-body.md && grep -q '## Related Issues' skills/git-workflows/templates/pr-description.md && grep -q 'Refs #<N>' skills/git-workflows/references/pull-requests.md && ./scripts/validate-skill.sh skills/git-workflows && ./scripts/ci-lint.sh` | ⬜ PENDING | T44-05 | EC-44-C1 |
 | V44-06 | `skills/task-review/` closing-keyword/multi-task audit (`#152`, `#149`*) and `skills/task-merge/` post-merge reconciliation (`#148`) pass `validate-skill.sh` | `grep -q ',body' skills/task-review/SKILL.md && grep -q 'Refs #<N>' skills/task-review/references/review-checklist.md && grep -q 'Linked Issues Reconciled' skills/task-merge/templates/final-report.md && for d in task-review task-merge; do ./scripts/validate-skill.sh "skills/${d}"; done && ./scripts/ci-lint.sh` | ⬜ PENDING | T44-06 | EC-44-C2 |
@@ -90,9 +90,9 @@ _Pending execution._
 | Workstream | Gates | Stage | ✅ PASS | ⬜ PENDING |
 |---|---|---|---|---|
 | A — Governance Baseline & Agent Personas | V44-01, V44-02 | pre-tag | 2 | 0 |
-| B — `gh-cli-workflows` Core, Templates & Helper | V44-03, V44-04 | pre-tag | 0 | 2 |
+| B — `gh-cli-workflows` Core, Templates & Helper | V44-03, V44-04 | pre-tag | 1 | 1 |
 | C — Git PR Traceability, Review & Merge | V44-05, V44-06 | pre-tag | 0 | 2 |
 | D — SDD Lifecycle Skills | V44-07, V44-08 | pre-tag | 0 | 2 |
 | E — Mode Orchestration, Evals/CI & Full Validation | V44-09, V44-10, V44-11, V44-12 | pre-tag | 0 | 4 |
 | F — Release `v1.38.0` & Freeze-in-Place Closeout | V44-13, V44-14, V44-15 | release | 0 | 3 |
-| **Total** | **15** | — | **2** | **13** |
+| **Total** | **15** | — | **3** | **12** |

@@ -56,7 +56,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 |---|---|---|---|---|---|
 | T44-01 | Record `DEC-P44-01`–`DEC-P44-06`, `RSK-P44-01`–`RSK-P44-05`, `SPEC-254`–`SPEC-260`, verify `specs/plan.md`, label baseline & 13-issue open baseline | A | — | — | [x] |
 | T44-02 | Update `agent_personas/{gh-workflows-runner,sdd-phase-planner,task-reviewer}.md` preserving read-only/JSON contracts (`#138`*, `#140`*, `#142`*, `#150`*, `#152`*) | A | `#138`*, `#140`*, `#142`*, `#150`*, `#152`* | T44-01 | [x] |
-| T44-03 | Implement stdlib-only `skills/gh-cli-workflows/scripts/issue_triage_summary.py`, offline fixture tests in `test_gh_scripts.sh` & `ci-test.sh` syntax (`#147`*) | B | `#147`* | T44-01 | [ ] |
+| T44-03 | Implement stdlib-only `skills/gh-cli-workflows/scripts/issue_triage_summary.py`, offline fixture tests in `test_gh_scripts.sh` & `ci-test.sh` syntax (`#147`*) | B | `#147`* | T44-01 | [x] |
 | T44-04 | Unify `skills/gh-cli-workflows/{SKILL.md,references/issues.md,templates/{issue-remediation-plan,pr-body}.md}` (`#138`*–`#143`*, `#147`, `#148`*, `#149`*) | B | `#138`*–`#143`*, `#147`, `#148`*, `#149`* | T44-02, T44-03 | [ ] |
 | T44-05 | Harmonize `skills/git-workflows/{SKILL.md,references/pull-requests.md,templates/{pr-body,pr-description}.md}` closing keywords & `--body-file` parity (`#141`) | C | `#141` | T44-04 | [ ] |
 | T44-06 | Add PR closing-keyword audit to `skills/task-review/` (`#152`, `#149`*) & post-merge issue reconciliation to `skills/task-merge/` (`#148`) | C | `#148`, `#149`*, `#152` | T44-02, T44-04 | [ ] |
@@ -172,7 +172,7 @@ grep -q 'closing keyword' agent_personas/task-reviewer.md
 
 ### T44-03 — Implement Portable Stdlib Python Helper `issue_triage_summary.py` & Offline Unit Tests (`#147`*)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Build a stdlib-only, strictly read-only, cross-platform Python CLI (`skills/gh-cli-workflows/scripts/issue_triage_summary.py`) for deterministic issue triage, hierarchy/cycle detection, safe Issue Form extraction, and `D-24` line-budget projection, backed by offline unit tests in `test_gh_scripts.sh` and syntax checking in `scripts/ci-test.sh`.
 
@@ -204,6 +204,8 @@ bash skills/gh-cli-workflows/scripts/test_gh_scripts.sh
 ```
 
 **Gate:** `V44-03`
+
+**Task record:** 2026-12-29 — Activated `skill-creator` (`D-08`); created executable stdlib-only `skills/gh-cli-workflows/scripts/issue_triage_summary.py` (`907L`: `--input`/`gh issue list`, `status:*`/`type:*` + legacy labels, umbrella/blocker DAG + cycle exit `2`, Issue Form extraction + `unsafe_manual_review`, `D-24` budget projection, JSON/Markdown), added tests 14–21 in `test_gh_scripts.sh` (`632L`, `21/21` pass), and added `py_compile` in `scripts/ci-test.sh` (`279L`); `py_compile`, `--help`, `test_gh_scripts.sh`, `ci-test.sh syntax`, and `ci-lint.sh` (`227/227`) exited `0`.
 
 ---
 

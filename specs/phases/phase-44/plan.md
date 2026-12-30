@@ -133,7 +133,7 @@ Every issue follows the mandatory lifecycle: **open** → **active (`@me` + acti
 
 - [x] **EC-44-A1:** `DEC-P44-01`–`DEC-P44-06`, `RSK-P44-01`–`RSK-P44-05`, and `SPEC-254`–`SPEC-260` recorded; `specs/plan.md`, label baseline & 13 open issues (`#138`–`#143`, `#146`–`#152`) verified (`V44-01`).
 - [x] **EC-44-A2:** `gh-workflows-runner.md`, `sdd-phase-planner.md`, and `task-reviewer.md` updated preserving read-only/JSON contracts; `ci-validate-personas.sh` passes (`17/17` + `19` `allowedSubagents`) (`V44-02`).
-- [ ] **EC-44-B1:** Stdlib-only `skills/gh-cli-workflows/scripts/issue_triage_summary.py` implemented and passes offline fixture tests in `test_gh_scripts.sh` + `ci-test.sh` syntax (`#147`*) (`V44-03`).
+- [x] **EC-44-B1:** Stdlib-only `skills/gh-cli-workflows/scripts/issue_triage_summary.py` implemented and passes offline fixture tests in `test_gh_scripts.sh` + `ci-test.sh` syntax (`#147`*) (`V44-03`).
 - [ ] **EC-44-B2:** `skills/gh-cli-workflows/` references, `SKILL.md` (`<= 500L`), and templates updated DRYly for `#138`*–`#143`*, `#147`, `#148`*, `#149`* with Bash/PowerShell parity and `validate-skill.sh` PASS (`V44-04`).
 - [ ] **EC-44-C1:** `skills/git-workflows/` PR templates, closing-keyword/multi-task/`--base` rules, and Bash/PowerShell `--body-file` fallback harmonized (`#141`) with `validate-skill.sh` PASS (`V44-05`).
 - [ ] **EC-44-C2:** `skills/task-review/` closing-keyword/multi-task audit (`#152`, `#149`*) and `skills/task-merge/` post-merge reconciliation (`#148`) pass `validate-skill.sh` (`V44-06`).

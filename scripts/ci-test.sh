@@ -10,6 +10,7 @@
 #   - install.sh surgical uninstall integration tests (scripts/tests/test_install_uninstall.sh)
 #   - Agent persona validation (via ci-validate-personas.sh & test_validate_agent.py)
 #   - Shell script syntax checking (via bash -n on scripts/*.sh, scripts/tests/test_install_uninstall.sh, skills/gh-cli-workflows/scripts/*.sh, skills/git-workflows/scripts/*.sh, and install.sh)
+#   - Python syntax checking (via python3 -m py_compile on skills/gh-cli-workflows/scripts/issue_triage_summary.py, when present)
 #   - PowerShell AST syntax checking (via pwsh on install.ps1, when pwsh is installed)
 #
 # Usage:
@@ -18,7 +19,7 @@
 # Test types:
 #   validate — run ci-validate.sh metadata checks, gh-cli-workflows and git-workflows offline unit tests (test_validate_commit.sh, test_clean_branches.sh), and test_install_uninstall.sh
 #   personas — run ci-validate-personas.sh and validate_agent.py unit tests
-#   syntax   — run bash -n on scripts/*.sh, scripts/tests/test_install_uninstall.sh, skills/gh-cli-workflows/scripts/*.sh (when present), skills/git-workflows/scripts/*.sh (when present), and install.sh, plus pwsh AST check on install.ps1
+#   syntax   — run bash -n on scripts/*.sh, scripts/tests/test_install_uninstall.sh, skills/gh-cli-workflows/scripts/*.sh (when present), skills/git-workflows/scripts/*.sh (when present), and install.sh, python3 -m py_compile on skills/gh-cli-workflows/scripts/issue_triage_summary.py (when present), plus pwsh AST check on install.ps1
 #   all      — run validate, personas, then syntax (default)
 #
 # Exit codes:
@@ -193,6 +194,28 @@ run_syntax() {
             ((failed++)) || true
         fi
     done
+
+    local issue_triage_py="${PROJECT_ROOT}/skills/gh-cli-workflows/scripts/issue_triage_summary.py"
+    if [ -f "${issue_triage_py}" ]; then
+        if command -v python3 >/dev/null 2>&1; then
+            local pycache_tmp
+            pycache_tmp="$(mktemp -d)"
+            set +e
+            PYTHONPYCACHEPREFIX="${pycache_tmp}" python3 -m py_compile "${issue_triage_py}" 2>/dev/null
+            local py_rc=$?
+            set -e
+            rm -rf "${pycache_tmp}"
+
+            if [ "${py_rc}" -eq 0 ]; then
+                echo -e "${GREEN}OK:   skills/gh-cli-workflows/scripts/issue_triage_summary.py (py_compile)${NC}"
+            else
+                echo -e "${RED}FAIL: skills/gh-cli-workflows/scripts/issue_triage_summary.py (py_compile)${NC}"
+                ((failed++)) || true
+            fi
+        else
+            log_warn "python3 is not installed locally — skipping issue_triage_summary.py syntax check."
+        fi
+    fi
 
     if command -v pwsh >/dev/null 2>&1; then
         set +e
