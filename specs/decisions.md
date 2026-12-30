@@ -6542,7 +6542,7 @@ Update `rules/sdd-rules.md` while keeping **exactly 95 rules** (`50` always-on +
 
 - [x] Decision recorded in `specs/decisions.md` (T43-01)
 - [x] `rules/sdd-rules.md` updated for `#124`, `#125`, `#126`, `#136` retaining `95` rules (`50/45`) and passing `ci-lint.sh` Passes 4–5 (T43-02)
-- [ ] `modes/sdd-assistant.yaml` `C-20` and `T<NN>-<XX>` parity verified against `rules/sdd-rules.md` (T43-03)
+- [x] `modes/sdd-assistant.yaml` `C-20` and `T<NN>-<XX>` parity verified against `rules/sdd-rules.md` (T43-03)
 - [ ] Full CI suite and `#124`–`#126`/`#136` issue lifecycle closure audit verified (T43-09)
 
 ---
@@ -6585,7 +6585,7 @@ Update `modes/sdd-assistant.yaml` Task Execution pipeline with zero `qa-runner-*
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T43-01)
-- [ ] `modes/sdd-assistant.yaml` Task Execution updated for `#124`, `#127`, `#132`, `#133` (and `#126` numeric `T<NN>-<XX>` refs) and passes `ci-validate-personas.sh` + `ci-lint.sh` Pass 5 (T43-03)
+- [x] `modes/sdd-assistant.yaml` Task Execution updated for `#124`, `#127`, `#132`, `#133` (and `#126` numeric `T<NN>-<XX>` refs) and passes `ci-validate-personas.sh` + `ci-lint.sh` Pass 5 (T43-03)
 - [ ] Full CI suite and `#124`, `#127`, `#132`, `#133` issue lifecycle closure audit verified (T43-09)
 
 ---
