@@ -56,7 +56,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T43-02 | Remediate `rules/sdd-rules.md` for `#124`* (`C-20`), `#125`* (`D-25` Step 1.5), `#126`* (`T<NN>-<XX>` / `D-03`), and `#136` (Pass-4-safe lookup table, boundary & `###` sub-headings) | A | `#124`*, `#125`*, `#126`*, `#136` | T43-01 | [x] |
 | T43-03 | Remediate `modes/sdd-assistant.yaml` Task Execution pipeline & `C-20` delegation (`#124`, `#126`*, `#127`, `#132`, `#133`) | B | `#124`, `#126`*, `#127`, `#132`, `#133` | T43-02 | [x] |
 | T43-04 | Remediate `agent_personas/{sdd-snapshot-agent,sdd-spec-validator,task-verifier}.md` (`#125`*, `#126`*) | C | `#125`*, `#126`* | T43-02 | [x] |
-| T43-05 | Remediate `modes/sdd-assistant.yaml` Release Pipeline, Purpose wording, Standalone Operations table, Knowledge Capture ownership & Complete Flow Examples (`#128`–`#131`, `#134`, `#135`) | B | `#128`, `#129`, `#130`, `#131`, `#134`, `#135` | T43-03 | [ ] |
+| T43-05 | Remediate `modes/sdd-assistant.yaml` Release Pipeline, Purpose wording, Standalone Operations table, Knowledge Capture ownership & Complete Flow Examples (`#128`–`#131`, `#134`, `#135`) | B | `#128`, `#129`, `#130`, `#131`, `#134`, `#135` | T43-03 | [x] |
 | T43-06 | Add `D-25` Step 1 explicit `--phase <NN>` cross-reference in `skills/{sdd-rotate-phase,sdd-plan}/SKILL.md` (`#125`) | D | `#125` | T43-02, T43-04 | [ ] |
 | T43-07 | Unify canonical numeric `T<NN>-<XX>` task-ID grammar across all 6 remaining skills (`19` files) for `#126` | D | `#126` | T43-02, T43-03, T43-04 | [ ] |
 | T43-08 | Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-248`–`SPEC-253` → `Implemented`) | E | — | T43-05, T43-06, T43-07 | [ ] |
@@ -239,7 +239,7 @@ grep -q 'docs/phase-<NN>-plan' agent_personas/sdd-spec-validator.md
 
 ### T43-05 — Remediate `modes/sdd-assistant.yaml` Release Pipeline, Purpose Wording, Standalone Operations, Knowledge Capture & Examples (`#128`–`#131`, `#134`, `#135`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Add the compact 5-row Standalone Operations dispatch table (`#128`), assign explicit Knowledge Capture owners and OS-aware portable `sdd-rules.md` sync (`#129`), add Release Stage 2 conditional Gate 5 (`#130`), define Release phase resolution & rotation orderings (`#131`), align Examples 1, 2, and 4 with a DRY authoritative banner (`#134`), and fix Bootstrap/Release Purpose wording (`#135`).
 
@@ -269,6 +269,8 @@ grep -q 'Abbreviated walkthroughs' modes/sdd-assistant.yaml
 ```
 
 **Gate:** `V43-04`
+
+**Task record:** 2026-12-29 — Updated `modes/sdd-assistant.yaml` (`874` lines, `+86/-54`): `#128` 5-row `STANDALONE OPERATIONS` quick-dispatch table; `#129` explicit Knowledge Capture owners + `D-21` + OS-aware portable `sdd-rules.md` sync; `#130` Release Stage 2/Example 4/Error Recovery Gate 5 (`C-19`) paired with Gate 3 (`C-17`) for `--strategy rebase`; `#131` optional `phase` input, active/frozen/no-`specs/` prerequisites & conflict-free release/rotation orderings; `#134` authoritative `Abbreviated walkthroughs` banner + Examples 1/2/4 updates; `#135` Bootstrap (`audited by \`sdd-spec-validator\``) & Release (`five-stage pipeline`) Purpose wording; all 5 grep assertions, `ci-validate-personas.sh` (`17/17` + `19`), `ci-lint.sh` (`227/227`), and YAML sanity check exit `0` (`V43-04` PASS).
 
 ---
 

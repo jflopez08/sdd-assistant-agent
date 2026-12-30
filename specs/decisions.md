@@ -6626,7 +6626,7 @@ Align `modes/sdd-assistant.yaml` Purpose and Release Pipeline:
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T43-01)
-- [ ] `modes/sdd-assistant.yaml` Purpose and Release Pipeline updated for `#130`, `#131`, `#135` and pass `ci-validate-personas.sh` + `ci-lint.sh` Pass 5 (T43-05)
+- [x] `modes/sdd-assistant.yaml` Purpose and Release Pipeline updated for `#130`, `#131`, `#135` and pass `ci-validate-personas.sh` + `ci-lint.sh` Pass 5 (T43-05)
 - [ ] Full CI suite and `#130`, `#131`, `#135` issue lifecycle closure audit verified (T43-09)
 
 ---
@@ -6667,7 +6667,7 @@ Update `modes/sdd-assistant.yaml` Standalone Operations, Knowledge Capture, and 
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T43-01)
-- [ ] `modes/sdd-assistant.yaml` Standalone Operations, Knowledge Capture, and Examples 1, 2, 4 updated for `#128`, `#129`, `#134` and pass `ci-validate-personas.sh` + `ci-lint.sh` Pass 5 (T43-05)
+- [x] `modes/sdd-assistant.yaml` Standalone Operations, Knowledge Capture, and Examples 1, 2, 4 updated for `#128`, `#129`, `#134` and pass `ci-validate-personas.sh` + `ci-lint.sh` Pass 5 (T43-05)
 - [ ] Full CI suite and `#128`, `#129`, `#134` issue lifecycle closure audit verified (T43-09)
 
 ---
