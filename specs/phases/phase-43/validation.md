@@ -2,7 +2,7 @@
 
 **Phase:** 43 — `sdd-assistant` Issue Remediation (`#124`–`#136`) & Post-Phase-42 Contract Alignment
 
-**Status:** 🔵 Active — 7 of 13 gates passed (7 pre-tag passed, 3 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 8 of 13 gates passed (8 pre-tag passed, 2 pre-tag pending, 3 release pending)
 
 ---
 
@@ -52,7 +52,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | V43-05 | `sdd-snapshot-agent.md`, `sdd-spec-validator.md` (`#125`*), and `task-verifier.md` (`#126`*) updated; `ci-validate-personas.sh` passes (`17/17` + `19` `allowedSubagents`) | `grep -q 'chore/phase-<NN>-closeout' agent_personas/sdd-snapshot-agent.md && grep -q 'docs/phase-<NN>-plan' agent_personas/sdd-spec-validator.md && ! grep -rnE 'T[0-9]+[A-Z]-[0-9]+' agent_personas/ && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T43-04 | EC-43-C1 |
 | V43-06 | `skills/sdd-rotate-phase/SKILL.md` and `skills/sdd-plan/SKILL.md` document `D-25` Step 1 `--phase <NN>` for `chore/`/`docs/` branches (`#125`); `task-review`/`task-merge` phase-PR gate regex untouched | `grep -q 'chore/phase-<NN>-closeout' skills/sdd-rotate-phase/SKILL.md && grep -q 'docs/phase-<NN>-plan' skills/sdd-plan/SKILL.md && grep -q '\^(feature/)?phase\[-/\]?0\*(\[0-9\]+)' skills/task-review/SKILL.md && grep -q '\^(feature/)?phase\[-/\]?0\*(\[0-9\]+)' skills/task-merge/SKILL.md && ! grep -rn 'phase\[-/\]' skills/task-review/ skills/task-merge/ \| grep -qE 'chore\|docs' && for d in sdd-rotate-phase sdd-plan; do ./scripts/validate-skill.sh "skills/${d}"; done && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T43-06 | EC-43-D1 |
 | V43-07 | All 6 remaining skills (`19` files) cleaned of `T<N><Letter>-XX` IDs (`#126`); zero `t[0-9]+[a-z]-[0-9]+` (case-insensitive) hits repo-wide; all eval JSON valid | `! grep -rniE 't[0-9]+[a-z]-[0-9]+' rules/ modes/ agent_personas/ skills/ && for f in skills/{git-workflows,sdd-status,task-implement,task-merge,task-review,task-verify}/evals/*.json; do python3 -m json.tool "$f" >/dev/null; done && for d in git-workflows sdd-status task-implement task-merge task-review task-verify; do ./scripts/validate-skill.sh "skills/${d}"; done && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T43-07 | EC-43-D2 |
-| V43-08 | All required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md`) synchronized; `SPEC-248`–`SPEC-253` `6/6 Implemented` | `test "$(grep -cE '^\\\| SPEC-2(4[8-9]\|5[0-3]) .*Implemented' specs/spec-index.md)" -eq 6 && ./scripts/ci-lint.sh` | ⬜ PENDING | T43-08 | EC-43-E1 |
+| V43-08 | All required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md`) synchronized; `SPEC-248`–`SPEC-253` `6/6 Implemented` | `test "$(grep -cE '^\\\| SPEC-2(4[8-9]\|5[0-3]) .*Implemented' specs/spec-index.md)" -eq 6 && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T43-08 | EC-43-E1 |
 | V43-09 | Full CI suite passes (`ci-lint.sh` Passes 1–5 across `95` rules & `227` files, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), all 13 GitHub issues (`#124`–`#136`) closed citing SHAs (`0` open, `0` `in-progress`), DRY/portability/OS-awareness audit passes | `./scripts/ci-lint.sh && ./scripts/ci-validate.sh && ./scripts/ci-validate-personas.sh && ./scripts/ci-test.sh all`; `gh issue list --state open` shows `0` in `#124`–`#136`; `0` `in-progress` | ⬜ PENDING | T43-09 | EC-43-E2 |
 | V43-10 | Phase 43 `plan.md` & `tasks.md <= 1,000` lines; all 23 `SKILL.md <= 500` lines; frozen `phase-01`..`phase-42` unmodified vs `0c5428c`; zero open `🔴` risks | `wc -l specs/phases/phase-43/plan.md specs/phases/phase-43/tasks.md` (both `<= 1000`); `git diff --name-status 0c5428c -- specs/phases/ ':!specs/phases/phase-43' ':!specs/phases/README.md'` (empty); `grep -c "^\| RSK-.*🔴 Open" specs/risk-register.md` (`0`) | ⬜ PENDING | T43-09, T43-10 | EC-43-E3 |
 
@@ -81,6 +81,6 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | B — Mode Orchestration Remediation | V43-03, V43-04 | pre-tag | 2 | 0 |
 | C — Agent Personas Remediation | V43-05 | pre-tag | 1 | 0 |
 | D — Skills Remediation | V43-06, V43-07 | pre-tag | 2 | 0 |
-| E — Governance Sync & Full Validation | V43-08, V43-09, V43-10 | pre-tag | 0 | 3 |
+| E — Governance Sync & Full Validation | V43-08, V43-09, V43-10 | pre-tag | 1 | 2 |
 | F — Release `v1.37.0` & Freeze-in-Place Closeout | V43-11, V43-12, V43-13 | release | 0 | 3 |
-| **Total** | **13** | — | **7** | **6** |
+| **Total** | **13** | — | **8** | **5** |
