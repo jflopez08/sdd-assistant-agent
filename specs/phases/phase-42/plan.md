@@ -2,7 +2,7 @@
 
 **Project:** `sdd-assistant-agent`  
 **Phase:** 42 — `sdd-assistant` Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment  
-**Status:** 🔵 Active  
+**Status:** 🔒 Frozen  
 **Target Release:** Git tag `v1.36.0` (`1.35.0` → `1.36.0`, MINOR)  
 **Planned On:** 2026-12-29  
 **Baseline:** `VERSION` `1.35.0`; planning baseline commit `f150234` (`main`); prior frozen phase `specs/phases/phase-41/`
@@ -92,7 +92,7 @@ Every issue follows the mandatory lifecycle: **open** → **`in-progress` + assi
 | `EC-42-D3` | Phase 42 `plan.md` & `tasks.md <= 1,000L`, all `23` `SKILL.md <= 500L`, frozen `phase-01`–`phase-41` unmodified vs `f150234`, zero open `🔴` risks | `V42-08` | [x] |
 | `EC-42-E1` | `VERSION` is `1.36.0` and all `23` `skills/*/SKILL.md` `metadata.version` equal `"1.36.0"` | `V42-09` | [x] |
 | `EC-42-E2` | `RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.36.0]`, and `release.sh --dry-run 1.36.0` exits `0` | `V42-10` | [x] |
-| `EC-42-E3` | Release PR passes CI & merges; tag `v1.36.0` & GitHub Release published; Phase 42 frozen in place with 7-section `notes.md` via `chore/phase-42-closeout` | `V42-11` | [ ] |
+| `EC-42-E3` | Release PR passes CI & merges; tag `v1.36.0` & GitHub Release published; Phase 42 frozen in place with 7-section `notes.md` via `chore/phase-42-closeout` | `V42-11` | [x] |
 
 ---
 

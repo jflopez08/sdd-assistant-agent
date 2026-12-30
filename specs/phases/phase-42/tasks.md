@@ -6,7 +6,7 @@
 
 **Target Release:** `v1.36.0`
 
-**Status:** 🔵 Active
+**Status:** 🔒 Frozen
 
 ---
 
@@ -58,7 +58,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T42-06 | Synchronize required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-243`–`SPEC-247` → `Implemented`) | D | — | T42-02, T42-03, T42-04, T42-05 | [x] |
 | T42-07 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `227` portable files), `#114`–`#120` issue lifecycle audit (`7/7` closed with SHAs), DRY/portability/OS-awareness, line-limit & frozen-history audits | D | `#114`–`#120` (audit) | T42-06 | [x] |
 | T42-08 | Record pre-tag gates `V42-01`–`V42-08`, mitigate `RSK-P42-01`–`RSK-P42-04`, bump `VERSION` → `1.36.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | E | — | T42-07 | [x] |
-| T42-09 | Merge release PR, publish tag `v1.36.0` & GitHub Release, close `V42-09`–`V42-11`, freeze Phase 42 in place & write 7-section `notes.md` via `chore/phase-42-closeout` | E | — | T42-08 | [ ] |
+| T42-09 | Merge release PR, publish tag `v1.36.0` & GitHub Release, close `V42-09`–`V42-11`, freeze Phase 42 in place & write 7-section `notes.md` via `chore/phase-42-closeout` | E | — | T42-08 | [x] |
 
 *\*Multi-task issue work: `#117` spans `T42-03` (`git-workflows-runner.md`) and `T42-04` (`pr-body.md` templates, `clean_branches.sh`, `test_clean_branches.sh`). Move each issue to active (`in-progress` + `@me`) on its first task, and close it only once its final task is committed and pushed, citing every resolving commit SHA.*
 
@@ -362,7 +362,7 @@ grep -h '^  version:' skills/*/SKILL.md | sort | uniq -c
 
 ### T42-09 — Merge Release PR, Publish `v1.36.0` & Freeze Phase 42 in Place
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Land the Phase 42 PR with all GitHub Actions green, publish annotated tag `v1.36.0` and GitHub Release, close `V42-09`–`V42-11`, and freeze Phase 42 in place with 7-section `notes.md` via `chore/phase-42-closeout`.
 
@@ -387,3 +387,5 @@ grep -c "Status:.*🔒 Frozen" specs/phases/phase-42/plan.md specs/phases/phase-
 ```
 
 **Gate:** `V42-11`
+
+**Task record:** Completed 2026-12-29 (Release PR `#122` passed all 3 GitHub Actions checks [`12s`, `1m14s`, `1m24s`] and rebase-merged onto `main` as `a0b55db`..`cbf9a21`; annotated tag `v1.36.0` [`e6cfe35` → `cbf9a21`] and GitHub Release `https://github.com/jflopez08/sdd-assistant-agent/releases/tag/v1.36.0` [`publishedAt: "2026-12-30T01:40:10Z"`] published; post-publish QA passed [`install.sh`/`install.ps1` `0` hardcoded `v1.36.0` strings]; `7/7` issues `#114`–`#120` `CLOSED` citing SHAs with `0` `in-progress`; `V42-09`–`V42-11` marked `✅ PASS` [`11/11`]; `phase-42/{plan,tasks,validation}.md` frozen in place [`Status: 🔒 Frozen`], 7-section `specs/phases/phase-42/notes.md` created, and `specs/plan.md`, `specs/phases/README.md`, and `DEC-P42-05` updated via `chore/phase-42-closeout`).
