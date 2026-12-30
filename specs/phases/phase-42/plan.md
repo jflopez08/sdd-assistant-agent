@@ -89,9 +89,9 @@ Every issue follows the mandatory lifecycle: **open** → **`in-progress` + assi
 | `EC-42-C2` | Zero stale `CHANGELOG.md` write refs across `sdd-rotate-phase` and `sdd-status` incl. `evals/train.json` (`#114`); `rotation-checklist.md:181` guard retained | `V42-05` | [x] |
 | `EC-42-D1` | All required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/`, `specs/`) synchronized; `SPEC-243`–`SPEC-247` `5/5 Implemented` | `V42-06` | [x] |
 | `EC-42-D2` | Full CI (`ci-lint.sh` Passes 1–5 across `227` files, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) green; `7/7` issues (`#114`–`#120`) closed citing SHAs (`0` `in-progress`) | `V42-07` | [x] |
-| `EC-42-D3` | Phase 42 `plan.md` & `tasks.md <= 1,000L`, all `23` `SKILL.md <= 500L`, frozen `phase-01`–`phase-41` unmodified vs `f150234`, zero open `🔴` risks | `V42-08` | [ ] |
-| `EC-42-E1` | `VERSION` is `1.36.0` and all `23` `skills/*/SKILL.md` `metadata.version` equal `"1.36.0"` | `V42-09` | [ ] |
-| `EC-42-E2` | `RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.36.0]`, and `release.sh --dry-run 1.36.0` exits `0` | `V42-10` | [ ] |
+| `EC-42-D3` | Phase 42 `plan.md` & `tasks.md <= 1,000L`, all `23` `SKILL.md <= 500L`, frozen `phase-01`–`phase-41` unmodified vs `f150234`, zero open `🔴` risks | `V42-08` | [x] |
+| `EC-42-E1` | `VERSION` is `1.36.0` and all `23` `skills/*/SKILL.md` `metadata.version` equal `"1.36.0"` | `V42-09` | [x] |
+| `EC-42-E2` | `RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.36.0]`, and `release.sh --dry-run 1.36.0` exits `0` | `V42-10` | [x] |
 | `EC-42-E3` | Release PR passes CI & merges; tag `v1.36.0` & GitHub Release published; Phase 42 frozen in place with 7-section `notes.md` via `chore/phase-42-closeout` | `V42-11` | [ ] |
 
 ---
