@@ -115,7 +115,7 @@ unguarded `agent_personas/`, unguarded `rules/sdd-rules.md`, and unguarded
 `"this repository('s)? root"`).
 
 `ci-test.sh all` runs:
-- `validate` — `ci-validate.sh` (all 23 skills), `skills/gh-cli-workflows/scripts/test_gh_scripts.sh` offline unit tests, `skills/git-workflows/scripts/test_validate_commit.sh` (24/24 dual-validator tests for all 11 Conventional Commits types per `S-26`), `skills/git-workflows/scripts/test_clean_branches.sh` (10/10 branch-cleanup unit tests), and `scripts/tests/test_install_uninstall.sh` (6 offline scenarios, 74 assertions covering surgical `--uninstall`/`-u` and workspace+global `sdd-rules.md` fallback isolation).
+- `validate` — `ci-validate.sh` (all 23 skills), `skills/gh-cli-workflows/scripts/test_gh_scripts.sh` offline unit tests, `skills/git-workflows/scripts/test_validate_commit.sh` (24/24 dual-validator tests for all 11 Conventional Commits types per `S-26`), `skills/git-workflows/scripts/test_clean_branches.sh` (14/14 branch-cleanup unit tests), and `scripts/tests/test_install_uninstall.sh` (6 offline scenarios, 74 assertions covering surgical `--uninstall`/`-u` and workspace+global `sdd-rules.md` fallback isolation).
 - `personas` — `ci-validate-personas.sh` (incl. Check 4 parity across the 17 custom personas + allow-listed IBM Bob built-ins `explore` and `general` in `modes/sdd-assistant.yaml`) and `test_validate_agent.py`.
 - `syntax` — `bash -n` on `scripts/*.sh`, `scripts/tests/test_install_uninstall.sh`, `skills/gh-cli-workflows/scripts/*.sh`, `skills/git-workflows/scripts/*.sh`, and `install.sh`, plus conditional `pwsh` AST syntax check on `install.ps1`.
 

@@ -55,7 +55,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T42-03 | Remediate `sdd-snapshot-agent.md` (`#118`), `release-qa-reviewer.md` (`#120`), and `git-workflows-runner.md` (`#117`*) | B | `#117`*, `#118`, `#120` | T42-01 | [x] |
 | T42-04 | Remediate `skills/task-review/` (`#115`), `skills/git-workflows/` (`pr-body.md`, `clean_branches.sh`, `test_clean_branches.sh`, `#117`), and `skills/gh-cli-workflows/templates/pr-body.md` (`#117`*) | C | `#115`, `#117` | T42-01, T42-03 | [x] |
 | T42-05 | Clean stale `CHANGELOG.md` write references across `skills/sdd-rotate-phase/` and `skills/sdd-status/` (incl. `evals/train.json`, `commit-patterns.md`, `troubleshooting.md` §9) for `#114` | C | `#114` | T42-01 | [x] |
-| T42-06 | Synchronize required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-243`–`SPEC-247` → `Implemented`) | D | — | T42-02, T42-03, T42-04, T42-05 | [ ] |
+| T42-06 | Synchronize required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-243`–`SPEC-247` → `Implemented`) | D | — | T42-02, T42-03, T42-04, T42-05 | [x] |
 | T42-07 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `227` portable files), `#114`–`#120` issue lifecycle audit (`7/7` closed with SHAs), DRY/portability/OS-awareness, line-limit & frozen-history audits | D | `#114`–`#120` (audit) | T42-06 | [ ] |
 | T42-08 | Record pre-tag gates `V42-01`–`V42-08`, mitigate `RSK-P42-01`–`RSK-P42-04`, bump `VERSION` → `1.36.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | E | — | T42-07 | [ ] |
 | T42-09 | Merge release PR, publish tag `v1.36.0` & GitHub Release, close `V42-09`–`V42-11`, freeze Phase 42 in place & write 7-section `notes.md` via `chore/phase-42-closeout` | E | — | T42-08 | [ ] |
@@ -265,7 +265,7 @@ for d in sdd-rotate-phase sdd-status; do ./scripts/validate-skill.sh "skills/${d
 
 ### T42-06 — Synchronize Required Governance Files & `specs/spec-index.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md`) with the post-Phase-42 codebase state.
 
@@ -291,6 +291,8 @@ test "$(grep -cE '^\| SPEC-24[3-7] .*Implemented' specs/spec-index.md)" -eq 5
 ```
 
 **Gate:** `V42-06`
+
+**Task record:** Completed 2026-12-29 (`9` governance/docs files synced: root/`skills/`/`agent_personas/`/`scripts/` `AGENTS.md`, `README.md` [`Current Version` kept at `1.35.0`], `CONTRIBUTING.md`, `docs/ARCHITECTURE.md`, `specs/plan.md` [`Architecture Overview` only; Phase 42 remains `🔵 In Progress`], `specs/spec-index.md` [`v6.13`, `SPEC-243`–`SPEC-247` `5/5 Implemented`]; `rules/AGENTS.md`, `specs/AGENTS.md`, `docs/INSTALL.md` audited clean; `ci-lint.sh` `227/227` exited `0`).
 
 ---
 
