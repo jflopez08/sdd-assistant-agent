@@ -260,7 +260,8 @@ customModes:
 
       **Issue-to-plan triggers:**
       "plan from GitHub issue", "read issue #N", "triage issues into plan", "issue-to-plan",
-      "build remediation plan from issues", "plan fixes for issues"
+      "build remediation plan from issues", "plan fixes for issues",
+      "create a GitHub issue", "label and assign issue"
 
       This mode is especially useful for engineers onboarding to a spec-driven project,
       contributors implementing tasks from a backlog, and release engineers managing the
@@ -417,28 +418,45 @@ customModes:
       Use when planning remediation or new work from one or more GitHub issues (`"plan from GitHub
       issue"`, `"read issue #N"`, `"triage issues into plan"`, `"issue-to-plan"`).
 
+      **Inputs:** Optional `issue_numbers`, optional `milestone` (omit both for open backlog),
+      optional target active phase `<NN>` for single-issue intake.
       **Required Subagents:** `gh-workflows-runner` (`scope: "issue-audit"`, optional
-      `issue_numbers`) for read-only issue fetching; then Task Planning personas when `specs/`
-      exists.
+      `issue_numbers`, optional `milestone`) for read-only issue fetching; then Task Planning
+      personas (`sdd-phase-planner`, conditional `sdd-spec-author`, `sdd-spec-validator`) when
+      `specs/` exists.
 
       1. **Fetch Issues (Read-Only):** Derive `repository` per **Runner Input Derivation** and
          spawn `gh-workflows-runner`:
-         `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Run repository: \"<owner/repo>\", scope: \"issue-audit\", issue_numbers: [<N>, ...] (omit for open backlog).", name: "gh-workflows-runner")`
+         `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Run repository: \"<owner/repo>\", scope: \"issue-audit\", issue_numbers: [<N>, ...], milestone: \"<milestone>\" (omit either for open backlog).", name: "gh-workflows-runner")`
          (Or invoke `use_skill(skill_name: "gh-cli-workflows")` for full issue bodies/comments.)
       2. **Ground & Classify:** Verify claims against the actual repository and specs; classify
          each proposed resolution as **Clear** (single unambiguous fix) or **Ambiguous** (multiple
          valid designs or cross-file policy impact).
       3. **Resolve Ambiguities:** Ask the user to confirm every **Ambiguous** item via
          `ask_followup_question` before finalizing the plan.
+      3b. **Mode 2 Scope & ADR Export (Optional, when `specs/` exists):** Check
+          `specs/requirements.md` for scope changes and offer opt-in `DEC-P<NN>-<XX>` ADR export
+          in the same triage `ask_followup_question`. If opted in, obtain the current date once
+          (`date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd` per `C-05`) and delegate via
+          `sdd-spec-author` (`C-20`) with `date: "<YYYY-MM-DD>"` and `D-06` concurrency deferral
+          (`defer_root_edits: true` records drafts in active `specs/phases/phase-<NN>/plan.md`
+          instead of shared root living files when another unmerged phase branch/PR is open).
       4. **Synthesize Remediation Plan:** Populate `gh-cli-workflows`'s
          `templates/issue-remediation-plan.md` (classification matrix, resolved choices,
          dependency-ordered steps, verification commands, and issue lifecycle plan).
       5. **Hand Off:** If `specs/` exists (`D-25`), feed the approved plan into **Task Planning &
          Population Workflow** (`sdd-phase-planner` + conditional `sdd-spec-author` +
          `sdd-spec-validator`); otherwise proceed with standalone execution.
-      6. **Issue Lifecycle:** Before starting work on an issue, mark it active (`in-progress` label
-         + `@me` assignee via `gh issue edit`). After verification, commit, and push, close each
-         resolved issue citing every resolving commit SHA and remove `in-progress`.
+      5b. **Active-Phase Incremental Single-Issue Intake:** When adding a single issue to an
+          already-active `specs/phases/phase-<NN>/`, delegate the atomic 3-file update to
+          `sdd-phase-planner` (`operation: "update"`, `sdd-plan` → `sdd-tasks` `Insert-Task` →
+          `sdd-validation` `V<NN>-<max+1>`), then audit via `sdd-spec-validator`
+          (`scope: "full"`), followed by a parent-only label transition (Step 6).
+      6. **Issue Lifecycle:** Use `gh-cli-workflows` multi-state label transitions
+         (`status:planned` → `status:in-progress` + `@me` → `status:in-review` → closed + active
+         label cleanup, citing every resolving commit SHA; legacy `in-progress` fallback when
+         `status:*` labels are absent). Execute all label/assignment/close mutations parent-only
+         behind `ask_followup_question`.
 
       ====
 
@@ -638,18 +656,21 @@ customModes:
 
       **Purpose:** Audit active progress read-only (with opt-in gated `--sync` checkpointing), freeze completed `specs/phases/phase-<NN>/` artifacts in place, write 7-section `notes.md`, and optionally scaffold `phase-<NN+1>/`.
       **Prerequisites:** Ongoing phase to audit, or completed phase tasks and passing gates in `specs/phases/phase-<NN>/`.
-      **Inputs:** Zero-padded phase number `<NN>`, audit scope (`full` / `status-only`), rotation stage (`full` / `phase-branch` / `post-merge`).
+      **Inputs:** Zero-padded phase number `<NN>`, audit scope (`full` / `status-only`), rotation stage (`full` / `phase-branch` / `post-merge`), optional `--with-issues` (pair read-only GitHub issue/milestone audit).
       **Outputs:** Read-only audit/status report (or opt-in `--sync` checkpoint), or frozen-in-place `specs/phases/phase-<NN>/` (`Status: 🔒 Frozen`) + 7-section `notes.md`.
-      **Required Subagents:** `sdd-spec-validator` (`scope: "full"` or `scope: "status-only"`, Stage 1), `sdd-snapshot-agent` (`full` / `phase-branch` / `post-merge`, Stage 2).
+      **Required Subagents:** `sdd-spec-validator` (`scope: "full"` or `scope: "status-only"`, Stage 1), `sdd-snapshot-agent` (`full` / `phase-branch` / `post-merge`, Stage 2), optional `gh-workflows-runner` (`scope: "issue-audit"` when `--with-issues` is requested or for pre-closeout audit).
       **Stage 0 & Landing:** `stage: "phase-branch"` on `phase/<NN>-<slug>`; `stage: "post-merge"` and `stage: "full"` on `chore/phase-<NN>-closeout` cut from `<base-branch>` (landing via Gates 1/5/2/3, or direct `<base-branch>` commit only with explicit `C-01` approval).
 
-      - **Stage 1 (Status Audit — `sdd-spec-validator`; Opt-in `--sync` Checkpoint — parent mode, optional / user-requested):**
+      - **Stage 1 (Status Audit — `sdd-spec-validator`; Optional `--with-issues` — `gh-workflows-runner`; Opt-in `--sync` Checkpoint — parent mode, optional / user-requested):**
         - Delegate read-only cross-document audit (`scope: "full"`) or fast per-task/workstream breakdown (`scope: "status-only"`); `sdd-spec-validator` runs its OS-aware read-only allow-list directly (caller-supplied `line_counts` is optional):
           `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" (or \"status-only\") audit for phase <NN> and report task completion breakdown and gate readiness.", name: "sdd-spec-validator")`
+        - When `--with-issues` is requested, spawn `gh-workflows-runner` in parallel in the same turn (`T-07`) — keeping `sdd-spec-validator` strictly local/offline and reporting `N/A — offline` when `gh` is unavailable:
+          `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Run repository: \"<owner/repo>\", scope: \"issue-audit\", milestone: \"<phase-milestone>\" (omit if unset) to reconcile linked GitHub issues.", name: "gh-workflows-runner")`
         - Optional / user-requested: only if the user explicitly requests a mid-phase checkpoint commit, invoke opt-in gated sync in parent mode behind Confirmation Gate 1 (`C-15`):
           `use_skill(skill_name: "sdd-status")` — then request `--sync` and provide the approved commit message `<commit-msg>` in conversation.
       - **Stage 2 (Freeze-in-Place Rotation — `sdd-snapshot-agent`; `scaffold_next` optional):**
         - When all tasks in `specs/phases/phase-<NN>/tasks.md` are `[x]` and all gates pass (`D-07`), obtain the current date once (`date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`) and delegate phase closeout exclusively to `sdd-snapshot-agent`:
+          - Optional pre-closeout audit (parent-side, preserving `sdd-snapshot-agent`'s no-`execute`/no-remote contract): when linked issues or a phase milestone exist, spawn `gh-workflows-runner` (`scope: "issue-audit"`, optional `milestone`) before `sdd-snapshot-agent` to surface open blockers or unclosed issues.
           - **Linear workflow (default — `stage: "full"` on `chore/phase-<NN>-closeout` cut from `<base-branch>`):**
             `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase <NN> with stage: \"full\", date: \"<YYYY-MM-DD>\", and scaffold_next: true (optional) — freeze plan.md/tasks.md/validation.md in place, write 7-section notes.md, and update root living files.", name: "sdd-snapshot-agent")`
           - **Branch-per-phase (two-stage conflict-free closeout):**
@@ -664,6 +685,7 @@ customModes:
         - `specs/phases/phase-<NN>/{plan.md,tasks.md,validation.md}` carry `Status: 🔒 Frozen` in place (`D-24`).
         - `specs/phases/phase-<NN>/notes.md` contains all 7 retrospective sections.
         - Root `specs/plan.md` and `specs/phases/README.md` reflect the completed phase (and `phase-<NN+1>/` if scaffolded).
+        - Optional hand-off: promote any carryover items or accepted warnings from `notes.md` into GitHub issues via `use_skill(skill_name: "gh-cli-workflows")` parent-only behind `ask_followup_question`.
 
       ====
 
@@ -678,6 +700,8 @@ customModes:
       | **Authoring tests / QA tooling (`qa-*`)** — `"write a test"`, `"write a Go test"`, `"set up ruff"`, `"write bats tests"`, `"run coverage"` | Matching `qa-runner-{bash,go,powershell,python,rust}` (via `D-22` discovery); `task-implementer` / parent if authoring edits | Non-base branch (`feature/*` / `phase/<NN>-<slug>`) for edits; none for read-only QA runs | None for read-only QA runs; Gate 1/5/2 (or `--no-pr`) if committing edits | Runner `blocking_issues`, test/lint/coverage summary, modified files or `none (read-only)` |
       | **Governance / ADR edits (`sdd-governance`)** — `"add ADR to decisions.md"`, `"update governance docs"` | `sdd-spec-author` (with caller-supplied OS-aware `date` per `C-05`; `D-06` deferral if concurrent phase branch open) | `docs/<slug>` (or active phase branch if non-conflicting); direct `<base-branch>` only with explicit `C-01` approval | Pre-spawn `D-21` approval if editing governance/versioning sections of `specs/constitution.md`; Gates 1/5/2 (`--no-pr` optional) to land | Updated living doc path(s), dated entry summary, commit SHA & PR URL or `none (<reason>)` |
       | **Standalone release prep / version checks (`release-prepare`)** — `"prepare a release"`, `"draft release notes"`, `"what should the next version be"` | `release-preflight-checker` (optional baseline) + parent (`release-prepare`) + `release-changelog-validator` | None for read-only version checks; `release/v<X.Y.Z>` cut from `<base-branch>` for prep edits | None for read-only version checks; Gates 1/5/2/3 (paired Gate 5 on `rebase`) to land prep PR (never Gate 4 tagging) | Proposed semver, notes/changelog validation status, commit SHA & PR URL or `none (read-only)` |
+
+      *GitHub issue ops & status pairing:* For `"create a GitHub issue"`, `"label and assign issue"`, or carryover/accepted-warning promotion, use `gh-cli-workflows` parent-only behind `ask_followup_question` (or see **GitHub Issue-to-Plan Workflow** and Workflow 5 `--with-issues`).
 
       ====
 
