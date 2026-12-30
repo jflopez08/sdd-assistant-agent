@@ -47,6 +47,7 @@
 | Phase 41 | `sdd-assistant` Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment ([phase-41/plan.md](phases/phase-41/plan.md), PR #112) | ✅ Complete | v1.34.0 → v1.35.0 |
 | Phase 42 | `sdd-assistant` Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment ([phase-42/plan.md](phases/phase-42/plan.md), PR #122) | ✅ Complete | v1.35.0 → v1.36.0 |
 | Phase 43 | `sdd-assistant` Issue Remediation (`#124`–`#136`) & Post-Phase-42 Contract Alignment ([phase-43/plan.md](phases/phase-43/plan.md), PR #144) | ✅ Complete | v1.36.0 → v1.37.0 |
+| Phase 44 | End-to-End GitHub Issue Lifecycle, Portable Triage Helper & SDD Traceability (`#138`–`#143`, `#146`–`#152`) ([phase-44/plan.md](phases/phase-44/plan.md)) | 🔵 In Progress | v1.37.0 → v1.38.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -307,6 +308,22 @@
   `#124`–`#136` 13/13 closure, DRY/portability/OS-awareness, line-limit & frozen-history audits)
   and WS-F (`T43-10`–`T43-11` `v1.37.0` release and freeze-in-place closeout via
   `chore/phase-43-closeout`).
+- Phase 44 depends on Phase 43 (`v1.37.0` released; baseline `164a32e`). Detailed Phase 44
+  plan, tasks, and validation live permanently at [`specs/phases/phase-44/`](phases/phase-44/)
+  per `specs/constitution.md` §2.6 (`plan.md` and `tasks.md` capped at ≤ 1,000 lines). WS-A
+  (`T44-01` governance baseline) unlocks parallel WS-A `T44-02` (`gh-workflows-runner`,
+  `sdd-phase-planner`, `task-reviewer`) and WS-B `T44-03` (stdlib Python
+  `issue_triage_summary.py` & offline fixture tests `#147`*), which converge in WS-B `T44-04`
+  (DRY `gh-cli-workflows` unification `#138`*–`#143`*, `#147`, `#148`*, `#149`*). `T44-04`
+  unlocks parallel WS-C `T44-05` (`git-workflows` PR closing keywords `#141`), WS-C `T44-06`
+  (`task-review` `#152` & `task-merge` `#148`), WS-D `T44-07` (`sdd-plan`/`sdd-tasks`/
+  `sdd-validation`/`sdd-governance` `#138`*, `#139`, `#142`*, `#143`*), and WS-D `T44-08`
+  (`sdd-status`/`sdd-rotate-phase`/`release-prepare` `#149`*, `#150`*, `#151`*), which unlock
+  parallel WS-E `T44-09` (`modes/sdd-assistant.yaml` orchestration + `whenToUse` issue triggers)
+  and `T44-10` (5-skill evals & `ci-test.sh` JSON validation `#146`). All converge in WS-E
+  (`T44-11` required governance files sync; `T44-12` full CI, `13/13` issue closure,
+  DRY/portability/OS-awareness, line-limit & frozen-history audits) and WS-F (`T44-13`–`T44-14`
+  `v1.38.0` release and freeze-in-place closeout via `chore/phase-44-closeout`).
 
 ---
 
