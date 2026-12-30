@@ -132,7 +132,7 @@ SKILL.md frontmatter.
 **Non-trigger examples (should not activate the skill):**
 
 - `"Run task T4-06 end to end"`
-- `"Complete the full task workflow for T3A-01 end-to-end"`
+- `"Complete the full task workflow for T03-01 end-to-end"`
 - `"Rotate the current SDD phase and snapshot the docs"`
 - `"Create a new skill for analyzing customer feedback"`
 - `"Review my pull request and suggest improvements"`

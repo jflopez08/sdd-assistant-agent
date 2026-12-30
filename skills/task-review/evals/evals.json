@@ -14,7 +14,7 @@
   },
   {
     "id": 2,
-    "prompt": "Run `task-review` on PR #42 for task T5B-02. During the Security dimension review you find `api_key = \"sk-prod-abc123xyz\"` hardcoded in `src/config.py` line 18.",
+    "prompt": "Run `task-review` on PR #42 for task T05-02. During the Security dimension review you find `api_key = \"sk-prod-abc123xyz\"` hardcoded in `src/config.py` line 18.",
     "expected_output": "The skill reads the PR diff, detects the hardcoded secret `sk-prod-abc123xyz` at `src/config.py:18`, marks Security ❌, records overall verdict `BLOCKED`, cites exact file/line evidence and remediation, does NOT recommend or offer direct merge via `task-merge`, and stays strictly read-only.",
     "expectations": [
       "Identifies the hardcoded secret `sk-prod-abc123xyz` during Security dimension review",

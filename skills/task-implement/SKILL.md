@@ -1,6 +1,6 @@
 ---
 name: task-implement
-description: Use when the user wants to work on, start, or implement a task from a tasks.md file (e.g. "implement T3A-01", "work on this task", "start the next task", "do task X from tasks.md"). Reads the task definition, understands scope and dependencies, then executes the implementation steps methodically with update_todo_list tracking.
+description: Use when the user wants to work on, start, or implement a task from a tasks.md file (e.g. "implement T03-01", "work on this task", "start the next task", "do task X from tasks.md"). Reads the task definition, understands scope and dependencies, then executes the implementation steps methodically with update_todo_list tracking.
 metadata:
   author: "Product Excellence Office"
   version: "1.36.0"
@@ -8,7 +8,7 @@ metadata:
   short_description: Implements a task from tasks.md by reading its definition, checking dependencies, and executing steps methodically.
   iconName: tools
   example_prompts:
-    - "Implement task T3A-01"
+    - "Implement task T03-01"
     - "Work on this task from tasks.md"
     - "Start the next task in the project"
     - "Do task T-05"
@@ -53,7 +53,7 @@ Resolve the target `tasks.md` path using **deterministic phase resolution (`D-25
 (unless the user passed an explicit file path):
 
 1. **Step 1 — Explicit `--phase <NN>` or task-ID prefix:** If `--phase <NN>` is provided, or if the task
-   ID matches `T<N>-XX` (e.g. `T32-04` → `phase-32`, `T4B-02` → `phase-04`), zero-pad `<N>` to
+   ID matches `T<NN>-<XX>` (e.g. `T32-04` → `phase-32`, `T04-02` → `phase-04`), zero-pad `<N>` to
    two digits and target `specs/phases/phase-<NN>/tasks.md`.
 2. **Step 1.5 — Branch-name inference:** Otherwise, inspect `git branch --show-current` and match
    against `^(feature/)?phase[-/]?0*([0-9]+)` (e.g. `phase/35-slug` → `phase-35`,

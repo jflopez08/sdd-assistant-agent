@@ -1,6 +1,6 @@
 # Final Report
 
-**Task:** <!-- e.g. T3A-01 -->
+**Task:** <!-- e.g. T03-01 -->
 **PR:** <!-- #42 or URL -->
 **Date:** <!-- YYYY-MM-DD -->
 
