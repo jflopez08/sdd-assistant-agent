@@ -6787,7 +6787,7 @@ Multi-issue phase planning currently lacks first-class milestone filtering, expl
 - [x] `gh-workflows-runner.md` updated for `milestone`, `updatedAt`, precedence & label summarization passing `ci-validate-personas.sh` (T44-02)
 - [x] `skills/gh-cli-workflows/scripts/issue_triage_summary.py`, `test_gh_scripts.sh` fixtures & `ci-test.sh` `py_compile` pass (T44-03)
 - [x] `skills/gh-cli-workflows/` unified recipes/templates/SKILL.md updated and `validate-skill.sh` passes (T44-04)
-- [ ] `sdd-plan` canonical pre-creation `D-24` formula recorded and `validate-skill.sh` passes (T44-07)
+- [x] `sdd-plan` canonical pre-creation `D-24` formula recorded and `validate-skill.sh` passes (T44-07)
 - [ ] `modes/sdd-assistant.yaml` milestone ingestion wiring passes `ci-validate-personas.sh` & `ci-lint.sh` Pass 5 (T44-09)
 - [ ] Full CI suite and `#138`/`#147` issue lifecycle closure audit verified (T44-12)
 
@@ -6828,7 +6828,7 @@ Structured GitHub Issue Forms and lifecycle labels need consistent, safe handlin
 - [x] Decision recorded in `specs/decisions.md` (T44-01)
 - [x] `gh-workflows-runner.md` summarizes both `status:*`/`type:*` and legacy flat labels read-only (T44-02)
 - [x] `skills/gh-cli-workflows/references/issues.md` & `templates/issue-remediation-plan.md` document canonical extraction, sanitization & taxonomy (T44-04)
-- [ ] `sdd-plan`, `sdd-tasks` & `sdd-validation` preserve 6-column `VR-VAL-05` with Pass-5-portable `#<N>` refs (T44-07)
+- [x] `sdd-plan`, `sdd-tasks` & `sdd-validation` preserve 6-column `VR-VAL-05` with Pass-5-portable `#<N>` refs (T44-07)
 - [ ] `modes/sdd-assistant.yaml` enforces parent-only label transitions (T44-09)
 - [ ] Full CI suite (incl. Pass 5) and `#139`/`#140` issue lifecycle closure audit verified (T44-12)
 
@@ -6910,7 +6910,7 @@ Mid-phase intake of new GitHub issues must integrate cleanly with active-phase d
 - [x] Decision recorded in `specs/decisions.md` (T44-01)
 - [x] `sdd-phase-planner.md` updated for `Insert-Task` active-phase intake passing `ci-validate-personas.sh` (T44-02)
 - [x] `gh-cli-workflows/references/issues.md` & `templates/issue-remediation-plan.md` include `Insert-Task`, `**Requirements Impact:**`, and `**Governance Decision ID:**` (`DEC-P<NN>-<XX>`) (T44-04)
-- [ ] `sdd-tasks`, `sdd-validation`, `sdd-governance`, and `sdd-plan` updated and pass `validate-skill.sh` (T44-07)
+- [x] `sdd-tasks`, `sdd-validation`, `sdd-governance`, and `sdd-plan` updated and pass `validate-skill.sh` (T44-07)
 - [ ] `modes/sdd-assistant.yaml` wires active-phase `Insert-Task` and `sdd-spec-author` `C-05`/`D-06` hand-offs (T44-09)
 - [ ] Full CI suite (incl. Pass 5) and `#142`/`#143` issue lifecycle closure audit verified (T44-12)
 

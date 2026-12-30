@@ -115,7 +115,17 @@ Traceability chain: **`EC-<NN>-*` (`plan.md`) ↔ `V<NN>-*` (`validation.md`) �
 | **Sequential IDs** | Number gates continuously across Pre-tag and Release tables (`V32-01` .. `V32-17`). Zero-pad to at least two digits (`01`–`99`). Never reuse or renumber once referenced. |
 | **`Owner` column** | List exact `T<N>-XX` task IDs from `tasks.md` that produce or verify the gate (e.g. `T32-03, T32-04`). Do not invent IDs. |
 | **`EC` column** | List the exact `EC-<NN>-<Workstream><n>` identifier(s) from `plan.md` (e.g. `EC-32-B1`). |
+| **`Description` column** | State the verifiable check concisely while preserving the exact 6-column `VR-VAL-05` schema (`Gate \| Description \| Evidence command \| Status \| Owner \| EC`). For issue traceability, include Pass-5-portable `#<N>` or a dynamically derived `[#<N>](https://github.com/<owner>/<repo>/issues/<N>)` link inside `Description` — never hardcode a source repository URL. |
 | **`Evidence command` column** | Prefer concrete, runnable, read-only shell commands with expected output in parentheses (e.g. `` `./scripts/ci-validate-personas.sh` exits 0 with 16/16 pass ``). Use `Manual:` only for human-only approvals. |
+
+### Append-Only Pre-Tag Gate Insertion
+
+When adding a new Pre-tag gate to an active `specs/phases/phase-<NN>/validation.md` (e.g. after a mid-phase `Insert-Task` in `tasks.md`):
+
+- **Append-only numbering:** Assign `V<NN>-<max+1>` (zero-padded, strictly above the highest existing `V<NN>-*` ID across both Pre-tag and Release tables).
+- **No Release gate renumbering:** Leave existing Pre-tag and Release gate IDs unchanged so all cross-references stay valid; append the new `V<NN>-<max+1>` row to `### Pre-tag Gates` and update the table/evidence range headers accurately if non-contiguous.
+- **Keep `VR-VAL-07` / `VR-VAL-13` in lockstep:** Ensure the governing `EC-<NN>-*` criterion maps cleanly (`VR-VAL-07`) and update the top `**Status:**` counter, `## Evidence Section` entry, and `## Gate Coverage Summary` workstream + `**Total**` rows in the same diff (`VR-VAL-13`).
+- **Active-phase guard:** Insert only into `Status: 🔵 Active` phases (never `Status: 🔒 Frozen`), and keep all Pre-tag gates passing before tagging (`VR-VAL-11`).
 
 ---
 

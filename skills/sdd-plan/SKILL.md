@@ -182,7 +182,7 @@ Replaces `sdd-plan-next-phase`. Creates the next phase plan directly at its perm
    branch before parallel branches diverge, and defer shared root living-file edits to
    post-merge integration (see
    [`references/schema-and-validation.md`](references/schema-and-validation.md#concurrent-phase-ownership-guidance)).
-6. **Check the 1,000-line ceiling:** Verify the drafted file is `<= 1,000` lines.
+6. **Check the 1,000-line ceiling:** Before authoring, apply the pre-creation `D-24` line-budget formula in [`references/schema-and-validation.md`](references/schema-and-validation.md#pre-creation-line-budget-formula). Then verify the drafted file is `<= 1,000` lines.
    - **> 850 lines:** Warn that the plan is approaching the ceiling; recommend tightening tables.
    - **> 1,000 lines:** **Halt.** Do **not** write the file. Follow the split-phase procedure in
      [`references/schema-and-validation.md`](references/schema-and-validation.md#split-phase-guidance)

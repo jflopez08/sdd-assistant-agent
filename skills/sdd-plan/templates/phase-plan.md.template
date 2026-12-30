@@ -76,8 +76,10 @@
 
 ### Exit Criteria
 
+> Optional traceability: append `(#<N>)` on `EC-<NN>-*` lines for linked issues, and add inline `[DEC-P<NN>-<XX>](../../decisions.md)` or `[requirements.md](../../requirements.md)` links where relevant.
+
 - [ ] **EC-<NN>-A1:** <Concrete, verifiable criterion tied to Workstream A.>
-- [ ] **EC-<NN>-B1:** <Concrete, verifiable criterion tied to Workstream B.>
+- [ ] **EC-<NN>-B1:** <Concrete, verifiable criterion tied to Workstream B.> (#<N>)
 - [ ] **EC-<NN>-C1:** <CI suites pass; `plan.md` and `tasks.md` are `<= 1000` lines; zero open `🔴` risks.>
 - [ ] **EC-<NN>-D1:** <Release tag `vX.Y.Z` published; Phase <NN> frozen in place with 7-section `notes.md`.>
 
@@ -85,5 +87,5 @@
 
 | ID | Topic | Resolved Decision |
 |----|-------|-------------------|
-| D1 | <Decision topic> | <Confirmed choice> |
+| D1 | <Decision topic> | <Confirmed choice> (optional: [DEC-P<NN>-<XX>](../../decisions.md), [requirements.md](../../requirements.md)) |
 | D2 | Target release version | `vX.Y.Z` (MINOR\|PATCH\|MAJOR bump from `<prev>`). |
