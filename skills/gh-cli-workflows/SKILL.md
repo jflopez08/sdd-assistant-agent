@@ -87,7 +87,7 @@ safe, reversible defaults under `.bob/rules-sdd-assistant/sdd-rules.md` (global 
 
 Templates live in [`templates/`](templates/) (`pr-body.md`, `pr-review-comment.md`,
 `issue-bug.md`, `issue-feature.md`, `issue-remediation-plan.md`, `release-notes.md`). Scripts live in [`scripts/`](scripts/)
-(`check_gh_auth.sh`, `pr_status_summary.sh`, `test_gh_scripts.sh`, `validate_skill.py`).
+(`check_gh_auth.sh`, `issue_triage_summary.py`, `pr_status_summary.sh`, `test_gh_scripts.sh`, `validate_skill.py`).
 
 ---
 
@@ -123,7 +123,7 @@ gh pr diff <number>
 
 ### Step 3 — Create or Update a Pull Request
 
-1. Populate [`templates/pr-body.md`](templates/pr-body.md) with summary, related issue/task ID, verification evidence, and base branch.
+1. Populate [`templates/pr-body.md`](templates/pr-body.md) with summary, `## Related Issues` (`Fixes`/`Closes`/`Refs #<N>`, one per line), verification evidence, and base branch.
 2. Present the PR title, target `--base <branch>`, draft/ready flag, and full body via `ask_followup_question` (`C-16`).
 3. After approval, execute:
 
@@ -178,13 +178,17 @@ Use `--paginate` (or `gh api --paginate`) for repositories with more than 100 ma
 
 When turning one or more GitHub issues into an implementation plan:
 
-1. Fetch structured JSON payloads (single `gh issue view <N>` or filtered `gh issue list --state open --limit 100`) including `number,title,state,labels,assignees,body,comments,url` — see [`references/issues.md`](references/issues.md) for paired Bash and PowerShell recipes.
+1. Fetch structured JSON payloads (single `gh issue view <N>` or filtered/milestone `gh issue list --state open --limit 100`) including `milestone,updatedAt,body,comments,url`, and optionally summarize via `scripts/issue_triage_summary.py` (`python3` / `py -3` on Windows) — see [`references/issues.md`](references/issues.md) for paired recipes, hierarchy rules, Issue Form sanitization (`# Manual:` fallback), and label taxonomy/fallbacks.
 2. Ground every issue against local repository files and comment history; classify each as **`Clear`** or **`Ambiguous`** (flagging DRYness, post-install portability, OS-awareness, or conflicting options).
 3. Confirm open `Ambiguous` choices via `ask_followup_question` before finalizing scope (in headless read-only mode, report them in `blocking_issues` instead).
-4. Synthesize the plan using [`templates/issue-remediation-plan.md`](templates/issue-remediation-plan.md) with classification matrix, resolved decisions, dependency-ordered steps/verification, and lifecycle commands.
-5. **Active-to-closed lifecycle (confirmation-gated):** Before starting work, run `gh issue edit <N> --add-assignee @me --add-label in-progress`. Once the resolving commit is pushed, close citing its SHA and remove `in-progress` (`gh issue close <N> --comment "Resolved in commit <SHA> (<summary>)." && gh issue edit <N> --remove-label in-progress`; PowerShell conditional equivalent in [`references/issues.md`](references/issues.md)).
+4. Synthesize the plan using [`templates/issue-remediation-plan.md`](templates/issue-remediation-plan.md) with milestone, relationships, `Source Criteria`, resolved decisions, dependency-ordered steps/verification, and SDD hand-offs (`Insert-Task`, `sdd-requirements` Mode 2, `sdd-governance` `DEC-P<NN>-<XX>` / `DEC-<NNN>` when `specs/` exists; see [`references/issues.md`](references/issues.md)).
+5. **4-stage lifecycle (confirmation-gated):** Transition Planned (`status:planned`) → In Progress (`status:in-progress` + `@me`; legacy fallback `in-progress`) → In Review (`status:in-review`) → Post-merge cleanup (strip active labels; manual `gh issue close` + SHA on non-default `--base`; never close `Refs #<N>`). Paired Bash/PowerShell recipes live in [`references/issues.md`](references/issues.md).
 
 ### Step 2 — Create an Issue
+
+For promoting `notes.md` carryovers, split-phase deferrals, or accepted review warnings into issues
+(deduplicated & confirmation-gated), follow *Reverse SDD-to-GitHub Promotion* in
+[`references/issues.md`](references/issues.md).
 
 1. Select [`templates/issue-bug.md`](templates/issue-bug.md) for defects or [`templates/issue-feature.md`](templates/issue-feature.md) for enhancements.
 2. Confirm title, body, labels, milestone, and assignees via `ask_followup_question`.

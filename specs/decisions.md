@@ -6786,7 +6786,7 @@ Multi-issue phase planning currently lacks first-class milestone filtering, expl
 - [x] Decision recorded in `specs/decisions.md` (T44-01)
 - [x] `gh-workflows-runner.md` updated for `milestone`, `updatedAt`, precedence & label summarization passing `ci-validate-personas.sh` (T44-02)
 - [x] `skills/gh-cli-workflows/scripts/issue_triage_summary.py`, `test_gh_scripts.sh` fixtures & `ci-test.sh` `py_compile` pass (T44-03)
-- [ ] `skills/gh-cli-workflows/` unified recipes/templates/SKILL.md updated and `validate-skill.sh` passes (T44-04)
+- [x] `skills/gh-cli-workflows/` unified recipes/templates/SKILL.md updated and `validate-skill.sh` passes (T44-04)
 - [ ] `sdd-plan` canonical pre-creation `D-24` formula recorded and `validate-skill.sh` passes (T44-07)
 - [ ] `modes/sdd-assistant.yaml` milestone ingestion wiring passes `ci-validate-personas.sh` & `ci-lint.sh` Pass 5 (T44-09)
 - [ ] Full CI suite and `#138`/`#147` issue lifecycle closure audit verified (T44-12)
@@ -6827,7 +6827,7 @@ Structured GitHub Issue Forms and lifecycle labels need consistent, safe handlin
 
 - [x] Decision recorded in `specs/decisions.md` (T44-01)
 - [x] `gh-workflows-runner.md` summarizes both `status:*`/`type:*` and legacy flat labels read-only (T44-02)
-- [ ] `skills/gh-cli-workflows/references/issues.md` & `templates/issue-remediation-plan.md` document canonical extraction, sanitization & taxonomy (T44-04)
+- [x] `skills/gh-cli-workflows/references/issues.md` & `templates/issue-remediation-plan.md` document canonical extraction, sanitization & taxonomy (T44-04)
 - [ ] `sdd-plan`, `sdd-tasks` & `sdd-validation` preserve 6-column `VR-VAL-05` with Pass-5-portable `#<N>` refs (T44-07)
 - [ ] `modes/sdd-assistant.yaml` enforces parent-only label transitions (T44-09)
 - [ ] Full CI suite (incl. Pass 5) and `#139`/`#140` issue lifecycle closure audit verified (T44-12)
@@ -6869,7 +6869,7 @@ End-to-end PR ↔ issue traceability breaks down at three points today:
 
 - [x] Decision recorded in `specs/decisions.md` (T44-01)
 - [x] `task-reviewer.md` updated with Dimension 1 read-only closing-keyword note preserving JSON schema (T44-02)
-- [ ] `gh-cli-workflows/templates/pr-body.md` updated with `## Related Issues` (T44-04)
+- [x] `gh-cli-workflows/templates/pr-body.md` updated with `## Related Issues` (T44-04)
 - [ ] `git-workflows/` PR templates, `references/pull-requests.md`, and `SKILL.md` harmonized with `--body-file` parity (T44-05)
 - [ ] `task-review/` audit (`#152`) and `task-merge/` post-merge reconciliation (`#148`) pass `validate-skill.sh` (T44-06)
 - [ ] Full CI suite and `#141`/`#148`/`#152` issue lifecycle closure audit verified (T44-12)
@@ -6909,7 +6909,7 @@ Mid-phase intake of new GitHub issues must integrate cleanly with active-phase d
 
 - [x] Decision recorded in `specs/decisions.md` (T44-01)
 - [x] `sdd-phase-planner.md` updated for `Insert-Task` active-phase intake passing `ci-validate-personas.sh` (T44-02)
-- [ ] `gh-cli-workflows/references/issues.md` & `templates/issue-remediation-plan.md` include `Insert-Task`, `**Requirements Impact:**`, and `**Governance Decision ID:**` (`DEC-P<NN>-<XX>`) (T44-04)
+- [x] `gh-cli-workflows/references/issues.md` & `templates/issue-remediation-plan.md` include `Insert-Task`, `**Requirements Impact:**`, and `**Governance Decision ID:**` (`DEC-P<NN>-<XX>`) (T44-04)
 - [ ] `sdd-tasks`, `sdd-validation`, `sdd-governance`, and `sdd-plan` updated and pass `validate-skill.sh` (T44-07)
 - [ ] `modes/sdd-assistant.yaml` wires active-phase `Insert-Task` and `sdd-spec-author` `C-05`/`D-06` hand-offs (T44-09)
 - [ ] Full CI suite (incl. Pass 5) and `#142`/`#143` issue lifecycle closure audit verified (T44-12)
@@ -6953,7 +6953,7 @@ Four final workflow gaps remain across observability, closeout, mode discoverabi
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T44-01)
-- [ ] `gh-cli-workflows/references/issues.md` documents reverse promotion (`#149`*) (T44-04)
+- [x] `gh-cli-workflows/references/issues.md` documents reverse promotion (`#149`*) (T44-04)
 - [ ] `task-review/SKILL.md` references reverse promotion for accepted `⚠️` warnings (`#149`*) (T44-06)
 - [ ] `sdd-status` (`--with-issues`), `sdd-rotate-phase` (closeout audit + carryover), and `release-prepare` (`D-25` Step 2) pass `validate-skill.sh` (T44-08)
 - [ ] `modes/sdd-assistant.yaml` wires `#149`–`#151` and `whenToUse` issue triggers passing `ci-validate-personas.sh` & `ci-lint.sh` Pass 5 (T44-09)

@@ -57,7 +57,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T44-01 | Record `DEC-P44-01`–`DEC-P44-06`, `RSK-P44-01`–`RSK-P44-05`, `SPEC-254`–`SPEC-260`, verify `specs/plan.md`, label baseline & 13-issue open baseline | A | — | — | [x] |
 | T44-02 | Update `agent_personas/{gh-workflows-runner,sdd-phase-planner,task-reviewer}.md` preserving read-only/JSON contracts (`#138`*, `#140`*, `#142`*, `#150`*, `#152`*) | A | `#138`*, `#140`*, `#142`*, `#150`*, `#152`* | T44-01 | [x] |
 | T44-03 | Implement stdlib-only `skills/gh-cli-workflows/scripts/issue_triage_summary.py`, offline fixture tests in `test_gh_scripts.sh` & `ci-test.sh` syntax (`#147`*) | B | `#147`* | T44-01 | [x] |
-| T44-04 | Unify `skills/gh-cli-workflows/{SKILL.md,references/issues.md,templates/{issue-remediation-plan,pr-body}.md}` (`#138`*–`#143`*, `#147`, `#148`*, `#149`*) | B | `#138`*–`#143`*, `#147`, `#148`*, `#149`* | T44-02, T44-03 | [ ] |
+| T44-04 | Unify `skills/gh-cli-workflows/{SKILL.md,references/issues.md,templates/{issue-remediation-plan,pr-body}.md}` (`#138`*–`#143`*, `#147`, `#148`*, `#149`*) | B | `#138`*–`#143`*, `#147`, `#148`*, `#149`* | T44-02, T44-03 | [x] |
 | T44-05 | Harmonize `skills/git-workflows/{SKILL.md,references/pull-requests.md,templates/{pr-body,pr-description}.md}` closing keywords & `--body-file` parity (`#141`) | C | `#141` | T44-04 | [ ] |
 | T44-06 | Add PR closing-keyword audit to `skills/task-review/` (`#152`, `#149`*) & post-merge issue reconciliation to `skills/task-merge/` (`#148`) | C | `#148`, `#149`*, `#152` | T44-02, T44-04 | [ ] |
 | T44-07 | Update `sdd-plan`, `sdd-tasks` (`Insert-Task`), `sdd-validation` (`V<NN>-<max+1>` + 6-col `VR-VAL-05`) & `sdd-governance` (`DEC-P<NN>-<XX>`) (`#138`*, `#139`, `#142`*, `#143`*) | D | `#138`*, `#139`, `#142`*, `#143`* | T44-02, T44-04 | [ ] |
@@ -211,7 +211,7 @@ bash skills/gh-cli-workflows/scripts/test_gh_scripts.sh
 
 ### T44-04 — Unify `skills/gh-cli-workflows/` References, Templates & `SKILL.md` (`#138`*–`#143`*, `#147`, `#148`*, `#149`*)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Consolidate all GitHub issue ingestion, Issue Form extraction, `status:*`/`type:*` taxonomy, post-merge reconciliation commands, reverse SDD-to-GitHub promotion, `issue_triage_summary.py` usage, and harmonized PR template updates once in `skills/gh-cli-workflows/` (DRY single source, Bash + PowerShell parity, `SKILL.md <= 500` lines, Pass 5 clean).
 
@@ -248,6 +248,8 @@ grep -q 'Governance Decision ID' skills/gh-cli-workflows/templates/issue-remedia
 ```
 
 **Gate:** `V44-04`
+
+**Task record:** 2026-12-29 — Activated `skill-creator` (`D-08`); unified `references/issues.md` (`813L`, `+327/-77`: `#138`*–`#143`*, `#147`, `#148`*, `#149`* with Bash/PowerShell parity), `templates/issue-remediation-plan.md` (`100L`, `+41/-23`), `templates/pr-body.md` (`47L`, `+12/-2`: `## Related Issues`), and `SKILL.md` (`357L`, `+9/-5`, `<= 500L`); `5/5` checks, `validate-skill.sh`, and `ci-lint.sh` (`227/227` portable files) exited `0`.
 
 ---
 
