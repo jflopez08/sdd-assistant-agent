@@ -100,9 +100,9 @@ Every issue follows the mandatory lifecycle: **open** → **`in-progress` + assi
 | `EC-43-D2` | All 6 remaining skills (`19` files) cleaned of `T<N><Letter>-XX` IDs (`#126`); zero `t[0-9]+[a-z]-[0-9]+` (case-insensitive) hits across `rules/`, `modes/`, `agent_personas/`, `skills/`; all JSON evals valid | `V43-07` | [x] |
 | `EC-43-E1` | All required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md`) synchronized; `SPEC-248`–`SPEC-253` `6/6 Implemented` | `V43-08` | [x] |
 | `EC-43-E2` | Full CI (`ci-lint.sh` Passes 1–5 across `227` files, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) green; `13/13` issues (`#124`–`#136`) closed citing SHAs (`0` `in-progress`) | `V43-09` | [x] |
-| `EC-43-E3` | Phase 43 `plan.md` & `tasks.md <= 1,000L`, all `23` `SKILL.md <= 500L`, frozen `phase-01`–`phase-42` unmodified vs `0c5428c`, zero open `🔴` risks | `V43-10` | [ ] |
-| `EC-43-F1` | `VERSION` is `1.37.0` and all `23` `skills/*/SKILL.md` `metadata.version` equal `"1.37.0"` | `V43-11` | [ ] |
-| `EC-43-F2` | `RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.37.0]`, and `release.sh --dry-run 1.37.0` exits `0` | `V43-12` | [ ] |
+| `EC-43-E3` | Phase 43 `plan.md` & `tasks.md <= 1,000L`, all `23` `SKILL.md <= 500L`, frozen `phase-01`–`phase-42` unmodified vs `0c5428c`, zero open `🔴` risks | `V43-10` | [x] |
+| `EC-43-F1` | `VERSION` is `1.37.0` and all `23` `skills/*/SKILL.md` `metadata.version` equal `"1.37.0"` | `V43-11` | [x] |
+| `EC-43-F2` | `RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.37.0]`, and `release.sh --dry-run 1.37.0` exits `0` | `V43-12` | [x] |
 | `EC-43-F3` | Release PR passes CI & merges; tag `v1.37.0` & GitHub Release published; Phase 43 frozen in place with 7-section `notes.md` via `chore/phase-43-closeout` | `V43-13` | [ ] |
 
 ---
