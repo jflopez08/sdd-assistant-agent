@@ -1,7 +1,7 @@
 # SDD Workflow Skills — Risk Register
 
-**Version:** 2.10 (Phase 43 — v1.37.0 target; 0 open 🔴 risks)
-**Scope:** Phases 1–43 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle, Permanent Phase Directories, Branch-per-Phase Workflow, Rules Consolidation, Unified Git Workflows, Agent Persona Consolidation, Task Personas & `allowedSubagents` Mode Configuration, `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment, Workspace-Scoped Installation, Apache 2.0 License Unification, `gh-cli-workflows` Enhancement, `SDD Assistant` Rebrand, Issue Remediation (`#38`–`#50`), Built-In Subagent Support, Surgical Installer Uninstall, Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability, Issue Remediation (`#74`–`#82`), OS-Aware Command Parity & Extended Portability, Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment, Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment, Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment, Issue Remediation (`#124`–`#136`) & Mode/Rules/Naming Contract Alignment
+**Version:** 2.11 (Phase 44 — v1.38.0 target; 5 open 🔴 risks)
+**Scope:** Phases 1–44 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle, Permanent Phase Directories, Branch-per-Phase Workflow, Rules Consolidation, Unified Git Workflows, Agent Persona Consolidation, Task Personas & `allowedSubagents` Mode Configuration, `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment, Workspace-Scoped Installation, Apache 2.0 License Unification, `gh-cli-workflows` Enhancement, `SDD Assistant` Rebrand, Issue Remediation (`#38`–`#50`), Built-In Subagent Support, Surgical Installer Uninstall, Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability, Issue Remediation (`#74`–`#82`), OS-Aware Command Parity & Extended Portability, Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment, Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment, Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment, Issue Remediation (`#124`–`#136`) & Mode/Rules/Naming Contract Alignment, End-to-End GitHub Issue Lifecycle, Portable Triage Helper & SDD Traceability (`#138`–`#143`, `#146`–`#152`)
 **Review cycle:** At each phase boundary, or after any release incident.
 
 > Cross-reference: [`plan.md` — Risks & Tradeoffs](plan.md#risks--tradeoffs) contains
@@ -135,6 +135,11 @@
 | RSK-P43-03 | Missed `T<N><Letter>-XX` / lowercase branch hits or invalid eval JSON during 21-file cleanup (`#126`) | M | H | 🟢 Mitigated | T43-02, T43-03, T43-04, T43-07 (21-file cleanup + `json.tool` + `validate-skill.sh`), T43-09 (repo-wide grep & full CI audit) | [V-RSK-P43-03](#validation-gate-v-rsk-p43-03) (`V43-02`, `V43-03`, `V43-05`, `V43-07`, `V43-09`) |
 | RSK-P43-04 | Mode workflow/example drift or Pass 5 violation (`specs/constitution.md` + `§7/§8` same line, unguarded `rules/sdd-rules.md`) in `modes/sdd-assistant.yaml` (`#124`, `#127`–`#135`) | H | M | 🟢 Mitigated | T43-03, T43-05 (aligned Task Execution, Release Pipeline, Purpose, Standalone Ops, Knowledge Capture, Examples 1/2/4 + `ci-lint.sh` Pass 5), T43-09 (full CI audit) | [V-RSK-P43-04](#validation-gate-v-rsk-p43-04) (`V43-03`, `V43-04`, `V43-09`) |
 | RSK-P43-05 | Incomplete `#124`–`#136` GitHub issue lifecycle or accidental edits to frozen historical phases (`phase-01`–`phase-42`) | H | M | 🟢 Mitigated | T43-02–T43-07 (`in-progress` → closed citing commit SHAs), T43-09 (`13/13` issue closure & `git diff` frozen-history audit) | [V-RSK-P43-05](#validation-gate-v-rsk-p43-05) (`V43-09`, `V43-10`) |
+| RSK-P44-01 | Pass 5 portability leaks across modified runtime assets (literal `DEC-P44`/`DEC-004`, unguarded `agent_personas/`, or hardcoded source-repo URLs) (`#139`, `#143`, `#146`, `#149`) | H | M | 🔴 Open | T44-04, T44-07, T44-09, T44-10 (Pass-5-safe `DEC-P<NN>-<XX>` / `#<N>` placeholders + `ci-lint.sh` Pass 5), T44-12 (full CI audit) | [V-RSK-P44-01](#validation-gate-v-rsk-p44-01) (`V44-04`, `V44-07`, `V44-09`, `V44-10`, `V44-12`) |
+| RSK-P44-02 | Premature issue closures on partial multi-task PRs or split-brain `in-progress` vs. `status:in-progress` labels (`#140`, `#141`, `#148`, `#152`) | H | M | 🔴 Open | T44-04 (taxonomy + legacy fallback), T44-05 (`Refs #<N>` rule), T44-06 (`task-review` block + `task-merge` cleanup), T44-12 (issue/label audit) | [V-RSK-P44-02](#validation-gate-v-rsk-p44-02) (`V44-04`, `V44-05`, `V44-06`, `V44-12`) |
+| RSK-P44-03 | Headless persona boundary violations (adding `execute` or remote mutations to read-only personas) (`#138`, `#140`, `#142`, `#150`, `#152`) | H | M | 🔴 Open | T44-02 (preserve read-only/JSON contracts), T44-08 (keep `sdd-spec-validator` offline), T44-09 (parent-only mutations), T44-12 (`ci-validate-personas.sh`) | [V-RSK-P44-03](#validation-gate-v-rsk-p44-03) (`V44-02`, `V44-08`, `V44-09`, `V44-12`) |
+| RSK-P44-04 | `SKILL.md > 500` lines (`S-23`), `phase-44/{plan,tasks}.md > 1,000` lines (`D-24`), or invalid `skills/*/evals/*.json` (`#138`, `#146`, `#147`) | M | H | 🔴 Open | T44-04, T44-05–T44-08 (`validate-skill.sh` line caps), T44-10 (automated `ci-test.sh` eval JSON validation), T44-12 (line-limit & full CI audit) | [V-RSK-P44-04](#validation-gate-v-rsk-p44-04) (`V44-04`, `V44-08`, `V44-10`, `V44-12`) |
+| RSK-P44-05 | Incomplete `13`-issue lifecycle (`#138`–`#143`, `#146`–`#152`) or accidental edits to frozen historical phases (`phase-01`–`phase-43`) | H | M | 🔴 Open | T44-02–T44-10 (active label → closed citing resolving commit SHAs), T44-12 (`13/13` issue closure & `git diff` frozen-history audit vs `164a32e`) | [V-RSK-P44-05](#validation-gate-v-rsk-p44-05) (`V44-12`, `V44-13`) |
 
 ---
 
@@ -1861,3 +1866,83 @@
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
 | All 13 issues (`#124`–`#136`) closed removing `in-progress` and citing resolving commit SHAs; frozen-phase diff over `specs/phases/phase-01`–`phase-42` is empty; Phase 43 `plan.md`/`tasks.md` `<= 1000` lines | `V43-09` and `V43-10` pass | ✅ PASS (2026-12-29) | `V43-09` (`T43-09`, `6eb11af`: `13/13` issues `#124`–`#136` `CLOSED` citing SHAs, `0` open, `0` `in-progress`, empty frozen diff vs `0c5428c`); re-run in `T43-10`: `plan.md` `130L`, `tasks.md` `474L`, max `SKILL.md` `420L`, empty frozen diff vs `0c5428c`. |
+
+---
+
+### RSK-P44-01: Pass 5 portability leaks across modified runtime assets (`#139`, `#143`, `#146`, `#149`)
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Updating `gh-cli-workflows`, `sdd-plan`, `sdd-tasks`, `sdd-validation`, `sdd-governance`, `modes/sdd-assistant.yaml`, and 5 `evals/evals.json` suites risks introducing literal `DEC-P44` / `DEC-004` references (outside `skills/sdd-governance/SKILL.md`), unguarded `agent_personas/` or `rules/sdd-rules.md` paths, or hardcoded source-repo URLs that fail `scripts/ci-lint.sh` Pass 5 after installation into consumer repositories.
+- **Mitigation:** Use Pass-5-safe placeholders (`DEC-P<NN>-<XX>`, `DEC-<NNN>`, `#<N>`) in all runtime assets and templates, run `scripts/ci-lint.sh` after every editing task (`T44-04`, `T44-07`, `T44-09`, `T44-10`), and execute the full Pass 5 sweep in `T44-12`.
+- **Residual risk:** Pending Phase 44 implementation and validation.
+- **Introduced:** Phase 44
+
+#### Validation Gate V-RSK-P44-01
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| Zero `ci-lint.sh` Pass 5 leaks (literal `DEC-P44`/`DEC-004`, unguarded `agent_personas/` or `rules/sdd-rules.md`, hardcoded source-repo URLs) across all portable runtime assets & eval JSONs | `V44-04`, `V44-07`, `V44-09`, `V44-10`, and `V44-12` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P44-02: Premature issue closures or split-brain `in-progress` vs. `status:in-progress` labels (`#140`, `#141`, `#148`, `#152`)
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Introducing `status:*`/`type:*` labels alongside legacy flat labels (`in-progress`, `bug`, `enhancement`) and adding PR closing keywords risks split-brain label states or accidental auto-closure of multi-task issues by partial PRs.
+- **Mitigation:** Lock legacy fallback detection in `gh-workflows-runner.md` and `issue_triage_summary.py`, enforce `Refs #<N>` for partial multi-task PRs across all 3 PR templates (`T44-05`), block premature `Closes`/`Fixes` in `task-review` (`T44-06`), gate post-merge cleanup/non-default `--base` closes behind confirmation in `task-merge` (`T44-06`), and audit active labels in `T44-12`.
+- **Residual risk:** Pending Phase 44 implementation and validation.
+- **Introduced:** Phase 44
+
+#### Validation Gate V-RSK-P44-02
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| Harmonized `## Related Issues` (`Refs #<N>` multi-task safety), `task-review` premature-`Closes` block, `task-merge` confirmation-gated label cleanup, and legacy label fallback all verified; `0` lingering active status/`in-progress` labels at closeout | `V44-04`, `V44-05`, `V44-06`, and `V44-12` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P44-03: Headless persona boundary violations (`execute`/remote mutations) (`#138`, `#140`, `#142`, `#150`, `#152`)
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Extending `gh-workflows-runner.md`, `sdd-phase-planner.md`, `task-reviewer.md`, and `--with-issues` drift auditing risks leaking mutating git/`gh` commands or unnecessary `execute` permissions into least-privilege headless personas, or breaking offline `sdd-spec-validator` guarantees.
+- **Mitigation:** Preserve exact existing JSON schemas and read-only boundaries in `T44-02`, keep `sdd-spec-validator` and default `/sdd-status` 100% local/offline in `T44-08`, keep all remote label/assignee/issue mutations exclusively in parent mode behind `ask_followup_question` (`C-03`) in `T44-09`, and verify via `ci-validate-personas.sh` in `T44-12`.
+- **Residual risk:** Pending Phase 44 implementation and validation.
+- **Introduced:** Phase 44
+
+#### Validation Gate V-RSK-P44-03
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `gh-workflows-runner`, `sdd-phase-planner`, `task-reviewer`, and `sdd-spec-validator` retain least-privilege/read-only boundaries and backward-compatible JSON schemas; `ci-validate-personas.sh` passes (`17/17` + `19` `allowedSubagents`) | `V44-02`, `V44-08`, `V44-09`, and `V44-12` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P44-04: `SKILL.md > 500` lines (`S-23`), `phase-44/{plan,tasks}.md > 1,000` lines (`D-24`), or invalid eval JSON (`#138`, `#146`, `#147`)
+
+- **Severity:** M | **Probability:** H | **Status:** 🔴 Open
+- **Description:** Broad updates across 10+ skills (`gh-cli-workflows`, `git-workflows`, `task-review`, `task-merge`, `sdd-plan`, `sdd-tasks`, `sdd-validation`, `sdd-governance`, `sdd-status`, `sdd-rotate-phase`, `release-prepare`) and 5 `evals/evals.json` suites risk exceeding the `500`-line `SKILL.md` cap (`S-23`), pushing `phase-44/{plan,tasks}.md` past `1,000` lines (`D-24`), or introducing invalid JSON/schema defects in `evals/*.json`.
+- **Mitigation:** Place detailed recipes in `references/` and keep `SKILL.md` files terse (`validate-skill.sh` on every touched skill), monitor `wc -l` on `phase-44/{plan,tasks}.md`, wire automated `skills/*/evals/*.json` JSON/schema validation into `scripts/ci-test.sh` (`T44-10`), and re-check all ceilings in `T44-12`.
+- **Residual risk:** Pending Phase 44 implementation and validation.
+- **Introduced:** Phase 44
+
+#### Validation Gate V-RSK-P44-04
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| All `23/23` `skills/*/SKILL.md` `<= 500` lines, `specs/phases/phase-44/{plan,tasks}.md <= 1,000` lines, and all `skills/*/evals/*.json` pass automated `scripts/ci-test.sh` validation | `V44-04`, `V44-08`, `V44-10`, and `V44-12` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P44-05: Incomplete `13`-issue lifecycle (`#138`–`#143`, `#146`–`#152`) or accidental edits to frozen historical phases (`phase-01`–`phase-43`)
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Resolving 13 multi-task GitHub enhancement issues (`#138`–`#143`, `#146`–`#152`) risks leaving an issue open, forgetting active-label removal or resolving commit SHAs, or accidentally modifying frozen historical snapshots (`specs/phases/phase-01/`–`phase-43/`) in violation of `specs/constitution.md` §2.6.
+- **Mitigation:** Move each issue to active (`@me` + `in-progress`/`status:in-progress`) on its first task and close it only once its final task is verified, committed, and pushed citing every resolving commit SHA; run explicit `gh issue list` closure/label audits and `git diff --name-status 164a32e -- specs/phases/phase-01 ... specs/phases/phase-43` in `T44-12`.
+- **Residual risk:** Pending Phase 44 implementation and validation.
+- **Introduced:** Phase 44
+
+#### Validation Gate V-RSK-P44-05
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| All 13 issues (`#138`–`#143`, `#146`–`#152`) closed removing active status/`in-progress` labels and citing resolving commit SHAs; frozen-phase diff over `specs/phases/phase-01`–`phase-43` vs `164a32e` is empty | `V44-12` and `V44-13` pass | ⬜ PENDING | |

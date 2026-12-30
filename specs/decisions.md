@@ -6746,3 +6746,254 @@ Publish Phase 43 as **`MINOR` release `v1.37.0` (`1.36.0` → `1.37.0`)** with c
 - [x] Full CI suite (`95` rules, Pass 5 across `227` portable files), `#124`–`#136` closure audit (`13/13` closed citing SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T43-09)
 - [x] Pre-tag gates verified, `RSK-P43-01`–`RSK-P43-05` mitigated, `VERSION` bumped to `1.37.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.37.0` passes (T43-10)
 - [x] Release PR merged, tag `v1.37.0` & GitHub release published, Phase 43 frozen in place, and 7-section `notes.md` landed via `chore/phase-43-closeout` (T43-11)
+
+---
+
+## DEC-P44-01: Milestone Ingestion, Umbrella vs. Blocker DAG Direction, Pre-Creation `D-24` Line-Budget Formula & Portable `issue_triage_summary.py` (`#138`, `#147`)
+
+- **Date:** 2026-12-29 (Phase 44)
+- **Status:** Accepted
+- **Scope:** GitHub Issue Ingestion, Planning & Triage Tooling (`agent_personas/gh-workflows-runner.md`, `skills/gh-cli-workflows/`, `skills/sdd-plan/`, `modes/sdd-assistant.yaml`) (`#138`, `#147`)
+- **Related Docs:** [`phases/phase-44/plan.md`](phases/phase-44/plan.md), [`phases/phase-44/tasks.md`](phases/phase-44/tasks.md) T44-01, T44-02, T44-03, T44-04, T44-07, T44-09, T44-12, [`spec-index.md`](spec-index.md) SPEC-254, SPEC-255, SPEC-256, SPEC-258, [`risk-register.md`](risk-register.md) RSK-P44-03, RSK-P44-04
+
+### Context
+
+Multi-issue phase planning currently lacks first-class milestone filtering, explicit disambiguation between umbrella tasklists and blocking dependencies, a pre-creation `D-24` line-budget projection before writing `plan.md`/`tasks.md`, and a portable offline triage helper:
+
+- `#138`: Callers need `--milestone` filtering (with optional `gh project item-list` `read:project` guidance), unambiguous dependency direction (umbrella `- [ ] #<N>` vs. explicit `Blocked by`/`Depends on`/`Requires #<N>`), and a canonical pre-creation line-budget formula to split oversized issue batches before exceeding `D-24` (`1,000` lines).
+- `#147`: Parsing GitHub issue JSON across milestones, label taxonomies, DAG cycles, Issue Form fields, and `D-24` budgets ad hoc in prose is error-prone and non-deterministic. A stdlib-only, read-only Python helper avoids venv/dependency friction across Linux, macOS, and Windows.
+
+### Decision
+
+- **`#138` — Milestone ingestion & precedence:** Add optional `milestone` (string) input and `milestone,updatedAt` fetched `--json` fields to `gh-workflows-runner.md` (preserving its 6-field JSON output and read-only boundary). When both `issue_numbers` and `milestone` are supplied, fetch `issue_numbers` and flag milestone mismatches in `issue_backlog_health`. Keep GitHub Projects v2 (`gh project item-list`) as an optional note (`read:project` scope caveat) without introducing `phase:<NN>` labels.
+- **`#138` — Umbrella vs. blocker DAG direction:** Parse umbrella tasklists (`- [ ] #<N>`) as **parent depends on children** (never inverted `Depends on: <parent>`; ignore `- [x] #<N>`), separately from explicit blockers (`Blocked by` / `Depends on` / `Requires #<N>`) which make the issue depend on `#<N>`. Flag missing referenced issues and halt on dependency cycles (exit `2`).
+- **`#138` — Canonical pre-creation `D-24` line-budget formula:** Record the single canonical estimate in `sdd-plan/references/schema-and-validation.md` (`plan.md`: `110 + 6*N_deliverables`, `tasks.md`: `90 + 30*N_tasks`) with thresholds `<= 850` PASS, `851–1000` WARN, and `> 1000` SPLIT (halt and propose phase split before authoring).
+- **`#147` — Stdlib-only `issue_triage_summary.py`:** Add `skills/gh-cli-workflows/scripts/issue_triage_summary.py` using Python stdlib only (`argparse`, `json`, `re`, `subprocess`, `sys`; executable mode per `S-16`; exit codes `0` OK, `1` CLI/config error, `2` cycle/validation error per `S-19`). Support offline `--input -|<file.json>` and read-only `gh issue list` flags plus `--format markdown|json`, paired `python3` / `py -3` usage, offline fixture unit tests in `test_gh_scripts.sh`, and `python3 -m py_compile` in `scripts/ci-test.sh`.
+
+### Alternatives Considered
+
+- **Track phase scope using `phase:<NN>` GitHub labels** — Rejected. Duplicates GitHub Milestones and causes unbounded label proliferation.
+- **Require third-party Python packages (`PyYAML`, `click`) for `issue_triage_summary.py`** — Rejected. Breaks zero-setup portability across global/workspace installs on Linux, macOS, and Windows.
+
+### Consequences
+
+- Multi-issue milestone intake becomes deterministic, cycle-safe, and bounded below `D-24` before files are generated.
+- `gh-workflows-runner.md` keeps its exact 6-field JSON output and strict read-only boundary.
+- `issue_triage_summary.py` runs identically on Linux/macOS (`python3`) and Windows (`py -3`) with zero external dependencies and offline unit-test coverage.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T44-01)
+- [ ] `gh-workflows-runner.md` updated for `milestone`, `updatedAt`, precedence & label summarization passing `ci-validate-personas.sh` (T44-02)
+- [ ] `skills/gh-cli-workflows/scripts/issue_triage_summary.py`, `test_gh_scripts.sh` fixtures & `ci-test.sh` `py_compile` pass (T44-03)
+- [ ] `skills/gh-cli-workflows/` unified recipes/templates/SKILL.md updated and `validate-skill.sh` passes (T44-04)
+- [ ] `sdd-plan` canonical pre-creation `D-24` formula recorded and `validate-skill.sh` passes (T44-07)
+- [ ] `modes/sdd-assistant.yaml` milestone ingestion wiring passes `ci-validate-personas.sh` & `ci-lint.sh` Pass 5 (T44-09)
+- [ ] Full CI suite and `#138`/`#147` issue lifecycle closure audit verified (T44-12)
+
+---
+
+## DEC-P44-02: Safe Issue Form Extraction, 6-Column `VR-VAL-05` Traceability & `status:*`/`type:*` Label Taxonomy (`#139`, `#140`)
+
+- **Date:** 2026-12-29 (Phase 44)
+- **Status:** Accepted
+- **Scope:** Issue Form Extraction, Validation Traceability & Label Taxonomy (`agent_personas/gh-workflows-runner.md`, `skills/gh-cli-workflows/`, `skills/sdd-plan/`, `skills/sdd-tasks/`, `skills/sdd-validation/`, `modes/sdd-assistant.yaml`) (`#139`, `#140`)
+- **Related Docs:** [`phases/phase-44/plan.md`](phases/phase-44/plan.md), [`phases/phase-44/tasks.md`](phases/phase-44/tasks.md) T44-01, T44-02, T44-04, T44-07, T44-09, T44-12, [`spec-index.md`](spec-index.md) SPEC-254, SPEC-256, SPEC-258, [`risk-register.md`](risk-register.md) RSK-P44-01, RSK-P44-02
+
+### Context
+
+Structured GitHub Issue Forms and lifecycle labels need consistent, safe handling across both installed target repos and this skills repository:
+
+- `#139`: GitHub Issue Forms place reproduction steps, expected behavior, and acceptance criteria under `##`/`###` headings alongside `- [ ]` checklists that can look like `#138` sub-issues or contain unsafe shell commands/local paths. Traceability into `sdd-validation` must preserve the existing 6-column `VR-VAL-05` table without leaking hardcoded source-repo URLs (Pass 5).
+- `#140`: Repositories differ in whether they use namespaced (`status:*`/`type:*`) or legacy flat (`in-progress`, `bug`, `enhancement`, `critical`) labels. Label mutations must never occur inside headless read-only subagents.
+
+### Decision
+
+- **`#139` — Safe Issue Form extraction & sanitization:** Match `##`/`###` `Steps to Reproduce`, `Expected Behavior`, and `Acceptance Criteria` sections plus non-sub-issue `- [ ] <criterion>` checklists (strictly disambiguated from `#138` `- [ ] #<N>` sub-issue references). Sanitize untrusted snippets: flag destructive/unsafe patterns (`rm -rf`, `curl | sh`, `sudo`, `/home/`, `/Users/`, `C:\Users\`) as `unsafe_manual_review` and render prose/unsafe criteria with `# Manual:` fallback inside `**Validation:**` blocks.
+- **`#139` — 6-column `VR-VAL-05` preservation:** Preserve the exact 6-column `VR-VAL-05` table layout in `sdd-validation`, placing Pass-5-portable `#<N>` issue references (or dynamic repo-derived URLs, never hardcoded source-repo URLs) inside `Description`.
+- **`#140` — `status:*`/`type:*` taxonomy with legacy fallback & parent-only mutations:** Standardize on `status:{backlog,planned,in-progress,in-review,blocked}` and `type:{bug,feature,enhancement,refactor,spec,qa}` (no `phase:<NN>` labels; use milestones). Provide idempotent `gh label create --force` bootstrapping in `gh-cli-workflows/references/issues.md` and transparent fallback detection for legacy flat labels (`in-progress`, `bug`, `enhancement`, `critical`) in both `gh-workflows-runner.md` and `issue_triage_summary.py`. Keep **all** remote label/assignee mutations strictly in the parent orchestrator behind `ask_followup_question` (`C-03`).
+
+### Alternatives Considered
+
+- **Add a 7th `Issue` column to `VR-VAL-05` (`#139`)** — Rejected. Breaks existing `VR-VAL-05` schema expectations and validator tooling across consumer repositories.
+- **Allow `gh-workflows-runner` to apply `status:*` labels directly (`#140`)** — Rejected. Violates least-privilege read-only headless persona boundaries (`C-03`, `C-20`).
+
+### Consequences
+
+- Issue Form acceptance criteria flow safely from GitHub into `**Validation:**` blocks and `VR-VAL-05` without shell-injection risk, PII/path leaks, or schema churn.
+- Consumer repositories work smoothly with either `status:*`/`type:*` or legacy flat labels with zero split-brain mutations.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T44-01)
+- [ ] `gh-workflows-runner.md` summarizes both `status:*`/`type:*` and legacy flat labels read-only (T44-02)
+- [ ] `skills/gh-cli-workflows/references/issues.md` & `templates/issue-remediation-plan.md` document canonical extraction, sanitization & taxonomy (T44-04)
+- [ ] `sdd-plan`, `sdd-tasks` & `sdd-validation` preserve 6-column `VR-VAL-05` with Pass-5-portable `#<N>` refs (T44-07)
+- [ ] `modes/sdd-assistant.yaml` enforces parent-only label transitions (T44-09)
+- [ ] Full CI suite (incl. Pass 5) and `#139`/`#140` issue lifecycle closure audit verified (T44-12)
+
+---
+
+## DEC-P44-03: Harmonized `## Related Issues` PR Closing Keywords, Read-Only `task-review` Audit & Post-Merge `task-merge` Reconciliation (`#141`, `#148`, `#152`)
+
+- **Date:** 2026-12-29 (Phase 44)
+- **Status:** Accepted
+- **Scope:** PR Traceability, Pre-Merge Review & Post-Merge Reconciliation (`agent_personas/task-reviewer.md`, `skills/gh-cli-workflows/templates/pr-body.md`, `skills/git-workflows/`, `skills/task-review/`, `skills/task-merge/`) (`#141`, `#148`, `#152`)
+- **Related Docs:** [`phases/phase-44/plan.md`](phases/phase-44/plan.md), [`phases/phase-44/tasks.md`](phases/phase-44/tasks.md) T44-01, T44-02, T44-04, T44-05, T44-06, T44-12, [`spec-index.md`](spec-index.md) SPEC-254, SPEC-256, SPEC-257, [`risk-register.md`](risk-register.md) RSK-P44-02, RSK-P44-03
+
+### Context
+
+End-to-end PR ↔ issue traceability breaks down at three points today:
+
+- `#141`: PR templates across `gh-cli-workflows` and `git-workflows` diverge in closing-keyword placement and omit multi-task partial-PR safety (`Refs #<N>`), `--base` default-branch auto-close caveats, deterministic `C-04` task-to-issue lookup, and paired Bash/PowerShell `--body-file` PR creation.
+- `#152`: Pre-merge `task-review` / `task-reviewer` does not inspect PR `body` closing keywords, risking premature GitHub auto-closure of multi-task issues on partial PRs.
+- `#148`: Post-merge `task-merge` leaves active `in-progress`/`status:in-progress` or `status:in-review` labels behind on auto-closed issues and lacks a confirmation-gated manual close fallback when merging into a non-default `--base` branch.
+
+### Decision
+
+- **`#141` — Harmonized `## Related Issues` across all 3 PR templates:** Align `gh-cli-workflows/templates/pr-body.md`, `git-workflows/templates/pr-body.md`, and `git-workflows/templates/pr-description.md` with a dedicated `## Related Issues` section listing one keyword per line (`Fixes #<N>` / `Closes #<N>` when the PR completes the issue; `Refs #<N>` mandatory for partial multi-task PRs). Document the GitHub default-branch auto-close caveat (`--base`), deterministic `C-04` task-to-issue lookup, and paired Bash/PowerShell `--body-file` PR creation.
+- **`#152` — Read-only `task-review` / `task-reviewer` Dimension 1 audit:** Extend `task-review` and `task-reviewer.md` Dimension 1 (read-only, zero new JSON keys, offline/no-`specs/` safe) to check PR `body` closing keywords: verdict `❌ BLOCKED` on premature `Closes`/`Fixes` for incomplete multi-task issues; `⚠️` warning on syntax mistakes, `D-03` mismatch, or non-default `--base` caveat.
+- **`#148` — Confirmation-gated post-merge `task-merge` reconciliation:** Add a confirmation-gated post-merge step in `task-merge` (paired Bash + PowerShell) to strip lingering active status labels (`in-progress`, `status:in-progress`, `status:in-review`) on closed issues and offer manual close fallback for issues targeting non-default `--base` branches — never closing issues linked only with `Refs #<N>`.
+
+### Alternatives Considered
+
+- **Auto-close `Refs #<N>` issues after merge in `task-merge` (`#148`)** — Rejected. Prematurely closes multi-task issues before dependent tasks land.
+- **Add new JSON fields to `task-reviewer.md` (`#152`)** — Rejected. Unnecessary schema churn; Dimension 1 already carries blocking and warning findings cleanly.
+
+### Consequences
+
+- All 3 PR templates share one identical, unambiguous `## Related Issues` contract with cross-platform `--body-file` invocation.
+- Premature issue closures are caught before merge (`task-review`), and post-merge label hygiene/non-default `--base` reconciliation happen safely behind confirmation (`task-merge`).
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T44-01)
+- [ ] `task-reviewer.md` updated with Dimension 1 read-only closing-keyword note preserving JSON schema (T44-02)
+- [ ] `gh-cli-workflows/templates/pr-body.md` updated with `## Related Issues` (T44-04)
+- [ ] `git-workflows/` PR templates, `references/pull-requests.md`, and `SKILL.md` harmonized with `--body-file` parity (T44-05)
+- [ ] `task-review/` audit (`#152`) and `task-merge/` post-merge reconciliation (`#148`) pass `validate-skill.sh` (T44-06)
+- [ ] Full CI suite and `#141`/`#148`/`#152` issue lifecycle closure audit verified (T44-12)
+
+---
+
+## DEC-P44-04: Active-Phase Incremental `Insert-Task` & `specs/requirements.md` + `DEC-P<NN>-<XX>` Governance Sync (`#142`, `#143`)
+
+- **Date:** 2026-12-29 (Phase 44)
+- **Status:** Accepted
+- **Scope:** Active-Phase Planning, Validation Gates & Governance Sync (`agent_personas/sdd-phase-planner.md`, `skills/gh-cli-workflows/`, `skills/sdd-tasks/`, `skills/sdd-validation/`, `skills/sdd-governance/`, `skills/sdd-plan/`, `modes/sdd-assistant.yaml`) (`#142`, `#143`)
+- **Related Docs:** [`phases/phase-44/plan.md`](phases/phase-44/plan.md), [`phases/phase-44/tasks.md`](phases/phase-44/tasks.md) T44-01, T44-02, T44-04, T44-07, T44-09, T44-12, [`spec-index.md`](spec-index.md) SPEC-254, SPEC-256, SPEC-258, [`risk-register.md`](risk-register.md) RSK-P44-01, RSK-P44-03, RSK-P44-04
+
+### Context
+
+Mid-phase intake of new GitHub issues must integrate cleanly with active-phase documents without mutating completed task history or breaking governance conventions:
+
+- `#142`: Inserting an issue into an active phase currently risks renumbering `[x]` tasks, colliding with Release validation gates, or violating `D-24` (`<= 1,000` lines) / `D-06` concurrent-phase deferral rules.
+- `#143`: Issues that alter scope or lock architectural choices need an explicit pre-check against `specs/requirements.md` and an opt-in governance decision record using the repository's canonical `DEC-P<NN>-<XX>` / `DEC-<NNN>` numbering (never `ADR-NNN`), keeping runtime assets Pass-5-safe.
+
+### Decision
+
+- **`#142` — Atomic 3-file active-phase `Insert-Task`:** Orchestrate single-issue active-phase intake via `sdd-phase-planner` (`operation: "update"`): `sdd-plan` Update → `sdd-tasks` Workflow 2b `Insert-Task` → `sdd-validation` Update, followed by `sdd-spec-validator` and parent-only label transition. Freeze the existing `[x]` task prefix order, run leveled-BFS only over the pending subgraph, assign `T<NN>-<max+1>`, and append `V<NN>-<max+1>` as a **Pre-tag** gate without renumbering Release gates. Enforce `D-24 <= 1,000` lines and `D-06` concurrent-phase deferral; keep zero mutating git/`gh` commands inside `sdd-phase-planner`.
+- **`#143` — `specs/requirements.md` pre-check & `DEC-P<NN>-<XX>` sync:** Add Mode 2 scope-change pre-checking against `specs/requirements.md` and opt-in `DEC-P<NN>-<XX>` / `DEC-<NNN>` creation (via `sdd-spec-author` with `C-05` caller-supplied `date` and `D-06` deferral; skipped cleanly in no-`specs/` repos). Use Pass-5-safe placeholder tokens (`DEC-P<NN>-<XX>` / `DEC-<NNN>`) across all runtime assets outside `skills/sdd-governance/SKILL.md`; never introduce `ADR-NNN` IDs.
+
+### Alternatives Considered
+
+- **Re-sort the full task list including `[x]` tasks (`#142`)** — Rejected. Destroys historical audit order and invalidates existing `**Task record:**` references.
+- **Adopt `ADR-NNN` IDs for issue-driven decisions (`#143`)** — Rejected. Fragments decision history away from the canonical `DEC-P<NN>-<XX>` / `DEC-<NNN>` scheme in `specs/decisions.md`.
+
+### Consequences
+
+- Active phases absorb newly triaged issues safely without disrupting completed work, Release gates, `D-24`, or `D-06`.
+- Architectural decisions triggered by issues land in `specs/decisions.md` using one consistent ID scheme while passing `ci-lint.sh` Pass 5.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T44-01)
+- [ ] `sdd-phase-planner.md` updated for `Insert-Task` active-phase intake passing `ci-validate-personas.sh` (T44-02)
+- [ ] `gh-cli-workflows/references/issues.md` & `templates/issue-remediation-plan.md` include `Insert-Task`, `**Requirements Impact:**`, and `**Governance Decision ID:**` (`DEC-P<NN>-<XX>`) (T44-04)
+- [ ] `sdd-tasks`, `sdd-validation`, `sdd-governance`, and `sdd-plan` updated and pass `validate-skill.sh` (T44-07)
+- [ ] `modes/sdd-assistant.yaml` wires active-phase `Insert-Task` and `sdd-spec-author` `C-05`/`D-06` hand-offs (T44-09)
+- [ ] Full CI suite (incl. Pass 5) and `#142`/`#143` issue lifecycle closure audit verified (T44-12)
+
+---
+
+## DEC-P44-05: Opt-In `--with-issues` Drift Audit, Closeout/Release Alignment, Reverse Carryover Promotion, `whenToUse` Triggers & Eval/CI Guardrails (`#146`, `#149`–`#151`)
+
+- **Date:** 2026-12-29 (Phase 44)
+- **Status:** Accepted
+- **Scope:** Status, Closeout, Release Prep, Mode Triggers & Automated Evals (`skills/sdd-status/`, `skills/sdd-rotate-phase/`, `skills/release-prepare/`, `skills/gh-cli-workflows/`, `skills/task-review/`, `modes/sdd-assistant.yaml`, `skills/*/evals/evals.json`, `scripts/ci-test.sh`) (`#146`, `#149`–`#151`)
+- **Related Docs:** [`phases/phase-44/plan.md`](phases/phase-44/plan.md), [`phases/phase-44/tasks.md`](phases/phase-44/tasks.md) T44-01, T44-04, T44-06, T44-08, T44-09, T44-10, T44-12, [`spec-index.md`](spec-index.md) SPEC-256, SPEC-257, SPEC-258, SPEC-259, [`risk-register.md`](risk-register.md) RSK-P44-01, RSK-P44-04
+
+### Context
+
+Four final workflow gaps remain across observability, closeout, mode discoverability, and eval regression testing:
+
+- `#150`: Default `/sdd-status` must stay 100% local/offline, yet operators also need an opt-in way to detect drift between local SDD state and GitHub issue/label state.
+- `#151`: `release-prepare` Step 2 needs alignment with `D-25` phase paths (plus optional closed-issue enrichment), and `sdd-rotate-phase` needs an offline-safe issue/milestone closeout audit.
+- `#149`: Carryovers in `notes.md`, split-phase deferrals, and accepted `⚠️` review warnings lack a confirmation-gated path back into GitHub Issues (with dedup and `--body-file` parity).
+- `#140` / `#146`: `modes/sdd-assistant.yaml` `whenToUse` should discover issue-create/label/assign prompts, and `skills/*/evals/*.json` suites lack both `#138`–`#143` scenarios and automated JSON/schema checks in `scripts/ci-test.sh`.
+
+### Decision
+
+- **`#150` — Opt-in `--with-issues` parallel drift audit:** Keep default `/sdd-status` and `sdd-spec-validator` 100% local/offline. When `--with-issues` is explicitly passed, pair `sdd-spec-validator` + `gh-workflows-runner` in parallel (`T-07`) to report 3 drift classes (closed-in-SDD/open-on-GitHub, active-label mismatch, missing issue linkage).
+- **`#151` — `release-prepare` `D-25` alignment & `sdd-rotate-phase` closeout audit:** Align `release-prepare` Step 2 with `D-25` phase paths (optional closed-issue enrichment without breaking offline runs), and add a parent-side / `gh-workflows-runner` issue & milestone closeout audit to `sdd-rotate-phase` (`rotation-checklist.md` + `templates/phase-notes.md`) keeping snapshot creation offline-safe.
+- **`#149` — Confirmation-gated reverse carryover promotion:** Add a canonical, confirmation-gated SDD-to-GitHub promotion recipe in `gh-cli-workflows/references/issues.md` (open-issue deduplication, `issue-{feature,bug}.md` reuse, `#140` label fallback, paired Bash/PowerShell `--body-file`) referenced from `sdd-rotate-phase`, `task-review`, and `modes/sdd-assistant.yaml`.
+- **`#140` — `whenToUse` issue triggers:** Add `"create a GitHub issue"` / `"label and assign issue"` triggers in `modes/sdd-assistant.yaml` `whenToUse`.
+- **`#146` — 5-skill eval scenarios & `ci-test.sh` JSON/schema check:** Add PII-free (`D-18`), Pass-5-portable eval scenarios covering `#138`–`#143` across `skills/{gh-cli-workflows,git-workflows,sdd-plan,sdd-tasks,sdd-governance}/evals/evals.json`, and extend `scripts/ci-test.sh` to validate all `skills/*/evals/*.json` files automatically.
+
+### Alternatives Considered
+
+- **Add `gh` network calls directly inside `sdd-spec-validator` (`#150`)** — Rejected. Breaks least-privilege offline validator guarantees and `T-07` separation of concerns.
+- **Keep eval JSON validation manual (`#146`)** — Rejected. Silent syntax/schema regressions in `evals/*.json` were already a recurring risk in earlier phases.
+
+### Consequences
+
+- Default `/sdd-status` and `sdd-spec-validator` remain strictly offline, while opt-in `--with-issues` delivers full SDD ↔ GitHub drift visibility.
+- Release prep, phase closeout, carryover promotion, mode triggering, and automated eval validation close the loop cleanly across the full repository.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T44-01)
+- [ ] `gh-cli-workflows/references/issues.md` documents reverse promotion (`#149`*) (T44-04)
+- [ ] `task-review/SKILL.md` references reverse promotion for accepted `⚠️` warnings (`#149`*) (T44-06)
+- [ ] `sdd-status` (`--with-issues`), `sdd-rotate-phase` (closeout audit + carryover), and `release-prepare` (`D-25` Step 2) pass `validate-skill.sh` (T44-08)
+- [ ] `modes/sdd-assistant.yaml` wires `#149`–`#151` and `whenToUse` issue triggers passing `ci-validate-personas.sh` & `ci-lint.sh` Pass 5 (T44-09)
+- [ ] All 5 `evals/evals.json` suites updated and `scripts/ci-test.sh` validates `skills/*/evals/*.json` (`#146`) (T44-10)
+- [ ] Full CI suite and `#146`/`#149`–`#151` issue lifecycle closure audit verified (T44-12)
+
+---
+
+## DEC-P44-06: `MINOR` Release `v1.38.0` (`1.37.0` → `1.38.0`)
+
+- **Date:** 2026-12-29 (Phase 44)
+- **Status:** Accepted
+- **Scope:** Versioning, Release Notes, Inventory Counts & Release `v1.38.0`
+- **Related Docs:** [`phases/phase-44/plan.md`](phases/phase-44/plan.md), [`phases/phase-44/tasks.md`](phases/phase-44/tasks.md) T44-01, T44-11, T44-12, T44-13, T44-14, [`DEC-P43-06`](#dec-p43-06-minor-release-v1370-1360--1370), [`spec-index.md`](spec-index.md) SPEC-260, [`risk-register.md`](risk-register.md) RSK-P44-05
+
+### Context
+
+Phase 44 delivers all **13 open GitHub enhancement issues** (`#138`–`#143`, `#146`–`#152`), adding end-to-end GitHub ↔ SDD lifecycle orchestration, a stdlib-only portable Python triage CLI (`issue_triage_summary.py`), harmonized `## Related Issues` PR closing keywords with pre-merge review & post-merge reconciliation, active-phase `Insert-Task` & `DEC-P<NN>-<XX>` sync, opt-in `--with-issues` drift auditing, closeout/release alignment, reverse carryover promotion, `whenToUse` issue triggers, and 5-skill evals with automated `ci-test.sh` JSON/schema validation.
+
+### Decision
+
+Publish Phase 44 as **`MINOR` release `v1.38.0` (`1.37.0` → `1.38.0`)** with canonical inventory totals remaining **23 skills**, **17 custom agent personas** (+ **2** built-in Bob agents `explore`/`general` = **19** `allowedSubagents`), **1 rule file** (`95` rules: `50` always-on + `45` conditional), and **1 mode** (`sdd-assistant`):
+
+- **SemVer rationale:** Continues the repository's `1.x` minor cadence (`DEC-P32-06`–`DEC-P43-06`); adds backward-compatible user-facing capabilities (`issue_triage_summary.py`, `--milestone` & `status:*`/`type:*` taxonomy with legacy fallback, `## Related Issues` PR template contract, `Insert-Task`, opt-in `--with-issues`, reverse promotion, and automated eval JSON validation) while keeping all existing skill, persona, mode, and rule counts unchanged.
+- **Release hygiene:** Sync all 23 `skills/*/SKILL.md` `metadata.version` fields to `1.38.0` via `scripts/sync-skill-versions.sh`, verify all 13 issues (`#138`–`#143`, `#146`–`#152`) are closed citing resolving commit SHAs with `0` lingering active status/`in-progress` labels, validate `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`, rehearse via `./scripts/release.sh --dry-run 1.38.0`, merge the release PR, publish tag `v1.38.0` and GitHub Release, and freeze Phase 44 in place with 7-section `specs/phases/phase-44/notes.md` via `chore/phase-44-closeout`.
+
+### Alternatives Considered
+
+- **`PATCH` bump (`v1.37.1`)** — Rejected. Ships a new stdlib Python CLI (`issue_triage_summary.py`), new workflow flags (`--milestone`, `--with-issues`, `Insert-Task`), and new CI eval checks beyond patch-level fixes.
+- **`MAJOR` bump (`v2.0.0`)** — Rejected. Fully backward compatible with existing installs, legacy flat labels, offline `/sdd-status`, and all 23 skills / 17 custom personas / 95 rules.
+
+### Consequences
+
+- Version advances cleanly from `1.37.0` to `1.38.0` across `VERSION`, all 23 `SKILL.md` files, `README.md`, `CHANGELOG.md`, and GitHub Release `v1.38.0`.
+- Phase 44 closes via freeze-in-place (`Status: 🔒 Frozen`) with 7-section `specs/phases/phase-44/notes.md` landed via `chore/phase-44-closeout`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T44-01)
+- [ ] All required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md`) synchronized (T44-11)
+- [ ] Full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `13/13` issue closure audit (`#138`–`#143`, `#146`–`#152`), DRY/portability/OS-awareness, line-limit & frozen-history audits pass (T44-12)
+- [ ] Pre-tag gates `V44-01`–`V44-12` recorded `✅ PASS`, `RSK-P44-01`–`RSK-P44-05` mitigated, `VERSION` bumped to `1.38.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.38.0` passes (T44-13)
+- [ ] Release PR merged, tag `v1.38.0` & GitHub release published, `V44-13`–`V44-15` closed, Phase 44 frozen in place, and 7-section `notes.md` landed via `chore/phase-44-closeout` (T44-14)

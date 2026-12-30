@@ -54,7 +54,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---|---|---|---|---|---|
-| T44-01 | Record `DEC-P44-01`–`DEC-P44-06`, `RSK-P44-01`–`RSK-P44-05`, `SPEC-254`–`SPEC-260`, verify `specs/plan.md`, label baseline & 13-issue open baseline | A | — | — | [ ] |
+| T44-01 | Record `DEC-P44-01`–`DEC-P44-06`, `RSK-P44-01`–`RSK-P44-05`, `SPEC-254`–`SPEC-260`, verify `specs/plan.md`, label baseline & 13-issue open baseline | A | — | — | [x] |
 | T44-02 | Update `agent_personas/{gh-workflows-runner,sdd-phase-planner,task-reviewer}.md` preserving read-only/JSON contracts (`#138`*, `#140`*, `#142`*, `#150`*, `#152`*) | A | `#138`*, `#140`*, `#142`*, `#150`*, `#152`* | T44-01 | [ ] |
 | T44-03 | Implement stdlib-only `skills/gh-cli-workflows/scripts/issue_triage_summary.py`, offline fixture tests in `test_gh_scripts.sh` & `ci-test.sh` syntax (`#147`*) | B | `#147`* | T44-01 | [ ] |
 | T44-04 | Unify `skills/gh-cli-workflows/{SKILL.md,references/issues.md,templates/{issue-remediation-plan,pr-body}.md}` (`#138`*–`#143`*, `#147`, `#148`*, `#149`*) | B | `#138`*–`#143`*, `#147`, `#148`*, `#149`* | T44-02, T44-03 | [ ] |
@@ -93,7 +93,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 
 ### T44-01 — Record Phase 44 Decisions, Risks, Spec Index & 13-Issue Baseline
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Lock Phase 44 architectural decisions (`DEC-P44-01`–`DEC-P44-06`), risks (`RSK-P44-01`–`RSK-P44-05`), and capability specs (`SPEC-254`–`SPEC-260`) in living governance registers, and verify `specs/plan.md`, label baseline, and all 13 open enhancement issues (`#138`–`#143`, `#146`–`#152`).
 
@@ -126,6 +126,8 @@ gh label list | grep -q "in-progress"
 ```
 
 **Gate:** `V44-01`
+
+**Task record:** 2026-12-29 — Appended `DEC-P44-01`–`DEC-P44-06` (`6`), added `RSK-P44-01`–`RSK-P44-05` (`5` + `V-RSK-P44-01..05`), and registered `SPEC-254`–`SPEC-260` (`7`, `Planned`, `v6.16`) with zero historical deletions; verified `specs/plan.md` Phase 44 `🔵 In Progress`, `in-progress` label exists, and `13` issues (`138,139,140,141,142,143,146,147,148,149,150,151,152`) open.
 
 ---
 
