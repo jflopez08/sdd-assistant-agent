@@ -6351,7 +6351,7 @@ Two post-Phase-41 orchestration contract mismatches remain in `modes/sdd-assista
 
 - [x] Decision recorded in `specs/decisions.md` (T42-01)
 - [x] `modes/sdd-assistant.yaml` updated for `#116` (Stage 2 & Completion Criteria split) and `#119` (Stage 5 & Example 3 conditional Gate 5 `C-19`) (T42-02)
-- [ ] Full CI suite and `#116`/`#119` issue lifecycle closure audit verified (T42-07)
+- [x] Full CI suite and `#116`/`#119` issue lifecycle closure audit verified (T42-07)
 
 ---
 
@@ -6388,7 +6388,7 @@ Two persona input/behaviour contracts need tightening without expanding schemas 
 
 - [x] Decision recorded in `specs/decisions.md` (T42-01)
 - [x] `agent_personas/sdd-snapshot-agent.md` (`#118`) and `agent_personas/release-qa-reviewer.md` (`#120`) updated and pass `ci-validate-personas.sh` (T42-03)
-- [ ] Full CI suite and `#118`/`#120` issue lifecycle closure audit verified (T42-07)
+- [x] Full CI suite and `#118`/`#120` issue lifecycle closure audit verified (T42-07)
 
 ---
 
@@ -6424,7 +6424,7 @@ Residual hardcoded `main` defaults remained in both `pr-body.md` templates and `
 - [x] Decision recorded in `specs/decisions.md` (T42-01)
 - [x] `agent_personas/git-workflows-runner.md` aligned and passes `ci-validate-personas.sh` (T42-03)
 - [x] Both `pr-body.md` templates, `clean_branches.sh`, and `test_clean_branches.sh` updated and pass validation (T42-04)
-- [ ] Full CI suite and `#117` issue lifecycle closure audit verified (T42-07)
+- [x] Full CI suite and `#117` issue lifecycle closure audit verified (T42-07)
 
 ---
 
@@ -6461,7 +6461,7 @@ Two residual Phase 41 documentation/eval inconsistencies survived in secondary s
 - [x] Decision recorded in `specs/decisions.md` (T42-01)
 - [x] `skills/task-review/` updated (`#115`, zero `"Architecture & Alignment"` hits) and validated (T42-04)
 - [x] `skills/sdd-rotate-phase/` and `skills/sdd-status/` (incl. `evals/train.json`, `commit-patterns.md:122`, `troubleshooting.md` §9) cleaned (`#114`, `rotation-checklist.md:181` guard retained) and validated (T42-05)
-- [ ] Full CI suite and `#114`/`#115` issue lifecycle closure audit verified (T42-07)
+- [x] Full CI suite and `#114`/`#115` issue lifecycle closure audit verified (T42-07)
 
 ---
 
@@ -6497,6 +6497,6 @@ Publish Phase 42 as **`MINOR` release `v1.36.0` (`1.35.0` → `1.36.0`)** with c
 
 - [x] Decision recorded in `specs/decisions.md` (T42-01)
 - [x] Relevant `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T42-06)
-- [ ] Full CI suite (Pass 5 across `227` files), `#114`–`#120` closure audit (`7/7` closed citing SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T42-07)
+- [x] Full CI suite (Pass 5 across `227` files), `#114`–`#120` closure audit (`7/7` closed citing SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T42-07)
 - [ ] Pre-tag gates `V42-01`–`V42-08` recorded `✅ PASS`, `RSK-P42-01`–`RSK-P42-04` mitigated, `VERSION` bumped to `1.36.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.36.0` passes (T42-08)
 - [ ] Release PR merged, tag `v1.36.0` & GitHub release published, `V42-09`–`V42-11` closed, Phase 42 frozen in place, and 7-section `notes.md` landed via `chore/phase-42-closeout` (T42-09)

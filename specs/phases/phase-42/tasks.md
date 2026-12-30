@@ -56,7 +56,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T42-04 | Remediate `skills/task-review/` (`#115`), `skills/git-workflows/` (`pr-body.md`, `clean_branches.sh`, `test_clean_branches.sh`, `#117`), and `skills/gh-cli-workflows/templates/pr-body.md` (`#117`*) | C | `#115`, `#117` | T42-01, T42-03 | [x] |
 | T42-05 | Clean stale `CHANGELOG.md` write references across `skills/sdd-rotate-phase/` and `skills/sdd-status/` (incl. `evals/train.json`, `commit-patterns.md`, `troubleshooting.md` §9) for `#114` | C | `#114` | T42-01 | [x] |
 | T42-06 | Synchronize required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-243`–`SPEC-247` → `Implemented`) | D | — | T42-02, T42-03, T42-04, T42-05 | [x] |
-| T42-07 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `227` portable files), `#114`–`#120` issue lifecycle audit (`7/7` closed with SHAs), DRY/portability/OS-awareness, line-limit & frozen-history audits | D | `#114`–`#120` (audit) | T42-06 | [ ] |
+| T42-07 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `227` portable files), `#114`–`#120` issue lifecycle audit (`7/7` closed with SHAs), DRY/portability/OS-awareness, line-limit & frozen-history audits | D | `#114`–`#120` (audit) | T42-06 | [x] |
 | T42-08 | Record pre-tag gates `V42-01`–`V42-08`, mitigate `RSK-P42-01`–`RSK-P42-04`, bump `VERSION` → `1.36.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | E | — | T42-07 | [ ] |
 | T42-09 | Merge release PR, publish tag `v1.36.0` & GitHub Release, close `V42-09`–`V42-11`, freeze Phase 42 in place & write 7-section `notes.md` via `chore/phase-42-closeout` | E | — | T42-08 | [ ] |
 
@@ -298,7 +298,7 @@ test "$(grep -cE '^\| SPEC-24[3-7] .*Implemented' specs/spec-index.md)" -eq 5
 
 ### T42-07 — Full CI Suite, Issue Lifecycle, DRY/Portability/OS-Awareness & History Audits
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Verify the entire repository passes CI, all 7 GitHub issues (`#114`–`#120`) are closed citing resolving commit SHAs with zero lingering `in-progress` labels, line limits hold, and frozen phases `phase-01`–`phase-41` remain unmodified.
 
@@ -319,6 +319,8 @@ git diff --name-status f150234 -- specs/phases/phase-01 specs/phases/phase-41
 ```
 
 **Gate:** `V42-07`, `V42-08`
+
+**Task record:** Completed 2026-12-29 (full CI exit `0`: `ci-lint.sh` Passes 1–5 [`23/23` skills, `23/23` phase specs, `95` rules, `227/227` portable files = `42` primary + `185` support], `ci-validate.sh` `23/23`, `ci-validate-personas.sh` `17/17` + `19` `allowedSubagents`, `ci-test.sh all` [`13/13` gh, `24/24` commit, `14/14` branches, `74/74` install/uninstall, `21/21` `validate_agent.py`, `21/21` `.sh` syntax; `pwsh` skipped locally]; GitHub audit: `7/7` `#114`–`#120` `CLOSED` citing SHAs, `0` `in-progress`; line limits clean [`phase-42/plan.md` `120L`, `tasks.md` `385L`, max `SKILL.md` `420L`]; empty frozen diff vs `f150234` across `phase-01`..`phase-41`; zero `Architecture & Alignment` / zero `default: main` in `skills/`).
 
 ---
 
