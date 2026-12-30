@@ -17,6 +17,7 @@ and progress/gate counting conventions.
 - [Cross-Document Traceability Matrix](#cross-document-traceability-matrix)
 - [Phase Spec Line Ceiling (<= 1,000 Lines)](#phase-spec-line-ceiling--1000-lines)
 - [Progress & Gate Counting Conventions](#progress--gate-counting-conventions)
+- [Issue Drift Reconciliation (`--with-issues`)](#issue-drift-reconciliation---with-issues)
 - [Rule Severity Legend](#rule-severity-legend)
 
 ---
@@ -256,6 +257,76 @@ grep -E "^\| V<NN>-" specs/phases/phase-<NN>/validation.md | grep -vc "✅ PAS[S
 ```
 
 Report Pre-tag and Release counts separately when separated in `validation.md`.
+
+---
+
+## Issue Drift Reconciliation (`--with-issues`)
+
+Opt-in **read-only** check executed **only** when `--with-issues` is explicitly passed; default
+`/sdd-status` stays 100% local/offline and never calls `gh`. Under `sdd-assistant`, run this
+read-only via `gh-workflows-runner` in parallel with `sdd-spec-validator`.
+
+### Offline-Safe Fallback
+
+Verify `gh` is installed and authenticated before querying GitHub. If `gh` is unavailable,
+unauthenticated, or no active milestone is configured, record **`N/A — offline`** as a
+non-fatal `⚠️ WARN` in the report and keep the local audit verdict unaffected.
+
+### Canonical 3-Class Drift Rules
+
+| Drift Class | Detection Condition | Severity | Reconciliation Action |
+|-------------|---------------------|----------|-----------------------|
+| `local-ahead` | Task is `[x]` (or commit exists locally), yet the linked GitHub issue is still `OPEN` or retains an active `status:*` / `in-progress` label | `⚠️ WARN` | After confirmation, close via `gh issue close` (citing merge SHA on non-default `--base`) and strip active labels; never close `Refs #<N>` issues prematurely |
+| `remote-ahead` | Linked GitHub issue is `CLOSED`, yet local `tasks.md` still shows `- [ ]` / `[-]` or is missing `**Task record:**` | `⚠️ WARN` | Verify merged PR/commit evidence, then update `tasks.md` via `sdd-status --sync` or `sdd-tasks` after user confirmation |
+| `unplanned-milestone` | Open GitHub issue assigned to the active milestone does not appear in local `tasks.md` | `⚠️ WARN` | Route to `Insert-Task` (via `gh-cli-workflows` Issue-to-Plan / `sdd-tasks`) after user confirmation |
+
+### Paired Read-Only Checks (Bash / PowerShell)
+
+```bash
+# 1. Offline guard
+if ! command -v gh >/dev/null 2>&1 || ! gh auth status >/dev/null 2>&1; then
+  echo "Issue drift audit: N/A — offline"
+  exit 0
+fi
+
+# 2. Extract linked issue numbers from active phase tasks.md
+PHASE_TASKS="specs/phases/phase-<NN>/tasks.md"
+LINKED=$(grep -oE '#[0-9]+' "$PHASE_TASKS" | tr -d '#' | sort -un)
+
+# 3. Query milestone issues (omit --milestone if none is set)
+MILESTONE="<milestone-title>"
+gh issue list --state all --milestone "$MILESTONE" --limit 200 \
+  --json number,state,title,labels,url \
+  --jq '.[] | {number, state, active_labels: [.labels[].name | select(test("^(status:|in-progress)"))], title, url}'
+```
+
+```powershell
+# 1. Offline guard
+if (-not (Get-Command gh -ErrorAction SilentlyContinue) -or -not (gh auth status 2>$null)) {
+  Write-Output "Issue drift audit: N/A — offline"
+  return
+}
+
+# 2. Extract linked issue numbers from active phase tasks.md
+$PhaseTasks = "specs/phases/phase-<NN>/tasks.md"
+$Linked = Select-String -Path $PhaseTasks -Pattern '#(\d+)' -AllMatches |
+  ForEach-Object { $_.Matches } | ForEach-Object { [int]$_.Groups[1].Value } | Sort-Object -Unique
+
+# 3. Query milestone issues (omit --milestone if none is set)
+$Milestone = "<milestone-title>"
+gh issue list --state all --milestone $Milestone --limit 200 `
+  --json number,state,title,labels,url | ConvertFrom-Json |
+  ForEach-Object {
+    [PSCustomObject]@{
+      number = $_.number; state = $_.state; title = $_.title; url = $_.url
+      active_labels = ($_.labels.name | Where-Object { $_ -match '^(status:|in-progress)' }) -join ','
+    }
+  }
+```
+
+Compare `$LINKED` / `$Linked` against the JSON output to classify each discrepancy into
+`local-ahead`, `remote-ahead`, or `unplanned-milestone`. Never mutate issues, labels, or
+`tasks.md` during the audit.
 
 ---
 

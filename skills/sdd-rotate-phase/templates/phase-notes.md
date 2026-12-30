@@ -26,6 +26,8 @@ All <X> planned tasks (`T<NN>-01` through `T<NN>-<XX>`) and all <Y> validation g
 | **A: <Workstream Name>** | <Concise summary of deliverables and key evidence/metrics.> | Complete (T<NN>-01–T<NN>-0X) |
 | **B: <Workstream Name>** | <Concise summary of deliverables and key evidence/metrics.> | Complete (T<NN>-0Y–T<NN>-0Z) |
 
+**Resolved Issues:** `<#<N>, #<M> | None.>` *(optional — omit if no GitHub issues were tracked)*
+
 ---
 
 ## 3. Key Technical Achievements

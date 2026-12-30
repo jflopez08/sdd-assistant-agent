@@ -10,6 +10,7 @@ next section until the current one passes.
 
 - [Two-Stage Closeout Scope Matrix](#two-stage-closeout-scope-matrix)
 - [1 — Readiness Check (`sdd-status`)](#1--readiness-check-sdd-status)
+- [1b — Issue Closure & Milestone Closeout Audit](#1b--issue-closure--milestone-closeout-audit)
 - [2 — Approval Gate](#2--approval-gate)
 - [3 — Freeze Artifacts in Place](#3--freeze-artifacts-in-place)
 - [4 — 7-Section `notes.md` Verification](#4--7-section-notesmd-verification)
@@ -62,6 +63,59 @@ any file:
 - [ ] All `EC-<NN>-*` exit criteria in `plan.md` are satisfied
 - [ ] `specs/risk-register.md` (if present) checked for `🔴 Open` risks linked to Phase `<NN>`
 - [ ] If the phase carries a release tag, `VERSION` and the published tag/release match
+
+---
+
+## 1b — Issue Closure & Milestone Closeout Audit
+
+> **Executor contract:** Run by the **parent orchestrator or `gh-workflows-runner`** only —
+> never by `sdd-snapshot-agent` (preserving its no-`execute` / file-edit-only contract). If
+> `gh` is unavailable, unauthenticated, or no milestone/issues are linked to Phase `<NN>`,
+> record `N/A — offline (no GitHub audit)` and proceed.
+
+### Read-Only Audit (Bash / PowerShell)
+
+```bash
+# Offline guard
+if ! command -v gh >/dev/null 2>&1 || ! gh auth status >/dev/null 2>&1; then
+  echo "Issue/milestone audit: N/A — offline"
+  exit 0
+fi
+
+MILESTONE="<milestone-title>"
+# 1. Verify zero unexpected OPEN issues remain in the phase milestone
+gh issue list --state open --milestone "$MILESTONE" --limit 200 --json number,title,url
+
+# 2. Verify zero lingering active labels (status:* / in-progress) on closed phase issues
+gh issue list --state closed --milestone "$MILESTONE" --limit 200 --json number,labels \
+  --jq '.[] | {number, active_labels: [.labels[].name | select(test("^(status:|in-progress)"))]} | select(.active_labels | length > 0)'
+```
+
+```powershell
+# Offline guard
+if (-not (Get-Command gh -ErrorAction SilentlyContinue) -or -not (gh auth status 2>$null)) {
+  Write-Output "Issue/milestone audit: N/A — offline"
+  return
+}
+
+$Milestone = "<milestone-title>"
+# 1. Verify zero unexpected OPEN issues remain in the phase milestone
+gh issue list --state open --milestone $Milestone --limit 200 --json number,title,url
+
+# 2. Verify zero lingering active labels (status:* / in-progress) on closed phase issues
+gh issue list --state closed --milestone $Milestone --limit 200 --json number,labels |
+  ConvertFrom-Json | ForEach-Object {
+    $active = $_.labels.name | Where-Object { $_ -match '^(status:|in-progress)' }
+    if ($active) { [PSCustomObject]@{ number = $_.number; active_labels = ($active -join ',') } }
+  }
+```
+
+### Confirmation-Gated Milestone Closeout Checklist (Parent-Only)
+
+- [ ] All phase issues verified `CLOSED` (or explicitly deferred/moved to the next milestone)
+- [ ] `0` lingering active `status:*` / `in-progress` labels remain on closed phase issues (remove only after `ask_followup_question` approval via `gh issue edit <N> --remove-label "<label>"`)
+- [ ] Explicit approval obtained via `ask_followup_question` before closing the milestone (`gh api -X PATCH repos/<owner>/<repo>/milestones/<number> -f state=closed`; PowerShell: same `gh api` command)
+- [ ] Resolved issue numbers recorded for `specs/phases/phase-<NN>/notes.md` Section 2 (`Resolved Issues`)
 
 ---
 
@@ -190,6 +244,7 @@ git diff --name-only -- \
 | Section | What it covers |
 |---------|---------------|
 | 1 — Readiness Check | `sdd-status` checks, `[x]` tasks, `"✅ PAS[S]"` gates, `<= 1,000` lines, risks |
+| 1b — Issue & Milestone Audit | Read-only parent/`gh-workflows-runner` check for `CLOSED` issues, `0` lingering `status:*`/`in-progress` labels, gated milestone closeout |
 | 2 — Approval Gate | Explicit `ask_followup_question` gate before mutations |
 | 3 — Freeze Artifacts in Place | Flip status headers to `Status: 🔒 Frozen` without moving files |
 | 4 — 7-Section `notes.md` Verification | Exact `phase-file-examples/notes.md` format and verified date |

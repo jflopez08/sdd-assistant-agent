@@ -109,6 +109,18 @@ Counted with bracket-form `grep -E "^\| V<NN>-" ... | grep -c "✅ PAS[S]"`:
 
 ---
 
+## Issue Drift Audit (--with-issues)
+
+<!-- Populate only when --with-issues is passed and gh is authenticated. Otherwise write: "N/A (offline / flag omitted)". -->
+
+| Class | Issue | Task ID | Local State | Remote State | Recommended Action |
+|-------|-------|---------|-------------|--------------|--------------------|
+| `<local-ahead | remote-ahead | unplanned-milestone>` | `#<N>` | `<T<N>-XX | none>` | `<[x] / [-] / [ ] / absent>` | `<OPEN / CLOSED / labels>` | `<action or Insert-Task>` |
+
+*Fallback when offline or flag omitted:* `N/A (offline / flag omitted)`
+
+---
+
 ## 6. Remediation Steps
 
 <!-- Order ❌ FAIL items before ⚠️ WARN items. If none, write "None — no remediation required." -->

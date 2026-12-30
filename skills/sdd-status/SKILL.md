@@ -13,7 +13,7 @@ metadata:
     - "/sdd-status --phase 32"
     - "Check if the active phase plan and tasks stay within the 1,000-line limit"
     - "/sdd-status --sync \"docs(skills): checkpoint phase 32 progress\""
-  argument-hint: "[--phase <NN> | --sync [\"<commit-msg>\"]]"
+  argument-hint: "[--phase <NN> | --with-issues | --sync [\"<commit-msg>\"]]"
   user-invocable: true
   disable-model-invocation: false
 ---
@@ -32,7 +32,8 @@ an **opt-in gated `--sync` mode** (`CHANGELOG.md` is owned solely by `release-pr
 
 - [`references/cross-doc-validation.md`](references/cross-doc-validation.md) — deterministic phase
   resolution (`D-25`), `VR-*` structural rules, governance doc checks, traceability matrix, 1,000-line
-  ceiling (`D-24`), and `"✅ PAS[S]"` counting conventions.
+  ceiling (`D-24`), `"✅ PAS[S]"` counting conventions, and opt-in `--with-issues` 3-class drift
+  reconciliation.
 - [`references/commit-patterns.md`](references/commit-patterns.md) — Conventional Commits
   format and scope examples (opt-in `--sync` mode only).
 - [`references/status-commit-guide.md`](references/status-commit-guide.md) — staging, commit,
@@ -69,13 +70,16 @@ an **opt-in gated `--sync` mode** (`CHANGELOG.md` is owned solely by `release-pr
   `specs/spec-index.md`) are audited when present.
 - Pre-existing `Status: 🔒 Frozen` phases are immutable and grandfathered from the
   `<= 1,000`-line ceiling (`D-24`).
-- Default execution is **strictly read-only**: it runs only read-only checks (`date +%Y-%m-%d`,
-  `git branch --show-current`, `git status --short`, `wc -l`, `grep`, `find`; PowerShell:
-  `Get-Date -Format yyyy-MM-dd`, `(Get-Content <file> | Measure-Object -Line).Lines`,
-  `Select-String`, `Get-ChildItem`) and never edits
-  files, stages, commits, or pushes.
+- Default execution is **strictly read-only and 100% local/offline**: it runs only local
+  read-only checks (`date +%Y-%m-%d`, `git branch --show-current`, `git status --short`, `wc -l`,
+  `grep`, `find`; PowerShell: `Get-Date -Format yyyy-MM-dd`,
+  `(Get-Content <file> | Measure-Object -Line).Lines`, `Select-String`, `Get-ChildItem`) and
+  never edits files, stages, commits, pushes, or calls `gh`.
+- Opt-in `--with-issues` adds read-only `gh` issue/milestone drift checks alongside local
+  validation (gracefully reporting `N/A — offline` when `gh` is unavailable or unauthenticated).
 - When delegated to `sdd-spec-validator`, the validator runs the explicit OS-aware read-only
-  allow-list directly (macOS/Linux + Windows PowerShell) and never runs `--sync`.
+  allow-list directly (macOS/Linux + Windows PowerShell) and never runs `--sync` or `gh`; with
+  `--with-issues`, the orchestrator pairs read-only `gh-workflows-runner` in parallel.
 - `CHANGELOG.md` is owned solely by `release-prepare`; neither default audits nor `--sync`
   checkpoints modify it.
 - Never guess dates, commit SHAs, line counts, task totals, or gate statuses.
@@ -100,7 +104,8 @@ an **opt-in gated `--sync` mode** (`CHANGELOG.md` is owned solely by `release-pr
 
 | Mode | Trigger | Behavior |
 |------|---------|----------|
-| **Default (Read-Only Audit)** | `/sdd-status`, `/sdd-status --phase <NN>`, audit/progress/validation requests | Strictly read-only. Resolves phase, checks presence/placement, validates `VR-*` rules, audits cross-doc traceability, enforces `<= 1,000`-line cap, counts tasks & gates, emits report. |
+| **Default (Read-Only Audit)** | `/sdd-status`, `/sdd-status --phase <NN>`, audit/progress/validation requests | Strictly read-only and 100% local/offline. Resolves phase, checks presence/placement, validates `VR-*` rules, audits cross-doc traceability, enforces `<= 1,000`-line cap, counts tasks & gates, emits report. |
+| **Opt-in Issue Drift (`--with-issues`)** | `/sdd-status --with-issues`, `/sdd-status --phase <NN> --with-issues` | Runs the default local audit plus read-only `gh` 3-class drift reconciliation (`local-ahead`, `remote-ahead`, `unplanned-milestone`); falls back to `N/A — offline` if `gh` is unavailable/unauthenticated. |
 | **Opt-in Checkpoint (`--sync`)** | `/sdd-status --sync`, `/sdd-status --sync "<msg>"`, explicit request to sync/checkpoint/commit progress | Runs the read-only audit first, then gates every write/commit/push step behind explicit `ask_followup_question` approval. |
 
 ---
@@ -230,13 +235,25 @@ wc -l specs/phases/phase-<NN>/plan.md specs/phases/phase-<NN>/tasks.md
    ```
    Report Pre-tag and Release counts separately when separated in `validation.md`.
 
+### Step 6b — Optional Issue Drift Audit (`--with-issues` only)
+
+Skip this step during default `/sdd-status` so local audits stay 100% offline. When
+`--with-issues` is explicitly passed, execute read-only `gh` drift checks parallel to local
+validation (under `sdd-assistant`, pair `gh-workflows-runner` read-only with
+`sdd-spec-validator`) using the canonical 3-class rules (`local-ahead`, `remote-ahead`,
+`unplanned-milestone`) in
+[`references/cross-doc-validation.md`](references/cross-doc-validation.md#issue-drift-reconciliation---with-issues).
+If `gh` is missing, unauthenticated, or no milestone is set, emit `N/A — offline` (non-fatal
+warning) and never fail the local audit or mutate remote issues.
+
 ### Step 7 — Emit Read-Only Audit Report
 
 Render the structured report from
 [`templates/status-validation-report.md`](templates/status-validation-report.md) with:
 header metadata, overall verdict (`✅ PASS`, `⚠️ WARN`, or `❌ FAIL`), document inventory &
 placement check, `<= 1,000`-line check table, `VR-*` findings, cross-doc traceability matrix,
-task & gate progress snapshot, and ordered remediation steps.
+task & gate progress snapshot, optional `## Issue Drift Audit (--with-issues)` table (or
+`N/A (offline / flag omitted)`), and ordered remediation steps.
 
 Conclude with the exact verdict line and make **zero** file or git mutations.
 
