@@ -6387,7 +6387,7 @@ Two persona input/behaviour contracts need tightening without expanding schemas 
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T42-01)
-- [ ] `agent_personas/sdd-snapshot-agent.md` (`#118`) and `agent_personas/release-qa-reviewer.md` (`#120`) updated and pass `ci-validate-personas.sh` (T42-03)
+- [x] `agent_personas/sdd-snapshot-agent.md` (`#118`) and `agent_personas/release-qa-reviewer.md` (`#120`) updated and pass `ci-validate-personas.sh` (T42-03)
 - [ ] Full CI suite and `#118`/`#120` issue lifecycle closure audit verified (T42-07)
 
 ---
@@ -6422,7 +6422,7 @@ Residual hardcoded `main` defaults remained in both `pr-body.md` templates and `
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T42-01)
-- [ ] `agent_personas/git-workflows-runner.md` aligned and passes `ci-validate-personas.sh` (T42-03)
+- [x] `agent_personas/git-workflows-runner.md` aligned and passes `ci-validate-personas.sh` (T42-03)
 - [ ] Both `pr-body.md` templates, `clean_branches.sh`, and `test_clean_branches.sh` updated and pass validation (T42-04)
 - [ ] Full CI suite and `#117` issue lifecycle closure audit verified (T42-07)
 

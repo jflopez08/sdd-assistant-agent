@@ -52,7 +52,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 |---------|-------|------------|--------|--------------|------|
 | T42-01 | Record `DEC-P42-01`–`DEC-P42-05`, `RSK-P42-01`–`RSK-P42-04`, `SPEC-243`–`SPEC-247`, verify `specs/plan.md`, `in-progress` label & `#114`–`#120` baseline | A | — | — | [x] |
 | T42-02 | Remediate `modes/sdd-assistant.yaml` for `#116` (`qa-runner-*` fail-fast & completion criteria split) and `#119` (conditional Gate 5 `C-19` with Gate 3 `C-17` for `--strategy rebase`) | A | `#116`, `#119` | T42-01 | [x] |
-| T42-03 | Remediate `sdd-snapshot-agent.md` (`#118`), `release-qa-reviewer.md` (`#120`), and `git-workflows-runner.md` (`#117`*) | B | `#117`*, `#118`, `#120` | T42-01 | [ ] |
+| T42-03 | Remediate `sdd-snapshot-agent.md` (`#118`), `release-qa-reviewer.md` (`#120`), and `git-workflows-runner.md` (`#117`*) | B | `#117`*, `#118`, `#120` | T42-01 | [x] |
 | T42-04 | Remediate `skills/task-review/` (`#115`), `skills/git-workflows/` (`pr-body.md`, `clean_branches.sh`, `test_clean_branches.sh`, `#117`), and `skills/gh-cli-workflows/templates/pr-body.md` (`#117`*) | C | `#115`, `#117` | T42-01, T42-03 | [ ] |
 | T42-05 | Clean stale `CHANGELOG.md` write references across `skills/sdd-rotate-phase/` and `skills/sdd-status/` (incl. `evals/train.json`, `commit-patterns.md`, `troubleshooting.md` §9) for `#114` | C | `#114` | T42-01 | [ ] |
 | T42-06 | Synchronize required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-243`–`SPEC-247` → `Implemented`) | D | — | T42-02, T42-03, T42-04, T42-05 | [ ] |
@@ -152,7 +152,7 @@ grep -q 'Gate 5' modes/sdd-assistant.yaml
 
 ### T42-03 — Remediate `sdd-snapshot-agent.md`, `release-qa-reviewer.md`, and `git-workflows-runner.md` (`#117`*, `#118`, `#120`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Align persona contracts for `scaffold_next` (`#118`), optional self-discovered `project context` (`#120`), and script-level `D-22` base-branch fallback (`#117`*).
 
@@ -180,6 +180,8 @@ grep -q 'D-22' agent_personas/git-workflows-runner.md
 ```
 
 **Gate:** `V42-03`
+
+**Task record:** Completed 2026-12-29 (`agent_personas/sdd-snapshot-agent.md` `+11/-9` optional `scaffold_next` in `full`/`post-merge`, no-overwrite guard, reuse `files_written`, no invented date, `execute` omitted `#118`; `agent_personas/release-qa-reviewer.md` `+3/-4` optional/self-discovered `project context`, `<VERSION>` required `#120`; `agent_personas/git-workflows-runner.md` `+2/-2` script-level `D-22` fallback `#117`*; `ci-validate-personas.sh` `17/17` + `19` `allowedSubagents` and `ci-lint.sh` `227/227` exited `0`).
 
 ---
 
