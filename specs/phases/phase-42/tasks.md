@@ -50,7 +50,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---------|-------|------------|--------|--------------|------|
-| T42-01 | Record `DEC-P42-01`–`DEC-P42-05`, `RSK-P42-01`–`RSK-P42-04`, `SPEC-243`–`SPEC-247`, verify `specs/plan.md`, `in-progress` label & `#114`–`#120` baseline | A | — | — | [ ] |
+| T42-01 | Record `DEC-P42-01`–`DEC-P42-05`, `RSK-P42-01`–`RSK-P42-04`, `SPEC-243`–`SPEC-247`, verify `specs/plan.md`, `in-progress` label & `#114`–`#120` baseline | A | — | — | [x] |
 | T42-02 | Remediate `modes/sdd-assistant.yaml` for `#116` (`qa-runner-*` fail-fast & completion criteria split) and `#119` (conditional Gate 5 `C-19` with Gate 3 `C-17` for `--strategy rebase`) | A | `#116`, `#119` | T42-01 | [ ] |
 | T42-03 | Remediate `sdd-snapshot-agent.md` (`#118`), `release-qa-reviewer.md` (`#120`), and `git-workflows-runner.md` (`#117`*) | B | `#117`*, `#118`, `#120` | T42-01 | [ ] |
 | T42-04 | Remediate `skills/task-review/` (`#115`), `skills/git-workflows/` (`pr-body.md`, `clean_branches.sh`, `test_clean_branches.sh`, `#117`), and `skills/gh-cli-workflows/templates/pr-body.md` (`#117`*) | C | `#115`, `#117` | T42-01, T42-03 | [ ] |
@@ -82,7 +82,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 
 ### T42-01 — Record Phase 42 Decisions, Risks, Spec Index & Issue Baseline
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Lock Phase 42 architectural decisions (`#114`–`#120` refined resolutions), risks, and capability specs in governance registers, verify `specs/plan.md`, and confirm the `in-progress` label and `#114`–`#120` open baseline.
 
@@ -113,6 +113,8 @@ gh label list | grep -q "in-progress"
 ```
 
 **Gate:** `V42-01`
+
+**Task record:** Completed 2026-12-29 (`DEC-P42-01`–`DEC-P42-05` = `5`, `RSK-P42-01`–`RSK-P42-04` = `4` + `V-RSK-P42-01..04`, `SPEC-243`–`SPEC-247` = `5`, `specs/risk-register.md` `v2.9`, `specs/spec-index.md` `v6.12`; `specs/phases/phase-42/plan.md` `EC-42-*` `Done` column added; `specs/plan.md` lists Phase 42 `🔵 In Progress`; `in-progress` label verified; `#114`–`#120` open baseline confirmed; zero historical deletions).
 
 ---
 
