@@ -57,7 +57,7 @@ Mark `[x]` only after implementation and the task's Validation block pass (Rule 
 | T42-05 | Clean stale `CHANGELOG.md` write references across `skills/sdd-rotate-phase/` and `skills/sdd-status/` (incl. `evals/train.json`, `commit-patterns.md`, `troubleshooting.md` §9) for `#114` | C | `#114` | T42-01 | [x] |
 | T42-06 | Synchronize required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-243`–`SPEC-247` → `Implemented`) | D | — | T42-02, T42-03, T42-04, T42-05 | [x] |
 | T42-07 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `227` portable files), `#114`–`#120` issue lifecycle audit (`7/7` closed with SHAs), DRY/portability/OS-awareness, line-limit & frozen-history audits | D | `#114`–`#120` (audit) | T42-06 | [x] |
-| T42-08 | Record pre-tag gates `V42-01`–`V42-08`, mitigate `RSK-P42-01`–`RSK-P42-04`, bump `VERSION` → `1.36.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | E | — | T42-07 | [ ] |
+| T42-08 | Record pre-tag gates `V42-01`–`V42-08`, mitigate `RSK-P42-01`–`RSK-P42-04`, bump `VERSION` → `1.36.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | E | — | T42-07 | [x] |
 | T42-09 | Merge release PR, publish tag `v1.36.0` & GitHub Release, close `V42-09`–`V42-11`, freeze Phase 42 in place & write 7-section `notes.md` via `chore/phase-42-closeout` | E | — | T42-08 | [ ] |
 
 *\*Multi-task issue work: `#117` spans `T42-03` (`git-workflows-runner.md`) and `T42-04` (`pr-body.md` templates, `clean_branches.sh`, `test_clean_branches.sh`). Move each issue to active (`in-progress` + `@me`) on its first task, and close it only once its final task is committed and pushed, citing every resolving commit SHA.*
@@ -328,7 +328,7 @@ git diff --name-status f150234 -- specs/phases/phase-01 specs/phases/phase-41
 
 ### T42-08 — Record Pre-Tag Gates, Bump `VERSION` to `1.36.0`, Validate Changelog & Dry-Run Release
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Close `V42-01`–`V42-08`, transition `RSK-P42-01`–`RSK-P42-04` to `🟢 Mitigated`, bump `VERSION` → `1.36.0`, sync all 23 skills, update `README.md`, `CHANGELOG.md` & `release-notes/RELEASE_NOTES.md`, validate, and dry-run release.
 
@@ -355,6 +355,8 @@ grep -h '^  version:' skills/*/SKILL.md | sort | uniq -c
 ```
 
 **Gate:** `V42-08`, `V42-09`, `V42-10`
+
+**Task record:** Completed 2026-12-29 (`V42-01`–`V42-08` evidence recorded `✅ PASS` in `validation.md` [`8/11`]; `RSK-P42-01`–`RSK-P42-04` and `V-RSK-P42-01..04` transitioned to `🟢 Mitigated`/`✅ PASS` [`0` open `🔴`]; `VERSION` & `README.md` bumped to `1.36.0`, `23/23` `skills/*/SKILL.md` synced via `sync-skill-versions.sh`; `release-notes/RELEASE_NOTES.md` drafted, validated via `validate-changelog.sh`, and prepended to `CHANGELOG.md` via `cleanup.sh`; full CI exit `0`; `release.sh --dry-run 1.36.0` verified on clean tree after commit).
 
 ---
 

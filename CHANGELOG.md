@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.36.0] - 2026-12-29
+
+### Added
+- **Phase 42 governance baseline (`DEC-P42-01`–`DEC-P42-05`, `RSK-P42-01`–`RSK-P42-04`, `SPEC-243`–`SPEC-247`)** — recorded accepted ADRs, risks (`V-RSK-P42-01`–`V-RSK-P42-04`, `0` open `🔴` risks), and spec-index entries covering `#114`–`#120` and post-Phase-41 contract alignment (`T42-01`, `b0be49f`).
+- **`clean_branches.sh` `D-22` fallback regression tests (`#117`, `SPEC-245`)** — expanded `skills/git-workflows/scripts/test_clean_branches.sh` to `14/14` assertions covering `origin/HEAD` → `trunk`, remote-only `origin/trunk`, unresolvable-base `exit 1` with `--base` hint, and `--dry-run` no-op behavior (`T42-04`, `e37fccb`).
+
+### Changed
+- **Optional `scaffold_next` & self-discovered `project context` (`#118`, `#120`, `SPEC-244`)** — added optional `scaffold_next` (boolean, default `false`, `full`/`post-merge` only, skipped with warning in `phase-branch`, no-overwrite guard, `files_written` reuse, no invented dates, `execute` omitted) to `agent_personas/sdd-snapshot-agent.md`, and marked `project context` optional/self-discovered (keeping `<VERSION>` required) in `agent_personas/release-qa-reviewer.md` (`T42-03`, `e0f538d`).
+- **Dynamic `D-22` base-branch resolution across `pr-body.md` templates, `clean_branches.sh`, and `git-workflows-runner.md` (`#117`, `SPEC-245`)** — replaced `*(default: \`main\`)*` with `*(resolved per \`D-22\`)*` in both `skills/{git-workflows,gh-cli-workflows}/templates/pr-body.md`, implemented script-level `D-22` fallback in `skills/git-workflows/scripts/clean_branches.sh` (without parsing `specs/constitution.md`, preserving `set -euo pipefail` and `--dry-run`), and aligned `agent_personas/git-workflows-runner.md` (`T42-03` `e0f538d`, `T42-04` `e37fccb`).
+- **Governance, docs & `AGENTS.md` sync (`SPEC-243`–`SPEC-247`)** — synchronized root/`skills/`/`agent_personas/`/`scripts/` `AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/ARCHITECTURE.md`, `specs/plan.md` (`Architecture Overview`), and `specs/spec-index.md` (`v6.13`, `SPEC-243`–`SPEC-247` `5/5 Implemented`), with `ci-lint.sh` Pass 5 passing across `227` portable files (`42` primary + `185` support) and `ci-test.sh all` green (`T42-06` `adc7b4c`, `T42-07` `2bfeeb2`).
+- **`VERSION` & `skills/*/SKILL.md`** — bumped `VERSION` to `1.36.0` and synchronized `metadata.version: "1.36.0"` across all 23 `skills/*/SKILL.md` files via `scripts/sync-skill-versions.sh` (`T42-08`).
+
+### Fixed
+- **Resolved all 7 GitHub issues (`#114`–`#120`, `0` open, `0` `in-progress`)** — `#114` (removed stale `CHANGELOG.md` write references across `15` secondary-doc, template, reference, and eval files in `skills/sdd-rotate-phase/` and `skills/sdd-status/`, incl. both `evals/train.json` files, `commit-patterns.md:121`, and OS-aware read-only `troubleshooting.md` §9 while retaining the `rotation-checklist.md:181` guard; `T42-05` `54a7428`), `#115` (unified dimension 5 name to `"Architecture & Maintainability"` across `skills/task-review/{README.md,references/troubleshooting.md,evals/evals.json}`; `T42-04` `e37fccb`), `#116` (split `task-verifier` `overall_status` vs. `qa-runner-*` `blocking_issues` non-`null` / failing findings in `modes/sdd-assistant.yaml` Stage 2 and Completion Criteria with zero persona schema churn; `T42-02` `7f2f08d`), `#117` (eliminated hardcoded `default: main` in `pr-body.md` templates and `clean_branches.sh` with script-level `D-22` fallback and `git-workflows-runner.md` alignment; `T42-03` `e0f538d`, `T42-04` `e37fccb`), `#118` (`sdd-snapshot-agent.md` optional `scaffold_next` guardrails; `T42-03` `e0f538d`), `#119` (paired conditional Gate 5 `C-19` naming the personal branch for `--force-with-lease` with Gate 3 `C-17` for `--strategy rebase` in `modes/sdd-assistant.yaml` Stage 5 and Example 3; `T42-02` `7f2f08d`), and `#120` (optional/self-discovered `project context` in `release-qa-reviewer.md`; `T42-03` `e0f538d`).
+
+---
+
 ## [v1.35.0] - 2026-12-29
 
 ### Added

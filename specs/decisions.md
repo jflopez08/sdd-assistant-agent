@@ -6498,5 +6498,5 @@ Publish Phase 42 as **`MINOR` release `v1.36.0` (`1.35.0` → `1.36.0`)** with c
 - [x] Decision recorded in `specs/decisions.md` (T42-01)
 - [x] Relevant `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T42-06)
 - [x] Full CI suite (Pass 5 across `227` files), `#114`–`#120` closure audit (`7/7` closed citing SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T42-07)
-- [ ] Pre-tag gates `V42-01`–`V42-08` recorded `✅ PASS`, `RSK-P42-01`–`RSK-P42-04` mitigated, `VERSION` bumped to `1.36.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.36.0` passes (T42-08)
+- [x] Pre-tag gates `V42-01`–`V42-08` recorded `✅ PASS`, `RSK-P42-01`–`RSK-P42-04` mitigated, `VERSION` bumped to `1.36.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.36.0` passes (T42-08)
 - [ ] Release PR merged, tag `v1.36.0` & GitHub release published, `V42-09`–`V42-11` closed, Phase 42 frozen in place, and 7-section `notes.md` landed via `chore/phase-42-closeout` (T42-09)
