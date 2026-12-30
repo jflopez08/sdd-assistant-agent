@@ -25,7 +25,7 @@ was removed).
 | `VERSION` | Single source of truth for the current version |
 | `install.sh` | End-user installer for macOS/Linux (global or `--workspace` / `-w` with global `sdd-rules.md` fallback unless `RULES_DIR` overrides, `--clean` migration, surgical `--uninstall` / `-u` keeping sibling workspaces intact) |
 | `install.ps1` | End-user installer for Windows (global or `-Workspace` with global `sdd-rules.md` fallback unless `RULES_DIR` overrides, `-Clean` migration, surgical `-Uninstall` / `-u` keeping sibling workspaces intact) |
-| `modes/sdd-assistant.yaml` | Custom Bob mode definition (**874 lines**; DRY consolidated `SUBAGENT DELEGATION` with bounded `C-20` small-edit clause, `NORMATIVE RULES`, **Gate Pre-Approval Handoff** for Gates 1–5, **Runner Input Derivation**, **Headless Delegated Execution**, compact 5-row `STANDALONE OPERATIONS` quick-dispatch table, and authoritative `Abbreviated walkthroughs` banner + Examples 1/2/4; caller-supplied `date` across `9/9` `sdd-spec-author`/`sdd-snapshot-agent` spawns; OS-aware `D-06` concurrency pre-check in Task Planning; zero hardcoded `default: main` in Release Pipeline; 5-input Code Review & lossless verdict translation; **GitHub Issue-to-Plan** workflow; Bootstrap `sdd-spec-validator` audit & five-stage Release Pipeline Purpose wording; optional `phase` + active/frozen/no-`specs/` prerequisites & conflict-free release/rotation orderings; Knowledge Capture owners incl. `D-21` & OS-aware portable `sdd-rules.md` sync; inline 3-tier + meta `AVAILABLE SKILLS` across 23 skills; `sdd-tasks` Stage 3 parent `[x]` `C-20` exception; simplified `sdd-spec-validator` spawns; Task Execution `--no-pr`/`--base` Inputs + Stage 5 `diff_range`/deferred merge, Stage 2 `run_full_suite: false` with `qa-runner-*` fallback, Stage 3 `scope: "commit-lint"` + `blocking_issues`/`FAIL` Gate 1 block, split `task-verifier` (`overall_status`) vs. `qa-runner-*` (`blocking_issues` non-`null`) fail-fast criteria, numeric `T03-01`, & conditional Gate 5 (`C-19`) paired with Gate 3 (`C-17`) for `--strategy rebase`; Shared Stage 0 + Two-Phase Release Pipeline with sole Stage 1 `CHANGELOG.md` writer, Stage 2 conditional Gate 5 (`C-19`) for `--strategy rebase`, & Stage 4 verify-only/cleanup; `allowedSubagents:` 19 entries = 17 custom + `explore`/`general`; `use_skill(skill_name: ...)` contract; workspace-first rule/agent resolution; DRY cross-platform Linux/macOS + Windows/PowerShell parity) |
+| `modes/sdd-assistant.yaml` | Custom Bob mode definition (**898 lines**; DRY consolidated `SUBAGENT DELEGATION` with bounded `C-20` small-edit clause, `NORMATIVE RULES`, **Gate Pre-Approval Handoff** for Gates 1–5, **Runner Input Derivation**, **Headless Delegated Execution**, compact 5-row `STANDALONE OPERATIONS` quick-dispatch table + concise GitHub issue ops note, and authoritative `Abbreviated walkthroughs` banner + Examples 1/2/4; `"create a GitHub issue"` / `"label and assign issue"` `whenToUse` triggers; caller-supplied `date` across `9/9` `sdd-spec-author`/`sdd-snapshot-agent` spawns; OS-aware `D-06` concurrency pre-check in Task Planning; zero hardcoded `default: main` in Release Pipeline; 5-input Code Review & lossless verdict translation; **GitHub Issue-to-Plan** workflow incl. Step 1 `milestone`, Step 3b `requirements.md` Mode 2 + opt-in `DEC-P<NN>-<XX>` via `sdd-spec-author` (`C-05`/`D-06`), Step 5b active-phase `Insert-Task` via `sdd-phase-planner` → `sdd-spec-validator`, & Step 6 `status:*`/legacy fallback parent-only transition; Bootstrap `sdd-spec-validator` audit & five-stage Release Pipeline Purpose wording; optional `phase` + active/frozen/no-`specs/` prerequisites & conflict-free release/rotation orderings; Workflow 5 Stage 1 `--with-issues` parallel pairing keeping `sdd-spec-validator` offline, Stage 2 parent-side `gh-workflows-runner` closeout audit, & Completion `#149` promotion pointer; Knowledge Capture owners incl. `D-21` & OS-aware portable `sdd-rules.md` sync; inline 3-tier + meta `AVAILABLE SKILLS` across 23 skills; `sdd-tasks` Stage 3 parent `[x]` `C-20` exception; simplified `sdd-spec-validator` spawns; Task Execution `--no-pr`/`--base` Inputs + Stage 5 `diff_range`/deferred merge, Stage 2 `run_full_suite: false` with `qa-runner-*` fallback, Stage 3 `scope: "commit-lint"` + `blocking_issues`/`FAIL` Gate 1 block, split `task-verifier` (`overall_status`) vs. `qa-runner-*` (`blocking_issues` non-`null`) fail-fast criteria, numeric `T03-01`, & conditional Gate 5 (`C-19`) paired with Gate 3 (`C-17`) for `--strategy rebase`; Shared Stage 0 + Two-Phase Release Pipeline with sole Stage 1 `CHANGELOG.md` writer, Stage 2 conditional Gate 5 (`C-19`) for `--strategy rebase`, & Stage 4 verify-only/cleanup; `allowedSubagents:` 19 entries = 17 custom + `explore`/`general`; `use_skill(skill_name: ...)` contract; workspace-first rule/agent resolution; DRY cross-platform Linux/macOS + Windows/PowerShell parity) |
 
 ## Key Directories
 
@@ -93,7 +93,7 @@ was removed).
   phase-only, both present) with 4 standalone/read-only exceptions. DRY cross-platform
   Linux/macOS + Windows/PowerShell command/path parity applies across `rules/`, `modes/`,
   `agent_personas/`, and `skills/`.
-- **Custom mode & `allowedSubagents:` delegation:** `modes/sdd-assistant.yaml` (**874 lines**)
+- **Custom mode & `allowedSubagents:` delegation:** `modes/sdd-assistant.yaml` (**898 lines**)
   keeps only critical orchestrator rules inline, DRYly consolidates `NORMATIVE RULES` (skipping
   redundant `read_file` if already injected as a project rule, loading workspace-first
   `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback
@@ -102,9 +102,10 @@ was removed).
   **Gate Pre-Approval Handoff** (Gates 1–5 exact payload + invalidation), **Runner Input
   Derivation** (explicit named inputs, `scope: "pre-merge"`/`"all"`, `run_full_suite: true`,
   JSON failure fields), **Headless Delegated Execution**, compact 5-row `STANDALONE OPERATIONS`
-  quick-dispatch table, explicit Knowledge Capture owners (incl. `D-21` & OS-aware portable
-  `sdd-rules.md` sync), optional `phase` input + active/frozen/no-`specs/` prerequisites &
-  conflict-free release/rotation orderings, and authoritative `Abbreviated walkthroughs`
+  quick-dispatch table (plus concise GitHub issue ops note), `"create a GitHub issue"` /
+  `"label and assign issue"` `whenToUse` triggers, explicit Knowledge Capture owners (incl.
+  `D-21` & OS-aware portable `sdd-rules.md` sync), optional `phase` input + active/frozen/no-`specs/`
+  prerequisites & conflict-free release/rotation orderings, and authoritative `Abbreviated walkthroughs`
   banner + Examples 1/2/4; tags all 23 `AVAILABLE SKILLS` inline across 3 execution tiers + meta
   tier (with explicit `C-20` Stage 3 parent inline exception on `sdd-tasks` as sole owner of
   `[x]` + dated `**Task record:**`), supplies caller `date` across `9/9`
@@ -112,8 +113,13 @@ was removed).
   in Task Planning, simplifies all 6 `sdd-spec-validator` spawns (no mandatory
   `wc -l`/`Measure-Object -Line` pre-computation), pairs Shared Stage 0 with 1-line landing
   pointers, supports 5-input Code Review with lossless verdict translation, includes the
-  **GitHub Issue-to-Plan** workflow/triggers, updates Bootstrap (`audited by sdd-spec-validator`)
-  & Release (`five-stage pipeline`) Purpose wording, orders Task Execution (`--no-pr`/`--base`
+  **GitHub Issue-to-Plan** workflow/triggers (Step 1 `milestone`, Step 3b `requirements.md` Mode 2
+  + opt-in `DEC-P<NN>-<XX>` via `sdd-spec-author` with `C-05`/`D-06`, Step 5b active-phase
+  `Insert-Task` via `sdd-phase-planner` → `sdd-spec-validator`, Step 6 `status:*`/legacy fallback
+  parent-only), updates Workflow 5 (Stage 1 `--with-issues` parallel pairing keeping
+  `sdd-spec-validator` offline, Stage 2 parent-side `gh-workflows-runner` closeout audit, Completion
+  `#149` promotion pointer), updates Bootstrap (`audited by sdd-spec-validator`) & Release
+  (`five-stage pipeline`) Purpose wording, orders Task Execution (`--no-pr`/`--base`
   Inputs, numeric `T03-01`, Stage 2 `run_full_suite: false` with `qa-runner-*` `scope: "all"` /
   `run_full_suite: true` fallback, Stage 3 `scope: "commit-lint"` + `blocking_issues`/`FAIL`
   Gate 1 block before Gate 1 → Gate 5 → conditional Gate 2 `--no-pr`, Stage 5 `diff_range` /
@@ -148,7 +154,7 @@ was removed).
 | `scripts/validate_agent.py` | Validate an agent persona Markdown file (official Bob schema) |
 | `scripts/ci-validate-personas.sh` | Validate all agent personas (parity, Bob schema, `skill` group, `modes/sdd-assistant.yaml` `allowedSubagents:` parity Check 4 allow-listing built-in `explore` and `general`) |
 | `scripts/ci-lint.sh` | Lint `SKILL.md` (Passes 1–2), universal active/new-phase line cap (Pass 3), `rules/sdd-rules.md` prefix format (Pass 4), and 3-class post-install portability across 227 files incl. unguarded `rules/sdd-rules.md` (Pass 5: 42 primary runtime + 185 skill support, incl. `skills/gh-cli-workflows/templates/issue-remediation-plan.md`) |
-| `scripts/ci-test.sh` | CI test runner (`validate` incl. `gh-cli-workflows`, `git-workflows/scripts/test_validate_commit.sh` `24/24`, `git-workflows/scripts/test_clean_branches.sh` `14/14`, and `scripts/tests/test_install_uninstall.sh`, `personas`, `syntax` incl. `install.sh`, `test_install_uninstall.sh`, `skills/{gh-cli-workflows,git-workflows}/scripts/*.sh`, and conditional `pwsh` AST check on `install.ps1`) |
+| `scripts/ci-test.sh` | CI test runner (`validate` incl. `gh-cli-workflows` + `test_gh_scripts.sh` `21/21`, automated `37`-file `skills/*/evals/*.json` JSON/schema validation, `git-workflows/scripts/test_validate_commit.sh` `24/24`, `git-workflows/scripts/test_clean_branches.sh` `14/14`, and `scripts/tests/test_install_uninstall.sh`, `personas`, `syntax` incl. `install.sh`, `test_install_uninstall.sh`, `skills/{gh-cli-workflows,git-workflows}/scripts/*.sh`, `python3 -m py_compile` on `skills/gh-cli-workflows/scripts/issue_triage_summary.py`, and conditional `pwsh` AST check on `install.ps1`) |
 | `scripts/ci-validate.sh` | Full CI validation suite |
 | `scripts/release.sh` | End-to-end release automation (supports `--dry-run` with `run_sync --dry-run` propagation; defaults to `GH_HOST=github.com`) |
 

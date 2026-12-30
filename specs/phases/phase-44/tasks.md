@@ -64,7 +64,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T44-08 | Update `sdd-status` (`--with-issues`), `sdd-rotate-phase` (closeout audit + carryover pointer) & `release-prepare` (`D-25` Step 2) (`#149`*, `#150`*, `#151`*) | D | `#149`*, `#150`*, `#151`* | T44-02, T44-04 | [x] |
 | T44-09 | Update `modes/sdd-assistant.yaml` orchestration (`#138`, `#140` + `whenToUse` issue triggers, `#142`, `#143`, `#149`, `#150`, `#151`) | E | `#138`, `#140`, `#142`, `#143`, `#149`, `#150`, `#151` | T44-04, T44-06, T44-07, T44-08 | [x] |
 | T44-10 | Add eval scenarios across 5 `evals/evals.json` suites & automated `skills/*/evals/*.json` validation in `scripts/ci-test.sh` (`#146`) | E | `#146` | T44-05, T44-06, T44-07, T44-08 | [x] |
-| T44-11 | Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-254`–`SPEC-260` → `Implemented`) | E | — | T44-09, T44-10 | [ ] |
+| T44-11 | Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-254`–`SPEC-260` → `Implemented`) | E | — | T44-09, T44-10 | [x] |
 | T44-12 | Run full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `13/13` issue lifecycle audit, DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#138`–`#143`, `#146`–`#152` (audit) | T44-11 | [ ] |
 | T44-13 | Record pre-tag gates `V44-01`–`V44-12`, mitigate `RSK-P44-01`–`RSK-P44-05`, bump `VERSION` → `1.38.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T44-12 | [ ] |
 | T44-14 | Merge release PR, publish tag `v1.38.0` & GitHub Release, close `V44-13`–`V44-15`, freeze Phase 44 in place & write 7-section `notes.md` via `chore/phase-44-closeout` | F | — | T44-13 | [ ] |
@@ -492,7 +492,7 @@ done
 
 ### T44-11 — Synchronize All Required Governance Files & `specs/spec-index.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Synchronize all required governance files (`AGENTS.md` root + scoped, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md`) with the post-Phase-44 codebase state.
 
@@ -518,6 +518,8 @@ test "$(grep -cE '^\| SPEC-2(5[4-9]|60) .*Implemented' specs/spec-index.md)" -eq
 ```
 
 **Gate:** `V44-11`
+
+**Task record:** 2026-12-29 — Synchronized `9` governance/docs files (`AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`, `README.md` keeping `Current Version` `1.37.0`, `CONTRIBUTING.md`, `docs/ARCHITECTURE.md`, `specs/plan.md` `Architecture Overview` keeping Phase 44 `🔵 In Progress`, and `specs/spec-index.md` `v6.17` promoting `SPEC-254`–`SPEC-260` `7/7 Implemented`); audited `specs/AGENTS.md`, `rules/AGENTS.md`, `docs/INSTALL.md` (clean); `7/7` check and `ci-lint.sh` (`227/227`) exited `0`.
 
 ---
 
