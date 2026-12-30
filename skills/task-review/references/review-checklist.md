@@ -32,6 +32,13 @@ unrelated scope creep.
 
 **Example finding:** ❌ Block — the handler returns HTTP 200 when the requested resource does not exist, violating the API contract.
 
+**PR closing-keyword & multi-task safety audit (read-only):** When `gh pr view --json ...,body` returns a PR description, audit closing keywords and traceability without modifying GitHub state:
+
+- **Offline / local-diff skip:** If `gh` is unavailable, unauthenticated, or no PR exists, skip cleanly and record `"N/A (gh unavailable or local diff)"`.
+- **No-`specs/` skip (`D-25` Step 4):** If `specs/` is absent, skip the multi-task `tasks.md` cross-check and record `"N/A (no specs/ present)"`; still check keyword syntax and base-branch auto-close caveats.
+- **❌ Block (`BLOCKED`):** Premature `Closes #<N>` / `Fixes #<N>` on an incomplete multi-task issue — must use `Refs #<N>` until the final task PR merges.
+- **⚠️ Warn (`NEEDS CHANGES`):** Malformed keyword syntax (e.g. inline comma-separated list such as `Closes #1, #2` instead of one keyword per line), missing `D-03` task/phase reference in the PR description, or `Closes` / `Fixes` targeting a non-default `--base` branch (auto-close caveat — GitHub only auto-closes on merge to the default branch).
+
 ### 2. Tests & Verification
 
 Check that tests or validation checks cover changed behavior, important boundaries, regressions,
@@ -80,7 +87,7 @@ or `feature/phase-<NN>`) or `--phase <NN>` explicitly selects a phase-branch PR:
 
 A review is **BLOCKED** when any of the following is true:
 
-- **Correctness & Spec Adherence:** required behavior is missing, incorrect, regressed, or fails an acceptance criterion.
+- **Correctness & Spec Adherence:** required behavior is missing, incorrect, regressed, or fails an acceptance criterion; or the PR uses a premature `Closes`/`Fixes` closing keyword on an incomplete multi-task issue instead of `Refs #<N>`.
 - **Tests & Verification:** a required verification command fails, a high-risk behavior has no credible coverage, or tests are disabled/weakened to hide a failure.
 - **Security & Secrets:** the change introduces a vulnerability, weakens an access control, exposes hardcoded secrets/tokens or sensitive data, or adds an unsafe dependency/configuration.
 - **Architecture & Maintainability:** the change violates a non-negotiable `specs/constitution.md` constraint, breaks a supported contract, exceeds a hard line limit, or materially exceeds approved scope.

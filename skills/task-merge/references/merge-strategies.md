@@ -8,6 +8,7 @@ Choose a merge method that preserves the history the repository needs while keep
 - [Choosing a strategy (`--strategy`) for task vs. phase PRs](#choosing-a-strategy---strategy-for-task-vs-phase-prs)
 - [Safe force updates](#safe-force-updates)
 - [GitHub Enterprise merge semantics](#github-enterprise-merge-semantics)
+- [Post-merge linked-issue reconciliation](#post-merge-linked-issue-reconciliation)
 - [Manual fallback when `gh` is unavailable](#manual-fallback-when-gh-is-unavailable)
 
 ## Rebase, merge, and squash
@@ -62,6 +63,17 @@ If `--force-with-lease` is rejected (stale info / non-fast-forward), stop and re
 In GitHub Enterprise, a pull request is recorded as **merged** only when its commits are integrated into the base branch through the pull request's merge action or an equivalent GitHub-recognized merge operation. The selected merge method determines whether GitHub records a merge commit, rebased commits, or a squash commit.
 
 Closing a pull request without integrating its changes records it as **closed**, not merged. Pushing equivalent commits directly to the base branch does not automatically change a closed pull request to merged; use the repository's approved pull-request merge flow so review, checks, and audit history remain accurate.
+
+## Post-merge linked-issue reconciliation
+
+After the PR is confirmed `MERGED` and local/remote `<base-branch>` parity is clean, reconcile linked GitHub issues **only after explicit user confirmation via `ask_followup_question`**. Reuse the paired Bash/PowerShell commands in `gh-cli-workflows/references/issues.md` (*Stage 4 — Post-Merge Cleanup*) rather than duplicating them here:
+
+| Scenario | Action (confirmation-gated) |
+|----------|-----------------------------|
+| Auto-closed on default branch (`Fixes #<N>` / `Closes #<N>`) | Strip remaining active `status:*` labels (or legacy `in-progress`) once the issue is confirmed closed |
+| Non-default `--base` branch (`Fixes #<N>` / `Closes #<N>`) | GitHub does **not** auto-close; offer `gh issue close <N>` citing the merged commit SHA, and strip active labels only if closing succeeded |
+| Partial / multi-task link (`Refs #<N>`) | **Safety guard — never close `Refs #<N>`.** Leave open until the final task PR merges |
+| `gh` unavailable, no linked issues, or user declines | Skip cleanly and record `none` or `skipped` in the final report |
 
 ## Manual fallback when `gh` is unavailable
 

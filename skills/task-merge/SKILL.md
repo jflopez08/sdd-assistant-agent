@@ -293,6 +293,13 @@ Do **not** push directly to `<base-branch>` — that bypasses the GitHub API and
    ```
    The diff must be empty. If it is not, stop and report — do not proceed to Phase 5.
 
+9. **Reconcile linked GitHub issues (confirmation-gated, optional):**
+   After merge verification succeeds, check linked issues on the merged PR (skip cleanly if `gh` is unavailable or none are linked). Never mutate GitHub issues silently — confirm proposed updates via `ask_followup_question` first, then run the paired Bash/PowerShell commands in `gh-cli-workflows/references/issues.md` (*Stage 4 — Post-Merge Cleanup*):
+   - **Auto-closed on default branch (`Fixes #<N>` / `Closes #<N>`):** offer to strip remaining active `status:*` / legacy `in-progress` labels.
+   - **Non-default `--base` branch:** offer `gh issue close <N>` citing the merged commit SHA, then strip active labels only if the close succeeded.
+   - **Safety guard:** **Never close `Refs #<N>`** — leave referenced multi-task issues open until the final task PR merges.
+   - Record the result (`none`, reconciled issue list, or `skipped`) for Phase 5. See [`references/merge-strategies.md`](references/merge-strategies.md#post-merge-linked-issue-reconciliation).
+
 ---
 
 ## Phase 5 — Final Report
@@ -309,6 +316,7 @@ Format the result using [`templates/final-report.md`](templates/final-report.md)
   ```
 - Commit(s) landed (`git log <base-branch> -n 3 --oneline`)
 - Branch cleanup: remote `origin/<branch>` (by `--delete-branch`) and local `<branch>` (or note if already absent)
+- Linked issues reconciled: `none`, `#N` (label stripped / closed citing `<SHA>`), or `skipped`
 - Suggested next step: next task ID from `<TASKS_FILE>` (or `sdd-rotate-phase --stage post-merge` after a phase-branch PR merges), resolved via the **deterministic 4-step phase resolution rule**:
   1. **Step 1:** Explicit `--phase <NN>` or task-ID prefix (`T<N>-XX` → `specs/phases/phase-<NN>/tasks.md`, zero-padded two digits).
   2. **Step 1.5:** Branch-name inference — if the merged/current branch matches `^(feature/)?phase[-/]?0*([0-9]+)`, target `specs/phases/phase-<NN>/tasks.md`.
@@ -332,6 +340,6 @@ Format the result using [`templates/final-report.md`](templates/final-report.md)
 
 | File | Contents |
 |---|---|
-| [`references/merge-strategies.md`](references/merge-strategies.md) | Rebase vs. merge vs. squash trade-offs, Gate 5 (`C-19`) `--force-with-lease` rules (personal branches only, never `--force`/`-f` or `<base-branch>`), GHE semantics, manual fallback |
+| [`references/merge-strategies.md`](references/merge-strategies.md) | Rebase vs. merge vs. squash trade-offs, Gate 5 (`C-19`) `--force-with-lease` rules (personal branches only, never `--force`/`-f` or `<base-branch>`), GHE semantics, post-merge linked-issue reconciliation, manual fallback |
 | [`references/troubleshooting.md`](references/troubleshooting.md) | Common failure patterns with root cause and resolution (including pre-merge guardrail halts) |
 | [`templates/final-report.md`](templates/final-report.md) | Canonical Markdown final merge report template |

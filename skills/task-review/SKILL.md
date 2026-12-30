@@ -52,7 +52,7 @@ issues a structured verdict (`APPROVED` / `NEEDS CHANGES` / `BLOCKED`), and hand
 ## Operating Assumptions
 
 - Commands run inside an initialized Git repository with remote `origin` configured (or an accessible local base branch ref).
-- The `gh` CLI is optional: when installed and authenticated it supplies PR metadata (`baseRefName`, `headRefName`, `state`, `url`) and `gh pr diff`; when unavailable, the skill falls back to read-only local `git diff` and discloses the fallback.
+- The `gh` CLI is optional: when installed and authenticated it supplies PR metadata (`baseRefName`, `headRefName`, `state`, `url`, `body`) and `gh pr diff`; when unavailable, the skill falls back to read-only local `git diff` and discloses the fallback.
 - Target `<base-branch>` resolves per the canonical 5-step `D-22` order in `.bob/rules-sdd-assistant/sdd-rules.md` (see Phase 1, Step 4).
 - Active phase files resolve via deterministic phase resolution including Step 1.5 branch-name inference (`^(feature/)?phase[-/]?0*([0-9]+)`), with legacy root `specs/tasks.md` fallback; when `specs/` is absent, apply standalone no-`specs/` mode per `D-25` Step 4.
 - When invoked headlessly by the `task-reviewer` agent persona, skip `ask_followup_question`, return any missing/ambiguous inputs (or unresolved `<base-branch>` / unreadable diff) in `blocking_findings`, and map verdicts using [`references/review-checklist.md`](references/review-checklist.md#verdict-mapping-markdown-and-persona-json).
@@ -87,10 +87,10 @@ issues a structured verdict (`APPROVED` / `NEEDS CHANGES` / `BLOCKED`), and hand
 
 3. Surface PR metadata via `gh` when available (read-only):
    ```bash
-   gh pr view [<pr-number>] --json number,title,state,baseRefName,headRefName,url 2>/dev/null || echo "gh CLI unavailable or no open PR"
-   # PowerShell: try { gh pr view [<pr-number>] --json number,title,state,baseRefName,headRefName,url } catch { "gh CLI unavailable or no open PR" }
+   gh pr view [<pr-number>] --json number,title,state,baseRefName,headRefName,url,body 2>/dev/null || echo "gh CLI unavailable or no open PR"
+   # PowerShell: try { gh pr view [<pr-number>] --json number,title,state,baseRefName,headRefName,url,body } catch { "gh CLI unavailable or no open PR" }
    ```
-   Record the PR number, title, URL, head branch, base branch, and state if returned. If `gh` is unavailable or unauthenticated, continue with local read-only git inspection and note the fallback in the review summary.
+   Record the PR number, title, URL, head branch, base branch, state, and body (for the Dimension 1 closing-keyword audit) if returned. If `gh` is unavailable or unauthenticated, continue with local read-only git inspection and note the fallback in the review summary (skip closing-keyword checks cleanly).
 
 4. Resolve `<base-branch>` using the canonical 5-step `D-22` precedence order in `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows): explicit `--base` / caller → existing PR `baseRefName` → `specs/constitution.md` → `origin/HEAD` / `origin/main` / `origin/master` / local `main` or `master` → halt and call `ask_followup_question` (or return `"comment"` / `"blocked"` in read-only subagents).
 
@@ -133,7 +133,7 @@ Inspect the full diff (`gh pr diff <pr-number>`, `git diff <range>`, or `git dif
 
 Evaluate every one of the **five dimensions** without skipping any category, even when it passes cleanly. Full scoring rules, checklists, phase-gate checks, and example findings live in [`references/review-checklist.md`](references/review-checklist.md).
 
-1. **Correctness & Spec Adherence** — implementation satisfies stated task/phase acceptance criteria, contracts, and normal/error/boundary paths; no debug leftovers, dead code, or unrelated scope creep.
+1. **Correctness & Spec Adherence** — implementation satisfies stated task/phase acceptance criteria, contracts, and normal/error/boundary paths; no debug leftovers, dead code, or unrelated scope creep. Includes the read-only, offline-safe, no-`specs/`-safe PR closing-keyword & multi-task safety audit in [`references/review-checklist.md`](references/review-checklist.md#1-correctness--spec-adherence).
 2. **Tests & Verification** — changed behaviour is covered by tests or validation checks; existing tests are not deleted, skipped, or weakened; reported verification evidence matches the diff. (If tests need execution, suggest running `qa-go`, `qa-rust`, or `qa-python` — do not mutate repo state.)
 3. **Naming & Code Style** — identifiers, filenames, YAML frontmatter, rule/spec prefix formats (`- (Letter-##)`), and formatting follow `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows; populated by both global and `--workspace`/`-Workspace` installs) and local repository conventions.
 4. **Security & Secrets** — no hardcoded credentials, tokens, or secrets; inputs validated safely; no unsafe shell interpolation, privilege escalation, or sensitive-data exposure; no unjustified risky dependencies.
@@ -191,6 +191,7 @@ Overall: APPROVED / NEEDS CHANGES / BLOCKED / INCOMPLETE / NOT REVIEWED
 - On `APPROVED`: Hand off to `task-merge` / Stay read-only (done for now).
 - On `NEEDS CHANGES`: Fix warnings first / Accept warnings and hand off to `task-merge` / Done for now.
 - On `BLOCKED`: Fix blockers and re-run `task-review` / Done for now (never offer direct merge).
+- *Optional follow-up:* Accepted `⚠️` warnings can be promoted to tracked GitHub issues via the parent orchestrator or `gh-cli-workflows` (confirmation-gated; see `gh-cli-workflows/references/issues.md` *Reverse SDD-to-GitHub Promotion*).
 
 ---
 
