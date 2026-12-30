@@ -6996,4 +6996,4 @@ Publish Phase 44 as **`MINOR` release `v1.38.0` (`1.37.0` → `1.38.0`)** with c
 - [x] All required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md`) synchronized (T44-11)
 - [x] Full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `13/13` issue closure audit (`#138`–`#143`, `#146`–`#152`), DRY/portability/OS-awareness, line-limit & frozen-history audits pass (T44-12)
 - [x] Pre-tag gates `V44-01`–`V44-12` recorded `✅ PASS`, `RSK-P44-01`–`RSK-P44-05` mitigated, `VERSION` bumped to `1.38.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.38.0` passes (T44-13)
-- [ ] Release PR merged, tag `v1.38.0` & GitHub release published, `V44-13`–`V44-15` closed, Phase 44 frozen in place, and 7-section `notes.md` landed via `chore/phase-44-closeout` (T44-14)
+- [x] Release PR merged, tag `v1.38.0` & GitHub release published, `V44-13`–`V44-15` closed, Phase 44 frozen in place, and 7-section `notes.md` landed via `chore/phase-44-closeout` (T44-14)

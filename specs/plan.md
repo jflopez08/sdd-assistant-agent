@@ -47,7 +47,7 @@
 | Phase 41 | `sdd-assistant` Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment ([phase-41/plan.md](phases/phase-41/plan.md), PR #112) | ✅ Complete | v1.34.0 → v1.35.0 |
 | Phase 42 | `sdd-assistant` Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment ([phase-42/plan.md](phases/phase-42/plan.md), PR #122) | ✅ Complete | v1.35.0 → v1.36.0 |
 | Phase 43 | `sdd-assistant` Issue Remediation (`#124`–`#136`) & Post-Phase-42 Contract Alignment ([phase-43/plan.md](phases/phase-43/plan.md), PR #144) | ✅ Complete | v1.36.0 → v1.37.0 |
-| Phase 44 | End-to-End GitHub Issue Lifecycle, Portable Triage Helper & SDD Traceability (`#138`–`#143`, `#146`–`#152`) ([phase-44/plan.md](phases/phase-44/plan.md)) | 🔵 In Progress | v1.37.0 → v1.38.0 |
+| Phase 44 | End-to-End GitHub Issue Lifecycle, Portable Triage Helper & SDD Traceability (`#138`–`#143`, `#146`–`#152`) ([phase-44/plan.md](phases/phase-44/plan.md), PR #154) | ✅ Complete | v1.37.0 → v1.38.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 

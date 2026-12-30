@@ -6,7 +6,7 @@
 
 **Target Release:** `v1.38.0`
 
-**Status:** 🔵 Active
+**Status:** 🔒 Frozen
 
 ---
 
@@ -67,7 +67,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T44-11 | Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-254`–`SPEC-260` → `Implemented`) | E | — | T44-09, T44-10 | [x] |
 | T44-12 | Run full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `13/13` issue lifecycle audit, DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#138`–`#143`, `#146`–`#152` (audit) | T44-11 | [x] |
 | T44-13 | Record pre-tag gates `V44-01`–`V44-12`, mitigate `RSK-P44-01`–`RSK-P44-05`, bump `VERSION` → `1.38.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T44-12 | [x] |
-| T44-14 | Merge release PR, publish tag `v1.38.0` & GitHub Release, close `V44-13`–`V44-15`, freeze Phase 44 in place & write 7-section `notes.md` via `chore/phase-44-closeout` | F | — | T44-13 | [ ] |
+| T44-14 | Merge release PR, publish tag `v1.38.0` & GitHub Release, close `V44-13`–`V44-15`, freeze Phase 44 in place & write 7-section `notes.md` via `chore/phase-44-closeout` | F | — | T44-13 | [x] |
 
 *\*Multi-task issue spans: `#138` (`T44-02`→`T44-04`→`T44-07`→`T44-09`), `#139` (`T44-04`→`T44-07`), `#140` (`T44-02`→`T44-04`→`T44-09`), `#141` (`T44-04`→`T44-05`), `#142` (`T44-02`→`T44-04`→`T44-07`→`T44-09`), `#143` (`T44-04`→`T44-07`→`T44-09`), `#147` (`T44-03`→`T44-04`), `#148` (`T44-04`→`T44-06`), `#149` (`T44-04`→`T44-06`+`T44-08`→`T44-09`), `#150` (`T44-02`→`T44-08`→`T44-09`), `#151` (`T44-08`→`T44-09`), `#152` (`T44-02`→`T44-06`). Move each issue to active on its first task and close it only once its final task is verified, committed, and pushed, citing every resolving commit SHA.*
 
@@ -592,7 +592,7 @@ grep -h '^  version:' skills/*/SKILL.md | sort | uniq -c
 
 ### T44-14 — Merge Release PR, Publish `v1.38.0` & Freeze Phase 44 in Place
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Land the Phase 44 PR with all GitHub Actions green, publish annotated tag `v1.38.0` and GitHub Release, close `V44-13`–`V44-15`, and freeze Phase 44 in place with 7-section `notes.md` via `chore/phase-44-closeout`.
 
@@ -618,3 +618,5 @@ grep -c "Status:.*🔒 Frozen" specs/phases/phase-44/plan.md specs/phases/phase-
 ```
 
 **Gate:** `V44-15`
+
+**Task record:** 2026-12-29 — PR `#154` passed all 3 GitHub Actions checks on first run (`16s`, `1m29s`, `1m48s`) and rebase-merged onto `main` (`d399279`..`648f61a`); published annotated tag `v1.38.0` (`cb194a1` → `648f61a`) & GitHub Release (`publishedAt: 2026-12-30T05:49:54Z`); post-publish QA passed (`install.sh:0`, `install.ps1:0`, `13/13` issues `CLOSED`, `0` lingering active status labels); closed `V44-13`–`V44-15` (`15/15`), froze Phase 44 in place (`Status: 🔒 Frozen`, `EC-44-F3` `[x]`), created 7-section `specs/phases/phase-44/notes.md`, and updated `specs/plan.md`, `specs/phases/README.md`, and `DEC-P44-06` via `chore/phase-44-closeout`.
