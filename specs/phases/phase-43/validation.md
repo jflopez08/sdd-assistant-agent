@@ -2,7 +2,7 @@
 
 **Phase:** 43 — `sdd-assistant` Issue Remediation (`#124`–`#136`) & Post-Phase-42 Contract Alignment
 
-**Status:** 🔵 Active — 1 of 13 gates passed (1 pre-tag passed, 9 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 2 of 13 gates passed (2 pre-tag passed, 8 pre-tag pending, 3 release pending)
 
 ---
 
@@ -46,7 +46,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
 | V43-01 | `DEC-P43-01`–`DEC-P43-06`, `RSK-P43-01`–`RSK-P43-05`, and `SPEC-248`–`SPEC-253` recorded with zero historical deletions; `specs/plan.md`, `in-progress` label & `#124`–`#136` open baseline verified | `grep -c "^## DEC-P43-" specs/decisions.md` (`6`); `grep -c "^\| RSK-P43-" specs/risk-register.md` (`5`); `grep -cE '^\\\| SPEC-2(4[8-9]\|5[0-3]) ' specs/spec-index.md` (`6`); `gh label list \| grep -q "in-progress"` | ✅ PASS (2026-12-29) | T43-01 | EC-43-A1 |
-| V43-02 | `rules/sdd-rules.md` updated for `#124`* (`C-20`), `#125`* (`D-25` Step 1.5), `#126`* (`T<NN>-<XX>` / `D-03`), and `#136` (Pass-4-safe Markdown lookup table, boundary, `###` sub-headings) and passes `ci-lint.sh` Pass 4 (`95` rules) & Pass 5 | `grep -q 'single-file orchestration bookkeeping' rules/sdd-rules.md && grep -q 'docs/phase-<NN>-plan' rules/sdd-rules.md && grep -q 'T02-01' rules/sdd-rules.md && ! grep -q 'T2-01' rules/sdd-rules.md && grep -q '### Skills-Repository Documentation' rules/sdd-rules.md && ./scripts/ci-lint.sh` | ⬜ PENDING | T43-02 | EC-43-A2 |
+| V43-02 | `rules/sdd-rules.md` updated for `#124`* (`C-20`), `#125`* (`D-25` Step 1.5), `#126`* (`T<NN>-<XX>` / `D-03`), and `#136` (Pass-4-safe Markdown lookup table, boundary, `###` sub-headings) and passes `ci-lint.sh` Pass 4 (`95` rules) & Pass 5 | `grep -q 'single-file orchestration bookkeeping' rules/sdd-rules.md && grep -q 'docs/phase-<NN>-plan' rules/sdd-rules.md && grep -q 'T02-01' rules/sdd-rules.md && ! grep -q 'T2-01' rules/sdd-rules.md && grep -q '### Skills-Repository Documentation' rules/sdd-rules.md && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T43-02 | EC-43-A2 |
 | V43-03 | `modes/sdd-assistant.yaml` remediates `#124` (`C-20` parity), `#126`* (`T03-01`), `#127` (`--no-pr`/`--base` & `diff_range`), `#132` (`scope: "commit-lint"` + `FAIL`/`blocking_issues` gate), and `#133` (`run_full_suite` split) | `grep -q 'single-file orchestration bookkeeping' modes/sdd-assistant.yaml && ! grep -q 'T3A-01' modes/sdd-assistant.yaml && grep -q 'diff_range' modes/sdd-assistant.yaml && grep -q 'scope: \\"commit-lint\\"' modes/sdd-assistant.yaml && grep -q 'run_full_suite: false' modes/sdd-assistant.yaml && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ⬜ PENDING | T43-03 | EC-43-B1 |
 | V43-04 | `modes/sdd-assistant.yaml` remediates `#128` (Standalone Operations table), `#129` (Knowledge Capture owners & OS-aware sync), `#130` (Release Stage 2 Gate 5), `#131` (Release phase/rotation order), `#134` (Examples 1/2/4 + banner), and `#135` (Purpose wording) | ``grep -q 'STANDALONE OPERATIONS' modes/sdd-assistant.yaml && grep -q 'D-21' modes/sdd-assistant.yaml && grep -q 'five-stage pipeline' modes/sdd-assistant.yaml && grep -q 'audited by `sdd-spec-validator`' modes/sdd-assistant.yaml && grep -q 'Abbreviated walkthroughs' modes/sdd-assistant.yaml && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh`` | ⬜ PENDING | T43-05 | EC-43-B2 |
 | V43-05 | `sdd-snapshot-agent.md`, `sdd-spec-validator.md` (`#125`*), and `task-verifier.md` (`#126`*) updated; `ci-validate-personas.sh` passes (`17/17` + `19` `allowedSubagents`) | `grep -q 'chore/phase-<NN>-closeout' agent_personas/sdd-snapshot-agent.md && grep -q 'docs/phase-<NN>-plan' agent_personas/sdd-spec-validator.md && ! grep -rnE 'T[0-9]+[A-Z]-[0-9]+' agent_personas/ && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ⬜ PENDING | T43-04 | EC-43-C1 |
@@ -77,10 +77,10 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Workstream | Gates | Stage | ✅ PASS | ⬜ PENDING |
 |------------|-------|-------|---------|-----------|
-| A — Governance & Rules Remediation | V43-01, V43-02 | pre-tag | 1 | 1 |
+| A — Governance & Rules Remediation | V43-01, V43-02 | pre-tag | 2 | 0 |
 | B — Mode Orchestration Remediation | V43-03, V43-04 | pre-tag | 0 | 2 |
 | C — Agent Personas Remediation | V43-05 | pre-tag | 0 | 1 |
 | D — Skills Remediation | V43-06, V43-07 | pre-tag | 0 | 2 |
 | E — Governance Sync & Full Validation | V43-08, V43-09, V43-10 | pre-tag | 0 | 3 |
 | F — Release `v1.37.0` & Freeze-in-Place Closeout | V43-11, V43-12, V43-13 | release | 0 | 3 |
-| **Total** | **13** | — | **1** | **12** |
+| **Total** | **13** | — | **2** | **11** |

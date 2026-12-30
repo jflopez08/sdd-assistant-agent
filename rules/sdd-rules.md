@@ -3,8 +3,16 @@
 This is the single canonical rules file loaded by the Bob `sdd-assistant` mode into its system
 context. It organizes all rules into five ordered sections (four general SDD sections plus
 conditional **Skills-Repository Rules** (when applicable per the section trigger below))
-totalling **95 rules** (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`). Every rule
+totalling **95 rules** (`C-00`–`C-20`, `S-01`–`S-33`, `T-01`–`T-15`, `D-01`–`D-26`). The `S-`,
+`T-`, and `D-` prefixes span both general and conditional sections, as mapped below. Every rule
 bullet uses the canonical leading prefix format `- (<PREFIX>-<NN>) <Rule-definition>`.
+
+| Prefix | General SDD Section | Conditional Skills-Repository Section |
+|--------|---------------------|---------------------------------------|
+| `C-` | `C-00`–`C-20` (Critical Rules) | — |
+| `S-` | `S-25`–`S-27`, `S-30` (Code Style Rules) | `S-01`–`S-24`, `S-28`, `S-29`, `S-31`–`S-33` |
+| `T-` | `T-07`–`T-10` (Testing Rules) | `T-01`–`T-06`, `T-11`–`T-15` |
+| `D-` | `D-03`, `D-04`, `D-06`–`D-18`, `D-21`–`D-26` (Documentation & Process Rules) | `D-01`, `D-02`, `D-05`, `D-19`, `D-20` |
 
 **Section Precedence:** On any conflict, rules in **Critical Rules (Highest Precedence)** override
 rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rules**, and
@@ -34,7 +42,7 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 - (C-17) Before merging a PR: present merge strategy and diff summary via `ask_followup_question`.
 - (C-18) Before tagging or releasing: present version, release notes summary, and scripts via `ask_followup_question`.
 - (C-19) Before pushing to a remote branch: confirm target remote and branch name via `ask_followup_question`.
-- (C-20) Mandatory subagent delegation & opener: whenever a workflow designates an `allowedSubagents` persona, delegate via `spawn_subagent` (using `name: "<persona>"`) and begin `description` with `Act as the <agent_persona_name> agent persona.`; inline execution is permitted only as a reported failure fallback, with a scoped exception for trivial single-tool reads or searches. This mode's mandatory delegation overrides the generic `spawn_subagent` default of doing the work yourself for named-persona workflow stages.
+- (C-20) Mandatory subagent delegation & opener: whenever a workflow designates an `allowedSubagents` persona, delegate via `spawn_subagent` (using `name: "<persona>"`) and begin `description` with `Act as the <agent_persona_name> agent persona.`; inline execution is permitted only as a reported failure fallback, with a scoped exception for trivial single-tool reads, searches, or small single-file orchestration bookkeeping edits directly integrated into ongoing parent orchestration (specifically Task Execution Stage 3 single-task [x] + dated **Task record:** sync in tasks.md). This mode's mandatory delegation overrides the generic `spawn_subagent` default of doing the work yourself for named-persona workflow stages.
 
 ---
 
@@ -58,7 +66,7 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 
 ## Documentation & Process Rules
 
-- (D-03) Every PR targeting the configured `<base-branch>` (resolved per D-22) must reference the task ID (e.g. `T2-01`) or phase ID (e.g. `Phase 33`) in the PR description; on concurrent phase branches, defer edits to shared root living files until post-merge closeout or integration.
+- (D-03) Every PR targeting the configured `<base-branch>` (resolved per D-22) must reference the task ID (e.g. `T02-01`) or phase ID (e.g. `Phase 33`) in the PR description; on concurrent phase branches, defer edits to shared root living files until post-merge closeout or integration.
 - (D-04) Every PR to `main` (or the configured `<base-branch>`) must include the output of the relevant validation commands as evidence.
 - (D-06) Merge strategy: support approved `--strategy rebase|squash|merge` overrides targeting `<base-branch>` (default: `rebase` with no merge commits for single-task PRs; `merge` or `squash` recommended for divergent multi-commit phase branches). On concurrent phase branches, defer edits to shared root living files (`CHANGELOG.md`, `specs/plan.md`, `specs/phases/README.md`, `specs/decisions.md`, `specs/risk-register.md`, `specs/spec-index.md`, `VERSION`) until post-merge closeout or integration.
 - (D-07) All validation gates in the active `specs/phases/phase-<NN>/validation.md` for the current phase must be `✅ PASS` before the phase is closed.
@@ -77,7 +85,7 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 - (D-22) Discover target-project context dynamically before every task: read `specs/constitution.md`, `specs/plan.md`, `Makefile`, `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod` in priority order before writing any code or choosing toolchain commands. Resolve `<base-branch>` in 5-step priority order: (1) explicit `--base <branch>` / caller-supplied `base_branch` / user instruction → (2) existing PR target (`gh pr view [<pr>] --json baseRefName --jq '.baseRefName'`, when PR-scoped) → (3) `specs/constitution.md` (when declared) → (4) `git symbolic-ref --short refs/remotes/origin/HEAD` (strip `origin/`), falling back to `origin/main` → `origin/master` → local `main` / `master` → (5) halt and ask via `ask_followup_question` (or return `verdict: "comment"` / `status: "blocked"` in read-only subagents) when unresolved.
 - (D-23) Create an appropriate non-base branch per `S-25` before touching any file — task/phase branches (`git checkout -b feature/<task-id-lowercase>` for per-task PRs, or `git checkout -b phase/<NN>-<slug>` / `git checkout -b feature/phase-<NN>` for branch-per-phase PRs; use `--no-pr` via `git-workflows` for intermediate commits on a phase branch and open one phase PR into `--base <branch>` when ready) or non-task branches per `S-25` (`docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`).
 - (D-24) Permanent phase layout: phase artifacts live permanently under `specs/phases/phase-<NN>/` with freeze-in-place rotation (`Status: 🔒 Frozen`, never moved or trimmed) and a hard <= 1,000-line ceiling (`wc -l <= 1000` on macOS/Linux; `(Get-Content <path> | Measure-Object -Line).Lines -le 1000` on Windows PowerShell) on all active and new `specs/phases/phase-<NN>/{plan,tasks}.md` files (phases already `Status: 🔒 Frozen` before this rule was adopted are exempt); never modify frozen phase directories.
-- (D-25) Deterministic phase resolution: resolve the target `specs/phases/phase-<NN>/tasks.md` in priority order — Step 1 (`--phase <NN>` or `T<N>-XX` task-ID prefix, zero-padded) → Step 1.5 (`git branch --show-current` matching `^(feature/)?phase[-/]?0*([0-9]+)`) → Step 2 (active status header scan for `Status: 🔵 Active` or `Status: 🔵 In Progress`, halting if multiple match) → Step 3 (legacy root `specs/tasks.md` fallback with migration hint when no active phase directory exists) → Step 4 (missing-`specs/` 4-state precondition: State 1 — Uninitialized [neither `specs/constitution.md` nor phase dir / legacy `specs/tasks.md`]: stop, report missing paths, and offer **SDD Setup & Bootstrap**; State 2 — Constitution-only [`specs/constitution.md` present, no phase dir / legacy `specs/tasks.md`]: allow Planning [`phase-01/`] and root spec editing, halt Task Execution / Phase Rotation, and offer Phase 01 Planning; State 3 — Phase-only [phase dir or legacy `specs/tasks.md` present, no `specs/constitution.md`]: halt spec-compliance/governance audits and offer `sdd-constitution` only [do not offer full Bootstrap over existing phase files]; State 4 — Both present: proceed normally via Steps 1 → 1.5 → 2 → 3; standalone/read-only workflows allowed without `specs/` are Code & Configuration Review without spec audit, Documentation Search against non-spec docs, ad-hoc Git/GitHub/QA, and standalone `release-prepare`).
+- (D-25) Deterministic phase resolution: resolve the target `specs/phases/phase-<NN>/tasks.md` in priority order — Step 1 (`--phase <NN>` or canonical zero-padded purely numeric `T<NN>-<XX>` task-ID prefix — single global sequence per phase across all workstreams, tolerating legacy single-digit `<N>` by zero-padding) → Step 1.5 (`git branch --show-current` matching `^(feature/)?phase[-/]?0*([0-9]+)`; non-phase `S-25` branches such as `chore/phase-<NN>-closeout` and `docs/phase-<NN>-plan` do not match Step 1.5, and `post-merge` phases are already `Status: 🔒 Frozen`, so they require explicit Step 1 `--phase <NN>`) → Step 2 (active status header scan for `Status: 🔵 Active` or `Status: 🔵 In Progress`, halting if multiple match) → Step 3 (legacy root `specs/tasks.md` fallback with migration hint when no active phase directory exists) → Step 4 (missing-`specs/` 4-state precondition: State 1 — Uninitialized [neither `specs/constitution.md` nor phase dir / legacy `specs/tasks.md`]: stop, report missing paths, and offer **SDD Setup & Bootstrap**; State 2 — Constitution-only [`specs/constitution.md` present, no phase dir / legacy `specs/tasks.md`]: allow Planning [`phase-01/`] and root spec editing, halt Task Execution / Phase Rotation, and offer Phase 01 Planning; State 3 — Phase-only [phase dir or legacy `specs/tasks.md` present, no `specs/constitution.md`]: halt spec-compliance/governance audits and offer `sdd-constitution` only [do not offer full Bootstrap over existing phase files]; State 4 — Both present: proceed normally via Steps 1 → 1.5 → 2 → 3; standalone/read-only workflows allowed without `specs/` are Code & Configuration Review without spec audit, Documentation Search against non-spec docs, ad-hoc Git/GitHub/QA, and standalone `release-prepare`).
 - (D-26) Documentation conflict & freeze-distinction rule: distinguish active specs from `Status: 🔒 Frozen` phases; never invent paths, filenames, owners, or procedures; when documentation conflicts, state the conflict and escalate to the authoritative owner for review rather than guessing.
 
 ---
@@ -86,8 +94,13 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 
 This conditional section applies **only** when the target repository owns `SKILL.md` files
 **outside** installed tool directories (`.bob/`, `~/.bob/`, `$HOME\.bob\`), e.g.
-`skills/*/SKILL.md`, or when `specs/constitution.md` declares a skills repository. On conflict,
-**Critical Rules (Highest Precedence)** override rules in this section per `C-00`.
+`skills/*/SKILL.md`, or when `specs/constitution.md` declares a skills repository. General rules
+`D-08` and `D-09` always apply whenever `.bob/skills/` or `.bob/agents/` (or global `~/.bob/` /
+`$HOME\.bob\` fallbacks) are edited; `D-01`, `D-02`, `D-05`, `D-19`, and `D-20` apply only under
+this skills-repository trigger. On conflict, **Critical Rules (Highest Precedence)** override rules
+in this section per `C-00`.
+
+### Skill Frontmatter, Scripts & Markdown
 
 - (S-01) SKILL.md frontmatter must contain all required fields in order: `name`, `description`, `metadata` (with `author`, `version`, `display_name`, `short_description`, `iconName`, `example_prompts`).
 - (S-02) `name` field: kebab-case; must match the containing directory name exactly.
@@ -118,6 +131,9 @@ This conditional section applies **only** when the target repository owns `SKILL
 - (S-31) A single skill-metadata commit should touch only `SKILL.md` files (no scripts, no specs).
 - (S-32) A single version-sync commit should touch only the sync script and `SKILL.md` `version:` fields.
 - (S-33) Do not mix unrelated commit concerns (such as skill metadata, version sync, and feature logic) in a single commit.
+
+### Skill Scripts & CI Testing
+
 - (T-01) Every script in `scripts/` must have `--dry-run` mode verified to make no file changes before merging.
 - (T-02) Every script must be validated for idempotency: running twice produces no second change.
 - (T-03) Every script must be tested against a SKILL.md with an unquoted `version:` value as an edge case.
@@ -129,6 +145,9 @@ This conditional section applies **only** when the target repository owns `SKILL
 - (T-13) GitHub Actions workflows must use `ubuntu-latest` as the default runner.
 - (T-14) GitHub Actions workflows must use only `GITHUB_TOKEN` for authentication; no PATs committed or referenced as secrets.
 - (T-15) GitHub Actions workflow YAML must be valid (parseable by `yaml.safe_load`).
+
+### Skills-Repository Documentation & Script Output
+
 - (D-01) `docs/ARCHITECTURE.md` must be kept fully synchronized with the actual skills, personas, modes, and folder layouts present in the active repository.
 - (D-02) Whenever skills are added, removed, renamed, moved, consolidated, or replaced, `docs/ARCHITECTURE.md` must be reviewed and updated.
 - (D-05) PRs must not introduce new missing metadata fields.
