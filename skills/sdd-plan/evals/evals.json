@@ -68,5 +68,16 @@
       "Explains tightening options (e.g. move ADR rationale to specs/decisions.md) and proposes splitting into sequential phases phase-35 and phase-36",
       "Uses ask_followup_question to confirm the split plan with the user"
     ]
+  },
+  {
+    "id": 7,
+    "prompt": "Plan a single new phase 'phase-08' covering 32 tasks extracted from milestone v2.1.0 before drafting the plan and task files.",
+    "expected_output": "Applies the pre-creation D-24 line-budget estimate before authoring: computes tasks.md as 90 + 30 * 32 = 1,050 lines (> 1,000 hard limit). Halts before authoring an oversized single phase, explains the breach with the formula, and proposes splitting into two sequential phases (phase-08 and phase-09, each estimating <= 850–1,000 lines) via ask_followup_question.",
+    "expectations": [
+      "Applies the pre-creation D-24 line-budget formula (90 + 30 * N_tasks) before authoring files",
+      "Computes 1,050 estimated lines for 32 tasks and flags it as > 1,000 (SPLIT)",
+      "Halts before writing oversized phase-08 files and proposes a sequential two-phase split (phase-08 and phase-09)",
+      "Requests explicit user confirmation via ask_followup_question before drafting the split plans"
+    ]
   }
 ]

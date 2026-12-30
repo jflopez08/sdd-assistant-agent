@@ -90,5 +90,27 @@
       "Excludes main, master, and the currently checked-out branch from deletion",
       "Uses safe delete (git branch -d), never unconfirmed force delete (-D), and suggests git fetch --prune origin"
     ]
+  },
+  {
+    "id": 9,
+    "prompt": "Issue #310 spans two tasks: T07-01 (partial backend helper) and T07-02 (final CLI wiring). Draft the Related Issues section and PR workflow for both PRs targeting our default branch.",
+    "expected_output": "Follows references/pull-requests.md Related Issues policy: uses 'Refs #310' on the partial T07-01 PR so merging it does not prematurely auto-close #310, uses 'Closes #310' (one keyword per line) on the final T07-02 PR, passes PR descriptions via --body-file, and confirms both PRs via ask_followup_question (C-16) before creation.",
+    "expectations": [
+      "Uses 'Refs #310' on the partial T07-01 PR and never closes #310 prematurely",
+      "Uses 'Closes #310' on the final T07-02 PR under ## Related Issues (one reference per line)",
+      "Uses --body-file with templates/pr-body.md and confirms via ask_followup_question (C-16)",
+      "Respects the C-04 lookup ladder without hard-coding repo names or branch assumptions"
+    ]
+  },
+  {
+    "id": 10,
+    "prompt": "My final PR implementing T07-02 with 'Closes #310' just merged into non-default branch '--base release/2.0' (merge SHA abc1234). Close out #310 properly.",
+    "expected_output": "Recognizes that GitHub only auto-closes issues on PR merges into the repository default branch, not release/2.0. Never closes 'Refs #<N>' issues. Confirms via ask_followup_question, then runs manual 'gh issue close 310' citing merge SHA abc1234 and strips remaining active labels (status:in-review / status:in-progress / legacy in-progress).",
+    "expectations": [
+      "Explains that GitHub does not auto-close 'Closes #310' when merging into non-default --base release/2.0",
+      "Confirms via ask_followup_question before running manual gh issue close 310",
+      "Cites the resolving merge SHA abc1234 in the close comment and strips active status labels",
+      "Explicitly notes that 'Refs #<N>' issues must never be closed by this fallback"
+    ]
   }
 ]

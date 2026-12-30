@@ -140,7 +140,7 @@ Every issue follows the mandatory lifecycle: **open** → **active (`@me` + acti
 - [x] **EC-44-D1:** `sdd-plan`, `sdd-tasks` (`Insert-Task`), `sdd-validation` (`V<NN>-<max+1>` + 6-col `VR-VAL-05`), and `sdd-governance` (`DEC-P<NN>-<XX>`) updated (`#138`*, `#139`, `#142`*, `#143`*) and pass `validate-skill.sh` (`V44-07`).
 - [x] **EC-44-D2:** `sdd-status` (`--with-issues`), `sdd-rotate-phase` (closeout audit), and `release-prepare` (`D-25` Step 2) updated (`#149`*, `#150`*, `#151`*) and pass `validate-skill.sh` (`V44-08`).
 - [x] **EC-44-E1:** `modes/sdd-assistant.yaml` updated for `#138`, `#140` (+ `whenToUse` issue-create/label/assign triggers), `#142`, `#143`, `#149`, `#150`, `#151` and passes `ci-validate-personas.sh` & `ci-lint.sh` Pass 5 (`V44-09`).
-- [ ] **EC-44-E2:** All 5 `evals/evals.json` files updated (`#146`) and `scripts/ci-test.sh` validates all `skills/*/evals/*.json` files (`V44-10`).
+- [x] **EC-44-E2:** All 5 `evals/evals.json` files updated (`#146`) and `scripts/ci-test.sh` validates all `skills/*/evals/*.json` files (`V44-10`).
 - [ ] **EC-44-E3:** All required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md`) synchronized; `SPEC-254`–`SPEC-260` `7/7 Implemented` (`V44-11`).
 - [ ] **EC-44-E4:** Full CI (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) green; `13/13` issues closed citing SHAs (`0` active status/`in-progress` labels); `phase-44/{plan,tasks}.md <= 1,000L`, `23/23` `SKILL.md <= 500L`, frozen `phase-01`–`phase-43` unmodified vs `164a32e`, `0` open `🔴` risks (`V44-12`).
 - [ ] **EC-44-F1:** `VERSION` is `1.38.0` and all `23` `skills/*/SKILL.md` `metadata.version` equal `"1.38.0"` (`V44-13`).
