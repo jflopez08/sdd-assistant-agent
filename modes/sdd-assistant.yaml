@@ -557,7 +557,8 @@ customModes:
           `spawn_subagent(description: "Act as the task-verifier agent persona. Verify task_id: \"<TASK-ID>\", phase: \"<NN>\", run_full_suite: true (Validation block and discovered test suite per D-22).", name: "task-verifier")`
         - When dynamic project discovery (`D-22`) detects Bash/shell, Go, PowerShell, Python, or Rust code in scope, spawn the matching QA runner(s) in parallel in the same turn (`T-07`):
           `spawn_subagent(description: "Act as the qa-runner-go agent persona. Run module_root: \"<dir>\", scope: \"all\" Go QA suite for task <TASK-ID>.", name: "qa-runner-go")`
-          (or `qa-runner-bash` / `qa-runner-powershell` / `qa-runner-python` with `project_root: "<dir>"`, `scope: "all"`, or `qa-runner-rust` with `workspace_root: "<dir>"`, `scope: "all"`; fail fast if `overall_status != "pass"`, `blocking_issues` is non-empty, or any `test_results` / lint / syntax finding fails per `T-09`).
+          (or `qa-runner-bash` / `qa-runner-powershell` / `qa-runner-python` with `project_root: "<dir>"`, `scope: "all"`, or `qa-runner-rust` with `workspace_root: "<dir>"`, `scope: "all"`).
+        - Fail fast per `T-09`: for `task-verifier`, if `overall_status != "pass"` or `blocking_issues` is non-empty; for `qa-runner-*`, if `blocking_issues` is non-`null` (`string | null`) or any `test_results`, lint, type, format, or syntax finding fails.
       - **Stage 3 (Task Sync & Pre-Commit Checks):**
         - Only after Stage 2 passes (`C-12`, `C-13`), the parent orchestrator applies `sdd-tasks` Workflow 2 format inline (both Task Index `[x]` and body `- [x] **Complete**` + `**Task record:**` dated via `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd` per `C-05`, `D-14`; `C-20` scoped exception).
         - Draft the proposed commit message (`S-26`) and spawn `git-workflows-runner` **before** Gate 1 passing named inputs:
@@ -572,7 +573,7 @@ customModes:
       - **Stage 5 (Pre-Merge Review — `task-reviewer` via `task-review`; Merge — parent mode, optional / user-requested):**
         - Delegate independent read-only 5-dimension PR/diff review via `task-review` before merge:
           `spawn_subagent(description: "Act as the task-reviewer agent persona. Review task_id: \"<TASK-ID>\", pr_number: <PR>, base_branch: \"<resolved-base-branch>\" across all 5 dimensions via task-review.", name: "task-reviewer")`
-        - Parent translates `task-reviewer`'s JSON verdict per `task-review/references/review-checklist.md` (never treating `"comment"` as approval) before presenting findings and merge strategy at Confirmation Gate 3 (`C-17`); only after explicit approval, run merge-only execution in parent mode passing the approved Gate 3 payload per **Gate Pre-Approval Handoff**:
+        - Parent translates `task-reviewer`'s JSON verdict per `task-review/references/review-checklist.md` (never treating `"comment"` as approval) before presenting findings and merge strategy at Confirmation Gate 3 (`C-17`). When `--strategy rebase` (default) will push `--force-with-lease`, also present **Gate 5 (`C-19`, naming the personal branch for `--force-with-lease`)** alongside Gate 3 (`C-17`) — not required for `--strategy merge`/`squash` when no history rewrite occurs. Only after explicit approval, run merge-only execution in parent mode passing the approved Gate 3 (and Gate 5, when applicable) payload(s) verbatim per **Gate Pre-Approval Handoff**:
           `use_skill(skill_name: "task-merge")` — then specify `<TASK-ID>`, `--base <base-branch>`, and `--strategy rebase|squash|merge` in conversation.
       - **Error Recovery:**
         - If dependency unmet: abort immediately naming the incomplete prerequisite task ID.
@@ -581,7 +582,7 @@ customModes:
         - If any check fails after a gate: stop and fix the failure, then that failure re-opens that gate before proceeding.
         - If push or merge hits a conflict: forbid `--force`/`-f`; `--force-with-lease` on a personal task or phase branch is allowed only after explicit Gate 5 (`C-19`) approval naming the branch, never on `<base-branch>` (`C-02`); otherwise halt and report to the user.
       - **Completion Criteria:**
-        - `task-verifier` (and applicable `qa-runner-*`) report `overall_status == "pass"` with empty `blocking_issues` and no failing `test_results`, lint, or syntax findings.
+        - `task-verifier` reports `overall_status == "pass"` with empty `blocking_issues`; applicable `qa-runner-*` report `blocking_issues: null` with no failing `test_results`, lint, type, format, or syntax findings.
         - Task marked `[x]` with dated `**Task record:**` in `specs/phases/phase-<NN>/tasks.md`.
         - Confirmed commit pushed, PR created (and reviewed by `task-reviewer` / merged when requested), and completion summary reported (`D-15`).
 
@@ -736,7 +737,7 @@ customModes:
         3. **Pre-PR Check & Gate 2 (`C-16` PR — omitted when `--no-pr` is requested):**
            `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Run repository: \"<owner/repo>\", scope: \"all\" to check open PRs and CI status before opening PR for T34-09.", name: "gh-workflows-runner")`
            Present PR title, target `<base-branch>`, and full body via `ask_followup_question` → open PR via `use_skill(skill_name: "git-workflows")` (`C-14`, **Gate Pre-Approval Handoff**).
-      - Stage 5 (optional merge — `task-reviewer` via `task-review`, parent translates JSON verdict per `task-review/references/review-checklist.md` before Gate 3, never treating `"comment"` as approval, then `use_skill(skill_name: "task-merge")` with approved Gate 3 payload):
+      - Stage 5 (optional merge — `task-reviewer` via `task-review`, parent translates JSON verdict per `task-review/references/review-checklist.md` before Gate 3 (`C-17`) — never treating `"comment"` as approval — and pairs Gate 5 (`C-19`, naming the personal branch for `--force-with-lease`) alongside Gate 3 when using `--strategy rebase`, not required for `merge`/`squash` without history rewrite; then `use_skill(skill_name: "task-merge")` with the approved Gate 3 — and Gate 5, when applicable — payload(s) verbatim per **Gate Pre-Approval Handoff**):
         `spawn_subagent(description: "Act as the task-reviewer agent persona. Review task_id: \"T34-09\", pr_number: <PR>, base_branch: \"<resolved-base-branch>\" across all 5 dimensions via task-review.", name: "task-reviewer")`
 
       **YOU — Present:**

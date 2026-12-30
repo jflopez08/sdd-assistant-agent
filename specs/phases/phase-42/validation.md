@@ -2,7 +2,7 @@
 
 **Phase:** 42 — `sdd-assistant` Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment
 
-**Status:** 🔵 Active — 1 of 11 gates passed (7 pre-tag pending, 3 release pending)
+**Status:** 🔵 Active — 2 of 11 gates passed (6 pre-tag pending, 3 release pending)
 
 ---
 
@@ -46,7 +46,7 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |------|-------------|-----------------|--------|-------|----|
 | V42-01 | `DEC-P42-01`–`DEC-P42-05`, `RSK-P42-01`–`RSK-P42-04`, and `SPEC-243`–`SPEC-247` recorded with zero historical deletions; `specs/plan.md`, `in-progress` label & `#114`–`#120` open baseline verified | `grep -c "^## DEC-P42-" specs/decisions.md` (`5`); `grep -c "^\| RSK-P42-" specs/risk-register.md` (`4`); `grep -cE "^\| SPEC-24[3-7] " specs/spec-index.md` (`5`); `gh label list \| grep -q "in-progress"` | ✅ PASS (2026-12-29) | T42-01 | EC-42-A1 |
-| V42-02 | `modes/sdd-assistant.yaml` splits `task-verifier` vs. `qa-runner-*` fail-fast/completion (`#116`) and pairs conditional Gate 5 (`C-19`) with Gate 3 (`C-17`) for `--strategy rebase` (`#119`) | `grep -q 'blocking_issues.*null' modes/sdd-assistant.yaml && grep -q 'Gate 5' modes/sdd-assistant.yaml && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ⬜ PENDING | T42-02 | EC-42-A2 |
+| V42-02 | `modes/sdd-assistant.yaml` splits `task-verifier` vs. `qa-runner-*` fail-fast/completion (`#116`) and pairs conditional Gate 5 (`C-19`) with Gate 3 (`C-17`) for `--strategy rebase` (`#119`) | `grep -q 'blocking_issues.*null' modes/sdd-assistant.yaml && grep -q 'Gate 5' modes/sdd-assistant.yaml && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ✅ PASS (2026-12-29) | T42-02 | EC-42-A2 |
 | V42-03 | `sdd-snapshot-agent.md` (`#118`), `release-qa-reviewer.md` (`#120`), and `git-workflows-runner.md` (`#117`*) updated; `ci-validate-personas.sh` passes (`17/17` + `19` `allowedSubagents`) | `grep -q 'scaffold_next' agent_personas/sdd-snapshot-agent.md && grep -q 'optional' agent_personas/release-qa-reviewer.md && grep -q 'D-22' agent_personas/git-workflows-runner.md && ./scripts/ci-validate-personas.sh && ./scripts/ci-lint.sh` | ⬜ PENDING | T42-03 | EC-42-B1 |
 | V42-04 | Zero `"Architecture & Alignment"` hits (`#115`), zero `default: \`main\`` hits in `skills/` (`#117`), `clean_branches.sh` `D-22` fallback & `test_clean_branches.sh` pass | `! grep -rn 'Architecture & Alignment' skills/ modes/ agent_personas/ rules/ && ! grep -rn 'default: \`main\`' skills/ && bash skills/git-workflows/scripts/test_clean_branches.sh && for d in task-review git-workflows gh-cli-workflows; do ./scripts/validate-skill.sh "skills/${d}"; done && ./scripts/ci-lint.sh` | ⬜ PENDING | T42-04 | EC-42-C1 |
 | V42-05 | Zero stale `CHANGELOG.md` write refs across `skills/sdd-rotate-phase/` and `skills/sdd-status/` incl. `evals/train.json` (`#114`); `rotation-checklist.md:181` guard retained | `python3 -m json.tool skills/sdd-rotate-phase/evals/evals.json >/dev/null && python3 -m json.tool skills/sdd-status/evals/evals.json >/dev/null && python3 -m json.tool skills/sdd-status/evals/train.json >/dev/null && for d in sdd-rotate-phase sdd-status; do ./scripts/validate-skill.sh "skills/${d}"; done && ./scripts/ci-lint.sh` | ⬜ PENDING | T42-05 | EC-42-C2 |
@@ -77,9 +77,9 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Workstream | Gates | Stage | ✅ PASS | ⬜ PENDING |
 |------------|-------|-------|---------|-----------|
-| A — Governance & Mode Remediation | V42-01, V42-02 | pre-tag | 1 | 1 |
+| A — Governance & Mode Remediation | V42-01, V42-02 | pre-tag | 2 | 0 |
 | B — Agent Personas Remediation | V42-03 | pre-tag | 0 | 1 |
 | C — Skills Remediation | V42-04, V42-05 | pre-tag | 0 | 2 |
 | D — Governance Sync & Full Validation | V42-06, V42-07, V42-08 | pre-tag | 0 | 3 |
 | E — Release `v1.36.0` & Freeze-in-Place Closeout | V42-09, V42-10, V42-11 | release | 0 | 3 |
-| **Total** | **11** | — | **1** | **10** |
+| **Total** | **11** | — | **2** | **9** |
