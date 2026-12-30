@@ -94,10 +94,18 @@ At the close of each phase:
 | Phase 41 | `sdd-assistant` Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment | ✅ Complete | v1.34.0 → v1.35.0 | `specs/phases/phase-41/` |
 | Phase 42 | `sdd-assistant` Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment | ✅ Complete | v1.35.0 → v1.36.0 | `specs/phases/phase-42/` |
 | Phase 43 | `sdd-assistant` Issue Remediation (`#124`–`#136`) & Post-Phase-42 Contract Alignment | ✅ Complete | v1.36.0 → v1.37.0 | `specs/phases/phase-43/` |
+| Phase 44 | End-to-End GitHub Issue Lifecycle, Portable Triage Helper & SDD Traceability (`#138`–`#143`, `#146`–`#152`) | ✅ Complete | v1.37.0 → v1.38.0 | `specs/phases/phase-44/` |
 
 ---
 
 ## Frozen Snapshots
+
+### Phase 44 — End-to-End GitHub Issue Lifecycle, Portable Triage Helper & SDD Traceability (`#138`–`#143`, `#146`–`#152`)
+
+- **Snapshot:** `specs/phases/phase-44/` (`🔒 Frozen` in place per `specs/constitution.md` §2.6)
+- **Closed:** 2026-12-29
+- **Version:** v1.38.0 (PR #154)
+- **Files:** [`plan.md`](phase-44/plan.md), [`tasks.md`](phase-44/tasks.md), [`validation.md`](phase-44/validation.md), [`notes.md`](phase-44/notes.md)
 
 ### Phase 43 — `sdd-assistant` Issue Remediation (`#124`–`#136`) & Post-Phase-42 Contract Alignment
 

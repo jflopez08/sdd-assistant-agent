@@ -2,7 +2,7 @@
 
 **Project:** `sdd-assistant-agent`  
 **Phase:** 44 — End-to-End GitHub Issue Lifecycle, Portable Triage Helper & SDD Traceability (`#138`–`#143`, `#146`–`#152`)  
-**Status:** 🔵 Active  
+**Status:** 🔒 Frozen  
 **Target Release:** Git tag `v1.38.0` (`1.37.0` → `1.38.0`, MINOR)  
 **Planned On:** 2026-12-29  
 **Baseline:** `VERSION` `1.37.0`; planning baseline commit `164a32eb300988b278148b479ffab35f5b2c185d` (`164a32e`, `main`); prior frozen phase `specs/phases/phase-43/`
@@ -145,7 +145,7 @@ Every issue follows the mandatory lifecycle: **open** → **active (`@me` + acti
 - [x] **EC-44-E4:** Full CI (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) green; `13/13` issues closed citing SHAs (`0` active status/`in-progress` labels); `phase-44/{plan,tasks}.md <= 1,000L`, `23/23` `SKILL.md <= 500L`, frozen `phase-01`–`phase-43` unmodified vs `164a32e`, `0` open `🔴` risks (`V44-12`).
 - [x] **EC-44-F1:** `VERSION` is `1.38.0` and all `23` `skills/*/SKILL.md` `metadata.version` equal `"1.38.0"` (`V44-13`).
 - [x] **EC-44-F2:** `RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.38.0]`, and `release.sh --dry-run 1.38.0` exits `0` (`V44-14`).
-- [ ] **EC-44-F3:** Release PR passes CI & merges; tag `v1.38.0` & GitHub Release published; Phase 44 frozen in place with 7-section `notes.md` via `chore/phase-44-closeout` (`V44-15`).
+- [x] **EC-44-F3:** Release PR passes CI & merges; tag `v1.38.0` & GitHub Release published; Phase 44 frozen in place with 7-section `notes.md` via `chore/phase-44-closeout` (`V44-15`).
 
 ### Maintainer Decisions Resolved (Planning)
 

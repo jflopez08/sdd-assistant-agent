@@ -2,7 +2,7 @@
 
 **Phase:** 44 — End-to-End GitHub Issue Lifecycle, Portable Triage Helper & SDD Traceability (`#138`–`#143`, `#146`–`#152`)
 
-**Status:** 🔵 Active — 12 of 15 gates passed (0 pre-tag pending, 3 release pending)
+**Status:** 🔒 Frozen — 15 of 15 gates passed (12 pre-tag passed, 3 release passed)
 
 ---
 
@@ -64,9 +64,9 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |---|---|---|---|---|---|
-| V44-13 | `VERSION` is `1.38.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.38.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.38.0"`) | ⬜ PENDING | T44-13, T44-14 | EC-44-F1 |
-| V44-14 | `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.38.0]`, and `./scripts/release.sh --dry-run 1.38.0` exits `0` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md`; `grep -c "\[v1.38.0\]" CHANGELOG.md` (`1`); `./scripts/release.sh --dry-run 1.38.0` | ⬜ PENDING | T44-13, T44-14 | EC-44-F2 |
-| V44-15 | Release PR passes all GitHub Actions checks; tag `v1.38.0` & GitHub Release published; Phase 44 frozen in place with 7-section `specs/phases/phase-44/notes.md` via `chore/phase-44-closeout` | `git tag -l v1.38.0`; `gh release view v1.38.0`; `test -s specs/phases/phase-44/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-44/plan.md specs/phases/phase-44/tasks.md specs/phases/phase-44/validation.md` | ⬜ PENDING | T44-14 | EC-44-F3 |
+| V44-13 | `VERSION` is `1.38.0` and all 23 `skills/*/SKILL.md` `metadata.version` values equal `"1.38.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.38.0"`) | ✅ PASS (2026-12-29) | T44-13, T44-14 | EC-44-F1 |
+| V44-14 | `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.38.0]`, and `./scripts/release.sh --dry-run 1.38.0` exits `0` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md`; `grep -c "\[v1.38.0\]" CHANGELOG.md` (`1`); `./scripts/release.sh --dry-run 1.38.0` | ✅ PASS (2026-12-29) | T44-13, T44-14 | EC-44-F2 |
+| V44-15 | Release PR passes all GitHub Actions checks; tag `v1.38.0` & GitHub Release published; Phase 44 frozen in place with 7-section `specs/phases/phase-44/notes.md` via `chore/phase-44-closeout` | `git tag -l v1.38.0`; `gh release view v1.38.0`; `test -s specs/phases/phase-44/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-44/plan.md specs/phases/phase-44/tasks.md specs/phases/phase-44/validation.md` | ✅ PASS (2026-12-29) | T44-14 | EC-44-F3 |
 
 ---
 
@@ -90,9 +90,14 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 - **V44-11 (cited — `T44-11`, `668c46d`, 2026-12-29):** Synchronized `9` governance/docs files (`AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `scripts/AGENTS.md`, `README.md` keeping `Current Version` `1.37.0` until `T44-13`, `CONTRIBUTING.md`, `docs/ARCHITECTURE.md`, `specs/plan.md` `Architecture Overview` keeping Phase 44 `🔵 In Progress` until `T44-14`, and `specs/spec-index.md` `v6.17` promoting `SPEC-254`–`SPEC-260` `7/7 Implemented`); audited `specs/AGENTS.md`, `rules/AGENTS.md`, `docs/INSTALL.md` (clean); `7/7` check and `ci-lint.sh` (`227/227`) exited `0`.
 - **V44-12 (cited & re-run — `T44-12`, `0fece23` / `T44-13`, 2026-12-29):** GitHub audit verified `13/13` issues (`#138`–`#143`, `#146`–`#152`) `CLOSED` citing resolving commit SHAs with `0` active status/`in-progress` labels (cited from `T44-12`). Re-run in `T44-13`: `wc -l specs/phases/phase-44/plan.md specs/phases/phase-44/tasks.md` confirmed `160L` and `618L` (both `<= 1,000L`); max `SKILL.md` is `431L` (`skills/release-prepare/SKILL.md`, `<= 500L`); `git diff --name-status 164a32e -- specs/phases/ ':!specs/phases/phase-44' ':!specs/phases/README.md'` returned empty; `grep -c "^| RSK-.*🔴 Open" specs/risk-register.md` returned `0` after transitioning `RSK-P44-01`–`RSK-P44-05` to `🟢 Mitigated` and `V-RSK-P44-01`–`V-RSK-P44-05` to `✅ PASS (2026-12-29)`; full CI (`ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) exited `0`.
 
-### V44-13 to V44-15 — Release Gates (Pending `T44-14`)
+### V44-13 to V44-15 — Release Gates (✅ PASS — 2026-12-29)
 
-_Pending execution._
+> **Rebase-merge note:** Pre-tag evidence entries (`V44-01`–`V44-12`) cite the original branch SHAs recorded during `T44-01`–`T44-12` on `phase/44-github-issue-lifecycle`; PR `#154` rebase-merged onto `main` as `d399279`..`648f61a`:
+> `T44-01` `c69ce13` → `d399279`, `T44-02` `65d6f6f` → `192d61b`, `T44-03` `4109e5c` → `758edce`, `T44-04` `3c3a72e` → `9966b1f`, `T44-05` `3292cfa` → `bbb95dd`, `T44-06` `73451bd` → `de8dc4e`, `T44-07` `991e78d` → `a2337d8`, `T44-08` `9b1af95` → `98583a7`, `T44-09` `5bca587` → `bd59514`, `T44-10` `20c04eb` → `b730353`, `T44-11` `668c46d` → `a874b7f`, `T44-12` `0fece23` → `237e8e0`, `T44-13` `6564eff` → `648f61a` (tagged `v1.38.0`, annotated tag object `cb194a1` / `cb194a1b41bb80a47e63c90fe56ea7405c32e502`).
+
+- **V44-13 (re-run — `T44-14`, `648f61a`, 2026-12-29):** `cat VERSION` returned `1.38.0` and `grep -h '^  version:' skills/*/SKILL.md | sort | uniq -c` returned `23   version: "1.38.0"` (`README.md` `Current Version` synced to `1.38.0` in `T44-13`).
+- **V44-14 (re-run & cited — `T44-13` `6564eff` → `648f61a` / `T44-14`, 2026-12-29):** Re-run `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md` returned `OK: release-notes/RELEASE_NOTES.md passes all release notes validation checks.` (exit `0`) and `grep -c "\[v1.38.0\]" CHANGELOG.md` returned `1` (head entry `## [v1.38.0] - 2026-12-29`). Pre-tag `./scripts/release.sh --dry-run 1.38.0` exited `0` and full CI (`ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) exited `0` (cited from `T44-13`; post-tag tag `v1.38.0` already exists at `648f61a`).
+- **V44-15 (cited & re-run — `T44-14`, 2026-12-29):** Release PR `#154` (`https://github.com/jflopez08/sdd-assistant-agent/pull/154`) passed all 3 GitHub Actions checks on first run (`Agent Persona Lint/lint`: PASS `16s`; `Skill Lint/lint`: PASS `1m29s`; `Skill Eval/Validate changed skill directories`: PASS `1m48s`) and rebase-merged onto `main` (`d399279`..`648f61a`). Annotated tag `v1.38.0` (tag object `cb194a1` / `cb194a1b41bb80a47e63c90fe56ea7405c32e502`, commit `648f61a`) verified reachable on `origin` and GitHub Release (`https://github.com/jflopez08/sdd-assistant-agent/releases/tag/v1.38.0`, `tagName: "v1.38.0"`, `publishedAt: "2026-12-30T05:49:54Z"`) published (cited). Post-publish QA checks passed: remote tag reachable `[PASS]`, GitHub Release visible `[PASS]`, `CHANGELOG.md` head entry `## [v1.38.0] - 2026-12-29` `[PASS]` (cited); re-run `grep -c "v1.38.0" install.sh install.ps1` returned `0` for both (`install.sh:0`, `install.ps1:0` — neither embeds a hardcoded version string); `13/13` issues (`#138`–`#143`, `#146`–`#152`) `CLOSED` citing resolving commit SHAs with `0` lingering `in-progress` / active status labels (cited). Re-run `git tag -l v1.38.0` returned `v1.38.0`, `git rev-parse --short v1.38.0` returned `cb194a1`, and `git rev-parse --short v1.38.0^{commit}` returned `648f61a`; `specs/phases/phase-44/{plan,tasks,validation}.md` frozen in place (`Status: 🔒 Frozen`); 7-section `specs/phases/phase-44/notes.md` created and non-empty; `specs/plan.md`, `specs/phases/README.md`, and `DEC-P44-06` updated via `chore/phase-44-closeout`.
 
 ---
 
@@ -105,5 +110,5 @@ _Pending execution._
 | C — Git PR Traceability, Review & Merge | V44-05, V44-06 | pre-tag | 2 | 0 |
 | D — SDD Lifecycle Skills | V44-07, V44-08 | pre-tag | 2 | 0 |
 | E — Mode Orchestration, Evals/CI & Full Validation | V44-09, V44-10, V44-11, V44-12 | pre-tag | 4 | 0 |
-| F — Release `v1.38.0` & Freeze-in-Place Closeout | V44-13, V44-14, V44-15 | release | 0 | 3 |
-| **Total** | **15** | — | **12** | **3** |
+| F — Release `v1.38.0` & Freeze-in-Place Closeout | V44-13, V44-14, V44-15 | release | 3 | 0 |
+| **Total** | **15** | — | **15** | **0** |
