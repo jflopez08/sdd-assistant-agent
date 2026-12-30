@@ -45,6 +45,7 @@
 | Phase 39 | `sdd-assistant` Issue Remediation (`#74`–`#82`), OS-Aware Command Parity, DRY Consolidation & Extended Portability ([phase-39/plan.md](phases/phase-39/plan.md), PR #84) | ✅ Complete | v1.32.0 → v1.33.0 |
 | Phase 40 | `sdd-assistant` Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment ([phase-40/plan.md](phases/phase-40/plan.md), PR #96) | ✅ Complete | v1.33.0 → v1.34.0 |
 | Phase 41 | `sdd-assistant` Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment ([phase-41/plan.md](phases/phase-41/plan.md), PR #112) | ✅ Complete | v1.34.0 → v1.35.0 |
+| Phase 42 | `sdd-assistant` Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment ([phase-42/plan.md](phases/phase-42/plan.md)) | 🔵 In Progress | v1.35.0 → v1.36.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -280,6 +281,17 @@
   specs sync; `T41-13` full CI, `#98`–`#110` 13/13 closure, DRY/portability/OS-awareness,
   line-limit & frozen-history audits) and WS-F (`T41-14`–`T41-15` `v1.35.0` release and
   freeze-in-place closeout via `chore/phase-41-closeout`).
+- Phase 42 depends on Phase 41 (`v1.35.0` released; baseline `f150234`). Detailed Phase 42
+  plan, tasks, and validation live permanently at [`specs/phases/phase-42/`](phases/phase-42/)
+  per `specs/constitution.md` §2.6 (`plan.md` and `tasks.md` capped at ≤ 1,000 lines). WS-A
+  (`T42-01` governance baseline → `T42-02` `modes/sdd-assistant.yaml` `#116`/`#119`) runs
+  alongside WS-B (`T42-03` `sdd-snapshot-agent`, `release-qa-reviewer`, `git-workflows-runner`
+  `#117`*/`#118`/`#120`) and WS-C `T42-05` (`sdd-rotate-phase`/`sdd-status` `#114` cleanup),
+  with `T42-04` (`task-review`/`git-workflows`/`gh-cli-workflows` `#115`/`#117`) following
+  `T42-03`. All converge in WS-D (`T42-06` required governance files sync; `T42-07` full CI,
+  `#114`–`#120` 7/7 closure, DRY/portability/OS-awareness, line-limit & frozen-history audits)
+  and WS-E (`T42-08`–`T42-09` `v1.36.0` release and freeze-in-place closeout via
+  `chore/phase-42-closeout`).
 
 ---
 
