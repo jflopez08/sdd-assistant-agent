@@ -6,7 +6,7 @@ The **SDD Assistant agent for Bob** (`sdd-assistant-agent`) is a coherent bundle
 
 | Metric | Value |
 |--------|-------|
-| **Current Version** | 1.36.0 |
+| **Current Version** | 1.37.0 |
 | **Status** | Stable |
 | **Skills** | 23 |
 | **Agent Personas** | 17 |

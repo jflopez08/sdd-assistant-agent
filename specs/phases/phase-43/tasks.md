@@ -61,7 +61,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T43-07 | Unify canonical numeric `T<NN>-<XX>` task-ID grammar across all 6 remaining skills (`19` files) for `#126` | D | `#126` | T43-02, T43-03, T43-04 | [x] |
 | T43-08 | Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-248`–`SPEC-253` → `Implemented`) | E | — | T43-05, T43-06, T43-07 | [x] |
 | T43-09 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `95` rules & `227` portable files), `#124`–`#136` (`13/13`) lifecycle audit, DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#124`–`#136` (audit) | T43-08 | [x] |
-| T43-10 | Record pre-tag gates `V43-01`–`V43-10`, mitigate `RSK-P43-01`–`RSK-P43-05`, bump `VERSION` → `1.37.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T43-09 | [ ] |
+| T43-10 | Record pre-tag gates `V43-01`–`V43-10`, mitigate `RSK-P43-01`–`RSK-P43-05`, bump `VERSION` → `1.37.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T43-09 | [x] |
 | T43-11 | Merge release PR, publish tag `v1.37.0` & GitHub Release, close `V43-11`–`V43-13`, freeze Phase 43 in place & write 7-section `notes.md` via `chore/phase-43-closeout` | F | — | T43-10 | [ ] |
 
 *\*Multi-task issue work: `#124` spans `T43-02` → `T43-03`; `#125` spans `T43-02` → `T43-04` → `T43-06`; `#126` spans `T43-02` → `T43-03` + `T43-04` → `T43-07`. Move each issue to active (`in-progress` + `@me`) on its first task, and close it only once its final task is verified, committed, and pushed, citing every resolving commit SHA.*
@@ -415,7 +415,7 @@ git diff --name-status 0c5428c -- specs/phases/ ':!specs/phases/phase-43' ':!spe
 
 ### T43-10 — Record Pre-Tag Gates, Bump `VERSION` to `1.37.0`, Validate Changelog & Dry-Run Release
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Close `V43-01`–`V43-10`, transition `RSK-P43-01`–`RSK-P43-05` to `🟢 Mitigated`, bump `VERSION` → `1.37.0`, sync all 23 skills, update `README.md`, `CHANGELOG.md` & `release-notes/RELEASE_NOTES.md`, validate, and dry-run release.
 
@@ -442,6 +442,8 @@ grep -h '^  version:' skills/*/SKILL.md | sort | uniq -c
 ```
 
 **Gate:** `V43-10`, `V43-11`, `V43-12`
+
+**Task record:** 2026-12-29 — Recorded evidence for `V43-01`–`V43-10` (`10/13` PASS) in `specs/phases/phase-43/validation.md`; transitioned `RSK-P43-01`–`RSK-P43-05` to `🟢 Mitigated` and `V-RSK-P43-01`–`05` to `✅ PASS` (`0` open `🔴` risks); bumped `VERSION` and `README.md` `Current Version` to `1.37.0`; synced `23/23` `SKILL.md` via `sync-skill-versions.sh`; drafted `release-notes/RELEASE_NOTES.md` (`[v1.37.0] - 2026-12-29`), validated via `validate-changelog.sh` (exit `0`), prepended into `CHANGELOG.md` via `cleanup.sh` (normalized `---` separator); `phase-43/plan.md` `130L`, `tasks.md` `474L`, max `SKILL.md` `420L`, empty frozen diff vs `0c5428c`; `release.sh --dry-run 1.37.0` and full CI re-verified on clean tree (`V43-10` PASS; `V43-11`/`V43-12` pre-tag checks ready for `T43-11`).
 
 ---
 

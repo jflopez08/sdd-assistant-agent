@@ -6744,5 +6744,5 @@ Publish Phase 43 as **`MINOR` release `v1.37.0` (`1.36.0` → `1.37.0`)** with c
 - [x] Decision recorded in `specs/decisions.md` (T43-01)
 - [x] Relevant `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T43-08)
 - [x] Full CI suite (`95` rules, Pass 5 across `227` portable files), `#124`–`#136` closure audit (`13/13` closed citing SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T43-09)
-- [ ] Pre-tag gates verified, `RSK-P43-01`–`RSK-P43-05` mitigated, `VERSION` bumped to `1.37.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.37.0` passes (T43-10)
+- [x] Pre-tag gates verified, `RSK-P43-01`–`RSK-P43-05` mitigated, `VERSION` bumped to `1.37.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.37.0` passes (T43-10)
 - [ ] Release PR merged, tag `v1.37.0` & GitHub release published, Phase 43 frozen in place, and 7-section `notes.md` landed via `chore/phase-43-closeout` (T43-11)

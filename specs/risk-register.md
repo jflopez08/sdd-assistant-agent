@@ -130,11 +130,11 @@
 | RSK-P42-02 | `sdd-snapshot-agent` accidental overwrite of existing `phase-<NN+1>/` or `phase-branch` leak (`#118`) | H | M | 🟢 Mitigated | T42-03 (`scaffold_next` `full`/`post-merge` only, no-overwrite guard, `files_written` reuse, no invented date + `ci-validate-personas.sh`), T42-07 (full CI audit) | [V-RSK-P42-02](#validation-gate-v-rsk-p42-02) (`V42-03`, `V42-07`) |
 | RSK-P42-03 | Stale `CHANGELOG.md` refs missed in evals, templates, or secondary docs (`evals/train.json`, `commit-patterns.md`, `troubleshooting.md`) (`#114`) | M | M | 🟢 Mitigated | T42-05 (cleanup across `sdd-rotate-phase`/`sdd-status` incl. `evals/train.json`, retain `rotation-checklist.md:181` guard), T42-07 (repo-wide grep & CI audit) | [V-RSK-P42-03](#validation-gate-v-rsk-p42-03) (`V42-05`, `V42-07`) |
 | RSK-P42-04 | Incomplete `#114`–`#120` GitHub issue lifecycle or accidental edits to frozen historical phases (`phase-01`–`phase-41`) | H | M | 🟢 Mitigated | T42-02–T42-05 (`in-progress` → closed citing commit SHAs), T42-07 (`7/7` issue closure & `git diff` frozen-history audit vs `f150234`) | [V-RSK-P42-04](#validation-gate-v-rsk-p42-04) (`V42-07`, `V42-08`) |
-| RSK-P43-01 | `rules/sdd-rules.md` Pass 4 or Pass 5 violation (malformed bullets, trailing suffixes, unguarded source-repo paths) (`#124`–`#126`, `#136`) | H | M | 🟡 Monitored | T43-02 (preserve `95` rules `50/45`, Pass-4-safe Markdown table, `###` sub-headings, `ci-lint.sh` Passes 4–5), T43-09 (full CI audit) | [V-RSK-P43-01](#validation-gate-v-rsk-p43-01) |
-| RSK-P43-02 | Accidental widening of `D-25` Step 1.5 regex breaking `task-review`/`task-merge` phase-PR completion gates (`#125`) | H | M | 🟡 Monitored | T43-02, T43-04, T43-06 (explicit `--phase <NN>` notes only; preserve `^(feature/)?phase[-/]?0*([0-9]+)` regex), T43-09 (regex & CI audit) | [V-RSK-P43-02](#validation-gate-v-rsk-p43-02) |
-| RSK-P43-03 | Missed `T<N><Letter>-XX` / lowercase branch hits or invalid eval JSON during 21-file cleanup (`#126`) | M | H | 🟡 Monitored | T43-02, T43-03, T43-04, T43-07 (21-file cleanup + `json.tool` + `validate-skill.sh`), T43-09 (repo-wide grep & full CI audit) | [V-RSK-P43-03](#validation-gate-v-rsk-p43-03) |
-| RSK-P43-04 | Mode workflow/example drift or Pass 5 violation (`specs/constitution.md` + `§7/§8` same line, unguarded `rules/sdd-rules.md`) in `modes/sdd-assistant.yaml` (`#124`, `#127`–`#135`) | H | M | 🟡 Monitored | T43-03, T43-05 (aligned Task Execution, Release Pipeline, Purpose, Standalone Ops, Knowledge Capture, Examples 1/2/4 + `ci-lint.sh` Pass 5), T43-09 (full CI audit) | [V-RSK-P43-04](#validation-gate-v-rsk-p43-04) |
-| RSK-P43-05 | Incomplete `#124`–`#136` GitHub issue lifecycle or accidental edits to frozen historical phases (`phase-01`–`phase-42`) | H | M | 🟡 Monitored | T43-02–T43-07 (`in-progress` → closed citing commit SHAs), T43-09 (`13/13` issue closure & `git diff` frozen-history audit) | [V-RSK-P43-05](#validation-gate-v-rsk-p43-05) |
+| RSK-P43-01 | `rules/sdd-rules.md` Pass 4 or Pass 5 violation (malformed bullets, trailing suffixes, unguarded source-repo paths) (`#124`–`#126`, `#136`) | H | M | 🟢 Mitigated | T43-02 (preserve `95` rules `50/45`, Pass-4-safe Markdown table, `###` sub-headings, `ci-lint.sh` Passes 4–5), T43-09 (full CI audit) | [V-RSK-P43-01](#validation-gate-v-rsk-p43-01) (`V43-02`, `V43-09`) |
+| RSK-P43-02 | Accidental widening of `D-25` Step 1.5 regex breaking `task-review`/`task-merge` phase-PR completion gates (`#125`) | H | M | 🟢 Mitigated | T43-02, T43-04, T43-06 (explicit `--phase <NN>` notes only; preserve `^(feature/)?phase[-/]?0*([0-9]+)` regex), T43-09 (regex & CI audit) | [V-RSK-P43-02](#validation-gate-v-rsk-p43-02) (`V43-02`, `V43-05`, `V43-06`, `V43-09`) |
+| RSK-P43-03 | Missed `T<N><Letter>-XX` / lowercase branch hits or invalid eval JSON during 21-file cleanup (`#126`) | M | H | 🟢 Mitigated | T43-02, T43-03, T43-04, T43-07 (21-file cleanup + `json.tool` + `validate-skill.sh`), T43-09 (repo-wide grep & full CI audit) | [V-RSK-P43-03](#validation-gate-v-rsk-p43-03) (`V43-02`, `V43-03`, `V43-05`, `V43-07`, `V43-09`) |
+| RSK-P43-04 | Mode workflow/example drift or Pass 5 violation (`specs/constitution.md` + `§7/§8` same line, unguarded `rules/sdd-rules.md`) in `modes/sdd-assistant.yaml` (`#124`, `#127`–`#135`) | H | M | 🟢 Mitigated | T43-03, T43-05 (aligned Task Execution, Release Pipeline, Purpose, Standalone Ops, Knowledge Capture, Examples 1/2/4 + `ci-lint.sh` Pass 5), T43-09 (full CI audit) | [V-RSK-P43-04](#validation-gate-v-rsk-p43-04) (`V43-03`, `V43-04`, `V43-09`) |
+| RSK-P43-05 | Incomplete `#124`–`#136` GitHub issue lifecycle or accidental edits to frozen historical phases (`phase-01`–`phase-42`) | H | M | 🟢 Mitigated | T43-02–T43-07 (`in-progress` → closed citing commit SHAs), T43-09 (`13/13` issue closure & `git diff` frozen-history audit) | [V-RSK-P43-05](#validation-gate-v-rsk-p43-05) (`V43-09`, `V43-10`) |
 
 ---
 
@@ -1786,78 +1786,78 @@
 
 ### RSK-P43-01: `rules/sdd-rules.md` Pass 4 or Pass 5 violation (malformed bullets, trailing suffixes, unguarded source-repo paths) (`#124`–`#126`, `#136`)
 
-- **Severity:** H | **Probability:** M | **Status:** 🟡 Monitored
+- **Severity:** H | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Editing `rules/sdd-rules.md` to add the bounded `C-20` exception (`#124`), `D-25` Step 1.5 explicit `--phase <NN>` note (`#125`), numeric `T<NN>-<XX>` / `D-03` `T02-01` grammar (`#126`), header lookup table, `D-08`/`D-09` vs. `D-01`/`D-02` boundary, and `###` conditional sub-headings (`#136`) risks dropping or duplicating one of the `95` rule IDs (`50/45`), introducing extra `- ` bullets or trailing ` (X-NN)` suffixes failing Pass 4, or leaking unguarded source-repo paths failing Pass 5.
 - **Mitigation:** `T43-02` uses a Markdown table (zero `- ` bullets outside rule lines), preserves all `95` rule IDs (`50` always-on + `45` conditional), guards any source-repo path references, and runs `./scripts/ci-lint.sh`; `T43-09` re-runs the full CI suite before tagging.
-- **Residual risk:** Pending execution of `T43-02` and `T43-09`.
+- **Residual risk:** Low; `rules/sdd-rules.md` (`155L`) retains exactly `95` rules (`50` always-on + `45` conditional) with a Pass-4-safe 4-row Markdown table, `3` `###` sub-headings, zero malformed bullets/trailing suffixes, and passes `ci-lint.sh` Passes 4–5 (`227/227` portable files) (`V43-02`, `V43-09`).
 - **Introduced:** Phase 43
 
 #### Validation Gate V-RSK-P43-01
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `rules/sdd-rules.md` retains exactly `95` rules (`50` always-on + `45` conditional) with zero extra `- ` bullets, zero trailing ` (X-NN)` suffixes, and passes `scripts/ci-lint.sh` Passes 4–5 | `T43-02` and `T43-09` pass | ⬜ PENDING | |
+| `rules/sdd-rules.md` retains exactly `95` rules (`50` always-on + `45` conditional) with zero extra `- ` bullets, zero trailing ` (X-NN)` suffixes, and passes `scripts/ci-lint.sh` Passes 4–5 | `V43-02` and `V43-09` pass | ✅ PASS (2026-12-29) | `V43-02` (`T43-02`, `743a1af`: `rules/sdd-rules.md` `155L`, `+25/-6`, `95` rules `50/45`, `ci-lint.sh` Passes 4–5 exit `0`); re-run green in `T43-09` (`6eb11af`: full CI exit `0`, `227/227` portable files). |
 
 ---
 
 ### RSK-P43-02: Accidental widening of `D-25` Step 1.5 regex breaking `task-review`/`task-merge` phase-PR completion gates (`#125`)
 
-- **Severity:** H | **Probability:** M | **Status:** 🟡 Monitored
+- **Severity:** H | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Documenting explicit `--phase <NN>` handling for `chore/` and `docs/` branches across `rules/sdd-rules.md` and the 4 persona/skill cross-reference files risks accidentally widening the `^(feature/)?phase[-/]?0*([0-9]+)` branch-inference regex, which could cause unrelated closeout/doc branches to trigger `task-review` or `task-merge` phase-PR completion gates.
 - **Mitigation:** `T43-02`, `T43-04`, and `T43-06` add concise explicit `--phase <NN>` caller notes only, explicitly leaving `^(feature/)?phase[-/]?0*([0-9]+)` untouched across `task-review`, `task-merge`, and related personas/rules; `T43-09` audits regex parity and runs full CI.
-- **Residual risk:** Pending execution of `T43-02`, `T43-04`, `T43-06`, and `T43-09`.
+- **Residual risk:** Low; `^(feature/)?phase[-/]?0*([0-9]+)` remains strictly unchanged across `task-review`/`task-merge`, and all 4 persona/skill cross-references document explicit `--phase <NN>` for `chore/`/`docs/` branches and pass CI (`V43-02`, `V43-05`, `V43-06`, `V43-09`).
 - **Introduced:** Phase 43
 
 #### Validation Gate V-RSK-P43-02
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `D-25` Step 1.5 regex `^(feature/)?phase[-/]?0*([0-9]+)` preserved unmodified; all 4 persona/skill cross-references document explicit `--phase <NN>` for `chore/`/`docs/` branches and pass CI | `T43-02`, `T43-04`, `T43-06`, and `T43-09` pass | ⬜ PENDING | |
+| `D-25` Step 1.5 regex `^(feature/)?phase[-/]?0*([0-9]+)` preserved unmodified; all 4 persona/skill cross-references document explicit `--phase <NN>` for `chore/`/`docs/` branches and pass CI | `V43-02`, `V43-05`, `V43-06`, and `V43-09` pass | ✅ PASS (2026-12-29) | `V43-02` (`T43-02`, `743a1af`), `V43-05` (`T43-04`, `a7c2c7f`: `sdd-snapshot-agent.md`, `sdd-spec-validator.md`), `V43-06` (`T43-06`, `918ccc9`: `sdd-rotate-phase`/`sdd-plan` `SKILL.md` `329L`/`267L`, `task-review`/`task-merge` regex unchanged, `validate-skill.sh` `2/2`); re-run green in `T43-09` (`6eb11af`: full CI exit `0`). |
 
 ---
 
 ### RSK-P43-03: Missed `T<N><Letter>-XX` / lowercase branch hits or invalid eval JSON during 21-file cleanup (`#126`)
 
-- **Severity:** M | **Probability:** H | **Status:** 🟡 Monitored
+- **Severity:** M | **Probability:** H | **Status:** 🟢 Mitigated
 - **Description:** Unifying task IDs to purely numeric zero-padded `T<NN>-<XX>` across `21` files (`rules/sdd-rules.md`, `modes/sdd-assistant.yaml`, `agent_personas/task-verifier.md`, and `18` files across `6` skills including `evals/*.json`) risks missing legacy `T<N><Letter>-XX` / lowercase branch-example occurrences or introducing syntax errors into `evals/*.json`.
 - **Mitigation:** `T43-02`, `T43-03`, `T43-04`, and `T43-07` execute the full 21-file cleanup, validate every modified `evals/*.json` with `python3 -m json.tool`, and run `validate-skill.sh` / `ci-validate-personas.sh`; `T43-09` runs a repo-wide grep sweep and full CI audit.
-- **Residual risk:** Pending execution of `T43-02`, `T43-03`, `T43-04`, `T43-07`, and `T43-09`.
+- **Residual risk:** Low; `0` `t[0-9]+[a-z]-[0-9]+` (case-insensitive) hits remain across `rules/`, `modes/`, `agent_personas/`, and `skills/`, all touched `evals/*.json` pass `python3 -m json.tool`, and `validate-skill.sh` + `ci-validate-personas.sh` + full CI exit `0` (`V43-02`, `V43-03`, `V43-05`, `V43-07`, `V43-09`).
 - **Introduced:** Phase 43
 
 #### Validation Gate V-RSK-P43-03
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| Zero remaining non-canonical `T<N><Letter>-XX` / lowercase branch hits across all `21` targeted runtime files; all touched `evals/*.json` pass `json.tool`; `validate-skill.sh` & `ci-validate-personas.sh` exit `0` | `T43-02`, `T43-03`, `T43-04`, `T43-07`, and `T43-09` pass | ⬜ PENDING | |
+| Zero remaining non-canonical `T<N><Letter>-XX` / lowercase branch hits across all `21` targeted runtime files; all touched `evals/*.json` pass `json.tool`; `validate-skill.sh` & `ci-validate-personas.sh` exit `0` | `V43-02`, `V43-03`, `V43-05`, `V43-07`, and `V43-09` pass | ✅ PASS (2026-12-29) | `V43-02` (`T43-02`, `743a1af`), `V43-03` (`T43-03`, `966d6d8`), `V43-05` (`T43-04`, `a7c2c7f`), `V43-07` (`T43-07`, `0523b01`: `19` files, `96` replacements + `3` grammar updates, `json.tool` pass, `validate-skill.sh` `6/6`); re-run green in `T43-09` (`6eb11af`: `0` `t[0-9]+[a-z]-[0-9]+` hits, full CI exit `0`). |
 
 ---
 
 ### RSK-P43-04: Mode workflow/example drift or Pass 5 violation in `modes/sdd-assistant.yaml` (`#124`, `#127`–`#135`)
 
-- **Severity:** H | **Probability:** M | **Status:** 🟡 Monitored
+- **Severity:** H | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Broad updates to `modes/sdd-assistant.yaml` across Task Execution (`#124`, `#127`, `#132`, `#133`), Release Pipeline & Purpose (`#130`, `#131`, `#135`), Standalone Operations (`#128`), Knowledge Capture (`#129`), and Examples 1, 2, 4 (`#134`) risk drifting examples out of sync with authoritative pipeline sections or triggering `ci-lint.sh` Pass 5 violations (e.g., `specs/constitution.md` and `§7`/`§8` on the same line, or unguarded `rules/sdd-rules.md` references).
 - **Mitigation:** `T43-03` and `T43-05` keep every line Pass-5-portable (using `.bob/rules-sdd-assistant/sdd-rules.md` or guarded source-repo notes; avoiding `specs/constitution.md` + `§7`/`§8` on the same line), align Examples 1, 2, 4 directly with the updated pipelines, and run `ci-validate-personas.sh` + `ci-lint.sh`; `T43-09` re-runs the full CI suite.
-- **Residual risk:** Pending execution of `T43-03`, `T43-05`, and `T43-09`.
+- **Residual risk:** Low; `modes/sdd-assistant.yaml` (`874L`) passes `ci-validate-personas.sh` (`17/17` + `19` `allowedSubagents`) and `ci-lint.sh` Pass 5 (`227/227` files) with Task Execution, Release Pipeline, Purpose, Standalone Ops, Knowledge Capture, and Examples 1, 2, 4 aligned (`V43-03`, `V43-04`, `V43-09`).
 - **Introduced:** Phase 43
 
 #### Validation Gate V-RSK-P43-04
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| `modes/sdd-assistant.yaml` passes `ci-validate-personas.sh` (`17/17` + `19` `allowedSubagents`) and `ci-lint.sh` Pass 5 (`227` files) with Task Execution, Release Pipeline, Purpose, Standalone Ops, Knowledge Capture, and Examples 1, 2, 4 aligned | `T43-03`, `T43-05`, and `T43-09` pass | ⬜ PENDING | |
+| `modes/sdd-assistant.yaml` passes `ci-validate-personas.sh` (`17/17` + `19` `allowedSubagents`) and `ci-lint.sh` Pass 5 (`227` files) with Task Execution, Release Pipeline, Purpose, Standalone Ops, Knowledge Capture, and Examples 1, 2, 4 aligned | `V43-03`, `V43-04`, and `V43-09` pass | ✅ PASS (2026-12-29) | `V43-03` (`T43-03`, `966d6d8`: `842L`, `+19/-15`, `#124`/`#126`*/`#127`/`#132`/`#133`), `V43-04` (`T43-05`, `931dab0`: `874L`, `+86/-54`, `#128`–`#131`/`#134`/`#135`); re-run green in `T43-09` (`6eb11af`: `ci-validate-personas.sh` `17/17` + `19`, `ci-lint.sh` `227/227`, full CI exit `0`). |
 
 ---
 
 ### RSK-P43-05: Incomplete `#124`–`#136` GitHub issue lifecycle or accidental edits to frozen historical phases (`phase-01`–`phase-42`)
 
-- **Severity:** H | **Probability:** M | **Status:** 🟡 Monitored
+- **Severity:** H | **Probability:** M | **Status:** 🟢 Mitigated
 - **Description:** Remediating 13 GitHub issues (`#124`–`#136`, with several spanning rules, mode, personas, and skills) risks leaving issues open, omitting `in-progress` label cleanup or resolving commit SHAs, or accidentally modifying frozen historical snapshots (`specs/phases/phase-01/`–`phase-42/`) in violation of `specs/constitution.md` §2.6.
 - **Mitigation:** `T43-02`–`T43-07` move each issue to `in-progress` + `@me` on its first task and close it only once its final task lands with every resolving commit SHA cited; `T43-09` executes explicit `gh issue list` audits for `#124`–`#136` and `in-progress`, plus `git diff --name-status` frozen-history audit over `specs/phases/phase-01`–`phase-42`.
-- **Residual risk:** Pending execution of `T43-02`–`T43-07` and `T43-09`.
+- **Residual risk:** Low; `13/13` issues (`#124`–`#136`) are closed citing resolving commit SHAs with `0` open and `0` `in-progress`, frozen-phase diff vs `0c5428c` is empty, and Phase 43 living files remain well under `1,000` lines (`V43-09`, `V43-10`).
 - **Introduced:** Phase 43
 
 #### Validation Gate V-RSK-P43-05
 
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
-| All 13 issues (`#124`–`#136`) closed removing `in-progress` and citing resolving commit SHAs; frozen-phase diff over `specs/phases/phase-01`–`phase-42` is empty; Phase 43 `plan.md`/`tasks.md` `<= 1000` lines | `T43-09` and `T43-10` pass | ⬜ PENDING | |
+| All 13 issues (`#124`–`#136`) closed removing `in-progress` and citing resolving commit SHAs; frozen-phase diff over `specs/phases/phase-01`–`phase-42` is empty; Phase 43 `plan.md`/`tasks.md` `<= 1000` lines | `V43-09` and `V43-10` pass | ✅ PASS (2026-12-29) | `V43-09` (`T43-09`, `6eb11af`: `13/13` issues `#124`–`#136` `CLOSED` citing SHAs, `0` open, `0` `in-progress`, empty frozen diff vs `0c5428c`); re-run in `T43-10`: `plan.md` `130L`, `tasks.md` `474L`, max `SKILL.md` `420L`, empty frozen diff vs `0c5428c`. |
