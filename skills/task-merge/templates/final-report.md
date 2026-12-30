@@ -49,6 +49,7 @@
 **Cleanup method:** <!-- GitHub auto-delete / `git push origin --delete` / manual / N/A -->
 **Remote branch status:** <!-- deleted / still present -->
 **Local branch status:** <!-- deleted / still present / not checked -->
+**Linked Issues Reconciled:** <!-- none | #N (label stripped / closed citing <SHA>) | skipped -->
 
 ---
 

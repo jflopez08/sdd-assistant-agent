@@ -59,7 +59,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T44-03 | Implement stdlib-only `skills/gh-cli-workflows/scripts/issue_triage_summary.py`, offline fixture tests in `test_gh_scripts.sh` & `ci-test.sh` syntax (`#147`*) | B | `#147`* | T44-01 | [x] |
 | T44-04 | Unify `skills/gh-cli-workflows/{SKILL.md,references/issues.md,templates/{issue-remediation-plan,pr-body}.md}` (`#138`*–`#143`*, `#147`, `#148`*, `#149`*) | B | `#138`*–`#143`*, `#147`, `#148`*, `#149`* | T44-02, T44-03 | [x] |
 | T44-05 | Harmonize `skills/git-workflows/{SKILL.md,references/pull-requests.md,templates/{pr-body,pr-description}.md}` closing keywords & `--body-file` parity (`#141`) | C | `#141` | T44-04 | [x] |
-| T44-06 | Add PR closing-keyword audit to `skills/task-review/` (`#152`, `#149`*) & post-merge issue reconciliation to `skills/task-merge/` (`#148`) | C | `#148`, `#149`*, `#152` | T44-02, T44-04 | [ ] |
+| T44-06 | Add PR closing-keyword audit to `skills/task-review/` (`#152`, `#149`*) & post-merge issue reconciliation to `skills/task-merge/` (`#148`) | C | `#148`, `#149`*, `#152` | T44-02, T44-04 | [x] |
 | T44-07 | Update `sdd-plan`, `sdd-tasks` (`Insert-Task`), `sdd-validation` (`V<NN>-<max+1>` + 6-col `VR-VAL-05`) & `sdd-governance` (`DEC-P<NN>-<XX>`) (`#138`*, `#139`, `#142`*, `#143`*) | D | `#138`*, `#139`, `#142`*, `#143`* | T44-02, T44-04 | [ ] |
 | T44-08 | Update `sdd-status` (`--with-issues`), `sdd-rotate-phase` (closeout audit + carryover pointer) & `release-prepare` (`D-25` Step 2) (`#149`*, `#150`*, `#151`*) | D | `#149`*, `#150`*, `#151`* | T44-02, T44-04 | [ ] |
 | T44-09 | Update `modes/sdd-assistant.yaml` orchestration (`#138`, `#140` + `whenToUse` issue triggers, `#142`, `#143`, `#149`, `#150`, `#151`) | E | `#138`, `#140`, `#142`, `#143`, `#149`, `#150`, `#151` | T44-04, T44-06, T44-07, T44-08 | [ ] |
@@ -294,7 +294,7 @@ grep -q '\--body-file' skills/git-workflows/references/pull-requests.md
 
 ### T44-06 — Add Pre-Merge PR Keyword Audit (`task-review`) & Post-Merge Issue Reconciliation (`task-merge`) (`#148`, `#149`*, `#152`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Extend `skills/task-review/` with read-only Dimension 1 PR closing-keyword / multi-task safety auditing (`#152`) and optional accepted-warning promotion hand-off (`#149`*), and extend `skills/task-merge/` with confirmation-gated post-merge issue label cleanup and non-default `--base` closeout fallback (`#148`).
 
@@ -323,6 +323,8 @@ for d in task-review task-merge; do ./scripts/validate-skill.sh "skills/${d}"; d
 ```
 
 **Gate:** `V44-06`
+
+**Task record:** 2026-12-29 — Activated `skill-creator` (`D-08`); updated `task-review/{SKILL.md,references/review-checklist.md,templates/review-report.md}` (`214L`/`118L`/`67L`: `,body`, Dimension 1 audit, `#149`* pointer) and `task-merge/{SKILL.md,references/merge-strategies.md,templates/final-report.md}` (`345L`/`118L`/`73L`: post-merge reconciliation, `Linked Issues Reconciled`); `5/5` greps, `validate-skill.sh` `2/2`, and `ci-lint.sh` (`227/227`) exited `0`.
 
 ---
 

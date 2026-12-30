@@ -6871,7 +6871,7 @@ End-to-end PR ↔ issue traceability breaks down at three points today:
 - [x] `task-reviewer.md` updated with Dimension 1 read-only closing-keyword note preserving JSON schema (T44-02)
 - [x] `gh-cli-workflows/templates/pr-body.md` updated with `## Related Issues` (T44-04)
 - [x] `git-workflows/` PR templates, `references/pull-requests.md`, and `SKILL.md` harmonized with `--body-file` parity (T44-05)
-- [ ] `task-review/` audit (`#152`) and `task-merge/` post-merge reconciliation (`#148`) pass `validate-skill.sh` (T44-06)
+- [x] `task-review/` audit (`#152`) and `task-merge/` post-merge reconciliation (`#148`) pass `validate-skill.sh` (T44-06)
 - [ ] Full CI suite and `#141`/`#148`/`#152` issue lifecycle closure audit verified (T44-12)
 
 ---
@@ -6954,7 +6954,7 @@ Four final workflow gaps remain across observability, closeout, mode discoverabi
 
 - [x] Decision recorded in `specs/decisions.md` (T44-01)
 - [x] `gh-cli-workflows/references/issues.md` documents reverse promotion (`#149`*) (T44-04)
-- [ ] `task-review/SKILL.md` references reverse promotion for accepted `⚠️` warnings (`#149`*) (T44-06)
+- [x] `task-review/SKILL.md` references reverse promotion for accepted `⚠️` warnings (`#149`*) (T44-06)
 - [ ] `sdd-status` (`--with-issues`), `sdd-rotate-phase` (closeout audit + carryover), and `release-prepare` (`D-25` Step 2) pass `validate-skill.sh` (T44-08)
 - [ ] `modes/sdd-assistant.yaml` wires `#149`–`#151` and `whenToUse` issue triggers passing `ci-validate-personas.sh` & `ci-lint.sh` Pass 5 (T44-09)
 - [ ] All 5 `evals/evals.json` suites updated and `scripts/ci-test.sh` validates `skills/*/evals/*.json` (`#146`) (T44-10)

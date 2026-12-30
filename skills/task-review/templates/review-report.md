@@ -3,6 +3,7 @@
 **PR:** <!-- e.g. #42 (https://github.com/org/repo/pull/42) or "local branch diff" -->
 **Branch:** <!-- <head-branch> → <base-branch> -->
 **Phase Gate (`phase-<NN>`):** <!-- ✅ PASS / ❌ BLOCKED / N/A -->
+**Closing Keywords / Traceability:** <!-- e.g. `Refs #42` (valid) / `Closes #42` (premature — multi-task) / `D-03` ref present | N/A (gh unavailable or no specs/ present) -->
 **Fallback:** <!-- none, or e.g. "gh unavailable — used local git diff" -->
 **Reviewer:** <!-- @handle or "Bob / task-reviewer" -->
 **Date:** <!-- YYYY-MM-DD -->
@@ -23,7 +24,7 @@
 
 | # | Dimension | Verdict | Findings |
 |---|-----------|---------|----------|
-| 1 | Correctness & Spec Adherence | ✅ / ⚠️ / ❌ | <!-- Acceptance criteria, error/boundary paths, dead code, scope --> |
+| 1 | Correctness & Spec Adherence | ✅ / ⚠️ / ❌ | <!-- Acceptance criteria, closing keywords/traceability, error/boundary paths, dead code, scope --> |
 | 2 | Tests & Verification | ✅ / ⚠️ / ❌ | <!-- Coverage observed, regressions, validation evidence --> |
 | 3 | Naming & Code Style | ✅ / ⚠️ / ❌ | <!-- Naming clarity, formatting, frontmatter, rule prefixes --> |
 | 4 | Security & Secrets | ✅ / ⚠️ / ❌ | <!-- Secrets, input validation, shell safety, dependencies --> |
