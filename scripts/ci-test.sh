@@ -4,6 +4,7 @@
 #
 # Exercises all automated checks available in the repository:
 #   - SKILL.md metadata validation (via ci-validate.sh)
+#   - Skill eval JSON parse & schema validation (skills/*/evals/*.json)
 #   - gh-cli-workflows offline unit tests (when skills/gh-cli-workflows/scripts/test_gh_scripts.sh exists)
 #   - git-workflows commit validation unit tests (when skills/git-workflows/scripts/test_validate_commit.sh exists)
 #   - git-workflows branch cleanup unit tests (when skills/git-workflows/scripts/test_clean_branches.sh exists)
@@ -17,7 +18,7 @@
 #   ./scripts/ci-test.sh [test-type]
 #
 # Test types:
-#   validate — run ci-validate.sh metadata checks, gh-cli-workflows and git-workflows offline unit tests (test_validate_commit.sh, test_clean_branches.sh), and test_install_uninstall.sh
+#   validate — run ci-validate.sh metadata checks, skills/*/evals/*.json schema checks, gh-cli-workflows and git-workflows offline unit tests (test_validate_commit.sh, test_clean_branches.sh), and test_install_uninstall.sh
 #   personas — run ci-validate-personas.sh and validate_agent.py unit tests
 #   syntax   — run bash -n on scripts/*.sh, scripts/tests/test_install_uninstall.sh, skills/gh-cli-workflows/scripts/*.sh (when present), skills/git-workflows/scripts/*.sh (when present), and install.sh, python3 -m py_compile on skills/gh-cli-workflows/scripts/issue_triage_summary.py (when present), plus pwsh AST check on install.ps1
 #   all      — run validate, personas, then syntax (default)
@@ -57,6 +58,113 @@ run_validate() {
         log_success "Metadata validation passed."
     else
         log_error "Metadata validation failed."
+        exit 1
+    fi
+
+    echo ""
+    log_info "Validating skills/*/evals/*.json parse and schema..."
+    echo ""
+
+    if ! command -v python3 >/dev/null 2>&1; then
+        log_error "python3 is required for eval JSON validation but not found in PATH"
+        exit 1
+    fi
+
+    if python3 - "${PROJECT_ROOT}" <<'PYEOF'
+import glob
+import json
+import os
+import sys
+
+root = sys.argv[1]
+pattern = os.path.join(root, "skills", "*", "evals", "*.json")
+files = sorted(glob.glob(pattern))
+
+if not files:
+    print("FAIL: no skills/*/evals/*.json files found")
+    sys.exit(1)
+
+def check_eval_items(rel, items):
+    if not isinstance(items, list) or len(items) == 0:
+        return [f"{rel}: eval list must be a non-empty list"]
+    errs = []
+    for idx, item in enumerate(items):
+        if not isinstance(item, dict):
+            errs.append(f"{rel}[{idx}]: expected object")
+            continue
+        item_id = item.get("id")
+        if isinstance(item_id, bool) or not isinstance(item_id, (int, str)) or (
+            isinstance(item_id, str) and not item_id.strip()
+        ):
+            errs.append(f"{rel}[{idx}]: 'id' must be a non-empty int or str")
+        for key in ("prompt", "expected_output"):
+            val = item.get(key)
+            if not isinstance(val, str) or not val.strip():
+                errs.append(f"{rel}[{idx}]: '{key}' must be a non-empty str")
+        exps = item.get("expectations")
+        if (
+            not isinstance(exps, list)
+            or len(exps) == 0
+            or not all(isinstance(e, str) and e.strip() for e in exps)
+        ):
+            errs.append(f"{rel}[{idx}]: 'expectations' must be a non-empty list of non-empty strings")
+    return errs
+
+def check_train_items(rel, items):
+    if not isinstance(items, list) or len(items) == 0:
+        return [f"{rel}: train.json must be a non-empty list"]
+    errs = []
+    for idx, item in enumerate(items):
+        if not isinstance(item, dict):
+            errs.append(f"{rel}[{idx}]: expected object")
+            continue
+        query = item.get("query")
+        if not isinstance(query, str) or not query.strip():
+            errs.append(f"{rel}[{idx}]: 'query' must be a non-empty str")
+        has_trigger = isinstance(item.get("trigger"), bool)
+        has_should_trigger = isinstance(item.get("should_trigger"), bool)
+        if not (has_trigger or has_should_trigger):
+            errs.append(f"{rel}[{idx}]: must contain boolean 'trigger' or 'should_trigger'")
+    return errs
+
+errors = []
+for path in files:
+    rel = os.path.relpath(path, root).replace(os.sep, "/")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"{rel}: JSON parse/read error: {exc}")
+        continue
+
+    basename = os.path.basename(path)
+    if basename == "evals.json":
+        if isinstance(data, list):
+            errors.extend(check_eval_items(rel, data))
+        elif isinstance(data, dict):
+            skill_name = data.get("skill_name")
+            if not isinstance(skill_name, str) or not skill_name.strip():
+                errors.append(f"{rel}: dict schema requires non-empty str 'skill_name'")
+            errors.extend(check_eval_items(rel, data.get("evals")))
+        else:
+            errors.append(f"{rel}: expected top-level list or dict")
+    elif basename == "train.json":
+        errors.extend(check_train_items(rel, data))
+    else:
+        errors.append(f"{rel}: unsupported eval JSON filename (expected evals.json or train.json)")
+
+if errors:
+    for err in errors:
+        print(f"FAIL: {err}")
+    print(f"FAIL: {len(errors)} violation(s) across {len(files)} eval JSON file(s)")
+    sys.exit(1)
+
+print(f"OK:   {len(files)} skills/*/evals/*.json file(s) passed JSON parse and schema validation")
+PYEOF
+    then
+        log_success "Eval JSON validation passed."
+    else
+        log_error "Eval JSON validation failed."
         exit 1
     fi
 

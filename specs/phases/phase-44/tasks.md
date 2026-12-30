@@ -63,7 +63,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T44-07 | Update `sdd-plan`, `sdd-tasks` (`Insert-Task`), `sdd-validation` (`V<NN>-<max+1>` + 6-col `VR-VAL-05`) & `sdd-governance` (`DEC-P<NN>-<XX>`) (`#138`*, `#139`, `#142`*, `#143`*) | D | `#138`*, `#139`, `#142`*, `#143`* | T44-02, T44-04 | [x] |
 | T44-08 | Update `sdd-status` (`--with-issues`), `sdd-rotate-phase` (closeout audit + carryover pointer) & `release-prepare` (`D-25` Step 2) (`#149`*, `#150`*, `#151`*) | D | `#149`*, `#150`*, `#151`* | T44-02, T44-04 | [x] |
 | T44-09 | Update `modes/sdd-assistant.yaml` orchestration (`#138`, `#140` + `whenToUse` issue triggers, `#142`, `#143`, `#149`, `#150`, `#151`) | E | `#138`, `#140`, `#142`, `#143`, `#149`, `#150`, `#151` | T44-04, T44-06, T44-07, T44-08 | [x] |
-| T44-10 | Add eval scenarios across 5 `evals/evals.json` suites & automated `skills/*/evals/*.json` validation in `scripts/ci-test.sh` (`#146`) | E | `#146` | T44-05, T44-06, T44-07, T44-08 | [ ] |
+| T44-10 | Add eval scenarios across 5 `evals/evals.json` suites & automated `skills/*/evals/*.json` validation in `scripts/ci-test.sh` (`#146`) | E | `#146` | T44-05, T44-06, T44-07, T44-08 | [x] |
 | T44-11 | Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-254`–`SPEC-260` → `Implemented`) | E | — | T44-09, T44-10 | [ ] |
 | T44-12 | Run full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `13/13` issue lifecycle audit, DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#138`–`#143`, `#146`–`#152` (audit) | T44-11 | [ ] |
 | T44-13 | Record pre-tag gates `V44-01`–`V44-12`, mitigate `RSK-P44-01`–`RSK-P44-05`, bump `VERSION` → `1.38.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T44-12 | [ ] |
@@ -454,7 +454,7 @@ grep -q '\--with-issues' modes/sdd-assistant.yaml
 
 ### T44-10 — Add Eval Scenarios Across 5 Skills & Automated Eval JSON Validation in `ci-test.sh` (`#146`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Add PII-free (`D-18`), Pass-5-portable eval scenarios covering `#138`–`#143` and reverse promotion across 5 `evals/evals.json` suites, and add automated `skills/*/evals/*.json` JSON parse & schema validation to `scripts/ci-test.sh`.
 
@@ -485,6 +485,8 @@ done
 ```
 
 **Gate:** `V44-10`
+
+**Task record:** 2026-12-29 — Activated `skill-creator` (`D-08`); added `9` PII-free, Pass-5-portable scenarios across 5 `evals/evals.json` suites (`gh-cli-workflows` +4, `git-workflows` +2, `sdd-plan` +1, `sdd-tasks` +1, `sdd-governance` +1) and added stdlib Python `skills/*/evals/*.json` validation (`37/37` files, supporting list + dict `evals.json` & `trigger`/`should_trigger` `train.json`) in `scripts/ci-test.sh` (`387L`); `json.tool` `5/5`, `ci-test.sh all` (`21/21` gh, `37/37` evals), and `ci-lint.sh` (`227/227`) exited `0`.
 
 ---
 

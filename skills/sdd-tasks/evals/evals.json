@@ -69,5 +69,17 @@
       "Proposes splitting into two sequential phases (phase-36 and phase-37) via sdd-plan when tightening is insufficient",
       "Uses ask_followup_question to confirm how to proceed"
     ]
+  },
+  {
+    "id": 7,
+    "prompt": "Use Insert-Task to add a new task for an urgent bugfix into active specs/phases/phase-08/tasks.md (highest existing ID T08-06; T08-01..T08-03 are [x] with Task records; T08-04..T08-06 are [ ]). One proposal suggests making completed task T08-02 depend on the new task.",
+    "expected_output": "Executes Workflow 2b (Insert-Task): verifies Status: 🔵 Active (rejecting frozen phases), preserves the [x] prefix T08-01..T08-03 and their Task records untouched, rejects the invalid dependency where [x] T08-02 would depend on the new task, assigns zero-padded monotonic ID T08-07 (T08-<max+1>), runs leveled-BFS acyclicity/ordering over the pending subgraph only, verifies wc -l / Measure-Object -Line <= 1,000 without trimming [x] tasks, and asks for explicit approval via ask_followup_question without mutating GitHub labels.",
+    "expectations": [
+      "Verifies active phase status and refuses to modify a frozen phase",
+      "Preserves completed [x] prefix tasks (T08-01..T08-03) and Task records untouched and never trims them to fit <= 1,000 lines",
+      "Rejects any dependency where completed [x] task T08-02 depends on the newly inserted task",
+      "Assigns monotonic zero-padded ID T08-07 (T08-<max+1>) and runs leveled-BFS over the pending subgraph only",
+      "Confirms <= 1,000 lines (D-24), requests approval via ask_followup_question, and leaves GitHub labels to the parent orchestrator"
+    ]
   }
 ]

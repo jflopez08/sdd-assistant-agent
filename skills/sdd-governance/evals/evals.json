@@ -73,5 +73,16 @@
       "Uses ask_followup_question to confirm the replacement ADR details before editing",
       "Leaves specs/decisions.md unmodified until confirmed"
     ]
+  },
+  {
+    "id": 7,
+    "prompt": "Seed an architectural decision record from a confirmed ambiguous GitHub issue choice using caller-supplied date 2026-04-15. Two concurrent phase branches are currently active.",
+    "expected_output": "Follows the issue-decision seeding rule in specs/decisions.md governance workflow: uses the caller-supplied ISO date 2026-04-15 (C-05, never inventing or running a fallback date), uses Pass-5-safe phase-scoped ID placeholders (DEC-P<NN>-<XX>, never sequential DEC-<NNN> when concurrent branches exist), and defers editing shared specs/decisions.md due to active concurrent phase branches (D-06), recording the decision in the active specs/phases/phase-<NN>/plan.md Maintainer Decisions Resolved (Planning) table for post-merge seeding.",
+    "expectations": [
+      "Uses the caller-supplied ISO date 2026-04-15 without inventing dates (C-05)",
+      "Uses a phase-scoped ID format (DEC-P<NN>-<XX>) instead of sequential DEC-<NNN> when concurrent branches exist",
+      "Defers editing shared specs/decisions.md under D-06 and records the decision in active specs/phases/phase-<NN>/plan.md for post-merge seeding",
+      "Preserves append-only history and uses Pass-5-safe placeholders without PII (D-18)"
+    ]
   }
 ]
