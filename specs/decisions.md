@@ -6541,7 +6541,7 @@ Update `rules/sdd-rules.md` while keeping **exactly 95 rules** (`50` always-on +
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T43-01)
-- [ ] `rules/sdd-rules.md` updated for `#124`, `#125`, `#126`, `#136` retaining `95` rules (`50/45`) and passing `ci-lint.sh` Passes 4–5 (T43-02)
+- [x] `rules/sdd-rules.md` updated for `#124`, `#125`, `#126`, `#136` retaining `95` rules (`50/45`) and passing `ci-lint.sh` Passes 4–5 (T43-02)
 - [ ] `modes/sdd-assistant.yaml` `C-20` and `T<NN>-<XX>` parity verified against `rules/sdd-rules.md` (T43-03)
 - [ ] Full CI suite and `#124`–`#126`/`#136` issue lifecycle closure audit verified (T43-09)
 
