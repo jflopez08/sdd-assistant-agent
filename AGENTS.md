@@ -25,7 +25,7 @@ was removed).
 | `VERSION` | Single source of truth for the current version |
 | `install.sh` | End-user installer for macOS/Linux (global or `--workspace` / `-w` with global `sdd-rules.md` fallback unless `RULES_DIR` overrides, `--clean` migration, surgical `--uninstall` / `-u` keeping sibling workspaces intact) |
 | `install.ps1` | End-user installer for Windows (global or `-Workspace` with global `sdd-rules.md` fallback unless `RULES_DIR` overrides, `-Clean` migration, surgical `-Uninstall` / `-u` keeping sibling workspaces intact) |
-| `modes/sdd-assistant.yaml` | Custom Bob mode definition (DRY consolidated `SUBAGENT DELEGATION`, `NORMATIVE RULES`, **Gate Pre-Approval Handoff** for Gates 1–5, **Runner Input Derivation**, and **Headless Delegated Execution**; caller-supplied `date` across `9/9` `sdd-spec-author`/`sdd-snapshot-agent` spawns; OS-aware `D-06` concurrency pre-check in Task Planning; zero hardcoded `default: main` in Release Pipeline; 5-input Code Review & lossless verdict translation; **GitHub Issue-to-Plan** workflow; inline 3-tier + meta `AVAILABLE SKILLS` across 23 skills; `sdd-tasks` Stage 3 parent `[x]` `C-20` exception; simplified `sdd-spec-validator` spawns; split `task-verifier` (`overall_status`) vs. `qa-runner-*` (`blocking_issues` non-`null`) fail-fast criteria & conditional Gate 5 (`C-19`) paired with Gate 3 (`C-17`) for `--strategy rebase`; Shared Stage 0 + Two-Phase Release Pipeline with sole Stage 1 `CHANGELOG.md` writer & Stage 4 verify-only/cleanup; `allowedSubagents:` 19 entries = 17 custom + `explore`/`general`; `use_skill(skill_name: ...)` contract; workspace-first rule/agent resolution; DRY cross-platform Linux/macOS + Windows/PowerShell parity) |
+| `modes/sdd-assistant.yaml` | Custom Bob mode definition (**874 lines**; DRY consolidated `SUBAGENT DELEGATION` with bounded `C-20` small-edit clause, `NORMATIVE RULES`, **Gate Pre-Approval Handoff** for Gates 1–5, **Runner Input Derivation**, **Headless Delegated Execution**, compact 5-row `STANDALONE OPERATIONS` quick-dispatch table, and authoritative `Abbreviated walkthroughs` banner + Examples 1/2/4; caller-supplied `date` across `9/9` `sdd-spec-author`/`sdd-snapshot-agent` spawns; OS-aware `D-06` concurrency pre-check in Task Planning; zero hardcoded `default: main` in Release Pipeline; 5-input Code Review & lossless verdict translation; **GitHub Issue-to-Plan** workflow; Bootstrap `sdd-spec-validator` audit & five-stage Release Pipeline Purpose wording; optional `phase` + active/frozen/no-`specs/` prerequisites & conflict-free release/rotation orderings; Knowledge Capture owners incl. `D-21` & OS-aware portable `sdd-rules.md` sync; inline 3-tier + meta `AVAILABLE SKILLS` across 23 skills; `sdd-tasks` Stage 3 parent `[x]` `C-20` exception; simplified `sdd-spec-validator` spawns; Task Execution `--no-pr`/`--base` Inputs + Stage 5 `diff_range`/deferred merge, Stage 2 `run_full_suite: false` with `qa-runner-*` fallback, Stage 3 `scope: "commit-lint"` + `blocking_issues`/`FAIL` Gate 1 block, split `task-verifier` (`overall_status`) vs. `qa-runner-*` (`blocking_issues` non-`null`) fail-fast criteria, numeric `T03-01`, & conditional Gate 5 (`C-19`) paired with Gate 3 (`C-17`) for `--strategy rebase`; Shared Stage 0 + Two-Phase Release Pipeline with sole Stage 1 `CHANGELOG.md` writer, Stage 2 conditional Gate 5 (`C-19`) for `--strategy rebase`, & Stage 4 verify-only/cleanup; `allowedSubagents:` 19 entries = 17 custom + `explore`/`general`; `use_skill(skill_name: ...)` contract; workspace-first rule/agent resolution; DRY cross-platform Linux/macOS + Windows/PowerShell parity) |
 
 ## Key Directories
 
@@ -34,7 +34,7 @@ was removed).
 | `skills/` | 23 skill directories, each with a `SKILL.md` |
 | `templates/` | Canonical authoring templates (`templates/skills/`, `templates/modes/`) |
 | `agent_personas/` | 17 agent persona Markdown files |
-| `rules/` | 1 consolidated rule file (`sdd-rules.md` — 95 rules in `- (Letter-##)` prefix format: 50 always-on across 4 general SDD sections incl. `S-25`–`S-27`/`S-30` & `D-08` + 45 conditional in `Skills-Repository Rules (Conditional)` incl. `S-20`–`S-24` with advisory `S-22`) |
+| `rules/` | 1 consolidated rule file (`sdd-rules.md` — **155 lines**, 95 rules in `- (Letter-##)` prefix format with Pass-4-safe 4-row header lookup table: 50 always-on across 4 general SDD sections incl. `S-25`–`S-27`/`S-30` & `D-08` + 45 conditional across 3 `###` sub-headings in `Skills-Repository Rules (Conditional)` incl. `S-20`–`S-24` with advisory `S-22`) |
 | `specs/` | SDD specification documents (constitution, plan, tasks, validation, decisions …) |
 | `scripts/` | Release automation and CI helpers |
 | `docs/` | User-facing reference docs (`INSTALL.md`, `ARCHITECTURE.md`) |
@@ -65,17 +65,20 @@ was removed).
   `<base-branch>`).
 - **Spec authority:** `specs/constitution.md` is the normative policy document. When any rule
   here conflicts with `constitution.md`, `constitution.md` wins.
-- **Critical rules & prefix format:** `rules/sdd-rules.md` consolidates all **95 normative
+- **Critical rules & prefix format:** `rules/sdd-rules.md` (**155 lines**) consolidates all **95 normative
   rules** in canonical leading-prefix bullet format (`- (Letter-##) <Rule-definition>`, zero
-  trailing suffix IDs) — **50 always-on** across 4 general SDD sections (**Critical Rules
-  (Highest Precedence)** `C-00`–`C-20`, Code Style `S-25`–`S-27`/`S-30` incl. 11-type `S-26`,
-  Testing `T-07`–`T-10` with `Validation block` in `T-10`, and Documentation & Process
-  `D-03`/`D-04`/`D-06`–`D-18`/`D-21`–`D-26` incl. `D-03` `(resolved per D-22)` and always-on
-  `D-08` next to `D-09`) plus **45 conditional** rules in the 5th
-  **`## Skills-Repository Rules (Conditional)`** section (single canonical trigger excluding
-  `.bob/`, `~/.bob/`, `$HOME\.bob\`, incl. relocated `S-20`–`S-24` keeping `S-22` advisory,
-  `S-15` `set -euo pipefail` with `set -uo pipefail` aggregator exception + PowerShell strict
-  mode, and `T-05`/`T-06` excluding `./.bob/*`).
+  trailing suffix IDs, with a Pass-4-safe 4-row Markdown prefix lookup table in the header) —
+  **50 always-on** across 4 general SDD sections (**Critical Rules (Highest Precedence)**
+  `C-00`–`C-20` incl. bounded `C-20` small-edit clause, Code Style `S-25`–`S-27`/`S-30` incl.
+  11-type `S-26`, Testing `T-07`–`T-10` with `Validation block` in `T-10`, and Documentation &
+  Process `D-03`/`D-04`/`D-06`–`D-18`/`D-21`–`D-26` incl. `D-03` `(resolved per D-22)` /
+  `T02-01` and always-on `D-08` next to `D-09`) plus **45 conditional** rules organized under
+  3 `###` sub-headings in the 5th **`## Skills-Repository Rules (Conditional)`** section (single
+  canonical trigger excluding `.bob/`, `~/.bob/`, `$HOME\.bob\`, OS-aware `D-08`/`D-09` vs.
+  `D-01`/`D-02`/`D-05`/`D-19`/`D-20` boundary sentence, incl. relocated `S-20`–`S-24` keeping
+  `S-22` advisory, `S-15` `set -euo pipefail` with `set -uo pipefail` aggregator exception +
+  PowerShell strict mode, and `T-05`/`T-06` excluding `./.bob/*`).
+  Task IDs use canonical zero-padded numeric `T<NN>-<XX>` grammar across all runtime assets.
   Critical Rules override all other sections on conflict (`C-00`). `C-02` allows
   `--force-with-lease` only on personal task/phase branches after Gate 5 (`C-19`) approval
   naming the branch, `C-14` opens PRs via `git-workflows` / `gh pr create` after Gate 2,
@@ -84,39 +87,48 @@ was removed).
   `main`/`master` → halt & ask or `comment`/`blocked` in read-only subagents), `D-15` requires
   `none (<reason>)` when no commit SHA or PR URL exists, `D-24` enforces a universal
   `<= 1,000`-line ceiling on all active/new `specs/phases/phase-<NN>/{plan,tasks}.md`
-  (pre-existing `Status: 🔒 Frozen` phases exempt), and `D-25` Step 4 defines the 4-state
-  missing-`specs/` precondition (uninitialized, constitution-only, phase-only, both present)
-  with 4 standalone/read-only exceptions. DRY cross-platform Linux/macOS + Windows/PowerShell
-  command/path parity applies across `rules/`, `modes/`, `agent_personas/`, and `skills/`.
-- **Custom mode & `allowedSubagents:` delegation:** `modes/sdd-assistant.yaml` keeps only
-  critical orchestrator rules inline, DRYly consolidates `NORMATIVE RULES` (skipping redundant
-  `read_file` if already injected as a project rule, loading workspace-first
+  (pre-existing `Status: 🔒 Frozen` phases exempt), `D-25` Step 1.5 requires explicit
+  `--phase <NN>` for `chore/phase-<NN>-closeout` and `docs/phase-<NN>-plan`, and `D-25` Step 4
+  defines the 4-state missing-`specs/` precondition (uninitialized, constitution-only,
+  phase-only, both present) with 4 standalone/read-only exceptions. DRY cross-platform
+  Linux/macOS + Windows/PowerShell command/path parity applies across `rules/`, `modes/`,
+  `agent_personas/`, and `skills/`.
+- **Custom mode & `allowedSubagents:` delegation:** `modes/sdd-assistant.yaml` (**874 lines**)
+  keeps only critical orchestrator rules inline, DRYly consolidates `NORMATIVE RULES` (skipping
+  redundant `read_file` if already injected as a project rule, loading workspace-first
   `.bob/rules-sdd-assistant/sdd-rules.md` with global fallback
   `~/.bob/rules-sdd-assistant/sdd-rules.md`, failing with actionable install commands if
-  absent from both), `SUBAGENT DELEGATION` (`C-20`), **Gate Pre-Approval Handoff** (Gates 1–5
-  exact payload + invalidation), **Runner Input Derivation** (explicit named inputs,
-  `scope: "pre-merge"`/`"all"`, `run_full_suite: true`, JSON failure fields), and **Headless
-  Delegated Execution**, tags all 23 `AVAILABLE SKILLS` inline across 3 execution tiers + meta
+  absent from both), `SUBAGENT DELEGATION` (`C-20`, with bounded small-edit inline clause),
+  **Gate Pre-Approval Handoff** (Gates 1–5 exact payload + invalidation), **Runner Input
+  Derivation** (explicit named inputs, `scope: "pre-merge"`/`"all"`, `run_full_suite: true`,
+  JSON failure fields), **Headless Delegated Execution**, compact 5-row `STANDALONE OPERATIONS`
+  quick-dispatch table, explicit Knowledge Capture owners (incl. `D-21` & OS-aware portable
+  `sdd-rules.md` sync), optional `phase` input + active/frozen/no-`specs/` prerequisites &
+  conflict-free release/rotation orderings, and authoritative `Abbreviated walkthroughs`
+  banner + Examples 1/2/4; tags all 23 `AVAILABLE SKILLS` inline across 3 execution tiers + meta
   tier (with explicit `C-20` Stage 3 parent inline exception on `sdd-tasks` as sole owner of
   `[x]` + dated `**Task record:**`), supplies caller `date` across `9/9`
   `sdd-spec-author`/`sdd-snapshot-agent` spawns, runs an OS-aware `D-06` concurrency pre-check
   in Task Planning, simplifies all 6 `sdd-spec-validator` spawns (no mandatory
   `wc -l`/`Measure-Object -Line` pre-computation), pairs Shared Stage 0 with 1-line landing
   pointers, supports 5-input Code Review with lossless verdict translation, includes the
-  **GitHub Issue-to-Plan** workflow/triggers, orders Task Execution pre-commit lint
-  (`commit_message` via `git-workflows-runner`) before Gate 1 → Gate 5 → conditional Gate 2
-  (`--no-pr`), and defines a repo-agnostic Two-Phase Release Pipeline (zero hardcoded
-  `default: main`) where Stage 1 (`release-prepare` + dual-file
-  `release-changelog-validator`) is the sole `CHANGELOG.md` writer and Stage 4
-  (`release-publish`) performs verify-only OS-aware checks, post-publish QA delegation, and
-  artifact cleanup only. It resolves agents workspace-first from `.bob/agents/` with global
-  fallback `~/.bob/agents/`, declares **19 entries** in IBM Bob's native `allowedSubagents:`
-  flat multi-line YAML block-list (`17` custom personas from `agent_personas/` + `2` built-in
-  Bob agents `explore` and `general` for ad-hoc/exploration delegation only; enforced by
-  `ci-validate-personas.sh` Check 4), uses `use_skill(skill_name: "<skill>")` with prose
-  parameters, and enforces mandatory per-workflow subagent delegation (`C-20`) passing
-  `name: "<persona>"` with the required opener (`Act as the <agent_persona_name> agent persona.`)
-  and precedence over generic inline defaults.
+  **GitHub Issue-to-Plan** workflow/triggers, updates Bootstrap (`audited by sdd-spec-validator`)
+  & Release (`five-stage pipeline`) Purpose wording, orders Task Execution (`--no-pr`/`--base`
+  Inputs, numeric `T03-01`, Stage 2 `run_full_suite: false` with `qa-runner-*` `scope: "all"` /
+  `run_full_suite: true` fallback, Stage 3 `scope: "commit-lint"` + `blocking_issues`/`FAIL`
+  Gate 1 block before Gate 1 → Gate 5 → conditional Gate 2 `--no-pr`, Stage 5 `diff_range` /
+  deferred merge), and defines a repo-agnostic Two-Phase Release Pipeline (zero hardcoded
+  `default: main`; Stage 1 `release-prepare` + dual-file `release-changelog-validator` as sole
+  `CHANGELOG.md` writer; Stage 2 conditional Gate 5 `C-19` paired with Gate 3 `C-17` for
+  `--strategy rebase`; Stage 4 `release-publish` verify-only OS-aware checks, post-publish QA
+  delegation, and artifact cleanup only). It resolves agents workspace-first from `.bob/agents/`
+  with global fallback `~/.bob/agents/`, declares **19 entries** in IBM Bob's native
+  `allowedSubagents:` flat multi-line YAML block-list (`17` custom personas from
+  `agent_personas/` + `2` built-in Bob agents `explore` and `general` for ad-hoc/exploration
+  delegation only; enforced by `ci-validate-personas.sh` Check 4), uses
+  `use_skill(skill_name: "<skill>")` with prose parameters, and enforces mandatory per-workflow
+  subagent delegation (`C-20`) passing `name: "<persona>"` with the required opener (`Act as
+  the <agent_persona_name> agent persona.`) and precedence over generic inline defaults.
 - **SKILL.md edits:** Read the file first; use `apply_diff` for targeted patches; never
   rewrite the full body without explicit user instruction.
 - **Managed skill directories:** Modifications to the 23 managed skill directories listed in

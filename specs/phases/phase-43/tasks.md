@@ -59,7 +59,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T43-05 | Remediate `modes/sdd-assistant.yaml` Release Pipeline, Purpose wording, Standalone Operations table, Knowledge Capture ownership & Complete Flow Examples (`#128`–`#131`, `#134`, `#135`) | B | `#128`, `#129`, `#130`, `#131`, `#134`, `#135` | T43-03 | [x] |
 | T43-06 | Add `D-25` Step 1 explicit `--phase <NN>` cross-reference in `skills/{sdd-rotate-phase,sdd-plan}/SKILL.md` (`#125`) | D | `#125` | T43-02, T43-04 | [x] |
 | T43-07 | Unify canonical numeric `T<NN>-<XX>` task-ID grammar across all 6 remaining skills (`19` files) for `#126` | D | `#126` | T43-02, T43-03, T43-04 | [x] |
-| T43-08 | Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-248`–`SPEC-253` → `Implemented`) | E | — | T43-05, T43-06, T43-07 | [ ] |
+| T43-08 | Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-248`–`SPEC-253` → `Implemented`) | E | — | T43-05, T43-06, T43-07 | [x] |
 | T43-09 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `95` rules & `227` portable files), `#124`–`#136` (`13/13`) lifecycle audit, DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#124`–`#136` (audit) | T43-08 | [ ] |
 | T43-10 | Record pre-tag gates `V43-01`–`V43-10`, mitigate `RSK-P43-01`–`RSK-P43-05`, bump `VERSION` → `1.37.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T43-09 | [ ] |
 | T43-11 | Merge release PR, publish tag `v1.37.0` & GitHub Release, close `V43-11`–`V43-13`, freeze Phase 43 in place & write 7-section `notes.md` via `chore/phase-43-closeout` | F | — | T43-10 | [ ] |
@@ -351,7 +351,7 @@ for d in git-workflows sdd-status task-implement task-merge task-review task-ver
 
 ### T43-08 — Synchronize All Required Governance Files & `specs/spec-index.md`
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Synchronize all required governance files (`AGENTS.md` root + scoped, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md`) with the post-Phase-43 codebase state.
 
@@ -377,6 +377,8 @@ test "$(grep -cE '^\| SPEC-2(4[8-9]|5[0-3]) .*Implemented' specs/spec-index.md)"
 ```
 
 **Gate:** `V43-08`
+
+**Task record:** 2026-12-29 — Synchronized `9` governance/docs files (`AGENTS.md`, `rules/AGENTS.md`, `skills/AGENTS.md`, `agent_personas/AGENTS.md`, `README.md` keeping `Current Version` at `1.36.0` until `T43-10`, `CONTRIBUTING.md`, `docs/ARCHITECTURE.md`, `specs/plan.md` `Architecture Overview` only keeping Phase 43 `🔵 In Progress` until `T43-11`, and `specs/spec-index.md` `v6.15` promoting `SPEC-248`–`SPEC-253` `6/6 Implemented`); audited `scripts/AGENTS.md`, `specs/AGENTS.md`, and `docs/INSTALL.md` (clean); `ci-lint.sh` (`227/227`) exit `0` (`V43-08` PASS).
 
 ---
 

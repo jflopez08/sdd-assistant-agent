@@ -44,7 +44,8 @@ When cutting a new release (Two-Phase Release Pipeline):
    every `*/SKILL.md`, and write `release-notes/RELEASE_NOTES.md` and `CHANGELOG.md` (sole
    writer: `release-prepare`) in Keep a Changelog format.
 3. Commit: `chore(release): bump version to v<VERSION>` and land `release/v<VERSION>` via PR
-   (Gates 1/5/2/3; direct `<base-branch>` push only with explicit `C-01` approval).
+   (Gates 1/5/2/3, plus conditional Gate 5 `C-19` paired with Gate 3 `C-17` for `--strategy rebase`;
+   direct `<base-branch>` push only with explicit `C-01` approval).
 4. Re-run final pre-tag preflight on updated `<base-branch>` and confirm Gate 4 (`C-18`) +
    Gate 5 (`C-19`).
 5. Tag and push: `git tag -a v<VERSION> -m "Release v<VERSION>" && git push origin v<VERSION>`.

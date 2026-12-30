@@ -16,7 +16,7 @@ project.
 
 | File | Purpose |
 |------|---------|
-| `sdd-rules.md` | Single consolidated rule file containing all 95 unchanged rule IDs (**50 always-on** across 4 general SDD sections incl. `S-25`–`S-27`/`S-30` & `D-08` + **45 conditional** in the 5th `Skills-Repository Rules (Conditional)` section incl. `S-20`–`S-24` with advisory `S-22`, whose single canonical trigger excludes `.bob/`, `~/.bob/`, `$HOME\.bob\`) in canonical prefix format |
+| `sdd-rules.md` | Single consolidated rule file (**155 lines**) containing all 95 unchanged rule IDs (**50 always-on** across 4 general SDD sections incl. `S-25`–`S-27`/`S-30` & `D-08` + **45 conditional** in the 5th `Skills-Repository Rules (Conditional)` section grouped under 3 `###` sub-headings, incl. `S-20`–`S-24` with advisory `S-22`, whose single canonical trigger excludes `.bob/`, `~/.bob/`, `$HOME\.bob\`) with a Pass-4-safe 4-row prefix lookup table in the header and canonical leading-prefix format |
 | `AGENTS.md` | This directory guide |
 
 > **Consolidation History:** The four former numbered rule files (`01-critical.md`,
@@ -62,7 +62,14 @@ project.
 > (`S-20`–`S-24`, keeping `S-22` advisory) were relocated under
 > `## Skills-Repository Rules (Conditional)` (**50 always-on + 45 conditional = 95 unchanged
 > rule IDs**; `S-25`–`S-27`/`S-30` and `D-08` remain always-on), `T-10` standardized on
-> `Validation block`, and `D-03` updated to reference `(resolved per D-22)`.
+> `Validation block`, and `D-03` updated to reference `(resolved per D-22)`. In Phase 43
+> (`#124`*, `#125`*, `#126`*, `#136`; **155 lines**, 95 rules preserved), a Pass-4-safe 4-row
+> Markdown prefix lookup table was added to the header, an OS-aware `D-08`/`D-09` vs.
+> `D-01`/`D-02`/`D-05`/`D-19`/`D-20` boundary sentence and 3 `###` sub-headings organized
+> `## Skills-Repository Rules (Conditional)`, `C-20` added a bounded small-edit inline clause,
+> `D-25` Step 1.5 required explicit `--phase <NN>` for `chore/phase-<NN>-closeout` and
+> `docs/phase-<NN>-plan`, and canonical zero-padded numeric `T<NN>-<XX>` grammar replaced
+> workstream-suffixed task IDs (incl. `D-03` `T02-01`).
 
 ## Ordered Sections & Intra-File Precedence (`C-00`)
 
@@ -76,7 +83,7 @@ skills repositories):
 | 2nd | `## Code Style Rules` | `S-25`–`S-27`, `S-30` | 4 rules |
 | 3rd | `## Testing Rules` | `T-07`–`T-10` | 4 rules |
 | 4th | `## Documentation & Process Rules` | `D-03`, `D-04`, `D-06`–`D-18`, `D-21`–`D-26` | 21 rules |
-| 5th (conditional — excludes `.bob/`, `~/.bob/`, `$HOME\.bob\`) | `## Skills-Repository Rules (Conditional)` | `S-01`–`S-24`, `S-28`, `S-29`, `S-31`–`S-33`, `T-01`–`T-06`, `T-11`–`T-15`, `D-01`, `D-02`, `D-05`, `D-19`, `D-20` | 45 rules |
+| 5th (conditional — excludes `.bob/`, `~/.bob/`, `$HOME\.bob\`; 3 `###` sub-headings) | `## Skills-Repository Rules (Conditional)` | `S-01`–`S-24`, `S-28`, `S-29`, `S-31`–`S-33`, `T-01`–`T-06`, `T-11`–`T-15`, `D-01`, `D-02`, `D-05`, `D-19`, `D-20` | 45 rules |
 
 **Intra-file section precedence (`C-00`):** Rules in `## Critical Rules (Highest Precedence)`
 override all rules in `## Code Style Rules`, `## Testing Rules`,
