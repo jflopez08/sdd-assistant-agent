@@ -11,6 +11,7 @@ review etiquette, force-push safety, merge strategy trade-offs, draft PRs, and p
 - [Configurable Base Branch Detection (`--base`)](#configurable-base-branch-detection---base)
 - [Commit-Only Mode (`--no-pr`) on Phase Branches](#commit-only-mode---no-pr-on-phase-branches)
 - [Task and Phase PR Creation (`create_pull_request` & `gh` Fallback)](#task-and-phase-pr-creation-create_pull_request--gh-fallback)
+- [Related Issues](#related-issues)
 - [Description Templates](#description-templates)
 - [Draft Pull Requests](#draft-pull-requests)
 - [Review Etiquette](#review-etiquette)
@@ -121,6 +122,7 @@ Every task or phase PR opened by `git-workflows` must include (see [`templates/p
 | **Title** | Conventional commit subject line | `feat(phase-<NN>): <phase title>` (or matching Conventional type) |
 | **Task / Phase ID** | e.g. `T33-04` (from resolved `specs/phases/phase-<NN>/tasks.md`) | e.g. `Phase 33` (`T33-01`–`T33-14`) |
 | **Goal** | One-sentence task objective/goal | Phase objectives summary |
+| **Related Issues** | `Fixes #<N>` / `Closes #<N>` / `Refs #<N>` (one per line) or `None` — see [Related Issues](#related-issues) | Same; use `Refs #<N>` for partial multi-task coverage |
 | **Summary of changes** | Bullet list of files created/modified | Grouped summary across workstreams/commits |
 | **Verification status** | Pass/fail for task Verification commands | All phase tasks `[x]` and pre-tag gates passed |
 
@@ -140,17 +142,21 @@ create_pull_request(
 
 ### Fallback Path — `gh pr create`
 
-If `create_pull_request` is unavailable (`C-14`), output the equivalent `gh` CLI command (never skip
-PR creation):
+If `create_pull_request` is unavailable (`C-14`), create the PR using a portable temporary body
+file with `--body-file` (never skip PR creation; avoid Bash-only inline heredocs passed to
+`--body` for cross-platform compatibility):
 
+**Bash (Linux/macOS / Git Bash):**
 ```bash
-gh pr create \
-  --head <current-branch> \
-  --base <base-branch> \
-  --title "<conventional title>" \
-  --body "$(cat <<'EOF'
-**Task / Phase:** <TASK-ID or Phase NN>
+PR_BODY_FILE="$(mktemp)"
+trap 'rm -f "$PR_BODY_FILE"' EXIT
+cat <<'EOF' > "$PR_BODY_FILE"
+**Task / Phase ID:** <TASK-ID or Phase NN>
+**Base Branch:** <base-branch>
 **Goal:** <one-sentence goal>
+
+## Related Issues
+Refs #<N>
 
 ## Summary of Changes
 - <file> — <brief description>
@@ -159,11 +165,108 @@ gh pr create \
 - [x] <command 1> — PASSED
 - [x] <command 2> — PASSED
 EOF
-)"
+
+gh pr create \
+  --head <current-branch> \
+  --base <base-branch> \
+  --title "<conventional title>" \
+  --body-file "$PR_BODY_FILE"
+```
+
+**PowerShell (Windows):**
+```powershell
+$PrBodyFile = New-TemporaryFile
+try {
+  @'
+**Task / Phase ID:** <TASK-ID or Phase NN>
+**Base Branch:** <base-branch>
+**Goal:** <one-sentence goal>
+
+## Related Issues
+Refs #<N>
+
+## Summary of Changes
+- <file> — <brief description>
+
+## Verification Status
+- [x] <command 1> — PASSED
+- [x] <command 2> — PASSED
+'@ | Set-Content -Path $PrBodyFile -Encoding utf8
+
+  gh pr create `
+    --head <current-branch> `
+    --base <base-branch> `
+    --title "<conventional title>" `
+    --body-file $PrBodyFile
+} finally {
+  Remove-Item -Path $PrBodyFile -ErrorAction SilentlyContinue
+}
 ```
 
 > **Extended PR operations** (reviewers, labels, milestones, CI checks): see the
 > [`gh-cli-workflows`](../../gh-cli-workflows/SKILL.md) skill.
+
+---
+
+## Related Issues
+
+This is the single canonical closing-keyword policy for PR bodies across `git-workflows` and
+`gh-cli-workflows`. Always include a `## Related Issues` section in task and phase PRs (see
+[`templates/pr-body.md`](../templates/pr-body.md) and
+[`templates/pr-description.md`](../templates/pr-description.md)).
+
+### Closing-Keyword Rules (One Keyword per Line)
+
+| Keyword | When to use | Closes on merge? |
+|---------|-------------|------------------|
+| `Fixes #<N>` | Bug or defect fully resolved by this PR | Yes (default branch only) |
+| `Closes #<N>` | Feature, enhancement, spec, or chore fully resolved by this PR | Yes (default branch only) |
+| `Refs #<N>` | **Mandatory** for partial or multi-task PRs — never close a multi-task issue prematurely | **No** (links only) |
+
+- Write **one keyword per line** (for example, `Closes #101` and `Closes #102` on separate lines —
+  never chain multiple issues onto one keyword like `Closes #101, #102`).
+- Remove unused placeholder lines; if no issue applies, write `None` or `N/A`.
+
+### Default-Branch Auto-Close Caveat (`--base` & `--no-pr`)
+
+GitHub auto-closes `Fixes #<N>` and `Closes #<N>` issues **only** when a PR merges into the
+repository's **default branch**. When `--base <non-default>` or `--no-pr` is used, GitHub does
+**not** auto-close on merge or push.
+
+After the resolving commit lands on the target branch, manually close resolved issues (never
+`Refs #<N>`) and clean up active `status:*` (or legacy `in-progress`) labels:
+
+**Bash (Linux/macOS / Git Bash):**
+```bash
+# Non-default --base or --no-pr fallback (NEVER run for Refs #<N>)
+gh issue close <N> --comment "Resolved in commit <SHA> (<summary>)." && \
+  gh issue edit <N> --remove-label status:in-review --remove-label status:in-progress --remove-label in-progress
+```
+
+**PowerShell (Windows):**
+```powershell
+# Non-default --base or --no-pr fallback (NEVER run for Refs #<N>)
+gh issue close <N> --comment "Resolved in commit <SHA> (<summary>)."
+if ($LASTEXITCODE -eq 0) {
+  gh issue edit <N> --remove-label status:in-review --remove-label status:in-progress --remove-label in-progress
+}
+```
+
+> For the full 4-stage issue lifecycle and post-merge label cleanup commands, see
+> [`gh-cli-workflows/references/issues.md`](../../gh-cli-workflows/references/issues.md#stage-4--post-merge-cleanup-auto-closed-vs-non-default---base).
+
+### Deterministic Task-to-Issue Lookup Ladder (`C-04`)
+
+Never guess or invent issue numbers. Resolve issue references in strict order:
+
+1. **Active `tasks.md`:** Check the `Issues` column or task header in the resolved
+   `specs/phases/phase-<NN>/tasks.md`.
+2. **Remediation plan / branch metadata:** Check `issue-remediation-plan.md`, branch metadata, or
+   an existing PR body.
+3. **Explicit caller/user input:** Use issue numbers explicitly provided by the caller or user.
+4. **Omit & ask if ambiguous:** If no issue number is found, omit the closing keyword (`N/A` or
+   `None`). If the mapping or partial-vs-full closure scope is ambiguous, ask via
+   `ask_followup_question` before adding `Fixes` or `Closes`.
 
 ---
 
@@ -179,11 +282,16 @@ record of why each change was made.
 
 A two-to-four sentence plain-English summary of the change. Answer: what does this PR do?
 
-## Motivation & Context
+## Related Issues
 
-Why is this change needed? Link to the issue, ticket, or conversation that prompted it.
+<!-- One keyword per line; Refs #<N> for partial multi-task PRs. See #related-issues above. -->
 
 Closes #<issue-number>
+
+## Motivation & Context
+
+Why is this change needed? Link to the task or conversation that prompted it.
+
 Refs <TASK-ID>
 
 ## Changes Made
@@ -604,7 +712,7 @@ git status    # should show "Your branch is up to date with 'origin/main'."
 
 ```bash
 # Open a PR with gh CLI
-gh pr create --base main --title "feat(scope): summary" --body "$(cat .github/PULL_REQUEST_TEMPLATE.md)"
+gh pr create --base main --title "feat(scope): summary" --body-file .github/PULL_REQUEST_TEMPLATE.md
 
 # Open a draft PR
 gh pr create --draft --base main --title "feat(scope): summary"

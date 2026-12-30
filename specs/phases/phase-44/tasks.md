@@ -58,7 +58,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T44-02 | Update `agent_personas/{gh-workflows-runner,sdd-phase-planner,task-reviewer}.md` preserving read-only/JSON contracts (`#138`*, `#140`*, `#142`*, `#150`*, `#152`*) | A | `#138`*, `#140`*, `#142`*, `#150`*, `#152`* | T44-01 | [x] |
 | T44-03 | Implement stdlib-only `skills/gh-cli-workflows/scripts/issue_triage_summary.py`, offline fixture tests in `test_gh_scripts.sh` & `ci-test.sh` syntax (`#147`*) | B | `#147`* | T44-01 | [x] |
 | T44-04 | Unify `skills/gh-cli-workflows/{SKILL.md,references/issues.md,templates/{issue-remediation-plan,pr-body}.md}` (`#138`*–`#143`*, `#147`, `#148`*, `#149`*) | B | `#138`*–`#143`*, `#147`, `#148`*, `#149`* | T44-02, T44-03 | [x] |
-| T44-05 | Harmonize `skills/git-workflows/{SKILL.md,references/pull-requests.md,templates/{pr-body,pr-description}.md}` closing keywords & `--body-file` parity (`#141`) | C | `#141` | T44-04 | [ ] |
+| T44-05 | Harmonize `skills/git-workflows/{SKILL.md,references/pull-requests.md,templates/{pr-body,pr-description}.md}` closing keywords & `--body-file` parity (`#141`) | C | `#141` | T44-04 | [x] |
 | T44-06 | Add PR closing-keyword audit to `skills/task-review/` (`#152`, `#149`*) & post-merge issue reconciliation to `skills/task-merge/` (`#148`) | C | `#148`, `#149`*, `#152` | T44-02, T44-04 | [ ] |
 | T44-07 | Update `sdd-plan`, `sdd-tasks` (`Insert-Task`), `sdd-validation` (`V<NN>-<max+1>` + 6-col `VR-VAL-05`) & `sdd-governance` (`DEC-P<NN>-<XX>`) (`#138`*, `#139`, `#142`*, `#143`*) | D | `#138`*, `#139`, `#142`*, `#143`* | T44-02, T44-04 | [ ] |
 | T44-08 | Update `sdd-status` (`--with-issues`), `sdd-rotate-phase` (closeout audit + carryover pointer) & `release-prepare` (`D-25` Step 2) (`#149`*, `#150`*, `#151`*) | D | `#149`*, `#150`*, `#151`* | T44-02, T44-04 | [ ] |
@@ -257,7 +257,7 @@ grep -q 'Governance Decision ID' skills/gh-cli-workflows/templates/issue-remedia
 
 ### T44-05 — Harmonize `skills/git-workflows/` PR Closing Keywords & `--body-file` Parity (`#141`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Establish canonical `## Related Issues` closing-keyword rules (`Fixes`/`Closes` vs. `Refs` multi-task safety, one keyword per line, default-branch auto-close caveat, deterministic `C-04` task-to-issue resolution) and paired Bash/PowerShell `--body-file` PR creation across `skills/git-workflows/`.
 
@@ -287,6 +287,8 @@ grep -q '\--body-file' skills/git-workflows/references/pull-requests.md
 ```
 
 **Gate:** `V44-05`
+
+**Task record:** 2026-12-29 — Activated `skill-creator` (`D-08`); added canonical `## Related Issues` policy (`Fixes`/`Closes`/`Refs`, non-default `--base` caveat, `C-04` lookup ladder, paired Bash/PowerShell `--body-file`) in `references/pull-requests.md` (`736L`), harmonized `templates/pr-body.md` (`36L`) & `templates/pr-description.md` (`112L`), and added 1-line pointer in `SKILL.md` (`328L`, `<= 500L`); `5/5` greps, `validate-skill.sh git-workflows`, and `ci-lint.sh` (`227/227`) exited `0`.
 
 ---
 

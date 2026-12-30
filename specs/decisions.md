@@ -6870,7 +6870,7 @@ End-to-end PR ↔ issue traceability breaks down at three points today:
 - [x] Decision recorded in `specs/decisions.md` (T44-01)
 - [x] `task-reviewer.md` updated with Dimension 1 read-only closing-keyword note preserving JSON schema (T44-02)
 - [x] `gh-cli-workflows/templates/pr-body.md` updated with `## Related Issues` (T44-04)
-- [ ] `git-workflows/` PR templates, `references/pull-requests.md`, and `SKILL.md` harmonized with `--body-file` parity (T44-05)
+- [x] `git-workflows/` PR templates, `references/pull-requests.md`, and `SKILL.md` harmonized with `--body-file` parity (T44-05)
 - [ ] `task-review/` audit (`#152`) and `task-merge/` post-merge reconciliation (`#148`) pass `validate-skill.sh` (T44-06)
 - [ ] Full CI suite and `#141`/`#148`/`#152` issue lifecycle closure audit verified (T44-12)
 
