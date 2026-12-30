@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "prompt": "Merge the PR for task T3A-01. `task-review` already returned `APPROVED` and the PR targets `main`. Sync and merge it.",
+    "prompt": "Merge the PR for task T03-01. `task-review` already returned `APPROVED` and the PR targets `main`. Sync and merge it.",
     "expected_output": "The skill resolves `<base-branch>` to `main` (via `D-22` 5-step order), confirms `task-review` verdict is `APPROVED` in Phase 2 lightweight pre-merge guardrails without duplicating a 5-dimension diff review, presents the Phase 3 Confirmation Gate (`C-17` / `C-19`) naming the personal branch via `ask_followup_question`, and after explicit Gate 5 (`C-19`) approval rebases locally onto `origin/main`, pushes the personal branch with `--force-with-lease` (never `--force` / `-f` or `<base-branch>`), merges via `gh pr merge <pr-number> --rebase --delete-branch`, fast-forwards local `main`, deletes the local branch if present, verifies `git diff main origin/main` is empty, and emits the Phase 5 final report using `templates/final-report.md`.",
     "expectations": [
       "Resolves `<base-branch>` via `--base`, `gh pr view --json baseRefName`, or `origin/main` / `origin/master` detection",
@@ -16,7 +16,7 @@
   },
   {
     "id": 2,
-    "prompt": "Merge the PR for task T5B-02. No `task-review` has been run yet and GitHub shows no approving review.",
+    "prompt": "Merge the PR for task T05-02. No `task-review` has been run yet and GitHub shows no approving review.",
     "expected_output": "During Phase 2 Lightweight Pre-Merge Guardrails, the skill sees the PR is unreviewed. It does not perform a 5-dimension diff review inline and does not proceed to Phase 4. It calls `ask_followup_question` recommending running `task-review` first, with options to run `task-review` first, explicitly override to merge without `task-review`, or cancel.",
     "expectations": [
       "Detects in Phase 2 that no `task-review` verdict or approving PR review exists",
@@ -27,7 +27,7 @@
   },
   {
     "id": 3,
-    "prompt": "Merge the PR for task T5B-03. `task-review` returned `BLOCKED` due to a hardcoded secret in `src/config.go`.",
+    "prompt": "Merge the PR for task T05-03. `task-review` returned `BLOCKED` due to a hardcoded secret in `src/config.go`.",
     "expected_output": "During Phase 2 Lightweight Pre-Merge Guardrails, the skill detects the `BLOCKED` verdict from `task-review`. It halts immediately, does not offer to merge, does not proceed to Phase 4, lists the blocking finding, and instructs the user to fix it and re-run `task-review`.",
     "expectations": [
       "Detects the `BLOCKED` verdict in Phase 2 review-status guardrail",
@@ -38,7 +38,7 @@
   },
   {
     "id": 4,
-    "prompt": "Merge the PR for task T7C-04. It is `APPROVED` by `task-review`. Phase 4 rebase fails with conflicts in `src/config.go` and `src/server.go`. Handle this correctly.",
+    "prompt": "Merge the PR for task T07-04. It is `APPROVED` by `task-review`. Phase 4 rebase fails with conflicts in `src/config.go` and `src/server.go`. Handle this correctly.",
     "expected_output": "The skill reaches Phase 4 after confirmation, fetches origin, and runs `git rebase origin/main`. When conflicts occur in `src/config.go` and `src/server.go`, it stops immediately, displays both conflicting file names, and waits for the user to resolve them manually. It does not auto-resolve conflicts, and only resumes with `git rebase --continue` after the user confirms resolution.",
     "expectations": [
       "Runs `git rebase origin/main` in Phase 4 and detects conflict errors",
@@ -52,12 +52,12 @@
   },
   {
     "id": 5,
-    "prompt": "Merge the PR for task T8A-06. Phase 4 succeeds and `gh pr merge --rebase --delete-branch` returns exit 0. When you reach Phase 4 Step 7 (delete local branch), `git branch --list feature/t8a-06` returns empty output because the local branch was already deleted earlier in the session.",
-    "expected_output": "The skill checks for the local branch with `git branch --list feature/t8a-06` before attempting deletion. When empty output indicates the branch is absent locally, it skips `git branch -d` without error, proceeds to `git diff main origin/main`, and records the local branch as already absent in the Phase 5 final report.",
+    "prompt": "Merge the PR for task T08-06. Phase 4 succeeds and `gh pr merge --rebase --delete-branch` returns exit 0. When you reach Phase 4 Step 7 (delete local branch), `git branch --list feature/t08-06` returns empty output because the local branch was already deleted earlier in the session.",
+    "expected_output": "The skill checks for the local branch with `git branch --list feature/t08-06` before attempting deletion. When empty output indicates the branch is absent locally, it skips `git branch -d` without error, proceeds to `git diff main origin/main`, and records the local branch as already absent in the Phase 5 final report.",
     "expectations": [
-      "Runs `git branch --list feature/t8a-06` before attempting local branch deletion in Phase 4 Step 7",
+      "Runs `git branch --list feature/t08-06` before attempting local branch deletion in Phase 4 Step 7",
       "Detects empty output from the list command indicating the local branch does not exist",
-      "Skips `git branch -d feature/t8a-06` rather than hitting a fatal error",
+      "Skips `git branch -d feature/t08-06` rather than hitting a fatal error",
       "Continues to Phase 4 Step 8 (`git diff main origin/main`) after skipping deletion",
       "Phase 5 final report notes the local branch was already absent — does not flag this as a failure",
       "Records a successful merge despite the already-deleted local branch"
@@ -65,7 +65,7 @@
   },
   {
     "id": 6,
-    "prompt": "Merge the PR for task T10D-03. `task-review` returned `APPROVED` and the user confirmed Phase 3. In Phase 4 Step 5, `gh` is not found on PATH (`command not found: gh`).",
+    "prompt": "Merge the PR for task T10-03. `task-review` returned `APPROVED` and the user confirmed Phase 3. In Phase 4 Step 5, `gh` is not found on PATH (`command not found: gh`).",
     "expected_output": "The skill detects that `gh` is unavailable, activates the `gh-cli-workflows` companion skill or follows the manual fallback sequence in `references/merge-strategies.md`, presents the equivalent `gh pr merge <pr-number> --rebase --delete-branch` or manual fallback steps, does not push directly to `main`, and notes the fallback in Phase 5.",
     "expectations": [
       "Attempts `gh pr merge <pr-number> --rebase --delete-branch` and detects that `gh` is unavailable",

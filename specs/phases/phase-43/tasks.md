@@ -58,7 +58,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T43-04 | Remediate `agent_personas/{sdd-snapshot-agent,sdd-spec-validator,task-verifier}.md` (`#125`*, `#126`*) | C | `#125`*, `#126`* | T43-02 | [x] |
 | T43-05 | Remediate `modes/sdd-assistant.yaml` Release Pipeline, Purpose wording, Standalone Operations table, Knowledge Capture ownership & Complete Flow Examples (`#128`–`#131`, `#134`, `#135`) | B | `#128`, `#129`, `#130`, `#131`, `#134`, `#135` | T43-03 | [x] |
 | T43-06 | Add `D-25` Step 1 explicit `--phase <NN>` cross-reference in `skills/{sdd-rotate-phase,sdd-plan}/SKILL.md` (`#125`) | D | `#125` | T43-02, T43-04 | [x] |
-| T43-07 | Unify canonical numeric `T<NN>-<XX>` task-ID grammar across all 6 remaining skills (`19` files) for `#126` | D | `#126` | T43-02, T43-03, T43-04 | [ ] |
+| T43-07 | Unify canonical numeric `T<NN>-<XX>` task-ID grammar across all 6 remaining skills (`19` files) for `#126` | D | `#126` | T43-02, T43-03, T43-04 | [x] |
 | T43-08 | Synchronize all required governance files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, `specs/spec-index.md` `SPEC-248`–`SPEC-253` → `Implemented`) | E | — | T43-05, T43-06, T43-07 | [ ] |
 | T43-09 | Run full CI suite (`ci-lint.sh` Passes 1–5 incl. `95` rules & `227` portable files), `#124`–`#136` (`13/13`) lifecycle audit, DRY/portability/OS-awareness, line-limit & frozen-history audits | E | `#124`–`#136` (audit) | T43-08 | [ ] |
 | T43-10 | Record pre-tag gates `V43-01`–`V43-10`, mitigate `RSK-P43-01`–`RSK-P43-05`, bump `VERSION` → `1.37.0`, sync 23 skills, update `README.md`, `CHANGELOG.md` & `RELEASE_NOTES.md`, dry-run release | F | — | T43-09 | [ ] |
@@ -313,7 +313,7 @@ for d in sdd-rotate-phase sdd-plan; do ./scripts/validate-skill.sh "skills/${d}"
 
 ### T43-07 — Unify Canonical `T<NN>-<XX>` Task-ID Grammar Across All 6 Remaining Skills (`#126`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Replace all remaining workstream-suffixed task IDs (`T<N><Letter>-XX`, e.g. `T3A-01`, `T4B-02`, `T5B-02`, `T7C-04`, plus lowercase branch names like `feature/t8a-06`) with purely numeric zero-padded `T<NN>-<XX>` across all 6 skills (`19` files) so the entire repository uses one canonical grammar.
 
@@ -342,6 +342,8 @@ for d in git-workflows sdd-status task-implement task-merge task-review task-ver
 ```
 
 **Gate:** `V43-07`
+
+**Task record:** 2026-12-29 — Activated `skill-creator` (`D-08`); replaced `96` workstream-suffixed task IDs / branch names (`t[0-9]+[a-z]-[0-9]+` → zero-padded numeric `T<NN>-<XX>` / `t<NN>-<XX>`) + `3` companion `T<N>-XX` → `T<NN>-<XX>` grammar updates across all `19` assigned files in 6 skills (`git-workflows`, `sdd-status`, `task-implement`, `task-merge`, `task-review`, `task-verify`; `+89/-89`); `0` `t[0-9]+[a-z]-[0-9]+` hits across `rules/`, `modes/`, `agent_personas/`, `skills/`; all `evals/*.json` valid (`python3 -m json.tool`); `validate-skill.sh` `6/6`; `ci-lint.sh` (`227/227`) exit `0` (`V43-07` PASS).
 
 ---
 

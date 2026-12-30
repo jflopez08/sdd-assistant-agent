@@ -40,7 +40,7 @@ Never pushes directly to `<base-branch>`.
 ## How to invoke
 
 ```
-Merge the PR for task T3A-01
+Merge the PR for task T03-01
 Merge phase/35-task-review-qa-shell-ci into develop with --strategy squash
 Merge T-05 into release/2.0 using --base release/2.0
 task-merge — the PR is reviewed and ready

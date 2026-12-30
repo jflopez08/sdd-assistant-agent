@@ -14,7 +14,7 @@ In standalone use, does not run `task-verify` or `git-workflows` automatically â
 ## How to invoke
 
 ```
-Implement task T3A-01
+Implement task T03-01
 Work on this task from tasks.md
 Start the next task in the project
 Do task T-05

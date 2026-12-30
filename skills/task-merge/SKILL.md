@@ -8,7 +8,7 @@ metadata:
   short_description: Runs lightweight pre-merge guardrails and merges an open task or phase PR into the target base branch.
   iconName: merge
   example_prompts:
-    - "Merge the PR for task T3A-01"
+    - "Merge the PR for task T03-01"
     - "Merge phase/35-task-review-qa-shell-ci into develop with --strategy squash"
     - "Merge T-05 using --base release/2.0"
     - "task-merge — the PR is reviewed and ready"

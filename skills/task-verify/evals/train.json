@@ -1,6 +1,6 @@
 [
   {
-    "query": "Verify task T3A-01",
+    "query": "Verify task T03-01",
     "trigger": true
   },
   {
@@ -40,11 +40,11 @@
     "trigger": true
   },
   {
-    "query": "task verification for T7B-02",
+    "query": "task verification for T07-02",
     "trigger": true
   },
   {
-    "query": "Check my implementation of T9C-03",
+    "query": "Check my implementation of T09-03",
     "trigger": true
   },
   {
@@ -56,7 +56,7 @@
     "trigger": true
   },
   {
-    "query": "Make sure task T5B-01 passes all checks",
+    "query": "Make sure task T05-01 passes all checks",
     "trigger": true
   },
   {
@@ -64,7 +64,7 @@
     "trigger": true
   },
   {
-    "query": "Run tests and make sure task T11D-04 passes",
+    "query": "Run tests and make sure task T11-04 passes",
     "trigger": true
   },
   {
@@ -80,11 +80,11 @@
     "trigger": true
   },
   {
-    "query": "Run task T3A-01 end to end",
+    "query": "Run task T03-01 end to end",
     "trigger": false
   },
   {
-    "query": "Implement task T3A-01",
+    "query": "Implement task T03-01",
     "trigger": false
   },
   {
@@ -96,7 +96,7 @@
     "trigger": false
   },
   {
-    "query": "Merge the PR for T9C-05",
+    "query": "Merge the PR for T09-05",
     "trigger": false
   },
   {
@@ -104,7 +104,7 @@
     "trigger": false
   },
   {
-    "query": "task-run T5B-03",
+    "query": "task-run T05-03",
     "trigger": false
   },
   {

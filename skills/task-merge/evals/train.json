@@ -1,6 +1,6 @@
 [
   {
-    "query": "Merge the PR for task T3A-01",
+    "query": "Merge the PR for task T03-01",
     "trigger": true
   },
   {
@@ -20,7 +20,7 @@
     "trigger": true
   },
   {
-    "query": "task-merge T7C-04",
+    "query": "task-merge T07-04",
     "trigger": true
   },
   {
@@ -28,7 +28,7 @@
     "trigger": true
   },
   {
-    "query": "Sync and merge feature/t8a-06 into main",
+    "query": "Sync and merge feature/t08-06 into main",
     "trigger": true
   },
   {
@@ -36,7 +36,7 @@
     "trigger": true
   },
   {
-    "query": "merge the feature branch for T5B-02",
+    "query": "merge the feature branch for T05-02",
     "trigger": true
   },
   {
@@ -44,11 +44,11 @@
     "trigger": true
   },
   {
-    "query": "Rebase and merge T4C-09",
+    "query": "Rebase and merge T04-09",
     "trigger": true
   },
   {
-    "query": "merge and close the PR for T11D-04",
+    "query": "merge and close the PR for T11-04",
     "trigger": true
   },
   {
@@ -68,11 +68,11 @@
     "trigger": true
   },
   {
-    "query": "Implement T2A-01",
+    "query": "Implement T02-01",
     "trigger": false
   },
   {
-    "query": "task-run T3A-01 end to end",
+    "query": "task-run T03-01 end to end",
     "trigger": false
   },
   {
@@ -80,7 +80,7 @@
     "trigger": false
   },
   {
-    "query": "Open a PR for feature/t9c-05",
+    "query": "Open a PR for feature/t09-05",
     "trigger": false
   },
   {
@@ -92,11 +92,11 @@
     "trigger": false
   },
   {
-    "query": "verify T3A-01",
+    "query": "verify T03-01",
     "trigger": false
   },
   {
-    "query": "run the unit tests for T5B-02",
+    "query": "run the unit tests for T05-02",
     "trigger": false
   },
   {

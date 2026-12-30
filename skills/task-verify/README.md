@@ -13,7 +13,7 @@ it is safe to proceed to `git-workflows`.
 ## How to invoke
 
 ```
-Verify task T3A-01
+Verify task T03-01
 Run tests for this task
 Validate my implementation of T-05
 Check if task T-03 is working correctly

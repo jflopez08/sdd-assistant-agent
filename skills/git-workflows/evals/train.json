@@ -128,7 +128,7 @@
     "trigger": false
   },
   {
-    "query": "run task T3A-01 end to end",
+    "query": "run task T03-01 end to end",
     "trigger": false
   },
   {
