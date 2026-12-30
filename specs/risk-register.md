@@ -1,7 +1,7 @@
 # SDD Workflow Skills — Risk Register
 
-**Version:** 2.8 (Phase 41 — v1.35.0 target; 0 open 🔴 risks)
-**Scope:** Phases 1–41 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle, Permanent Phase Directories, Branch-per-Phase Workflow, Rules Consolidation, Unified Git Workflows, Agent Persona Consolidation, Task Personas & `allowedSubagents` Mode Configuration, `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment, Workspace-Scoped Installation, Apache 2.0 License Unification, `gh-cli-workflows` Enhancement, `SDD Assistant` Rebrand, Issue Remediation (`#38`–`#50`), Built-In Subagent Support, Surgical Installer Uninstall, Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability, Issue Remediation (`#74`–`#82`), OS-Aware Command Parity & Extended Portability, Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment, Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment
+**Version:** 2.9 (Phase 42 — v1.36.0 target; 0 open 🔴 risks)
+**Scope:** Phases 1–42 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle, Permanent Phase Directories, Branch-per-Phase Workflow, Rules Consolidation, Unified Git Workflows, Agent Persona Consolidation, Task Personas & `allowedSubagents` Mode Configuration, `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment, Workspace-Scoped Installation, Apache 2.0 License Unification, `gh-cli-workflows` Enhancement, `SDD Assistant` Rebrand, Issue Remediation (`#38`–`#50`), Built-In Subagent Support, Surgical Installer Uninstall, Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability, Issue Remediation (`#74`–`#82`), OS-Aware Command Parity & Extended Portability, Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment, Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment, Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment
 **Review cycle:** At each phase boundary, or after any release incident.
 
 > Cross-reference: [`plan.md` — Risks & Tradeoffs](plan.md#risks--tradeoffs) contains
@@ -126,6 +126,10 @@
 | RSK-P41-04 | `git-workflows` Workflow 1/2 confusion or dynamic protected-branch gaps (`<base-branch> ∪ {main, master, develop}`, `#106`) | M | M | 🟢 Mitigated | T41-06 (`git-workflows-runner.md` `D-22`), T41-08 (3-row `S-25` Workflow 1 & `task-merge` tables + dynamic protected-branch lists + `branching.md` sync), T41-13 (full CI audit) | [V-RSK-P41-04](#validation-gate-v-rsk-p41-04) (`V41-06`, `V41-08`, `V41-13`) |
 | RSK-P41-05 | Compact headless delegation notes across 10 skills violating `validate-skill.sh` Checks 8–9 or `S-23` line cap (`#108`) | M | M | 🟢 Mitigated | T41-04 (single canonical mode rule), T41-08/T41-10/T41-11 (Check-8-safe 2-line headless notes + `validate-skill.sh` per skill), T41-13 (full CI audit) | [V-RSK-P41-05](#validation-gate-v-rsk-p41-05) (`V41-04`, `V41-08`, `V41-10`, `V41-11`, `V41-13`) |
 | RSK-P41-06 | Incomplete `#98`–`#110` GitHub issue lifecycle or accidental edits to frozen historical phases | H | M | 🟢 Mitigated | T41-02–T41-11 (`in-progress` → closed citing commit SHAs), T41-13 (`13/13` issue closure & `git diff` frozen-history audit vs `d20fb5b`) | [V-RSK-P41-06](#validation-gate-v-rsk-p41-06) (`V41-13`, `V41-14`) |
+| RSK-P42-01 | `clean_branches.sh` remote-only ref edge cases (`origin/trunk`, no local branch, unresolvable base exit `1`) (`#117`) | M | M | 🟡 Monitored | T42-03 (`git-workflows-runner.md` alignment), T42-04 (script-level `D-22` fallback + `test_clean_branches.sh` unit tests), T42-07 (full CI audit) | [V-RSK-P42-01](#validation-gate-v-rsk-p42-01) (`V42-03`, `V42-04`, `V42-07`) |
+| RSK-P42-02 | `sdd-snapshot-agent` accidental overwrite of existing `phase-<NN+1>/` or `phase-branch` leak (`#118`) | H | M | 🟡 Monitored | T42-03 (`scaffold_next` `full`/`post-merge` only, no-overwrite guard, `files_written` reuse, no invented date + `ci-validate-personas.sh`), T42-07 (full CI audit) | [V-RSK-P42-02](#validation-gate-v-rsk-p42-02) (`V42-03`, `V42-07`) |
+| RSK-P42-03 | Stale `CHANGELOG.md` refs missed in evals, templates, or secondary docs (`evals/train.json`, `commit-patterns.md`, `troubleshooting.md`) (`#114`) | M | M | 🟡 Monitored | T42-05 (cleanup across `sdd-rotate-phase`/`sdd-status` incl. `evals/train.json`, retain `rotation-checklist.md:181` guard), T42-07 (repo-wide grep & CI audit) | [V-RSK-P42-03](#validation-gate-v-rsk-p42-03) (`V42-05`, `V42-07`) |
+| RSK-P42-04 | Incomplete `#114`–`#120` GitHub issue lifecycle or accidental edits to frozen historical phases (`phase-01`–`phase-41`) | H | M | 🟡 Monitored | T42-02–T42-05 (`in-progress` → closed citing commit SHAs), T42-07 (`7/7` issue closure & `git diff` frozen-history audit vs `f150234`) | [V-RSK-P42-04](#validation-gate-v-rsk-p42-04) (`V42-07`, `V42-08`) |
 
 ---
 
@@ -1708,3 +1712,67 @@
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
 | All 13 issues (`#98`–`#110`) closed removing `in-progress` and citing resolving commit SHAs; `git diff --name-status d20fb5b -- specs/phases/phase-01 specs/phases/phase-40` is empty; Phase 41 `plan.md`/`tasks.md` `<= 1000` lines | `V41-13` and `V41-14` pass | ✅ PASS (2026-12-29) | `V41-13` (`T41-13`, `f088b37`: `13/13` issues `#98`–`#110` closed citing SHAs, `0` open, `0` `in-progress`, empty frozen diff vs `d20fb5b`); re-run in `T41-14`: `plan.md` `162L`, `tasks.md` `690L`, max `SKILL.md` `420L`, empty frozen diff vs `d20fb5b`. |
+
+---
+
+### RSK-P42-01: `clean_branches.sh` remote-only ref edge cases (`origin/trunk`, no local branch, unresolvable base exit `1`) (`#117`)
+
+- **Severity:** M | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** Updating `skills/git-workflows/scripts/clean_branches.sh` to drop hardcoded `main` fallback and implement script-checkable `D-22` resolution (`origin/HEAD` → `origin/main` → `origin/master` → local `main` → local `master` → exit `1` asking for `--base`) risks mis-resolving remote-only refs (e.g., `origin/trunk` with no local branch), breaking `--dry-run`/exit codes under `set -euo pipefail`, or leaking `specs/constitution.md` parsing into shell scripts.
+- **Mitigation:** `T42-03` aligns `agent_personas/git-workflows-runner.md` (`L25`, `L37`) with the script-level fallback; `T42-04` implements explicit fallback order without parsing `specs/constitution.md`, preserves `--dry-run`/`set -euo pipefail`, and adds unit tests covering remote-only refs and unresolvable-base exit `1` in `test_clean_branches.sh`; `T42-07` re-runs the full CI suite.
+- **Residual risk:** Pending `T42-03`, `T42-04`, and `T42-07` validation.
+- **Introduced:** Phase 42
+
+#### Validation Gate V-RSK-P42-01
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `clean_branches.sh` resolves `origin/HEAD` → `origin/main` → `origin/master` → local `main` → local `master` (incl. remote-only refs like `origin/trunk`), exits `1` asking for `--base` when unresolvable, keeps `specs/constitution.md` parsing out, and `test_clean_branches.sh` + `git-workflows-runner.md` pass CI | `V42-03`, `V42-04`, and `V42-07` pass | ⬜ PENDING | Pending T42-03, T42-04, T42-07. |
+
+---
+
+### RSK-P42-02: `sdd-snapshot-agent` accidental overwrite of existing `phase-<NN+1>/` or `phase-branch` leak (`#118`)
+
+- **Severity:** H | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** Adding optional `scaffold_next: true` support to `agent_personas/sdd-snapshot-agent.md` risks overwriting pre-existing `specs/phases/phase-<NN+1>/{plan,tasks,validation}.md` files, creating next-phase stubs during `phase-branch` stage runs, inventing dates for placeholder headers (`C-05`), or introducing an unexpected new top-level JSON key instead of reusing `files_written`.
+- **Mitigation:** `T42-03` restricts `scaffold_next` strictly to `full` and `post-merge` (skipping with a warning in `phase-branch`), enforces a no-overwrite check recording skips in `warnings`, forbids fabricated dates for placeholders, reuses `files_written`, and validates via `ci-validate-personas.sh`; `T42-07` re-runs the full CI suite.
+- **Residual risk:** Pending `T42-03` and `T42-07` validation.
+- **Introduced:** Phase 42
+
+#### Validation Gate V-RSK-P42-02
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `sdd-snapshot-agent.md` restricts `scaffold_next` to `full`/`post-merge` (skips `phase-branch` with warning), enforces no-overwrite on existing `phase-<NN+1>/`, reuses `files_written`, invents no dates, and passes `ci-validate-personas.sh` | `V42-03` and `V42-07` pass | ⬜ PENDING | Pending T42-03, T42-07. |
+
+---
+
+### RSK-P42-03: Stale `CHANGELOG.md` refs missed in evals, templates, or secondary docs (`evals/train.json`, `commit-patterns.md`, `troubleshooting.md`) (`#114`)
+
+- **Severity:** M | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** Phase 41 removed primary `CHANGELOG.md` write paths (`#99`), yet secondary docs, templates, references, and eval fixtures (`evals/train.json`, `commit-patterns.md:122`, `troubleshooting.md` §9) retained stale `CHANGELOG.md` edit or `## [Unreleased]` instructions. Missing any file leaves contradictory ownership guidance or breaks the read-only guard at `rotation-checklist.md:181`.
+- **Mitigation:** `T42-05` audits and cleans all files under `skills/sdd-rotate-phase/` and `skills/sdd-status/` (including `evals/train.json`, `commit-patterns.md:122`, and `troubleshooting.md` §9) while preserving the `rotation-checklist.md:181` read-only guard and running `validate-skill.sh`; `T42-07` re-runs repo-wide grep and full CI checks.
+- **Residual risk:** Pending `T42-05` and `T42-07` validation.
+- **Introduced:** Phase 42
+
+#### Validation Gate V-RSK-P42-03
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| Zero stale `CHANGELOG.md` write refs across `skills/sdd-rotate-phase/` and `skills/sdd-status/` (incl. `evals/train.json`, `commit-patterns.md:122`, `troubleshooting.md` §9); `rotation-checklist.md:181` read-only guard retained; `validate-skill.sh` & `ci-lint.sh` Pass 5 exit `0` | `V42-05` and `V42-07` pass | ⬜ PENDING | Pending T42-05, T42-07. |
+
+---
+
+### RSK-P42-04: Incomplete `#114`–`#120` GitHub issue lifecycle or accidental edits to frozen historical phases (`phase-01`–`phase-41`)
+
+- **Severity:** H | **Probability:** M | **Status:** 🟡 Monitored
+- **Description:** Remediating 7 GitHub issues (`#114`–`#120`, with `#117` spanning personas and skills) risks leaving issues open, omitting `in-progress` label cleanup or resolving commit SHAs, or accidentally modifying frozen historical snapshots (`specs/phases/phase-01/`–`phase-41/`) in violation of `specs/constitution.md` §2.6.
+- **Mitigation:** `T42-02`–`T42-05` move each issue to `in-progress` + `@me` on its first task and close it only once its final task lands with every resolving commit SHA cited; `T42-07` runs `gh issue list` audits for `#114`–`#120` and `in-progress`, plus `git diff --name-status f150234 -- specs/phases/phase-01 specs/phases/phase-41`.
+- **Residual risk:** Pending `T42-07` and `T42-08` validation.
+- **Introduced:** Phase 42
+
+#### Validation Gate V-RSK-P42-04
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| All 7 issues (`#114`–`#120`) closed removing `in-progress` and citing resolving commit SHAs; `git diff --name-status f150234 -- specs/phases/phase-01 specs/phases/phase-41` is empty; Phase 42 `plan.md`/`tasks.md` `<= 1000` lines | `V42-07` and `V42-08` pass | ⬜ PENDING | Pending T42-07, T42-08. |

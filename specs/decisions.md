@@ -6315,3 +6315,188 @@ Publish Phase 41 as **`MINOR` release `v1.35.0` (`1.34.0` → `1.35.0`)** with c
 - [x] Full CI suite (Pass 5 across `227` files), `#98`–`#110` closure audit, DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T41-13)
 - [x] Pre-tag gates `V41-01`–`V41-14` recorded `✅ PASS`, `RSK-P41-01`–`RSK-P41-06` mitigated, `VERSION` bumped to `1.35.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.35.0` passes (T41-14)
 - [x] Release PR merged, tag `v1.35.0` & GitHub release published, `V41-15`–`V41-17` closed, Phase 41 frozen in place, and 7-section `notes.md` landed via `chore/phase-41-closeout` (T41-15)
+
+---
+
+## DEC-P42-01: `#116` Split `task-verifier` vs. `qa-runner-*` Fail-Fast/Completion Criteria & `#119` Conditional Gate 5 (`C-19`) for `--strategy rebase`
+
+- **Date:** 2026-12-29 (Phase 42)
+- **Status:** Accepted
+- **Scope:** Mode (`modes/sdd-assistant.yaml`) (`#116`, `#119`)
+- **Related Docs:** [`phases/phase-42/plan.md`](phases/phase-42/plan.md), [`phases/phase-42/tasks.md`](phases/phase-42/tasks.md) T42-01, T42-02, T42-07, [`spec-index.md`](spec-index.md) SPEC-243, [`risk-register.md`](risk-register.md) RSK-P42-04
+
+### Context
+
+Two post-Phase-41 orchestration contract mismatches remain in `modes/sdd-assistant.yaml`:
+
+- `#116`: Stage 2 (`L560`) and Completion Criteria (`L584`) reference `overall_status` uniformly across both `task-verifier` and the 5 `qa-runner-*` personas, even though `qa-runner-*.md` schemas report `blocking_issues` (`string | null`) plus `test_results`/lint/type/format/syntax findings without an `overall_status` field.
+- `#119`: Task Execution Stage 5 and Example 3 (`L739`) invoke `task-merge` with Gate 3 (`C-17`) only, without explicitly pairing Gate 5 (`C-19`, naming the personal branch for `--force-with-lease`) when `--strategy rebase` (default) rewrites history and pushes `--force-with-lease`.
+
+### Decision
+
+- **`#116` — Mode-only split (zero persona schema churn):** Leave all 5 `agent_personas/qa-runner-*.md` JSON schemas untouched. Split `modes/sdd-assistant.yaml` Stage 2 and Completion Criteria so `task-verifier` checks `overall_status` + non-empty `blocking_issues`, while `qa-runner-*` checks non-`null` `blocking_issues` (`string | null`) or any failing `test_results`, lint, type, format, or syntax finding per `T-09`.
+- **`#119` — Conditional Gate 5 (`C-19`) paired with Gate 3 (`C-17`) for `--strategy rebase`:** Update `modes/sdd-assistant.yaml` Task Execution Stage 5 and Example 3 to pair Gate 5 (`C-19`, naming the personal branch for `--force-with-lease`) with Gate 3 (`C-17`) **specifically when `--strategy rebase` (default)** pushes `--force-with-lease` (not required for `--strategy merge`/`squash` when no history rewrite occurs). Pass both approved payloads verbatim per **Gate Pre-Approval Handoff**.
+
+### Alternatives Considered
+
+- **Add `overall_status` to all 5 `qa-runner-*.md` personas (`#116`)** — Rejected. Unnecessary persona schema churn when `modes/sdd-assistant.yaml` can consume the existing `qa-runner-*` JSON contract directly.
+- **Require Gate 5 (`C-19`) unconditionally on all merge strategies (`#119`)** — Rejected. Adds needless confirmation friction to `--strategy merge` and `--strategy squash`, which do not force-push rewritten history.
+
+### Consequences
+
+- Fail-fast and completion criteria accurately match both `task-verifier` and all 5 `qa-runner-*` JSON outputs without modifying persona schemas.
+- `--strategy rebase` strictly enforces `C-02` / `C-19` Gate 5 approval naming the branch before `--force-with-lease`, while `merge`/`squash` stay friction-free.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T42-01)
+- [ ] `modes/sdd-assistant.yaml` updated for `#116` (Stage 2 & Completion Criteria split) and `#119` (Stage 5 & Example 3 conditional Gate 5 `C-19`) (T42-02)
+- [ ] Full CI suite and `#116`/`#119` issue lifecycle closure audit verified (T42-07)
+
+---
+
+## DEC-P42-02: `#118` Optional `scaffold_next` in `sdd-snapshot-agent.md` & `#120` Optional/Self-Discovered `project context` in `release-qa-reviewer.md`
+
+- **Date:** 2026-12-29 (Phase 42)
+- **Status:** Accepted
+- **Scope:** Personas (`agent_personas/sdd-snapshot-agent.md`, `agent_personas/release-qa-reviewer.md`) (`#118`, `#120`)
+- **Related Docs:** [`phases/phase-42/plan.md`](phases/phase-42/plan.md), [`phases/phase-42/tasks.md`](phases/phase-42/tasks.md) T42-01, T42-03, T42-07, [`spec-index.md`](spec-index.md) SPEC-244, [`risk-register.md`](risk-register.md) RSK-P42-02
+
+### Context
+
+Two persona input/behaviour contracts need tightening without expanding schemas or mode payloads:
+
+- `#118`: `agent_personas/sdd-snapshot-agent.md` lacks a contract for optional next-phase scaffolding (`scaffold_next`), leaving ambiguity about when placeholder `specs/phases/phase-<NN+1>/{plan,tasks,validation}.md` headers may be created, how existing directories are protected, and whether dates may be fabricated.
+- `#120`: `agent_personas/release-qa-reviewer.md` describes `project context` (`PROJECT_TYPE`, script presence, install script presence) as expected caller input even though the persona already performs paired Bash/PowerShell self-discovery and marks absent scripts `[SKIP]`.
+
+### Decision
+
+- **`#118` — Optional `scaffold_next` with strict safety guards:** Document optional `scaffold_next` (boolean, default `false`) in `agent_personas/sdd-snapshot-agent.md` Mode A/B — permitted **only** in `full` and `post-merge` (strictly skipped in `phase-branch` with a warning if `true`). Update Behaviour rule (`L68`) to permit creating `Status: 🔲 Planned` placeholder headers at `specs/phases/phase-<NN+1>/{plan,tasks,validation}.md`; enforce no-overwrite when `phase-<NN+1>/` already exists (record skip in `warnings`); reuse the existing `files_written` array (no new JSON top-level key); do not invent a snapshot date for placeholders.
+- **`#120` — Optional / self-discovered `project context`:** Update `agent_personas/release-qa-reviewer.md` (`L3`, `L13–L14`, `L65`) to mark `project context` (`PROJECT_TYPE`, script presence, install script presence) optional / self-discovered. Keep `modes/sdd-assistant.yaml` Stage 4 and Example 4 (`L769`) unchanged for standalone and post-install portability.
+
+### Alternatives Considered
+
+- **Add a new `scaffolded_files` top-level JSON key in `sdd-snapshot-agent.md` (`#118`)** — Rejected. Reusing `files_written` preserves backward compatibility with existing callers and avoids schema churn.
+- **Require `modes/sdd-assistant.yaml` Stage 4 to pre-compute and pass `project context` (`#120`)** — Rejected. Duplicates `release-qa-reviewer`'s existing cross-platform self-discovery logic and weakens standalone invocation.
+
+### Consequences
+
+- Next-phase placeholder scaffolding is safe, opt-in, overwrite-proof, restricted to `full`/`post-merge`, and date-honest (`C-05`).
+- `release-qa-reviewer` works cleanly both standalone and under `sdd-assistant` with zero redundant mode pre-computation.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T42-01)
+- [ ] `agent_personas/sdd-snapshot-agent.md` (`#118`) and `agent_personas/release-qa-reviewer.md` (`#120`) updated and pass `ci-validate-personas.sh` (T42-03)
+- [ ] Full CI suite and `#118`/`#120` issue lifecycle closure audit verified (T42-07)
+
+---
+
+## DEC-P42-03: `#117` `D-22` Alignment in `pr-body.md` Templates, Script-Level Fallback in `clean_branches.sh` & `git-workflows-runner.md`
+
+- **Date:** 2026-12-29 (Phase 42)
+- **Status:** Accepted
+- **Scope:** Persona (`agent_personas/git-workflows-runner.md`), Skills (`skills/git-workflows/templates/pr-body.md`, `skills/gh-cli-workflows/templates/pr-body.md`, `skills/git-workflows/scripts/clean_branches.sh`, `skills/git-workflows/scripts/test_clean_branches.sh`) (`#117`)
+- **Related Docs:** [`phases/phase-42/plan.md`](phases/phase-42/plan.md), [`phases/phase-42/tasks.md`](phases/phase-42/tasks.md) T42-01, T42-03, T42-04, T42-07, [`spec-index.md`](spec-index.md) SPEC-245, [`risk-register.md`](risk-register.md) RSK-P42-01
+
+### Context
+
+Residual hardcoded `main` defaults remained in both `pr-body.md` templates and `skills/git-workflows/scripts/clean_branches.sh` after Phase 41's `D-22` cleanup (`#105`, `#110`). Additionally, `clean_branches.sh` did not handle remote-only default branch refs (e.g., `origin/trunk`) or emit an explicit `--base` exit-`1` error when unresolvable, and `agent_personas/git-workflows-runner.md` needed wording aligned with the updated script-level fallback.
+
+### Decision
+
+- **Templates (`pr-body.md`):** Replace `*(default: \`main\`)*` with `*(resolved per \`D-22\`)*` in both `skills/git-workflows/templates/pr-body.md:10` and `skills/gh-cli-workflows/templates/pr-body.md:10`. Leave `skills/git-workflows/evals/evals.json:86,89` intact (explicitly asks for `main`).
+- **`clean_branches.sh` script-level `D-22` fallback:** Update `skills/git-workflows/scripts/clean_branches.sh` (`L3`, `L43`, `L63–L77`) to resolve `--base` when omitted in script-checkable `D-22` order: `origin/HEAD` → `origin/main` → `origin/master` → local `main` → local `master` → exit `1` asking for `--base`. Support remote-only refs (e.g., `origin/trunk`). Keep `specs/constitution.md` parsing strictly out of shell scripts (handled in persona/skill layers for post-install portability). Preserve `--dry-run`, exit codes, and `set -euo pipefail`. Add unit tests in `skills/git-workflows/scripts/test_clean_branches.sh`.
+- **Persona alignment:** Update `agent_personas/git-workflows-runner.md` (`L25`, `L37`) so its description matches `clean_branches.sh`'s script-level `D-22` fallback when `--base` is omitted (after persona-level `D-22` resolution).
+
+### Alternatives Considered
+
+- **Parse `specs/constitution.md` inside `clean_branches.sh`** — Rejected. Couples standalone shell utilities to consumer repo Markdown layout and degrades post-install portability.
+- **Fall back silently to `main` when no ref matches** — Rejected. Masks misconfigured repositories and risks deleting unmerged or wrong-base branches.
+
+### Consequences
+
+- Zero residual `default: \`main\`` strings remain in `skills/` templates.
+- `clean_branches.sh` resolves remote-only and non-`main` default branches cleanly, failing explicitly with exit `1` and a `--base` hint when unresolvable.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T42-01)
+- [ ] `agent_personas/git-workflows-runner.md` aligned and passes `ci-validate-personas.sh` (T42-03)
+- [ ] Both `pr-body.md` templates, `clean_branches.sh`, and `test_clean_branches.sh` updated and pass validation (T42-04)
+- [ ] Full CI suite and `#117` issue lifecycle closure audit verified (T42-07)
+
+---
+
+## DEC-P42-04: `#114` Secondary-Doc/Template/Eval `CHANGELOG.md` Cleanup & `#115` `"Architecture & Maintainability"` Rename
+
+- **Date:** 2026-12-29 (Phase 42)
+- **Status:** Accepted
+- **Scope:** Skills (`skills/sdd-rotate-phase/`, `skills/sdd-status/`, `skills/task-review/`) (`#114`, `#115`)
+- **Related Docs:** [`phases/phase-42/plan.md`](phases/phase-42/plan.md), [`phases/phase-42/tasks.md`](phases/phase-42/tasks.md) T42-01, T42-04, T42-05, T42-07, [`spec-index.md`](spec-index.md) SPEC-246, [`risk-register.md`](risk-register.md) RSK-P42-03
+
+### Context
+
+Two residual Phase 41 documentation/eval inconsistencies survived in secondary skill files:
+
+- `#114`: After `DEC-P41-01` established `release-prepare` as the sole `CHANGELOG.md` writer, secondary files in `skills/sdd-rotate-phase/` (`README.md`, `templates/`, `references/`, `evals/evals.json`) and `skills/sdd-status/` (`templates/status-report.md`, `references/`, `evals/evals.json`, `evals/train.json` `L23`/`L27`, `references/commit-patterns.md:122`, and `references/troubleshooting.md` §9) still referenced `CHANGELOG.md` edits or `## [Unreleased]` guidance.
+- `#115`: `skills/task-review/{README.md,references/troubleshooting.md,evals/evals.json}` retained the old dimension 5 label `"Architecture & Alignment"` instead of `"Architecture & Maintainability"` established by `DEC-P41-03`.
+
+### Decision
+
+- **`#114` — Complete secondary `CHANGELOG.md` write cleanup:** Remove all stale `CHANGELOG.md` write instructions across `skills/sdd-rotate-phase/` (`README.md`, `templates/`, `references/`, `evals/evals.json`) and `skills/sdd-status/` (`templates/status-report.md`, `references/`, `evals/evals.json`, and **`evals/train.json`** `L23`/`L27`). Replace `skills/sdd-status/references/commit-patterns.md:122` with a 1-line `release-prepare` owner pointer. Update `skills/sdd-status/references/troubleshooting.md` §9 to remove `## [Unreleased]` guidance and use read-only OS-aware conflict verification (Bash `grep` / PowerShell `Select-String`). Retain the read-only guard at `skills/sdd-rotate-phase/references/rotation-checklist.md:181`.
+- **`#115` — Unified dimension 5 name:** Replace `"Architecture & Alignment"` with `"Architecture & Maintainability"` across `skills/task-review/{README.md,references/troubleshooting.md,evals/evals.json}` and verify all 5 dimension titles match `SKILL.md` and `agent_personas/task-reviewer.md`.
+
+### Alternatives Considered
+
+- **Skip `evals/train.json` or `troubleshooting.md` §9 as non-runtime docs (`#114`)** — Rejected. Stale eval fixtures and troubleshooting recipes re-introduce contradictory single-writer guidance during testing and support.
+
+### Consequences
+
+- Single-writer `CHANGELOG.md` ownership (`release-prepare`) is consistent across every primary and secondary file, template, reference, and eval fixture.
+- All 5 review dimension titles match verbatim across `task-reviewer.md`, `task-review/SKILL.md`, README, troubleshooting guide, and evals.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T42-01)
+- [ ] `skills/task-review/` updated (`#115`, zero `"Architecture & Alignment"` hits) and validated (T42-04)
+- [ ] `skills/sdd-rotate-phase/` and `skills/sdd-status/` (incl. `evals/train.json`, `commit-patterns.md:122`, `troubleshooting.md` §9) cleaned (`#114`, `rotation-checklist.md:181` guard retained) and validated (T42-05)
+- [ ] Full CI suite and `#114`/`#115` issue lifecycle closure audit verified (T42-07)
+
+---
+
+## DEC-P42-05: `MINOR` Release `v1.36.0` (`1.35.0` → `1.36.0`)
+
+- **Date:** 2026-12-29 (Phase 42)
+- **Status:** Accepted
+- **Scope:** Versioning, Release Notes, Inventory Counts & Release `v1.36.0`
+- **Related Docs:** [`phases/phase-42/plan.md`](phases/phase-42/plan.md), [`phases/phase-42/tasks.md`](phases/phase-42/tasks.md) T42-01, T42-06, T42-07, T42-08, T42-09, [`DEC-P41-07`](#dec-p41-07-minor-release-v1350-1340--1350), [`spec-index.md`](spec-index.md) SPEC-247, [`risk-register.md`](risk-register.md) RSK-P42-04
+
+### Context
+
+Phase 42 closes all 7 open post-Phase-41 GitHub issues (`#114`–`#120`), tightening mode fail-fast/completion and conditional Gate 5 (`C-19`) orchestration, persona contracts (`scaffold_next` in `sdd-snapshot-agent.md`, optional/self-discovered `project context` in `release-qa-reviewer.md`, `git-workflows-runner.md` `D-22` alignment), script/template `D-22` fallback (`clean_branches.sh` + both `pr-body.md`), secondary `CHANGELOG.md` single-writer cleanup (incl. `evals/train.json`), and `"Architecture & Maintainability"` naming parity.
+
+### Decision
+
+Publish Phase 42 as **`MINOR` release `v1.36.0` (`1.35.0` → `1.36.0`)** with canonical inventory totals remaining **23 skills**, **17 custom agent personas** (+ **2** built-in Bob agents `explore`/`general` = **19** `allowedSubagents`), **1 rule file** (`95` rules: `50` always-on + `45` conditional), and **1 mode** (`sdd-assistant`):
+
+- **SemVer rationale:** Follows the repository's `1.x` minor cadence (`DEC-P32-06`–`DEC-P41-07`); introduces opt-in `scaffold_next` placeholder scaffolding in `sdd-snapshot-agent.md`, script-level `D-22` remote-only base-branch resolution in `clean_branches.sh`, and conditional Gate 5 (`C-19`) orchestration alongside contract cleanups without breaking existing installs or changing skill/persona/rule counts.
+- **Release hygiene:** Sync all 23 `skills/*/SKILL.md` `metadata.version` fields to `1.36.0` via `scripts/sync-skill-versions.sh`, verify all 7 issues (`#114`–`#120`) are closed citing resolving commit SHAs with `0` lingering `in-progress` labels, validate `CHANGELOG.md` and `release-notes/RELEASE_NOTES.md`, rehearse via `./scripts/release.sh --dry-run 1.36.0`, merge the release PR, publish tag `v1.36.0` and GitHub Release, and freeze Phase 42 in place with 7-section `specs/phases/phase-42/notes.md` via `chore/phase-42-closeout`.
+
+### Alternatives Considered
+
+- **`PATCH` bump (`v1.35.1`)** — Rejected. Adds new opt-in `scaffold_next` capability in `sdd-snapshot-agent.md` and new remote-only `D-22` resolution behaviour in `clean_branches.sh` beyond pure typo/doc fixes.
+- **`MAJOR` bump (`v2.0.0`)** — Rejected. Backward compatible with existing global/workspace installs, all 23 skills, all 17 custom personas, and all 95 rule IDs.
+
+### Consequences
+
+- Version advances cleanly from `1.35.0` to `1.36.0` across `VERSION`, all 23 `SKILL.md` files, `README.md`, `CHANGELOG.md`, and GitHub Release `v1.36.0`.
+- Phase 42 closes via freeze-in-place (`Status: 🔒 Frozen`) with 7-section `specs/phases/phase-42/notes.md` landed via `chore/phase-42-closeout`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T42-01)
+- [ ] Relevant `AGENTS.md` files, `README.md`, `CONTRIBUTING.md`, `docs/{INSTALL,ARCHITECTURE}.md`, `specs/plan.md`, and `specs/spec-index.md` synchronized (T42-06)
+- [ ] Full CI suite (Pass 5 across `227` files), `#114`–`#120` closure audit (`7/7` closed citing SHAs), DRY/portability/OS-awareness audit, line-limit & frozen-history audits pass (T42-07)
+- [ ] Pre-tag gates `V42-01`–`V42-08` recorded `✅ PASS`, `RSK-P42-01`–`RSK-P42-04` mitigated, `VERSION` bumped to `1.36.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.36.0` passes (T42-08)
+- [ ] Release PR merged, tag `v1.36.0` & GitHub release published, `V42-09`–`V42-11` closed, Phase 42 frozen in place, and 7-section `notes.md` landed via `chore/phase-42-closeout` (T42-09)
