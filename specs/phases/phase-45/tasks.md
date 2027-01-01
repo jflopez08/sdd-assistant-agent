@@ -63,7 +63,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T45-05 | Update `skills/{sdd-rotate-phase,git-workflows,task-merge,release-publish,sdd-status}/` (`11` files) for `#158` & `#162`* | C | `#158`, `#162`* | T45-02, T45-04 | [x] |
 | T45-06 | Add installer multi-line round-trip tests in `scripts/tests/test_install_uninstall.sh` (`#159`, `#160`) & `\bgates?\s*[1-5]\b` guard in `scripts/ci-lint.sh` Pass 5 (`#162`*) | C | `#159`, `#160`, `#162`* | T45-03, T45-04, T45-05 | [x] |
 | T45-07 | Synchronize all required governance files (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/plan.md`, `specs/spec-index.md` `6/6 Implemented`) (`#162`) | D | `#162` | T45-06 | [x] |
-| T45-08 | Run full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `6/6` issue closure audit (`#157`–`#162`), zero stale `gates? [1-5]`, DRY/portability/OS-awareness & frozen-history audits | D | `#157`–`#162` (audit) | T45-07 | [ ] |
+| T45-08 | Run full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `6/6` issue closure audit (`#157`–`#162`), zero stale `gates? [1-5]`, DRY/portability/OS-awareness & frozen-history audits | D | `#157`–`#162` (audit) | T45-07 | [x] |
 | T45-09 | Record pre-tag gates `V45-01`–`V45-08`, mitigate `RSK-P45-01`–`RSK-P45-05`, bump `VERSION` → `1.39.0`, sync `23` skills, update `README.md`, `CHANGELOG.md` (with gate mapping) & `RELEASE_NOTES.md`, dry-run release | E | — | T45-08 | [ ] |
 | T45-10 | Merge release PR, publish tag `v1.39.0` & GitHub Release, close `V45-09`–`V45-11`, freeze Phase 45 in place & write 7-section `notes.md` via `chore/phase-45-closeout` | E | — | T45-09 | [ ] |
 
@@ -397,7 +397,7 @@ test "$(grep -cE '^\| SPEC-26[1-6] .*Implemented' specs/spec-index.md)" -eq 6
 
 ### T45-08 — Full CI Suite, `6/6` Issue Lifecycle, Named-Gate, Portability & Frozen-History Audits
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Execute the entire CI validation suite and verify `6/6` GitHub issue closures (`#157`–`#162`), zero stale numbered gates across active runtime/docs, DRYness, post-install portability, OS-awareness, line limits, and frozen-history immutability.
 
@@ -425,6 +425,8 @@ git diff --name-status 61ce4e3 -- specs/phases/ ':!specs/phases/phase-45' ':!spe
 ```
 
 **Gate:** `V45-08`
+
+**Task record:** 2026-12-31 — Full CI exit `0` (`ci-lint.sh` Passes 1–5: `23/23` skills, `29/29` phase specs, `95` rules, `227/227` portable files = `42` + `185`; `ci-validate.sh` `23/23`; `ci-validate-personas.sh` `17/17` + `19` `allowedSubagents`; `ci-test.sh all`: `37/37` evals, `21/21` gh, `24/24` commit, `14/14` branches, `76/76` install/uninstall, `21/21` `validate_agent.py`, `21` `.sh` + `py_compile`; `pwsh` skipped locally). GitHub audit: `6/6` issues (`#157`–`#162`) `CLOSED` citing resolving SHAs, `0` `in-progress` / active status labels. Zero-stale-gate audit: `0` hits across runtime/`AGENTS.md`/`README.md`/`CONTRIBUTING.md` (`docs/` strictly `INSTALL.md:441-445` migration table and `ARCHITECTURE.md:652,659` historical bullets). Line limits/hygiene/frozen-history clean: `phase-45/plan.md` `135L`, `tasks.md` `499L`, `validation.md` `85L`, `modes/sdd-assistant.yaml` `897L`, `rules/sdd-rules.md` `155L`, max `SKILL.md` `431L`, empty frozen diff vs `61ce4e3`, `0` real local user paths. (`V45-08` / `EC-45-D2` close with risk mitigation in `T45-09`.)
 
 ---
 

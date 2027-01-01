@@ -7049,7 +7049,7 @@ Adopt **action-named confirmation gates** across all active policy, rules, runti
 - [x] `skills/{git-workflows,task-merge,release-publish,sdd-status}/` updated to named gates passing `validate-skill.sh` & `S-23` `<= 500` lines (T45-05)
 - [x] Permanent `\bgates?\s*[1-5]\b` guard added in `scripts/ci-lint.sh` Pass 5 and verified (T45-06)
 - [x] Living governance docs (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/`) synchronized (T45-07)
-- [ ] Full CI suite, zero stale active `gates? [1-5]` grep, `#162` closure, and frozen-history audits pass (T45-08)
+- [x] Full CI suite, zero stale active `gates? [1-5]` grep, `#162` closure, and frozen-history audits pass (T45-08)
 
 ---
 
@@ -7085,7 +7085,7 @@ Adopt **action-named confirmation gates** across all active policy, rules, runti
 - [x] Decision recorded in `specs/decisions.md` (T45-01)
 - [x] `modes/sdd-assistant.yaml` switches `whenToUse` and `customInstructions` to `|-` (keeping `description: >-`) with zero unintended line-wrap breakage (T45-03)
 - [x] `scripts/tests/test_install_uninstall.sh` adds and passes multi-line YAML round-trip assertions for `whenToUse` and `customInstructions` (T45-06)
-- [ ] Full CI suite and `#159`/`#160` closure audits pass (T45-08)
+- [x] Full CI suite and `#159`/`#160` closure audits pass (T45-08)
 
 ---
 
@@ -7127,7 +7127,7 @@ Adopt **Option A** — preserve strict least-privilege scoping on `sdd-snapshot-
 - [x] `modes/sdd-assistant.yaml` adds cross-platform `branch` (`git branch --show-current`) to `Runner Input Derivation` for `phase/*` and mandates explicit `phase: "<NN>"` for `post-merge` / `chore/phase-<NN>-closeout` (T45-03)
 - [x] `agent_personas/sdd-snapshot-agent.md` keeps `[read, edit, skill]` (no `execute`) and implements Option A Step 1.5 + Mode A JSON halt contract passing `ci-validate-personas.sh` (T45-04)
 - [x] `skills/sdd-rotate-phase/SKILL.md` synced with headless caller inputs passing `validate-skill.sh` (T45-05)
-- [ ] Full CI suite and `#158` closure audits pass (T45-08)
+- [x] Full CI suite and `#158` closure audits pass (T45-08)
 
 ---
 
@@ -7164,7 +7164,7 @@ Two targeted inaccuracies exist in `modes/sdd-assistant.yaml`:
 
 - [x] Decision recorded in `specs/decisions.md` (T45-01)
 - [x] `modes/sdd-assistant.yaml` retains `[delegated: sdd-spec-author (root specs/plan.md) / sdd-phase-planner (phase plan.md)]` for `sdd-plan` (`#157`) and aligns Code Review STEP 3 to `` `blocking_findings` `` / `` `non_blocking_findings` `` (`#161`) (T45-03)
-- [ ] Full CI suite and `#157`/`#161` closure audits pass (T45-08)
+- [x] Full CI suite and `#157`/`#161` closure audits pass (T45-08)
 
 ---
 
@@ -7200,6 +7200,6 @@ Publish Phase 45 as **`MINOR` release `v1.39.0` (`1.38.0` → `1.39.0`)** with c
 
 - [x] Decision recorded in `specs/decisions.md` (T45-01)
 - [x] All required governance files (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/plan.md`, `specs/spec-index.md`) synchronized (T45-07)
-- [ ] Full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `6/6` issue closure audit (`#157`–`#162`), zero stale `gates? [1-5]`, DRY/portability/OS-awareness & frozen-history audits pass (T45-08)
+- [x] Full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `6/6` issue closure audit (`#157`–`#162`), zero stale `gates? [1-5]`, DRY/portability/OS-awareness & frozen-history audits pass (T45-08)
 - [ ] Pre-tag gates `V45-01`–`V45-08` recorded `✅ PASS`, `RSK-P45-01`–`RSK-P45-05` mitigated, `VERSION` bumped to `1.39.0`, `23` skills synced, `README.md`, `CHANGELOG.md` (with gate mapping), and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.39.0` passes (T45-09)
 - [ ] Release PR merged, tag `v1.39.0` & GitHub Release published, `V45-09`–`V45-11` closed, Phase 45 frozen in place, and 7-section `notes.md` landed via `chore/phase-45-closeout` (T45-10)
