@@ -57,7 +57,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---|---|---|---|---|---|
 | T45-01 | Record `DEC-P45-01`–`DEC-P45-05`, `RSK-P45-01`–`RSK-P45-05`, `SPEC-261`–`SPEC-266`, verify `specs/plan.md`, label baseline & 6-issue open baseline (`#157`–`#162`) | A | — | — | [x] |
-| T45-02 | Update `specs/constitution.md` (`v1.27` per `D-21`) & `rules/sdd-rules.md` (`C-02`, `C-14`, `C-15`–`C-19`, `D-15`) to named gates (`#162`*) | A | `#162`* | T45-01 | [ ] |
+| T45-02 | Update `specs/constitution.md` (`v1.27` per `D-21`) & `rules/sdd-rules.md` (`C-02`, `C-14`, `C-15`–`C-19`, `D-15`) to named gates (`#162`*) | A | `#162`* | T45-01 | [x] |
 | T45-03 | Update `modes/sdd-assistant.yaml` for `#157`, `#158`*, `#159`*, `#160`*, `#161`, `#162`* (`whenToUse: \|-`, `customInstructions: \|-`, named gates, `sdd-plan`, `branch`, `blocking_findings`) | B | `#157`, `#158`*, `#159`*, `#160`*, `#161`, `#162`* | T45-02 | [ ] |
 | T45-04 | Update `agent_personas/{sdd-snapshot-agent,git-workflows-runner}.md` (`#158`* Option A + Mode A halt, `#162`* named gates) | B | `#158`*, `#162`* | T45-02 | [ ] |
 | T45-05 | Update `skills/{sdd-rotate-phase,git-workflows,task-merge,release-publish,sdd-status}/` (`11` files) for `#158` & `#162`* | C | `#158`, `#162`* | T45-02, T45-04 | [ ] |
@@ -131,7 +131,7 @@ gh label list | grep -q "in-progress"
 
 ### T45-02 — Update `specs/constitution.md` (`v1.27` per `D-21`) & `rules/sdd-rules.md` (`#162`*)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Update canonical normative policy in `specs/constitution.md` (`v1.27` under recorded `D-21` maintainer approval) and `rules/sdd-rules.md` to adopt action-named confirmation gates (`GATE-COMMIT`, `GATE-PUSH`, `GATE-PR`, `GATE-MERGE`, `GATE-RELEASE`) while preserving all `95` rule IDs and Pass 4 compliance.
 
@@ -171,6 +171,8 @@ grep -q 'stopped at GATE-COMMIT' rules/sdd-rules.md
 ```
 
 **Gate:** `V45-02`
+
+**Task record:** 2026-12-31 — Updated `specs/constitution.md` (`949L`, `+4/-3`: `v1.27` header, §2.6 L384, §7.7 L849, §9.2 row `1.27` under `D-21` approval; historical rows `1.23`/`1.24` untouched) and `rules/sdd-rules.md` (`155L`, `+8/-8`: `C-02`, `C-14`, `C-15`–`C-19`, `D-15` to named gates; `C-03` untouched; `95` rules preserved). Validated zero numbered-gate hits in `rules/sdd-rules.md` and non-table `specs/constitution.md`, 5 `GATE-*` checks, and `ci-lint.sh` exit `0` (Pass 4: `95` rules, Pass 5: `227/227` portable files). `#162` remains `in-progress`.
 
 ---
 
