@@ -7046,7 +7046,7 @@ Adopt **action-named confirmation gates** across all active policy, rules, runti
 - [x] `specs/constitution.md` amended to `v1.27` (§2.6, §7.7, §9.2) and `rules/sdd-rules.md` (`C-02`, `C-14`, `C-15`–`C-19`, `D-15`) updated passing Pass 4 (`95` rules) (T45-02)
 - [x] `modes/sdd-assistant.yaml` updated to named gates passing `ci-validate-personas.sh` & `ci-lint.sh` Pass 5 (T45-03)
 - [x] `agent_personas/git-workflows-runner.md` updated to named gates passing `ci-validate-personas.sh` (T45-04)
-- [ ] `skills/{git-workflows,task-merge,release-publish,sdd-status}/` updated to named gates passing `validate-skill.sh` & `S-23` `<= 500` lines (T45-05)
+- [x] `skills/{git-workflows,task-merge,release-publish,sdd-status}/` updated to named gates passing `validate-skill.sh` & `S-23` `<= 500` lines (T45-05)
 - [ ] Permanent `\bgates?\s*[1-5]\b` guard added in `scripts/ci-lint.sh` Pass 5 and verified (T45-06)
 - [ ] Living governance docs (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/`) synchronized (T45-07)
 - [ ] Full CI suite, zero stale active `gates? [1-5]` grep, `#162` closure, and frozen-history audits pass (T45-08)
@@ -7126,7 +7126,7 @@ Adopt **Option A** — preserve strict least-privilege scoping on `sdd-snapshot-
 - [x] Decision recorded in `specs/decisions.md` (T45-01)
 - [x] `modes/sdd-assistant.yaml` adds cross-platform `branch` (`git branch --show-current`) to `Runner Input Derivation` for `phase/*` and mandates explicit `phase: "<NN>"` for `post-merge` / `chore/phase-<NN>-closeout` (T45-03)
 - [x] `agent_personas/sdd-snapshot-agent.md` keeps `[read, edit, skill]` (no `execute`) and implements Option A Step 1.5 + Mode A JSON halt contract passing `ci-validate-personas.sh` (T45-04)
-- [ ] `skills/sdd-rotate-phase/SKILL.md` synced with headless caller inputs passing `validate-skill.sh` (T45-05)
+- [x] `skills/sdd-rotate-phase/SKILL.md` synced with headless caller inputs passing `validate-skill.sh` (T45-05)
 - [ ] Full CI suite and `#158` closure audits pass (T45-08)
 
 ---

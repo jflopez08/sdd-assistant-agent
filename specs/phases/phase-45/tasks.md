@@ -60,7 +60,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T45-02 | Update `specs/constitution.md` (`v1.27` per `D-21`) & `rules/sdd-rules.md` (`C-02`, `C-14`, `C-15`–`C-19`, `D-15`) to named gates (`#162`*) | A | `#162`* | T45-01 | [x] |
 | T45-03 | Update `modes/sdd-assistant.yaml` for `#157`, `#158`*, `#159`*, `#160`*, `#161`, `#162`* (`whenToUse: \|-`, `customInstructions: \|-`, named gates, `sdd-plan`, `branch`, `blocking_findings`) | B | `#157`, `#158`*, `#159`*, `#160`*, `#161`, `#162`* | T45-02 | [x] |
 | T45-04 | Update `agent_personas/{sdd-snapshot-agent,git-workflows-runner}.md` (`#158`* Option A + Mode A halt, `#162`* named gates) | B | `#158`*, `#162`* | T45-02 | [x] |
-| T45-05 | Update `skills/{sdd-rotate-phase,git-workflows,task-merge,release-publish,sdd-status}/` (`11` files) for `#158` & `#162`* | C | `#158`, `#162`* | T45-02, T45-04 | [ ] |
+| T45-05 | Update `skills/{sdd-rotate-phase,git-workflows,task-merge,release-publish,sdd-status}/` (`11` files) for `#158` & `#162`* | C | `#158`, `#162`* | T45-02, T45-04 | [x] |
 | T45-06 | Add installer multi-line round-trip tests in `scripts/tests/test_install_uninstall.sh` (`#159`, `#160`) & `\bgates?\s*[1-5]\b` guard in `scripts/ci-lint.sh` Pass 5 (`#162`*) | C | `#159`, `#160`, `#162`* | T45-03, T45-04, T45-05 | [ ] |
 | T45-07 | Synchronize all required governance files (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/plan.md`, `specs/spec-index.md` `6/6 Implemented`) (`#162`) | D | `#162` | T45-06 | [ ] |
 | T45-08 | Run full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `6/6` issue closure audit (`#157`–`#162`), zero stale `gates? [1-5]`, DRY/portability/OS-awareness & frozen-history audits | D | `#157`–`#162` (audit) | T45-07 | [ ] |
@@ -269,7 +269,7 @@ grep -q '`GATE-COMMIT`' agent_personas/git-workflows-runner.md && grep -q '`GATE
 
 ### T45-05 — Update Affected Skills (`sdd-rotate-phase`, `git-workflows`, `task-merge`, `release-publish`, `sdd-status`) (`#158`, `#162`*)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Sync `sdd-rotate-phase` headless inputs (`#158`) and replace all numbered `Gate`/`Gates 1–5` references across all `11` active skill files (`5` skills) with named confirmation gates (`#162`*) while keeping every `SKILL.md <= 500` lines (`S-23`) and Pass 5 clean.
 
@@ -311,6 +311,8 @@ python3 -m json.tool skills/task-merge/evals/evals.json >/dev/null
 ```
 
 **Gate:** `V45-05`
+
+**Task record:** 2026-12-31 — Activated `skill-creator` (`D-08`); updated `11` files across `5` skills (`sdd-rotate-phase/SKILL.md` `337L`, `git-workflows/{SKILL.md 328L, references/{pull-requests,branching,commits}.md}`, `task-merge/{SKILL.md 345L, README.md, references/merge-strategies.md, evals/evals.json}`, `release-publish/SKILL.md` `385L`, `sdd-status/SKILL.md` `319L`) for `#158` (headless `phase`/`branch` parity) and `#162`* (named confirmation gates). Validated `0` numbered-gate hits across skill files (`6` remaining in `skills/AGENTS.md` for `T45-07`), `validate-skill.sh` `5/5`, `SKILL.md <= 500L`, valid JSON, and `ci-lint.sh` (`227/227`) exit `0`. `#158` closes on push (`7860c32`, `0400205`, + `T45-05` SHA); `#162` remains `in-progress`.
 
 ---
 

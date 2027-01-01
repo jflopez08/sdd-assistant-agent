@@ -70,10 +70,12 @@ copied, wiped, or trimmed out of root `specs/plan.md`. Never create root `specs/
 - In standalone mode, all rotation steps execute inline in the active context; under
   `sdd-assistant`, `sdd-snapshot-agent` performs file edits only and the parent owns git
   operations.
-- **When delegated to `sdd-snapshot-agent` (headless):** Use caller-supplied `stage`, `date`
-  (from `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`), `scaffold_next`, and rotation
-  approval; skip Step 3 `ask_followup_question` prompt and all shell/git commands (Step 7.2
-  is **parent-only**). Return missing inputs or readiness blockers as blocking warnings.
+- **When delegated to `sdd-snapshot-agent` (headless):** Use caller-supplied `phase` (or
+  `branch` for Step 1.5 inference on `phase/*` branches; explicit `phase` is mandatory for
+  `post-merge` / `chore/phase-<NN>-closeout` per `D-25`), `stage`, `date` (from
+  `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`), `scaffold_next`, and rotation approval;
+  skip Step 3 `ask_followup_question` prompt and all shell/git commands (Step 7.2 is
+  **parent-only**). Return missing inputs or readiness blockers as blocking warnings.
 - Never guess dates, commit SHAs, tag hashes, task counts, gate counts, or line counts; run
   `date +%Y-%m-%d` (PowerShell: `Get-Date -Format yyyy-MM-dd`) before writing any dated record.
 
@@ -277,7 +279,7 @@ Do **not** trim completed sections out of root `specs/plan.md`.
      within the `<= 1,000`-line limit.
 2. **Git operations (standalone/parent-only — only after explicit `ask_followup_question` approval):**
    - Under `sdd-assistant`, Step 7.2 is **parent-only**: the parent commits, pushes, and opens
-     the PR via `git-workflows` behind Gates 1/5/2/3 (`sdd-snapshot-agent` skips all git
+     the PR via `git-workflows` behind `GATE-COMMIT` / `GATE-PUSH` / `GATE-PR` / `GATE-MERGE` (`sdd-snapshot-agent` skips all git
      commands).
    - In standalone mode, run git commands inline using
      [`templates/rotation-commit-message.md`](templates/rotation-commit-message.md).

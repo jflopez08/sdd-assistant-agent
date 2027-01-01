@@ -230,13 +230,13 @@ git rebase origin/<base-branch>
 # Resolve any conflicts, then:
 git add <resolved-files>
 git rebase --continue
-# Personal task/phase branch ONLY, after explicit Gate 5 (C-19) approval naming <branch>
+# Personal task/phase branch ONLY, after explicit GATE-PUSH (C-19) approval naming <branch>
 # (never --force/-f and never on <base-branch>):
 git push --force-with-lease origin <branch>
 ```
 
 > **Rule (`C-02` / `C-19`):** Never use `--force` or `-f`. `--force-with-lease` is permitted only
-> on a personal task or phase branch after explicit Gate 5 (`C-19`) approval naming `<branch>`
+> on a personal task or phase branch after explicit `GATE-PUSH` (`C-19`) approval naming `<branch>`
 > (never on `<base-branch>`). If a branch is shared across engineers or a non-fast-forward
 > rejection occurs, stop and confirm with the user via `ask_followup_question`.
 
