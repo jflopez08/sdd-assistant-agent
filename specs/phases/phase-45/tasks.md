@@ -59,7 +59,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T45-01 | Record `DEC-P45-01`–`DEC-P45-05`, `RSK-P45-01`–`RSK-P45-05`, `SPEC-261`–`SPEC-266`, verify `specs/plan.md`, label baseline & 6-issue open baseline (`#157`–`#162`) | A | — | — | [x] |
 | T45-02 | Update `specs/constitution.md` (`v1.27` per `D-21`) & `rules/sdd-rules.md` (`C-02`, `C-14`, `C-15`–`C-19`, `D-15`) to named gates (`#162`*) | A | `#162`* | T45-01 | [x] |
 | T45-03 | Update `modes/sdd-assistant.yaml` for `#157`, `#158`*, `#159`*, `#160`*, `#161`, `#162`* (`whenToUse: \|-`, `customInstructions: \|-`, named gates, `sdd-plan`, `branch`, `blocking_findings`) | B | `#157`, `#158`*, `#159`*, `#160`*, `#161`, `#162`* | T45-02 | [x] |
-| T45-04 | Update `agent_personas/{sdd-snapshot-agent,git-workflows-runner}.md` (`#158`* Option A + Mode A halt, `#162`* named gates) | B | `#158`*, `#162`* | T45-02 | [ ] |
+| T45-04 | Update `agent_personas/{sdd-snapshot-agent,git-workflows-runner}.md` (`#158`* Option A + Mode A halt, `#162`* named gates) | B | `#158`*, `#162`* | T45-02 | [x] |
 | T45-05 | Update `skills/{sdd-rotate-phase,git-workflows,task-merge,release-publish,sdd-status}/` (`11` files) for `#158` & `#162`* | C | `#158`, `#162`* | T45-02, T45-04 | [ ] |
 | T45-06 | Add installer multi-line round-trip tests in `scripts/tests/test_install_uninstall.sh` (`#159`, `#160`) & `\bgates?\s*[1-5]\b` guard in `scripts/ci-lint.sh` Pass 5 (`#162`*) | C | `#159`, `#160`, `#162`* | T45-03, T45-04, T45-05 | [ ] |
 | T45-07 | Synchronize all required governance files (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/plan.md`, `specs/spec-index.md` `6/6 Implemented`) (`#162`) | D | `#162` | T45-06 | [ ] |
@@ -229,7 +229,7 @@ grep -q '`branch`:' modes/sdd-assistant.yaml
 
 ### T45-04 — Update Agent Personas (`sdd-snapshot-agent.md`, `git-workflows-runner.md`) (`#158`*, `#162`*)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Align `agent_personas/sdd-snapshot-agent.md` with Option A Step 1.5 branch inference + deterministic Mode A halt contract (`#158`*) and update `agent_personas/git-workflows-runner.md` from `Gate 1`/`Gate 5` to named gates (`#162`*).
 
@@ -260,6 +260,8 @@ grep -q '`GATE-COMMIT`' agent_personas/git-workflows-runner.md && grep -q '`GATE
 ```
 
 **Gate:** `V45-04`
+
+**Task record:** 2026-12-31 — Activated `subagent-creator` (`D-09`); updated `agent_personas/sdd-snapshot-agent.md` (`102L`, `+1`: Option A least-privilege `[read, edit, skill]`, caller-supplied `branch: "<current-branch>"` for `phase/*` Step 1.5, mandatory explicit `phase: "<NN>"` for `post-merge`/`chore/phase-<NN>-closeout`, deterministic Mode A JSON halt preserving 7-key contract; `#158`*) and `agent_personas/git-workflows-runner.md` (`73L`: `GATE-COMMIT` / `GATE-PUSH`; `#162`*). Validated `0` numbered-gate hits across all 17 personas, `ci-validate-personas.sh` (`17/17` + `19` `allowedSubagents`), and `ci-lint.sh` (`227/227`) exit `0`. `#158`/`#162` remain `in-progress`.
 
 ---
 

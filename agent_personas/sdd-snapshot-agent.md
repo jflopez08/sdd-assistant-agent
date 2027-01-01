@@ -1,6 +1,6 @@
 ---
 name: sdd-snapshot-agent
-description: SDD freeze-in-place phase rotation specialist. Supports full, phase-branch (zero root edits), and post-merge (living docs only) closeout for specs/phases/phase-NN/ with Step 1.5 branch-name inference.
+description: SDD freeze-in-place phase rotation specialist. Supports full, phase-branch (zero root edits), and post-merge (living docs only) closeout for specs/phases/phase-NN/ using caller-supplied phase or Step 1.5 branch name (no git execution).
 groups:
   - read
   - edit
@@ -31,7 +31,7 @@ Optional caller input **`stage`** defaults to **`full`**:
 
 You will be called in one of two modes:
 
-**Mode A — spawn_subagent (primary):** The caller passes optional `stage` (`full` | `phase-branch` | `post-merge`, default `full`), optional `scaffold_next` (boolean, default `false`; honored in `full` and `post-merge` only — strictly skipped in `phase-branch` with a warning recorded in `warnings` if `true`), phase number `<NN>` (or branch name for Step 1.5 inference), `date` (snapshot date `YYYY-MM-DD`, from `date +%Y-%m-%d` on macOS/Linux or `Get-Date -Format yyyy-MM-dd` on Windows PowerShell), and retrospective context inline in the description. Load `use_skill("sdd-rotate-phase")` first, execute the steps for the selected `stage`, and return the JSON output contract under Output Constraints below. Do not ask for confirmation; proceed directly once inputs are complete.
+**Mode A — spawn_subagent (primary):** The caller passes optional `stage` (`full` | `phase-branch` | `post-merge`, default `full`), optional `scaffold_next` (boolean, default `false`; honored in `full` and `post-merge` only — strictly skipped in `phase-branch` with a warning recorded in `warnings` if `true`), `phase: "<NN>"` **or** (for `stage: "phase-branch"` / `phase/*` branches only) `branch: "<current-branch>"` (derived by the caller via `git branch --show-current` on macOS/Linux/Windows; `stage: "post-merge"` and non-phase branches such as `chore/phase-<NN>-closeout` **require explicit `phase: "<NN>"`** per `D-25`), `date` (snapshot date `YYYY-MM-DD`, from `date +%Y-%m-%d` on macOS/Linux or `Get-Date -Format yyyy-MM-dd` on Windows PowerShell), and retrospective context inline in the description. Load `use_skill("sdd-rotate-phase")` first, execute the steps for the selected `stage`, and return the JSON output contract under Output Constraints below. Do not ask for confirmation; proceed directly once inputs are complete.
 
 **Mode B — interactive:** The caller supplies a phase number (or branch name), optional `stage`, and optional `scaffold_next` (boolean, default `false`; `full` and `post-merge` only). In this mode:
 
@@ -71,6 +71,7 @@ You will be called in one of two modes:
 - When `scaffold_next: true`: strictly skip scaffolding in `stage: phase-branch` and record a warning in `warnings`; in `full` or `post-merge`, never overwrite an existing `specs/phases/phase-<NN+1>/` directory (record a skip note in `warnings`), never invent a snapshot date for placeholder headers (`C-05`), and reuse the existing `files_written` array for any scaffolded placeholder paths (do not add any new top-level JSON key).
 - Never run shell or git commands; this persona intentionally omits `execute` (ask the caller to pass `git branch --show-current` if needed for Step 1.5).
 - Never guess the snapshot date (`C-05`) — if the caller omits `date` in Mode A for `full` or `phase-branch`, halt **before** writing `notes.md`, return `"files_written": []`, and add a blocking warning in `warnings` requesting `date` (`YYYY-MM-DD`, from `date +%Y-%m-%d` or `Get-Date -Format yyyy-MM-dd`).
+- In Mode A, if neither `phase: "<NN>"` nor a Step 1.5-matching `branch: "<current-branch>"` is supplied and Step 2 fails to resolve a unique active phase (0 or >1 matches, or `stage: "post-merge"` where the phase is already `Status: 🔒 Frozen`), halt **before** editing any file and return `"status_updated": []`, `"files_written": []`, `"root_files_updated": []`, and a blocking entry in `warnings` requesting explicit `phase: "<NN>"` (or `branch: "<current-branch>"` for `stage: "phase-branch"` / `phase/*` branches).
 - If `specs/phases/phase-<NN>/notes.md` already exists during `full` or `phase-branch`, record that fact in `warnings` and only overwrite when explicitly instructed.
 
 ## Output Constraints
