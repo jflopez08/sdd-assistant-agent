@@ -7048,7 +7048,7 @@ Adopt **action-named confirmation gates** across all active policy, rules, runti
 - [x] `agent_personas/git-workflows-runner.md` updated to named gates passing `ci-validate-personas.sh` (T45-04)
 - [x] `skills/{git-workflows,task-merge,release-publish,sdd-status}/` updated to named gates passing `validate-skill.sh` & `S-23` `<= 500` lines (T45-05)
 - [x] Permanent `\bgates?\s*[1-5]\b` guard added in `scripts/ci-lint.sh` Pass 5 and verified (T45-06)
-- [ ] Living governance docs (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/`) synchronized (T45-07)
+- [x] Living governance docs (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/`) synchronized (T45-07)
 - [ ] Full CI suite, zero stale active `gates? [1-5]` grep, `#162` closure, and frozen-history audits pass (T45-08)
 
 ---
@@ -7199,7 +7199,7 @@ Publish Phase 45 as **`MINOR` release `v1.39.0` (`1.38.0` → `1.39.0`)** with c
 ### Verification & Exit Gates
 
 - [x] Decision recorded in `specs/decisions.md` (T45-01)
-- [ ] All required governance files (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/plan.md`, `specs/spec-index.md`) synchronized (T45-07)
+- [x] All required governance files (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/plan.md`, `specs/spec-index.md`) synchronized (T45-07)
 - [ ] Full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `6/6` issue closure audit (`#157`–`#162`), zero stale `gates? [1-5]`, DRY/portability/OS-awareness & frozen-history audits pass (T45-08)
 - [ ] Pre-tag gates `V45-01`–`V45-08` recorded `✅ PASS`, `RSK-P45-01`–`RSK-P45-05` mitigated, `VERSION` bumped to `1.39.0`, `23` skills synced, `README.md`, `CHANGELOG.md` (with gate mapping), and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.39.0` passes (T45-09)
 - [ ] Release PR merged, tag `v1.39.0` & GitHub Release published, `V45-09`–`V45-11` closed, Phase 45 frozen in place, and 7-section `notes.md` landed via `chore/phase-45-closeout` (T45-10)
