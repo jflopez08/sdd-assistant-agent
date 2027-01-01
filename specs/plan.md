@@ -48,6 +48,7 @@
 | Phase 42 | `sdd-assistant` Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment ([phase-42/plan.md](phases/phase-42/plan.md), PR #122) | ✅ Complete | v1.35.0 → v1.36.0 |
 | Phase 43 | `sdd-assistant` Issue Remediation (`#124`–`#136`) & Post-Phase-42 Contract Alignment ([phase-43/plan.md](phases/phase-43/plan.md), PR #144) | ✅ Complete | v1.36.0 → v1.37.0 |
 | Phase 44 | End-to-End GitHub Issue Lifecycle, Portable Triage Helper & SDD Traceability (`#138`–`#143`, `#146`–`#152`) ([phase-44/plan.md](phases/phase-44/plan.md), PR #154) | ✅ Complete | v1.37.0 → v1.38.0 |
+| Phase 45 | `sdd-assistant` Issue Remediation (`#157`–`#162`), Named Confirmation Gates & Literal Mode Block Scalars ([phase-45/plan.md](phases/phase-45/plan.md)) | 🔵 In Progress | v1.38.0 → v1.39.0 |
 
 > **Post-Phase-28 patch releases:** v1.22.1 (installer and `sdd-populate-tasks` fixes, removal of `external-references/`) and v1.22.2 (corrected numbered rule filenames in `modes/sdd-workflower.yaml`). Neither introduced a new phase.
 
@@ -324,6 +325,20 @@
   (`T44-11` required governance files sync; `T44-12` full CI, `13/13` issue closure,
   DRY/portability/OS-awareness, line-limit & frozen-history audits) and WS-F (`T44-13`–`T44-14`
   `v1.38.0` release and freeze-in-place closeout via `chore/phase-44-closeout`).
+- Phase 45 depends on Phase 44 (`v1.38.0` released; baseline `61ce4e3`). Detailed Phase 45
+  plan, tasks, and validation live permanently at [`specs/phases/phase-45/`](phases/phase-45/)
+  per `specs/constitution.md` §2.6 (`plan.md` and `tasks.md` capped at ≤ 1,000 lines). WS-A
+  (`T45-01` governance baseline → `T45-02` `specs/constitution.md` `v1.27` per `D-21` &
+  `rules/sdd-rules.md` named gates `#162`*) unlocks parallel WS-B `T45-03`
+  (`modes/sdd-assistant.yaml` `#157`, `#158`*, `#159`*, `#160`*, `#161`, `#162`* incl.
+  `whenToUse: |-` & `customInstructions: |-`) and `T45-04` (`sdd-snapshot-agent.md` Option A
+  `#158`* & `git-workflows-runner.md` `#162`*). `T45-02` and `T45-04` unlock WS-C `T45-05`
+  (`5` skills / `11` files `#158`, `#162`*), converging with `T45-03` in `T45-06`
+  (`test_install_uninstall.sh` multi-line round-trip tests `#159`/`#160` & `ci-lint.sh` Pass 5
+  `\bgates?\s*[1-5]\b` guard `#162`*), WS-D (`T45-07` all required governance files sync `#162`;
+  `T45-08` full CI, `6/6` issue closure, zero stale numbered gates, DRY/portability/OS-awareness
+  & frozen-history audits), and WS-E (`T45-09`–`T45-10` `v1.39.0` release and freeze-in-place
+  closeout via `chore/phase-45-closeout`).
 
 ---
 
