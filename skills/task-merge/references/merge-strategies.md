@@ -44,17 +44,17 @@ Rebasing a multi-commit divergent phase branch forces conflicts to be resolved *
 
 ## Safe force updates
 
-Under `C-02` and Gate 5 (`C-19`):
+Under `C-02` and `GATE-PUSH` (`C-19`):
 
 - **Never use `git push --force` or `-f`.** Force-pushing overwrites the remote ref regardless of intervening commits and can permanently discard collaborators' work. There is no exception loophole.
-- **`--force-with-lease` is permitted only on a personal task or phase branch after explicit Gate 5 (`C-19`) approval naming the branch** (via `ask_followup_question`).
+- **`--force-with-lease` is permitted only on a personal task or phase branch after explicit `GATE-PUSH` (`C-19`) approval naming the branch** (via `ask_followup_question`).
 - **Never run `--force-with-lease` on `<base-branch>`** (such as `main`, `master`, or `develop`) or on any shared integration branch.
 
 Before running `git push origin <branch> --force-with-lease`:
 
 1. Fetch the latest remote state (`git fetch origin`).
 2. Confirm `<branch>` is a personal task or phase branch you own to rewrite (not `<base-branch>` or a shared branch).
-3. Obtain explicit Gate 5 (`C-19`) approval naming `<branch>` via `ask_followup_question`.
+3. Obtain explicit `GATE-PUSH` (`C-19`) approval naming `<branch>` via `ask_followup_question`.
 
 If `--force-with-lease` is rejected (stale info / non-fast-forward), stop and report the divergence to the user — never retry with `--force` or `-f`.
 

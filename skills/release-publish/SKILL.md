@@ -44,14 +44,14 @@ If either is missing, stop and tell the user to run `/release-prepare` first.
 - Commands run at the repository root with Git remote access (and `gh` for GitHub Releases). On Windows PowerShell (`pwsh`), `.sh` scripts require Git Bash (or use the manual `Get-ChildItem`/`Get-Content`/`Select-String`/`py -3` equivalents noted below).
 - `release-notes/RELEASE_NOTES.md` already exists and passed validation.
 - **Preflight & post-publish QA delegation:** Under `sdd-assistant`, preflight checks delegate to `release-preflight-checker` and post-publish QA delegates to `release-qa-reviewer`; run those checks inline only when invoked standalone.
-- **Gate pre-approval handoff:** When invoked by `sdd-assistant` after parent Gates 4 & 5 approval with an exact matching version, release notes, scripts/commands, and target remote tag payload, execute without re-prompting; re-prompt via `ask_followup_question` if any part of the payload changes or when invoked standalone.
+- **Gate pre-approval handoff:** When invoked by `sdd-assistant` after parent `GATE-RELEASE` (`C-18`) + `GATE-PUSH` (`C-19`) approval with an exact matching version, release notes, scripts/commands, and target remote tag payload, execute without re-prompting; re-prompt via `ask_followup_question` if any part of the payload changes or when invoked standalone.
 
 ## ⚠️ Mandatory Rules
 
 | Rule | ❌ Never do this |
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
-| Never tag, push, or publish a release without explicit user confirmation at the confirmation gate (or matching Gates 4 & 5 exact-payload pre-approval from `sdd-assistant`). | Do not skip Step A2 or Step B3 confirmation prompts in standalone use or when the payload changes. |
+| Never tag, push, or publish a release without explicit user confirmation at the confirmation gate (or matching `GATE-RELEASE` + `GATE-PUSH` exact-payload pre-approval from `sdd-assistant`). | Do not skip Step A2 or Step B3 confirmation prompts in standalone use or when the payload changes. |
 | Never force-push or overwrite an existing release tag. | Do not run `git push --force` or `git tag -f` on a release tag. |
 
 ---
@@ -106,7 +106,7 @@ Validate the format matches `^v[0-9]+\.[0-9]+\.[0-9]+$`.
 
 ### Step A2 — Confirmation Gate
 
-> If pre-approved at `sdd-assistant` Gates 4 & 5 with an exact matching version, notes, scripts/commands, and tag payload, skip re-prompting; otherwise confirm via `ask_followup_question` below.
+> If pre-approved at `sdd-assistant` `GATE-RELEASE` + `GATE-PUSH` with an exact matching version, notes, scripts/commands, and tag payload, skip re-prompting; otherwise confirm via `ask_followup_question` below.
 
 Present a summary before running:
 
@@ -218,7 +218,7 @@ If any check fails, stop and report the exact output and reason before proceedin
 
 ### Step B3 — Confirmation Gate
 
-> If pre-approved at `sdd-assistant` Gates 4 & 5 with an exact matching version, notes, scripts/commands, and tag payload, skip re-prompting; otherwise present the summary and confirm via `ask_followup_question`.
+> If pre-approved at `sdd-assistant` `GATE-RELEASE` + `GATE-PUSH` with an exact matching version, notes, scripts/commands, and tag payload, skip re-prompting; otherwise present the summary and confirm via `ask_followup_question`.
 
 Present a summary. Use `ask_followup_question`. Do not continue without confirmation.
 

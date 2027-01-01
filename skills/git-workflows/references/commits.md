@@ -322,7 +322,7 @@ git commit --amend --no-edit --reset-author
 
 > **Warning (`C-02` / `C-19`):** `--amend` on a commit already pushed to a remote requires
 > `git push --force-with-lease` — permitted **only** on a personal task or phase branch after
-> explicit Gate 5 (`C-19`) approval naming the branch (never `--force` / `-f` and never on
+> explicit `GATE-PUSH` (`C-19`) approval naming the branch (never `--force` / `-f` and never on
 > `<base-branch>`). See [`references/pull-requests.md`](./pull-requests.md) for details.
 
 ---

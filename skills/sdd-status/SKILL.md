@@ -285,9 +285,9 @@ committing/pushing progress). Execute Steps 1–7 above first, then:
    [`references/status-commit-guide.md`](references/status-commit-guide.md), subject `<= 72`
    chars, `Refs <TASK-ID>` trailer), and push/defer option. Ask via `ask_followup_question`
    before committing or pushing.
-   - **Pre-approved handoff (`sdd-assistant`):** When invoked with Gate 1 (`C-15`) / Gate 5
-     (`C-19`) already approved by the parent for the exact staged file list, commit message,
-     remote, and branch, do not ask again; record the matching approval and execute. Keep the
+   - **Pre-approved handoff (`sdd-assistant`):** When invoked with `GATE-COMMIT` (`C-15`) /
+     `GATE-PUSH` (`C-19`) already approved by the parent for the exact staged file list, commit
+     message, remote, and branch, do not ask again; record the matching approval and execute. Keep the
      `ask_followup_question` gates for standalone use or whenever any detail differs.
    - If `git push` fails due to missing upstream, retry with
      `git push --set-upstream origin <branch>`. Never force-push.

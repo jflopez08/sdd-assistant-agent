@@ -39,7 +39,7 @@ branching, syncing, worktrees, and conflict recovery with safe, reversible defau
 - For Workflow 1 on task or phase branches, `task-verify` (or all phase validation gates for a phase PR) has already passed, and task metadata is resolved from `specs/phases/phase-<NN>/tasks.md`; non-task `S-25` branches (`docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`) skip the `tasks.md` check.
 - For Workflow 2, changes are miscellaneous/out-of-band and unrelated to any active `tasks.md` task.
 - All confirmation gates follow `.bob/rules-sdd-assistant/sdd-rules.md` (`C-01`, `C-02`, `C-14`, `C-15`, `C-16`, `C-19`).
-- **Pre-approval handoff:** When invoked by `sdd-assistant` after parent Gates 1/5/2 approval with an exact matching payload (staged files, commit message, remote/branch, and PR title/base/body), do not re-prompt; re-prompt via `ask_followup_question` if the payload changes or in standalone use.
+- **Pre-approval handoff:** When invoked by `sdd-assistant` after parent `GATE-COMMIT` / `GATE-PUSH` / `GATE-PR` approval with an exact matching payload (staged files, commit message, remote/branch, and PR title/base/body), do not re-prompt; re-prompt via `ask_followup_question` if the payload changes or in standalone use.
 
 ## ⚠️ Mandatory Rules
 
@@ -47,10 +47,10 @@ branching, syncing, worktrees, and conflict recovery with safe, reversible defau
 |------|-----------------|
 | Always call `ask_followup_question` when presenting options to the user or when approval is required before the next step. | Do not ask in plain prose or proceed without an explicit answer. |
 | Never commit or push directly to `<resolved-base-branch> (D-22) ∪ {main, master, develop}` without explicit user approval via `ask_followup_question` (`C-01`). In Workflow 2 (Direct Commit & Push), always surface the protected-branch advisory warning first. | Do not commit or push directly to a protected/base branch without explicit confirmation. |
-| Never force-push (`--force`, `-f`) or target `<base-branch>` (`C-02`). On non-fast-forward rejection, stop, inspect divergence, and report to the user. `--force-with-lease` is permitted only on a personal task/phase branch after explicit Gate 5 (`C-19`) approval naming the branch. | Do not retry a rejected push with `--force`/`-f`, force-push `<base-branch>`, or run `--force-with-lease` without Gate 5 (`C-19`) approval naming the branch. |
+| Never force-push (`--force`, `-f`) or target `<base-branch>` (`C-02`). On non-fast-forward rejection, stop, inspect divergence, and report to the user. `--force-with-lease` is permitted only on a personal task/phase branch after explicit `GATE-PUSH` (`C-19`) approval naming the branch. | Do not retry a rejected push with `--force`/`-f`, force-push `<base-branch>`, or run `--force-with-lease` without `GATE-PUSH` (`C-19`) approval naming the branch. |
 | Confirm proposed commit message and staged file list before committing (`C-15`), confirm target remote and branch before pushing (`C-19`), and present PR title, target `<base-branch>`, and full body before opening a PR (`C-16`). | Do not commit unreviewed staged files, push without branch confirmation, or open a PR silently. |
 | Stop immediately on detached HEAD in Workflow 2 (`git branch --show-current` empty) and review `git status` / `git diff --staged` before staging so no secrets, credentials, or artifacts are committed (`C-10`). | Do not commit/push from detached HEAD or run `git add .` blindly when flagged files appear. |
-| Confirm before any destructive action (`git reset --hard`, `git branch -D`, `git worktree remove --force`, history rewrite) (`C-03`). Always output or run `gh pr create` only after Gate 2 approval (`C-14`, `C-16`). | Do not execute destructive Git commands unconfirmed or skip PR creation without offering `gh pr create`. |
+| Confirm before any destructive action (`git reset --hard`, `git branch -D`, `git worktree remove --force`, history rewrite) (`C-03`). Always output or run `gh pr create` only after `GATE-PR` approval (`C-14`, `C-16`). | Do not execute destructive Git commands unconfirmed or skip PR creation without offering `gh pr create`. |
 
 ## Reference Files
 
@@ -117,7 +117,7 @@ Flag unrelated edits, secrets, or generated artifacts (see [`references/troubles
 
 ### Step 4 — Draft, Validate & Confirm Commit Message (`C-15`)
 
-> If invoked by `sdd-assistant` with matching parent Gate 1 pre-approval (see Operating Assumptions), skip re-prompting.
+> If invoked by `sdd-assistant` with matching parent `GATE-COMMIT` pre-approval (see Operating Assumptions), skip re-prompting.
 
 Follow [`references/commits.md`](references/commits.md) and [`templates/commit-message.md`](templates/commit-message.md):
 - Subject: `<type>(<scope>): <imperative summary>` — ≤ 50 chars ideal (72 hard cap), no trailing period.
@@ -137,7 +137,7 @@ approval, commit using separate `-m` flags for subject, body, and footer.
 
 ### Step 5 — Push Branch (`C-19`)
 
-> If invoked by `sdd-assistant` with matching parent Gate 5 pre-approval (see Operating Assumptions), skip re-prompting.
+> If invoked by `sdd-assistant` with matching parent `GATE-PUSH` pre-approval (see Operating Assumptions), skip re-prompting.
 
 Confirm target remote and branch via `ask_followup_question` (`C-19`), then push:
 
@@ -152,14 +152,14 @@ On non-fast-forward rejection, stop immediately and never force-push (`C-02`). S
 
 ### Step 6 — Open Pull Request (Skip When `--no-pr`)
 
-> If invoked by `sdd-assistant` with matching parent Gate 2 pre-approval (see Operating Assumptions), skip re-prompting.
+> If invoked by `sdd-assistant` with matching parent `GATE-PR` pre-approval (see Operating Assumptions), skip re-prompting.
 
 - **If `--no-pr` is set:** Stop here and report commit SHA, branch pushed, files committed, and next task ID from `<TASKS_FILE>`.
 - **Otherwise:** Resolve `<base-branch>` using the canonical 5-step `D-22` precedence order in `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md` on macOS/Linux or `$HOME\.bob\rules-sdd-assistant\sdd-rules.md` on Windows) — details and paired Bash/PowerShell commands in [`references/pull-requests.md`](references/pull-requests.md#configurable-base-branch-detection---base).
 - Populate [`templates/pr-body.md`](templates/pr-body.md) with Task/Phase ID, base branch, goal, summary of changes, and verification status.
 - Follow [`references/pull-requests.md`](references/pull-requests.md#related-issues) for `## Related Issues` closing-keyword policy (`Fixes`/`Closes`/`Refs`, `C-04` lookup ladder, non-default `--base` caveat) and paired Bash/PowerShell `--body-file` PR creation commands.
 - Present title, target `<base-branch>`, and full body via `ask_followup_question` (`C-16`).
-- Open via `gh pr create` (or output the exact `gh pr create` command if `gh` is unavailable or unauthenticated) only after Gate 2 approval (`C-14`, `C-16`).
+- Open via `gh pr create` (or output the exact `gh pr create` command if `gh` is unavailable or unauthenticated) only after `GATE-PR` approval (`C-14`, `C-16`).
 
 ### Step 7 — Report & Hand-off
 

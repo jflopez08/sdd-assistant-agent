@@ -475,10 +475,10 @@ git push origin feature/my-feature --force
 branch after your last fetch. Their commits are silently discarded. **Never use `--force` on `main`,
 `develop`, or any branch another person is actively working on.**
 
-### `--force-with-lease` (personal task/phase branches only, after Gate 5 (`C-19`) approval)
+### `--force-with-lease` (personal task/phase branches only, after `GATE-PUSH` (`C-19`) approval)
 
 > **Mandatory gate (`C-02` / `C-19`):** `--force-with-lease` is permitted **only** on a personal
-> task or phase branch after explicit **Gate 5 (`C-19`)** approval naming the target branch via
+> task or phase branch after explicit **`GATE-PUSH` (`C-19`)** approval naming the target branch via
 > `ask_followup_question`. Never run `--force` / `-f`, and never force-push to `<base-branch>`
 > (`main`, `master`, `develop`, or any shared integration branch).
 
@@ -497,7 +497,7 @@ error: failed to push some refs to 'origin'
 
 This protects against accidentally overwriting work you haven't seen.
 
-### `--force-with-lease=<refname>:<expect>` (most precise, Gate 5 (`C-19`) required)
+### `--force-with-lease=<refname>:<expect>` (most precise, `GATE-PUSH` (`C-19`) required)
 
 ```bash
 git push origin feature/my-feature --force-with-lease=feature/my-feature:<expected-sha>
@@ -505,17 +505,17 @@ git push origin feature/my-feature --force-with-lease=feature/my-feature:<expect
 
 Specifies the exact SHA the remote ref must be at for the push to succeed. Use this in CI or
 scripts where you know the exact expected state (still restricted to personal task/phase branches
-after Gate 5 (`C-19`) approval naming the branch; never on `<base-branch>`).
+after `GATE-PUSH` (`C-19`) approval naming the branch; never on `<base-branch>`).
 
 ### Decision guide
 
 | Scenario | Command |
 |----------|---------|
-| Rebase a personal feature/phase branch after review feedback | `--force-with-lease` (after Gate 5 (`C-19`) approval naming the branch) |
-| Amend the last commit on your own branch | `--force-with-lease` (after Gate 5 (`C-19`) approval naming the branch) |
-| Overwrite a CI bot's commit on your branch | `--force-with-lease` (after Gate 5 (`C-19`) approval naming the branch) |
+| Rebase a personal feature/phase branch after review feedback | `--force-with-lease` (after `GATE-PUSH` (`C-19`) approval naming the branch) |
+| Amend the last commit on your own branch | `--force-with-lease` (after `GATE-PUSH` (`C-19`) approval naming the branch) |
+| Overwrite a CI bot's commit on your branch | `--force-with-lease` (after `GATE-PUSH` (`C-19`) approval naming the branch) |
 | `<base-branch>` or shared branch (`main`, `master`, `develop`) | **Never force-push** — revert instead |
-| You know no one else has touched the branch since your last fetch | `--force-with-lease` after Gate 5 (`C-19`) approval (never `--force` / `-f`) |
+| You know no one else has touched the branch since your last fetch | `--force-with-lease` after `GATE-PUSH` (`C-19`) approval (never `--force` / `-f`) |
 
 ### Pair with a rebase workflow
 
@@ -524,7 +524,7 @@ after Gate 5 (`C-19`) approval naming the branch; never on `<base-branch>`).
 git fetch origin
 git rebase origin/<base-branch>
 
-# Only AFTER explicit Gate 5 (C-19) approval naming feature/my-feature:
+# Only AFTER explicit GATE-PUSH (C-19) approval naming feature/my-feature:
 git push origin feature/my-feature --force-with-lease
 ```
 
@@ -536,8 +536,8 @@ git config --global push.autoSetupRemote true
 ```
 
 > **Note:** Do not add blind force-push shell aliases (such as `alias gpf='git push --force-with-lease'`)
-> that risk bypassing **Gate 5 (`C-19`)** confirmation or accidentally targeting `<base-branch>`.
-> Always pass the explicit branch name after obtaining Gate 5 (`C-19`) approval.
+> that risk bypassing **`GATE-PUSH` (`C-19`)** confirmation or accidentally targeting `<base-branch>`.
+> Always pass the explicit branch name after obtaining `GATE-PUSH` (`C-19`) approval.
 
 ---
 
@@ -720,7 +720,7 @@ gh pr create --draft --base main --title "feat(scope): summary"
 # Mark a draft PR ready for review
 gh pr ready <PR-number>
 
-# Force-push safely after rebase (personal branch only, AFTER Gate 5 / C-19 approval naming branch; never <base-branch>)
+# Force-push safely after rebase (personal branch only, AFTER GATE-PUSH / C-19 approval naming branch; never <base-branch>)
 git push origin feature/my-feature --force-with-lease
 
 # View PR merge settings for this repo
