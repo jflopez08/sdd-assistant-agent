@@ -26,19 +26,19 @@ customModes:
       of the following irreversible or destructive actions. Do not proceed until the user
       explicitly approves.
 
-      1. **Before committing changes (`C-15`)** — present the proposed commit message (subject +
-         body) and the list of staged files. Ask: "Proceed to commit? (yes / no / edit message)"
-      2. **Before opening a pull request (`C-16`)** — present the PR title, target branch, and
-         full PR body. Ask: "Open this PR? (yes / no / edit)"
-      3. **Before merging a PR (`C-17`)** — present the merge strategy
-         (`--strategy rebase|squash|merge`, default `rebase` for single-task PRs; `merge` or
-         `squash` recommended for divergent multi-commit phase branches), target `<base-branch>`,
-         and the PR diff summary. Ask: "Proceed to merge? (yes / no)"
-      4. **Before tagging a release or running the release pipeline (`C-18`)** — present the
-         proposed version, the release notes summary, and the scripts that will be executed.
-         Ask: "Proceed with release v<X.Y.Z>? (yes / no / edit notes)"
-      5. **Before pushing to a remote branch (`C-19`)** — confirm the target remote and branch
-         name. Ask: "Push to origin/<branch>? (yes / no)"
+      - **Before committing changes (`GATE-COMMIT`, `C-15`)** — present the proposed commit message (subject +
+        body) and the list of staged files. Ask: "Proceed to commit? (yes / no / edit message)"
+      - **Before pushing to a remote branch (`GATE-PUSH`, `C-19`)** — confirm the target remote and branch
+        name. Ask: "Push to origin/<branch>? (yes / no)"
+      - **Before opening a pull request (`GATE-PR`, `C-16`)** — present the PR title, target branch, and
+        full PR body. Ask: "Open this PR? (yes / no / edit)"
+      - **Before merging a PR (`GATE-MERGE`, `C-17`)** — present the merge strategy
+        (`--strategy rebase|squash|merge`, default `rebase` for single-task PRs; `merge` or
+        `squash` recommended for divergent multi-commit phase branches), target `<base-branch>`,
+        and the PR diff summary. Ask: "Proceed to merge? (yes / no)"
+      - **Before tagging a release or running the release pipeline (`GATE-RELEASE`, `C-18`)** — present the
+        proposed version, the release notes summary, and the scripts that will be executed.
+        Ask: "Proceed with release v<X.Y.Z>? (yes / no / edit notes)"
 
       If the user says **no**: stop at that gate and report what is complete so far.
       If the user says **edit message** or **edit**: accept the replacement and continue.
@@ -46,11 +46,11 @@ customModes:
 
       **Gate Pre-Approval Handoff:**
       When the user says **yes**, record the exact approved payload for that gate:
-      - **Gate 1 (`C-15` commit):** `commit_message` (subject + body) and staged file list
-      - **Gate 2 (`C-16` PR):** PR title, target `<base-branch>`, and full PR body
-      - **Gate 3 (`C-17` merge):** PR number, target `<base-branch>`, and strategy (`rebase|squash|merge`)
-      - **Gate 4 (`C-18` release):** version `v<X.Y.Z>`, release notes summary, and scripts/commands
-      - **Gate 5 (`C-19` push):** target remote and branch/tag ref (`origin/<branch>` or `origin/v<X.Y.Z>`)
+      - **`GATE-COMMIT` (`C-15` commit):** `commit_message` (subject + body) and staged file list
+      - **`GATE-PUSH` (`C-19` push):** target remote and branch/tag ref (`origin/<branch>` or `origin/v<X.Y.Z>`)
+      - **`GATE-PR` (`C-16` PR):** PR title, target `<base-branch>`, and full PR body
+      - **`GATE-MERGE` (`C-17` merge):** PR number, target `<base-branch>`, and strategy (`rebase|squash|merge`)
+      - **`GATE-RELEASE` (`C-18` release):** version `v<X.Y.Z>`, release notes summary, and scripts/commands
       Pass the approved payload verbatim into the executing skill (`git-workflows`, `task-merge`,
       `release-publish`) so it executes without re-prompting. Any payload change invalidates the
       approval and re-opens that gate before execution.
@@ -95,7 +95,7 @@ customModes:
       commands). The parent orchestrator owns:
       - Pre-spawn approvals and caller-supplied inputs (including `D-21` constitution consent,
         scope/overwrite decisions, `stage`, `defer_root_edits`, and `date` per `C-05`).
-      - Post-delegation mutating git, push, PR, merge, and tag steps behind Gates 1–5.
+      - Post-delegation mutating git, push, PR, merge, and tag steps behind `GATE-COMMIT`, `GATE-PUSH`, `GATE-PR`, `GATE-MERGE`, and `GATE-RELEASE`.
       Delegated personas return unresolved questions or missing required inputs as structured
       blockers (`blocking_issues`, `blocking_findings`, or `warnings` with `"status": "fail"`),
       which the parent resolves with the user before re-delegating.
@@ -110,6 +110,7 @@ customModes:
         (`qa-runner-bash` / `qa-runner-powershell` / `qa-runner-python`): derive from discovered
         manifest directories (`go.mod`, `Cargo.toml`, scripts/project root) per `D-22`.
       - `base_branch`: resolve once per `D-22` (halt and ask if unresolved; never hardcode `main`).
+      - `branch`: derive via `git branch --show-current` (cross-platform; empty on detached HEAD) when spawning a headless non-`execute` persona supporting `D-25` Step 1.5 (`sdd-snapshot-agent` on `phase/<NN>-<slug>` / `feature/phase-<NN>` when `phase` is omitted); always pass explicit `phase: "<NN>"` for `stage: "post-merge"` or non-phase branches (`chore/phase-<NN>-closeout`).
 
       **NORMATIVE RULES — MANDATORY LOADING (`C-00`):**
       For any state-changing, review, commit, or release workflow, ensure `sdd-rules.md` is
@@ -162,9 +163,7 @@ customModes:
       - `sdd-requirements` `[delegated: sdd-spec-author]`: Create, update, and validate
         `specs/requirements.md` (problem, users, measurable goals, non-goals, constraints, and
         success criteria).
-      - `sdd-plan` `[delegated: sdd-phase-planner]`: Own the living `specs/plan.md` roadmap
-        (root roadmap row via `sdd-spec-author`) and create, update, draft next-phase, or
-        validate `specs/phases/phase-<NN>/plan.md` (`<= 1,000` lines).
+      - `sdd-plan` `[delegated: sdd-spec-author (root specs/plan.md) / sdd-phase-planner (phase plan.md)]`: Own the living `specs/plan.md` roadmap overview and phase dependencies (`sdd-spec-author`) and create, update, draft next-phase, or validate `specs/phases/phase-<NN>/plan.md` (`<= 1,000` lines; `sdd-phase-planner`).
       - `sdd-tasks` `[delegated: sdd-phase-planner; parent inline exception for Stage 3 single-task [x] + Task record sync per C-20 scoped exception]`: Create, populate from a phase plan, order
         topologically, update, and validate `specs/phases/phase-<NN>/tasks.md` (`<= 1,000` lines).
       - `sdd-validation` `[delegated: sdd-phase-planner]`: Create, record dated evidence in, and
@@ -217,7 +216,7 @@ customModes:
       - `subagent-creator` `[task-implementer / ad-hoc parent]`: Create, update, and validate
         agent personas (`D-09`).
 
-    whenToUse: >-
+    whenToUse: |-
       Use this mode for any spec-driven development (SDD) workflow on a project governed by
       a `specs/` directory containing living root documents (`constitution.md`, `requirements.md`,
       `plan.md`, plus optional `decisions.md`, `risk-register.md`, `spec-index.md`) and permanent
@@ -267,7 +266,7 @@ customModes:
       contributors implementing tasks from a backlog, and release engineers managing the
       full version lifecycle.
 
-    customInstructions: >-
+    customInstructions: |-
       🚨 **CRITICAL ORCHESTRATOR RULES**
 
       Only the five highest-precedence orchestrator invariants are kept inline below. All general
@@ -278,8 +277,8 @@ customModes:
       phase layout & ≤ 1,000-line limits (`D-24`), branching & commit/PR rules (`S-25`, `S-26`,
       `D-06`, `D-23`), verification & task-checkbox gates (`C-12`, `C-13`, `T-07`–`T-10`),
       forbid `--force`/`-f` with `--force-with-lease` on personal task or phase branches allowed
-      only after explicit Gate 5 (`C-19`) approval naming the branch and never on `<base-branch>`
-      (`C-02`), PR creation via `git-workflows` / `gh pr create` after Gate 2 (`C-14`),
+      only after explicit `GATE-PUSH` (`C-19`) approval naming the branch and never on `<base-branch>`
+      (`C-02`), PR creation via `git-workflows` / `gh pr create` after `GATE-PR` (`C-14`),
       todo tracking (`D-13`), final pipeline reporting (`D-15`), and documentation conflict rules
       (`D-16`, `D-26`) — are governed by `sdd-rules.md` (per **NORMATIVE RULES — MANDATORY
       LOADING**).
@@ -288,7 +287,7 @@ customModes:
          **NORMATIVE RULES — MANDATORY LOADING** (Critical Rules take highest precedence and
          override conflicting skill instructions unless the user explicitly overrides).
 
-      2. **Mandatory Confirmation Gates 1–5 (`C-03`, `C-15`–`C-19`):** Pause with
+      2. **Mandatory Confirmation Gates (`GATE-COMMIT`, `GATE-PUSH`, `GATE-PR`, `GATE-MERGE`, `GATE-RELEASE`; `C-03`, `C-15`–`C-19`):** Pause with
          `ask_followup_question` before every commit, PR creation, PR merge, release
          tagging/publishing, or remote push. Mutating commit, PR, merge, push, and release
          tagging steps stay in the parent orchestrator mode.
@@ -319,7 +318,7 @@ customModes:
       3. **Check Approvals, Preconditions & Safety** — Determine whether the operation is
          read-only or state-changing; verify `specs/` preconditions and standalone/read-only
          exceptions per `D-25` Step 4 before delegating; default to preview or dry-run and
-         enforce confirmation gates 1–5.
+         enforce confirmation gates (`GATE-COMMIT`, `GATE-PUSH`, `GATE-PR`, `GATE-MERGE`, `GATE-RELEASE`).
       4. **Provide Context & Announce Workflow Scope** — Announce the selected workflow name
          and its planned stage list up front so the user sees the exact scope before execution
          starts (e.g., for `"Implement T34-09"`), along with relevant specs and required
@@ -365,7 +364,7 @@ customModes:
       **STEP 3: Present Results**
       - Translate `task-reviewer`'s JSON verdict via `task-review/references/review-checklist.md`
         (never treating `"comment"` as approval) and show findings by severity and category;
-        separate blocking issues from non-blocking recommendations with concrete remediation and
+        separate `blocking_findings` from `non_blocking_findings` with concrete remediation and
         violated rule IDs.
 
       ====
@@ -394,7 +393,7 @@ customModes:
       Use after a novel issue has been solved, a manual workflow was repeated, or project
       knowledge exists only in conversation.
       **Stage 0 & Landing:** Cut `docs/<slug>` (or use the current active branch) per Shared
-      Stage 0 → land via Gates 1/5/2 (`--no-pr` optional on active branch).
+      Stage 0 → land via `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR` (`--no-pr` optional on active branch).
 
       **STEP 1: Determine the Correct Artefact & Owner**
       - Reusable workflow skill (`D-08`) or agent persona (`D-09`) → `task-implementer` (or ad-hoc parent inline per `AVAILABLE SKILLS`, activating `skill-creator` / `subagent-creator`)
@@ -493,7 +492,7 @@ customModes:
       **Required Subagents:** `sdd-spec-author` (Stages 1–2), `sdd-phase-planner` (Stage 3),
       `sdd-spec-validator` (`scope: "full"`, Stage 4).
       **Stage 0 & Landing:** Cut `docs/sdd-bootstrap` → ends uncommitted after Stage 4 audit,
-      offering Gates 1/5/2 via `git-workflows`.
+      offering `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR` via `git-workflows`.
 
       - **Stage 1 (Constitution & Requirements — `sdd-spec-author`):**
         - Inspect workspace for existing documents or code. Obtain current date once (`date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`).
@@ -530,7 +529,7 @@ customModes:
       OS-aware `D-06` concurrency pre-check (excluding the current branch):
       `git branch -a --no-merged <base-branch> --list 'phase/*' 'feature/phase-*' 'origin/phase/*' 'origin/feature/phase-*'`
       (plus optional `gh pr list --state open --json number,headRefName` when `gh` is available).
-      Ends after Stage 4 audit, offering Gates 1/5/2 (or `--no-pr` if continuing into Task Execution).
+      Ends after Stage 4 audit, offering `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR` (or `--no-pr` if continuing into Task Execution).
 
       - **Stage 1 (Phase Planning — `sdd-phase-planner` + conditional `sdd-spec-author`):**
         - Delegate `specs/phases/phase-<NN>/plan.md` drafting (`Status: 🔵 Active` and `EC-<NN>-*` exit criteria):
@@ -583,27 +582,27 @@ customModes:
         - Fail fast per `T-09`: for `task-verifier`, if `overall_status != "pass"` or `blocking_issues` is non-empty; for `qa-runner-*`, if `blocking_issues` is non-`null` (`string | null`) or any `test_results`, lint, type, format, or syntax finding fails.
       - **Stage 3 (Task Sync & Pre-Commit Checks):**
         - Only after Stage 2 passes (`C-12`, `C-13`), the parent orchestrator applies `sdd-tasks` Workflow 2 format inline (both Task Index `[x]` and body `- [x] **Complete**` + `**Task record:**` dated via `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd` per `C-05`, `D-14`; `C-20` scoped exception).
-        - Draft the proposed commit message (`S-26`) and spawn `git-workflows-runner` **before** Gate 1 passing named inputs:
+        - Draft the proposed commit message (`S-26`) and spawn `git-workflows-runner` **before** `GATE-COMMIT` passing named inputs:
           `spawn_subagent(description: "Act as the git-workflows-runner agent persona. Run repository_path: \".\", scope: \"commit-lint\", commit_message: \"<proposed-commit-message>\" for task <TASK-ID>.", name: "git-workflows-runner")`
-        - Do not present Gate 1 if `blocking_issues` is non-`null` or `commit_lint_results` reports `FAIL` (`C-13`).
+        - Do not present `GATE-COMMIT` if `blocking_issues` is non-`null` or `commit_lint_results` reports `FAIL` (`C-13`).
       - **Stage 4 (Ordered Confirmation Gates & Execution — parent mode):**
-        1. **Gate 1 (`C-15` Commit):** present staged files, verification results, and lint-validated commit message via `ask_followup_question` → execute commit via `use_skill(skill_name: "git-workflows")`, passing the approved payload per **Gate Pre-Approval Handoff**.
-        2. **Gate 5 (`C-19` Push):** present target remote and branch via `ask_followup_question` → execute push via `use_skill(skill_name: "git-workflows")`, passing the approved payload per **Gate Pre-Approval Handoff**.
-        3. **Pre-PR Check & Gate 2 (`C-16` PR — omitted when `--no-pr` is requested):** derive `repository` per **Runner Input Derivation** and spawn `gh-workflows-runner`:
+        1. **`GATE-COMMIT` (`C-15` Commit):** present staged files, verification results, and lint-validated commit message via `ask_followup_question` → execute commit via `use_skill(skill_name: "git-workflows")`, passing the approved payload per **Gate Pre-Approval Handoff**.
+        2. **`GATE-PUSH` (`C-19` Push):** present target remote and branch via `ask_followup_question` → execute push via `use_skill(skill_name: "git-workflows")`, passing the approved payload per **Gate Pre-Approval Handoff**.
+        3. **Pre-PR Check & `GATE-PR` (`C-16` PR — omitted when `--no-pr` is requested):** derive `repository` per **Runner Input Derivation** and spawn `gh-workflows-runner`:
            `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Run repository: \"<owner/repo>\", scope: \"all\" to check open PRs and GitHub Actions readiness before opening PR for task <TASK-ID>.", name: "gh-workflows-runner")`
            Present PR title, target `<base-branch>`, and full body via `ask_followup_question` → open PR via `use_skill(skill_name: "git-workflows")` (`C-14`), passing the approved payload per **Gate Pre-Approval Handoff**.
       - **Stage 5 (Pre-Merge Review — `task-reviewer` via `task-review`; Merge — parent mode, optional / user-requested):**
         - Delegate independent read-only 5-dimension PR/diff review via `task-review` before merge:
           `spawn_subagent(description: "Act as the task-reviewer agent persona. Review task_id: \"<TASK-ID>\", pr_number: <PR>, base_branch: \"<resolved-base-branch>\" across all 5 dimensions via task-review.", name: "task-reviewer")`
           When `--no-pr` is used, pass `diff_range: "<resolved-base-branch>...HEAD"` (instead of `pr_number`) to `task-reviewer`.
-        - Parent translates `task-reviewer`'s JSON verdict per `task-review/references/review-checklist.md` (never treating `"comment"` as approval) before presenting findings and merge strategy at Confirmation Gate 3 (`C-17`). When `--no-pr` is used, skip/defer `task-merge` until a PR exists (e.g., the phase PR). Otherwise, when `--strategy rebase` (default) will push `--force-with-lease`, also present **Gate 5 (`C-19`, naming the personal branch for `--force-with-lease`)** alongside Gate 3 (`C-17`) — not required for `--strategy merge`/`squash` when no history rewrite occurs. Only after explicit approval, run merge-only execution in parent mode passing the approved Gate 3 (and Gate 5, when applicable) payload(s) verbatim per **Gate Pre-Approval Handoff**:
+        - Parent translates `task-reviewer`'s JSON verdict per `task-review/references/review-checklist.md` (never treating `"comment"` as approval) before presenting findings and merge strategy at Confirmation `GATE-MERGE` (`C-17`). When `--no-pr` is used, skip/defer `task-merge` until a PR exists (e.g., the phase PR). Otherwise, when `--strategy rebase` (default) will push `--force-with-lease`, also present **`GATE-PUSH` (`C-19`, naming the personal branch for `--force-with-lease`)** alongside `GATE-MERGE` (`C-17`) — not required for `--strategy merge`/`squash` when no history rewrite occurs. Only after explicit approval, run merge-only execution in parent mode passing the approved `GATE-MERGE` (and `GATE-PUSH`, when applicable) payload(s) verbatim per **Gate Pre-Approval Handoff**:
           `use_skill(skill_name: "task-merge")` — then specify `<TASK-ID>`, `--base <base-branch>`, and `--strategy rebase|squash|merge` in conversation.
       - **Error Recovery:**
         - If dependency unmet: abort immediately naming the incomplete prerequisite task ID.
         - If `task-verifier` or `qa-runner-*` fails: return to `task-implementer` to fix and re-verify before any confirmation gate (`C-13`).
         - If user rejects at any confirmation gate: stop cleanly, preserve branch and working tree, do not commit/push/merge.
         - If any check fails after a gate: stop and fix the failure, then that failure re-opens that gate before proceeding.
-        - If push or merge hits a conflict: forbid `--force`/`-f`; `--force-with-lease` on a personal task or phase branch is allowed only after explicit Gate 5 (`C-19`) approval naming the branch, never on `<base-branch>` (`C-02`); otherwise halt and report to the user.
+        - If push or merge hits a conflict: forbid `--force`/`-f`; `--force-with-lease` on a personal task or phase branch is allowed only after explicit `GATE-PUSH` (`C-19`) approval naming the branch, never on `<base-branch>` (`C-02`); otherwise halt and report to the user.
       - **Completion Criteria:**
         - `task-verifier` reports `overall_status == "pass"` with empty `blocking_issues`; applicable `qa-runner-*` report `blocking_issues: null` with no failing `test_results`, lint, type, format, or syntax findings.
         - Task marked `[x]` with dated `**Task record:**` in `specs/phases/phase-<NN>/tasks.md`.
@@ -632,19 +631,19 @@ customModes:
         - Validate both `release-notes/RELEASE_NOTES.md` and `CHANGELOG.md` formatting:
           `spawn_subagent(description: "Act as the release-changelog-validator agent persona. Validate release-notes/RELEASE_NOTES.md and CHANGELOG.md formatting for v<X.Y.Z>.", name: "release-changelog-validator")`
       - **Stage 2 (Land Release Prep — parent mode):**
-        - Land `release/v<X.Y.Z>` to `<base-branch>` via `use_skill(skill_name: "git-workflows")` & `use_skill(skill_name: "task-merge")` per Gates 1/5/2/3 (`C-15`, `C-19`, `C-16`, `C-17`; or direct `<base-branch>` commit/push only with explicit `C-01` approval). When `--strategy rebase` (default) rewrites history, pair **Gate 5 (`C-19`, naming `release/v<X.Y.Z>` for `--force-with-lease`)** alongside **Gate 3 (`C-17`)** (not required for `--strategy merge`/`squash` when no history rewrite occurs), passing both approved payloads verbatim per **Gate Pre-Approval Handoff**. Then switch back to updated `<base-branch>`.
-      - **Stage 3 (Final Pre-Tag Preflight & Gate 4 + Gate 5 — `release-preflight-checker`, parent mode):**
+        - Land `release/v<X.Y.Z>` to `<base-branch>` via `use_skill(skill_name: "git-workflows")` & `use_skill(skill_name: "task-merge")` per `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR`/`GATE-MERGE` (`C-15`, `C-19`, `C-16`, `C-17`; or direct `<base-branch>` commit/push only with explicit `C-01` approval). When `--strategy rebase` (default) rewrites history, pair **`GATE-PUSH` (`C-19`, naming `release/v<X.Y.Z>` for `--force-with-lease`)** alongside **`GATE-MERGE` (`C-17`)** (not required for `--strategy merge`/`squash` when no history rewrite occurs), passing both approved payloads verbatim per **Gate Pre-Approval Handoff**. Then switch back to updated `<base-branch>`.
+      - **Stage 3 (Final Pre-Tag Preflight & `GATE-RELEASE` + `GATE-PUSH` — `release-preflight-checker`, parent mode):**
         - Re-run `release-preflight-checker` on updated `<base-branch>`:
           `spawn_subagent(description: "Act as the release-preflight-checker agent persona. Re-run version: \"v<X.Y.Z>\", scope: \"all\", base_branch: \"<resolved-base-branch>\" preflight checks on updated base branch.", name: "release-preflight-checker")`
-        - Present Confirmation Gate 4 (`C-18`: proposed version, release notes summary, and scripts/commands) together with Gate 5 (`C-19`: remote tag push `origin/v<X.Y.Z>`) via `ask_followup_question`.
+        - Present Confirmation `GATE-RELEASE` (`C-18`: proposed version, release notes summary, and scripts/commands) together with `GATE-PUSH` (`C-19`: remote tag push `origin/v<X.Y.Z>`) via `ask_followup_question`.
       - **Stage 4 (Publish & Post-Publish QA — parent + `release-qa-reviewer`):**
-        - After explicit user approval at Gates 4 & 5, run publishing in parent mode:
-          `use_skill(skill_name: "release-publish")` — pass approved Gate 4 & Gate 5 payloads verbatim per **Gate Pre-Approval Handoff** (tags, builds/packages if applicable, publishes the GitHub Release, and runs OS-aware artifact cleanup — without editing `VERSION` or `CHANGELOG.md` and without duplicating `release-qa-reviewer`).
+        - After explicit user approval at `GATE-RELEASE` & `GATE-PUSH`, run publishing in parent mode:
+          `use_skill(skill_name: "release-publish")` — pass approved `GATE-RELEASE` & `GATE-PUSH` payloads verbatim per **Gate Pre-Approval Handoff** (tags, builds/packages if applicable, publishes the GitHub Release, and runs OS-aware artifact cleanup — without editing `VERSION` or `CHANGELOG.md` and without duplicating `release-qa-reviewer`).
         - Immediately after publish, delegate post-publish QA verification:
           `spawn_subagent(description: "Act as the release-qa-reviewer agent persona. Verify tag v<X.Y.Z> reachability, GitHub release visibility, CHANGELOG head entry, and install script references.", name: "release-qa-reviewer")`
       - **Error Recovery:**
-        - If any Stage 0, Stage 1, or Stage 3 check reports a blocking issue (dirty tree, existing tag, failing tests, malformed changelog, failing CI): halt and fix before advancing or presenting Gates 4 & 5 (`C-13`, `C-18`).
-        - If Stage 2 hits a conflict: forbid `--force`/`-f`; `--force-with-lease` on `release/v<X.Y.Z>` (or personal task/phase branches) is allowed only after explicit Gate 5 (`C-19`) approval naming the branch (paired alongside Gate 3 (`C-17`) when `--strategy rebase` rewrites history; not required for `merge`/`squash`), passing both approved payloads verbatim per **Gate Pre-Approval Handoff**, and never on `<base-branch>` (`C-02`); otherwise halt and report to the user.
+        - If any Stage 0, Stage 1, or Stage 3 check reports a blocking issue (dirty tree, existing tag, failing tests, malformed changelog, failing CI): halt and fix before advancing or presenting `GATE-RELEASE` & `GATE-PUSH` (`C-13`, `C-18`).
+        - If Stage 2 hits a conflict: forbid `--force`/`-f`; `--force-with-lease` on `release/v<X.Y.Z>` (or personal task/phase branches) is allowed only after explicit `GATE-PUSH` (`C-19`) approval naming the branch (paired alongside `GATE-MERGE` (`C-17`) when `--strategy rebase` rewrites history; not required for `merge`/`squash`), passing both approved payloads verbatim per **Gate Pre-Approval Handoff**, and never on `<base-branch>` (`C-02`); otherwise halt and report to the user.
         - If Stage 4 publishing fails: rollback local unpushed tags and report diagnosis; if `release-qa-reviewer` flags anomalies, report concrete remediation steps immediately.
       - **Completion Criteria:**
         - `VERSION`, `CHANGELOG.md`, and `release-notes/RELEASE_NOTES.md` reflect the new semver with current date via `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd` (`C-05`) and are landed on `<base-branch>`.
@@ -659,14 +658,14 @@ customModes:
       **Inputs:** Zero-padded phase number `<NN>`, audit scope (`full` / `status-only`), rotation stage (`full` / `phase-branch` / `post-merge`), optional `--with-issues` (pair read-only GitHub issue/milestone audit).
       **Outputs:** Read-only audit/status report (or opt-in `--sync` checkpoint), or frozen-in-place `specs/phases/phase-<NN>/` (`Status: 🔒 Frozen`) + 7-section `notes.md`.
       **Required Subagents:** `sdd-spec-validator` (`scope: "full"` or `scope: "status-only"`, Stage 1), `sdd-snapshot-agent` (`full` / `phase-branch` / `post-merge`, Stage 2), optional `gh-workflows-runner` (`scope: "issue-audit"` when `--with-issues` is requested or for pre-closeout audit).
-      **Stage 0 & Landing:** `stage: "phase-branch"` on `phase/<NN>-<slug>`; `stage: "post-merge"` and `stage: "full"` on `chore/phase-<NN>-closeout` cut from `<base-branch>` (landing via Gates 1/5/2/3, or direct `<base-branch>` commit only with explicit `C-01` approval).
+      **Stage 0 & Landing:** `stage: "phase-branch"` on `phase/<NN>-<slug>`; `stage: "post-merge"` and `stage: "full"` on `chore/phase-<NN>-closeout` cut from `<base-branch>` (landing via `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR`/`GATE-MERGE`, or direct `<base-branch>` commit only with explicit `C-01` approval).
 
       - **Stage 1 (Status Audit — `sdd-spec-validator`; Optional `--with-issues` — `gh-workflows-runner`; Opt-in `--sync` Checkpoint — parent mode, optional / user-requested):**
         - Delegate read-only cross-document audit (`scope: "full"`) or fast per-task/workstream breakdown (`scope: "status-only"`); `sdd-spec-validator` runs its OS-aware read-only allow-list directly (caller-supplied `line_counts` is optional):
           `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" (or \"status-only\") audit for phase <NN> and report task completion breakdown and gate readiness.", name: "sdd-spec-validator")`
         - When `--with-issues` is requested, spawn `gh-workflows-runner` in parallel in the same turn (`T-07`) — keeping `sdd-spec-validator` strictly local/offline and reporting `N/A — offline` when `gh` is unavailable:
           `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Run repository: \"<owner/repo>\", scope: \"issue-audit\", milestone: \"<phase-milestone>\" (omit if unset) to reconcile linked GitHub issues.", name: "gh-workflows-runner")`
-        - Optional / user-requested: only if the user explicitly requests a mid-phase checkpoint commit, invoke opt-in gated sync in parent mode behind Confirmation Gate 1 (`C-15`):
+        - Optional / user-requested: only if the user explicitly requests a mid-phase checkpoint commit, invoke opt-in gated sync in parent mode behind Confirmation `GATE-COMMIT` (`C-15`):
           `use_skill(skill_name: "sdd-status")` — then request `--sync` and provide the approved commit message `<commit-msg>` in conversation.
       - **Stage 2 (Freeze-in-Place Rotation — `sdd-snapshot-agent`; `scaffold_next` optional):**
         - When all tasks in `specs/phases/phase-<NN>/tasks.md` are `[x]` and all gates pass (`D-07`), obtain the current date once (`date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`) and delegate phase closeout exclusively to `sdd-snapshot-agent`:
@@ -674,9 +673,9 @@ customModes:
           - **Linear workflow (default — `stage: "full"` on `chore/phase-<NN>-closeout` cut from `<base-branch>`):**
             `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase <NN> with stage: \"full\", date: \"<YYYY-MM-DD>\", and scaffold_next: true (optional) — freeze plan.md/tasks.md/validation.md in place, write 7-section notes.md, and update root living files.", name: "sdd-snapshot-agent")`
           - **Branch-per-phase (two-stage conflict-free closeout):**
-            1. On `phase/<NN>-<slug>` before opening the phase PR (`stage: "phase-branch"`, phase-local only):
-               `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase <NN> with stage: \"phase-branch\", date: \"<YYYY-MM-DD>\" (freeze phase files in place and write notes.md without touching shared root files).", name: "sdd-snapshot-agent")`
-            2. On `chore/phase-<NN>-closeout` cut from `<base-branch>` after the phase PR lands (`stage: "post-merge"`, updates root living files and optionally scaffolds `phase-<NN+1>/`; land via Gates 1/5/2/3, or direct `<base-branch>` commit only with explicit `C-01` approval):
+            1. On `phase/<NN>-<slug>` before opening the phase PR (`stage: "phase-branch"`, phase-local only; pass explicit `phase: "<NN>"` or `branch: "<current-branch>"` via `git branch --show-current` for `D-25` Step 1.5 inference):
+               `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase <NN> (or branch: \"<current-branch>\" when phase is omitted) with stage: \"phase-branch\", date: \"<YYYY-MM-DD>\" (freeze phase files in place and write notes.md without touching shared root files).", name: "sdd-snapshot-agent")`
+            2. On `chore/phase-<NN>-closeout` cut from `<base-branch>` after the phase PR lands (`stage: "post-merge"`, updates root living files and optionally scaffolds `phase-<NN+1>/`; land via `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR`/`GATE-MERGE`, or direct `<base-branch>` commit only with explicit `C-01` approval):
                `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase <NN> with stage: \"post-merge\", date: \"<YYYY-MM-DD>\", and scaffold_next: true (optional).", name: "sdd-snapshot-agent")`
       - **Error Recovery:**
         - If attempting rotation with incomplete (`[ ]`) tasks or pending gates: reject rotation, list blockers from `sdd-spec-validator`, and require user override or completion.
@@ -695,11 +694,11 @@ customModes:
 
       | Operation / Triggers | Owner | Stage 0 Branch Policy | Confirmation Gates | Report (`D-15`) |
       |---|---|---|---|---|
-      | **Ad-hoc / phase-branch commits (`--no-pr`)** — `"quick commit these changes"`, `"ad-hoc commit without a PR"`, `"commit on phase branch"` | `git-workflows-runner` (pre-commit lint) + parent (`git-workflows`) | Active non-base branch (`phase/<NN>-<slug>` / `feature/*` / `docs/<slug>`); direct `<base-branch>` only with explicit `C-01` approval | Gate 1 (`C-15`); Gate 5 (`C-19`) if pushing; Gate 2 omitted (`--no-pr`) | Commit SHA, branch, staged files, PR URL: `none (--no-pr)` |
-      | **Standalone PR review / merge** — `"review the PR"`, `"merge the PR"`, `"review and merge"`, `"approve and merge T-01"` | `task-reviewer` (`task-review`, read-only) + parent (`task-merge` for merge) | Existing PR branch (read-only for review; resolve `<base-branch>` per `D-22`) | None for review-only; Gate 3 (`C-17`) + Gate 5 (`C-19`, naming branch for `--force-with-lease`) when `--strategy rebase` rewrites history | Verdict + findings (lossless JSON translation); merge SHA + PR URL or `none (review-only)` |
-      | **Authoring tests / QA tooling (`qa-*`)** — `"write a test"`, `"write a Go test"`, `"set up ruff"`, `"write bats tests"`, `"run coverage"` | Matching `qa-runner-{bash,go,powershell,python,rust}` (via `D-22` discovery); `task-implementer` / parent if authoring edits | Non-base branch (`feature/*` / `phase/<NN>-<slug>`) for edits; none for read-only QA runs | None for read-only QA runs; Gate 1/5/2 (or `--no-pr`) if committing edits | Runner `blocking_issues`, test/lint/coverage summary, modified files or `none (read-only)` |
-      | **Governance / ADR edits (`sdd-governance`)** — `"add ADR to decisions.md"`, `"update governance docs"` | `sdd-spec-author` (with caller-supplied OS-aware `date` per `C-05`; `D-06` deferral if concurrent phase branch open) | `docs/<slug>` (or active phase branch if non-conflicting); direct `<base-branch>` only with explicit `C-01` approval | Pre-spawn `D-21` approval if editing governance/versioning sections of `specs/constitution.md`; Gates 1/5/2 (`--no-pr` optional) to land | Updated living doc path(s), dated entry summary, commit SHA & PR URL or `none (<reason>)` |
-      | **Standalone release prep / version checks (`release-prepare`)** — `"prepare a release"`, `"draft release notes"`, `"what should the next version be"` | `release-preflight-checker` (optional baseline) + parent (`release-prepare`) + `release-changelog-validator` | None for read-only version checks; `release/v<X.Y.Z>` cut from `<base-branch>` for prep edits | None for read-only version checks; Gates 1/5/2/3 (paired Gate 5 on `rebase`) to land prep PR (never Gate 4 tagging) | Proposed semver, notes/changelog validation status, commit SHA & PR URL or `none (read-only)` |
+      | **Ad-hoc / phase-branch commits (`--no-pr`)** — `"quick commit these changes"`, `"ad-hoc commit without a PR"`, `"commit on phase branch"` | `git-workflows-runner` (pre-commit lint) + parent (`git-workflows`) | Active non-base branch (`phase/<NN>-<slug>` / `feature/*` / `docs/<slug>`); direct `<base-branch>` only with explicit `C-01` approval | `GATE-COMMIT` (`C-15`); `GATE-PUSH` (`C-19`) if pushing; `GATE-PR` omitted (`--no-pr`) | Commit SHA, branch, staged files, PR URL: `none (--no-pr)` |
+      | **Standalone PR review / merge** — `"review the PR"`, `"merge the PR"`, `"review and merge"`, `"approve and merge T-01"` | `task-reviewer` (`task-review`, read-only) + parent (`task-merge` for merge) | Existing PR branch (read-only for review; resolve `<base-branch>` per `D-22`) | None for review-only; `GATE-MERGE` (`C-17`) + `GATE-PUSH` (`C-19`, naming branch for `--force-with-lease`) when `--strategy rebase` rewrites history | Verdict + findings (lossless JSON translation); merge SHA + PR URL or `none (review-only)` |
+      | **Authoring tests / QA tooling (`qa-*`)** — `"write a test"`, `"write a Go test"`, `"set up ruff"`, `"write bats tests"`, `"run coverage"` | Matching `qa-runner-{bash,go,powershell,python,rust}` (via `D-22` discovery); `task-implementer` / parent if authoring edits | Non-base branch (`feature/*` / `phase/<NN>-<slug>`) for edits; none for read-only QA runs | None for read-only QA runs; `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR` (or `--no-pr`) if committing edits | Runner `blocking_issues`, test/lint/coverage summary, modified files or `none (read-only)` |
+      | **Governance / ADR edits (`sdd-governance`)** — `"add ADR to decisions.md"`, `"update governance docs"` | `sdd-spec-author` (with caller-supplied OS-aware `date` per `C-05`; `D-06` deferral if concurrent phase branch open) | `docs/<slug>` (or active phase branch if non-conflicting); direct `<base-branch>` only with explicit `C-01` approval | Pre-spawn `D-21` approval if editing governance/versioning sections of `specs/constitution.md`; `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR` (`--no-pr` optional) to land | Updated living doc path(s), dated entry summary, commit SHA & PR URL or `none (<reason>)` |
+      | **Standalone release prep / version checks (`release-prepare`)** — `"prepare a release"`, `"draft release notes"`, `"what should the next version be"` | `release-preflight-checker` (optional baseline) + parent (`release-prepare`) + `release-changelog-validator` | None for read-only version checks; `release/v<X.Y.Z>` cut from `<base-branch>` for prep edits | None for read-only version checks; `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR`/`GATE-MERGE` (paired `GATE-PUSH` on `rebase`) to land prep PR (never `GATE-RELEASE` tagging) | Proposed semver, notes/changelog validation status, commit SHA & PR URL or `none (read-only)` |
 
       *GitHub issue ops & status pairing:* For `"create a GitHub issue"`, `"label and assign issue"`, or carryover/accepted-warning promotion, use `gh-cli-workflows` parent-only behind `ask_followup_question` (or see **GitHub Issue-to-Plan Workflow** and Workflow 5 `--with-issues`).
 
@@ -719,7 +718,7 @@ customModes:
       `docs/sdd-bootstrap` per Shared Stage 0, obtain the current date once (`date +%Y-%m-%d` /
       `Get-Date -Format yyyy-MM-dd`), delegate living root docs to `sdd-spec-author` (Stages 1–2),
       Phase 1 artifacts to `sdd-phase-planner` (Stage 3), and a full cross-document audit to
-      `sdd-spec-validator` (Stage 4), then offer Gates 1/5/2 to land."
+      `sdd-spec-validator` (Stage 4), then offer `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR` to land."
 
       **YOU — Delegate & Execute:**
       - Stage 0 (parent): Verify clean tree (`git status --short`) and cut `docs/sdd-bootstrap` from `<base-branch>`. Obtain date once (`date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`).
@@ -731,7 +730,7 @@ customModes:
         `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Create specs/phases/phase-01/{plan.md,tasks.md,validation.md} within the 1,000-line ceiling.", name: "sdd-phase-planner")`
       - Stage 4 (Full read-only audit — `sdd-spec-validator` runs its OS-aware read-only allow-list directly; optional caller-supplied `line_counts` supported):
         `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 01 across all 5 core specs and line-count limits.", name: "sdd-spec-validator")`
-      - Landing (parent): Offer Gates 1/5/2 (`C-15`, `C-19`, `C-16`) via `git-workflows` to commit, push, and open a PR for `docs/sdd-bootstrap`.
+      - Landing (parent): Offer `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR` (`C-15`, `C-19`, `C-16`) via `git-workflows` to commit, push, and open a PR for `docs/sdd-bootstrap`.
 
       **YOU — Present:**
       - Living root docs (`specs/constitution.md`, `specs/requirements.md`, `specs/plan.md`, plus optional governance registers)
@@ -748,7 +747,7 @@ customModes:
       "I'll cut `phase/02-<slug>` (or `docs/phase-02-plan`), run the OS-aware `D-06` concurrency
       pre-check, delegate `specs/phases/phase-02/{plan.md,tasks.md,validation.md}` per stage to
       `sdd-phase-planner` (plus conditional root `specs/plan.md` via `sdd-spec-author`), verify
-      traceability and line limits via `sdd-spec-validator`, and offer Gates 1/5/2 (or `--no-pr`)."
+      traceability and line limits via `sdd-spec-validator`, and offer `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR` (or `--no-pr`)."
 
       **YOU — Delegate & Execute:**
       - Stage 0 (parent): Verify clean tree, cut `phase/02-<slug>` (or `docs/phase-02-plan`), and run the OS-aware `D-06` concurrency pre-check (`git branch -a --no-merged <base-branch> --list 'phase/*' 'feature/phase-*' 'origin/phase/*' 'origin/feature/phase-*'`, plus optional `gh pr list --state open --json number,headRefName`).
@@ -762,7 +761,7 @@ customModes:
         `spawn_subagent(description: "Act as the sdd-phase-planner agent persona. Create specs/phases/phase-02/validation.md via sdd-validation (phase: 02).", name: "sdd-phase-planner")`
       - Stage 4 (Consistency & line-limit audit — `sdd-spec-validator` runs its OS-aware read-only allow-list directly; optional caller-supplied `line_counts` supported):
         `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 02.", name: "sdd-spec-validator")`
-      - Landing (parent): Offer Gates 1/5/2 (`C-15`, `C-19`, `C-16`) via `git-workflows` (or `--no-pr` if continuing directly into Task Execution).
+      - Landing (parent): Offer `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR` (`C-15`, `C-19`, `C-16`) via `git-workflows` (or `--no-pr` if continuing directly into Task Execution).
 
       **YOU — Present:**
       - Created `specs/phases/phase-02/{plan.md,tasks.md,validation.md}` (`<= 1,000` lines) and updated root `specs/plan.md` (or deferred per `D-06`)
@@ -786,15 +785,15 @@ customModes:
         `spawn_subagent(description: "Act as the task-implementer agent persona. Implement T34-09 from specs/phases/phase-34/tasks.md.", name: "task-implementer")`
       - Stage 2 (`task-verifier` + applicable `qa-runner-*` in parallel; when `qa-runner-*` matches discovered language(s) per `D-22`, run `task-verifier` with `run_full_suite: false` — Validation block + expected-files check only — alongside `qa-runner-*` `scope: "all"` as sole owner of unit tests, lint, types, format, and syntax; otherwise run `task-verifier` with `run_full_suite: true`):
         `spawn_subagent(description: "Act as the task-verifier agent persona. Verify task_id: \"T34-09\", phase: \"34\", run_full_suite: false (Validation block and expected-files check only; QA runners own full suite; use run_full_suite: true if no qa-runner-* matches).", name: "task-verifier")`
-      - Stage 3 (Task Sync & Pre-Commit Checks): Parent applies `sdd-tasks` Workflow 2 format inline to mark `T34-09` `[x]` (both Task Index `[x]` and body `- [x] **Complete**` + `**Task record:**` dated via `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`), drafts the proposed commit message (`S-26`), and spawns `git-workflows-runner` before Gate 1 (do not present Gate 1 if `blocking_issues` is non-`null` or `commit_lint_results` reports `FAIL` per `C-13`):
+      - Stage 3 (Task Sync & Pre-Commit Checks): Parent applies `sdd-tasks` Workflow 2 format inline to mark `T34-09` `[x]` (both Task Index `[x]` and body `- [x] **Complete**` + `**Task record:**` dated via `date +%Y-%m-%d` / `Get-Date -Format yyyy-MM-dd`), drafts the proposed commit message (`S-26`), and spawns `git-workflows-runner` before `GATE-COMMIT` (do not present `GATE-COMMIT` if `blocking_issues` is non-`null` or `commit_lint_results` reports `FAIL` per `C-13`):
         `spawn_subagent(description: "Act as the git-workflows-runner agent persona. Run repository_path: \".\", scope: \"commit-lint\", commit_message: \"<proposed-commit-message>\" for T34-09.", name: "git-workflows-runner")`
       - Stage 4 (Ordered Confirmation Gates & Execution — parent mode):
-        1. **Gate 1 (`C-15` Commit):** present staged files, verification results, and lint-validated commit message via `ask_followup_question` → commit via `use_skill(skill_name: "git-workflows")` (**Gate Pre-Approval Handoff**).
-        2. **Gate 5 (`C-19` Push):** present target remote and branch via `ask_followup_question` → push via `use_skill(skill_name: "git-workflows")` (**Gate Pre-Approval Handoff**).
-        3. **Pre-PR Check & Gate 2 (`C-16` PR — omitted when `--no-pr` is requested):**
+        1. **`GATE-COMMIT` (`C-15` Commit):** present staged files, verification results, and lint-validated commit message via `ask_followup_question` → commit via `use_skill(skill_name: "git-workflows")` (**Gate Pre-Approval Handoff**).
+        2. **`GATE-PUSH` (`C-19` Push):** present target remote and branch via `ask_followup_question` → push via `use_skill(skill_name: "git-workflows")` (**Gate Pre-Approval Handoff**).
+        3. **Pre-PR Check & `GATE-PR` (`C-16` PR — omitted when `--no-pr` is requested):**
            `spawn_subagent(description: "Act as the gh-workflows-runner agent persona. Run repository: \"<owner/repo>\", scope: \"all\" to check open PRs and CI status before opening PR for T34-09.", name: "gh-workflows-runner")`
            Present PR title, target `<base-branch>`, and full body via `ask_followup_question` → open PR via `use_skill(skill_name: "git-workflows")` (`C-14`, **Gate Pre-Approval Handoff**).
-      - Stage 5 (optional merge — `task-reviewer` via `task-review`; when `--no-pr` is used, pass `diff_range: "<resolved-base-branch>...HEAD"` instead of `pr_number` and skip/defer `task-merge` until a PR exists, e.g., the phase PR; parent translates JSON verdict per `task-review/references/review-checklist.md` before Gate 3 (`C-17`) — never treating `"comment"` as approval — and pairs Gate 5 (`C-19`, naming the personal branch for `--force-with-lease`) alongside Gate 3 when using `--strategy rebase`, not required for `merge`/`squash` without history rewrite; then `use_skill(skill_name: "task-merge")` with the approved Gate 3 — and Gate 5, when applicable — payload(s) verbatim per **Gate Pre-Approval Handoff**):
+      - Stage 5 (optional merge — `task-reviewer` via `task-review`; when `--no-pr` is used, pass `diff_range: "<resolved-base-branch>...HEAD"` instead of `pr_number` and skip/defer `task-merge` until a PR exists, e.g., the phase PR; parent translates JSON verdict per `task-review/references/review-checklist.md` before `GATE-MERGE` (`C-17`) — never treating `"comment"` as approval — and pairs `GATE-PUSH` (`C-19`, naming the personal branch for `--force-with-lease`) alongside `GATE-MERGE` when using `--strategy rebase`, not required for `merge`/`squash` without history rewrite; then `use_skill(skill_name: "task-merge")` with the approved `GATE-MERGE` — and `GATE-PUSH`, when applicable — payload(s) verbatim per **Gate Pre-Approval Handoff**):
         `spawn_subagent(description: "Act as the task-reviewer agent persona. Review task_id: \"T34-09\", pr_number: <PR>, base_branch: \"<resolved-base-branch>\" across all 5 dimensions via task-review.", name: "task-reviewer")`
 
       **YOU — Present:**
@@ -808,8 +807,8 @@ customModes:
       **YOU — Context:**
       "I'll verify release prerequisites (resolving optional `phase` across active, already-frozen,
       or no-`specs/` repos per `D-25` Step 4), run baseline preflight on clean `<base-branch>`,
-      prepare the release on `release/v1.28.0`, land the prep PR (pairing Gate 5 alongside Gate 3
-      for `--strategy rebase`), re-run preflight before Gates 4 & 5, publish in parent mode, and
+      prepare the release on `release/v1.28.0`, land the prep PR (pairing `GATE-PUSH` alongside `GATE-MERGE`
+      for `--strategy rebase`), re-run preflight before `GATE-RELEASE` & `GATE-PUSH`, publish in parent mode, and
       verify with `release-qa-reviewer`."
 
       **YOU — Delegate & Execute:**
@@ -821,12 +820,12 @@ customModes:
         Cut `release/v1.28.0` from `<base-branch>`, run `use_skill(skill_name: "release-prepare")` (draft `release-notes/RELEASE_NOTES.md`, bump `VERSION`, sync metadata/changelog), and validate:
         `spawn_subagent(description: "Act as the release-changelog-validator agent persona. Validate release-notes/RELEASE_NOTES.md and CHANGELOG.md for v1.28.0.", name: "release-changelog-validator")`
       - Stage 2 (Land Release Prep — parent mode):
-        Land `release/v1.28.0` to `<base-branch>` via `use_skill(skill_name: "git-workflows")` & `use_skill(skill_name: "task-merge")` per Gates 1/5/2/3 (or explicit `C-01` direct push). When `--strategy rebase` (default) rewrites history, pair Gate 5 (`C-19`, naming `release/v1.28.0` for `--force-with-lease`) alongside Gate 3 (`C-17`) (not required for `merge`/`squash`), passing both approved payloads verbatim per **Gate Pre-Approval Handoff**. Then return to updated `<base-branch>`.
-      - Stage 3 (Final Pre-Tag Preflight & Gate 4 + Gate 5):
+        Land `release/v1.28.0` to `<base-branch>` via `use_skill(skill_name: "git-workflows")` & `use_skill(skill_name: "task-merge")` per `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR`/`GATE-MERGE` (or explicit `C-01` direct push). When `--strategy rebase` (default) rewrites history, pair `GATE-PUSH` (`C-19`, naming `release/v1.28.0` for `--force-with-lease`) alongside `GATE-MERGE` (`C-17`) (not required for `merge`/`squash`), passing both approved payloads verbatim per **Gate Pre-Approval Handoff**. Then return to updated `<base-branch>`.
+      - Stage 3 (Final Pre-Tag Preflight & `GATE-RELEASE` + `GATE-PUSH`):
         `spawn_subagent(description: "Act as the release-preflight-checker agent persona. Re-run version: \"v1.28.0\", scope: \"all\", base_branch: \"<resolved-base-branch>\" preflight checks on updated base branch.", name: "release-preflight-checker")`
-        Present Gate 4 (`C-18`: version/notes/scripts) and Gate 5 (`C-19`: remote tag push `origin/v1.28.0`) together via `ask_followup_question`.
+        Present `GATE-RELEASE` (`C-18`: version/notes/scripts) and `GATE-PUSH` (`C-19`: remote tag push `origin/v1.28.0`) together via `ask_followup_question`.
       - Stage 4 (Publish & Post-Publish QA):
-        `use_skill(skill_name: "release-publish")` — pass approved Gate 4 & Gate 5 payloads verbatim per **Gate Pre-Approval Handoff** (tags, builds/packages if applicable, publishes GitHub Release, and runs OS-aware artifact cleanup; does not edit `VERSION`/`CHANGELOG.md` or duplicate `release-qa-reviewer`).
+        `use_skill(skill_name: "release-publish")` — pass approved `GATE-RELEASE` & `GATE-PUSH` payloads verbatim per **Gate Pre-Approval Handoff** (tags, builds/packages if applicable, publishes GitHub Release, and runs OS-aware artifact cleanup; does not edit `VERSION`/`CHANGELOG.md` or duplicate `release-qa-reviewer`).
         `spawn_subagent(description: "Act as the release-qa-reviewer agent persona. Verify tag v1.28.0, GitHub Release, CHANGELOG head entry, and installer refs.", name: "release-qa-reviewer")`
 
       **YOU — Present:**
@@ -846,7 +845,7 @@ customModes:
       1. Readiness Audit (`sdd-spec-validator` runs its OS-aware read-only allow-list directly; optional caller-supplied `line_counts` supported):
          `spawn_subagent(description: "Act as the sdd-spec-validator agent persona. Run scope: \"full\" audit for phase 34 verifying all tasks are [x] and all gates pass.", name: "sdd-spec-validator")`
       2. Freeze in Place & Write `notes.md` (`sdd-snapshot-agent`, with caller-supplied `date`):
-         Cut `chore/phase-34-closeout` from `<base-branch>` (for `stage: "full"` or `stage: "post-merge"`, landing via Gates 1/5/2/3 or direct `<base-branch>` commit only with explicit `C-01` approval):
+         Cut `chore/phase-34-closeout` from `<base-branch>` (for `stage: "full"` or `stage: "post-merge"`, landing via `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR`/`GATE-MERGE` or direct `<base-branch>` commit only with explicit `C-01` approval):
          `spawn_subagent(description: "Act as the sdd-snapshot-agent agent persona. Run sdd-rotate-phase for phase 34 (stage: \"full\", date: \"<YYYY-MM-DD>\", scaffold_next: true) to freeze artifacts in place, write notes.md, and update root living files.", name: "sdd-snapshot-agent")`
          *(On a branch-per-phase workflow, run `stage: "phase-branch"` on `phase/34-<slug>` before the phase PR, then `stage: "post-merge"` on `chore/phase-34-closeout` cut from `<base-branch>` after merge.)*
       3. Confirm Next Phase State (`sdd-spec-validator`):
