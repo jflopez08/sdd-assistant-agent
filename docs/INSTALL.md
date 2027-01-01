@@ -348,26 +348,26 @@ Each of the **23 skills** corresponds to a subdirectory under `skills/` in the r
 | Skill                  | Description                                                              |
 |------------------------|--------------------------------------------------------------------------|
 | `gh-cli-workflows`     | GitHub CLI (`gh`) workflows for PRs & reviews, single/multi-issue reading, ambiguity triage & `templates/issue-remediation-plan.md`, Actions/CI, and releases/`gh api` automation (with `templates/`, `scripts/`, `evals/`, `eval-viewer/`, and `references/releases.md`) |
-| `git-workflows`        | Unified Git operations: all-5 `S-25` Workflow 1 tracked/non-task commits & PRs (`--no-pr`, `--base`), dynamic protected branches, Gate 1/5/2 handoff, `/quick-commit` ad-hoc pushes, branching, base sync, `git worktree`, and conflict resolution |
+| `git-workflows`        | Unified Git operations: all-5 `S-25` Workflow 1 tracked/non-task commits & PRs (`--no-pr`, `--base`), dynamic protected branches, `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR` handoff, `/quick-commit` ad-hoc pushes, branching, base sync, `git worktree`, and conflict resolution |
 | `qa-bash`              | Bash/POSIX shell QA: `bash -n`, `shellcheck`, `shfmt`, `bats-core`, strict mode, and portability |
 | `qa-go`                | Go code quality: `go test`, `go vet`, `golangci-lint`, and `gofmt`      |
 | `qa-powershell`        | PowerShell QA: AST syntax parsing, `PSScriptAnalyzer`, `Pester` v5, strict mode, and `pwsh`/5.1 compatibility |
 | `qa-python`            | Python code quality: `pytest`, `ruff`, `mypy`/`pyright`, and fixtures    |
 | `qa-rust`              | Rust code quality: `cargo test`, `clippy`, `rustfmt`, and `cargo audit`  |
 | `release-prepare`      | Analyze git log, propose version bump, sole `CHANGELOG.md` writer + `release-notes/RELEASE_NOTES.md`, optional `README.md` `Current Version` row when present |
-| `release-publish`      | Verify-only OS-aware `VERSION & Clean-Tree Verification` (zero `git commit`/`--amend`), Gate 4/5 handoff, tag/build/publish, mode-delegated post-publish QA & OS-aware artifact cleanup |
+| `release-publish`      | Verify-only OS-aware `VERSION & Clean-Tree Verification` (zero `git commit`/`--amend`), `GATE-RELEASE`/`GATE-PUSH` handoff, tag/build/publish, mode-delegated post-publish QA & OS-aware artifact cleanup |
 | `sdd-constitution`     | Create, update, and validate `specs/constitution.md`                     |
 | `sdd-governance`       | Create, update, and validate `decisions.md`, `risk-register.md`, and `spec-index.md` |
 | `sdd-plan`             | Own living `specs/plan.md` roadmap and permanent `specs/phases/phase-<NN>/plan.md` |
 | `sdd-requirements`     | Create, update, and validate `specs/requirements.md`                     |
 | `sdd-rotate-phase`     | Freeze completed `specs/phases/phase-<NN>/` in place, write 7-section `notes.md` (zero `CHANGELOG.md` writes); supports `--stage phase-branch\|post-merge\|full` |
-| `sdd-status`           | Read-only cross-document integrity audit, progress report, and gated `--sync` (zero `CHANGELOG.md` writes; Gate 1/5 handoff) |
+| `sdd-status`           | Read-only cross-document integrity audit, progress report, and gated `--sync` (zero `CHANGELOG.md` writes; `GATE-COMMIT`/`GATE-PUSH` handoff) |
 | `sdd-tasks`            | Own permanent `specs/phases/phase-<NN>/tasks.md` with topological ordering |
 | `sdd-validation`       | Own permanent `specs/phases/phase-<NN>/validation.md` gate tracking        |
 | `skill-creator`        | Create, modify, evaluate, and optimize Bob skills                        |
 | `subagent-creator`     | Guided workflow for designing and deploying Bob agent personas           |
 | `task-implement`       | Implement a task from the active phase `tasks.md` step by step           |
-| `task-merge`           | Merge-only integration for an open task or phase PR with non-task `S-25` classification, accepted mapped verdicts, dynamic protected branches, and Gate 3/5 handoff (`--base`, `--strategy rebase\|squash\|merge`) |
+| `task-merge`           | Merge-only integration for an open task or phase PR with non-task `S-25` classification, accepted mapped verdicts, dynamic protected branches, and `GATE-MERGE`/`GATE-PUSH` handoff (`--base`, `--strategy rebase\|squash\|merge`) |
 | `task-review`          | Strictly read-only unified 5-dimension PR/diff/files review (`--paths`/`--diff`), lossless 4-row verdict table, dynamic protected branches, and phase-PR gate audit; hands off to `task-merge` |
 | `task-verify`          | Verify and test that a completed task is working correctly                |
 
@@ -396,8 +396,8 @@ applying its four always-on SDD sections (**50 rules**, including `S-25`–`S-27
 (**45 rules**, including `S-20`–`S-24` with advisory `S-22`; single canonical trigger
 excluding `.bob/`, `~/.bob/`, and `$HOME\.bob\`). Key cross-repo defaults include
 `C-02` (`--force`/`-f` forbidden; `--force-with-lease` on personal task/phase branches only
-after explicit Gate 5 `C-19` approval naming the branch, never on `<base-branch>`), `C-14`
-(`git-workflows` / `gh pr create` after Gate 2), `S-26` (all 11 standard Conventional Commits
+after explicit `GATE-PUSH` (`C-19`) approval naming the branch, never on `<base-branch>`), `C-14`
+(`git-workflows` / `gh pr create` after `GATE-PR` (`C-16`)), `S-26` (all 11 standard Conventional Commits
 types), `S-25`/`D-23` non-task branches (`docs/<slug>`, `chore/phase-<NN>-closeout`,
 `release/v<X.Y.Z>`), canonical **5-step `D-22` `<base-branch>` resolution ladder**
 (referenced by `D-03` `(resolved per D-22)`), `T-10` `Validation block`, `S-15`
@@ -428,6 +428,39 @@ git pull && bash install.sh
 
 # Upgrade to a specific version (downloads from GitHub Releases)
 bash install.sh --version v1.30.0
+```
+
+### Upgrading to Named Confirmation Gates (`v1.39.0`)
+
+Starting in **`v1.39.0`**, numbered confirmation gates are replaced by self-describing named
+gates across `rules/sdd-rules.md`, `modes/sdd-assistant.yaml`, `agent_personas/`, `skills/`,
+and governance docs (`C-15`–`C-19` rule IDs are unchanged):
+
+| Legacy Name | Named Gate (`v1.39.0+`) | Rule ID | Purpose |
+|-------------|-------------------------|---------|---------|
+| Gate 1 | `GATE-COMMIT` | `C-15` | Stage and commit changes |
+| Gate 5 | `GATE-PUSH` | `C-19` | Push branch/tag (incl. `--force-with-lease`) |
+| Gate 2 | `GATE-PR` | `C-16` | Open a pull request |
+| Gate 3 | `GATE-MERGE` | `C-17` | Merge a pull request |
+| Gate 4 | `GATE-RELEASE` | `C-18` | Cut tag and publish release |
+
+Re-install the updated bundle in your active scope to pick up the named gates and literal
+YAML block-scalar mode formatting:
+
+```bash
+# macOS / Linux (global)
+./install.sh
+
+# macOS / Linux (workspace)
+./install.sh --workspace <path>
+```
+
+```powershell
+# Windows PowerShell (global)
+.\install.ps1
+
+# Windows PowerShell (workspace)
+.\install.ps1 -Workspace <path>
 ```
 
 ### Stale artifact cleanup

@@ -116,7 +116,7 @@ The bundle includes the **`sdd-assistant`** custom Bob mode ([`modes/sdd-assista
 - **Full SDD lifecycle**: Coordinates project bootstrap, living specs, phase planning, task execution, code review, phase rotation, and knowledge capture.
 - **GitHub Issue-to-Plan workflow**: Triages issues and milestones, updates requirements and ADRs, inserts tasks into active phases, and tracks issue status.
 - **Two-phase release pipeline**: Separates release preparation (`release-prepare`, sole `CHANGELOG.md` writer) from verify-only publishing (`release-publish`) with delegated post-publish QA.
-- **Confirmation gates & safe branching**: Enforces explicit approval gates (Gates 1–5) for commits, PRs, merges, publishes, and `--force-with-lease` pushes, plus canonical task and non-task branch conventions (`feature/<task>`, `phase/<NN>-<slug>`, `docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`).
+- **Confirmation gates & safe branching**: Enforces explicit approval gates (`GATE-COMMIT`, `GATE-PUSH`, `GATE-PR`, `GATE-MERGE`, `GATE-RELEASE`) for commits, PRs, merges, publishes, and `--force-with-lease` pushes, plus canonical task and non-task branch conventions (`feature/<task>`, `phase/<NN>-<slug>`, `docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`).
 - **Subagent delegation & workspace-first resolution**: Registers 19 subagents (17 custom personas plus Bob's built-in `explore` and `general`), resolving agents and rules from `<workspace>/.bob/` first with global `~/.bob/` fallback.
 - **Cross-platform rulebook**: Loads `rules/sdd-rules.md` (50 always-on SDD rules + 45 conditional skills-repository rules) with Linux/macOS and Windows/PowerShell parity.
 

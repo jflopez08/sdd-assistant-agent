@@ -62,7 +62,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T45-04 | Update `agent_personas/{sdd-snapshot-agent,git-workflows-runner}.md` (`#158`* Option A + Mode A halt, `#162`* named gates) | B | `#158`*, `#162`* | T45-02 | [x] |
 | T45-05 | Update `skills/{sdd-rotate-phase,git-workflows,task-merge,release-publish,sdd-status}/` (`11` files) for `#158` & `#162`* | C | `#158`, `#162`* | T45-02, T45-04 | [x] |
 | T45-06 | Add installer multi-line round-trip tests in `scripts/tests/test_install_uninstall.sh` (`#159`, `#160`) & `\bgates?\s*[1-5]\b` guard in `scripts/ci-lint.sh` Pass 5 (`#162`*) | C | `#159`, `#160`, `#162`* | T45-03, T45-04, T45-05 | [x] |
-| T45-07 | Synchronize all required governance files (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/plan.md`, `specs/spec-index.md` `6/6 Implemented`) (`#162`) | D | `#162` | T45-06 | [ ] |
+| T45-07 | Synchronize all required governance files (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/plan.md`, `specs/spec-index.md` `6/6 Implemented`) (`#162`) | D | `#162` | T45-06 | [x] |
 | T45-08 | Run full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `6/6` issue closure audit (`#157`–`#162`), zero stale `gates? [1-5]`, DRY/portability/OS-awareness & frozen-history audits | D | `#157`–`#162` (audit) | T45-07 | [ ] |
 | T45-09 | Record pre-tag gates `V45-01`–`V45-08`, mitigate `RSK-P45-01`–`RSK-P45-05`, bump `VERSION` → `1.39.0`, sync `23` skills, update `README.md`, `CHANGELOG.md` (with gate mapping) & `RELEASE_NOTES.md`, dry-run release | E | — | T45-08 | [ ] |
 | T45-10 | Merge release PR, publish tag `v1.39.0` & GitHub Release, close `V45-09`–`V45-11`, freeze Phase 45 in place & write 7-section `notes.md` via `chore/phase-45-closeout` | E | — | T45-09 | [ ] |
@@ -359,7 +359,7 @@ bash -n scripts/tests/test_install_uninstall.sh scripts/ci-lint.sh
 
 ### T45-07 — Synchronize All Required Governance Files (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/`, `specs/`) (`#162`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Synchronize all required governance, architecture, installation, contribution, and living specification documents with post-Phase-45 repo state, named confirmation gates, and consumer re-install instructions; close `#162`.
 
@@ -390,6 +390,8 @@ test "$(grep -cE '^\| SPEC-26[1-6] .*Implemented' specs/spec-index.md)" -eq 6
 ```
 
 **Gate:** `V45-07`
+
+**Task record:** 2026-12-31 — Synchronized `12` governance/docs files (`docs/ARCHITECTURE.md` `688L`, `docs/INSTALL.md` `666L` incl. `Upgrading to Named Confirmation Gates (v1.39.0)` mapping table + paired install commands, `CONTRIBUTING.md` `142L`, `README.md` `223L` keeping `Current Version` `1.38.0`, all `6` scoped `AGENTS.md` files, `specs/plan.md` `Architecture Overview` keeping Phase 45 `🔵 In Progress`, and `specs/spec-index.md` promoting `SPEC-261`–`SPEC-266` `6/6 Implemented` + `v6.19`). Validated `6/6`, `0` active `\bgates?[[:space:]]*[1-5]\b` hits (only `docs/INSTALL.md:441-445` migration table and `docs/ARCHITECTURE.md:652,659` historical Phase 38/39 bullets remain), and `ci-lint.sh` (`227/227`) exit `0`. `#162` closes on push (`f99a971`, `7860c32`, `0400205`, `9129c93`, `82956ae`, + `T45-07` SHA).
 
 ---
 

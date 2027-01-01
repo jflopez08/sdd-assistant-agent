@@ -35,14 +35,14 @@ project.
 > `D-15` added `none (<reason>)`, `D-22` added 3-step `<base-branch>` resolution (default
 > `main`), and `D-25` Step 4 added the missing-`specs/` offer-bootstrap fallback with 4
 > standalone/read-only exceptions. In Phase 38, `C-14` dropped `create_pull_request` in favor
-> of `git-workflows` / `gh pr create` after Gate 2, `S-25` (referenced by `D-23`) added
+> of `git-workflows` / `gh pr create` after `GATE-PR` (`C-16`), `S-25` (referenced by `D-23`) added
 > canonical non-task branches (`docs/<slug>`, `chore/phase-<NN>-closeout`, `release/v<X.Y.Z>`),
 > `D-24` became a universal active/new-phase `<= 1,000`-line ceiling (pre-existing
 > `Status: 🔒 Frozen` phases exempt), `D-25` Step 4 adopted the 4-state missing-`specs/`
 > precondition, and Portability Correction #2 removed repo-only citations (`DEC-P*`,
 > `modes/sdd-assistant.yaml`, `specs/constitution.md §2.6`), enforced by `scripts/ci-lint.sh`
 > Passes 4 & 5. In Phase 39, `C-02` forbade `--force`/`-f` and permitted
-> `--force-with-lease` on personal task/phase branches only after explicit Gate 5 (`C-19`)
+> `--force-with-lease` on personal task/phase branches only after explicit `GATE-PUSH` (`C-19`)
 > approval naming the branch (never on `<base-branch>`), `S-26` expanded to all 11 standard
 > Conventional Commits types (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
 > `build`, `ci`, `chore`, `revert`), `D-08` moved next to `D-09` in always-on
@@ -69,7 +69,10 @@ project.
 > `## Skills-Repository Rules (Conditional)`, `C-20` added a bounded small-edit inline clause,
 > `D-25` Step 1.5 required explicit `--phase <NN>` for `chore/phase-<NN>-closeout` and
 > `docs/phase-<NN>-plan`, and canonical zero-padded numeric `T<NN>-<XX>` grammar replaced
-> workstream-suffixed task IDs (incl. `D-03` `T02-01`).
+> workstream-suffixed task IDs (incl. `D-03` `T02-01`). In Phase 45 (`#162`; **155 lines**,
+> 95 unchanged rule IDs preserved), `C-02`, `C-14`, `C-15`–`C-19`, and `D-15` migrated from
+> numbered gates to named confirmation gates (`GATE-COMMIT`, `GATE-PUSH`, `GATE-PR`,
+> `GATE-MERGE`, `GATE-RELEASE`).
 
 ## Ordered Sections & Intra-File Precedence (`C-00`)
 

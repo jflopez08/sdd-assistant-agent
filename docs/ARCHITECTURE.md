@@ -43,13 +43,13 @@ isolated workloads (e.g., running QA checks or freezing phase artifacts).
   17 custom personas from `agent_personas/*.md` plus 2 IBM Bob built-in agents `explore` and
   `general` for ad-hoc/exploration delegation only; enforced by
   `scripts/ci-validate-personas.sh` Check 4).
-  `modes/sdd-assistant.yaml` (**898 lines**) retains only critical orchestrator rules inline, DRYly consolidates
+  `modes/sdd-assistant.yaml` (**897 lines**, literal `|-` YAML block scalars for `whenToUse`/`customInstructions`) retains only critical orchestrator rules inline, DRYly consolidates
   `SUBAGENT DELEGATION` (`C-20`, with bounded small-edit inline clause), `NORMATIVE RULES` (skipping redundant `read_file` when
   already injected as a project rule, loading `.bob/rules-sdd-assistant/sdd-rules.md`
   workspace-first with global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`, and stopping
   with GitHub URL + `install.sh` / `install.ps1` commands if absent from both context and
-  disk), **Gate Pre-Approval Handoff** (Gates 1–5 exact payload + invalidation), **Runner
-  Input Derivation** (explicit named inputs, `scope: "pre-merge"`/`"all"`,
+  disk), **Gate Pre-Approval Handoff** (named gates `GATE-COMMIT`, `GATE-PUSH`, `GATE-PR`, `GATE-MERGE`, `GATE-RELEASE` exact payload + invalidation), **Runner
+  Input Derivation** (explicit named inputs incl. `branch` via `git branch --show-current` for headless Step 1.5 inference, `scope: "pre-merge"`/`"all"`,
   `run_full_suite: true`, JSON failure fields), **Headless Delegated Execution**, compact
   5-row `STANDALONE OPERATIONS` quick-dispatch table + concise GitHub issue ops note, `"create a GitHub issue"` /
   `"label and assign issue"` `whenToUse` triggers, explicit Knowledge Capture owners (incl.
@@ -59,7 +59,7 @@ isolated workloads (e.g., running QA checks or freezing phase artifacts).
   agents workspace-first from `.bob/agents/` with global fallback `~/.bob/agents/`, invokes
   parent skills via `use_skill(skill_name: "<skill>")` with prose parameters, supplies caller
   `date` across `9/9` `sdd-spec-author`/`sdd-snapshot-agent` spawns, runs an OS-aware `D-06`
-  concurrency pre-check in Task Planning, supports 5-input Code Review with lossless verdict
+  concurrency pre-check in Task Planning, supports 5-input Code Review (`blocking_findings` / `non_blocking_findings`) & lossless verdict
   translation, includes the **GitHub Issue-to-Plan** workflow/option & triggers (Step 1
   `milestone`, Step 3b `requirements.md` Mode 2 + opt-in `DEC-P<NN>-<XX>` via `sdd-spec-author`
   with `C-05`/`D-06`, Step 5b active-phase `Insert-Task` via `sdd-phase-planner` →
@@ -68,19 +68,19 @@ isolated workloads (e.g., running QA checks or freezing phase artifacts).
   parent-side `gh-workflows-runner` closeout audit, Completion `#149` promotion pointer), updates
   Bootstrap (`audited by sdd-spec-validator`) & Release (`five-stage pipeline`) Purpose
   wording, tags all 23 **`AVAILABLE SKILLS`** inline across 3 execution tiers + meta tier (`[parent]`,
-  `[dual: <persona> / parent]`, `[delegated: <persona>]`, `[task-implementer / ad-hoc parent]`,
+  `[dual: <persona> / parent]`, `[delegated: <persona>]`, `[delegated: sdd-spec-author (root specs/plan.md) / sdd-phase-planner (phase plan.md)]` for `sdd-plan`, `[task-implementer / ad-hoc parent]`,
   plus explicit `C-20` Stage 3 parent inline exception on `sdd-tasks`), simplifies all 6
   `sdd-spec-validator` spawns (no mandatory parent `wc -l`/`Measure-Object -Line`
   pre-computation), configures Task Execution (`--no-pr`/`--base` Inputs, numeric `T03-01`,
   Stage 2 `run_full_suite: false` with `qa-runner-*` `scope: "all"` / `run_full_suite: true`
-  fallback, Stage 3 `scope: "commit-lint"` + `blocking_issues`/`FAIL` Gate 1 block, Stage 5
+  fallback, Stage 3 `scope: "commit-lint"` + `blocking_issues`/`FAIL` `GATE-COMMIT` block, Stage 5
   `diff_range`/deferred merge), splits `task-verifier` (`overall_status`) vs. `qa-runner-*`
-  (`blocking_issues` non-`null`) fail-fast criteria and pairs conditional Gate 5 (`C-19`) with
-  Gate 3 (`C-17`) when `--strategy rebase` pushes `--force-with-lease`, pairs a compact
+  (`blocking_issues` non-`null`) fail-fast criteria and pairs conditional `GATE-PUSH` (`C-19`) with
+  `GATE-MERGE` (`C-17`) when `--strategy rebase` pushes `--force-with-lease`, pairs a compact
   Shared Stage 0 branch/landing rule with 1-line workflow
   pointers, marks optional workflow stages explicitly with workflow-scope precedence (zero
   hardcoded `default: main` in Release Pipeline; Stage 1 `release-prepare` is the sole
-  `CHANGELOG.md` writer; Stage 2 pairs conditional Gate 5 `C-19` with Gate 3 `C-17` for
+  `CHANGELOG.md` writer; Stage 2 pairs conditional `GATE-PUSH` `C-19` with `GATE-MERGE` `C-17` for
   `--strategy rebase`; Stage 4 `release-publish` is verify-only with delegated post-publish
   QA & OS-aware artifact cleanup), and enforces mandatory per-workflow subagent delegation
   (`C-20`) passing `name: "<persona>"` with precedence over generic inline defaults — while
@@ -271,7 +271,7 @@ and the canonical authoring templates in `templates/skills/` (adapted to the fla
 | `sdd-tasks` | SDD Tasks | "populate tasks from plan", "update phase tasks", "reorder tasks by dependency" | Own permanent `specs/phases/phase-<NN>/tasks.md` with topological ordering, Workflow 2b `Insert-Task`, `# Manual:` mapping, cycle detection, task records, and a hard ≤ 1,000-line ceiling (absorbs `sdd-populate-tasks`). |
 | `sdd-validation` | SDD Validation | "create phase validation.md", "record gate evidence", "audit gate coverage" | Own permanent `specs/phases/phase-<NN>/validation.md` with 6-col `VR-VAL-05` `#<N>`, `V<NN>-<max+1>`, EC/task gate mapping, pre-tag vs. release marking points, and evidence tracking. |
 | `sdd-governance` | SDD Governance | "record an ADR", "add a risk", "register a spec", "validate governance docs" | Create, update, and validate `specs/decisions.md` (`DEC-P<NN>-<XX>` seeding), `specs/risk-register.md`, and `specs/spec-index.md`. |
-| `sdd-status` | Status (SDD) | "/sdd-status", "audit the active phase specs", "check phase progress" | Read-only cross-document integrity auditor and progress reporter enforcing the ≤ 1,000-line cap and `--with-issues` 3-class drift audit (absorbs `sdd-validate`), plus opt-in gated `--sync` checkpoint mode (zero `CHANGELOG.md` writes; Gate 1/5 handoff). |
+| `sdd-status` | Status (SDD) | "/sdd-status", "audit the active phase specs", "check phase progress" | Read-only cross-document integrity auditor and progress reporter enforcing the ≤ 1,000-line cap and `--with-issues` 3-class drift audit (absorbs `sdd-validate`), plus opt-in gated `--sync` checkpoint mode (zero `CHANGELOG.md` writes; `GATE-COMMIT`/`GATE-PUSH` handoff). |
 | `sdd-rotate-phase` | Rotate Phase (SDD) | "/sdd-rotate-phase", "freeze phase XX", "run post-merge closeout for phase 33" | Freeze completed `specs/phases/phase-<NN>/` artifacts in place (`Status: 🔒 Frozen`), closeout audit, `Resolved Issues`, `#149` pointer, write 7-section `notes.md`, update living records (zero `CHANGELOG.md` writes; Step 7.2 `parent-only`), and optionally scaffold `phase-<NN+1>/`. Supports Step 1 explicit `--phase <NN>` note, Step 1.5 branch-name inference, and `--stage phase-branch\|post-merge\|full`. |
 
 ### Core SDD Cycle — Task Execution
@@ -281,7 +281,7 @@ and the canonical authoring templates in `templates/skills/` (adapted to the fla
 | `task-implement` | Task Implement | "implement T-01", "work on this task from tasks.md", "start the next task" | Implements a task from `specs/phases/phase-<NN>/tasks.md` by reading its definition, checking dependencies, and executing steps methodically. |
 | `task-verify` | Task Verify | "verify T-01", "run tests for task", "validate my implementation" | Runs the task's `Validation block` and the full test suite to confirm correctness and no regressions. |
 | `task-review` | Task Review | "review the PR", "review this PR without merging", "task-review" | Strictly read-only unified 5-dimension diff/PR/files review (`--paths`/`--diff`), closing-keyword audit + `#149` pointer, lossless 4-row verdict table, dynamic protected branches, and phase-PR gate audit against `specs/constitution.md` and `.bob/rules-sdd-assistant/sdd-rules.md` (global fallback `~/.bob/rules-sdd-assistant/sdd-rules.md`); hands off to `task-merge`. |
-| `task-merge` | Task Merge | "merge the PR", "task-merge", "merge phase/33-consolidation with --strategy squash" | Merge-only PR integration with non-task `S-25` classification, accepted mapped verdicts, dynamic protected branches, confirmation-gated post-merge reconciliation, Gate 3/5 handoff, and phase-PR completion checks targeting `<base-branch>` (resolved per `D-22`) via `--strategy rebase\|squash\|merge`. |
+| `task-merge` | Task Merge | "merge the PR", "task-merge", "merge phase/33-consolidation with --strategy squash" | Merge-only PR integration with non-task `S-25` classification, accepted mapped verdicts, dynamic protected branches, confirmation-gated post-merge reconciliation, `GATE-MERGE`/`GATE-PUSH` handoff, and phase-PR completion checks targeting `<base-branch>` (resolved per `D-22`) via `--strategy rebase\|squash\|merge`. |
 
 > **Note:** Tracked task/phase commits and PRs (including `--no-pr` and `--base <branch>`) are handled by `git-workflows` (Workflow 1). For the full end-to-end task pipeline (implement → verify → confirm → commit + PR), use the `sdd-assistant` mode (`modes/sdd-assistant.yaml`). See DEC-043.
 
@@ -290,7 +290,7 @@ and the canonical authoring templates in `templates/skills/` (adapted to the fla
 | Skill Directory | Display Name | Primary Trigger Phrases | Purpose |
 |---|---|---|---|
 | `release-prepare` | Release Prepare | "prepare a release", "draft release notes", "what should the next version be" | Analyzes git history since the last tag, proposes the next version bump, includes `D-25` Step 2 + closed-issue enrichment, is the sole `CHANGELOG.md` writer + `release-notes/RELEASE_NOTES.md`, updates optional `README.md` `Current Version` row when present (DRY Optional Scripts & Fallbacks table, `S-04` 3-part quoted semver). |
-| `release-publish` | Release Publish | "/release-publish v1.9.0", "cut the release", "tag and publish" | Executes the publish-only release pipeline: verify-only OS-aware `VERSION & Clean-Tree Verification` (zero `git commit`/`--amend`), Gate 4/5 handoff, git tag, build, package, GitHub release, mode-delegated post-publish QA (`release-qa-reviewer`), and OS-aware artifact cleanup (`rm -rf` / `Remove-Item`). |
+| `release-publish` | Release Publish | "/release-publish v1.9.0", "cut the release", "tag and publish" | Executes the publish-only release pipeline: verify-only OS-aware `VERSION & Clean-Tree Verification` (zero `git commit`/`--amend`), `GATE-RELEASE`/`GATE-PUSH` handoff, git tag, build, package, GitHub release, mode-delegated post-publish QA (`release-qa-reviewer`), and OS-aware artifact cleanup (`rm -rf` / `Remove-Item`). |
 
 > **Note:** For the full end-to-end release pipeline (prepare → review pause → publish), use the `sdd-assistant` mode (`modes/sdd-assistant.yaml`). See DEC-043.
 
@@ -298,7 +298,7 @@ and the canonical authoring templates in `templates/skills/` (adapted to the fla
 
 | Skill Directory | Display Name | Primary Trigger Phrases | Purpose |
 |---|---|---|---|
-| `git-workflows` | Git Workflows | "commit and open a PR", "/quick-commit", "create a branch", "set up a git worktree", "rebase" | Unified Git workflow skill covering all-5 `S-25` Workflow 1 tracked/non-task commits & PRs (`--no-pr`, `--base`), dynamic protected branches, Gate 1/5/2 handoff, ad-hoc `/quick-commit` pushes, branching (`Scope` column + `(resolved per D-22)` in `branching.md`), harmonized `## Related Issues` / `C-04` lookup ladder / Bash+PowerShell `--body-file`, base sync, `git worktree`, and conflict resolution (absorbs former `task-commit` and `quick-commit`). |
+| `git-workflows` | Git Workflows | "commit and open a PR", "/quick-commit", "create a branch", "set up a git worktree", "rebase" | Unified Git workflow skill covering all-5 `S-25` Workflow 1 tracked/non-task commits & PRs (`--no-pr`, `--base`), dynamic protected branches, `GATE-COMMIT`/`GATE-PUSH`/`GATE-PR` handoff, ad-hoc `/quick-commit` pushes, branching (`Scope` column + `(resolved per D-22)` in `branching.md`), harmonized `## Related Issues` / `C-04` lookup ladder / Bash+PowerShell `--body-file`, base sync, `git worktree`, and conflict resolution (absorbs former `task-commit` and `quick-commit`). |
 | `gh-cli-workflows` | GitHub CLI Workflows | "create a PR with gh", "triage GitHub issues", "inspect Actions run", "draft a GitHub release" | Structured 4-workflow GitHub CLI (`gh`) skill for PRs & reviews, unified `references/issues.md`, single/multi-issue & milestone reading, ambiguity triage, portable `templates/issue-remediation-plan.md` & `templates/pr-body.md`, `status:*`/`type:*` + legacy labels, `in-progress` → close-with-SHA lifecycle, Actions/CI inspection, and releases/`gh api` automation — mirroring `git-workflows` with stdlib-only `scripts/issue_triage_summary.py` (`907` lines, `python3` / `py -3`), `test_gh_scripts.sh` (`21/21` offline tests), `evals/` (`9` new scenarios across `5` `evals/evals.json` suites, `#146`), `eval-viewer/`, and `references/releases.md` (`5` `example_prompts`, headless `gh-workflows-runner` note). |
 
 ### Complementary — Language QA
@@ -368,7 +368,7 @@ parity, `use_skill()` ↔ `skill` group consistency, and `modes/sdd-assistant.ya
 | `release-preflight-checker` | release-preflight-checker | `release-prepare` | Consolidated, language-agnostic release preflight checker (`clean-tree` tolerating untracked `release-notes/RELEASE_NOTES.md`, `tag-check`, and dynamically discovered `test-suite` per `D-22`); points DRYly to canonical 5-step `D-22` `<base-branch>` ladder. |
 | `release-qa-reviewer` | release-qa-reviewer | `release-prepare` | Post-publish QA specialist: verifies git tag reachability, GitHub release visibility, CHANGELOG head entry, and install script version references (optional/self-discovered `project context`: `PROJECT_TYPE`, script presence, install script presence). |
 | `sdd-phase-planner` | sdd-phase-planner | `sdd-plan`, `sdd-tasks`, `sdd-validation` | Permanent `specs/phases/phase-NN/` artifact author strictly scoped to `create \| update` for `plan.md`, `tasks.md`, and `validation.md` (incremental `Insert-Task`) while enforcing the universal ≤ 1,000-line ceiling (`D-24` & `D-06`; phase freeze/closeout belongs exclusively to `sdd-snapshot-agent`). |
-| `sdd-snapshot-agent` | sdd-snapshot-agent | `sdd-rotate-phase` | Sole owner of freeze-in-place phase rotation (`full` / `phase-branch` / `post-merge` via `chore/phase-<NN>-closeout` per `S-25`/`C-01`, `D-25` Step 1.5 explicit `--phase <NN>` note), flipping `Status: 🔒 Frozen` and writing 7-section `notes.md` (no `execute`; pre-write caller-supplied `date` halt; optional `scaffold_next` in `full`/`post-merge` only with no-overwrite guard, `files_written` reuse & no invented date; zero `CHANGELOG.md` refs). |
+| `sdd-snapshot-agent` | sdd-snapshot-agent | `sdd-rotate-phase` | Sole owner of freeze-in-place phase rotation (`full` / `phase-branch` / `post-merge` via `chore/phase-<NN>-closeout` per `S-25`/`C-01`, `D-25` Step 1.5 Option A caller-supplied `phase` or `branch` for `phase-branch` / `phase/*` inference; explicit `phase` required for `post-merge` / non-phase branches), flipping `Status: 🔒 Frozen` and writing 7-section `notes.md` (`groups: [read, edit, skill]`, no `execute`; pre-write caller-supplied `date` & Mode A JSON halt; optional `scaffold_next` in `full`/`post-merge` only with no-overwrite guard, `files_written` reuse & no invented date; zero `CHANGELOG.md` refs). |
 | `sdd-spec-author` | sdd-spec-author | `sdd-constitution`, `sdd-requirements`, `sdd-governance`, `sdd-plan` | Repo-wide living SDD specification author managing `specs/*.md` documents (no `execute`; caller-supplied `date` halt & `defer_root_edits` guard). |
 | `sdd-spec-validator` | sdd-spec-validator | `sdd-status`, `sdd-validation` | Read-only (`groups: [read, execute, skill]`) SDD schema, cross-doc traceability, and ≤ 1,000-line validator with explicit OS-aware read-only allow-list (Unix: `wc -l`, `grep`, `find`, `date +%Y-%m-%d`, `git branch --show-current`, `git status --short`; PowerShell equivalents; optional `line_counts` cross-check) plus fast `scope: "status-only"` `tasks.md` progress analyst with Step 1.5 branch-name inference (explicit `--phase <NN>` note for `docs/phase-<NN>-plan` / `chore/phase-<NN>-closeout`). |
 | `task-implementer` | task-implementer | `task-implement` | Full single-task implementation specialist (`groups:` `read`, `edit`, `execute`, `mcp`, `skill`, `todo`; excludes `mode`, `subagent`, `subtask`, `workflow`; leaves `update_task_checkbox` unset in Stage 1 — `true` standalone Mode B only) executing task steps and validation using `.bob/rules-sdd-assistant/sdd-rules.md`, `.bob/agents/` (`agent_personas/` per `D-09`), and `qa-*` skills while keeping commits, PRs, tags, and merges behind parent confirmation gates. |
@@ -416,14 +416,14 @@ flowchart TD
 
     S3["Stage 3 · Task Sync & Pre-Commit Lint<br/>Mark [x] + dated Task record (C-12, D-14)<br/>git-workflows-runner (commit_message)"]:::subagent
     S3 -. "lint fail (C-13)" .-> S1
-    S3 -- "lint pass" --> S4G1{{"Stage 4 · ⏸ Gate 1 (C-15 Commit)<br/>git-workflows commit"}}:::gate
-    S4G1 -- "approved" --> S4G5{{"⏸ Gate 5 (C-19 Push)<br/>git-workflows push"}}:::gate
+    S3 -- "lint pass" --> S4G1{{"Stage 4 · ⏸ GATE-COMMIT (C-15)<br/>git-workflows commit"}}:::gate
+    S4G1 -- "approved" --> S4G5{{"⏸ GATE-PUSH (C-19)<br/>git-workflows push"}}:::gate
     S4G5 -- "approved" --> S4PR["Pre-PR Check (if not --no-pr)<br/>gh-workflows-runner"]:::subagent
-    S4PR --> S4G2{{"⏸ Gate 2 (C-16 PR · omitted on --no-pr)<br/>git-workflows / gh pr create"}}:::gate
+    S4PR --> S4G2{{"⏸ GATE-PR (C-16 · omitted on --no-pr)<br/>git-workflows / gh pr create"}}:::gate
     S4G2 -- "approved" --> S5A
 
     S5A["Stage 5a · Review (Subagent)<br/>task-reviewer → task-review (read-only)"]:::subagent --> S5B
-    S5B{{"⏸ Gate 3 Confirmation (C-17)"}}:::gate
+    S5B{{"⏸ GATE-MERGE Confirmation (C-17)"}}:::gate
     S5B -- "approved" --> S5C
     S5B -. "changes requested" .-> S5Stop(["Stop / Revise PR"]):::stop
     S5C["Stage 5b · Merge (Parent)<br/>task-merge → base-branch"]:::parent
@@ -438,8 +438,8 @@ flowchart TD
 ```
 
 - **Branching (Shared Stage 0):** `git checkout -b feature/<task-id> <base>`, `git checkout -b phase/<NN>-<slug> <base>`, or `git worktree add ../repo-phase-<NN> origin/<base>`.
-- **Pre-Commit Lint & Gates (Stages 3–4):** Drafted `commit_message` is linted by `git-workflows-runner` (`scope: "commit-lint"`; `blocking_issues`/`FAIL` blocks Gate 1) **before** Gate 1 (`C-15` commit) → Gate 5 (`C-19` push) → `gh-workflows-runner` + conditional Gate 2 (`C-16` PR, omitted when `--no-pr`). Stage 2 runs `task-verifier` with `run_full_suite: false` (falling back to `qa-runner-*` `scope: "all"` / `run_full_suite: true` when no QA runner matches). Any failed check after a gate re-opens that gate before proceeding.
-- **Merge (Stage 5b):** `task-merge --strategy rebase|squash|merge` targeting `<base-branch>` (conditional Gate 5 `C-19` paired with Gate 3 `C-17` when `--strategy rebase` pushes `--force-with-lease`; `--no-pr` uses `diff_range` review and defers merge).
+- **Pre-Commit Lint & Gates (Stages 3–4):** Drafted `commit_message` is linted by `git-workflows-runner` (`scope: "commit-lint"`; `blocking_issues`/`FAIL` blocks `GATE-COMMIT`) **before** `GATE-COMMIT` (`C-15`) → `GATE-PUSH` (`C-19`) → `gh-workflows-runner` + conditional `GATE-PR` (`C-16`, omitted when `--no-pr`). Stage 2 runs `task-verifier` with `run_full_suite: false` (falling back to `qa-runner-*` `scope: "all"` / `run_full_suite: true` when no QA runner matches). Any failed check after a gate re-opens that gate before proceeding.
+- **Merge (Stage 5b):** `task-merge --strategy rebase|squash|merge` targeting `<base-branch>` (conditional `GATE-PUSH` `C-19` paired with `GATE-MERGE` `C-17` when `--strategy rebase` pushes `--force-with-lease`; `--no-pr` uses `diff_range` review and defers merge).
 
 ### Two-Phase Release Pipeline (orchestrated by `sdd-assistant` mode)
 
@@ -465,9 +465,9 @@ flowchart TD
 
     S0 -- "pass" --> S1["Stage 1 · Release Prep on release/vX.Y.Z<br/>release-prepare + release-changelog-validator"]:::parent
     S0 -. "fail" .-> Fail(["Fix blockers before release"]):::stop
-    S1 --> S2["Stage 2 · Land Release Prep PR<br/>git-workflows + task-merge (Gates 1/5/2/3 + cond. Gate 5 or C-01)"]:::parent
+    S1 --> S2["Stage 2 · Land Release Prep PR<br/>git-workflows + task-merge (GATE-COMMIT/PUSH/PR/MERGE + cond. GATE-PUSH or C-01)"]:::parent
     S2 --> S3["Stage 3 · Final Pre-Tag Preflight<br/>release-preflight-checker on base-branch"]:::subagent
-    S3 --> G45{{"⏸ Gate 4 (C-18 Release) + Gate 5 (C-19 Tag Push)"}}:::gate
+    S3 --> G45{{"⏸ GATE-RELEASE (C-18) + GATE-PUSH (C-19 Tag Push)"}}:::gate
     G45 -- "approved" --> S4["Stage 4 · Publish (Parent)<br/>release-publish + release-qa-reviewer"]:::parent
     G45 -. "rejected" .-> Abort(["Abort release"]):::stop
 
