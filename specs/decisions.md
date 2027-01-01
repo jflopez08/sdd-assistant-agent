@@ -7047,7 +7047,7 @@ Adopt **action-named confirmation gates** across all active policy, rules, runti
 - [x] `modes/sdd-assistant.yaml` updated to named gates passing `ci-validate-personas.sh` & `ci-lint.sh` Pass 5 (T45-03)
 - [x] `agent_personas/git-workflows-runner.md` updated to named gates passing `ci-validate-personas.sh` (T45-04)
 - [x] `skills/{git-workflows,task-merge,release-publish,sdd-status}/` updated to named gates passing `validate-skill.sh` & `S-23` `<= 500` lines (T45-05)
-- [ ] Permanent `\bgates?\s*[1-5]\b` guard added in `scripts/ci-lint.sh` Pass 5 and verified (T45-06)
+- [x] Permanent `\bgates?\s*[1-5]\b` guard added in `scripts/ci-lint.sh` Pass 5 and verified (T45-06)
 - [ ] Living governance docs (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/`) synchronized (T45-07)
 - [ ] Full CI suite, zero stale active `gates? [1-5]` grep, `#162` closure, and frozen-history audits pass (T45-08)
 
@@ -7084,7 +7084,7 @@ Adopt **action-named confirmation gates** across all active policy, rules, runti
 
 - [x] Decision recorded in `specs/decisions.md` (T45-01)
 - [x] `modes/sdd-assistant.yaml` switches `whenToUse` and `customInstructions` to `|-` (keeping `description: >-`) with zero unintended line-wrap breakage (T45-03)
-- [ ] `scripts/tests/test_install_uninstall.sh` adds and passes multi-line YAML round-trip assertions for `whenToUse` and `customInstructions` (T45-06)
+- [x] `scripts/tests/test_install_uninstall.sh` adds and passes multi-line YAML round-trip assertions for `whenToUse` and `customInstructions` (T45-06)
 - [ ] Full CI suite and `#159`/`#160` closure audits pass (T45-08)
 
 ---

@@ -11,13 +11,15 @@
 # Pass 4: rules/sdd-rules.md exists, zero stray rules/[0-9][0-9]-*.md files exist,
 #         every rule bullet matches `^- \([CSTD]-[0-9]{2}\) ` (>= 95 rules), and
 #         zero lines end with a trailing suffix ` \([CSTD]-[0-9]{2}\)$`.
-# Pass 5: Post-install portability scan across 3 asset classes (226 files total):
+# Pass 5: Post-install portability scan across 3 asset classes (227 files total):
 #         - non_skill (19): modes/sdd-assistant.yaml, rules/sdd-rules.md, agent_personas/*.md
 #           excl. AGENTS.md — full common_patterns + non_skill_patterns + guarded source-repo checks
 #         - skill_md (23): skills/*/SKILL.md — full common_patterns + guarded source-repo checks
-#         - skill_support (184): skills/*/README.md, references/*.md, templates/*.md, evals/*.json
-#           — support_file_patterns ("Phase 32+", specs/root-files-conventions.md) + guarded
-#           agent_personas/, rules/sdd-rules.md, and "this repository('s)? root" checks.
+#         - skill_support (185): skills/*/README.md, references/*.md, templates/*.md, evals/*.json
+#           — support_file_patterns ("Phase 32+", specs/root-files-conventions.md, numbered Gate 1-5)
+#           + guarded agent_personas/, rules/sdd-rules.md, and "this repository('s)? root" checks.
+#         Includes case-insensitive numbered Gate 1-5 regression guard (`\bgates?\s*[1-5]\b`)
+#         across all 227 files (common_patterns + support_file_patterns).
 #
 # Usage:
 #   ./scripts/ci-lint.sh [--fix]
@@ -426,12 +428,14 @@ common_patterns = [
     ("§2.6", re.compile(r"§2\.6")),
     ("§7.[56]", re.compile(r"§7\.[56]")),
     ("Phase 32+", re.compile(r"Phase 32\+")),
+    ("numbered Gate 1-5", re.compile(r"\bgates?\s*[1-5]\b", re.IGNORECASE)),
 ]
 
 # Scoped support-file patterns (#76/#82) avoid false positives on consumer-template §2.6 / ADR refs.
 support_file_patterns = [
     ("Phase 32+", re.compile(r"Phase 32\+")),
     ("specs/root-files-conventions.md", re.compile(r"specs/root-files-conventions\.md")),
+    ("numbered Gate 1-5", re.compile(r"\bgates?\s*[1-5]\b", re.IGNORECASE)),
 ]
 
 # Catch unguarded source-repo path leaks (#82/#92) unless the line explicitly marks source-repo context.
