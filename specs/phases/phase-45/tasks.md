@@ -6,7 +6,7 @@
 
 **Target Release:** `v1.39.0`
 
-**Status:** 🔵 Active
+**Status:** 🔒 Frozen
 
 ---
 
@@ -65,7 +65,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T45-07 | Synchronize all required governance files (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/plan.md`, `specs/spec-index.md` `6/6 Implemented`) (`#162`) | D | `#162` | T45-06 | [x] |
 | T45-08 | Run full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `6/6` issue closure audit (`#157`–`#162`), zero stale `gates? [1-5]`, DRY/portability/OS-awareness & frozen-history audits | D | `#157`–`#162` (audit) | T45-07 | [x] |
 | T45-09 | Record pre-tag gates `V45-01`–`V45-08`, mitigate `RSK-P45-01`–`RSK-P45-05`, bump `VERSION` → `1.39.0`, sync `23` skills, update `README.md`, `CHANGELOG.md` (with gate mapping) & `RELEASE_NOTES.md`, dry-run release | E | — | T45-08 | [x] |
-| T45-10 | Merge release PR, publish tag `v1.39.0` & GitHub Release, close `V45-09`–`V45-11`, freeze Phase 45 in place & write 7-section `notes.md` via `chore/phase-45-closeout` | E | — | T45-09 | [ ] |
+| T45-10 | Merge release PR, publish tag `v1.39.0` & GitHub Release, close `V45-09`–`V45-11`, freeze Phase 45 in place & write 7-section `notes.md` via `chore/phase-45-closeout` | E | — | T45-09 | [x] |
 
 *\*Multi-task issue spans: `#158` (`T45-03` + `T45-04` → `T45-05`), `#159` (`T45-03` → `T45-06`), `#160` (`T45-03` → `T45-06`), `#162` (`T45-02` → `T45-03` + `T45-04` → `T45-05` → `T45-06` → `T45-07`). Single-task issues `#157` and `#161` close immediately after `T45-03` is verified, committed, and pushed. Move every issue to active on its first task and close it only once its final task is verified, committed, and pushed, citing every resolving commit SHA.*
 
@@ -471,7 +471,7 @@ test "$(grep -c '^| RSK-.*🔴 Open' specs/risk-register.md)" -eq 0
 
 ### T45-10 — Publish `v1.39.0` & Freeze Phase 45 in Place (`chore/phase-45-closeout`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Merge the release PR (CI green), publish annotated tag `v1.39.0` & GitHub Release behind confirmation gates (`GATE-RELEASE` + `GATE-PUSH`), run post-publish QA, close `V45-09`–`V45-11`, freeze `specs/phases/phase-45/` in place, and write 7-section `specs/phases/phase-45/notes.md` via `chore/phase-45-closeout`.
 
@@ -501,3 +501,5 @@ test "$(grep -c '✅ PAS[S]' specs/phases/phase-45/validation.md)" -ge 11
 ```
 
 **Gate:** `V45-09`, `V45-10`, `V45-11`
+
+**Task record:** 2026-12-31 — PR `#164` (`https://github.com/jflopez08/sdd-assistant-agent/pull/164`) passed all 3 GitHub Actions checks on first run (`Agent Persona Lint/lint`: PASS `15s`, `Skill Eval/Validate changed skill directories`: PASS `1m20s`, `Skill Lint/lint`: PASS `1m36s`) and rebase-merged onto `main` (`f7425a0`..`e1bfde9`); published annotated tag `v1.39.0` (`63222a1` → `e1bfde9`) & GitHub Release (`https://github.com/jflopez08/sdd-assistant-agent/releases/tag/v1.39.0`, `publishedAt: "2027-01-01T01:56:43Z"`); post-publish QA passed (remote tag reachable, GitHub Release visible, `CHANGELOG.md` head `## [v1.39.0] - 2026-12-31`, `install.sh:0`, `install.ps1:0`, `6/6` issues `#157`–`#162` `CLOSED` citing resolving SHAs, `0` lingering `in-progress` labels); closed `V45-09`–`V45-11` `✅ PASS` (`11/11`), froze Phase 45 in place (`EC-45-E3` `[x]`), created 7-section `specs/phases/phase-45/notes.md`, and updated `specs/plan.md`, `specs/phases/README.md`, and `DEC-P45-05` via `chore/phase-45-closeout`.

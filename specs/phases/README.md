@@ -95,10 +95,18 @@ At the close of each phase:
 | Phase 42 | `sdd-assistant` Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment | ✅ Complete | v1.35.0 → v1.36.0 | `specs/phases/phase-42/` |
 | Phase 43 | `sdd-assistant` Issue Remediation (`#124`–`#136`) & Post-Phase-42 Contract Alignment | ✅ Complete | v1.36.0 → v1.37.0 | `specs/phases/phase-43/` |
 | Phase 44 | End-to-End GitHub Issue Lifecycle, Portable Triage Helper & SDD Traceability (`#138`–`#143`, `#146`–`#152`) | ✅ Complete | v1.37.0 → v1.38.0 | `specs/phases/phase-44/` |
+| Phase 45 | `sdd-assistant` Issue Remediation (`#157`–`#162`), Named Confirmation Gates & Literal Mode Block Scalars | ✅ Complete | v1.38.0 → v1.39.0 | `specs/phases/phase-45/` |
 
 ---
 
 ## Frozen Snapshots
+
+### Phase 45 — `sdd-assistant` Issue Remediation (`#157`–`#162`), Named Confirmation Gates & Literal Mode Block Scalars
+
+- **Snapshot:** `specs/phases/phase-45/` (`🔒 Frozen` in place per `specs/constitution.md` §2.6)
+- **Closed:** 2026-12-31
+- **Version:** v1.39.0 (PR #164)
+- **Files:** [`plan.md`](phase-45/plan.md), [`tasks.md`](phase-45/tasks.md), [`validation.md`](phase-45/validation.md), [`notes.md`](phase-45/notes.md)
 
 ### Phase 44 — End-to-End GitHub Issue Lifecycle, Portable Triage Helper & SDD Traceability (`#138`–`#143`, `#146`–`#152`)
 

@@ -2,7 +2,7 @@
 
 **Phase:** 45 — `sdd-assistant` Issue Remediation (`#157`–`#162`), Named Confirmation Gates & Literal Mode Block Scalars
 
-**Status:** 🔵 Active — 8 of 11 gates passed (8 of 8 pre-tag passed, 0 of 3 release passed)
+**Status:** 🔒 Frozen — 11 of 11 gates passed (8 pre-tag passed, 3 release passed)
 
 ---
 
@@ -60,9 +60,9 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 
 | Gate | Description | Evidence command | Status | Owner | EC |
 |---|---|---|---|---|---|
-| V45-09 | `VERSION` is `1.39.0` and all `23` `skills/*/SKILL.md` `metadata.version` values equal `"1.39.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.39.0"`) | ⬜ PENDING | T45-09, T45-10 | EC-45-E1 |
-| V45-10 | `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.39.0]` (with gate mapping & consumer re-install callout), and `./scripts/release.sh --dry-run 1.39.0` exits `0` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md`; `grep -c "\[v1.39.0\]" CHANGELOG.md` (`1`); `./scripts/release.sh --dry-run 1.39.0` | ⬜ PENDING | T45-09, T45-10 | EC-45-E2 |
-| V45-11 | Release PR passes all GitHub Actions checks; tag `v1.39.0` & GitHub Release published; Phase 45 frozen in place with 7-section `specs/phases/phase-45/notes.md` via `chore/phase-45-closeout` | `git tag -l v1.39.0`; `gh release view v1.39.0`; `test -s specs/phases/phase-45/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-45/plan.md specs/phases/phase-45/tasks.md specs/phases/phase-45/validation.md` | ⬜ PENDING | T45-10 | EC-45-E3 |
+| V45-09 | `VERSION` is `1.39.0` and all `23` `skills/*/SKILL.md` `metadata.version` values equal `"1.39.0"` | `cat VERSION`; `grep -h '^  version:' skills/*/SKILL.md \| sort \| uniq -c` (`23   version: "1.39.0"`) | ✅ PASS (2026-12-31) | T45-09, T45-10 | EC-45-E1 |
+| V45-10 | `release-notes/RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.39.0]` (with gate mapping & consumer re-install callout), and `./scripts/release.sh --dry-run 1.39.0` exits `0` | `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md`; `grep -c "\[v1.39.0\]" CHANGELOG.md` (`1`); `./scripts/release.sh --dry-run 1.39.0` | ✅ PASS (2026-12-31) | T45-09, T45-10 | EC-45-E2 |
+| V45-11 | Release PR passes all GitHub Actions checks; tag `v1.39.0` & GitHub Release published; Phase 45 frozen in place with 7-section `specs/phases/phase-45/notes.md` via `chore/phase-45-closeout` | `git tag -l v1.39.0`; `gh release view v1.39.0`; `test -s specs/phases/phase-45/notes.md`; `grep -c "Status:.*🔒 Frozen" specs/phases/phase-45/plan.md specs/phases/phase-45/tasks.md specs/phases/phase-45/validation.md` | ✅ PASS (2026-12-31) | T45-10 | EC-45-E3 |
 
 ---
 
@@ -82,6 +82,15 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 - **V45-07 (cited — `T45-07`, `b9b636c`, 2026-12-31):** Synchronized `12` governance/docs files (`docs/ARCHITECTURE.md` `688L`, `docs/INSTALL.md` `666L` incl. `Upgrading to Named Confirmation Gates (v1.39.0)` mapping table + paired install commands, `CONTRIBUTING.md` `142L`, `README.md` `223L` keeping `Current Version` `1.38.0` until `T45-09`, all `6` scoped `AGENTS.md` files, `specs/plan.md` `Architecture Overview` keeping Phase 45 `🔵 In Progress`, and `specs/spec-index.md` `v6.19` promoting `SPEC-261`–`SPEC-266` `6/6 Implemented`); `0` active `\bgates?[[:space:]]*[1-5]\b` hits and `ci-lint.sh` (`227/227`) exited `0`.
 - **V45-08 (cited & re-run — `T45-08`, `dfd4741` / `T45-09`, 2026-12-31):** GitHub audit verified `6/6` issues (`#157`–`#162`) `CLOSED` citing resolving commit SHAs with `0` `in-progress` / active status labels; zero-stale-gate audit confirmed `0` active hits (only `docs/INSTALL.md:441-445` migration table and `docs/ARCHITECTURE.md:652,659` historical Phase 38/39 bullets) (cited from `T45-08`). Re-run in `T45-09`: `wc -l specs/phases/phase-45/plan.md specs/phases/phase-45/tasks.md` confirmed `135L` and `501L` (both `<= 1,000L`); max `SKILL.md` is `431L` (`skills/release-prepare/SKILL.md`, `<= 500L`); `git diff --name-status 61ce4e3 -- specs/phases/ ':!specs/phases/phase-45' ':!specs/phases/README.md'` returned empty; `grep -c "^| RSK-.*🔴 Open" specs/risk-register.md` returned `0` after transitioning `RSK-P45-01`–`RSK-P45-05` to `🟢 Mitigated` and `V-RSK-P45-01`–`V-RSK-P45-05` to `✅ PASS (2026-12-31)`; full CI (`ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) exited `0`.
 
+### V45-09 to V45-11 — Release Gates (✅ PASS — 2026-12-31)
+
+> **Rebase-merge note:** Pre-tag evidence entries (`V45-01`–`V45-08`) cite the original branch SHAs recorded during `T45-01`–`T45-09` on `phase/45-named-gates-remediation`; PR `#164` rebase-merged onto `main` as `f7425a0`..`e1bfde9`:
+> `T45-01` `95450ac` → `f7425a0`, `T45-02` `f99a971` → `5fc77a9`, `T45-03` `7860c32` → `4711cfc`, `T45-04` `0400205` → `c5f0604`, `T45-05` `9129c93` → `53978c0`, `T45-06` `82956ae` → `60d9b31`, `T45-07` `b9b636c` → `7a3fed0`, `T45-08` `dfd4741` → `2ebf248`, `T45-09` `e7905fb` → `e1bfde9` (tagged `v1.39.0`, annotated tag object `63222a1` / `63222a189209cc8705a653ac48f04c23419e3d9d`).
+
+- **V45-09 (re-run — `T45-10`, `e1bfde9`, 2026-12-31):** `cat VERSION` returned `1.39.0` and `grep -h '^  version:' skills/*/SKILL.md | sort | uniq -c` returned `23   version: "1.39.0"` (`README.md` `Current Version` synced to `1.39.0` in `T45-09`).
+- **V45-10 (re-run & cited — `T45-09` `e7905fb` → `e1bfde9` / `T45-10`, 2026-12-31):** Re-run `./scripts/validate-changelog.sh release-notes/RELEASE_NOTES.md CHANGELOG.md` returned `OK: release-notes/RELEASE_NOTES.md passes all release notes validation checks.` (exit `0`) and `grep -c "\[v1.39.0\]" CHANGELOG.md` returned `1` (head entry `## [v1.39.0] - 2026-12-31`, including old-to-new `GATE-*` mapping & paired Bash/PowerShell consumer re-install callout). Pre-tag `./scripts/release.sh --dry-run 1.39.0` exited `0` on clean tree post-commit and full CI (`ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) exited `0` (cited from `T45-09`; post-tag tag `v1.39.0` already exists at `e1bfde9`).
+- **V45-11 (cited & re-run — `T45-10`, 2026-12-31):** Release PR `#164` (`https://github.com/jflopez08/sdd-assistant-agent/pull/164`) passed all 3 GitHub Actions checks on first run (`Agent Persona Lint/lint`: PASS `15s`; `Skill Eval/Validate changed skill directories`: PASS `1m20s`; `Skill Lint/lint`: PASS `1m36s`) and rebase-merged onto `main` (`f7425a0`..`e1bfde9`). Annotated tag `v1.39.0` (tag object `63222a1` / `63222a189209cc8705a653ac48f04c23419e3d9d`, target commit `e1bfde9`) verified reachable on `origin` and GitHub Release (`https://github.com/jflopez08/sdd-assistant-agent/releases/tag/v1.39.0`, `tagName: "v1.39.0"`, `publishedAt: "2027-01-01T01:56:43Z"`) published (cited). Post-publish QA checks passed: remote tag reachable `[PASS]`, GitHub Release visible `[PASS]`, `CHANGELOG.md` head entry `## [v1.39.0] - 2026-12-31` `[PASS]` (cited); re-run `grep -c "v1.39.0" install.sh install.ps1` returned `install.sh:0`, `install.ps1:0` (neither embeds a hardcoded version string); `6/6` issues (`#157`–`#162`) `CLOSED` citing resolving commit SHAs with `0` lingering `in-progress` labels (cited). Re-run `git tag -l v1.39.0` returned `v1.39.0`, `git rev-parse --short v1.39.0` returned `63222a1`, and `git rev-parse --short v1.39.0^{commit}` returned `e1bfde9`; `specs/phases/phase-45/{plan,tasks,validation}.md` frozen in place (`Status: 🔒 Frozen`); 7-section `specs/phases/phase-45/notes.md` created and non-empty; `specs/plan.md`, `specs/phases/README.md`, and `DEC-P45-05` updated via `chore/phase-45-closeout`.
+
 ---
 
 ## Gate Coverage Summary
@@ -92,5 +101,5 @@ checks use the bracket form `"✅ PAS[S]"` so a gate row never self-matches its 
 | B — Mode & Agent Personas Remediation | V45-03, V45-04 | pre-tag | 2 | 0 |
 | C — Skills Remediation & CI Regression Guards | V45-05, V45-06 | pre-tag | 2 | 0 |
 | D — Governance Synchronization & Full Validation | V45-07, V45-08 | pre-tag | 2 | 0 |
-| E — Release `v1.39.0` & Freeze-in-Place Closeout | V45-09, V45-10, V45-11 | release | 0 | 3 |
-| **Total** | **11** | — | **8** | **3** |
+| E — Release `v1.39.0` & Freeze-in-Place Closeout | V45-09, V45-10, V45-11 | release | 3 | 0 |
+| **Total** | **11** | — | **11** | **0** |

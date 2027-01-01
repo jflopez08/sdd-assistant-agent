@@ -2,7 +2,7 @@
 
 **Project:** `sdd-assistant-agent`  
 **Phase:** 45 — `sdd-assistant` Issue Remediation (`#157`–`#162`), Named Confirmation Gates & Literal Mode Block Scalars  
-**Status:** 🔵 Active  
+**Status:** 🔒 Frozen  
 **Target Release:** Git tag `v1.39.0` (`1.38.0` → `1.39.0`, MINOR)  
 **Planned On:** 2026-12-31  
 **Baseline:** `VERSION` `1.38.0`; planning baseline commit `61ce4e3d70edbbbd7c108f6c6a429fb5ca182d3e` (`61ce4e3`, `main`); prior frozen phase `specs/phases/phase-44/`
@@ -121,7 +121,7 @@ Every issue follows the mandatory lifecycle: **open** → **active (`@me` + acti
 - [x] **EC-45-D2:** Full CI (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`) green; `6/6` issues (`#157`–`#162`) closed citing SHAs (`0` active status/`in-progress` labels); OS-aware `\bgates?[[:space:]]*[1-5]\b` returns `0` stale active hits; `phase-45/{plan,tasks}.md <= 1,000L`, `23/23` `SKILL.md <= 500L`, frozen `phase-01`–`phase-44` unmodified vs `61ce4e3`, `0` open `🔴` risks (`V45-08`).
 - [x] **EC-45-E1:** `VERSION` is `1.39.0` and all `23` `skills/*/SKILL.md` `metadata.version` equal `"1.39.0"` (`V45-09`).
 - [x] **EC-45-E2:** `RELEASE_NOTES.md` passes `validate-changelog.sh`, `CHANGELOG.md` contains `[v1.39.0]` (including old-to-new gate mapping & consumer re-install callout), and `release.sh --dry-run 1.39.0` exits `0` (`V45-10`).
-- [ ] **EC-45-E3:** Release PR passes CI & merges; tag `v1.39.0` & GitHub Release published; Phase 45 frozen in place with 7-section `notes.md` via `chore/phase-45-closeout` (`V45-11`).
+- [x] **EC-45-E3:** Release PR passes CI & merges; tag `v1.39.0` & GitHub Release published; Phase 45 frozen in place with 7-section `notes.md` via `chore/phase-45-closeout` (`V45-11`).
 
 ### Maintainer Decisions Resolved (Planning)
 
