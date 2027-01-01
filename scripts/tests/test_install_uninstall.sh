@@ -164,6 +164,88 @@ PYEOF
     assert_eq "1" "${has_sdd}" "${prefix}: slug 'sdd-assistant' present in custom_modes.yaml"
 }
 
+assert_mode_multiline_formatting() {
+    local modes_yaml="$1"
+    local prefix="$2"
+    local check_out=""
+    local rc=0
+
+    check_out="$("${VENV_PYTHON}" - "${modes_yaml}" <<'PYEOF'
+import sys, yaml
+
+with open(sys.argv[1], "r", encoding="utf-8") as f:
+    doc = yaml.safe_load(f)
+
+modes = (doc or {}).get("customModes", [])
+matches = [e for e in modes if isinstance(e, dict) and e.get("slug") == "sdd-assistant"]
+if len(matches) != 1:
+    raise SystemExit(f"expected exactly 1 'sdd-assistant' entry, found {len(matches)}")
+
+mode = matches[0]
+ci = mode.get("customInstructions", "")
+wtu = mode.get("whenToUse", "")
+if not isinstance(ci, str) or not isinstance(wtu, str):
+    raise SystemExit("customInstructions or whenToUse is not a string")
+
+ci_lines = ci.splitlines()
+wtu_lines = wtu.splitlines()
+errors = []
+
+# 1. Standalone table separator line (not concatenated with "| |---|---|---|---|---| |")
+if "|---|---|---|---|---|" not in ci_lines:
+    errors.append("customInstructions missing standalone '|---|---|---|---|---|' line")
+elif any("| |---|---|---|---|---| |" in line for line in ci_lines):
+    errors.append("customInstructions contains concatenated '| |---|---|---|---|---| |' line")
+
+# 2. STEP 1 & STEP 2 headers on their own line followed by newline-separated '- ' bullets
+for header in (
+    "**STEP 1: Determine the Correct Artefact & Owner**",
+    "**STEP 2: Delegate, Register & Land**",
+):
+    matches_idx = [i for i, line in enumerate(ci_lines) if line == header]
+    if not matches_idx:
+        errors.append(f"customInstructions missing standalone header line: {header}")
+        continue
+    idx = matches_idx[0]
+    if idx + 1 >= len(ci_lines) or not ci_lines[idx + 1].startswith("- "):
+        errors.append(f"header '{header}' is not immediately followed by a '- ' bullet line")
+        continue
+    bullet_count = 0
+    for next_line in ci_lines[idx + 1:]:
+        if next_line == "":
+            break
+        if next_line.startswith("- "):
+            bullet_count += 1
+    if bullet_count < 2:
+        errors.append(f"header '{header}' expected >= 2 newline-separated '- ' bullets, found {bullet_count}")
+
+# 3. No line containing **Purpose:** also contains **Prerequisites:**
+collapsed_purpose = [
+    line for line in ci_lines if "**Purpose:**" in line and "**Prerequisites:**" in line
+]
+if collapsed_purpose:
+    errors.append(f"found {len(collapsed_purpose)} collapsed '**Purpose:**'/'**Prerequisites:**' line(s)")
+
+# 4. whenToUse contains **Task execution triggers:** on its own line (not concatenated with "implement task")
+if "**Task execution triggers:**" not in wtu_lines:
+    errors.append("whenToUse missing standalone '**Task execution triggers:**' line")
+elif any("**Task execution triggers:**" in line and '"implement task"' in line for line in wtu_lines):
+    errors.append("whenToUse concatenates '**Task execution triggers:**' with '\"implement task\"'")
+
+if errors:
+    for err in errors:
+        print(err)
+    raise SystemExit(1)
+PYEOF
+    )" || rc=$?
+
+    if [ "${rc}" -eq 0 ]; then
+        pass "${prefix}: sdd-assistant multi-line YAML formatting preserved"
+    else
+        fail "${prefix}: sdd-assistant multi-line YAML formatting failed (${check_out})"
+    fi
+}
+
 assert_all_managed_removed() {
     local skills_dir="$1"
     local agents_dir="$2"
@@ -257,6 +339,7 @@ else
 fi
 
 assert_all_managed_present "${T1_SKILLS}" "${T1_AGENTS}" "${T1_RULES}" "${T1_MODES}/custom_modes.yaml" "T1 install"
+assert_mode_multiline_formatting "${T1_MODES}/custom_modes.yaml" "T1 install"
 
 t1_bak_before="$(count_bak_files "${T1_MODES}")"
 if NO_COLOR=1 SKILLS_DIR="${T1_SKILLS}" AGENTS_DIR="${T1_AGENTS}" RULES_DIR="${T1_RULES}" MODES_DIR="${T1_MODES}" \
@@ -310,6 +393,7 @@ else
 fi
 
 assert_all_managed_present "${T2_BOB}/skills" "${T2_BOB}/agents" "${T2_BOB}/rules-sdd-assistant" "${T2_BOB}/custom_modes.yaml" "T2 install"
+assert_mode_multiline_formatting "${T2_BOB}/custom_modes.yaml" "T2 install"
 
 if (
     unset SKILLS_DIR AGENTS_DIR RULES_DIR MODES_DIR
