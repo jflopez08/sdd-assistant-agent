@@ -6997,3 +6997,209 @@ Publish Phase 44 as **`MINOR` release `v1.38.0` (`1.37.0` → `1.38.0`)** with c
 - [x] Full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `13/13` issue closure audit (`#138`–`#143`, `#146`–`#152`), DRY/portability/OS-awareness, line-limit & frozen-history audits pass (T44-12)
 - [x] Pre-tag gates `V44-01`–`V44-12` recorded `✅ PASS`, `RSK-P44-01`–`RSK-P44-05` mitigated, `VERSION` bumped to `1.38.0`, 23 skills synced, `README.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.38.0` passes (T44-13)
 - [x] Release PR merged, tag `v1.38.0` & GitHub release published, `V44-13`–`V44-15` closed, Phase 44 frozen in place, and 7-section `notes.md` landed via `chore/phase-44-closeout` (T44-14)
+
+---
+
+## DEC-P45-01: Action-Named Confirmation Gates (`GATE-COMMIT`, `GATE-PUSH`, `GATE-PR`, `GATE-MERGE`, `GATE-RELEASE`) & `D-21` Constitution `v1.27` Approval (`#162`)
+
+- **Date:** 2026-12-31 (Phase 45)
+- **Status:** Accepted
+- **Scope:** Confirmation-Gate Naming, Policy & CI Guard (`specs/constitution.md` §2.6 & §7.7, `rules/sdd-rules.md`, `modes/sdd-assistant.yaml`, `agent_personas/git-workflows-runner.md`, `skills/{git-workflows,task-merge,release-publish,sdd-status}/`, `scripts/ci-lint.sh`, living docs) (`#162`)
+- **Related Docs:** [`phases/phase-45/plan.md`](phases/phase-45/plan.md), [`phases/phase-45/tasks.md`](phases/phase-45/tasks.md) T45-01, T45-02, T45-03, T45-04, T45-05, T45-06, T45-07, T45-08, [`constitution.md`](constitution.md) §2.6, §7.7, [`spec-index.md`](spec-index.md) SPEC-261, [`risk-register.md`](risk-register.md) RSK-P45-01, RSK-P45-02
+
+### Context
+
+Numbered confirmation gates (`Gate 1`–`Gate 5`) do not follow chronological execution order (`Gate 5` fires before `Gate 2`, `Gate 3`, and `Gate 4`), creating cognitive friction in prompts, workflow descriptions, and handoff payloads. Replacing the numbered labels with self-describing, action-named gate identifiers removes ordering confusion while leaving underlying rule IDs (`C-15`–`C-19`) and historical records completely intact. Because `specs/constitution.md` §2.6 and §7.7 are normative policy sections, `D-21` requires explicit maintainer approval recorded in `specs/decisions.md`.
+
+### Decision
+
+Adopt **action-named confirmation gates** across all active policy, rules, runtime assets, scripts, and living documentation (`#162`), while strictly preserving rule IDs `C-15`–`C-19`, the `C-03` confirmation verb, and all append-only/frozen historical files:
+
+| Legacy Numbered Name | Canonical Named Gate | Rule ID | Action Guarded |
+|---|---|---|---|
+| `Gate 1` | `GATE-COMMIT` | `C-15` | Stage and commit changes |
+| `Gate 5` | `GATE-PUSH` | `C-19` | Push branch (incl. `--force-with-lease` on personal task/phase branches per `C-02`) |
+| `Gate 2` | `GATE-PR` | `C-16` | Create or update pull request |
+| `Gate 3` | `GATE-MERGE` | `C-17` | Merge pull request into `<base-branch>` |
+| `Gate 4` | `GATE-RELEASE` | `C-18` | Tag and publish release |
+
+- **Preserve `C-15`–`C-19` rule IDs & `C-03` verb:** Only the human-readable gate label changes; rule numbering (`C-15`–`C-19`), confirmation semantics, and `C-03` phrasing remain unchanged.
+- **Explicit `D-21` maintainer approval (`2026-12-31`):** Maintainer approves amending `specs/constitution.md` §2.6 and §7.7 to `v1.27` to adopt the five named confirmation gates (recorded in §9.2 Version History).
+- **Permanent CI regression guard:** Add a `\bgates?\s*[1-5]\b` (case-insensitive) guard to `scripts/ci-lint.sh` Pass 5 covering active installed runtime assets so numbered gate labels cannot creep back in.
+- **Append-only & frozen history untouched:** Do **not** rewrite `specs/phases/phase-01/`–`phase-44/`, historical `CHANGELOG.md` entries, or prior `specs/decisions.md` ADRs. Provide the old-to-new mapping table once in `CHANGELOG.md` (`v1.39.0`) and `DEC-P45-01` — never embed legacy `Gate 1`–`5` mapping tables inside installed runtime assets (keeping Pass 5 clean).
+
+### Alternatives Considered
+
+- **Renumber `Gate 1`–`Gate 5` sequentially to match execution order** — Rejected. Leaves ambiguous numeric names and silently collides with every historical citation of `Gate 2`–`Gate 5`.
+- **Keep both numbered and named labels side-by-side in runtime prompts** — Rejected. Bloats `modes/sdd-assistant.yaml`, `SKILL.md` files (`S-23`), and `phase-45/` docs (`D-24`) while prolonging ambiguity.
+- **Rewrite historical ADRs, frozen phases, and past `CHANGELOG.md` entries** — Rejected. Violates `specs/constitution.md` §2.6 immutability guarantees.
+
+### Consequences
+
+- Every active confirmation prompt immediately communicates the exact mutating action (`GATE-COMMIT`, `GATE-PUSH`, `GATE-PR`, `GATE-MERGE`, `GATE-RELEASE`).
+- All rule citations (`C-15`–`C-19`, `C-02`, `C-03`, `C-14`, `D-15`) remain 100% backward compatible.
+- `scripts/ci-lint.sh` Pass 5 mechanically prevents regression back to numbered gate labels in installed runtime assets.
+
+### Verification & Exit Gates
+
+- [x] Decision and `D-21` maintainer approval recorded in `specs/decisions.md` (T45-01)
+- [ ] `specs/constitution.md` amended to `v1.27` (§2.6, §7.7, §9.2) and `rules/sdd-rules.md` (`C-02`, `C-14`, `C-15`–`C-19`, `D-15`) updated passing Pass 4 (`95` rules) (T45-02)
+- [ ] `modes/sdd-assistant.yaml` updated to named gates passing `ci-validate-personas.sh` & `ci-lint.sh` Pass 5 (T45-03)
+- [ ] `agent_personas/git-workflows-runner.md` updated to named gates passing `ci-validate-personas.sh` (T45-04)
+- [ ] `skills/{git-workflows,task-merge,release-publish,sdd-status}/` updated to named gates passing `validate-skill.sh` & `S-23` `<= 500` lines (T45-05)
+- [ ] Permanent `\bgates?\s*[1-5]\b` guard added in `scripts/ci-lint.sh` Pass 5 and verified (T45-06)
+- [ ] Living governance docs (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/`) synchronized (T45-07)
+- [ ] Full CI suite, zero stale active `gates? [1-5]` grep, `#162` closure, and frozen-history audits pass (T45-08)
+
+---
+
+## DEC-P45-02: Literal YAML Block Scalars (`|-`) in `modes/sdd-assistant.yaml` & Installer Multi-Line Round-Trip Tests (`#159`, `#160`)
+
+- **Date:** 2026-12-31 (Phase 45)
+- **Status:** Accepted
+- **Scope:** Mode YAML Serialization & Installer Testing (`modes/sdd-assistant.yaml`, `scripts/tests/test_install_uninstall.sh`) (`#159`, `#160`)
+- **Related Docs:** [`phases/phase-45/plan.md`](phases/phase-45/plan.md), [`phases/phase-45/tasks.md`](phases/phase-45/tasks.md) T45-01, T45-03, T45-06, T45-08, [`spec-index.md`](spec-index.md) SPEC-262, [`risk-register.md`](risk-register.md) RSK-P45-03
+
+### Context
+
+`modes/sdd-assistant.yaml` currently uses folded block scalars (`>-`) for `whenToUse` (`#159`) and `customInstructions` (`#160`). Under YAML folded-scalar rules, single newlines between consecutive lines collapse into spaces — silently flattening Markdown lists, headings, code fences, and structured paragraphs into malformed single-line text when parsed by Bob or serialized by the installers.
+
+### Decision
+
+- **Switch `whenToUse` and `customInstructions` to literal block scalars (`|-`):** Change both `whenToUse: >-` (`#159`) and `customInstructions: >-` (`#160`) in `modes/sdd-assistant.yaml` to `|-`, preserving exact Markdown newlines and indentation while keeping a clean stripped trailing newline.
+- **Keep `description: >-` folded:** Leave the short summary `description:` field as a folded block scalar (`>-`) because it represents a single prose paragraph rather than structured Markdown.
+- **Add installer YAML round-trip multi-line assertions:** Extend `scripts/tests/test_install_uninstall.sh` with assertions verifying that installing (and re-installing/updating) `modes/sdd-assistant.yaml` preserves multi-line literal newlines in both `whenToUse` and `customInstructions` without collapsing them into spaces.
+
+### Alternatives Considered
+
+- **Keep `>-` and insert blank lines between every Markdown line** — Rejected. Inflates `modes/sdd-assistant.yaml` dramatically, breaks fenced code blocks and tight Markdown lists, and remains fragile against future edits.
+- **Convert `description:` to `|-` as well** — Rejected. Introduces unintended hard line breaks into a short UI summary field that should wrap naturally.
+
+### Consequences
+
+- Markdown headings, bullet lists, tables, code blocks, and numbered steps in `whenToUse` and `customInstructions` parse verbatim without folded-scalar corruption.
+- Installer regressions that collapse or mangle multi-line YAML fields are caught automatically by `scripts/tests/test_install_uninstall.sh` in CI.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T45-01)
+- [ ] `modes/sdd-assistant.yaml` switches `whenToUse` and `customInstructions` to `|-` (keeping `description: >-`) with zero unintended line-wrap breakage (T45-03)
+- [ ] `scripts/tests/test_install_uninstall.sh` adds and passes multi-line YAML round-trip assertions for `whenToUse` and `customInstructions` (T45-06)
+- [ ] Full CI suite and `#159`/`#160` closure audits pass (T45-08)
+
+---
+
+## DEC-P45-03: Option A for `sdd-snapshot-agent` Step 1.5 Branch Inference & Mode A JSON Halt Contract (`#158`)
+
+- **Date:** 2026-12-31 (Phase 45)
+- **Status:** Accepted
+- **Scope:** Phase Rotation Persona, Mode Input Derivation & Skill Sync (`agent_personas/sdd-snapshot-agent.md`, `modes/sdd-assistant.yaml`, `skills/sdd-rotate-phase/SKILL.md`) (`#158`)
+- **Related Docs:** [`phases/phase-45/plan.md`](phases/phase-45/plan.md), [`phases/phase-45/tasks.md`](phases/phase-45/tasks.md) T45-01, T45-03, T45-04, T45-05, T45-08, [`spec-index.md`](spec-index.md) SPEC-263, [`risk-register.md`](risk-register.md) RSK-P45-04
+
+### Context
+
+`agent_personas/sdd-snapshot-agent.md` omits `execute` under least-privilege scoping (`[read, edit, skill]`), yet its Step 1.5 branch-name phase inference references inferring the phase from the current git branch — something the persona cannot run itself without shell access. In addition, `post-merge` and `chore/phase-<NN>-closeout` branches cannot be inferred via `^(feature/)?phase[-/]?0*([0-9]+)` (`D-25`) and require an explicit `phase: "<NN>"` input.
+
+### Decision
+
+Adopt **Option A** — preserve strict least-privilege scoping on `sdd-snapshot-agent` and shift branch detection to the caller (`#158`):
+
+- **Keep least-privilege `[read, edit, skill]` (no `execute`):** Do **not** grant `execute` to `agent_personas/sdd-snapshot-agent.md`.
+- **Caller-supplied `branch` derivation for `phase/*` branches:** Update `Runner Input Derivation` in `modes/sdd-assistant.yaml` to run cross-platform `git branch --show-current` and pass `branch` into `sdd-snapshot-agent` on `phase/*` (or `feature/phase-*`) branches.
+- **Mandatory explicit `phase: "<NN>"` for `post-merge` / `chore/phase-<NN>-closeout`:** Enforce `D-25` explicitly — callers must supply `phase: "<NN>"` on `post-merge` runs or `chore/phase-<NN>-closeout` branches rather than attempting branch-name inference.
+- **Deterministic Mode A JSON halt contract:** When neither valid `phase` nor inferable `branch` is supplied (or `branch` does not match `^(feature/)?phase[-/]?0*([0-9]+)`), `sdd-snapshot-agent` halts cleanly without writing any files and returns a deterministic Mode A JSON error/halt payload.
+- **Sync `skills/sdd-rotate-phase/SKILL.md`:** Align `skills/sdd-rotate-phase/SKILL.md` headless caller inputs with `branch` (for `phase/*`) and explicit `phase: "<NN>"` (for `post-merge` / `chore/phase-<NN>-closeout`).
+
+### Alternatives Considered
+
+- **Option B — Grant `execute` to `sdd-snapshot-agent.md` with an allow-list** — Rejected. Unnecessarily expands tool privilege on a file-writing snapshot persona when the parent orchestrator already has shell access and supplies `date` under the same caller-derivation pattern (`C-05`).
+- **Widen the Step 1.5 regex to match `chore/phase-<NN>-closeout`** — Rejected. Violates `D-25` and risks accidentally triggering phase-PR completion gates in `task-review`/`task-merge` (`DEC-P43-02` / `RSK-P43-02`).
+
+### Consequences
+
+- `sdd-snapshot-agent.md` retains minimal `[read, edit, skill]` permissions with zero shell surface.
+- Branch inference works deterministically across Linux, macOS, and Windows via caller-supplied `branch`, while `post-merge` / `chore/phase-<NN>-closeout` remain explicitly guarded by `phase: "<NN>"`.
+- Missing or ambiguous inputs fail fast via a predictable Mode A JSON halt instead of silent mis-targeting.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T45-01)
+- [ ] `modes/sdd-assistant.yaml` adds cross-platform `branch` (`git branch --show-current`) to `Runner Input Derivation` for `phase/*` and mandates explicit `phase: "<NN>"` for `post-merge` / `chore/phase-<NN>-closeout` (T45-03)
+- [ ] `agent_personas/sdd-snapshot-agent.md` keeps `[read, edit, skill]` (no `execute`) and implements Option A Step 1.5 + Mode A JSON halt contract passing `ci-validate-personas.sh` (T45-04)
+- [ ] `skills/sdd-rotate-phase/SKILL.md` synced with headless caller inputs passing `validate-skill.sh` (T45-05)
+- [ ] Full CI suite and `#158` closure audits pass (T45-08)
+
+---
+
+## DEC-P45-04: `sdd-plan` Multi-Persona Delegation Tag (`#157`) & Code Review STEP 3 JSON Field Parity (`#161`)
+
+- **Date:** 2026-12-31 (Phase 45)
+- **Status:** Accepted
+- **Scope:** Mode Skill Taxonomy & Code Review Field Parity (`modes/sdd-assistant.yaml`) (`#157`, `#161`)
+- **Related Docs:** [`phases/phase-45/plan.md`](phases/phase-45/plan.md), [`phases/phase-45/tasks.md`](phases/phase-45/tasks.md) T45-01, T45-03, T45-08, [`spec-index.md`](spec-index.md) SPEC-264, SPEC-265
+
+### Context
+
+Two targeted inaccuracies exist in `modes/sdd-assistant.yaml`:
+
+- `#157`: The inline `AVAILABLE SKILLS` taxonomy tag for `sdd-plan` must accurately distinguish its two persona targets without mislabeling it as `[dual: ...]`, which is reserved specifically for persona + parent split ownership (`C-20`).
+- `#161`: Code Review Workflow STEP 3 references inconsistent finding field names instead of the canonical JSON output keys returned by `task-reviewer`.
+
+### Decision
+
+- **`#157` — Retain explicit multi-persona `[delegated: ...]` tag on `sdd-plan`:** Keep `[delegated: sdd-spec-author (root specs/plan.md) / sdd-phase-planner (phase plan.md)]` for `sdd-plan` in `modes/sdd-assistant.yaml`, preserving `[dual: <persona> / parent]` strictly for skills that split work between a subagent persona and the parent orchestrator (`C-20`).
+- **`#161` — Align Code Review STEP 3 JSON field names:** Update Code Review Workflow STEP 3 in `modes/sdd-assistant.yaml` to reference `` `blocking_findings` `` and `` `non_blocking_findings` `` verbatim, matching `task-reviewer`'s output schema.
+
+### Alternatives Considered
+
+- **Tag `sdd-plan` as `[dual: ...]` (`#157`)** — Rejected. Misleads readers into thinking parent mode edits `plan.md` inline rather than delegating to either `sdd-spec-author` or `sdd-phase-planner`.
+- **Rename `task-reviewer` JSON keys to match old mode prose (`#161`)** — Rejected. Unnecessary breaking schema churn in `agent_personas/task-reviewer.md` when fixing the single mode reference restores parity cleanly.
+
+### Consequences
+
+- `[dual: <persona> / parent]` retains one unambiguous meaning across all 23 skills in `modes/sdd-assistant.yaml`.
+- Code Review STEP 3 matches `task-reviewer`'s exact JSON contract (`blocking_findings` / `non_blocking_findings`), eliminating silent key-name mismatch during orchestration.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T45-01)
+- [ ] `modes/sdd-assistant.yaml` retains `[delegated: sdd-spec-author (root specs/plan.md) / sdd-phase-planner (phase plan.md)]` for `sdd-plan` (`#157`) and aligns Code Review STEP 3 to `` `blocking_findings` `` / `` `non_blocking_findings` `` (`#161`) (T45-03)
+- [ ] Full CI suite and `#157`/`#161` closure audits pass (T45-08)
+
+---
+
+## DEC-P45-05: `MINOR` Release `v1.39.0` (`1.38.0` → `1.39.0`)
+
+- **Date:** 2026-12-31 (Phase 45)
+- **Status:** Accepted
+- **Scope:** Versioning, Release Notes, Inventory Counts & Release `v1.39.0`
+- **Related Docs:** [`phases/phase-45/plan.md`](phases/phase-45/plan.md), [`phases/phase-45/tasks.md`](phases/phase-45/tasks.md) T45-01, T45-07, T45-08, T45-09, T45-10, [`DEC-P44-06`](#dec-p44-06-minor-release-v1380-1370--1380), [`spec-index.md`](spec-index.md) SPEC-266, [`risk-register.md`](risk-register.md) RSK-P45-05
+
+### Context
+
+Phase 45 resolves all **6 open GitHub issues (`#157`–`#162`)**, introducing action-named confirmation gates (`GATE-COMMIT`, `GATE-PUSH`, `GATE-PR`, `GATE-MERGE`, `GATE-RELEASE`) with `constitution.md` `v1.27` (`D-21`) and a permanent `ci-lint.sh` Pass 5 `\bgates?\s*[1-5]\b` guard, literal YAML block scalars (`|-`) for `whenToUse`/`customInstructions` with installer multi-line round-trip tests, Option A Step 1.5 branch inference and Mode A JSON halt for `sdd-snapshot-agent`, clarified `sdd-plan` multi-persona `[delegated: ...]` tagging, and Code Review STEP 3 JSON field parity.
+
+### Decision
+
+Publish Phase 45 as **`MINOR` release `v1.39.0` (`1.38.0` → `1.39.0`)** with canonical inventory totals remaining **23 skills**, **17 custom agent personas** (+ **2** built-in Bob agents `explore`/`general` = **19** `allowedSubagents`), **1 rule file** (`95` rules: `50` always-on + `45` conditional), and **1 mode** (`sdd-assistant`):
+
+- **SemVer rationale:** Continues the repository's `1.x` minor cadence (`DEC-P32-06`–`DEC-P44-06`); introduces user-visible confirmation-gate naming (`GATE-*` with old-to-new mapping documented in `CHANGELOG.md` and `RELEASE_NOTES.md`), literal YAML serialization fixes, caller-supplied `branch` / Mode A JSON halt contract, and new CI/installer regression guards while preserving all `C-15`–`C-19` rule IDs and inventory counts.
+- **Release hygiene:** Sync all 23 `skills/*/SKILL.md` `metadata.version` fields to `1.39.0` via `scripts/sync-skill-versions.sh`, verify all 6 issues (`#157`–`#162`) are closed citing resolving commit SHAs with `0` lingering active status/`in-progress` labels, validate `CHANGELOG.md` (incl. `GATE-*` mapping table) and `release-notes/RELEASE_NOTES.md`, rehearse via `./scripts/release.sh --dry-run 1.39.0`, merge the release PR, publish tag `v1.39.0` and GitHub Release, and freeze Phase 45 in place with 7-section `specs/phases/phase-45/notes.md` via `chore/phase-45-closeout`.
+
+### Alternatives Considered
+
+- **`PATCH` bump (`v1.38.1`)** — Rejected. Replaces all five confirmation-gate names across user-facing prompts/policy, adds new `ci-lint.sh` Pass 5 and installer round-trip guards, and introduces the Option A caller-supplied `branch` + Mode A JSON halt contract beyond patch-only scope.
+- **`MAJOR` bump (`v2.0.0`)** — Rejected. Fully backward compatible with existing installs, all `C-15`–`C-19` rule IDs, `description: >-`, `[read, edit, skill]` persona permissions, and all 23 skills / 17 custom personas / 95 rules.
+
+### Consequences
+
+- Version advances cleanly from `1.38.0` to `1.39.0` across `VERSION`, all 23 `SKILL.md` files, `README.md`, `CHANGELOG.md`, and GitHub Release `v1.39.0`.
+- Phase 45 closes via freeze-in-place (`Status: 🔒 Frozen`) with 7-section `specs/phases/phase-45/notes.md` landed via `chore/phase-45-closeout`.
+
+### Verification & Exit Gates
+
+- [x] Decision recorded in `specs/decisions.md` (T45-01)
+- [ ] All required governance files (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/plan.md`, `specs/spec-index.md`) synchronized (T45-07)
+- [ ] Full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `6/6` issue closure audit (`#157`–`#162`), zero stale `gates? [1-5]`, DRY/portability/OS-awareness & frozen-history audits pass (T45-08)
+- [ ] Pre-tag gates `V45-01`–`V45-08` recorded `✅ PASS`, `RSK-P45-01`–`RSK-P45-05` mitigated, `VERSION` bumped to `1.39.0`, `23` skills synced, `README.md`, `CHANGELOG.md` (with gate mapping), and `RELEASE_NOTES.md` validated, and `release.sh --dry-run 1.39.0` passes (T45-09)
+- [ ] Release PR merged, tag `v1.39.0` & GitHub Release published, `V45-09`–`V45-11` closed, Phase 45 frozen in place, and 7-section `notes.md` landed via `chore/phase-45-closeout` (T45-10)

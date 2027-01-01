@@ -111,7 +111,7 @@ Every issue follows the mandatory lifecycle: **open** → **active (`@me` + acti
 
 ### Exit Criteria
 
-- [ ] **EC-45-A1:** `DEC-P45-01`–`DEC-P45-05`, `RSK-P45-01`–`RSK-P45-05`, and `SPEC-261`–`SPEC-266` recorded; `specs/plan.md`, label baseline & 6 open issues (`#157`–`#162`) verified (`V45-01`).
+- [x] **EC-45-A1:** `DEC-P45-01`–`DEC-P45-05`, `RSK-P45-01`–`RSK-P45-05`, and `SPEC-261`–`SPEC-266` recorded; `specs/plan.md`, label baseline & 6 open issues (`#157`–`#162`) verified (`V45-01`).
 - [ ] **EC-45-A2:** `specs/constitution.md` (`v1.27` per `D-21`) and `rules/sdd-rules.md` (`C-02`, `C-14`, `C-15`–`C-19`, `D-15`) updated to named gates while keeping `95` unchanged rule IDs and `ci-lint.sh` Pass 4 green (`V45-02`).
 - [ ] **EC-45-B1:** `modes/sdd-assistant.yaml` updated for `#157` (`sdd-plan` `[delegated: ...]`), `#158`* (`branch` derivation), `#159`*/`#160`* (`whenToUse: \|-` & `customInstructions: \|-`), `#161` (`blocking_findings`/`non_blocking_findings`), and `#162`* (all `50` gate refs + unnumbered list), passing `ci-validate-personas.sh` & `ci-lint.sh` (`V45-03`).
 - [ ] **EC-45-B2:** `agent_personas/sdd-snapshot-agent.md` (`#158`* Option A + Mode A halt) and `agent_personas/git-workflows-runner.md` (`#162`*) updated via `subagent-creator` (`D-09`), passing `ci-validate-personas.sh` (`17/17` + `19` `allowedSubagents`) (`V45-04`).

@@ -56,7 +56,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 
 | Task ID | Title | Workstream | Issues | Dependencies | Done |
 |---|---|---|---|---|---|
-| T45-01 | Record `DEC-P45-01`–`DEC-P45-05`, `RSK-P45-01`–`RSK-P45-05`, `SPEC-261`–`SPEC-266`, verify `specs/plan.md`, label baseline & 6-issue open baseline (`#157`–`#162`) | A | — | — | [ ] |
+| T45-01 | Record `DEC-P45-01`–`DEC-P45-05`, `RSK-P45-01`–`RSK-P45-05`, `SPEC-261`–`SPEC-266`, verify `specs/plan.md`, label baseline & 6-issue open baseline (`#157`–`#162`) | A | — | — | [x] |
 | T45-02 | Update `specs/constitution.md` (`v1.27` per `D-21`) & `rules/sdd-rules.md` (`C-02`, `C-14`, `C-15`–`C-19`, `D-15`) to named gates (`#162`*) | A | `#162`* | T45-01 | [ ] |
 | T45-03 | Update `modes/sdd-assistant.yaml` for `#157`, `#158`*, `#159`*, `#160`*, `#161`, `#162`* (`whenToUse: \|-`, `customInstructions: \|-`, named gates, `sdd-plan`, `branch`, `blocking_findings`) | B | `#157`, `#158`*, `#159`*, `#160`*, `#161`, `#162`* | T45-02 | [ ] |
 | T45-04 | Update `agent_personas/{sdd-snapshot-agent,git-workflows-runner}.md` (`#158`* Option A + Mode A halt, `#162`* named gates) | B | `#158`*, `#162`* | T45-02 | [ ] |
@@ -92,7 +92,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 
 ### T45-01 — Record Phase 45 Decisions, Risks, Spec Index & 6-Issue Baseline
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Lock Phase 45 architectural decisions (`DEC-P45-01`–`DEC-P45-05`), risks (`RSK-P45-01`–`RSK-P45-05`), and capability specs (`SPEC-261`–`SPEC-266`) in living governance registers, and verify `specs/plan.md`, label baseline, and all 6 open issues (`#157`–`#162`).
 
@@ -124,6 +124,8 @@ gh label list | grep -q "in-progress"
 ```
 
 **Gate:** `V45-01`
+
+**Task record:** 2026-12-31 — Appended `DEC-P45-01`–`DEC-P45-05` to `specs/decisions.md` (`+206/-0`, zero edits to prior ADRs; `D-21` maintainer approval & canonical old-to-new gate mapping in `DEC-P45-01`), added `RSK-P45-01`–`RSK-P45-05` (`🔴 Open`) and `V-RSK-P45-01..05` (`⬜ PENDING`) to `specs/risk-register.md` (`v2.12`), registered `SPEC-261`–`SPEC-266` (`Planned`, `v6.18`) in `specs/spec-index.md`, and verified `specs/plan.md` Phase 45 `🔵 In Progress`, `in-progress` label, and `6` open issues (`#157`–`#162`). Validation passed (`5`, `5`, `6`, exit `0`).
 
 ---
 
