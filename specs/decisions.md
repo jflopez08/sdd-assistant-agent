@@ -7043,7 +7043,7 @@ Adopt **action-named confirmation gates** across all active policy, rules, runti
 ### Verification & Exit Gates
 
 - [x] Decision and `D-21` maintainer approval recorded in `specs/decisions.md` (T45-01)
-- [ ] `specs/constitution.md` amended to `v1.27` (§2.6, §7.7, §9.2) and `rules/sdd-rules.md` (`C-02`, `C-14`, `C-15`–`C-19`, `D-15`) updated passing Pass 4 (`95` rules) (T45-02)
+- [x] `specs/constitution.md` amended to `v1.27` (§2.6, §7.7, §9.2) and `rules/sdd-rules.md` (`C-02`, `C-14`, `C-15`–`C-19`, `D-15`) updated passing Pass 4 (`95` rules) (T45-02)
 - [ ] `modes/sdd-assistant.yaml` updated to named gates passing `ci-validate-personas.sh` & `ci-lint.sh` Pass 5 (T45-03)
 - [ ] `agent_personas/git-workflows-runner.md` updated to named gates passing `ci-validate-personas.sh` (T45-04)
 - [ ] `skills/{git-workflows,task-merge,release-publish,sdd-status}/` updated to named gates passing `validate-skill.sh` & `S-23` `<= 500` lines (T45-05)

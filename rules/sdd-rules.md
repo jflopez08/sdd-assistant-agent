@@ -24,7 +24,7 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 
 - (C-00) Intra-file section precedence: rules in this **Critical Rules** section override all rules in the **Code Style Rules**, **Testing Rules**, **Documentation & Process Rules**, and conditional **Skills-Repository Rules** (when applicable per the section trigger below) sections on conflict.
 - (C-01) Never commit directly to `main` (or the configured `<base-branch>`) without a PR unless the user explicitly approves a direct push.
-- (C-02) Never force-push (`--force`, `-f`). `--force-with-lease` on a personal task or phase branch is allowed only after explicit Gate 5 (`C-19`) approval naming the branch; never on `<base-branch>`. If `git push` fails due to non-fast-forward without approved rebase, stop and report to the user.
+- (C-02) Never force-push (`--force`, `-f`). `--force-with-lease` on a personal task or phase branch is allowed only after explicit `GATE-PUSH` (`C-19`) approval naming the branch; never on `<base-branch>`. If `git push` fails due to non-fast-forward without approved rebase, stop and report to the user.
 - (C-03) Gate every irreversible or destructive action behind explicit user confirmation (`ask_followup_question`) before proceeding.
 - (C-04) Never invent task IDs, file paths, test results, or commit SHAs.
 - (C-05) Never hard-code or guess a date; always run `date +%Y-%m-%d` (macOS/Linux) or `Get-Date -Format yyyy-MM-dd` (Windows PowerShell) first and use its output.
@@ -36,12 +36,12 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 - (C-11) Never log or print values from environment variables that could contain credentials.
 - (C-12) Mark a task `[x]` in the active `specs/phases/phase-<NN>/tasks.md` only after implementation AND verification pass.
 - (C-13) Do not proceed to a confirmation gate if any verification command fails; diagnose and fix first.
-- (C-14) Open PRs through git-workflows (or gh pr create) only after Gate 2; if neither can run, output the equivalent gh command for the user and do not skip PR creation.
-- (C-15) Before committing: confirm proposed message and staged file list via `ask_followup_question`.
-- (C-16) Before opening a PR: present title, target branch, and full body via `ask_followup_question`.
-- (C-17) Before merging a PR: present merge strategy and diff summary via `ask_followup_question`.
-- (C-18) Before tagging or releasing: present version, release notes summary, and scripts via `ask_followup_question`.
-- (C-19) Before pushing to a remote branch: confirm target remote and branch name via `ask_followup_question`.
+- (C-14) Open PRs through git-workflows (or gh pr create) only after `GATE-PR` (`C-16`); if neither can run, output the equivalent gh command for the user and do not skip PR creation.
+- (C-15) `GATE-COMMIT` — before committing: confirm proposed message and staged file list via `ask_followup_question`.
+- (C-16) `GATE-PR` — before opening a PR: present title, target branch, and full body via `ask_followup_question`.
+- (C-17) `GATE-MERGE` — before merging a PR: present merge strategy and diff summary via `ask_followup_question`.
+- (C-18) `GATE-RELEASE` — before tagging or releasing: present version, release notes summary, and scripts via `ask_followup_question`.
+- (C-19) `GATE-PUSH` — before pushing to a remote branch: confirm target remote and branch name via `ask_followup_question`.
 - (C-20) Mandatory subagent delegation & opener: whenever a workflow designates an `allowedSubagents` persona, delegate via `spawn_subagent` (using `name: "<persona>"`) and begin `description` with `Act as the <agent_persona_name> agent persona.`; inline execution is permitted only as a reported failure fallback, with a scoped exception for trivial single-tool reads, searches, or small single-file orchestration bookkeeping edits directly integrated into ongoing parent orchestration (specifically Task Execution Stage 3 single-task [x] + dated **Task record:** sync in tasks.md). This mode's mandatory delegation overrides the generic `spawn_subagent` default of doing the work yourself for named-persona workflow stages.
 
 ---
@@ -77,7 +77,7 @@ rules in **Code Style Rules**, **Testing Rules**, **Documentation & Process Rule
 - (D-12) Always read the active `specs/phases/phase-<NN>/tasks.md` before starting any implementation to confirm the task ID is valid, dependencies are complete, and the task is not already marked `[x]`.
 - (D-13) Use `update_todo_list` to track progress through multi-step pipelines; mark each step `[x]` when complete and `[-]` only for the step currently in progress.
 - (D-14) After implementation and verification pass, mark the task `[x]` in the active `specs/phases/phase-<NN>/tasks.md` (and add its `**Task record:**` line) before presenting the confirmation gate.
-- (D-15) At the end of every completed pipeline, report each item that exists: task ID and goal; files created/modified with links; verification results; commit SHA; PR URL or `gh` command; next task ID. When no commit SHA or PR URL was produced, write `none (<reason>)` (for example `none (read-only audit)` or `none (stopped at Gate 1)`), never inventing values per C-04.
+- (D-15) At the end of every completed pipeline, report each item that exists: task ID and goal; files created/modified with links; verification results; commit SHA; PR URL or `gh` command; next task ID. When no commit SHA or PR URL was produced, write `none (<reason>)` (for example `none (read-only audit)` or `none (stopped at GATE-COMMIT)`), never inventing values per C-04.
 - (D-16) Do not answer from generic assumptions when project documentation exists; prefer repository content over external references.
 - (D-17) When a new dependency is required, document it in `specs/decisions.md` with rationale and installation instructions (macOS/Linux/Windows as applicable).
 - (D-18) No PII in skill bodies, example prompts, or scripts; example prompts must use fictional names and generic scenarios.
