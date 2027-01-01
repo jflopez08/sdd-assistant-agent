@@ -64,7 +64,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 | T45-06 | Add installer multi-line round-trip tests in `scripts/tests/test_install_uninstall.sh` (`#159`, `#160`) & `\bgates?\s*[1-5]\b` guard in `scripts/ci-lint.sh` Pass 5 (`#162`*) | C | `#159`, `#160`, `#162`* | T45-03, T45-04, T45-05 | [x] |
 | T45-07 | Synchronize all required governance files (`docs/{ARCHITECTURE,INSTALL}.md`, `CONTRIBUTING.md`, `README.md`, scoped `AGENTS.md`, `specs/plan.md`, `specs/spec-index.md` `6/6 Implemented`) (`#162`) | D | `#162` | T45-06 | [x] |
 | T45-08 | Run full CI suite (`ci-lint.sh` Passes 1–5, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `6/6` issue closure audit (`#157`–`#162`), zero stale `gates? [1-5]`, DRY/portability/OS-awareness & frozen-history audits | D | `#157`–`#162` (audit) | T45-07 | [x] |
-| T45-09 | Record pre-tag gates `V45-01`–`V45-08`, mitigate `RSK-P45-01`–`RSK-P45-05`, bump `VERSION` → `1.39.0`, sync `23` skills, update `README.md`, `CHANGELOG.md` (with gate mapping) & `RELEASE_NOTES.md`, dry-run release | E | — | T45-08 | [ ] |
+| T45-09 | Record pre-tag gates `V45-01`–`V45-08`, mitigate `RSK-P45-01`–`RSK-P45-05`, bump `VERSION` → `1.39.0`, sync `23` skills, update `README.md`, `CHANGELOG.md` (with gate mapping) & `RELEASE_NOTES.md`, dry-run release | E | — | T45-08 | [x] |
 | T45-10 | Merge release PR, publish tag `v1.39.0` & GitHub Release, close `V45-09`–`V45-11`, freeze Phase 45 in place & write 7-section `notes.md` via `chore/phase-45-closeout` | E | — | T45-09 | [ ] |
 
 *\*Multi-task issue spans: `#158` (`T45-03` + `T45-04` → `T45-05`), `#159` (`T45-03` → `T45-06`), `#160` (`T45-03` → `T45-06`), `#162` (`T45-02` → `T45-03` + `T45-04` → `T45-05` → `T45-06` → `T45-07`). Single-task issues `#157` and `#161` close immediately after `T45-03` is verified, committed, and pushed. Move every issue to active on its first task and close it only once its final task is verified, committed, and pushed, citing every resolving commit SHA.*
@@ -434,7 +434,7 @@ git diff --name-status 61ce4e3 -- specs/phases/ ':!specs/phases/phase-45' ':!spe
 
 ### T45-09 — Pre-Tag Gates `V45-01`–`V45-08`, Risk Mitigation & Release Preparation (`v1.39.0`)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Record `V45-01`–`V45-08` `✅ PASS`, mitigate `RSK-P45-01`–`RSK-P45-05`, bump `VERSION` → `1.39.0`, sync all `23` `SKILL.md` files, update `README.md`, `CHANGELOG.md` (with the DRY old-to-new gate mapping & consumer re-install callout), and `release-notes/RELEASE_NOTES.md`, and pass `./scripts/release.sh --dry-run 1.39.0`.
 
@@ -464,6 +464,8 @@ test "$(grep -c '^| RSK-.*🔴 Open' specs/risk-register.md)" -eq 0
 ```
 
 **Gate:** `V45-08`, `V45-09`, `V45-10`
+
+**Task record:** 2026-12-31 — Recorded `V45-01`–`V45-08` `✅ PASS` with Evidence Section in `specs/phases/phase-45/validation.md` (`8/11`: `8/8` pre-tag, `0/3` release); transitioned `RSK-P45-01`–`RSK-P45-05` to `🟢 Mitigated` and `V-RSK-P45-01..05` to `✅ PASS` (`0` open `🔴` risks) in `specs/risk-register.md`; bumped `VERSION` and `README.md` `Current Version` to `1.39.0` and synced `23/23` `skills/*/SKILL.md` to `"1.39.0"`; wrote `release-notes/RELEASE_NOTES.md` (`17L`, with DRY gate mapping & Bash/PowerShell re-install callout), validated via `validate-changelog.sh`, and prepended `## [v1.39.0] - 2026-12-31` into `CHANGELOG.md` via `cleanup.sh` (historical entries untouched). Full CI (`ci-lint.sh`, `ci-validate.sh`, `ci-validate-personas.sh`, `ci-test.sh all`), `VERSION`/23-skill checks, and frozen-history diff exit `0`; `release.sh --dry-run 1.39.0` executed on clean tree post-commit.
 
 ---
 
