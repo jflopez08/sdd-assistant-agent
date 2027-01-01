@@ -1,7 +1,7 @@
 # SDD Workflow Skills — Risk Register
 
-**Version:** 2.11 (Phase 44 — v1.38.0 target; 0 open 🔴 risks)
-**Scope:** Phases 1–44 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle, Permanent Phase Directories, Branch-per-Phase Workflow, Rules Consolidation, Unified Git Workflows, Agent Persona Consolidation, Task Personas & `allowedSubagents` Mode Configuration, `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment, Workspace-Scoped Installation, Apache 2.0 License Unification, `gh-cli-workflows` Enhancement, `SDD Assistant` Rebrand, Issue Remediation (`#38`–`#50`), Built-In Subagent Support, Surgical Installer Uninstall, Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability, Issue Remediation (`#74`–`#82`), OS-Aware Command Parity & Extended Portability, Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment, Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment, Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment, Issue Remediation (`#124`–`#136`) & Mode/Rules/Naming Contract Alignment, End-to-End GitHub Issue Lifecycle, Portable Triage Helper & SDD Traceability (`#138`–`#143`, `#146`–`#152`)
+**Version:** 2.12 (Phase 45 — v1.39.0 target; 5 open 🔴 risks)
+**Scope:** Phases 1–45 — Skill Metadata, Tooling, Mode Orchestration, Skill Template Alignment, Bob Custom Agent Alignment, Subagent-Free Skills, 8-Skill SDD Lifecycle, Permanent Phase Directories, Branch-per-Phase Workflow, Rules Consolidation, Unified Git Workflows, Agent Persona Consolidation, Task Personas & `allowedSubagents` Mode Configuration, `task-review`/`task-merge` Split, Bash & PowerShell QA Skills/Personas, CI Parity Gates & Public GitHub Alignment, Workspace-Scoped Installation, Apache 2.0 License Unification, `gh-cli-workflows` Enhancement, `SDD Assistant` Rebrand, Issue Remediation (`#38`–`#50`), Built-In Subagent Support, Surgical Installer Uninstall, Issue Remediation (`#55`–`#70`), DRY Consolidation & Post-Install Portability, Issue Remediation (`#74`–`#82`), OS-Aware Command Parity & Extended Portability, Issue Remediation (`#86`–`#94`), DRY Rule Scoping, Release Portability & Ownership Alignment, Issue Remediation (`#98`–`#110`), GitHub Issue-to-Plan Workflow & Runtime Contract Alignment, Issue Remediation (`#114`–`#120`) & Post-Phase-41 Contract Alignment, Issue Remediation (`#124`–`#136`) & Mode/Rules/Naming Contract Alignment, End-to-End GitHub Issue Lifecycle, Portable Triage Helper & SDD Traceability (`#138`–`#143`, `#146`–`#152`), Issue Remediation (`#157`–`#162`), Named Confirmation Gates & Literal Mode Block Scalars
 **Review cycle:** At each phase boundary, or after any release incident.
 
 > Cross-reference: [`plan.md` — Risks & Tradeoffs](plan.md#risks--tradeoffs) contains
@@ -140,6 +140,11 @@
 | RSK-P44-03 | Headless persona boundary violations (adding `execute` or remote mutations to read-only personas) (`#138`, `#140`, `#142`, `#150`, `#152`) | H | M | 🟢 Mitigated | T44-02 (preserve read-only/JSON contracts), T44-08 (keep `sdd-spec-validator` offline), T44-09 (parent-only mutations), T44-12 (`ci-validate-personas.sh`) | [V-RSK-P44-03](#validation-gate-v-rsk-p44-03) (`V44-02`, `V44-08`, `V44-09`, `V44-12`) |
 | RSK-P44-04 | `SKILL.md > 500` lines (`S-23`), `phase-44/{plan,tasks}.md > 1,000` lines (`D-24`), or invalid `skills/*/evals/*.json` (`#138`, `#146`, `#147`) | M | H | 🟢 Mitigated | T44-04, T44-05–T44-08 (`validate-skill.sh` line caps), T44-10 (automated `ci-test.sh` eval JSON validation), T44-12 (line-limit & full CI audit) | [V-RSK-P44-04](#validation-gate-v-rsk-p44-04) (`V44-04`, `V44-08`, `V44-10`, `V44-12`) |
 | RSK-P44-05 | Incomplete `13`-issue lifecycle (`#138`–`#143`, `#146`–`#152`) or accidental edits to frozen historical phases (`phase-01`–`phase-43`) | H | M | 🟢 Mitigated | T44-02–T44-10 (active label → closed citing resolving commit SHAs), T44-12 (`13/13` issue closure & `git diff` frozen-history audit vs `164a32e`) | [V-RSK-P44-05](#validation-gate-v-rsk-p44-05) (`V44-12`, `V44-13`) |
+| RSK-P45-01 | Missed/partial `Gates?\s*[1-5]` rename or accidental edit to append-only/frozen history (`#162`) | H | M | 🔴 Open | T45-02–T45-05 (scoped named-gate rename keeping history untouched), T45-06 (`ci-lint.sh` Pass 5 `\bgates?\s*[1-5]\b` guard), T45-08 (grep & frozen-history audit) | [V-RSK-P45-01](#validation-gate-v-rsk-p45-01) (`V45-02`, `V45-06`, `V45-08`) |
+| RSK-P45-02 | `SKILL.md > 500L` (`S-23`) or `phase-45/{plan,tasks}.md > 1,000L` (`D-24`) from longer `GATE-*` names | M | M | 🔴 Open | T45-05 (concise `SKILL.md` edits + `validate-skill.sh`), T45-08 (line-limit audit across all `23` skills & `phase-45/`) | [V-RSK-P45-02](#validation-gate-v-rsk-p45-02) (`V45-05`, `V45-08`) |
+| RSK-P45-03 | Unintended line-wrap breakage when switching `modes/sdd-assistant.yaml` `whenToUse`/`customInstructions` from `>-` to `\|-` (`#159`, `#160`) | H | M | 🔴 Open | T45-03 (preserve Markdown structure under `\|-`, keep `description: >-`), T45-06 (`test_install_uninstall.sh` YAML round-trip multi-line assertions), T45-08 (`ci-validate-personas.sh`) | [V-RSK-P45-03](#validation-gate-v-rsk-p45-03) (`V45-03`, `V45-06`, `V45-08`) |
+| RSK-P45-04 | `sdd-snapshot-agent` Step 1.5 regression on `chore/phase-<NN>-closeout` or `post-merge` (`#158`) | H | M | 🔴 Open | T45-03 (`branch` derivation for `phase/*`, explicit `phase` for `post-merge`/`chore/*`), T45-04 (Option A least-privilege + Mode A JSON halt), T45-05 (`sdd-rotate-phase` sync), T45-08 (full CI audit) | [V-RSK-P45-04](#validation-gate-v-rsk-p45-04) (`V45-03`, `V45-04`, `V45-05`, `V45-08`) |
+| RSK-P45-05 | Incomplete `6`-issue lifecycle or lingering active labels (`#157`–`#162`) | H | M | 🔴 Open | T45-02–T45-07 (active label → closed citing resolving commit SHAs), T45-08 (`6/6` issue closure, active-label & frozen-history audit vs `61ce4e3`) | [V-RSK-P45-05](#validation-gate-v-rsk-p45-05) (`V45-08`, `V45-09`) |
 
 ---
 
@@ -1946,3 +1951,83 @@
 | Check | Required | Result | Evidence |
 |-------|----------|--------|----------|
 | All 13 issues (`#138`–`#143`, `#146`–`#152`) closed removing active status/`in-progress` labels and citing resolving commit SHAs; frozen-phase diff over `specs/phases/phase-01`–`phase-43` vs `164a32e` is empty | `V44-12` and `V44-13` pass | ✅ PASS (2026-12-29) | `V44-12` (`T44-12`, `0fece23`: `13/13` issues `#138`–`#143`, `#146`–`#152` `CLOSED` citing SHAs, `0` active status/`in-progress` labels, empty frozen diff vs `164a32e`); re-run in `T44-13`: `plan.md` `160L`, `tasks.md` `618L`, max `SKILL.md` `431L`, empty frozen diff vs `164a32e`. |
+
+---
+
+### RSK-P45-01: Missed/partial `Gates?\s*[1-5]` rename or accidental edit to append-only/frozen history (`#162`)
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Replacing numbered confirmation gates (`Gate 1`–`Gate 5`) with action-named gates (`GATE-COMMIT`, `GATE-PUSH`, `GATE-PR`, `GATE-MERGE`, `GATE-RELEASE`) across active policy, rules, mode, personas, skills, scripts, and living docs risks missing stale `Gates?\s*[1-5]` occurrences in active runtime surfaces, breaking `C-15`–`C-19` rule IDs, or accidentally mutating append-only/frozen historical records (`specs/phases/phase-01/`–`phase-44/`, historical `CHANGELOG.md` entries, or prior `specs/decisions.md` ADRs).
+- **Mitigation:** Scope renames strictly to active files (`T45-02`–`T45-05`, `T45-07`), preserve `C-15`–`C-19` IDs and append-only/frozen history, add a permanent `\bgates?\s*[1-5]\b` guard in `scripts/ci-lint.sh` Pass 5 (`T45-06`), and run repo-wide active-file grep + frozen-history diff audits (`T45-08`).
+- **Residual risk:** Active until `T45-02`–`T45-08` execute and pass verification.
+- **Introduced:** Phase 45
+
+#### Validation Gate V-RSK-P45-01
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| Zero stale `\bgates?\s*[1-5]\b` references in active runtime/doc surfaces, `scripts/ci-lint.sh` Pass 5 enforces the guard, `C-15`–`C-19` IDs preserved, and append-only/frozen history (`phase-01`–`phase-44`, prior ADRs, historical `CHANGELOG.md`) untouched | `V45-02`, `V45-06`, and `V45-08` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P45-02: `SKILL.md > 500L` (`S-23`) or `phase-45/{plan,tasks}.md > 1,000L` (`D-24`) from longer `GATE-*` names
+
+- **Severity:** M | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Longer action-named gate tokens (`GATE-COMMIT`, `GATE-PUSH`, `GATE-PR`, `GATE-MERGE`, `GATE-RELEASE`) and accompanying cross-reference notes could trigger extra wrapping or push near-limit `skills/*/SKILL.md` files past the `500`-line ceiling (`S-23`) or `specs/phases/phase-45/{plan,tasks}.md` past `1,000` lines (`D-24`).
+- **Mitigation:** Keep `GATE-*` edits terse and inline where possible (`T45-05`), run `scripts/validate-skill.sh` on every modified skill, and verify `wc -l <= 500` across all `23` `SKILL.md` files and `wc -l <= 1000` on `phase-45/{plan,tasks}.md` in `T45-08`.
+- **Residual risk:** Active until `T45-05` and `T45-08` verify all line ceilings.
+- **Introduced:** Phase 45
+
+#### Validation Gate V-RSK-P45-02
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| All `23/23` `skills/*/SKILL.md` are `<= 500` lines (`S-23`) and `specs/phases/phase-45/{plan,tasks}.md` are `<= 1,000` lines (`D-24`) | `V45-05` and `V45-08` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P45-03: Unintended line-wrap breakage when switching `modes/sdd-assistant.yaml` `whenToUse`/`customInstructions` from `>-` to `|-` (`#159`, `#160`)
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Converting `whenToUse` and `customInstructions` from YAML folded block scalars (`>-`) to literal block scalars (`|-`) in `modes/sdd-assistant.yaml` preserves explicit newlines verbatim. Any unintended hard-wrapped prose lines, indentation slips, or installer YAML re-serialization bugs could distort Markdown headings/tables/lists or alter `description: >-`.
+- **Mitigation:** Keep `description: >-` folded, carefully inspect every converted paragraph/list/table under `whenToUse: |-` and `customInstructions: |-` (`T45-03`), add multi-line YAML round-trip assertions in `scripts/tests/test_install_uninstall.sh` (`T45-06`), and verify PyYAML parsing + `ci-validate-personas.sh` (`T45-08`).
+- **Residual risk:** Active until `T45-03`, `T45-06`, and `T45-08` pass.
+- **Introduced:** Phase 45
+
+#### Validation Gate V-RSK-P45-03
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `modes/sdd-assistant.yaml` uses `\|-` for `whenToUse` and `customInstructions` (keeping `description: >-`), parses cleanly with zero unintended line-wrap breakage, and `scripts/tests/test_install_uninstall.sh` multi-line round-trip assertions pass | `V45-03`, `V45-06`, and `V45-08` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P45-04: `sdd-snapshot-agent` Step 1.5 regression on `chore/phase-<NN>-closeout` or `post-merge` (`#158`)
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Updating `sdd-snapshot-agent` Step 1.5 branch inference under Option A (least-privilege `[read, edit, skill]`, no `execute`, caller-supplied `branch` for `phase/*`, explicit `phase: "<NN>"` for `post-merge` / `chore/phase-<NN>-closeout`) risks regressing `D-25` closeout behavior if `branch` is mistakenly relied on for non-`phase/*` branches or if missing-input invocations fail silently instead of returning the deterministic Mode A JSON halt.
+- **Mitigation:** Add cross-platform `branch` (`git branch --show-current`) in `Runner Input Derivation` for `phase/*` branches only and mandate explicit `phase: "<NN>"` for `post-merge` / `chore/phase-<NN>-closeout` (`T45-03`), enforce least-privilege `[read, edit, skill]` and deterministic Mode A JSON halt in `agent_personas/sdd-snapshot-agent.md` (`T45-04`), sync `skills/sdd-rotate-phase/SKILL.md` (`T45-05`), and verify via `ci-validate-personas.sh` and `validate-skill.sh` (`T45-08`).
+- **Residual risk:** Active until `T45-03`–`T45-05` and `T45-08` pass.
+- **Introduced:** Phase 45
+
+#### Validation Gate V-RSK-P45-04
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| `sdd-snapshot-agent.md` keeps `[read, edit, skill]` (no `execute`), implements Option A Step 1.5 + Mode A JSON halt, `modes/sdd-assistant.yaml` derives `branch` for `phase/*` & mandates explicit `phase` for `post-merge`/`chore/phase-<NN>-closeout`, and `skills/sdd-rotate-phase/SKILL.md` stays synced | `V45-03`, `V45-04`, `V45-05`, and `V45-08` pass | ⬜ PENDING | |
+
+---
+
+### RSK-P45-05: Incomplete `6`-issue lifecycle or lingering active labels (`#157`–`#162`)
+
+- **Severity:** H | **Probability:** M | **Status:** 🔴 Open
+- **Description:** Resolving 6 GitHub issues (`#157`–`#162`, with `#158`, `#159`, `#160`, and `#162` spanning multiple tasks) risks leaving an issue open, omitting active-label cleanup or resolving commit SHAs, or accidentally modifying frozen historical snapshots (`specs/phases/phase-01/`–`phase-44/`).
+- **Mitigation:** Move each issue to active (`@me` + `in-progress`/`status:in-progress`) on its first task and close it only once its final task is verified, committed, and pushed citing every resolving commit SHA; run explicit `gh issue list` closure/label audits and frozen-phase diff audit vs `61ce4e3` in `T45-08`.
+- **Residual risk:** Active until `T45-08` and `T45-09` complete the closure and frozen-history audits.
+- **Introduced:** Phase 45
+
+#### Validation Gate V-RSK-P45-05
+
+| Check | Required | Result | Evidence |
+|-------|----------|--------|----------|
+| All 6 issues (`#157`–`#162`) closed removing active status/`in-progress` labels and citing resolving commit SHAs; frozen-phase diff over `specs/phases/phase-01`–`phase-44` vs `61ce4e3` is empty | `V45-08` and `V45-09` pass | ⬜ PENDING | |
