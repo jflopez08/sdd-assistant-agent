@@ -58,7 +58,7 @@ below it). Mark `[x]` only after implementation and the task's Validation block 
 |---|---|---|---|---|---|
 | T45-01 | Record `DEC-P45-01`–`DEC-P45-05`, `RSK-P45-01`–`RSK-P45-05`, `SPEC-261`–`SPEC-266`, verify `specs/plan.md`, label baseline & 6-issue open baseline (`#157`–`#162`) | A | — | — | [x] |
 | T45-02 | Update `specs/constitution.md` (`v1.27` per `D-21`) & `rules/sdd-rules.md` (`C-02`, `C-14`, `C-15`–`C-19`, `D-15`) to named gates (`#162`*) | A | `#162`* | T45-01 | [x] |
-| T45-03 | Update `modes/sdd-assistant.yaml` for `#157`, `#158`*, `#159`*, `#160`*, `#161`, `#162`* (`whenToUse: \|-`, `customInstructions: \|-`, named gates, `sdd-plan`, `branch`, `blocking_findings`) | B | `#157`, `#158`*, `#159`*, `#160`*, `#161`, `#162`* | T45-02 | [ ] |
+| T45-03 | Update `modes/sdd-assistant.yaml` for `#157`, `#158`*, `#159`*, `#160`*, `#161`, `#162`* (`whenToUse: \|-`, `customInstructions: \|-`, named gates, `sdd-plan`, `branch`, `blocking_findings`) | B | `#157`, `#158`*, `#159`*, `#160`*, `#161`, `#162`* | T45-02 | [x] |
 | T45-04 | Update `agent_personas/{sdd-snapshot-agent,git-workflows-runner}.md` (`#158`* Option A + Mode A halt, `#162`* named gates) | B | `#158`*, `#162`* | T45-02 | [ ] |
 | T45-05 | Update `skills/{sdd-rotate-phase,git-workflows,task-merge,release-publish,sdd-status}/` (`11` files) for `#158` & `#162`* | C | `#158`, `#162`* | T45-02, T45-04 | [ ] |
 | T45-06 | Add installer multi-line round-trip tests in `scripts/tests/test_install_uninstall.sh` (`#159`, `#160`) & `\bgates?\s*[1-5]\b` guard in `scripts/ci-lint.sh` Pass 5 (`#162`*) | C | `#159`, `#160`, `#162`* | T45-03, T45-04, T45-05 | [ ] |
@@ -180,7 +180,7 @@ grep -q 'stopped at GATE-COMMIT' rules/sdd-rules.md
 
 ### T45-03 — Remediate `modes/sdd-assistant.yaml` (`#157`, `#158`*, `#159`*, `#160`*, `#161`, `#162`*)
 
-- [ ] **Complete**
+- [x] **Complete**
 
 **Objective:** Apply all 6 mode-level fixes in `modes/sdd-assistant.yaml` in one coherent, DRY pass: switch `whenToUse` and `customInstructions` to literal `|-` scalars (`#159`*, `#160`*), update `sdd-plan` multi-persona `[delegated: ...]` (`#157`), add `branch` to `Runner Input Derivation` (`#158`*), align Code Review STEP 3 JSON fields (`#161`), and replace all `50` numbered gate references + `1.`–`5.` list with named gates (`#162`*).
 
@@ -222,6 +222,8 @@ grep -q '`branch`:' modes/sdd-assistant.yaml
 ```
 
 **Gate:** `V45-03`
+
+**Task record:** 2026-12-31 — Updated `modes/sdd-assistant.yaml` (`897L`, `+71/-72`): switched `whenToUse`/`customInstructions` to `|-` keeping `description: >-` folded (`#159`*, `#160`*), updated `sdd-plan` to `[delegated: sdd-spec-author ... / sdd-phase-planner ...]` (`#157`), added cross-platform `branch` to `Runner Input Derivation` + Workflow 5 Stage 2 `phase-branch` (`#158`*), aligned Code Review STEP 3 to `` `blocking_findings` `` / `` `non_blocking_findings` `` (`#161`), and replaced all `51` numbered gate lines + `1.`–`5.` list with unordered named gates (`#162`*). PyYAML round-trip assertions (`7` table rows, standalone `STEP 1`/`STEP 2` bullets, `0` collapsed headers, `5` trigger groups), `ci-validate-personas.sh` (`17/17` + `19`), and `ci-lint.sh` (`227/227`) exited `0`. `#157`/`#161` close on push; `#158`/`#159`/`#160`/`#162` remain `in-progress`.
 
 ---
 
